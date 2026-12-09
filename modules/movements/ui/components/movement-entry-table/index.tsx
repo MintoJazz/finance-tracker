@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { DataTable, RowAction } from "@/components/data-table";
+import { DataTable, type DataTableRowAction } from "@/components/data-table";
 import { Page } from "@/types/pagination.types";
 import {
     MovementEntry,
@@ -23,7 +23,7 @@ export interface MovementEntryTableProps<TContext = unknown> {
     scope: MovementEntryScope;
     isLoading?: boolean;
     paginationContext?: MovementEntryTablePaginationContext;
-    rowActions?: RowAction<MovementEntry, TContext>[];
+    rowActions?: DataTableRowAction<MovementEntry, TContext>[];
     actionContext?: TContext;
     loadingMessage?: string;
     hasFilters?: boolean;

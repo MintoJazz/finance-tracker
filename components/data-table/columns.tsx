@@ -2,9 +2,9 @@
 "use client"
 
 import type { ColumnDef } from "@tanstack/react-table"
-import { DataTableRowActions } from "./row-actions"
+import { ActionsMenu } from "@/components/actions/menu"
 import { SelectAllCheckbox, SelectRowCheckbox } from "./selection"
-import type { RowAction } from "./types"
+import type { DataTableRowAction } from "./types"
 
 export function getSelectionColumn<TData>(): ColumnDef<TData, unknown> {
   return {
@@ -21,7 +21,7 @@ export function getSelectionColumn<TData>(): ColumnDef<TData, unknown> {
 }
 
 export function getActionsColumn<TData, TContext>(
-  rowActions: RowAction<TData, TContext>[],
+  rowActions: DataTableRowAction<TData, TContext>[],
   actionContext: TContext
 ): ColumnDef<TData, unknown> {
   return {
@@ -31,20 +31,27 @@ export function getActionsColumn<TData, TContext>(
       className: "w-12 text-right",
     },
     header: () => <span className="sr-only">Ações</span>,
-    cell: ({ row }) => (
-      <div
-        role="presentation"
-        onClick={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.stopPropagation()}
-      >
-        <DataTableRowActions
-          row={row}
-          actions={rowActions}
-          context={actionContext}
-        />
-      </div>
-    ),
+    cell: ({ row }) => {
+      const ctx = {
+        ...(actionContext as Record<string, unknown>),
+        item: row.original,
+      } as { item: TData } & TContext
+
+      return (
+        <div
+          role="presentation"
+          onClick={(e) => e.stopPropagation()}
+          onPointerDown={(e) => e.stopPropagation()}
+          onKeyDown={(e) => e.stopPropagation()}
+        >
+          <ActionsMenu
+            label="Ações"
+            actions={rowActions}
+            context={ctx}
+          />
+        </div>
+      )
+    },
     enableSorting: false,
     enableHiding: false,
   }

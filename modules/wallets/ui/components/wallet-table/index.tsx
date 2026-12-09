@@ -3,7 +3,7 @@ import { WALLET_COLUMNS } from "./columns";
 import { DataTable } from "@/components/data-table";
 import { Page } from "@/types/pagination.types";
 import EmptyWalletTable from "./empty";
-import { WalletActionContext, WALLET_ACTIONS } from "../wallet-actions-drawer";
+import { WalletActionContext, WALLET_LIST_ACTIONS } from "../../menu-actions";
 
 interface Props {
     data: Page<WalletSummary>;
@@ -19,7 +19,7 @@ export default function WalletTable({ data, actionContext, setPage, setPageSize 
         <DataTable
             {...data}
             columns={WALLET_COLUMNS}
-            rowActions={WALLET_ACTIONS}
+            rowActions={WALLET_LIST_ACTIONS}
             actionContext={actionContext}
             showHeader={false}
             manualPagination

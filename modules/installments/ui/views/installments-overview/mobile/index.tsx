@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useGlobalActions } from "@/components/global-actions";
 import { FilterBadgesCarousel } from "@/components/filter-badges-carousel";
 import { InstallmentFilter } from "../../../components/installment-filter";
 import { InstallmentFilterDrawer } from "../../../components/installment-filter/drawer";
 import { InstallmentSearchBar } from "../../../components/installment-filter/search-bar";
 import InstallmentList from "../../../components/installment-list";
+import { INSTALLMENT_OVERVIEW_ACTIONS } from "../../../menu-actions";
 import { ArchiveInstallmentModalViewMobile } from "../../archive-installment-modal";
 import type { MobileInstallmentOverviewProps } from "../types";
 
@@ -30,18 +30,9 @@ export default function InstallmentsOverviewViewMobile({
     isFilterOpen,
     setIsFilterOpen,
 }: MobileInstallmentOverviewProps) {
-    const globalActions = useMemo(
-        () => [
-            {
-                id: "installments-new",
-                label: "Novo parcelamento",
-                icon: Plus,
-                onClick: onAddClick,
-            },
-        ],
-        [onAddClick]
-    );
-    useGlobalActions(globalActions);
+    useGlobalActions(INSTALLMENT_OVERVIEW_ACTIONS, {
+        context: { onCreate: onAddClick },
+    });
 
     return (
         <div className="flex w-full flex-col gap-3 py-4 pb-12">

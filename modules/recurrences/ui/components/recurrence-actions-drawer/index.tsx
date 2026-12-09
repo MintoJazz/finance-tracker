@@ -2,15 +2,18 @@
 
 import * as React from "react";
 import { ActionsDrawer } from "@/components/actions/drawer";
-import type { RowAction } from "@/types/actions.types";
 import type { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
-import { RECURRENCE_ACTIONS, type RecurrenceActionContext } from "./actions";
+import {
+    RECURRENCE_LIST_ACTIONS,
+    type RecurrenceActionContext,
+    type RecurrenceItemAction,
+} from "../../menu-actions";
 import { RecurrenceActionsDrawerHeader } from "./header";
 
 export interface RecurrenceActionsDrawerProps {
     recurrence?: RecurrenceListItem | null;
     context?: RecurrenceActionContext;
-    actions?: RowAction<RecurrenceListItem, RecurrenceActionContext>[];
+    actions?: RecurrenceItemAction[];
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     trigger?: React.ReactElement | null;
@@ -19,18 +22,25 @@ export interface RecurrenceActionsDrawerProps {
 export function RecurrenceActionsDrawer({
     recurrence,
     context,
-    actions = RECURRENCE_ACTIONS,
+    actions = RECURRENCE_LIST_ACTIONS,
     open,
     onOpenChange,
     trigger = null,
 }: RecurrenceActionsDrawerProps) {
+    const itemContext = React.useMemo(
+        () =>
+            recurrence && context
+                ? { ...context, item: recurrence }
+                : undefined,
+        [recurrence, context]
+    );
+
     return (
         <ActionsDrawer
             open={open}
             onOpenChange={onOpenChange}
-            row={recurrence ?? undefined}
-            actions={actions}
-            context={context}
+            actions={itemContext ? actions : []}
+            context={itemContext}
             trigger={trigger}
             header={
                 recurrence ? (
@@ -42,6 +52,5 @@ export function RecurrenceActionsDrawer({
 }
 
 export default RecurrenceActionsDrawer;
-export * from "./actions";
+export * from "../../menu-actions";
 export * from "./header";
-

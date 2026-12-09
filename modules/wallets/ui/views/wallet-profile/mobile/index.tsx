@@ -9,7 +9,8 @@ import { ProfileCard, ProfileCardBanner, ProfileCardAvatar, ProfileCardContent }
 import { getHashColorStyle } from "@/lib/avatar-utils";
 import { formatDate, formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import { useWalletProfileGlobalActions } from "../hooks/use-wallet-profile-global-actions";
+import { useGlobalActions } from "@/components/global-actions";
+import { WALLET_PROFILE_ACTIONS } from "@/modules/wallets/ui/menu-actions";
 import { ProfileSkeleton } from "@/modules/wallets/ui/components/wallet-profile/skeletons/profile-skeleton";
 import { ArchiveWalletModalViewMobile } from "../../archive-wallet-modal";
 import { RestoreWalletModalViewMobile } from "../../restore-wallet-modal";
@@ -45,7 +46,10 @@ export default function WalletProfileViewMobile({
     setIsFilterDrawerOpen,
 }: WalletProfileMobileProps) {
     const [isVisible, setIsVisible] = useState(true);
-    useWalletProfileGlobalActions(profile, walletActionsContext);
+    useGlobalActions(WALLET_PROFILE_ACTIONS, {
+        context: profile ? { ...walletActionsContext, item: profile } : undefined,
+        enabled: Boolean(profile),
+    });
     const [activeEntry, setActiveEntry] = useState<MovementEntry | null>(null);
 
     if (profileError) {

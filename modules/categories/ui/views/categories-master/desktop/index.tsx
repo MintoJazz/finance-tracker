@@ -8,11 +8,11 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { DataTableRowActions } from "@/components/actions/menu";
+import { ActionsMenu } from "@/components/actions/menu";
 import { CategoriesMasterHeader } from "@/modules/categories/ui/components/categories-master-header";
 import { CategoriesMasterFilter } from "@/modules/categories/ui/components/categories-master-filter";
 import { CategoryTree } from "@/modules/categories/ui/components/category-tree/category-tree";
-import { CATEGORY_ACTIONS } from "@/modules/categories/ui/components/category-actions";
+import { CATEGORY_LIST_ACTIONS } from "@/modules/categories/ui/menu-actions";
 import { ArchiveCategoryModalViewDesktop } from "@/modules/categories/ui/views/archive-category-modal";
 import type { CategoryItem } from "@/modules/categories/models/category.schema";
 import type { CategoriesMasterDesktopProps } from "../types";
@@ -94,10 +94,9 @@ export default function CategoriesMasterViewDesktop({
         loadingChildrenIds={loadingChildrenIds}
         onFetchChildren={onFetchChildren}
         renderItemActions={(item: CategoryItem) => (
-          <DataTableRowActions
-            row={item}
-            actions={CATEGORY_ACTIONS}
-            context={actionContext}
+          <ActionsMenu
+            actions={CATEGORY_LIST_ACTIONS}
+            context={{ ...actionContext, item }}
             trigger={
               <Button
                 type="button"

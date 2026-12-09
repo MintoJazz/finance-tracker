@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
 import { useGlobalActions } from "@/components/global-actions";
-import { Archive, Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
 } from "@/components/ui/input-group";
 import CardTable from "../../../components/card-table";
+import { CARD_OVERVIEW_ACTIONS } from "../../../menu-actions";
 import { CardOverviewProps } from "../types";
 import { ArchiveCardModalViewDesktop } from "../../archive-card-modal";
 
@@ -22,24 +22,9 @@ export default function CardsOverviewViewDesktop({
 }: CardOverviewProps) {
     const { searchProps } = filterContext;
 
-    const globalActions = useMemo(
-        () => [
-            {
-                id: "cards-new",
-                label: "Novo cartão",
-                icon: Plus,
-                onClick: onAddClick,
-            },
-            {
-                id: "cards-archived",
-                label: "Cartões arquivados",
-                icon: Archive,
-                href: "/cards/archived",
-            },
-        ],
-        [onAddClick]
-    );
-    useGlobalActions(globalActions);
+    useGlobalActions(CARD_OVERVIEW_ACTIONS, {
+        context: { onCreate: onAddClick },
+    });
 
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 md:p-8">

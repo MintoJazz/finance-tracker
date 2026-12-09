@@ -20,13 +20,14 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
-import type { NavCollapsibleItem, SidebarAction } from "./types"
+import type { ResolvedAction } from "@/types/actions.types"
+import type { NavCollapsibleItem } from "./types"
 
 interface NavMainProps {
   label?: string
   items: NavCollapsibleItem[]
   onItemAction?: (
-    action: SidebarAction<NavCollapsibleItem>,
+    action: ResolvedAction,
     item: NavCollapsibleItem
   ) => void
 }
@@ -56,11 +57,11 @@ export function NavMain({ label, items, onItemAction }: NavMainProps) {
                 </SidebarMenuButton>
                 {hasActions && item.actions && (
                   <ActionsMenu
-                    row={item}
+                    context={item}
                     actions={item.actions}
-                    onAction={(action, row) =>
-                      onItemAction?.(action, row.original)
-                    }
+                    onAction={(action, ctx) => {
+                      if (ctx) onItemAction?.(action, ctx)
+                    }}
                     side={isMobile ? "bottom" : "right"}
                     align={isMobile ? "end" : "start"}
                     trigger={

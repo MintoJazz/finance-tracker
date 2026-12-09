@@ -30,8 +30,7 @@ import {
 import { MovementEntryTable } from "../components/movement-entry-table";
 import { MovementEntryList } from "../components/movement-entry-list";
 import { WalletMovementSearch } from "../components/wallet-movement-search";
-import type { RowAction } from "@/components/data-table";
-import type { RowLike } from "@/types/actions.types";
+import type { DataTableRowAction } from "@/components/data-table";
 
 type ViewportMode = "desktop" | "mobile";
 type StateMode = "data" | "empty" | "loading";
@@ -70,18 +69,14 @@ export function StatementPlaygroundView() {
         });
     }, [rawEntries, stateMode, includeReversed, searchTerm]);
 
-    // Helper para extrair item do RowLike
-    const getEntry = (row: RowLike<MovementEntry>): MovementEntry =>
-        "original" in row ? row.original : row;
-
-    // Ações para a tabela (RowActions padrão)
-    const rowActions: RowAction<MovementEntry, unknown>[] = useMemo(
+    // Ações para a tabela
+    const rowActions: DataTableRowAction<MovementEntry, unknown>[] = useMemo(
         () => [
             {
+                id: "inspect-json",
                 label: "Inspecionar JSON",
                 icon: Code2,
-                onClick: (row) => {
-                    const entry = getEntry(row);
+                onClick: ({ item: entry }) => {
                     setSelectedEntry(entry);
                     toast.add({
                         title: "Lançamento Selecionado",
@@ -91,11 +86,11 @@ export function StatementPlaygroundView() {
                 },
             },
             {
+                id: "view-receipt",
                 label: "Ver comprovante",
                 icon: Receipt,
-                disabled: (row) => !getEntry(row).hasAttachment,
-                onClick: (row) => {
-                    const entry = getEntry(row);
+                disabled: ({ item }) => !item.hasAttachment,
+                onClick: ({ item: entry }) => {
                     toast.add({
                         title: "Comprovante",
                         description: `Abrindo comprovante do lançamento: "${entry.description}"`,
@@ -104,10 +99,10 @@ export function StatementPlaygroundView() {
                 },
             },
             {
+                id: "copy-id",
                 label: "Copiar ID da transação",
                 icon: Copy,
-                onClick: (row) => {
-                    const entry = getEntry(row);
+                onClick: ({ item: entry }) => {
                     navigator.clipboard.writeText(String(entry.id));
                     toast.add({
                         title: "Copiado",
@@ -117,12 +112,12 @@ export function StatementPlaygroundView() {
                 },
             },
             {
+                id: "reverse",
                 label: "Estornar lançamento",
                 icon: RotateCcw,
                 variant: "destructive",
-                disabled: (row) => getEntry(row).isReversed,
-                onClick: (row) => {
-                    const entry = getEntry(row);
+                disabled: ({ item }) => item.isReversed,
+                onClick: ({ item: entry }) => {
                     toast.add({
                         title: "Simulação de Estorno",
                         description: `Simulando estorno do lançamento #${entry.id}`,

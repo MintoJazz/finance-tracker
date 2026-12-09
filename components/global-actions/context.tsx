@@ -1,17 +1,24 @@
 "use client"
 
 import * as React from "react"
+import { resolveActions } from "@/components/actions/resolve"
+import type { ActionInput, ResolvedAction } from "@/types/actions.types"
 import { DEFAULT_GLOBAL_ACTIONS } from "./default-actions"
-import type { GlobalAction } from "./types"
 
 interface GlobalActionsControls {
-  register: (sourceId: string, actions: GlobalAction[]) => void
+  register: (sourceId: string, actions: ResolvedAction[]) => void
   unregister: (sourceId: string) => void
 }
 
 interface GlobalActionsContextValue {
   /** Ações visíveis: as padrão (pagar/receber) primeiro, depois as da página na ordem registrada. */
-  actions: GlobalAction[]
+  actions: ResolvedAction[]
+}
+
+export interface UseGlobalActionsOptions<TContext> {
+  context?: TContext
+  /** Quando false (ex.: entidade ainda carregando), nenhuma ação é registrada. */
+  enabled?: boolean
 }
 
 // Dois contextos: quem registra ações (páginas) não deve re-renderizar
@@ -26,14 +33,14 @@ export function GlobalActionsProvider({
   defaultActions = DEFAULT_GLOBAL_ACTIONS,
 }: {
   children: React.ReactNode
-  defaultActions?: GlobalAction[]
+  defaultActions?: ResolvedAction[]
 }) {
   const [registered, setRegistered] = React.useState<
-    Record<string, GlobalAction[]>
+    Record<string, ResolvedAction[]>
   >({})
 
   const register = React.useCallback(
-    (sourceId: string, actions: GlobalAction[]) =>
+    (sourceId: string, actions: ResolvedAction[]) =>
       setRegistered((prev) => ({ ...prev, [sourceId]: actions })),
     []
   )
@@ -52,14 +59,20 @@ export function GlobalActionsProvider({
   const actions = React.useMemo(() => {
     const registeredActions = Object.values(registered).flat()
     const defaultIds = new Set(defaultActions.map((action) => action.id))
-    const overrides = new Map(
-      registeredActions
-        .filter((action) => defaultIds.has(action.id))
-        .map((action) => [action.id, action])
-    )
+    const overrides = new Map<string, ResolvedAction>()
+    const extra: ResolvedAction[] = []
 
-    // Uma página pode "sobrescrever" uma ação padrão (ex.: Receber com a carteira
-    // pré-selecionada): mantém a aparência da padrão e troca apenas o comportamento.
+    for (const action of registeredActions) {
+      const targetId = action.globalId ?? action.id
+      if (defaultIds.has(targetId)) {
+        overrides.set(targetId, action)
+      } else {
+        extra.push(action)
+      }
+    }
+
+    // Uma página pode "sobrescrever" uma ação padrão via `globalId` (ou mesmo `id`):
+    // mantém a aparência da padrão e troca apenas o comportamento.
     const merged = defaultActions.map((action) => {
       const override = overrides.get(action.id)
       if (!override) return action
@@ -68,12 +81,10 @@ export function GlobalActionsProvider({
         href: override.href,
         onClick: override.onClick,
         disabled: override.disabled,
-        hidden: override.hidden ?? action.hidden,
       }
     })
-    const extra = registeredActions.filter((action) => !defaultIds.has(action.id))
 
-    return [...merged, ...extra].filter((action) => !action.hidden)
+    return [...merged, ...extra]
   }, [registered, defaultActions])
 
   const value = React.useMemo(() => ({ actions }), [actions])
@@ -101,18 +112,54 @@ export function useGlobalActionsContext() {
   return ctx
 }
 
-/** Registra ações da página atual; removidas automaticamente ao desmontar. */
-export function useGlobalActions(actions: GlobalAction[]) {
+function getResolvedSignature(actions: ResolvedAction[]): string {
+  return actions
+    .map(
+      (action) =>
+        `${action.id}|${action.globalId ?? ""}|${typeof action.label === "string" ? action.label : ""}|${action.href ?? ""}|${action.disabled ? "1" : "0"}|${action.variant ?? ""}|${action.featured ? "1" : "0"}|${action.tone ?? ""}`
+    )
+    .join("::")
+}
+
+/**
+ * Registra ações estáticas da página atual no GlobalActionsProvider,
+ * resolvendo `hidden`, `disabled`, `href` e `onClick` contra `context`.
+ * Removidas automaticamente ao desmontar.
+ */
+export function useGlobalActions<TContext = void>(
+  actions: ActionInput<TContext>,
+  options?: UseGlobalActionsOptions<TContext>
+) {
   const controls = React.useContext(GlobalActionsControlsContext)
   if (!controls) {
-    throw new Error("useGlobalActions deve ser usado dentro de GlobalActionsProvider")
+    throw new Error(
+      "useGlobalActions deve ser usado dentro de GlobalActionsProvider"
+    )
   }
   const { register, unregister } = controls
   const sourceId = React.useId()
+  const enabled = options?.enabled ?? true
+  const context = options?.context as TContext
+
+  const contextRef = React.useRef<TContext>(context)
+  const lastSignatureRef = React.useRef<string | null>(null)
 
   React.useEffect(() => {
-    register(sourceId, actions)
-  }, [register, sourceId, actions])
+    contextRef.current = context
+    const resolved = enabled
+      ? resolveActions(actions, context, { contextRef })
+      : []
+    const signature = getResolvedSignature(resolved)
+    if (lastSignatureRef.current === signature) return
+    lastSignatureRef.current = signature
+    register(sourceId, resolved)
+  })
 
-  React.useEffect(() => () => unregister(sourceId), [unregister, sourceId])
+  React.useEffect(
+    () => () => {
+      lastSignatureRef.current = null
+      unregister(sourceId)
+    },
+    [unregister, sourceId]
+  )
 }

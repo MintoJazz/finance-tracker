@@ -27,6 +27,7 @@ export const sidebarConfig = {
     label: "Espaços",
     options: [] as SwitcherOption[],
     footerAction: {
+      id: "new-space",
       label: "Novo Espaço",
       icon: PlusIcon,
     } satisfies SidebarAction,

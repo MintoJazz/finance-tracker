@@ -1,13 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
-import { Plus } from "lucide-react";
 import { useGlobalActions } from "@/components/global-actions";
 import { FilterBadgesCarousel } from "@/components/filter-badges-carousel";
 import { InstallmentFilter } from "../../../components/installment-filter";
 import { InstallmentFilterModal } from "../../../components/installment-filter/modal";
 import { InstallmentSearchBar } from "../../../components/installment-filter/search-bar";
 import InstallmentTable from "../../../components/installment-table";
+import { INSTALLMENT_OVERVIEW_ACTIONS } from "../../../menu-actions";
 import { ArchiveInstallmentModalViewDesktop } from "../../archive-installment-modal";
 import type { InstallmentOverviewProps } from "../types";
 
@@ -27,18 +26,9 @@ export default function InstallmentsOverviewViewDesktop({
     isFilterOpen,
     setIsFilterOpen,
 }: InstallmentOverviewProps) {
-    const globalActions = useMemo(
-        () => [
-            {
-                id: "installments-new",
-                label: "Novo parcelamento",
-                icon: Plus,
-                onClick: onAddClick,
-            },
-        ],
-        [onAddClick]
-    );
-    useGlobalActions(globalActions);
+    useGlobalActions(INSTALLMENT_OVERVIEW_ACTIONS, {
+        context: { onCreate: onAddClick },
+    });
 
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 p-4 md:p-8">

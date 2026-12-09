@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import type { RowData } from "@tanstack/react-table"
 import { MoreHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,9 +16,10 @@ import {
 } from "@/components/ui/dropdown-menu"
 import type {
   ActionIcon,
-  DataTableRowActionsProps,
-  RowLike,
+  ActionsMenuProps,
+  ResolvedAction,
 } from "@/types/actions.types"
+import { resolveActionGroups, resolveActions } from "./resolve"
 
 export function renderActionIcon(
   icon?: ActionIcon | React.ReactNode,
@@ -37,13 +37,11 @@ export function renderActionIcon(
   return icon
 }
 
-export function DataTableRowActions<
-  TData extends RowData = any,
-  TContext = any,
->({
-  row,
+export function ActionsMenu<TContext = void>({
   actions,
   actionGroups,
+  resolvedActions,
+  resolvedGroups,
   context,
   onAction,
   trigger,
@@ -55,31 +53,23 @@ export function DataTableRowActions<
   align = "end",
   sideOffset = 4,
   contentClassName,
-}: DataTableRowActionsProps<TData, TContext>) {
-  const normalizedRow = React.useMemo(() => {
-    if (!row) return undefined
-    return typeof row === "object" && "original" in row
-      ? (row as RowLike<TData>)
-      : ({ original: row as TData } as RowLike<TData>)
-  }, [row])
-
-  const rawGroups = React.useMemo(() => {
-    if (actionGroups && actionGroups.length > 0) return actionGroups
-    if (actions && actions.length > 0) return [actions]
+}: ActionsMenuProps<TContext>) {
+  const visibleGroups = React.useMemo<ResolvedAction[][]>(() => {
+    if (resolvedGroups && resolvedGroups.length > 0) {
+      return resolvedGroups.filter((group) => group.length > 0)
+    }
+    if (resolvedActions && resolvedActions.length > 0) {
+      return [resolvedActions]
+    }
+    if (actionGroups && actionGroups.length > 0) {
+      return resolveActionGroups(actionGroups, context as TContext)
+    }
+    if (actions) {
+      const resolved = resolveActions(actions, context as TContext)
+      return resolved.length > 0 ? [resolved] : []
+    }
     return []
-  }, [actionGroups, actions])
-
-  const visibleGroups = React.useMemo(
-    () => {
-      if (!normalizedRow) return []
-      return rawGroups
-        .map((group) =>
-          group.filter((action) => !action.hidden?.(normalizedRow, context))
-        )
-        .filter((group) => group.length > 0)
-    },
-    [rawGroups, normalizedRow, context]
-  )
+  }, [resolvedGroups, resolvedActions, actionGroups, actions, context])
 
   if (visibleGroups.length === 0 && !header && !footer) return null
 
@@ -88,6 +78,7 @@ export function DataTableRowActions<
       variant="ghost"
       className="h-8 w-8 p-0"
       onClick={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
     >
       <span className="sr-only">Abrir menu</span>
       <MoreHorizontal className="h-4 w-4" />
@@ -106,6 +97,7 @@ export function DataTableRowActions<
         sideOffset={sideOffset}
         className={contentClassName ?? "w-fit"}
         onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => e.stopPropagation()}
       >
         {header && (
           <DropdownMenuGroup>
@@ -126,25 +118,20 @@ export function DataTableRowActions<
               )}
               {group.map((action, actionIndex) => {
                 const showSeparator =
-                  (action.separator || action.separatorBefore) &&
-                  actionIndex > 0
-                const isDisabled =
-                  typeof action.disabled === "function"
-                    ? action.disabled(normalizedRow!, context)
-                    : action.disabled
+                  Boolean(action.separatorBefore) && actionIndex > 0
 
                 return (
                   <React.Fragment key={action.id ?? actionIndex}>
                     {showSeparator && <DropdownMenuSeparator />}
                     <DropdownMenuItem
                       variant={action.variant}
-                      disabled={isDisabled}
+                      disabled={action.disabled}
                       render={
                         action.href ? <Link href={action.href} /> : undefined
                       }
                       onClick={() => {
-                        action.onClick?.(normalizedRow!, context as TContext)
-                        onAction?.(action, normalizedRow!, context)
+                        void action.onClick?.()
+                        onAction?.(action, context)
                       }}
                       className={
                         action.variant === "destructive"
@@ -177,5 +164,3 @@ export function DataTableRowActions<
     </DropdownMenu>
   )
 }
-
-export { DataTableRowActions as ActionsMenu }

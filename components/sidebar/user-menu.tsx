@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/sidebar"
 import { ChevronsUpDownIcon } from "lucide-react"
 import { onLogout } from "@/modules/auth/ui/actions/logout.action"
+import type { ResolvedAction } from "@/types/actions.types"
 import type { SidebarAction, SidebarUserProfile } from "./types"
 
 interface UserMenuProps {
@@ -23,7 +24,7 @@ export function UserMenu({ profile, actionGroups = [] }: UserMenuProps) {
   const [isPending, startTransition] = React.useTransition()
 
   const handleAction = React.useCallback(
-    (action: SidebarAction<SidebarUserProfile>) => {
+    (action: ResolvedAction) => {
       if (action.id === "logout") {
         startTransition(async () => {
           await onLogout()
@@ -52,7 +53,7 @@ export function UserMenu({ profile, actionGroups = [] }: UserMenuProps) {
     <SidebarMenu>
       <SidebarMenuItem>
         <ActionsMenu
-          row={profile}
+          context={profile}
           actionGroups={actionGroups}
           onAction={handleAction}
           side={isMobile ? "bottom" : "right"}

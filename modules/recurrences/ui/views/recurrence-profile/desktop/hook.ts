@@ -16,7 +16,7 @@ import type {
 import { useRecurrenceProfileData } from "../hooks/use-recurrence-profile-data";
 import { useRecurrenceCyclesData } from "../hooks/use-recurrence-cycles-data";
 import { useRecurrenceCycleFilters } from "@/modules/recurrences/ui/hooks/use-recurrence-cycle-filters";
-import type { RecurrenceCycleActionContext } from "@/modules/recurrences/ui/components/recurrence-cycle-table/actions";
+import type { RecurrenceCycleActionContext } from "@/modules/recurrences/ui/menu-actions";
 
 export function useRecurrenceProfileDesktop({
     balanceId,

@@ -4,9 +4,9 @@ import { DataTable } from "@/components/data-table";
 import type { Page } from "@/types/pagination.types";
 import type { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import {
-    RECURRENCE_ACTIONS,
+    RECURRENCE_LIST_ACTIONS,
     type RecurrenceActionContext,
-} from "../recurrence-actions-drawer";
+} from "../../menu-actions";
 import { RECURRENCE_COLUMNS } from "./columns";
 import EmptyRecurrenceTable from "./empty";
 
@@ -40,7 +40,7 @@ export default function RecurrenceTable({
         <DataTable
             data={data.data}
             columns={RECURRENCE_COLUMNS}
-            rowActions={RECURRENCE_ACTIONS}
+            rowActions={RECURRENCE_LIST_ACTIONS}
             actionContext={actionContext}
             showHeader={false}
             manualPagination

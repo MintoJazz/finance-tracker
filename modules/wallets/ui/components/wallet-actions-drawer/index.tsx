@@ -2,15 +2,18 @@
 
 import * as React from "react";
 import { ActionsDrawer } from "@/components/actions/drawer";
-import { RowAction } from "@/types/actions.types";
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
-import { WALLET_ACTIONS, WalletActionContext } from "./actions";
+import type { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import {
+    WALLET_LIST_ACTIONS,
+    type WalletActionContext,
+    type WalletItemAction,
+} from "../../menu-actions";
 import { WalletActionsDrawerHeader } from "./header";
 
 export interface WalletActionsDrawerProps {
     wallet?: WalletSummary | null;
     context?: WalletActionContext;
-    actions?: RowAction<WalletSummary, WalletActionContext>[];
+    actions?: WalletItemAction[];
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     trigger?: React.ReactElement | null;
@@ -19,18 +22,22 @@ export interface WalletActionsDrawerProps {
 export function WalletActionsDrawer({
     wallet,
     context,
-    actions = WALLET_ACTIONS,
+    actions = WALLET_LIST_ACTIONS,
     open,
     onOpenChange,
     trigger,
 }: WalletActionsDrawerProps) {
+    const itemContext = React.useMemo(
+        () => (wallet && context ? { ...context, item: wallet } : undefined),
+        [wallet, context]
+    );
+
     return (
         <ActionsDrawer
             open={open}
             onOpenChange={onOpenChange}
-            row={wallet ?? undefined}
-            actions={actions}
-            context={context}
+            actions={itemContext ? actions : []}
+            context={itemContext}
             trigger={trigger}
             header={
                 wallet ? <WalletActionsDrawerHeader wallet={wallet} /> : null
@@ -40,5 +47,5 @@ export function WalletActionsDrawer({
 }
 
 export default WalletActionsDrawer;
-export * from "./actions";
+export * from "../../menu-actions";
 export * from "./header";

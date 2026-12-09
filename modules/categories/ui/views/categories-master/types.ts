@@ -1,6 +1,6 @@
 import type { DateRange } from "react-day-picker";
 import type { CategoryItem, CategoryTreeDTO } from "@/modules/categories/models/category.schema";
-import type { CategoryActionContext } from "@/modules/categories/ui/components/category-actions";
+import type { CategoryActionContext } from "@/modules/categories/ui/menu-actions";
 import type { ArchiveCategoryModalProps } from "@/modules/categories/ui/views/archive-category-modal/types";
 
 export interface CategoriesMasterCommonProps {

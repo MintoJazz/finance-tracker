@@ -9,7 +9,7 @@ import type {
 import type { ArchiveRecurrenceModalProps } from "../archive-recurrence-modal/types";
 import type { RestoreRecurrenceModalProps } from "../restore-recurrence-modal/types";
 import type { RecurrenceProfile } from "@/modules/recurrences/models/schemas/recurrence-profile.schema";
-import type { RecurrenceCycleActionContext } from "@/modules/recurrences/ui/components/recurrence-cycle-table/actions";
+import type { RecurrenceCycleActionContext } from "@/modules/recurrences/ui/menu-actions";
 import type { RecurrenceCycleFilterBadgeKey } from "@/modules/recurrences/ui/hooks/use-recurrence-cycle-filters";
 
 export interface RecurrenceProfileInput {

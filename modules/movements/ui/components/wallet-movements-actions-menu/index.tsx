@@ -3,7 +3,10 @@
 import * as React from "react";
 import { ActionsDrawer } from "@/components/actions/drawer";
 import { WalletMovement } from "@/modules/movements/models/wallet-movement.schema";
-import { MOVEMENT_ACTIONS, MovementActionContext } from "./actions";
+import {
+    MOVEMENT_LIST_ACTIONS,
+    type MovementActionContext,
+} from "../../menu-actions";
 import { WalletMovementActionsDrawerHeader } from "./header";
 
 export interface WalletMovementActionsDrawerProps {
@@ -21,13 +24,17 @@ export function WalletMovementActionsDrawer({
     onOpenChange,
     trigger,
 }: WalletMovementActionsDrawerProps) {
+    const itemContext = React.useMemo(
+        () => (movement ? { ...context, item: movement } : undefined),
+        [movement, context]
+    );
+
     return (
         <ActionsDrawer
             open={open}
             onOpenChange={onOpenChange}
-            row={movement ?? undefined}
-            actions={MOVEMENT_ACTIONS}
-            context={context}
+            actions={itemContext ? MOVEMENT_LIST_ACTIONS : []}
+            context={itemContext}
             trigger={trigger}
             header={
                 movement ? (
@@ -39,5 +46,5 @@ export function WalletMovementActionsDrawer({
 }
 
 export default WalletMovementActionsDrawer;
-export * from "./actions";
+export * from "../../menu-actions";
 export * from "./header";

@@ -1,52 +1,70 @@
 import type { ComponentType, ReactElement, ReactNode } from "react"
-import type { Row, RowData } from "@tanstack/react-table"
-
-export type RowLike<TData> = Row<TData> | { original: TData }
 
 export type ActionIcon = ComponentType<{ className?: string }>
 
-export interface RowAction<
-  TData extends RowData = RowData,
-  TContext = unknown,
-> {
-  id?: string
+/**
+ * Definição estática e agnóstica de uma ação de menu ou página.
+ * Recebe apenas um `TContext` (que pode ser `void`, só callbacks, ou `{ item, ...handlers }`),
+ * sem acoplamento a tabela ou `Row<TData>`.
+ */
+export interface Action<TContext = void> {
+  id: string
+  /**
+   * Quando registrada no GlobalActionsProvider, substitui a ação padrão com este id
+   * (ex.: `"pay"` ou `"receive"`), mantendo o `id` original em menus comuns.
+   */
+  globalId?: string
+  label: string | ReactNode
+  icon?: ActionIcon | ReactNode
+  href?: string | ((context: TContext) => string)
+  shortcut?: string
+  hidden?: boolean | ((context: TContext) => boolean)
+  disabled?: boolean | ((context: TContext) => boolean)
+  onClick?: (context: TContext) => void | Promise<void>
+  variant?: "default" | "destructive"
+  separatorBefore?: boolean
+  confirmTitle?: string
+  confirmDescription?: string
+  /** No drawer mobile global, aparece como bloco vertical em destaque. */
+  featured?: boolean
+  /** Tom de destaque para ações `featured` (cor do ícone e da borda). */
+  tone?: "positive" | "negative"
+}
+
+export type ActionCatalog<TContext = void> = Record<string, Action<TContext>>
+
+export type ActionInput<TContext = void> =
+  | Action<TContext>[]
+  | ActionCatalog<TContext>
+
+/**
+ * Ação já avaliada contra um `context` (pronta para renderização).
+ * Consumida por ActionsMenu, ActionsDrawer, QuickActions e GlobalActionsProvider.
+ */
+export interface ResolvedAction {
+  id: string
+  globalId?: string
   label: string | ReactNode
   icon?: ActionIcon | ReactNode
   href?: string
   shortcut?: string
-  hidden?: (row: RowLike<TData>, context?: TContext) => boolean
-  disabled?: boolean | ((row: RowLike<TData>, context?: TContext) => boolean)
-  onClick?: (row: RowLike<TData>, context: TContext) => void | Promise<void>
+  disabled?: boolean
+  onClick?: () => void | Promise<void>
   variant?: "default" | "destructive"
-  separator?: boolean
   separatorBefore?: boolean
   confirmTitle?: string
   confirmDescription?: string
+  featured?: boolean
+  tone?: "positive" | "negative"
 }
 
-export type ActionRow<
-  TData extends RowData = RowData,
-  TContext = unknown,
-> = RowAction<TData, TContext>
-
-export type ActionCatalog<
-  TData extends RowData = RowData,
-  TContext = unknown,
-> = Record<string, RowAction<TData, TContext>>
-
-export interface DataTableRowActionsProps<
-  TData extends RowData = RowData,
-  TContext = unknown,
-> {
-  row?: RowLike<TData> | TData
-  actions?: RowAction<TData, TContext>[]
-  actionGroups?: RowAction<TData, TContext>[][]
+export interface ActionsMenuProps<TContext = void> {
+  actions?: ActionInput<TContext>
+  actionGroups?: Action<TContext>[][]
+  resolvedActions?: ResolvedAction[]
+  resolvedGroups?: ResolvedAction[][]
   context?: TContext
-  onAction?: (
-    action: RowAction<TData, TContext>,
-    row: RowLike<TData>,
-    context?: TContext
-  ) => void
+  onAction?: (action: ResolvedAction, context?: TContext) => void
   trigger?: ReactElement
   children?: ReactNode
   label?: string | ReactNode
@@ -57,8 +75,3 @@ export interface DataTableRowActionsProps<
   sideOffset?: number
   contentClassName?: string
 }
-
-export type ActionsMenuProps<
-  TData extends RowData = RowData,
-  TContext = unknown,
-> = DataTableRowActionsProps<TData, TContext>

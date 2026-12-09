@@ -1,13 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
 import { useGlobalActions } from "@/components/global-actions";
-import { Archive, Plus } from "lucide-react";
 import { FilterBadgesCarousel } from "@/components/filter-badges-carousel";
 import { RecurrenceFilter } from "../../../components/recurrence-filter";
 import { RecurrenceFilterModal } from "../../../components/recurrence-filter/modal";
 import { RecurrenceSearchBar } from "../../../components/recurrence-filter/search-bar";
 import RecurrenceTable from "../../../components/recurrence-table";
+import { RECURRENCE_OVERVIEW_ACTIONS } from "../../../menu-actions";
 import { ArchiveRecurrenceModalViewDesktop } from "../../archive-recurrence-modal";
 import type { RecurrenceOverviewProps } from "../types";
 
@@ -27,24 +26,9 @@ export default function RecurrencesOverviewViewDesktop({
     isFilterOpen,
     setIsFilterOpen,
 }: RecurrenceOverviewProps) {
-    const globalActions = useMemo(
-        () => [
-            {
-                id: "recurrences-new",
-                label: "Nova recorrência",
-                icon: Plus,
-                onClick: onAddClick,
-            },
-            {
-                id: "recurrences-archived",
-                label: "Recorrências arquivadas",
-                icon: Archive,
-                href: "/recurrences/archived",
-            },
-        ],
-        [onAddClick]
-    );
-    useGlobalActions(globalActions);
+    useGlobalActions(RECURRENCE_OVERVIEW_ACTIONS, {
+        context: { onCreate: onAddClick },
+    });
 
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 p-4 md:p-8">

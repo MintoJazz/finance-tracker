@@ -3,10 +3,10 @@
 import * as React from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import type { RowData } from "@tanstack/react-table"
 import { MoreHorizontal } from "lucide-react"
 import { ActionsDrawer } from "@/components/actions/drawer"
 import { ActionsMenu, renderActionIcon } from "@/components/actions/menu"
+import { resolveActions } from "@/components/actions/resolve"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,18 +19,10 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useIsDesktop } from "@/hooks/use-breakpoint"
 import { cn } from "@/lib/utils"
-import type {
-  ActionCatalog,
-  RowAction,
-  RowLike,
-} from "@/types/actions.types"
+import type { ActionInput, ResolvedAction } from "@/types/actions.types"
 
-export interface QuickActionsProps<
-  TData extends RowData = RowData,
-  TContext = unknown,
-> {
-  row: TData | RowLike<TData>
-  actions: ActionCatalog<TData, TContext> | RowAction<TData, TContext>[]
+export interface QuickActionsProps<TContext = void> {
+  actions: ActionInput<TContext>
   context?: TContext
   optionsHeader?: React.ReactNode
   optionsLabel?: React.ReactNode
@@ -53,32 +45,18 @@ const QUICK_ACTION_CARD_ROW =
 const QUICK_ACTION_DESTRUCTIVE_CLASSNAME =
   "text-destructive hover:bg-destructive/10 dark:hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40"
 
-interface QuickActionCardProps<
-  TData extends RowData = RowData,
-  TContext = unknown,
-> {
-  action: RowAction<TData, TContext>
-  row: RowLike<TData>
-  context?: TContext
+interface QuickActionCardProps {
+  action: ResolvedAction
   isRowLayout?: boolean
-  onConfirmRequest: (action: RowAction<TData, TContext>) => void
+  onConfirmRequest: (action: ResolvedAction) => void
 }
 
-function QuickActionCard<
-  TData extends RowData = RowData,
-  TContext = unknown,
->({
+function QuickActionCard({
   action,
-  row,
-  context,
   isRowLayout = false,
   onConfirmRequest,
-}: QuickActionCardProps<TData, TContext>) {
-  const isDisabled = Boolean(
-    typeof action.disabled === "function"
-      ? action.disabled(row, context)
-      : action.disabled
-  )
+}: QuickActionCardProps) {
+  const isDisabled = Boolean(action.disabled)
   const isDestructive = action.variant === "destructive"
   const requiresConfirmation = Boolean(
     action.confirmTitle || action.confirmDescription
@@ -121,7 +99,7 @@ function QuickActionCard<
         aria-label={ariaLabel}
         className={cardClassName}
         onClick={() => {
-          void action.onClick?.(row, context as TContext)
+          void action.onClick?.()
         }}
       >
         {content}
@@ -140,7 +118,7 @@ function QuickActionCard<
           onConfirmRequest(action)
           return
         }
-        void action.onClick?.(row, context as TContext)
+        void action.onClick?.()
       }}
     >
       {content}
@@ -182,11 +160,7 @@ const OptionsCardTrigger = React.forwardRef<
 })
 OptionsCardTrigger.displayName = "OptionsCardTrigger"
 
-export function QuickActions<
-  TData extends RowData = RowData,
-  TContext = unknown,
->({
-  row,
+export function QuickActions<TContext = void>({
   actions,
   context,
   optionsHeader,
@@ -194,38 +168,19 @@ export function QuickActions<
   optionsContentClassName,
   optionsTriggerLabel = "Opções",
   className,
-}: QuickActionsProps<TData, TContext>) {
+}: QuickActionsProps<TContext>) {
   const isDesktop = useIsDesktop()
   const router = useRouter()
-  const [confirmingAction, setConfirmingAction] = React.useState<RowAction<
-    TData,
-    TContext
-  > | null>(null)
+  const [confirmingAction, setConfirmingAction] =
+    React.useState<ResolvedAction | null>(null)
 
-  const normalizedRow = React.useMemo(() => {
-    if (!row) return undefined
-    return typeof row === "object" && "original" in row
-      ? (row as RowLike<TData>)
-      : ({ original: row as TData } as RowLike<TData>)
-  }, [row])
+  const visibleActions = React.useMemo(
+    () => resolveActions(actions, context as TContext),
+    [actions, context]
+  )
 
-  const actionList = React.useMemo<RowAction<TData, TContext>[]>(() => {
-    if (Array.isArray(actions)) return actions
-    return Object.values(actions) as RowAction<TData, TContext>[]
-  }, [actions])
+  if (visibleActions.length === 0) return null
 
-  const visibleActions = React.useMemo(() => {
-    if (!normalizedRow) return []
-    return actionList.filter(
-      (action) => !action.hidden?.(normalizedRow, context)
-    )
-  }, [actionList, normalizedRow, context])
-
-  if (!normalizedRow || visibleActions.length === 0) return null
-
-  // Se houver mais de 3 ações, os 2 primeiros slots ficam em evidência e o 3º vira "Opções".
-  // Se houver exatamente 3 ações, todas cabem nos 3 slots sem precisar do botão de "Opções".
-  // Se houver 1 ou 2 ações, elas ficam em row cobrindo a área disponível.
   const hasOverflow = visibleActions.length > 3
   const primaryActions = hasOverflow
     ? visibleActions.slice(0, MAX_PRIMARY_SLOTS)
@@ -244,7 +199,7 @@ export function QuickActions<
     if (!confirmingAction) return
     const targetAction = confirmingAction
     setConfirmingAction(null)
-    void targetAction.onClick?.(normalizedRow, context as TContext)
+    void targetAction.onClick?.()
     if (targetAction.href) {
       router.push(targetAction.href)
     }
@@ -257,8 +212,6 @@ export function QuickActions<
           <QuickActionCard
             key={action.id ?? index}
             action={action}
-            row={normalizedRow}
-            context={context}
             isRowLayout={isRowLayout}
             onConfirmRequest={setConfirmingAction}
           />
@@ -267,16 +220,12 @@ export function QuickActions<
         {showOptions &&
           (isDesktop ? (
             <ActionsMenu
-              row={normalizedRow}
-              actions={overflowActions}
-              context={context}
+              resolvedActions={overflowActions}
               trigger={optionsTrigger}
             />
           ) : (
             <ActionsDrawer
-              row={normalizedRow}
-              actions={visibleActions}
-              context={context}
+              resolvedActions={visibleActions}
               trigger={optionsTrigger}
               header={optionsHeader}
               label={optionsLabel}

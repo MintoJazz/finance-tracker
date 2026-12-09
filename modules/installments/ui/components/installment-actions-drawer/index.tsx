@@ -2,15 +2,18 @@
 
 import * as React from "react";
 import { ActionsDrawer } from "@/components/actions/drawer";
-import type { RowAction } from "@/types/actions.types";
 import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";
-import { INSTALLMENT_ACTIONS, type InstallmentActionContext } from "./actions";
+import {
+    INSTALLMENT_LIST_ACTIONS,
+    type InstallmentActionContext,
+    type InstallmentItemAction,
+} from "../../menu-actions";
 import { InstallmentActionsDrawerHeader } from "./header";
 
 export interface InstallmentActionsDrawerProps {
     installment?: InstallmentListItem | null;
     context?: InstallmentActionContext;
-    actions?: RowAction<InstallmentListItem, InstallmentActionContext>[];
+    actions?: InstallmentItemAction[];
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     trigger?: React.ReactElement | null;
@@ -19,18 +22,25 @@ export interface InstallmentActionsDrawerProps {
 export function InstallmentActionsDrawer({
     installment,
     context,
-    actions = INSTALLMENT_ACTIONS,
+    actions = INSTALLMENT_LIST_ACTIONS,
     open,
     onOpenChange,
     trigger = null,
 }: InstallmentActionsDrawerProps) {
+    const itemContext = React.useMemo(
+        () =>
+            installment && context
+                ? { ...context, item: installment }
+                : undefined,
+        [installment, context]
+    );
+
     return (
         <ActionsDrawer
             open={open}
             onOpenChange={onOpenChange}
-            row={installment ?? undefined}
-            actions={actions}
-            context={context}
+            actions={itemContext ? actions : []}
+            context={itemContext}
             trigger={trigger}
             header={
                 installment ? (
@@ -42,5 +52,5 @@ export function InstallmentActionsDrawer({
 }
 
 export default InstallmentActionsDrawer;
-export * from "./actions";
+export * from "../../menu-actions";
 export * from "./header";

@@ -3,7 +3,7 @@ import { CARD_COLUMNS } from "./columns";
 import { DataTable } from "@/components/data-table";
 import { Page } from "@/types/pagination.types";
 import EmptyCardTable from "./empty";
-import { CardActionContext, CARD_ACTIONS } from "../card-actions-drawer";
+import { CardActionContext, CARD_LIST_ACTIONS } from "../../menu-actions";
 
 interface Props {
     data: Page<CardSummary>;
@@ -19,7 +19,7 @@ export default function CardTable({ data, actionContext, setPage, setPageSize }:
         <DataTable
             {...data}
             columns={CARD_COLUMNS}
-            rowActions={CARD_ACTIONS}
+            rowActions={CARD_LIST_ACTIONS}
             actionContext={actionContext}
             showHeader={false}
             manualPagination

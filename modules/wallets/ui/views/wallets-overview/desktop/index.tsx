@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
 import { useGlobalActions } from "@/components/global-actions";
-import { Archive, Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
 } from "@/components/ui/input-group";
 import WalletTable from "../../../components/wallet-table";
+import { WALLET_OVERVIEW_ACTIONS } from "../../../menu-actions";
 import { WalletOverviewProps } from "../types";
 import { ArchiveWalletModalViewDesktop } from "../../archive-wallet-modal";
 
@@ -22,24 +22,9 @@ export default function WalletsOverviewViewDesktop({
 }: WalletOverviewProps) {
     const { searchProps } = filterContext;
 
-    const globalActions = useMemo(
-        () => [
-            {
-                id: "wallets-new",
-                label: "Nova carteira",
-                icon: Plus,
-                onClick: onAddClick,
-            },
-            {
-                id: "wallets-archived",
-                label: "Carteiras arquivadas",
-                icon: Archive,
-                href: "/wallets/archived",
-            },
-        ],
-        [onAddClick]
-    );
-    useGlobalActions(globalActions);
+    useGlobalActions(WALLET_OVERVIEW_ACTIONS, {
+        context: { onCreate: onAddClick },
+    });
 
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 md:p-8">

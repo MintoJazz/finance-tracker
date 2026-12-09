@@ -4,12 +4,12 @@ import * as React from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 
 import { getActionsColumn, getSelectionColumn } from "./columns"
-import type { RowAction } from "./types"
+import type { DataTableRowAction } from "./types"
 
 interface UseDataTableColumnsOptions<TData, TValue, TContext> {
   columns: ColumnDef<TData, TValue>[]
   enableRowSelection: boolean
-  rowActions?: RowAction<TData, TContext>[]
+  rowActions?: DataTableRowAction<TData, TContext>[]
   actionContext?: TContext
 }
 

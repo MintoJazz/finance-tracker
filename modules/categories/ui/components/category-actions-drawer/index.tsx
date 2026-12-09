@@ -2,9 +2,12 @@
 
 import * as React from "react";
 import { ActionsDrawer } from "@/components/actions/drawer";
-import type { RowAction } from "@/types/actions.types";
 import type { CategoryItem } from "@/modules/categories/models/category.schema";
-import { CATEGORY_ACTIONS, type CategoryActionContext } from "../category-actions";
+import {
+  CATEGORY_LIST_ACTIONS,
+  type CategoryActionContext,
+  type CategoryItemAction,
+} from "../../menu-actions";
 import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
 import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge";
 import { cn } from "@/lib/utils";
@@ -12,7 +15,7 @@ import { cn } from "@/lib/utils";
 export interface CategoryActionsDrawerProps {
   category?: CategoryItem | null;
   context?: CategoryActionContext;
-  actions?: RowAction<CategoryItem, CategoryActionContext>[];
+  actions?: CategoryItemAction[];
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   trigger?: React.ReactElement | null;
@@ -49,18 +52,22 @@ export function CategoryActionsDrawerHeader({ category }: { category: CategoryIt
 export function CategoryActionsDrawer({
   category,
   context,
-  actions = CATEGORY_ACTIONS,
+  actions = CATEGORY_LIST_ACTIONS,
   open,
   onOpenChange,
   trigger,
 }: CategoryActionsDrawerProps) {
+  const itemContext = React.useMemo(
+    () => (category && context ? { ...context, item: category } : undefined),
+    [category, context]
+  );
+
   return (
     <ActionsDrawer
       open={open}
       onOpenChange={onOpenChange}
-      row={category ?? undefined}
-      actions={actions}
-      context={context}
+      actions={itemContext ? actions : []}
+      context={itemContext}
       trigger={trigger}
       header={category ? <CategoryActionsDrawerHeader category={category} /> : null}
     />

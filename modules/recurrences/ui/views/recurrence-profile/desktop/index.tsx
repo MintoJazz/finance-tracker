@@ -10,7 +10,8 @@ import { RecurrenceCycleSidebarFilter } from "@/modules/recurrences/ui/component
 import { RecurrenceCycleTable } from "@/modules/recurrences/ui/components/recurrence-cycle-table";
 import { ArchiveRecurrenceModalViewDesktop } from "../../archive-recurrence-modal";
 import { RestoreRecurrenceModalViewDesktop } from "../../restore-recurrence-modal";
-import { useRecurrenceProfileGlobalActions } from "../hooks/use-recurrence-profile-global-actions";
+import { useGlobalActions } from "@/components/global-actions";
+import { RECURRENCE_PROFILE_ACTIONS } from "@/modules/recurrences/ui/menu-actions";
 import type { RecurrenceProfileDesktopProps } from "../types";
 
 export function RecurrenceProfileDesktopView({
@@ -42,13 +43,20 @@ export function RecurrenceProfileDesktopView({
     onRestoreRecurrence,
     restoreContext,
 }: RecurrenceProfileDesktopProps) {
-    useRecurrenceProfileGlobalActions(profile, {
-        onEdit: onEditRecurrence,
-        onAdjustAmount,
-        onAdjustDeadlines,
-        onToggleActive: onToggleActiveRecurrence,
-        onArchive: onArchiveRecurrence,
-        onRestore: onRestoreRecurrence,
+    useGlobalActions(RECURRENCE_PROFILE_ACTIONS, {
+        context: profile
+            ? {
+                  item: profile,
+                  onEdit: onEditRecurrence,
+                  onAdjustAmount,
+                  onAdjustDeadlines,
+                  onActivate: onToggleActiveRecurrence,
+                  onDeactivate: onToggleActiveRecurrence,
+                  onArchive: onArchiveRecurrence,
+                  onRestore: onRestoreRecurrence,
+              }
+            : undefined,
+        enabled: Boolean(profile),
     });
 
     if (profileError) {

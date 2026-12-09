@@ -15,11 +15,11 @@ import type { CategoryBasicInfoDTO } from "@/modules/categories/models/category-
 import type { CategoryItem } from "@/modules/categories/models/category.schema";
 import { CategoriesMasterFilter } from "@/modules/categories/ui/components/categories-master-filter";
 import { CategoryActionsDrawer } from "@/modules/categories/ui/components/category-actions-drawer";
-import { DataTableRowActions } from "@/components/actions/menu";
+import { ActionsMenu } from "@/components/actions/menu";
 import {
-  CATEGORY_ACTIONS,
+  CATEGORY_LIST_ACTIONS,
   type CategoryActionContext,
-} from "@/modules/categories/ui/components/category-actions";
+} from "@/modules/categories/ui/menu-actions";
 import { archiveCategoryAction } from "@/modules/categories/ui/actions/archive-category.action";
 import { archiveSubcategoryAction } from "@/modules/categories/ui/actions/archive-subcategory.action";
 import {
@@ -320,10 +320,9 @@ export function CategoryDetailHeader({
         {/* Direita: Ações da Categoria no Desktop */}
         {rowLikeCategory && (
           <div className="flex items-center gap-2 shrink-0">
-            <DataTableRowActions
-              row={{ original: rowLikeCategory }}
-              actions={CATEGORY_ACTIONS}
-              context={actionContext}
+            <ActionsMenu
+              actions={CATEGORY_LIST_ACTIONS}
+              context={{ ...actionContext, item: rowLikeCategory }}
               trigger={
                 <Button
                   type="button"

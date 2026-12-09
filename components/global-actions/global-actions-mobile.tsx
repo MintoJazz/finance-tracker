@@ -2,15 +2,14 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ChevronRight, MoreVertical } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { ChevronRight } from "lucide-react"
 import { ActionsDrawer } from "@/components/actions/drawer"
 import { renderActionIcon } from "@/components/actions/menu"
 import { useCurrentTitle } from "@/components/header/use-current-title"
 import { cn } from "@/lib/utils"
+import type { ResolvedAction } from "@/types/actions.types"
 import { useGlobalActionsContext } from "./context"
-import type { GlobalAction } from "./types"
-import { GLOBAL_ACTIONS_ROW } from "./utils"
+import { PageActionsFab } from "./page-actions-fab"
 
 const TONE_STYLES = {
   positive: {
@@ -27,7 +26,7 @@ function FeaturedTile({
   action,
   onSelect,
 }: {
-  action: GlobalAction
+  action: ResolvedAction
   onSelect: () => void
 }) {
   const tone = action.tone ? TONE_STYLES[action.tone] : null
@@ -73,7 +72,7 @@ function ListItem({
   primary,
   onSelect,
 }: {
-  action: GlobalAction
+  action: ResolvedAction
   primary: boolean
   onSelect: () => void
 }) {
@@ -138,7 +137,6 @@ export function GlobalActionsMobile() {
   return (
     <div className="md:hidden">
       <ActionsDrawer
-        row={GLOBAL_ACTIONS_ROW}
         open={open}
         onOpenChange={setOpen}
         header={
@@ -155,15 +153,7 @@ export function GlobalActionsMobile() {
             </div>
           ) : undefined
         }
-        trigger={
-          <Button
-            size="icon"
-            aria-label="Abrir ações"
-            className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 size-14 rounded-full shadow-lg"
-          >
-            <MoreVertical className="size-6" />
-          </Button>
-        }
+        trigger={<PageActionsFab open={open} />}
       >
         {list.length > 0 && (
           <section className="mt-1 flex flex-col gap-2">

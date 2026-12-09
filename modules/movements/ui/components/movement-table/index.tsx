@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { DataTable, RowAction } from "@/components/data-table";
+import { DataTable, type DataTableRowAction } from "@/components/data-table";
 import { Page } from "@/types/pagination.types";
 import { WalletMovement } from "@/modules/movements/models/wallet-movement.schema";
 import { MovementTableSkeleton } from "../skeletons/movement-table-skeleton";
@@ -17,7 +17,7 @@ export interface MovementTableProps<TContext = unknown> {
     data: Page<WalletMovement> | null;
     isLoading?: boolean;
     paginationContext: MovementTablePaginationContext;
-    rowActions?: RowAction<WalletMovement, TContext>[];
+    rowActions?: DataTableRowAction<WalletMovement, TContext>[];
     actionContext?: TContext;
     loadingMessage?: string;
     children?: React.ReactNode;

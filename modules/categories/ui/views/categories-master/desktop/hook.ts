@@ -9,7 +9,7 @@ import {
   findCategoryInTree,
 } from "@/modules/categories/models/category.schema";
 import type { CategoriesMasterDesktopProps } from "../types";
-import type { CategoryActionContext } from "@/modules/categories/ui/components/category-actions";
+import type { CategoryActionContext } from "@/modules/categories/ui/menu-actions";
 import { archiveCategoryAction } from "@/modules/categories/ui/actions/archive-category.action";
 import { archiveSubcategoryAction } from "@/modules/categories/ui/actions/archive-subcategory.action";
 import { useCategoriesMasterList } from "../hooks/use-categories-master-list";

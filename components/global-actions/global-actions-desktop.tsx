@@ -6,7 +6,6 @@ import { MoreHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ActionsMenu, renderActionIcon } from "@/components/actions/menu"
 import { useGlobalActionsContext } from "./context"
-import { GLOBAL_ACTIONS_ROW, toRowActions } from "./utils"
 
 const MAX_PRIMARY_SLOTS = 3
 
@@ -37,8 +36,7 @@ export function GlobalActionsDesktop() {
 
       {overflow.length > 0 && (
         <ActionsMenu
-          row={GLOBAL_ACTIONS_ROW}
-          actions={toRowActions(overflow)}
+          resolvedActions={overflow}
           trigger={
             <Button variant="outline" size="icon-sm" aria-label="Mais ações">
               <MoreHorizontal className="size-4" />

@@ -6,7 +6,7 @@ import {
     MovementEntryFilters,
     MovementEntryScope,
 } from "@/modules/movements/models/movement-entry.schema";
-import { RowAction } from "@/components/data-table";
+import type { DataTableRowAction } from "@/components/data-table";
 
 export interface CycleStatementInput<TContext = unknown> {
     balanceId: number;
@@ -16,7 +16,7 @@ export interface CycleStatementInput<TContext = unknown> {
     initialMovements?: Page<MovementEntry> | null;
     onNavigateCycle?: (range: CycleRange) => void;
     onOpenFilters?: () => void; // Disparo para a viewport pai abrir o drawer no mobile!
-    rowActions?: RowAction<MovementEntry, TContext>[];
+    rowActions?: DataTableRowAction<MovementEntry, TContext>[];
     actionContext?: TContext;
     onSelectEntry?: (entry: MovementEntry) => void;
 }
@@ -38,7 +38,7 @@ export interface CycleStatementDesktopProps<TContext = unknown> {
         setPageSize: (size: number) => void;
     };
     scope: MovementEntryScope;
-    rowActions?: RowAction<MovementEntry, TContext>[];
+    rowActions?: DataTableRowAction<MovementEntry, TContext>[];
     actionContext?: TContext;
 }
 

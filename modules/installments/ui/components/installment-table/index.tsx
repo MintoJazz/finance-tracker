@@ -4,9 +4,9 @@ import { DataTable } from "@/components/data-table";
 import type { Page } from "@/types/pagination.types";
 import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";
 import {
-    INSTALLMENT_ACTIONS,
+    INSTALLMENT_LIST_ACTIONS,
     type InstallmentActionContext,
-} from "../installment-actions-drawer";
+} from "../../menu-actions";
 import { INSTALLMENT_COLUMNS } from "./columns";
 import EmptyInstallmentTable from "./empty";
 
@@ -40,7 +40,7 @@ export default function InstallmentTable({
         <DataTable
             data={data.data}
             columns={INSTALLMENT_COLUMNS}
-            rowActions={INSTALLMENT_ACTIONS}
+            rowActions={INSTALLMENT_LIST_ACTIONS}
             actionContext={actionContext}
             showHeader={false}
             manualPagination

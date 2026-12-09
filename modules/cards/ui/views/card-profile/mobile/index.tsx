@@ -14,7 +14,8 @@ import { getHashColorStyle } from "@/lib/avatar-utils";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { CardLimitProgress } from "@/modules/cards/ui/components/card-profile/card-limit-progress";
-import { useCardProfileGlobalActions } from "../hooks/use-card-profile-global-actions";
+import { useGlobalActions } from "@/components/global-actions";
+import { CARD_PROFILE_ACTIONS } from "@/modules/cards/ui/menu-actions";
 import { CardProfileSkeleton } from "@/modules/cards/ui/components/card-profile/skeletons/profile-skeleton";
 import { ArchiveCardModalViewMobile } from "../../archive-card-modal";
 import { RestoreCardModalViewMobile } from "../../restore-card-modal";
@@ -38,7 +39,10 @@ export default function CardProfileViewMobile({
     clearFilters,
 }: CardProfileMobileProps) {
     const [isVisible, setIsVisible] = useState(true);
-    useCardProfileGlobalActions(profile, cardActionsContext);
+    useGlobalActions(CARD_PROFILE_ACTIONS, {
+        context: profile ? { ...cardActionsContext, item: profile } : undefined,
+        enabled: Boolean(profile),
+    });
 
     if (profileError) {
         return (

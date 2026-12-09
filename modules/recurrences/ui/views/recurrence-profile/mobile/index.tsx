@@ -8,7 +8,8 @@ import { RecurrenceCycleNavigatorMobile } from "@/modules/recurrences/ui/compone
 import { RecurrenceCycleList } from "@/modules/recurrences/ui/components/recurrence-cycle-list";
 import { RecurrenceProfileCard } from "@/modules/recurrences/ui/components/recurrence-profile-card";
 import { RecurrenceCycleFilterDrawer } from "@/modules/recurrences/ui/components/recurrence-cycle-filter/drawer";
-import { useRecurrenceProfileGlobalActions } from "../hooks/use-recurrence-profile-global-actions";
+import { useGlobalActions } from "@/components/global-actions";
+import { RECURRENCE_PROFILE_ACTIONS } from "@/modules/recurrences/ui/menu-actions";
 import { ArchiveRecurrenceModalViewMobile } from "../../archive-recurrence-modal";
 import { RestoreRecurrenceModalViewMobile } from "../../restore-recurrence-modal";
 import type { RecurrenceProfileMobileProps } from "../types";
@@ -47,13 +48,20 @@ export default function RecurrenceProfileViewMobile({
     restoreContext,
     onSelectCycle,
 }: RecurrenceProfileMobileProps) {
-    useRecurrenceProfileGlobalActions(profile, {
-        onEdit: onEditRecurrence,
-        onAdjustAmount,
-        onAdjustDeadlines,
-        onToggleActive: onToggleActiveRecurrence,
-        onArchive: onArchiveRecurrence,
-        onRestore: onRestoreRecurrence,
+    useGlobalActions(RECURRENCE_PROFILE_ACTIONS, {
+        context: profile
+            ? {
+                  item: profile,
+                  onEdit: onEditRecurrence,
+                  onAdjustAmount,
+                  onAdjustDeadlines,
+                  onActivate: onToggleActiveRecurrence,
+                  onDeactivate: onToggleActiveRecurrence,
+                  onArchive: onArchiveRecurrence,
+                  onRestore: onRestoreRecurrence,
+              }
+            : undefined,
+        enabled: Boolean(profile),
     });
 
     if (profileError) {

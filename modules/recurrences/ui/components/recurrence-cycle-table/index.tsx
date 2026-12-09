@@ -7,7 +7,7 @@ import { RECURRENCE_CYCLE_COLUMNS } from "./columns";
 import {
     RECURRENCE_CYCLE_ACTIONS,
     type RecurrenceCycleActionContext,
-} from "./actions";
+} from "../../menu-actions";
 import EmptyRecurrenceCycleTable from "./empty";
 
 export interface RecurrenceCycleTableProps {

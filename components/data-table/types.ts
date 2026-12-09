@@ -1,5 +1,5 @@
 import type { ColumnDef, Row, RowData } from "@tanstack/react-table"
-import type { RowAction } from "@/types/actions.types"
+import type { Action } from "@/types/actions.types"
 
 declare module "@tanstack/react-table" {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -11,16 +11,18 @@ declare module "@tanstack/react-table" {
   }
 }
 
-export type { RowAction } from "@/types/actions.types"
+export type DataTableRowAction<TData, TContext = unknown> = Action<
+  { item: TData } & TContext
+>
 
-export interface DataTableProps<TData, TValue, TContext = any> {
+export interface DataTableProps<TData, TValue, TContext = unknown> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   showHeader?: boolean
   filterColumn?: string
   filterPlaceholder?: string
   enableRowSelection?: boolean
-  rowActions?: RowAction<TData, TContext>[]
+  rowActions?: DataTableRowAction<TData, TContext>[]
   actionContext?: TContext
   pageSize?: number
   enablePagination?: boolean

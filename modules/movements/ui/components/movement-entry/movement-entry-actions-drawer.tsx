@@ -3,8 +3,6 @@
 import * as React from "react";
 import { ActionsDrawer } from "@/components/actions/drawer";
 import { MovementEntry } from "@/modules/movements/models/movement-entry.schema";
-import type { RowAction, RowLike } from "@/types/actions.types";
-import { Info, Receipt, RotateCcw } from "lucide-react";
 import {
     EntityHeader,
     EntityHeaderMedia,
@@ -15,42 +13,12 @@ import {
 import { MovementEntryAvatar } from "./movement-entry-avatar";
 import { MovementEntryAmount } from "./movement-entry-amount";
 import { formatDate } from "@/lib/formatters";
+import {
+    MOVEMENT_ENTRY_ACTIONS,
+    type MovementEntryActionContext,
+} from "../../menu-actions";
 
-export interface MovementEntryActionContext {
-    onViewDetails?: (entry: MovementEntry) => void;
-    onViewReceipt?: (entry: MovementEntry) => void;
-    onReverse?: (entry: MovementEntry) => void;
-}
-
-const getEntry = (row: RowLike<MovementEntry>): MovementEntry =>
-    "original" in row ? row.original : row;
-
-export const MOVEMENT_ENTRY_ACTIONS: RowAction<
-    MovementEntry,
-    MovementEntryActionContext
->[] = [
-    {
-        id: "view-details",
-        label: "Ver detalhes",
-        icon: Info,
-        onClick: (row, context) => context?.onViewDetails?.(getEntry(row)),
-    },
-    {
-        id: "view-receipt",
-        label: "Ver comprovante",
-        icon: Receipt,
-        hidden: (row) => !getEntry(row).hasAttachment,
-        onClick: (row, context) => context?.onViewReceipt?.(getEntry(row)),
-    },
-    {
-        id: "reverse",
-        label: "Estornar lançamento",
-        icon: RotateCcw,
-        variant: "destructive",
-        hidden: (row, context) => !context?.onReverse || getEntry(row).isReversed,
-        onClick: (row, context) => context?.onReverse?.(getEntry(row)),
-    },
-];
+export { MOVEMENT_ENTRY_ACTIONS, type MovementEntryActionContext };
 
 export interface MovementEntryActionsDrawerProps {
     entry?: MovementEntry | null;
@@ -67,13 +35,17 @@ export function MovementEntryActionsDrawer({
     onOpenChange,
     trigger,
 }: MovementEntryActionsDrawerProps) {
+    const itemContext = React.useMemo(
+        () => (entry ? { ...context, item: entry } : undefined),
+        [entry, context]
+    );
+
     return (
         <ActionsDrawer
             open={open}
             onOpenChange={onOpenChange}
-            row={entry ?? undefined}
-            actions={MOVEMENT_ENTRY_ACTIONS}
-            context={context}
+            actions={itemContext ? MOVEMENT_ENTRY_ACTIONS : []}
+            context={itemContext}
             trigger={trigger}
             header={
                 entry ? (
@@ -97,4 +69,3 @@ export function MovementEntryActionsDrawer({
 }
 
 export default MovementEntryActionsDrawer;
-

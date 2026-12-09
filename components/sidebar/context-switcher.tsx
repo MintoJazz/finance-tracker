@@ -106,7 +106,6 @@ export function ContextSwitcher({
     <SidebarMenu>
       <SidebarMenuItem>
         <ActionsMenu
-          row={activeOption}
           label={label}
           actionGroups={actionGroups}
           align="start"

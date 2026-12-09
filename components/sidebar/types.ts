@@ -1,11 +1,8 @@
-import type { ActionIcon, RowAction } from "@/types/actions.types"
+import type { Action, ActionIcon } from "@/types/actions.types"
 
 export type SidebarIcon = ActionIcon
 
-export type SidebarAction<TData = unknown, TContext = unknown> = RowAction<
-  TData,
-  TContext
->
+export type SidebarAction<TContext = unknown> = Action<TContext>
 
 export interface SwitcherOption {
   id: string
