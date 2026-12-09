@@ -24,33 +24,55 @@ Stack: Next.js 16 (App Router), React 19, TypeScript, Prisma 7, PostgreSQL, Zod 
 - `DIR-DB-023` (`.agents/rules/db.md`): Armazene `Movement.amount` como inteiro assinado em centavos (`+`/`-`); nunca use ponto flutuante.
 - `DIR-DB-024` (`.agents/rules/db.md`): Para toda `Entry` com `type != ADJUSTMENT`, exija `n >= 2` `Movements` com soma algébrica exatamente igual a `0`.
 - `DIR-DB-025` (`.agents/rules/db.md`): Apure saldos exclusivamente via `SUM(Movement.amount)` no ledger; nunca altere saldo fora do razão nem use `Movement.direction` (legado) como fonte da verdade.
-- `DIR-DB-028` (`.agents/rules/db.md`): Para `Entry` com `type = ADJUSTMENT`, crie exatamente `1` `Movement` com o delta assinado; nunca crie contrapartida fictícia.
 - `DIR-DB-029` (`.agents/rules/db.md`): Mantenha o razão append-only: estorne apenas via nova `Entry` `REVERSAL` (`reversesEntryId` único) com `Movements` de sinal invertido, nunca editando ou deletando a original.
 
 ### Arquitetura (`.agents/rules/architecture.md`)
 
-- `DIR-ARQ-002` (`.agents/rules/architecture.md`): Trafegue instantes como `Date` (`formatInstant`) e datas civis como `"YYYY-MM-DD"` (`formatCivilDate`), convertendo só na fronteira do Prisma e calculadoras puras.
+- `DIR-ARQ-002` (`.agents/rules/architecture.md`): Trafegue instantes como `Date` (`formatInstant`) e datas civis como `"YYYY-MM-DD"` (`formatCivilDate`) de `lib/formatters.ts`, convertendo só na fronteira do Prisma e calculadoras puras.
 - `DIR-ARQ-003` (`.agents/rules/architecture.md`): Lance `*DomainError` em `policies/` e dentro de `uow.run`; use `return failure(...)` fora de transação; nunca deixe `*DomainError` escapar nem retorne `failure(...)` dentro de `uow.run`.
 - `DIR-ARQ-004` (`.agents/rules/architecture.md`): No `catch` de use cases, logue erros inesperados com `console.error` e retorne sempre mensagem genérica ao cliente (nunca `error.message`).
-- `DIR-ARQ-005` (`.agents/rules/architecture.md`): Logue toda falha de acesso ou permissão com `console.warn` contendo `[NomeUseCase]`, `partyId` e `contextId`.
 - `DIR-ARQ-010` (`.agents/rules/architecture.md`): Buscas por ID nunca filtram `removedAt` e sempre expõem `isArchived: boolean` (listagens filtram `removedAt: null` por padrão).
 - `DIR-ARQ-011` (`.agents/rules/architecture.md`): SQL cru (`$queryRaw`/`$executeRaw`) só existe em `infra/repositories/` e exige `contextId` obrigatório filtrado no `WHERE` com interpolação parametrizada.
 - `DIR-ARQ-012` (`.agents/rules/architecture.md`): Nenhum código de produção importa valores, helpers ou `import type` de `infra/mock/`.
+
+### Frontend (`.agents/rules/frontend.md`)
+
+- `DIR-FE-001` (`.agents/rules/frontend.md`): Page, layout e Server Component de carga inicial buscam dados via Factory; nunca importam `ui/actions`.
+- `DIR-FE-002` (`.agents/rules/frontend.md`): Sem sessão, `redirect("/login")`; `notFound()` só para recurso inexistente; falha de carga = log + `ErrorView`; nunca fallback para mock.
+- `DIR-FE-003` (`.agents/rules/frontend.md`): Valide `params`/`searchParams` com `safeParse` usando `lib/schemas/route-params.schema.ts`; nunca `.parse()` nem `Number()` manual _(código novo; legado em catraca)_.
+- `DIR-FE-013` (`.agents/rules/frontend.md`): `components/` e `hooks/` globais não importam `@/modules/**` nem usam vocabulário de domínio.
 
 ### Geral
 
 - Nunca edite arquivos em `prisma/generated/`.
 
+## Níveis das regras
+
+As regras em `.agents/rules/` são atômicas e agrupadas por **nível de decisão**, não por assunto. Cada nível proíbe o vocabulário do nível abaixo.
+
+| Arquivo | Prefixo | Governa | Não pode citar |
+| --- | --- | --- | --- |
+| `domain.md` | `DIR-DOM` | O que é verdade no negócio | tabela, coluna, enum, arquivo |
+| `ux.md` | `DIR-UX` | O que o usuário percebe em qualquer tela | componente, hook, rota, arquivo |
+| `db.md` | `DIR-DB` | Como gravar e apurar (schema e ledger) | — |
+| `architecture.md` | `DIR-ARQ` | Organização do backend | — |
+| `frontend.md` | `DIR-FE` | Implementação da UI e server actions | — |
+
+Regras de implementação apontam o fato que garantem com `Implementa: DIR-DOM-xxx` / `DIR-UX-xxx`. Regra nova: se mistura níveis, divida — o fato vai para `DOM`/`UX` e a implementação cita o fato.
+
 ## Roteador por tarefa
 
 | Se a tarefa envolve...                                         | Leia                                                                                                                   |
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Schema Prisma, migração, ledger, saldos                        | `.agents/rules/db.md`                                                                                                  |
-| Use case, repositório, queries, mapper, factory, server action | `.agents/rules/architecture.md`                                                                                        |
-| Tela, view, componente, rota em `app/`, modal                  | `.agents/rules/frontend.md` _(a criar — até existir, imite `modules/wallets` e confira `DIR-ARQ-002` e `DIR-ARQ-012`)_ |
-| Feature completa                                               | `.agents/rules/db.md`, depois `.agents/rules/architecture.md`                                                          |
-| Rateios, cobranças ou repasses                                 | `specs/arvore_cobrancas.md`                                                                                            |
-| Obrigações, recorrências ou compromissos                       | `specs/contrato_obrigacoes.md`                                                                                         |
+| Significado de um conceito, estado ou valor de negócio ("o que é X") | `.agents/rules/domain.md`                                                                                  |
+| Comportamento percebido pelo usuário (confirmações, feedback, mensagens) | `.agents/rules/ux.md`                                                                                    |
+| Schema Prisma, migração, ledger, saldos                        | `.agents/rules/db.md` _(siga `Implementa:` até a `DIR-DOM` só quando precisar do porquê)_                               |
+| Use case, repositório, queries, mapper, factory                | `.agents/rules/architecture.md`                                                                                        |
+| Tela, view, componente, rota em `app/`, modal, server action   | `.agents/rules/frontend.md` _(e `ux.md` para o comportamento visível)_                                                 |
+| Conectar tela/rota mockada ao backend                          | `.agents/workflows/connect-mock-to-backend.md` _(leia antes de começar)_                                               |
+| Feature completa                                               | `.agents/rules/domain.md`, depois `.agents/rules/db.md`, depois `.agents/rules/architecture.md`                        |
+| Rateios, cobranças ou repasses                                 | `.agents/rules/domain.md` (`DIR-DOM-029` a `031`), depois `db.md` (`DIR-DB-043`/`044`/`047`)                          |
+| Obrigações, recorrências ou compromissos                       | `.agents/rules/domain.md` (`DIR-DOM-013` a `024`, `036`, `037`), depois `db.md`                                      |
 | Nenhuma das anteriores                                         | Invariantes acima e `modules/wallets`                                                                                  |
 
 ## Módulo de referência
@@ -63,6 +85,7 @@ Para criar módulo ou use case novo, copie a anatomia de `modules/wallets` (`mod
 > **ATENÇÃO:** Não imite cegamente o código vizinho. Muitos módulos ainda violam regras (listados em **"Legado que viola"** em cada diretriz).
 > Ao encontrar um padrão que contradiz uma regra, **siga a regra, não o vizinho**.
 > Não refatore o legado inteiro fora do escopo: regras marcadas como **"código novo obrigatório, legado em catraca"** aplicam-se apenas ao código que você escrever ou alterar substancialmente.
+> Em UI, os vizinhos violam várias regras FE (ver **"Legado que viola"**): não copie `setTimeout` de fechamento de modal, `.parse()`/`Number()` em params, fallback para mock nem `throw` de `result.error`.
 
 ## Checklist ao terminar
 

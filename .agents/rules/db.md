@@ -1,5 +1,7 @@
 # Diretrizes de Banco de Dados (`FinanceTracker`)
 
+Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada regra garante está em `domain.md`, apontado por `Implementa:`; em caso de dúvida sobre o *porquê*, leia só a `DIR-DOM` citada.
+
 ### [DIR-DB-001] Desacoplamento entre `Party` e `Auth`
 
 - **Escopo:** `Party`, `Auth`
@@ -10,6 +12,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 1
+- **Implementa:** `DIR-DOM-001`
 
 ### [DIR-DB-002] Gestão de dependentes via `ContextMember`
 
@@ -21,6 +24,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 17, Alinhamento arquitetural (item 2)
+- **Implementa:** `DIR-DOM-003`
 
 ### [DIR-DB-003] Isolamento multi-tenant via `FinancialContext`
 
@@ -32,6 +36,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 1
+- **Implementa:** `DIR-DOM-002`
 
 ### [DIR-DB-004] Semântica de `ContextMemberRole`
 
@@ -43,6 +48,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 20
+- **Implementa:** `DIR-DOM-003`
 
 ### [DIR-DB-005] Governança mínima de `FinancialContext` (`OWNER` ou `ADMIN`)
 
@@ -54,6 +60,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 21, Alinhamento arquitetural (item 2)
+- **Implementa:** `DIR-DOM-004`
 
 ### [DIR-DB-006] Ciclo de vida e datas de `ContextMemberStatus`
 
@@ -65,6 +72,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 22
+- **Implementa:** `DIR-DOM-005`
 
 ### [DIR-DB-007] Categorias contábeis modeladas como `Balance`
 
@@ -76,6 +84,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 2
+- **Implementa:** `DIR-DOM-007`
 
 ### [DIR-DB-008] Lançamentos em categorias restritos a nós folha
 
@@ -87,6 +96,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 2
+- **Implementa:** `DIR-DOM-007`
 
 ### [DIR-DB-009] Contas patrimoniais sempre como nós raiz
 
@@ -98,17 +108,19 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 3
+- **Implementa:** `DIR-DOM-008`
 
 ### [DIR-DB-010] Herança recursiva de categoria via `parentId`
 
 - **Escopo:** `Balance`, `BalanceType`
-- **Invariante:** Contas de obrigação, amortização ou repasse (`PAYABLE`, `RECEIVABLE`, `INSTALLMENT`) mantêm a hierarquia pura em `Balance.parentId` (sem colunas relacionais adicionais) e herdam sua classificação orçamentária (DRE) do primeiro ancestral na árvore cujo `balanceType = CATEGORY`.
-- **Gatilho (WHEN):** Ao criar contas `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT` (inclusive em repasses encadeados) ou ao resolver sua categoria orçamentária.
-- **Ação obrigatória (THEN):** Apontar `parentId` para a subcategoria `CATEGORY` ou, em contas de repasse encadeadas, para o pai imediato de repasse, garantindo que a subida recursiva em `parentId` alcance um ancestral `CATEGORY`.
-- **Antipadrão (NEVER):** Adicionar novas colunas relacionais de categoria em `Balance` ou criar contas `PAYABLE`/`RECEIVABLE`/`INSTALLMENT` sem ancestral `CATEGORY` na árvore de `parentId`.
+- **Invariante:** Contas de obrigação, amortização ou repasse (`PAYABLE`, `RECEIVABLE`, `INSTALLMENT`) mantêm a hierarquia pura em `Balance.parentId` (sem colunas relacionais adicionais) e herdam sua classificação orçamentária (DRE) do primeiro ancestral na árvore cujo `balanceType = CATEGORY`. **Repasse:** um `PAYABLE` ou `RECEIVABLE` que só repassa valores para a contraparte de sentido oposto tem `parentId` apontando para essa contraparte (`RECEIVABLE → PAYABLE` ou `PAYABLE → RECEIVABLE`), nunca para `CATEGORY`; da dupla, um aponta para `CATEGORY` e o outro para a contraparte, e repasses podem se encadear. **Exceção:** um `PAYABLE` originado por `CLAIM_OPENING` pode permanecer temporariamente com `parentId IS NULL` enquanto aguarda aceite do devedor (`DIR-DB-043`) — e, por consequência, o repasse cujo `parentId` aponta para ele também permanece temporariamente sem ancestral `CATEGORY` até o aceite.
+- **Gatilho (WHEN):** Ao criar contas `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT` (inclusive em repasses encadeados), ao aceitar uma cobrança ou ao resolver a categoria orçamentária de uma conta.
+- **Ação obrigatória (THEN):** Apontar `parentId` para a subcategoria `CATEGORY` ou, em repasse, para a contraparte de sentido oposto, garantindo que a subida recursiva em `parentId` alcance um ancestral `CATEGORY` — admitindo ausência temporária de ancestral `CATEGORY` exclusivamente para `PAYABLE` de `CLAIM_OPENING` pendente de aceite e para o repasse vinculado a ele.
+- **Antipadrão (NEVER):** Adicionar novas colunas relacionais de categoria em `Balance`, apontar repasse diretamente para `CATEGORY`, criar `RECEIVABLE` raiz, `INSTALLMENT` ou `PAYABLE` local sem ancestral `CATEGORY`, ou manter `parentId = NULL` em `PAYABLE` de cobrança após o aceite.
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
-- **Origem:** Bloco 2, Bloco 5, Alinhamento arquitetural (item 3)
+- **Origem:** Bloco 2, Bloco 5, Alinhamento arquitetural (item 3), Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`)
+- **Implementa:** `DIR-DOM-009`
 
 ### [DIR-DB-011] Soft delete de `Balance` via `removedAt`
 
@@ -120,6 +132,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 2
+- **Implementa:** `DIR-DOM-010`
 
 ### [DIR-DB-012] `BalanceType.RESERVE` sem aplicação prática atual
 
@@ -131,6 +144,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** ? (feature futura)
 - **Origem:** Pergunta 1
+- **Implementa:** `DIR-DOM-012`
 
 ### [DIR-DB-013] Distinção entre `Agreement.endsAt` e `Agreement.isActive`
 
@@ -142,6 +156,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 4
+- **Implementa:** `DIR-DOM-013`
 
 ### [DIR-DB-014] Combinação de `CycleFrequency` e `Agreement.interval`
 
@@ -153,6 +168,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 5
+- **Implementa:** `DIR-DOM-014`
 
 ### [DIR-DB-015] Fatiamento de ciclos (_Forward-Projecting Cycle_) a partir de `startsAt`
 
@@ -164,6 +180,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 6, Alinhamento arquitetural (item 4)
+- **Implementa:** `DIR-DOM-015`
 
 ### [DIR-DB-016] `dueMonth` e `closingMonth` restritos a `YEARLY`
 
@@ -175,6 +192,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 7
+- **Implementa:** `DIR-DOM-016`
 
 ### [DIR-DB-017] Janela de ciclo (`closingDay`) não exclusiva de `CREDIT`
 
@@ -186,6 +204,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 8
+- **Implementa:** `DIR-DOM-016`
 
 ### [DIR-DB-018] Versionamento imutável de `CycleRule` via `effectiveFrom`
 
@@ -197,6 +216,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 9
+- **Implementa:** `DIR-DOM-017`
 
 ### [DIR-DB-019] Valor esperado do ciclo via somatório positivo de `AgreementAmountEntry`
 
@@ -208,6 +228,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 4, Pergunta 10, Alinhamento arquitetural (item 4)
+- **Implementa:** `DIR-DOM-018`
 
 ### [DIR-DB-020] Faturas derivadas sem tabela física
 
@@ -219,28 +240,31 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 4
+- **Implementa:** `DIR-DOM-019`
 
-### [DIR-DB-021] Estrutura de despesas futuras e parcelamento mês a mês
+### [DIR-DB-021] Estrutura de despesas futuras recorrentes e obrigações pontuais
 
 - **Escopo:** `Balance`, `BalanceType`, `Agreement`, `CycleRule`, `AgreementAmountEntry`
-- **Invariante:** Despesas futuras e parcelamentos mês a mês (boletos/carnês) utilizam `Balance` do tipo `PAYABLE`/`RECEIVABLE` com `Agreement`, `CycleRule` e `AgreementAmountEntry`, diferenciando-se pelo parcelamento mês a mês possuir `endsAt` definido e liquidação direta na `WALLET`.
-- **Gatilho (WHEN):** Ao registrar uma despesa futura recorrente ou um parcelamento mês a mês fora do cartão.
-- **Ação obrigatória (THEN):** Criar `Balance` (`PAYABLE`/`RECEIVABLE`) associado a `Agreement`, `CycleRule` e `AgreementAmountEntry`, preenchendo `endsAt` quando houver prazo definido.
-- **Antipadrão (NEVER):** Modelar parcelamento mês a mês (boleto/carnê) como `INSTALLMENT` liquidado em `CREDIT`.
+- **Invariante:** Despesas futuras recorrentes e obrigações pontuais utilizam `Balance` do tipo `PAYABLE`/`RECEIVABLE` com `Agreement`, `CycleRule` e `AgreementAmountEntry` (com `endsAt` preenchido quando houver prazo definido e liquidação via `SETTLEMENT` na `WALLET`); parcelamentos (tanto em fatura quanto mês a mês) utilizam `BalanceType.INSTALLMENT` (`DIR-DB-022`).
+- **Gatilho (WHEN):** Ao registrar uma despesa futura recorrente ou obrigação pontual fora de parcelamento.
+- **Ação obrigatória (THEN):** Criar `Balance` (`PAYABLE`/`RECEIVABLE`) associado a `Agreement`, `CycleRule` e `AgreementAmountEntry`, preenchendo `endsAt` quando houver término planejado.
+- **Antipadrão (NEVER):** Modelar despesas recorrentes ou obrigações pontuais como `INSTALLMENT`, ou modelar parcelamentos (fatura ou mês a mês) como `PAYABLE`/`RECEIVABLE`.
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 4
+- **Implementa:** `DIR-DOM-021`
 
-### [DIR-DB-022] Estrutura de parcelamento em fatura de cartão
+### [DIR-DB-022] Estrutura de parcelamentos (`INSTALLMENT` em fatura e mês a mês)
 
 - **Escopo:** `Balance`, `BalanceType`, `Agreement`, `CycleRule`, `Entry`, `EntryType`
-- **Invariante:** Parcelamentos em fatura de cartão geram um `Balance` do tipo `INSTALLMENT` (filho de subcategoria `CATEGORY`), um `Agreement` mensal com `CycleRule`, $N$ `Entries` de `ACCRUAL` e `SETTLEMENT` de cada parcela na conta `CREDIT`.
-- **Gatilho (WHEN):** Ao registrar compra parcelada em cartão de crédito.
-- **Ação obrigatória (THEN):** Criar `Balance` `INSTALLMENT`, `Agreement` mensal com `CycleRule`, as $N$ entradas `ACCRUAL` e os respectivos `SETTLEMENT` na conta `CREDIT`.
-- **Antipadrão (NEVER):** Liquidar parcelas de cartão diretamente na `WALLET` ou omitir o `Balance` `INSTALLMENT`.
+- **Invariante:** Todo parcelamento (em fatura de cartão ou mês a mês) gera um `Balance` do tipo `INSTALLMENT` (filho de subcategoria `CATEGORY`), um `Agreement` mensal finito (`endsAt` na última parcela) com `CycleRule` e $N$ `Entries` de `ACCRUAL` (`INSTALLMENT -v / CATEGORY +v`, com `dueDate = competanceDate` na data civil de cada parcela). Quando em fatura de cartão, cada parcela gera também uma `Entry` de `TRANSFER` (`INSTALLMENT +v / CREDIT -v`, mesma `dueDate = competanceDate`), transferindo a dívida para a fatura do cartão (`DIR-DB-026`, `DIR-DB-046`). No parcelamento mês a mês, a criação grava apenas os `ACCRUAL` (sem `TRANSFER` nem `SETTLEMENT`); a liquidação posterior de cada parcela ocorre via `SETTLEMENT` na `WALLET` (`WALLET -v / INSTALLMENT +v`, ancorado na janela da parcela conforme `DIR-DB-041`).
+- **Gatilho (WHEN):** Ao registrar uma compra parcelada em cartão de crédito (em fatura) ou um parcelamento mês a mês (boleto/carnê).
+- **Ação obrigatória (THEN):** Criar `Balance` `INSTALLMENT`, `Agreement` mensal com `CycleRule`, as $N$ entradas `ACCRUAL` e, somente quando em fatura, os respectivos `TRANSFER` (`INSTALLMENT -> CREDIT`).
+- **Antipadrão (NEVER):** Usar `SETTLEMENT` para transferir parcelas de `INSTALLMENT` para `CREDIT`, gravar `SETTLEMENT` antecipado na criação do parcelamento mês a mês, liquidar parcelas em fatura diretamente na `WALLET` ou omitir o `Balance` `INSTALLMENT`.
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 4
+- **Implementa:** `DIR-DOM-022`
 
 ### [DIR-DB-023] Valores monetários em centavos com sinal absoluto
 
@@ -278,13 +302,14 @@
 ### [DIR-DB-026] Escopo de `EntryType.DIRECT` vs `EntryType.TRANSFER`
 
 - **Escopo:** `Entry`, `EntryType`, `Movement`, `BalanceType`
-- **Invariante:** `DIRECT` representa lançamentos à vista envolvendo `CATEGORY`, enquanto `TRANSFER` move saldo sem tocar `CATEGORY`, podendo ocorrer entre contas patrimoniais (`WALLET`, `RESERVE`, `CREDIT`) ou entre duas contas de compromisso/dívida (`PAYABLE`, `RECEIVABLE`, `INSTALLMENT`).
+- **Invariante:** `DIRECT` representa lançamentos à vista envolvendo `CATEGORY`, enquanto `TRANSFER` move saldo sem tocar `CATEGORY`, podendo ocorrer entre contas patrimoniais/líquidas (`WALLET`, `RESERVE`) ou entre contas de obrigação/compromisso (`PAYABLE`, `RECEIVABLE`, `INSTALLMENT`, `CREDIT` — ver polaridade em `DIR-DB-045`).
 - **Gatilho (WHEN):** Ao classificar uma `Entry` como `DIRECT` ou `TRANSFER`.
-- **Ação obrigatória (THEN):** Usar `DIRECT` quando houver contrapartida em `CATEGORY` e `TRANSFER` quando a movimentação ocorrer apenas entre contas patrimoniais ou entre contas `PAYABLE`/`RECEIVABLE`/`INSTALLMENT`.
-- **Antipadrão (NEVER):** Usar `TRANSFER` envolvendo `BalanceType.CATEGORY` ou usar `DIRECT` para transferência pura entre carteiras/compromissos.
+- **Ação obrigatória (THEN):** Usar `DIRECT` quando houver contrapartida em `CATEGORY` e `TRANSFER` quando a movimentação ocorrer apenas entre contas patrimoniais/líquidas (`WALLET`, `RESERVE`) ou entre contas de obrigação/compromisso (`PAYABLE`, `RECEIVABLE`, `INSTALLMENT`, `CREDIT`).
+- **Antipadrão (NEVER):** Usar `TRANSFER` envolvendo `BalanceType.CATEGORY`, usar `DIRECT` para transferência pura entre contas, ou tratar `CREDIT` como conta patrimonial líquida impedindo `TRANSFER` a partir de `INSTALLMENT`.
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 11
+- **Implementa:** `DIR-DOM-025`
 
 ### [DIR-DB-027] Distinção entre `SETTLEMENT`, `CLAIM_PAYMENT` e `CLAIM_RECEIPT`
 
@@ -296,6 +321,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 12
+- **Implementa:** `DIR-DOM-026`
 
 ### [DIR-DB-028] Invariante de conciliação unilateral (`EntryType.ADJUSTMENT`)
 
@@ -307,6 +333,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 13, Alinhamento arquitetural (item 1)
+- **Implementa:** `DIR-DOM-028`
 
 ### [DIR-DB-029] Estorno append-only via `EntryType.REVERSAL`
 
@@ -318,6 +345,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 14
+- **Implementa:** `DIR-DOM-027` (exceção: `DIR-DB-048`; leitura: `DIR-DB-049`)
 
 ### [DIR-DB-030] Relógio duplo: `dueDate` vs `competanceDate`
 
@@ -329,6 +357,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 4
+- **Implementa:** `DIR-DOM-023`
 
 ### [DIR-DB-031] Preenchimento e nulabilidade de `Entry.competanceDate`
 
@@ -340,6 +369,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 4, Pergunta 15
+- **Implementa:** `DIR-DOM-023`
 
 ### [DIR-DB-032] Imutabilidade da compra original em rateios (`CLAIM_OPENING`)
 
@@ -351,6 +381,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Bloco 5
+- **Implementa:** `DIR-DOM-029`
 
 ### [DIR-DB-033] Cardinalidade e direção exatas de `FriendshipEdge`
 
@@ -362,6 +393,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (pergunta 1)
+- **Implementa:** `DIR-DOM-032`
 
 ### [DIR-DB-034] Confirmação de upload em `Attachment`
 
@@ -384,6 +416,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Pergunta 26, Alinhamento arquitetural (item 5)
+- **Implementa:** `DIR-DOM-038`
 
 ### [DIR-DB-036] Unicidade por par `{A, B}` e hard delete em `Friendship`
 
@@ -395,6 +428,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (perguntas 2 e 3)
+- **Implementa:** `DIR-DOM-032`
 
 ### [DIR-DB-037] `Friendship` com `Party` sem `Auth` nasce `PENDING`
 
@@ -406,6 +440,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (perguntas 3 e 2b)
+- **Implementa:** `DIR-DOM-033`
 
 ### [DIR-DB-038] Bloqueio unilateral por flag booleana em `FriendshipEdge`
 
@@ -417,6 +452,7 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (perguntas 4 e 1b)
+- **Implementa:** `DIR-DOM-034`
 
 ### [DIR-DB-039] Pré-requisito de `Friendship` ativo e desbloqueado para convites e `CLAIM_OPENING`
 
@@ -428,24 +464,149 @@
 - **Verificação:** ? (preencho depois)
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (perguntas 6 e 4b)
+- **Implementa:** `DIR-DOM-035`
+
+### [DIR-DB-040] Obrigação como estado derivado para `PAYABLE`, `RECEIVABLE` e `INSTALLMENT`
+
+- **Escopo:** `Balance`, `BalanceType`, `Agreement`, `CycleRule`, `Movement`, `Entry`
+- **Invariante:** Estendendo `DIR-DB-020`, toda obrigação ou direito (`PAYABLE`, `RECEIVABLE` ou `INSTALLMENT`) — recorrente ou pontual — é um estado derivado (sem tabela física de faturas/parcelas/obrigações; views SQL derivadas como `vw_installment_summary` são permitidas), calculado pela agregação de `Movements` cuja `Entry.competanceDate` cai na janela definida pela `CycleRule` do `Agreement` vinculado ao `Balance`.
+- **Gatilho (WHEN):** Ao modelar persistência ou consultar obrigações/ciclos de contas `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT`.
+- **Ação obrigatória (THEN):** Vincular a conta a um `Agreement` com `CycleRule` e derivar o estado financeiro de cada ciclo exclusivamente a partir de `Movements` e `Entry.competanceDate`.
+- **Antipadrão (NEVER):** Criar tabela física para armazenar parcelas/faturas/obrigações de `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT`, ou manter conta de obrigação sem `Agreement` atrelado.
+- **Verificação:** Não há tabela física de parcelas/obrigações em `prisma/schema/*.prisma` (`vw_installment_summary` é `view`). A obrigatoriedade de `Agreement` para `PAYABLE`/`RECEIVABLE`/`INSTALLMENT` não possui constraint de banco (`Balance.agreement` é opcional em `prisma/schema/account.prisma`), sendo garantida apenas na camada de aplicação/seed.
+- **Status:** confirmada
+- **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
+- **Implementa:** `DIR-DOM-020`
+
+### [DIR-DB-041] Ancoragem de `competanceDate` em `SETTLEMENT` na janela do ciclo pago
+
+- **Escopo:** `Entry`, `EntryType`, `CycleRule`
+- **Invariante:** Em complemento à `DIR-DB-030`, todo lançamento `SETTLEMENT` que liquida um ciclo (inclusive parcelas de `INSTALLMENT` mês a mês, conforme `DIR-DB-022`) registra em `dueDate` a data efetiva do pagamento/recebimento no caixa e mantém `competanceDate` obrigatoriamente dentro da janela `[start_date, end_date]` do ciclo alvo, independentemente de atraso ou adiantamento.
+- **Gatilho (WHEN):** Ao registrar uma `Entry` com `type = SETTLEMENT` para liquidar um ciclo.
+- **Ação obrigatória (THEN):** Preencher `dueDate` com a data real da movimentação na carteira e ancorar `competanceDate` dentro da janela de competência do ciclo liquidado para que a soma algébrica do ciclo chegue a zero.
+- **Antipadrão (NEVER):** Definir `competanceDate = dueDate` em `SETTLEMENT` pago fora da janela do ciclo alvo (atrasado ou adiantado), deslocando a liquidação para outro ciclo.
+- **Verificação:** Confirmada na leitura/views (`modules/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/core/context.factory.ts`, `prisma/seed/scenarios/ana.scenario.ts`); escrita de `SETTLEMENT` em produção ainda não implementada em `modules/`.
+- **Status:** confirmada (dia exato de ancoragem dentro da janela não fixado)
+- **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
+- **Implementa:** `DIR-DOM-024`
+
+### [DIR-DB-042] Ciclo único para contratos `CycleFrequency.ONCE`
+
+- **Escopo:** `Agreement`, `CycleRule`, `CycleFrequency`
+- **Invariante:** Em complemento à `DIR-DB-014`, todo `Agreement` com `frequency = ONCE` (obrigações pontuais, como cobranças de rateio ou empréstimos avulsos) gera exatamente 1 ciclo no motor.
+- **Gatilho (WHEN):** Ao projetar ou listar ciclos de um `Agreement` com `frequency = ONCE`.
+- **Ação obrigatória (THEN):** Limitar a geração de janelas a exatamente 1 ciclo para contratos `ONCE`.
+- **Antipadrão (NEVER):** Projetar ciclos subsequentes ou recorrentes para `Agreement` com `frequency = ONCE`.
+- **Verificação:** ? (preencho depois)
+- **Status:** confirmada
+- **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
+- **Implementa:** `DIR-DOM-014`
+
+### [DIR-DB-043] Unidade atômica de 6 contas e estrutura de `parentId` em cobranças
+
+- **Escopo:** `Balance`, `BalanceType`, `EntryType`
+- **Invariante:** Cada nó de cobrança inter-contextos (_Claim_) conecta exatamente 6 contas (`RECEIVABLE`, `CATEGORY_C` e `WALLET_C` no credor; `PAYABLE`, `CATEGORY_D` e `WALLET_D` no devedor) e delega o vínculo orçamentário e de cascata a `Balance.parentId` (conforme exceção da `DIR-DB-010`): `RECEIVABLE` raiz nasce com `parentId = CATEGORY_C`; `RECEIVABLE` de repasse nasce com `parentId = PAYABLE_PAI` (no mesmo contexto do intermediário, podendo permanecer temporariamente sem ancestral `CATEGORY` caso o `PAYABLE_PAI` ainda esteja pendente de aceite); e `PAYABLE` do devedor nasce com `parentId = NULL` (pendente de aceite) até receber `parentId = CATEGORY_D` no aceite.
+- **Gatilho (WHEN):** Ao criar contas de cobrança raiz ou em cascata (`CLAIM_OPENING`) e ao processar o aceite pelo devedor.
+- **Ação obrigatória (THEN):** Estruturar a hierarquia exclusivamente via `Balance.parentId` conforme o papel do nó (raiz, intermediário ou devedor), sem criar movimentos nulos ($\pm x$) de roteamento no ledger.
+- **Antipadrão (NEVER):** Inserir movimentos fantasmas/soma zero no ledger para rotear cobranças ou vincular `RECEIVABLE` de repasse diretamente à categoria ignorando o `PAYABLE_PAI`.
+- **Verificação:** ? (preencho depois)
+- **Status:** pendente de confirmação
+- **Origem:** Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`)
+- **Implementa:** `DIR-DOM-030`
+
+### [DIR-DB-044] Movimentos e mutação estrutural por etapa do ciclo de cobrança
+
+- **Escopo:** `Entry`, `EntryType`, `Movement`, `Balance`
+- **Invariante:** Em complemento às `DIR-DB-027` e `DIR-DB-032`, o ciclo de vida de uma cobrança segue 4 etapas padronizadas:
+  1. `CLAIM_OPENING`: debita `PAYABLE` ($-x$) e credita `RECEIVABLE` ($+x$), mantendo intacta a `Entry` da compra original.
+  2. Aceite pelo devedor: executa exclusivamente a mutação estrutural `UPDATE Balance SET parentId = :categoryDId WHERE id = :payableId`, sem gerar `Entry` ou `Movement` no ledger.
+  3. `CLAIM_PAYMENT`: debita `WALLET_D` ($-x$) e credita `PAYABLE` ($+x$), zerando a obrigação local do devedor enquanto `RECEIVABLE` permanece em aberto.
+  4. `CLAIM_RECEIPT`: debita `RECEIVABLE` ($-x$) e credita `WALLET_C` ($+x$), disparando a migração orçamentária bilateral (ver `DIR-DB-047`).
+- **Gatilho (WHEN):** Ao abrir, aceitar, pagar ou confirmar o recebimento de uma cobrança inter-contextos.
+- **Ação obrigatória (THEN):** Emitir exatamente os pares de `Movements` previstos em cada etapa e restringir o aceite à atualização de `Balance.parentId`.
+- **Antipadrão (NEVER):** Gerar lançamento contábil fantasma no aceite, liquidar `RECEIVABLE` já no `CLAIM_PAYMENT`, ou vincular rateios diretamente em `Entry` `DIRECT`/`SETTLEMENT` de origem.
+- **Verificação:** ? (preencho depois)
+- **Status:** pendente de confirmação
+- **Origem:** Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`)
+- **Implementa:** `DIR-DOM-030`
 
 ---
 
-## Conflitos
+## Semântica do motor
 
-1. **Remoção de `Movement.direction` vs. Obrigatoriedade atual no schema** — _Bloco 3 vs. schema / Pergunta 16 / Alinhamento arquitetural (item 6)_:
-   - O Bloco 3 define `Movement.amount` assinado como única fonte da verdade (`SUM(amount)`), mas `Movement.direction` ainda é obrigatório no schema atual enquanto o impacto de sua remoção via migration é avaliado no código (regra transitória `DIR-DB-025`).
+### [DIR-DB-045] Polaridade e classificação das pernas de um ciclo (`recognized`, `paid`, `transferred` e `remaining`)
+
+- **Escopo:** `Movement`, `Entry`, `EntryType`, `BalanceType`
+- **Invariante:** O saldo em aberto de um ciclo (`remaining`) é sempre a soma algébrica de todos os seus `Movements`, independente de `Entry.type`. Para o detalhamento, define-se o sentido normalizado da perna como $m' = \text{amount} \times \text{polaridade}$, com polaridade $-1$ para `PAYABLE`/`CREDIT`/`INSTALLMENT` e $+1$ para `RECEIVABLE`:
+  - `recognized`: soma de `DIRECT`, `ACCRUAL` e `ADJUSTMENT`, mais todas as pernas com $m' > 0$ de `CLAIM_OPENING`, `TRANSFER`, `SETTLEMENT`, `CLAIM_PAYMENT` e `CLAIM_RECEIPT`.
+  - `paid`: soma das pernas com $m' < 0$ de `SETTLEMENT`, `CLAIM_PAYMENT` e `CLAIM_RECEIPT`.
+  - `transferred`: soma das pernas com $m' < 0$ de `TRANSFER` e `CLAIM_OPENING`.
+- **Gatilho (WHEN):** Ao computar o resumo financeiro (`remaining`, `recognized`, `paid`, `transferred`) de qualquer ciclo na aplicação ou em views.
+- **Ação obrigatória (THEN):** Calcular `remaining` sem filtro por `EntryType` e classificar cada perna combinando `EntryType` com o sinal de $m'$ conforme a polaridade do `BalanceType`.
+- **Antipadrão (NEVER):** Filtrar `EntryType` no cálculo de `remaining` ou classificar pernas de `TRANSFER`/`CLAIM_OPENING` apenas pelo `EntryType` ignorando o sentido ($m' > 0$ vs. $m' < 0$).
+- **Verificação:** ? (preencho depois)
+- **Status:** confirmada
+- **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
+- **Implementa:** `DIR-DOM-036`
+
+### [DIR-DB-046] Status derivado de ciclo (`PAID` vs. `TRANSFERRED`)
+
+- **Escopo:** `EntryType`, `BalanceType`
+- **Invariante:** Quando um ciclo é baixado, seu status derivado é:
+  - `PAID`: quando a redução ocorre por liquidação efetiva de caixa (`paid`, via `WALLET` em `SETTLEMENT`, `CLAIM_PAYMENT` ou `CLAIM_RECEIPT`), satisfazendo `total_amount > 0 AND paid_amount >= total_amount`;
+  - `TRANSFERRED`: quando a baixa ocorre por transferência da obrigação para outra conta ou cobrança (`transferred`, via `TRANSFER` de `INSTALLMENT` para `CREDIT` conforme `DIR-DB-022`/`DIR-DB-026`, ou via `CLAIM_OPENING`), satisfazendo `transferred_amount > 0 AND remaining_amount = 0 AND paid_amount < total_amount`.
+    Para os demais status do ciclo (`PROJECTED`, `OVERDUE`, `PARTIAL`, `PENDING`, `OPEN`, `SETTLED`, `UNRECORDED`) e sua ordem de precedência, ver `modules/cycles/infra/repositories/cycle-status-sql.registry.ts`.
+- **Gatilho (WHEN):** Ao derivar o status de um ciclo nas queries, views ou camada de serviço.
+- **Ação obrigatória (THEN):** Distinguir baixas em `paid` (`PAID`) de baixas em `transferred` (`TRANSFERRED`), usando a classificação da `DIR-DB-045` e as condições canônicas de `modules/cycles/infra/repositories/cycle-status-sql.registry.ts`.
+- **Antipadrão (NEVER):** Marcar como `PAID` um ciclo cuja dívida foi apenas transferida para fatura `CREDIT` ou repassada via `CLAIM_OPENING`.
+- **Verificação:** ? (preencho depois)
+- **Status:** pendente de confirmação
+- **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`), `db.md` (Fora do escopo — Bloco 5)
+- **Implementa:** `DIR-DOM-037` (correspondência: Projetado=`PROJECTED`, Pago=`PAID`, Transferido=`TRANSFERRED`, Atrasado=`OVERDUE`, Parcial=`PARTIAL`, Pendente=`PENDING`, Aberto=`OPEN`, Quitado=`SETTLED`, Não registrado=`UNRECORDED`)
+
+### [DIR-DB-047] Equalização orçamentária via navegação recursiva em `Balance.parentId` no `CLAIM_RECEIPT`
+
+- **Escopo:** `Balance`, `BalanceType`, `EntryType`
+- **Invariante:** No processamento de `CLAIM_RECEIPT`, a migração orçamentária bilateral resolve origem e destino subindo a árvore de `Balance.parentId` (conforme `DIR-DB-010` e `DIR-DB-043`): onera a `CATEGORY_D` alcançada a partir de `PAYABLE.parentId` e alivia a `CATEGORY` de origem alcançada a partir de `RECEIVABLE.parentId` (pai imediato no nó raiz; `RECEIVABLE -> PAYABLE -> CATEGORY` em nós intermediários), equalizando automaticamente a categoria de passagem em cascatas.
+- **Limitação atual:** `vw_entry_category` sobe apenas 2 níveis (sem `WITH RECURSIVE`), `modules/claims` ainda não existe e `prisma/seed/scenarios/claims.scenario.ts` (Árvore 2) aponta `reliefCategory` direto para o credor raiz — ver `.agents/backlog/decisions.md`.
+- **Gatilho (WHEN):** Ao executar ou apurar o impacto orçamentário (DRE) de um `CLAIM_RECEIPT`.
+- **Ação obrigatória (THEN):** Resolver as categorias de oneração e alívio navegando recursivamente por `Balance.parentId` até o primeiro ancestral com `balanceType = CATEGORY`.
+- **Antipadrão (NEVER):** Exigir movimentos artificiais de soma zero no ledger para equalizar intermediários ou assumir que `RECEIVABLE.parentId` aponta sempre diretamente para `CATEGORY`.
+- **Verificação:** ? (preencho depois)
+- **Status:** pendente de confirmação
+- **Origem:** Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`), `db.md` (Fora do escopo — Bloco 5)
+- **Implementa:** `DIR-DOM-031`
+
+### [DIR-DB-048] Reclassificação de categoria in place restrita a pernas `CATEGORY`
+
+- **Escopo:** `Movement`, `Entry`, `Balance`, `BalanceType`
+- **Invariante:** Única exceção à imutabilidade de `DIR-DB-029`: trocar a categoria de um compromisso pode reapontar `Movement.balanceId` **apenas** das pernas `CATEGORY` de `Entry` `ACCRUAL` não estornadas (`reversesEntryId IS NULL` e sem `REVERSAL` apontando para ela), junto com o novo `Balance.parentId` do compromisso.
+- **Gatilho (WHEN):** Ao implementar troca de categoria de `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT`.
+- **Ação obrigatória (THEN):** Restringir o `updateMany` a `balance.balanceType = CATEGORY`, `entry.type = ACCRUAL` e entradas ativas, limitado às `Entries` selecionadas.
+- **Antipadrão (NEVER):** Reapontar pernas de `WALLET`, `CREDIT`, `RESERVE` ou de compromisso in place; usar este atalho para trocar cartão, conta ou valor (exigem `REVERSAL` + nova `Entry`).
+- **Verificação:** `modules/installments/infra/repositories/installment-prisma.repository.ts` (`changeCategory`).
+- **Status:** pendente de confirmação
+- **Origem:** Armadilha de `.agents/workflows/connect-mock-to-backend.md` (promovida a regra)
+- **Implementa:** `DIR-DOM-039`
+
+### [DIR-DB-049] Leituras de saldo, ciclo e fatura ignoram estornos e estornados
+
+- **Escopo:** `Entry`, `Movement`, views `vw_*`, queries de `cycles`/`cards`/`installments`
+- **Invariante:** Toda apuração de ciclo, fatura ou resumo de compromisso considera apenas `Entries` ativas: `reversesEntryId IS NULL` **e** `NOT EXISTS` de `REVERSAL` apontando para a `Entry`.
+- **Gatilho (WHEN):** Ao escrever query, view ou mapper que agregue `Movements` por ciclo/fatura, ou ao gravar no razão algo que esses consumidores vão ler.
+- **Ação obrigatória (THEN):** Aplicar os dois filtros juntos e conferir que a nova escrita é coerente com eles (o estorno deve tirar o par original+estorno da apuração).
+- **Antipadrão (NEVER):** Aplicar só um dos filtros; gravar no razão sem conferir como as views existentes vão enxergar o lançamento.
+- **Verificação:** `modules/cycles/infra/repositories/cycle-status-sql.registry.ts` (`existsActiveMovementSql`) e migrations de `vw_installment_summary`.
+- **Status:** confirmada (no código)
+- **Origem:** Armadilha de `.agents/workflows/connect-mock-to-backend.md` (promovida a regra)
+- **Implementa:** `DIR-DOM-027`
 
 ---
 
 ## Fora do escopo do banco
 
-- **Apresentação visual de sinais na interface** (_Bloco 3_): interpretar e formatar na UI o sinal absoluto de `Movement.amount` conforme o `BalanceType`.
-- **Ocultação de contas removidas na UI** (_Pergunta 2_): esconder `Balance` com `removedAt IS NOT NULL` das listagens/telas ativas.
-- **Autorização e controle de acesso por contexto e papel** (_Bloco 1, Perguntas 20 e 22_): restringir acesso de leitura/escrita em `FinancialContext` a membros com `status = ACTIVE` e aplicar permissões operacionais de `OWNER`, `ADMIN`, `MEMBER` e `DEPENDENT`.
+Itens que tinham regra de outro nível foram promovidos: apresentação de sinais → `DIR-UX-010`; ocultação de contas removidas → `DIR-UX-008`; autorização por contexto e papel → `DIR-DOM-006`; privacidade do bloqueio → `DIR-DOM-034`. Restam decisões futuras de aplicação:
+
 - **Restrições por e-mail não verificado (`Auth.emailVerifiedAt`)** (_Pergunta 19_): não bloquear uso básico no MVP (ou restringir apenas convites/compartilhamento) enquanto `emailVerifiedAt IS NULL`.
-- **Equalização orçamentária em cobranças em cascata** (_Bloco 5_): equalizar categorias de devedor e credor na camada de aplicação/serviço e views, evitando lançamentos artificiais de soma zero no banco.
-- **Status derivado de ciclo (`PAID` vs `TRANSFERRED`)** (_Bloco 5_): computar na aplicação/views `PAID` apenas quando liquidado via `WALLET` e `TRANSFERRED` quando transferido para fatura `CREDIT` ou cobrado via claim.
 - **Orquestração de upload em duas etapas e limpeza periódica de `Attachment`** (_Pergunta 25_): geração de URL pré-assinada, callback de confirmação e job de expiração de registros `PENDING` antigos usando o índice `(status, createdAt)`.
 - **Deduplicação/vínculo automático via `Party.documentNumber`** (_Pergunta 18_): fluxo futuro de aplicação para a etapa de social e gerência de dependentes.
-- **Privacidade da resposta de bloqueio na aplicação** (_Alinhamento de `Friendship`_): ao rejeitar convite ou `CLAIM_OPENING` por bloqueio em `FriendshipEdge`, retornar erro genérico sem revelar que o usuário foi bloqueado e ocultar a flag de bloqueio da outra ponta nas leituras.
