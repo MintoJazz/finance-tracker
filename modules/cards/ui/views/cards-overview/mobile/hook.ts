@@ -8,8 +8,14 @@ import { useCrudModals } from "@/hooks/use-crud-modals";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { getCardsAction } from "@/modules/cards/ui/actions/get-cards.action";
 import { toast } from "@/components/ui/toast";
-import { useArchiveRestore } from "@/hooks/use-archive-restore";
+import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { archiveCardAction } from "../../../actions/archive-card.action";
+
+const ARCHIVE_MESSAGES: ConfirmActionMessages<CardSummary> = {
+    successTitle: "Cartão arquivado",
+    successDescription: (item) => `O cartão "${item.name}" foi arquivado com sucesso.`,
+    errorTitle: "Erro ao arquivar cartão",
+};
 
 export function useMobileCardOverview(
     data: Page<CardSummary>
@@ -52,16 +58,10 @@ export function useMobileCardOverview(
         },
     });
 
-    const { archiveContext, onArchive } =
-        useArchiveRestore<CardSummary>({
-            find: (item) => items.find((c) => c.id === item.id),
-            onArchiveConfirm: async (card) => {
-                const result = await archiveCardAction({ id: card.id });
-                if (!result.success) {
-                    throw new Error(result.error);
-                }
-            },
-        });
+    const { context: archiveContext, open: onArchive } = useConfirmAction<CardSummary>({
+        action: (card) => archiveCardAction({ id: card.id }),
+        messages: ARCHIVE_MESSAGES,
+    });
 
     const actionsMenuContext = {
         onView,

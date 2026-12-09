@@ -2,17 +2,22 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { useArchiveRestore } from "@/hooks/use-archive-restore";
+import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import {
   type CategoryItem,
   type CategoryTreeDTO,
-  findCategoryInTree,
 } from "@/modules/categories/models/category.schema";
 import type { CategoriesMasterDesktopProps } from "../types";
 import type { CategoryActionContext } from "@/modules/categories/ui/menu-actions";
 import { archiveCategoryAction } from "@/modules/categories/ui/actions/archive-category.action";
 import { archiveSubcategoryAction } from "@/modules/categories/ui/actions/archive-subcategory.action";
 import { useCategoriesMasterList } from "../hooks/use-categories-master-list";
+
+const ARCHIVE_MESSAGES: ConfirmActionMessages<CategoryItem> = {
+    successTitle: "Categoria arquivada",
+    successDescription: (item) => `A categoria "${item.name}" foi arquivada com sucesso.`,
+    errorTitle: "Erro ao arquivar categoria",
+};
 
 export function useDesktopCategoriesMaster(
   data: CategoryTreeDTO
@@ -22,26 +27,14 @@ export function useDesktopCategoriesMaster(
 
   const [targetCategory, setTargetCategory] = React.useState<CategoryItem | null>(null);
 
-  const { archiveContext: baseArchiveContext, onArchive: triggerArchive } =
-    useArchiveRestore<CategoryItem>({
-      find: (target) => {
-        if (targetCategory && targetCategory.id === target.id) {
-          return targetCategory;
-        }
-        return findCategoryInTree(listProps.items, target.id) ?? undefined;
-      },
-      entityName: "Categoria",
-      onArchiveConfirm: async (category) => {
-        if (category.parentId === null) {
-          const result = await archiveCategoryAction({ id: category.id });
-          if (!result.success) throw new Error(result.error);
-        } else {
-          const result = await archiveSubcategoryAction({ id: category.id });
-          if (!result.success) throw new Error(result.error);
-        }
-        router.refresh();
-      },
-    });
+  const { context: baseArchiveContext, open: triggerArchive } = useConfirmAction<CategoryItem>({
+    action: (category) =>
+      category.parentId === null
+        ? archiveCategoryAction({ id: category.id })
+        : archiveSubcategoryAction({ id: category.id }),
+    messages: ARCHIVE_MESSAGES,
+    onSuccess: () => router.refresh(),
+  });
 
   const onArchive = React.useCallback(
     (cat: CategoryItem) => {
@@ -71,7 +64,7 @@ export function useDesktopCategoriesMaster(
   const archiveContext = React.useMemo(
     () => ({
       ...baseArchiveContext,
-      categoryName: targetCategory?.name ?? baseArchiveContext.itemName,
+      categoryName: targetCategory?.name ?? baseArchiveContext.entityName,
       isSubcategory: Boolean(targetCategory && targetCategory.parentId !== null),
       onClose: () => {
         baseArchiveContext.onClose();

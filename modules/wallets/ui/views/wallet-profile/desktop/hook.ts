@@ -7,12 +7,24 @@ import { useWalletProfileData } from "../hooks/use-wallet-profile-data";
 import { useWalletMovementFilters } from "@/modules/movements/ui/hooks/use-wallet-movement-filters";
 import { useWalletMovementsPaginated } from "@/modules/movements/ui/hooks/use-wallet-movements-data";
 import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
-import { useArchiveRestore } from "@/hooks/use-archive-restore";
+import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { archiveWalletAction } from "@/modules/wallets/ui/actions/archive-wallet.action";
 import { restoreWalletAction } from "@/modules/wallets/ui/actions/restore-wallet.action";
 import { useBreadcrumbLabel } from "@/components/header";
 import { WalletActionContext } from "../../../components/wallet-actions-drawer";
 import { MovementEntryActionContext } from "@/modules/movements/ui/components/movement-entry/movement-entry-actions-drawer";
+
+const ARCHIVE_MESSAGES: ConfirmActionMessages<WalletSummary> = {
+    successTitle: "Carteira arquivada",
+    successDescription: (item) => `A carteira "${item.name}" foi arquivada com sucesso.`,
+    errorTitle: "Erro ao arquivar carteira",
+};
+
+const RESTORE_MESSAGES: ConfirmActionMessages<WalletSummary> = {
+    successTitle: "Carteira desarquivada",
+    successDescription: (item) => `A carteira "${item.name}" foi desarquivada com sucesso.`,
+    errorTitle: "Erro ao desarquivar carteira",
+};
 
 export function useWalletProfileDesktop({
     walletId,
@@ -49,38 +61,17 @@ export function useWalletProfileDesktop({
     } = useWalletMovementsPaginated(walletId, filters, initialMovements);
 
     // 4. Modais secundários por estado (Arquivar / Desarquivar)
-    const walletSummaryItem = useMemo<WalletSummary | undefined>(() => {
-        if (!profile) return undefined;
-        return {
-            id: profile.id,
-            name: profile.name,
-            amount: profile.currentBalance,
-            lastActivityAt: null,
-            isArchived: profile.isArchived,
-        };
-    }, [profile]);
 
-    const { archiveContext, restoreContext, onArchive, onRestore } =
-        useArchiveRestore<WalletSummary>({
-            find: (item) =>
-                walletSummaryItem?.id === item.id
-                    ? walletSummaryItem
-                    : undefined,
-            onArchiveConfirm: async (wallet) => {
-                const result = await archiveWalletAction({ id: wallet.id });
-                if (!result.success) {
-                    throw new Error(result.error);
-                }
-                await reloadProfile();
-            },
-            onRestoreConfirm: async (wallet) => {
-                const result = await restoreWalletAction({ id: wallet.id });
-                if (!result.success) {
-                    throw new Error(result.error);
-                }
-                await reloadProfile();
-            },
-        });
+    const { context: archiveContext, open: onArchive } = useConfirmAction<WalletSummary>({
+        action: (wallet) => archiveWalletAction({ id: wallet.id }),
+        messages: ARCHIVE_MESSAGES,
+        onSuccess: reloadProfile,
+    });
+    const { context: restoreContext, open: onRestore } = useConfirmAction<WalletSummary>({
+        action: (wallet) => restoreWalletAction({ id: wallet.id }),
+        messages: RESTORE_MESSAGES,
+        onSuccess: reloadProfile,
+    });
 
     // 5. Contexto de ações da carteira (Rota para Editar + Estado para Arquivar/Desarquivar)
     const walletActionsContext = useMemo<WalletActionContext>(

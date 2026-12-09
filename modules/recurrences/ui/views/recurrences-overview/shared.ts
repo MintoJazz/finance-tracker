@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useModalHref } from "@/hooks/use-modal-href";
-import { useArchiveRestore } from "@/hooks/use-archive-restore";
+import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { archiveRecurrenceAction } from "@/modules/recurrences/ui/actions/archive-recurrence.action";
 import { useRecurrenceStatusActions } from "@/modules/recurrences/ui/hooks/use-recurrence-status-actions";
 import { filterRecurrences } from "@/modules/recurrences/infra/mock/recurrences.mock";
@@ -14,6 +14,12 @@ import type { RecurrenceActionContext } from "../../components/recurrence-action
 /**
  * Hook compartilhado entre as visões Desktop e Mobile para filtragem e ações da listagem.
  */
+const ARCHIVE_MESSAGES: ConfirmActionMessages<{ id: number; name: string }> = {
+    successTitle: "Recorrência arquivada",
+    successDescription: (item) => `A recorrência "${item.name}" foi arquivada com sucesso.`,
+    errorTitle: "Erro ao arquivar recorrência",
+};
+
 export function useRecurrenceOverviewShared(rawData: RecurrenceListItem[]) {
     const router = useRouter();
     const modalHref = useModalHref();
@@ -35,21 +41,9 @@ export function useRecurrenceOverviewShared(rawData: RecurrenceListItem[]) {
 
     const { setActive } = useRecurrenceStatusActions();
 
-    const { archiveContext, onArchive } = useArchiveRestore<{
-        id: number;
-        name: string;
-    }>({
-        entityName: "Recorrência",
-        find: (item) => {
-            const found = rawData.find((r) => r.balanceId === item.id);
-            return found ? { id: found.balanceId, name: found.name } : undefined;
-        },
-        onArchiveConfirm: async (recurrence) => {
-            const result = await archiveRecurrenceAction({ id: recurrence.id });
-            if (!result.success) {
-                throw new Error(result.error);
-            }
-        },
+    const { context: archiveContext, open: onArchive } = useConfirmAction<{ id: number; name: string }>({
+        action: (recurrence) => archiveRecurrenceAction({ id: recurrence.id }),
+        messages: ARCHIVE_MESSAGES,
     });
 
     const onAddClick = () => {

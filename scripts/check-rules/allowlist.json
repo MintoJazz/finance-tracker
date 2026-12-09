@@ -218,7 +218,6 @@
   "DIR-FE-004/settimeout-outside-route-modal": {
     "reason": "legado conhecido",
     "refs": [
-      "hooks/use-archive-restore.ts",
       "hooks/use-scroll-collapse.ts",
       "modules/cards/ui/views/archive-card-modal/hook.ts",
       "modules/cards/ui/views/create-card-modal/hook.ts",
@@ -338,25 +337,6 @@
       "modules/wallets/ui/components/wallet-wizard/steps/basics.step.tsx"
     ]
   },
-  "DIR-FE-011/throw-result-error": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/cards/ui/views/card-profile/desktop/hook.ts",
-      "modules/cards/ui/views/card-profile/mobile/hook.ts",
-      "modules/cards/ui/views/cards-overview/desktop/hook.ts",
-      "modules/cards/ui/views/cards-overview/mobile/hook.ts",
-      "modules/categories/ui/components/category-detail-header/index.tsx",
-      "modules/categories/ui/views/categories-master/desktop/hook.ts",
-      "modules/categories/ui/views/categories-master/mobile/hook.ts",
-      "modules/recurrences/ui/views/recurrence-profile/desktop/hook.ts",
-      "modules/recurrences/ui/views/recurrence-profile/mobile/hook.ts",
-      "modules/recurrences/ui/views/recurrences-overview/shared.ts",
-      "modules/wallets/ui/views/wallet-profile/desktop/hook.ts",
-      "modules/wallets/ui/views/wallet-profile/mobile/hook.ts",
-      "modules/wallets/ui/views/wallets-overview/desktop/hook.ts",
-      "modules/wallets/ui/views/wallets-overview/mobile/hook.ts"
-    ]
-  },
   "DIR-FE-013/global-imports-module": {
     "reason": "legado conhecido",
     "refs": [
@@ -381,7 +361,6 @@
   "DIR-FE-015/archive-query-param": {
     "reason": "legado conhecido",
     "refs": [
-      "hooks/use-archive-restore.ts",
       "modules/installments/ui/views/installments-overview/shared.ts"
     ]
   },

@@ -98,11 +98,10 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 
 ## DIR-FE-011 — Preservação do Result Pattern no cliente e consistência de toasts
 
-- `hooks` (global): `hooks/use-archive-restore.ts` (contrato `Promise<void>` que obriga chamadores a dar `throw new Error(result.error)`)
-- `wallets`: chamadores de `use-archive-restore.ts` (`wallets-overview/{desktop,mobile}`, `wallet-profile/{desktop,mobile}`); omissão de `priority: "high"` em `archived-wallets-list/index.tsx`
-- `recurrences`: chamadores de `use-archive-restore.ts` (`recurrences-overview/shared.ts`, `recurrence-profile/{desktop,mobile}`); omissão de `priority: "high"` em `archived-recurrences-list/index.tsx`
-- `cards`: chamadores de `use-archive-restore.ts` (`cards-overview/{desktop,mobile}`, `card-profile/{desktop,mobile}`); omissão de `priority: "high"` em `archived-cards-list/index.tsx`
-- `categories`: chamadores de `use-archive-restore.ts` (`category-detail-header/index.tsx`, `categories-master/{desktop,mobile}`); omissão de `priority: "high"` em `archived-categories-list/hook.ts`; `catch` sem `console.error` ou vazando `error.message` em `categories/ui/components/category-icon-picker/index.tsx`
+- `wallets`: omissão de `priority: "high"` em `archived-wallets-list/index.tsx`
+- `recurrences`: omissão de `priority: "high"` em `archived-recurrences-list/index.tsx`
+- `cards`: omissão de `priority: "high"` em `archived-cards-list/index.tsx`
+- `categories`: omissão de `priority: "high"` em `archived-categories-list/hook.ts`; `catch` sem `console.error` ou vazando `error.message` em `categories/ui/components/category-icon-picker/index.tsx`
 - `auth`: actions no cliente sem `catch`/toast genérico em `auth/ui/views/{login,signup}/hook.ts`
 - `operations`: action no cliente sem `catch`/toast genérico em `operations/ui/views/operation-wizard-modal/hook.ts`
 - `installments`: actions no cliente sem `catch`/toast genérico em `installments/ui/views/{adjust-deadlines,adjust-values,change-card,change-category,edit}-modal/hook.ts` e `installments-overview/shared.ts`
@@ -120,7 +119,6 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 ## DIR-FE-013 — Globais agnósticos de domínio (sem @/modules nem vocabulário de entidade)
 
 - `components` (global): imports de `@/modules/**` em `components/global-actions/default-actions.tsx`, `components/sidebar/user-menu.tsx`, `components/sidebar/index.tsx` (`operations`, `auth`, `space`); vocabulário de domínio em `components/wizard/layouts/wizard-dialog.tsx` (`"Nova Operação"`)
-- `hooks` (global): vocabulário de domínio em `hooks/use-archive-restore.ts` (`walletName`, `entityName = "Carteira"`)
 
 ## DIR-FE-014 — Organização de menu-actions por superfície e montagem de contexto em hooks
 
@@ -132,11 +130,10 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 
 ## DIR-FE-015 — Fluxo de arquivar/restaurar por estado local, com confirmação e via revalidatePath
 
-- `hooks` (global): `hooks/use-archive-restore.ts` abre via `?archive=`/`?restore=`
-- `wallets`: `?archive=`/`?restore=` em `wallets-overview/{desktop,mobile}` e `wallet-profile/{desktop,mobile}`; hooks mortos `archive-wallet-modal/hook.ts` e `restore-wallet-modal/hook.ts`; `archived-wallets-list/index.tsx` restaura sem confirmação e chama `router.refresh()`
-- `recurrences`: `?archive=`/`?restore=` em `recurrences-overview/shared.ts` e `recurrence-profile/{desktop,mobile}`; `router.refresh()` após `restoreRecurrenceAction` em `recurrence-profile/{desktop,mobile}`; `archived-recurrences-list/index.tsx` restaura sem confirmação e chama `router.refresh()`
-- `cards`: `?archive=`/`?restore=` em `cards-overview/{desktop,mobile}` e `card-profile/{desktop,mobile}`; hooks mortos `archive-card-modal/hook.ts` e `restore-card-modal/hook.ts`; `archived-cards-list/index.tsx` restaura sem confirmação e chama `router.refresh()`
-- `categories`: `?archive=` em `categories-master/{desktop,mobile}` e `category-detail-header/index.tsx`; hook morto `archive-category-modal/hook.ts`; `archived-categories-list/hook.ts` restaura sem confirmação; `router.refresh()` em `categories-master/{desktop,mobile}`
+- `wallets`: hooks mortos `archive-wallet-modal/hook.ts` e `restore-wallet-modal/hook.ts`; `archived-wallets-list/index.tsx` restaura sem confirmação e chama `router.refresh()`
+- `recurrences`: `router.refresh()` após `restoreRecurrenceAction` em `recurrence-profile/{desktop,mobile}`; `archived-recurrences-list/index.tsx` restaura sem confirmação e chama `router.refresh()`
+- `cards`: hooks mortos `archive-card-modal/hook.ts` e `restore-card-modal/hook.ts`; `archived-cards-list/index.tsx` restaura sem confirmação e chama `router.refresh()`
+- `categories`: hook morto `archive-category-modal/hook.ts`; `archived-categories-list/hook.ts` restaura sem confirmação; `router.refresh()` em `categories-master/{desktop,mobile}` (agora no `onSuccess` de `useConfirmAction`)
 - `installments`: `?archive=` manual em `installments-overview/shared.ts`
 - `operations`: `router.refresh()` em `operation-wizard-modal/hook.ts`
 

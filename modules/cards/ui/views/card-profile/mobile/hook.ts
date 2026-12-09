@@ -7,11 +7,23 @@ import { CardProfileInput, CardProfileMobileProps } from "../types";
 import { useCardProfileData } from "../hooks/use-card-profile-data";
 import { useCycleStatementMobile } from "@/modules/cycles/ui/views/cycle-statement/mobile/hook";
 import { CardSummary } from "@/modules/cards/models/card.schema";
-import { useArchiveRestore } from "@/hooks/use-archive-restore";
+import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { CardActionContext } from "@/modules/cards/ui/components/card-actions-drawer";
 import { useBreadcrumbLabel } from "@/components/header";
 import { archiveCardAction } from "@/modules/cards/ui/actions/archive-card.action";
 import { restoreCardAction } from "@/modules/cards/ui/actions/restore-card.action";
+
+const ARCHIVE_MESSAGES: ConfirmActionMessages<CardSummary> = {
+    successTitle: "Cartão arquivado",
+    successDescription: (item) => `O cartão "${item.name}" foi arquivado com sucesso.`,
+    errorTitle: "Erro ao arquivar cartão",
+};
+
+const RESTORE_MESSAGES: ConfirmActionMessages<CardSummary> = {
+    successTitle: "Cartão desarquivado",
+    successDescription: (item) => `O cartão "${item.name}" foi desarquivado com sucesso.`,
+    errorTitle: "Erro ao desarquivar cartão",
+};
 
 export function useCardProfileMobile({
     cardId,
@@ -54,40 +66,17 @@ export function useCardProfileMobile({
     });
 
     // 4. Modais de Arquivamento e Restauração
-    const cardSummaryItem = useMemo<CardSummary | undefined>(() => {
-        if (!profile) return undefined;
-        return {
-            id: profile.id,
-            name: profile.name,
-            limit: profile.limit,
-            usedLimit: profile.usedLimit,
-            availableLimit: profile.availableLimit,
-            closingDay: profile.closingDay,
-            dueDay: profile.dueDay,
-            lastActivityAt: null,
-            isArchived: profile.isArchived,
-        };
-    }, [profile]);
 
-    const { archiveContext, restoreContext, onArchive, onRestore } =
-        useArchiveRestore<CardSummary>({
-            find: (item) =>
-                cardSummaryItem?.id === item.id ? cardSummaryItem : undefined,
-            onArchiveConfirm: async (card) => {
-                const result = await archiveCardAction({ id: card.id });
-                if (!result.success) {
-                    throw new Error(result.error);
-                }
-                await reloadProfile();
-            },
-            onRestoreConfirm: async (card) => {
-                const result = await restoreCardAction({ id: card.id });
-                if (!result.success) {
-                    throw new Error(result.error);
-                }
-                await reloadProfile();
-            },
-        });
+    const { context: archiveContext, open: onArchive } = useConfirmAction<CardSummary>({
+        action: (card) => archiveCardAction({ id: card.id }),
+        messages: ARCHIVE_MESSAGES,
+        onSuccess: reloadProfile,
+    });
+    const { context: restoreContext, open: onRestore } = useConfirmAction<CardSummary>({
+        action: (card) => restoreCardAction({ id: card.id }),
+        messages: RESTORE_MESSAGES,
+        onSuccess: reloadProfile,
+    });
 
     // 5. Contexto de ações rápidas
     const cardActionsContext = useMemo<CardActionContext>(

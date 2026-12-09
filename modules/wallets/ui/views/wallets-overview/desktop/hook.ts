@@ -6,22 +6,23 @@ import { WalletOverviewProps } from "../types";
 import { useOverviewFilters } from "@/hooks/use-overview-filters";
 import { useCrudModals } from "@/hooks/use-crud-modals";
 import { usePaginationQueryParams } from "@/hooks/use-pagination-query-params";
-import { useArchiveRestore } from "@/hooks/use-archive-restore";
+import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { archiveWalletAction } from "@/modules/wallets/ui/actions/archive-wallet.action";
+
+const ARCHIVE_MESSAGES: ConfirmActionMessages<WalletSummary> = {
+    successTitle: "Carteira arquivada",
+    successDescription: (item) => `A carteira "${item.name}" foi arquivada com sucesso.`,
+    errorTitle: "Erro ao arquivar carteira",
+};
 
 export function useWalletOverview(data: Page<WalletSummary>): WalletOverviewProps {
     const { filterContext } = useOverviewFilters();
     const { onAddClick, onView, onEdit } = useCrudModals<WalletSummary>();
     const { paginationContext } = usePaginationQueryParams();
 
-    const { archiveContext, onArchive } = useArchiveRestore<WalletSummary>({
-        find: (item) => data.data.find((w) => w.id === item.id),
-        onArchiveConfirm: async (wallet) => {
-            const result = await archiveWalletAction({ id: wallet.id });
-            if (!result.success) {
-                throw new Error(result.error);
-            }
-        },
+    const { context: archiveContext, open: onArchive } = useConfirmAction<WalletSummary>({
+        action: (wallet) => archiveWalletAction({ id: wallet.id }),
+        messages: ARCHIVE_MESSAGES,
     });
 
     const actionsMenuContext = {

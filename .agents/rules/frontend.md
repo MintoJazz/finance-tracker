@@ -70,7 +70,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Ação obrigatória (THEN):** Declarar o slot `@modal` apenas na raiz do módulo (usando `(.)` para rotas irmãs e `(...)` para subrotas como `[id]/edit`). Abrir modais com `router.push` ou o helper global de abertura (`useModalHref`, `hooks/use-modal-href.ts`, que preserva a query da tela de fundo). Fechar modais exclusivamente por meio de `useRouteModal` (`hooks/use-route-modal.ts`), que coordena `onOpenChangeComplete`, fallback de `setTimeout` e `router.back()`; modais de formulário que gravam usam `useRouteFormModal` (`hooks/use-route-form-modal.ts`), construído sobre ele.
 - **Antipadrão (NEVER):** Duplicar `@modal` dentro de subrotas (`[id]/@modal`); importar helpers de modal de outro módulo de domínio (ex.: `useModalHref`/`useAdjustModal` de `agreements`); chamar `setTimeout` diretamente em hooks de modal fora do helper global; chamar `router.back()` seco cortando a animação.
 - **Por quê:** Elimina duplicação de slots e `default.tsx` em subrotas, centraliza a mecânica frágil de fechamento com animação em um único ponto e evita acoplamento entre módulos de domínio.
-- **Legado que viola:** `wallets`, `cards`, `recurrences`, `installments`, `agreements`, `categories`, `operations`, `components` — ver `.agents/backlog/legacy-frontend.md#dir-fe-004`.
+- **Legado que viola:** `wallets`, `cards`, `recurrences`, `installments`, `categories`, `operations` — ver `.agents/backlog/legacy-frontend.md#dir-fe-004`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules — `DIR-FE-004/settimeout-outside-route-modal`, `DIR-FE-004/modal-slot-in-subroute`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
@@ -178,7 +178,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Ação obrigatória (THEN):** Verificar `result.success` diretamente: em sucesso, exibir toast de sucesso; em falha (`!result.success`), exibir toast de erro com `result.error`. No bloco `catch` (exceção inesperada de rede/runtime), registrar `console.error` e exibir toast genérico (`"Erro inesperado"`). Manter convenção uniforme de `priority` (ex.: `priority: "high"` em ações críticas/confirmações) entre fluxos equivalentes.
 - **Antipadrão (NEVER):** Converter `!result.success` em `throw new Error(result.error)` dentro de hooks ou handlers (ou exigir contrato `Promise<void>` que force o caller a lançar exceção); omitir `catch` com `console.error` + toast genérico; vazar `error.message` no `catch`; omitir `priority` padronizada em fluxos equivalentes.
 - **Por quê:** Mantém o Result Pattern íntegro de ponta a ponta (backend → action → cliente), evita que erros esperados de domínio caiam no `catch` como `"Erro inesperado"` e garante feedback visual uniforme.
-- **Legado que viola:** `hooks`, `wallets`, `recurrences`, `cards`, `categories`, `agreements`, `auth`, `operations`, `installments`, `storage` — ver `.agents/backlog/legacy-frontend.md#dir-fe-011`.
+- **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `auth`, `operations`, `installments`, `storage` — ver `.agents/backlog/legacy-frontend.md#dir-fe-011`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-011/throw-result-error`; `catch` e prioridade de toast em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
@@ -210,7 +210,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Ação obrigatória (THEN):** Manter `components/**` e `hooks/**` globais livres de imports `@/modules/**` e de nomes/textos padrão de entidades específicas, recebendo dados, rótulos e callbacks via props ou composição no nível de `app/`.
 - **Antipadrão (NEVER):** Importar `@/modules/**` dentro de `components/**` ou `hooks/**` globais; usar nomes ou defaults de domínio em globais (ex.: `walletName`, `entityName = "Carteira"`, `"Nova Operação"`).
 - **Por quê:** Evita dependências circulares entre infraestrutura global e módulos de domínio e impede vazamento de vocabulário de uma entidade para outras telas.
-- **Legado que viola:** `components`, `hooks` — ver `.agents/backlog/legacy-frontend.md#dir-fe-013`.
+- **Legado que viola:** `components` — ver `.agents/backlog/legacy-frontend.md#dir-fe-013`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-013/global-imports-module`; vocabulário de domínio em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
@@ -234,13 +234,13 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 
 ### [DIR-FE-015] Fluxo de arquivar/restaurar por estado local, com confirmação e via revalidatePath
 
-- **Escopo:** `modules/<modulo>/ui/**` e `hooks/use-archive-restore.ts` (views, listas de arquivados e hooks de arquivamento/restauração).
+- **Escopo:** `modules/<modulo>/ui/**` e `hooks/use-confirm-action.ts` (views, listas de arquivados e hooks de arquivamento/restauração). Diálogos de arquivar/restaurar usam `useConfirmAction`.
 - **Invariante:** Diálogos de arquivar/restaurar abrem por estado local (nunca por query param), exigem confirmação consistente em todas as superfícies (incluindo listas de arquivados) e atualizam a UI via `revalidatePath` da Server Action, sem `router.refresh()` manual.
 - **Gatilho (WHEN):** Ao implementar ou alterar fluxos de arquivar, restaurar ou toggles de status (como ativar/desativar) em qualquer superfície do módulo.
 - **Ação obrigatória (THEN):** Controlar a abertura de diálogos de confirmação por estado local. Exigir confirmação tanto para arquivar quanto para restaurar em overview, perfil e lista de arquivados; reservar execução direta (sem confirmação, com toast) apenas para toggles rápidos não-destrutivos (como ativar/desativar). Garantir que a Server Action revalide as rotas afetadas (`DIR-FE-009`) em vez de chamar `router.refresh()` no cliente.
 - **Antipadrão (NEVER):** Abrir diálogos de confirmação via `?archive=`/`?restore=` na URL; restaurar sem confirmação na lista de arquivados; chamar `router.refresh()` manualmente após escrita para compensar `revalidatePath` incompleto; manter hooks de modal mortos/sem uso.
 - **Por quê:** Evita poluir URL e histórico do navegador com diálogos transitórios, previne ações acidentais em listas de arquivados e elimina refreshes manuais redundantes no cliente.
-- **Legado que viola:** `hooks`, `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations` — ver `.agents/backlog/legacy-frontend.md#dir-fe-015`.
+- **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations` — ver `.agents/backlog/legacy-frontend.md#dir-fe-015`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** check:rules + revisão — `DIR-FE-015/router-refresh`, `DIR-FE-015/archive-query-param`; confirmação em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).

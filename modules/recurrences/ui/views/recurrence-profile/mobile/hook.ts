@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { toast } from "@/components/ui/toast";
-import { useArchiveRestore } from "@/hooks/use-archive-restore";
+import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { restoreRecurrenceAction } from "@/modules/recurrences/ui/actions/restore-recurrence.action";
 import { archiveRecurrenceAction } from "@/modules/recurrences/ui/actions/archive-recurrence.action";
 import { useRecurrenceStatusActions } from "@/modules/recurrences/ui/hooks/use-recurrence-status-actions";
@@ -17,6 +17,18 @@ import { useRecurrenceProfileData } from "../hooks/use-recurrence-profile-data";
 import { useRecurrenceCyclesData } from "../hooks/use-recurrence-cycles-data";
 import { useRecurrenceCycleFilters } from "@/modules/recurrences/ui/hooks/use-recurrence-cycle-filters";
 import type { RecurrenceCycleActionContext } from "@/modules/recurrences/ui/menu-actions";
+
+const ARCHIVE_MESSAGES: ConfirmActionMessages<{ id: number; name: string }> = {
+    successTitle: "Recorrência arquivada",
+    successDescription: (item) => `A recorrência "${item.name}" foi arquivada com sucesso.`,
+    errorTitle: "Erro ao arquivar recorrência",
+};
+
+const RESTORE_MESSAGES: ConfirmActionMessages<{ id: number; name: string }> = {
+    successTitle: "Recorrência desarquivada",
+    successDescription: (item) => `A recorrência "${item.name}" foi desarquivada com sucesso.`,
+    errorTitle: "Erro ao desarquivar recorrência",
+};
 
 export function useRecurrenceProfileMobile({
     balanceId,
@@ -110,27 +122,15 @@ export function useRecurrenceProfileMobile({
         void setActive(balanceId, profile.name, !profile.isActive);
     };
 
-    const { archiveContext, onArchive, restoreContext, onRestore } = useArchiveRestore<{
-        id: number;
-        name: string;
-    }>({
-        entityName: "Recorrência",
-        find: (item) =>
-            profile && profile.balanceId === item.id
-                ? { id: profile.balanceId, name: profile.name }
-                : undefined,
-        onArchiveConfirm: async (recurrence) => {
-            const result = await archiveRecurrenceAction({ id: recurrence.id });
-            if (!result.success) {
-                throw new Error(result.error);
-            }
-            router.replace("/recurrences");
-        },
-        onRestoreConfirm: async (recurrence) => {
-            const result = await restoreRecurrenceAction({ id: recurrence.id });
-            if (!result.success) {
-                throw new Error(result.error);
-            }
+    const { context: archiveContext, open: onArchive } = useConfirmAction<{ id: number; name: string }>({
+        action: (recurrence) => archiveRecurrenceAction({ id: recurrence.id }),
+        messages: ARCHIVE_MESSAGES,
+        onSuccess: () => router.replace("/recurrences"),
+    });
+    const { context: restoreContext, open: onRestore } = useConfirmAction<{ id: number; name: string }>({
+        action: (recurrence) => restoreRecurrenceAction({ id: recurrence.id }),
+        messages: RESTORE_MESSAGES,
+        onSuccess: async () => {
             router.refresh();
             await reloadProfile();
         },

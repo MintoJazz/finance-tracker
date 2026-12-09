@@ -7,7 +7,7 @@ import { format, isValid, parse } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { useMasterDetail } from "@/components/master-detail";
-import { useArchiveRestore } from "@/hooks/use-archive-restore";
+import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
 import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge";
@@ -119,29 +119,23 @@ export function CategoryDetailHeader({
   const isMobile = useIsMobile();
   const [targetCategory, setTargetCategory] = React.useState<CategoryItem | null>(null);
 
-  const { archiveContext: baseArchiveContext, onArchive: triggerArchive } =
-    useArchiveRestore<CategoryItem>({
-      find: (target) => {
-        if (targetCategory && targetCategory.id === target.id) {
-          return targetCategory;
-        }
-        if (basicInfo.id === target.id) {
-          return rowLikeCategory ?? undefined;
-        }
-        return undefined;
-      },
-      entityName: basicInfo.parentId ? "Subcategoria" : "Categoria",
-      onArchiveConfirm: async (cat) => {
-        if (cat.parentId) {
-          const result = await archiveSubcategoryAction({ id: cat.id });
-          if (!result.success) throw new Error(result.error);
-        } else {
-          const result = await archiveCategoryAction({ id: cat.id });
-          if (!result.success) throw new Error(result.error);
-        }
-        router.push("/categories");
-      },
-    });
+  const archiveMessages = React.useMemo<ConfirmActionMessages<CategoryItem>>(() => {
+    const label = basicInfo.parentId ? "Subcategoria" : "Categoria";
+    return {
+      successTitle: `${label} arquivada`,
+      successDescription: (item) => `A ${label.toLowerCase()} "${item.name}" foi arquivada com sucesso.`,
+      errorTitle: `Erro ao arquivar ${label.toLowerCase()}`,
+    };
+  }, [basicInfo.parentId]);
+
+  const { context: baseArchiveContext, open: triggerArchive } = useConfirmAction<CategoryItem>({
+    action: (cat) =>
+      cat.parentId
+        ? archiveSubcategoryAction({ id: cat.id })
+        : archiveCategoryAction({ id: cat.id }),
+    messages: archiveMessages,
+    onSuccess: () => router.push("/categories"),
+  });
 
   const onArchive = React.useCallback(
     (cat: CategoryItem) => {
@@ -167,7 +161,7 @@ export function CategoryDetailHeader({
   const archiveContext = React.useMemo(
     () => ({
       ...baseArchiveContext,
-      categoryName: targetCategory?.name ?? baseArchiveContext.itemName ?? basicInfo.name,
+      categoryName: targetCategory?.name ?? baseArchiveContext.entityName ?? basicInfo.name,
       isSubcategory: Boolean(
         (targetCategory && targetCategory.parentId !== null) || basicInfo.parentId !== null
       ),
