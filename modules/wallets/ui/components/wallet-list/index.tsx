@@ -40,12 +40,7 @@ export default function WalletList({ data, actionContext, className }: Props) {
                 <WalletListItem
                     key={wallet.id}
                     wallet={wallet}
-                    onSelect={
-                        actionContext.onView
-                            ? () => actionContext.onView?.(wallet)
-                            : undefined
-                    }
-                    onOpenActions={() => setActiveWallet(wallet)}
+                    onSelect={() => setActiveWallet(wallet)}
                 />
             ))}
 

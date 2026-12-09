@@ -1,9 +1,7 @@
-import { Calendar, MoreHorizontal, Repeat } from "lucide-react";
+import { Calendar, Repeat } from "lucide-react";
 import { AmountSpan } from "@/components/amount-span";
-import { Button } from "@/components/ui/button";
 import {
     ListItem,
-    ListItemActions,
     ListItemAvatar,
     ListItemContent,
     ListItemFooter,
@@ -26,14 +24,12 @@ import { RecurrenceStatusBadge } from "../recurrence-status-badge";
 interface Props {
     recurrence: RecurrenceListItemType;
     className?: string;
-    onOpenActions: () => void;
     onSelect?: () => void;
 }
 
 export default function RecurrenceListItem({
     recurrence,
     className,
-    onOpenActions,
     onSelect,
 }: Props) {
     const { name, direction, frequency, currentAmount, isActive, category } =
@@ -68,20 +64,6 @@ export default function RecurrenceListItem({
                         {category?.name ?? "Sem categoria"}
                     </ListItemSubtitle>
                 </ListItemContent>
-                <ListItemActions>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        className="h-8 w-8 p-0"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenActions();
-                        }}
-                        aria-label={`Ações de ${name}`}
-                    >
-                        <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                </ListItemActions>
             </ListItemHeader>
 
             <ListItemFooter>

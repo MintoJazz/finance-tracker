@@ -1,9 +1,7 @@
-import { Calendar, MoreHorizontal } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { AmountSpan } from "@/components/amount-span";
-import { Button } from "@/components/ui/button";
 import {
     ListItem,
-    ListItemActions,
     ListItemAvatar,
     ListItemContent,
     ListItemFooter,
@@ -14,10 +12,8 @@ import {
     ListItemSubtitle,
     ListItemTitle,
 } from "@/components/list-item";
-import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import {
-    getRemainingAmount,
     isInstallmentPaid,
     type InstallmentListItem as InstallmentListItemType,
 } from "@/modules/installments/models/schemas/installment-item.schema";
@@ -32,19 +28,16 @@ import { InstallmentStatusBadge } from "../installment-status-badge";
 interface Props {
     installment: InstallmentListItemType;
     className?: string;
-    onOpenActions: () => void;
     onSelect?: () => void;
 }
 
 export default function InstallmentListItem({
     installment,
     className,
-    onOpenActions,
     onSelect,
 }: Props) {
     const { description, installmentAmount, category } = installment;
     const paid = isInstallmentPaid(installment);
-    const remaining = getRemainingAmount(installment);
 
     return (
         <ListItem
@@ -76,20 +69,6 @@ export default function InstallmentListItem({
                         {getInstallmentSourceLabel(installment)}
                     </ListItemSubtitle>
                 </ListItemContent>
-                <ListItemActions>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        className="h-8 w-8 p-0"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenActions();
-                        }}
-                        aria-label={`Ações de ${description}`}
-                    >
-                        <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                </ListItemActions>
             </ListItemHeader>
 
             <ListItemFooter>

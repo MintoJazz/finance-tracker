@@ -139,6 +139,6 @@ body {
     cursor: pointer;
     }
   html {
-    @apply font-sans;
+    @apply scroll-pb-[calc(5rem+env(safe-area-inset-bottom,0px))] font-sans md:scroll-pb-0;
     }
 }

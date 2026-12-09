@@ -1,9 +1,8 @@
 import { CardSummary } from "@/modules/cards/models/card.schema";
 import { BalanceAvatar } from "@/components/balance-avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/formatters";
-import { Calendar, MoreHorizontal } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
     ListItem,
@@ -11,7 +10,6 @@ import {
     ListItemAvatar,
     ListItemContent,
     ListItemTitle,
-    ListItemActions,
     ListItemFooter,
     ListItemFooterLeft,
     ListItemFooterRight,
@@ -20,14 +18,12 @@ import {
 
 interface Props {
     card: CardSummary;
-    onOpenActions: () => void;
     onSelect?: () => void;
     className?: string;
 }
 
 export default function CardListItem({
     card,
-    onOpenActions,
     onSelect,
     className,
 }: Props) {
@@ -51,19 +47,6 @@ export default function CardListItem({
                         )}
                     </ListItemTitle>
                 </ListItemContent>
-                <ListItemActions>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        className="h-8 w-8 p-0"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenActions();
-                        }}
-                    >
-                        <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                </ListItemActions>
             </ListItemHeader>
 
             <ListItemFooter>

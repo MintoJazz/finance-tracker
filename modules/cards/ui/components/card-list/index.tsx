@@ -40,12 +40,7 @@ export default function CardList({ data, actionContext, className }: Props) {
                 <CardListItem
                     key={card.id}
                     card={card}
-                    onSelect={
-                        actionContext.onView
-                            ? () => actionContext.onView?.(card)
-                            : undefined
-                    }
-                    onOpenActions={() => setActiveCard(card)}
+                    onSelect={() => setActiveCard(card)}
                 />
             ))}
 

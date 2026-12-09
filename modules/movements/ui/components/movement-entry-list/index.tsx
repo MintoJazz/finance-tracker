@@ -88,7 +88,7 @@ export function MovementEntryList({
                         key={entry.id}
                         entry={entry}
                         scope={scope}
-                        onOpenActions={
+                        onSelect={
                             onSelectEntry ? () => onSelectEntry(entry) : undefined
                         }
                     />

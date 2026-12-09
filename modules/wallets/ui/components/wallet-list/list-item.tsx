@@ -1,9 +1,8 @@
 import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
 import { AmountSpan } from "@/components/amount-span";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/formatters";
-import { Calendar, MoreHorizontal } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
 import BalanceAvatar from "@/components/balance-avatar";
 import {
@@ -12,7 +11,6 @@ import {
     ListItemAvatar,
     ListItemContent,
     ListItemTitle,
-    ListItemActions,
     ListItemFooter,
     ListItemFooterLeft,
     ListItemFooterRight,
@@ -22,14 +20,12 @@ import {
 interface Props {
     wallet: WalletSummary;
     className?: string;
-    onOpenActions: () => void;
     onSelect?: () => void;
 }
 
 export default function WalletListItem({
     wallet,
     className,
-    onOpenActions,
     onSelect,
 }: Props) {
     const { name, amount, lastActivityAt, isArchived } = wallet;
@@ -52,19 +48,6 @@ export default function WalletListItem({
                         )}
                     </ListItemTitle>
                 </ListItemContent>
-                <ListItemActions>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        className="h-8 w-8 p-0"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenActions();
-                        }}
-                    >
-                        <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                </ListItemActions>
             </ListItemHeader>
             <ListItemFooter>
                 <ListItemFooterLeft>

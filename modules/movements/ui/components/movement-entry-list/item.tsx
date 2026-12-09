@@ -1,7 +1,6 @@
 import React from "react";
-import { Calendar, MoreHorizontal, Paperclip } from "lucide-react";
+import { Calendar, Paperclip } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import {
@@ -14,7 +13,6 @@ import {
     ListItemAvatar,
     ListItemContent,
     ListItemTitle,
-    ListItemActions,
     ListItemFooter,
     ListItemFooterLeft,
     ListItemFooterRight,
@@ -29,14 +27,14 @@ import { MOVEMENT_ENTRY_TYPE_THEMES } from "../../themes/movement-entry-type";
 interface MovementEntryListItemProps {
     entry: MovementEntry;
     scope: MovementEntryScope;
-    onOpenActions?: () => void;
+    onSelect?: () => void;
     className?: string;
 }
 
 export function MovementEntryListItem({
     entry,
     scope,
-    onOpenActions,
+    onSelect,
     className,
 }: MovementEntryListItemProps) {
     const {
@@ -53,7 +51,7 @@ export function MovementEntryListItem({
     const dateObj = typeof date === "string" ? new Date(date) : date;
 
     return (
-        <ListItem className={cn(isReversed && "opacity-75", className)}>
+        <ListItem onSelect={onSelect} className={cn(isReversed && "opacity-75", className)}>
             <ListItemHeader>
                 <ListItemAvatar>
                     <MovementEntryAvatar entry={entry} scope={scope} size="md" />
@@ -89,23 +87,6 @@ export function MovementEntryListItem({
                         </div>
                     </ListItemTitle>
                 </ListItemContent>
-                {onOpenActions && (
-                    <ListItemActions>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            className="size-8 p-0 text-muted-foreground hover:text-foreground"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenActions();
-                            }}
-                            aria-label={`Ações do lançamento ${description}`}
-                        >
-                            <MoreHorizontal className="size-4" />
-                        </Button>
-                    </ListItemActions>
-                )}
             </ListItemHeader>
 
             <ListItemFooter>

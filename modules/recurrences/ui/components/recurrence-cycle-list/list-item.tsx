@@ -7,13 +7,10 @@ import {
     CheckCircle2,
     CircleDot,
     Clock,
-    MoreHorizontal,
 } from "lucide-react";
 import { AmountSpan } from "@/components/amount-span";
-import { Button } from "@/components/ui/button";
 import {
     ListItem,
-    ListItemActions,
     ListItemContent,
     ListItemFooter,
     ListItemFooterInfo,
@@ -31,7 +28,6 @@ import { RECURRENCE_CYCLE_STATUS_LABELS } from "../recurrence-cycle-table/column
 export interface RecurrenceCycleListItemProps {
     cycle: CycleItem;
     onSelect?: () => void;
-    onOpenActions?: () => void;
     className?: string;
 }
 
@@ -54,7 +50,6 @@ function getCycleStatusIcon(status: CycleItem["status"]) {
 export function RecurrenceCycleListItem({
     cycle,
     onSelect,
-    onOpenActions,
     className,
 }: RecurrenceCycleListItemProps) {
     const {
@@ -93,23 +88,6 @@ export function RecurrenceCycleListItem({
                         {formatDate(from)} a {formatDate(to)}
                     </ListItemSubtitle>
                 </ListItemContent>
-
-                {onOpenActions && (
-                    <ListItemActions>
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            className="size-8 p-0"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                onOpenActions();
-                            }}
-                            aria-label={`Ações do ciclo ${label}`}
-                        >
-                            <MoreHorizontal className="size-4" />
-                        </Button>
-                    </ListItemActions>
-                )}
             </ListItemHeader>
 
             <ListItemFooter>

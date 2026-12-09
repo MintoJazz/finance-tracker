@@ -27,9 +27,9 @@ export default async function PrivateLayout({
         <HeaderProvider>
           <GlobalActionsProvider>
             <AppHeader />
-            <main className="pb-[calc(2rem+env(safe-area-inset-bottom))] md:pb-0">
+            <div className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
               {children}
-            </main>
+            </div>
             <GlobalActionsMobile />
             {modal}
           </GlobalActionsProvider>

@@ -52,12 +52,7 @@ export default function RecurrenceList({
                 <RecurrenceListItem
                     key={recurrence.balanceId}
                     recurrence={recurrence}
-                    onSelect={
-                        actionContext.onView
-                            ? () => actionContext.onView?.(recurrence)
-                            : undefined
-                    }
-                    onOpenActions={() => setActiveRecurrence(recurrence)}
+                    onSelect={() => setActiveRecurrence(recurrence)}
                 />
             ))}
 

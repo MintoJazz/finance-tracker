@@ -13,7 +13,7 @@ import type { CycleItem } from "@/modules/cycles/models/cycle-item.schema";
 import {
     RECURRENCE_CYCLE_ACTIONS,
     type RecurrenceCycleActionContext,
-} from "../recurrence-cycle-table/actions";
+} from "../../menu-actions";
 import RecurrenceCycleListItem from "./list-item";
 import EmptyRecurrenceCycleList from "./empty";
 
@@ -60,8 +60,7 @@ export function RecurrenceCycleList({
                 <RecurrenceCycleListItem
                     key={`${cycle.from}_${cycle.to}_${cycle.label}`}
                     cycle={cycle}
-                    onSelect={() => onSelectCycle?.(cycle)}
-                    onOpenActions={() => {
+                    onSelect={() => {
                         if (onOpenCycleActions) {
                             onOpenCycleActions(cycle);
                         } else {
@@ -77,9 +76,17 @@ export function RecurrenceCycleList({
                 onOpenChange={(open) => {
                     if (!open) setActiveCycle(null);
                 }}
-                row={activeCycle ?? undefined}
-                actions={RECURRENCE_CYCLE_ACTIONS}
-                context={actionContext}
+                actions={activeCycle ? RECURRENCE_CYCLE_ACTIONS : []}
+                context={
+                    activeCycle
+                        ? {
+                              ...actionContext,
+                              onViewCycle:
+                                  actionContext?.onViewCycle ?? onSelectCycle,
+                              item: activeCycle,
+                          }
+                        : undefined
+                }
                 header={
                     activeCycle ? (
                         <DrawerHeader className="text-left px-5 pt-4 pb-2 border-b border-border/40">

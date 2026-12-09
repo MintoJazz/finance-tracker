@@ -52,12 +52,7 @@ export default function InstallmentList({
                 <InstallmentListItem
                     key={installment.id}
                     installment={installment}
-                    onSelect={
-                        actionContext.onView
-                            ? () => actionContext.onView?.(installment)
-                            : undefined
-                    }
-                    onOpenActions={() => setActiveInstallment(installment)}
+                    onSelect={() => setActiveInstallment(installment)}
                 />
             ))}
 
