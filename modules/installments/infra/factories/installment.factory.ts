@@ -6,6 +6,8 @@ import { IInstallmentQueries } from "../../application/interfaces/installment-qu
 import { CategoryPrismaQueries } from "@/modules/categories/infra/repositories/category-prisma.queries";
 import { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
 import { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
+import { AdjustInstallmentDeadlinesUseCase } from "../../application/use-cases/adjust-installment-deadlines.use-case";
+import { AdjustInstallmentValuesUseCase } from "../../application/use-cases/adjust-installment-values.use-case";
 import { ChangeInstallmentCardUseCase } from "../../application/use-cases/change-installment-card.use-case";
 import { ChangeInstallmentCategoryUseCase } from "../../application/use-cases/change-installment-category.use-case";
 import { CreateInstallmentUseCase } from "../../application/use-cases/create-installment.use-case";
@@ -57,6 +59,18 @@ export class InstallmentFactory {
 
     public static readonly makeChangeInstallmentCardUseCase = () =>
         new ChangeInstallmentCardUseCase(
+            this.installmentUow,
+            this.spaceAccessProvider
+        );
+
+    public static readonly makeAdjustInstallmentValuesUseCase = () =>
+        new AdjustInstallmentValuesUseCase(
+            this.installmentUow,
+            this.spaceAccessProvider
+        );
+
+    public static readonly makeAdjustInstallmentDeadlinesUseCase = () =>
+        new AdjustInstallmentDeadlinesUseCase(
             this.installmentUow,
             this.spaceAccessProvider
         );

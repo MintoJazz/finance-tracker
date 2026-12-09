@@ -1,7 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import type { PrismaClientLike } from "@/lib/prisma-client";
+import {
+    civilToUtcDate,
+    utcDateToCivil,
+} from "@/modules/agreements/application/services/civil-date";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import type {
+    AdjustInstallmentDeadlinesRepositoryDTO,
+    AdjustInstallmentDeadlinesRepositoryResult,
+    AdjustInstallmentValuesRepositoryDTO,
+    AdjustInstallmentValuesRepositoryResult,
     ChangeInstallmentCardRepositoryDTO,
     ChangeInstallmentCardRepositoryResult,
     ChangeInstallmentCategoryRepositoryDTO,
@@ -13,10 +21,15 @@ import type {
     UpdateInstallmentNameRepositoryDTO,
     UpdateInstallmentNameRepositoryResult,
 } from "../../application/interfaces/installment-repository.interface";
-import type { InstallmentCardRecord } from "../../application/policies/installment.policy";
 import {
+    InstallmentDomainError,
+    type InstallmentCardRecord,
+} from "../../application/policies/installment.policy";
+import {
+    buildAgreementAmountAdjustmentDeltas,
     buildInstallmentAgreementCreate,
     buildInstallmentEntries,
+    buildSingleInstallmentEntries,
     rewriteInstallmentEntryDescription,
 } from "../mappers/installment-write.mapper";
 
@@ -107,6 +120,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             {
                 accrualEntryId: number;
                 transferEntryId: number | null;
+                cardId: number | null;
                 refDate: string;
                 amount: number;
                 isPaid: boolean;
@@ -242,6 +256,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             )
             SELECT pp."accrualEntryId"::int AS "accrualEntryId",
                    pp."transferEntryId"::int AS "transferEntryId",
+                   pp."cardId"::int AS "cardId",
                    to_char(pp.ref, 'YYYY-MM-DD') AS "refDate",
                    pp.amount::int AS amount,
                    pp."isPaid" AS "isPaid",
@@ -454,6 +469,334 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             id: data.id,
             cardId: data.cardId,
             updatedEntriesCount,
+        };
+    }
+
+    async adjustValues(
+        data: AdjustInstallmentValuesRepositoryDTO
+    ): Promise<AdjustInstallmentValuesRepositoryResult> {
+        const entryIdsToLoad = new Set<number>();
+        for (const item of data.updates) {
+            entryIdsToLoad.add(item.accrualEntryId);
+            if (item.transferEntryId != null) entryIdsToLoad.add(item.transferEntryId);
+        }
+        for (const item of data.cancellations) {
+            entryIdsToLoad.add(item.accrualEntryId);
+            if (item.transferEntryId != null) entryIdsToLoad.add(item.transferEntryId);
+        }
+
+        const loadedEntries =
+            entryIdsToLoad.size > 0
+                ? await this.prismaClient.entry.findMany({
+                      where: {
+                          id: { in: [...entryIdsToLoad] },
+                          type: { in: ["ACCRUAL", "TRANSFER"] },
+                          reversesEntryId: null,
+                          reversedBy: { is: null },
+                          movements: {
+                              some: {
+                                  balanceId: data.id,
+                                  balance: {
+                                      contextId: data.contextId,
+                                      balanceType: "INSTALLMENT",
+                                  },
+                              },
+                          },
+                      },
+                      include: {
+                          movements: {
+                              include: {
+                                  balance: {
+                                      select: {
+                                          id: true,
+                                          balanceType: true,
+                                          contextId: true,
+                                      },
+                                  },
+                              },
+                          },
+                      },
+                  })
+                : [];
+
+        const entryById = new Map(loadedEntries.map((entry) => [entry.id, entry]));
+
+        const reverseEntry = async (
+            entry: (typeof loadedEntries)[number]
+        ): Promise<void> => {
+            await this.prismaClient.entry.create({
+                data: {
+                    description: `Estorno: ${entry.description}`,
+                    type: "REVERSAL",
+                    reversesEntryId: entry.id,
+                    dueDate: entry.dueDate,
+                    competanceDate: entry.competanceDate,
+                    movements: {
+                        create: entry.movements.map((m) => {
+                            const reversedAmount = -m.amount;
+                            return {
+                                balanceId: m.balanceId,
+                                amount: reversedAmount,
+                                direction: reversedAmount > 0 ? "CREDIT" : "DEBIT",
+                            };
+                        }),
+                    },
+                },
+                select: { id: true },
+            });
+        };
+
+        let updatedCount = 0;
+        for (const item of data.updates) {
+            const accrualEntry = entryById.get(item.accrualEntryId);
+            if (!accrualEntry) continue;
+
+            const categoryLeg = accrualEntry.movements.find(
+                (m) =>
+                    m.balance.balanceType === "CATEGORY" &&
+                    m.balance.contextId === data.contextId
+            );
+            const categoryBalanceId = categoryLeg?.balanceId ?? data.subcategoryId;
+            if (categoryBalanceId == null) continue;
+
+            // Estorno append-only do ACCRUAL original + novo ACCRUAL com novo valor (DIR-DB-029, DIR-DB-024)
+            await reverseEntry(accrualEntry);
+            await this.prismaClient.entry.create({
+                data: {
+                    description: item.description,
+                    type: "ACCRUAL",
+                    dueDate: accrualEntry.dueDate,
+                    competanceDate: accrualEntry.competanceDate,
+                    movements: {
+                        create: [
+                            {
+                                balanceId: data.id,
+                                amount: -item.newAmount,
+                                direction: "DEBIT",
+                            },
+                            {
+                                balanceId: categoryBalanceId,
+                                amount: item.newAmount,
+                                direction: "CREDIT",
+                            },
+                        ],
+                    },
+                },
+                select: { id: true },
+            });
+
+            if (item.transferEntryId != null) {
+                const transferEntry = entryById.get(item.transferEntryId);
+                if (transferEntry) {
+                    const creditLeg = transferEntry.movements.find(
+                        (m) =>
+                            m.balance.balanceType === "CREDIT" &&
+                            m.balance.contextId === data.contextId
+                    );
+                    const creditBalanceId = creditLeg?.balanceId ?? data.cardId;
+                    if (creditBalanceId != null) {
+                        await reverseEntry(transferEntry);
+                        await this.prismaClient.entry.create({
+                            data: {
+                                description: item.description,
+                                type: "TRANSFER",
+                                dueDate: transferEntry.dueDate,
+                                competanceDate: transferEntry.competanceDate,
+                                movements: {
+                                    create: [
+                                        {
+                                            balanceId: data.id,
+                                            amount: item.newAmount,
+                                            direction: "CREDIT",
+                                        },
+                                        {
+                                            balanceId: creditBalanceId,
+                                            amount: -item.newAmount,
+                                            direction: "DEBIT",
+                                        },
+                                    ],
+                                },
+                            },
+                            select: { id: true },
+                        });
+                    }
+                }
+            }
+
+            updatedCount += 1;
+        }
+
+        let cancelledCount = 0;
+        for (const item of data.cancellations) {
+            const accrualEntry = entryById.get(item.accrualEntryId);
+            if (!accrualEntry) continue;
+
+            await reverseEntry(accrualEntry);
+
+            if (item.transferEntryId != null) {
+                const transferEntry = entryById.get(item.transferEntryId);
+                if (transferEntry) {
+                    await reverseEntry(transferEntry);
+                }
+            }
+
+            cancelledCount += 1;
+        }
+
+        let addedCount = 0;
+        if (data.additions.length > 0 && data.subcategoryId != null) {
+            for (const item of data.additions) {
+                const newEntries = buildSingleInstallmentEntries({
+                    description: item.description,
+                    date: item.date,
+                    amount: item.amount,
+                    installmentId: data.id,
+                    subcategoryId: data.subcategoryId,
+                    cardId: data.cardId,
+                });
+
+                for (const entry of newEntries) {
+                    await this.prismaClient.entry.create({
+                        data: {
+                            description: entry.description,
+                            type: entry.type,
+                            dueDate: entry.dueDate,
+                            competanceDate: entry.competanceDate,
+                            movements: { create: entry.movements },
+                        },
+                        select: { id: true },
+                    });
+                }
+
+                addedCount += 1;
+            }
+        }
+
+        const agreement = await this.prismaClient.agreement.findUnique({
+            where: { balanceId: data.id },
+            include: { amountEntries: { orderBy: { effectiveAt: "asc" } } },
+        });
+
+        if (agreement) {
+            const currentEndsAt = agreement.endsAt
+                ? utcDateToCivil(agreement.endsAt)
+                : null;
+            if (currentEndsAt !== data.newEndsAt) {
+                await this.prismaClient.agreement.update({
+                    where: { balanceId: data.id },
+                    data: { endsAt: civilToUtcDate(data.newEndsAt) },
+                    select: { balanceId: true },
+                });
+            }
+
+            const deltas = buildAgreementAmountAdjustmentDeltas(
+                agreement.amountEntries,
+                data.openTailAmounts
+            );
+            if (deltas.length > 0) {
+                await this.prismaClient.agreementAmountEntry.createMany({
+                    data: deltas.map((delta) => ({
+                        agreementId: data.id,
+                        amount: delta.amount,
+                        effectiveAt: delta.effectiveAt,
+                        reason: delta.reason,
+                    })),
+                });
+            }
+        }
+
+        return {
+            id: data.id,
+            updatedCount,
+            addedCount,
+            cancelledCount,
+        };
+    }
+
+    async adjustDeadlines(
+        data: AdjustInstallmentDeadlinesRepositoryDTO
+    ): Promise<AdjustInstallmentDeadlinesRepositoryResult> {
+        const agreement = await this.prismaClient.agreement.findFirst({
+            where: {
+                balanceId: data.id,
+                balance: {
+                    contextId: data.contextId,
+                    balanceType: "INSTALLMENT",
+                },
+            },
+            include: {
+                rules: { orderBy: { effectiveFrom: "asc" } },
+            },
+        });
+
+        if (!agreement) {
+            throw new InstallmentDomainError(
+                "Acordo do parcelamento não encontrado.",
+                "AGREEMENT_NOT_FOUND"
+            );
+        }
+
+        const effectiveFromDate = civilToUtcDate(data.effectiveFrom);
+        const pruneAfterDate = civilToUtcDate(data.pruneFutureRulesAfter);
+
+        // Preserva eventual closingDay da regra vigente (null por padrão no mês a mês).
+        let closingDay: number | null = null;
+        for (const rule of agreement.rules) {
+            if (utcDateToCivil(rule.effectiveFrom) <= data.effectiveFrom) {
+                closingDay = rule.closingDay;
+            } else {
+                break;
+            }
+        }
+
+        // Versionamento imutável de CycleRule (DIR-DB-018) sem mutar Entry.dueDate (DIR-DB-029).
+        await this.prismaClient.cycleRule.upsert({
+            where: {
+                agreementId_effectiveFrom: {
+                    agreementId: data.id,
+                    effectiveFrom: effectiveFromDate,
+                },
+            },
+            create: {
+                agreementId: data.id,
+                effectiveFrom: effectiveFromDate,
+                dueDay: data.dueDay,
+                closingDay,
+                dueMonth: null,
+                closingMonth: null,
+            },
+            update: {
+                dueDay: data.dueDay,
+                closingDay,
+                dueMonth: null,
+                closingMonth: null,
+            },
+            select: { id: true },
+        });
+
+        // Remove regras futuras obsoletas estritamente na cauda aberta (nunca afeta parcelas consolidadas).
+        await this.prismaClient.cycleRule.deleteMany({
+            where: {
+                agreementId: data.id,
+                effectiveFrom: { gt: pruneAfterDate },
+            },
+        });
+
+        const currentEndsAt = agreement.endsAt
+            ? utcDateToCivil(agreement.endsAt)
+            : null;
+        if (currentEndsAt !== data.newEndsAt) {
+            await this.prismaClient.agreement.update({
+                where: { balanceId: data.id },
+                data: { endsAt: civilToUtcDate(data.newEndsAt) },
+                select: { balanceId: true },
+            });
+        }
+
+        return {
+            id: data.id,
+            dueDay: data.dueDay,
+            effectiveFrom: data.effectiveFrom,
         };
     }
 }

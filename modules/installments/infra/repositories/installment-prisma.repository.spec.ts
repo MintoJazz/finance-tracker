@@ -7,6 +7,8 @@ import type { ISpaceAccessProvider } from "@/modules/space/application/interface
 import { success } from "@/types/result.types";
 import type { InstallmentFormValues } from "../../models/schemas/installment-form.schema";
 import type { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
+import { AdjustInstallmentDeadlinesUseCase } from "../../application/use-cases/adjust-installment-deadlines.use-case";
+import { AdjustInstallmentValuesUseCase } from "../../application/use-cases/adjust-installment-values.use-case";
 import { ChangeInstallmentCardUseCase } from "../../application/use-cases/change-installment-card.use-case";
 import { ChangeInstallmentCategoryUseCase } from "../../application/use-cases/change-installment-category.use-case";
 import { CreateInstallmentUseCase } from "../../application/use-cases/create-installment.use-case";
@@ -73,6 +75,8 @@ async function setup(tx: Prisma.TransactionClient) {
     const updateNameUseCase = new UpdateInstallmentNameUseCase(unitOfWork, getSpaceAccess);
     const changeCategoryUseCase = new ChangeInstallmentCategoryUseCase(unitOfWork, getSpaceAccess);
     const changeCardUseCase = new ChangeInstallmentCardUseCase(unitOfWork, getSpaceAccess);
+    const adjustValuesUseCase = new AdjustInstallmentValuesUseCase(unitOfWork, getSpaceAccess);
+    const adjustDeadlinesUseCase = new AdjustInstallmentDeadlinesUseCase(unitOfWork, getSpaceAccess);
     const session = { contextId: context.id, partyId: 1 };
 
     const form = (overrides: Partial<InstallmentFormValues>): InstallmentFormValues => ({
@@ -123,6 +127,8 @@ async function setup(tx: Prisma.TransactionClient) {
         updateNameUseCase,
         changeCategoryUseCase,
         changeCardUseCase,
+        adjustValuesUseCase,
+        adjustDeadlinesUseCase,
         session,
         form,
         summary,
@@ -617,6 +623,300 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             });
             assert.equal(foreignRes.success, false);
             if (!foreignRes.success) assert.match(foreignRes.error, /não encontrado/i);
+        }));
+
+    it("ajustar valores em fatura com 1 consolidada: estorna abertas via REVERSAL, cria novos ACCRUAL/TRANSFER e atualiza cartão, view e Agreement", () =>
+        inRollback(async (tx) => {
+            const { card, useCase, adjustValuesUseCase, session, form, summary, entriesOf } =
+                await setup(tx);
+            const created = await useCase.execute({
+                session,
+                data: form({ totalAmount: 10000, totalInstallments: 3 }),
+            });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const wallet = await tx.balance.create({
+                data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
+            });
+
+            // Liquida a fatura da 1ª parcela (3333) → 1ª parcela consolidada
+            await tx.entry.create({
+                data: {
+                    description: "Pagamento fatura Nov/2030",
+                    type: "SETTLEMENT",
+                    dueDate: new Date("2030-11-20T12:00:00.000Z"),
+                    competanceDate: new Date("2030-11-20T12:00:00.000Z"),
+                    movements: {
+                        create: [
+                            { balanceId: card.id, amount: 3333, direction: "CREDIT" },
+                            { balanceId: wallet.id, amount: -3333, direction: "DEBIT" },
+                        ],
+                    },
+                },
+            });
+
+            // Novo total 13333 em 4x (1 consolidada de 3333 + 3 abertas somando 10000: 3333, 3333, 3334)
+            const adjusted = await adjustValuesUseCase.execute({
+                session,
+                id: created.data.id,
+                data: {
+                    totalInstallments: 4,
+                    editMode: "TOTAL_AMOUNT",
+                    installmentAmount: 3333,
+                    totalAmount: 13333,
+                },
+            });
+            assert.equal(adjusted.success, true);
+            if (!adjusted.success) return;
+
+            // Parcela 2 já valia 3333 (inalterada), parcela 3 mudou 3334->3333 (1 update), parcela 4 adicionada (1 add)
+            assert.deepEqual(adjusted.data, {
+                id: created.data.id,
+                totalInstallments: 4,
+                totalAmount: 13333,
+                updatedCount: 1,
+                addedCount: 1,
+                cancelledCount: 0,
+            });
+
+            const entries = await entriesOf(created.data.id);
+            for (const entry of entries) {
+                assert.equal(entry.movements.length, 2);
+                assert.equal(
+                    entry.movements.reduce((acc, m) => acc + m.amount, 0),
+                    0
+                );
+            }
+
+            // 2 REVERSALs (1 ACCRUAL + 1 TRANSFER da parcela 3 alterada)
+            const reversals = entries.filter((e) => e.type === "REVERSAL");
+            assert.equal(reversals.length, 2);
+
+            // Saldo do cartão: -13333 (total) + 3333 (settlement fatura 1) = -10000
+            const cardSum = await tx.movement.aggregate({
+                where: { balanceId: card.id },
+                _sum: { amount: true },
+            });
+            assert.equal(cardSum._sum.amount, -10000);
+
+            const row = await summary(created.data.id);
+            assert.equal(row.totalInstallments, 4);
+            assert.equal(row.paidInstallments, 1);
+            assert.equal(row.totalAmount, 13333);
+            assert.equal(row.cardBalanceId, card.id);
+
+            const agreement = await tx.agreement.findUniqueOrThrow({
+                where: { balanceId: created.data.id },
+            });
+            assert.equal(agreement.endsAt?.toISOString().slice(0, 10), "2031-02-15");
+
+            // Idempotência: reenviar os mesmos valores não cria novos REVERSALs
+            const repeat = await adjustValuesUseCase.execute({
+                session,
+                id: created.data.id,
+                data: {
+                    totalInstallments: 4,
+                    editMode: "TOTAL_AMOUNT",
+                    installmentAmount: 3333,
+                    totalAmount: 13333,
+                },
+            });
+            assert.equal(repeat.success, true);
+            if (!repeat.success) return;
+            assert.equal(repeat.data.updatedCount, 0);
+            assert.equal(repeat.data.addedCount, 0);
+            assert.equal(repeat.data.cancelledCount, 0);
+            assert.equal(
+                (await entriesOf(created.data.id)).filter((e) => e.type === "REVERSAL").length,
+                2
+            );
+        }));
+
+    it("ajustar valores reduzindo até o consolidado (targetOpenCount = 0) estorna todas as abertas e quita na view", () =>
+        inRollback(async (tx) => {
+            const { card, useCase, adjustValuesUseCase, session, form, summary, entriesOf } =
+                await setup(tx);
+            const created = await useCase.execute({
+                session,
+                data: form({ totalAmount: 9000, totalInstallments: 3 }),
+            });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const wallet = await tx.balance.create({
+                data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
+            });
+
+            // Liquida 1ª fatura (3000) → 1 consolidada
+            await tx.entry.create({
+                data: {
+                    description: "Pagamento fatura 1",
+                    type: "SETTLEMENT",
+                    dueDate: new Date("2030-11-20T12:00:00.000Z"),
+                    competanceDate: new Date("2030-11-20T12:00:00.000Z"),
+                    movements: {
+                        create: [
+                            { balanceId: card.id, amount: 3000, direction: "CREDIT" },
+                            { balanceId: wallet.id, amount: -3000, direction: "DEBIT" },
+                        ],
+                    },
+                },
+            });
+
+            const reduced = await adjustValuesUseCase.execute({
+                session,
+                id: created.data.id,
+                data: {
+                    totalInstallments: 1,
+                    editMode: "INSTALLMENT_AMOUNT",
+                    installmentAmount: 3000,
+                    totalAmount: 3000,
+                },
+            });
+            assert.equal(reduced.success, true);
+            if (!reduced.success) return;
+            assert.deepEqual(reduced.data, {
+                id: created.data.id,
+                totalInstallments: 1,
+                totalAmount: 3000,
+                updatedCount: 0,
+                addedCount: 0,
+                cancelledCount: 2,
+            });
+
+            // 4 REVERSALs (2 ACCRUAL + 2 TRANSFER cancelados)
+            const entries = await entriesOf(created.data.id);
+            assert.equal(entries.filter((e) => e.type === "REVERSAL").length, 4);
+
+            // Cartão zerado (-9000 + 3000 settlement + 6000 reversals = 0)
+            const cardSum = await tx.movement.aggregate({
+                where: { balanceId: card.id },
+                _sum: { amount: true },
+            });
+            assert.equal(cardSum._sum.amount, 0);
+
+            const row = await summary(created.data.id);
+            assert.equal(row.totalInstallments, 1);
+            assert.equal(row.paidInstallments, 1);
+            assert.equal(row.totalAmount, 3000);
+
+            const agreement = await tx.agreement.findUniqueOrThrow({
+                where: { balanceId: created.data.id },
+            });
+            assert.equal(agreement.endsAt?.toISOString().slice(0, 10), "2030-11-15");
+        }));
+});
+
+describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - integração", () => {
+    it("mês a mês: versiona CycleRule a partir da 1ª parcela em aberto, atualiza Agreement.endsAt e reflete na view sem mutar Entry", () =>
+        inRollback(async (tx) => {
+            const { context, useCase, adjustDeadlinesUseCase, session, form, entriesOf } =
+                await setup(tx);
+
+            const wallet = await tx.balance.create({
+                data: { contextId: context.id, name: "Carteira", balanceType: "WALLET" },
+            });
+
+            // 3 parcelas: 2031-01-10, 2031-02-10, 2031-03-10
+            const created = await useCase.execute({
+                session,
+                data: form({
+                    type: "MONTHLY",
+                    cardId: null,
+                    name: "Curso",
+                    totalAmount: 30000,
+                    totalInstallments: 3,
+                    purchaseDate: "2031-01-10",
+                }),
+            });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            // Quita a 1ª parcela (2031-01-10)
+            await tx.entry.create({
+                data: {
+                    description: "Pagamento 1/3",
+                    type: "SETTLEMENT",
+                    dueDate: new Date("2031-01-10T12:00:00.000Z"),
+                    competanceDate: new Date("2031-01-10T12:00:00.000Z"),
+                    movements: {
+                        create: [
+                            { balanceId: wallet.id, amount: -10000, direction: "DEBIT" },
+                            { balanceId: created.data.id, amount: 10000, direction: "CREDIT" },
+                        ],
+                    },
+                },
+            });
+
+            const entriesBefore = await entriesOf(created.data.id);
+
+            const adjusted = await adjustDeadlinesUseCase.execute({
+                session,
+                id: created.data.id,
+                data: { dueDay: 31 },
+            });
+            assert.equal(adjusted.success, true);
+            if (!adjusted.success) return;
+
+            assert.deepEqual(adjusted.data, {
+                id: created.data.id,
+                dueDay: 31,
+                effectiveFrom: "2031-02-10",
+                affectedCount: 2,
+                newNextDueDate: "2031-02-28",
+                newEndsAt: "2031-03-31",
+            });
+
+            // Regra histórica da 1ª parcela preservada + nova regra criada em 2031-02-10 (DIR-DB-018)
+            const agreement = await tx.agreement.findUniqueOrThrow({
+                where: { balanceId: created.data.id },
+                include: { rules: { orderBy: { effectiveFrom: "asc" } } },
+            });
+            assert.equal(agreement.rules.length, 2);
+            assert.equal(agreement.rules[0].effectiveFrom.toISOString().slice(0, 10), "2031-01-10");
+            assert.equal(agreement.rules[0].dueDay, 10);
+            assert.equal(agreement.rules[1].effectiveFrom.toISOString().slice(0, 10), "2031-02-10");
+            assert.equal(agreement.rules[1].dueDay, 31);
+            assert.equal(agreement.endsAt?.toISOString().slice(0, 10), "2031-03-31");
+
+            // Nenhum Entry criado ou alterado (ledger intacto, DIR-DB-029)
+            const entriesAfter = await entriesOf(created.data.id);
+            assert.equal(entriesAfter.length, entriesBefore.length);
+            assert.deepEqual(
+                entriesAfter.map((e) => ({ id: e.id, due: e.dueDate.toISOString() })),
+                entriesBefore.map((e) => ({ id: e.id, due: e.dueDate.toISOString() }))
+            );
+
+            // View reflete nextDueDate (clamp fev/28) e endsAt (mar/31) preservando firstDueDate
+            const [viewRow] = await tx.$queryRaw<
+                { firstDueDate: Date | null; nextDueDate: Date | null; endsAt: Date | null }[]
+            >(
+                Prisma.sql`SELECT "firstDueDate", "nextDueDate", "endsAt"
+                           FROM vw_installment_summary WHERE "balanceId" = ${created.data.id}`
+            );
+            assert.equal(viewRow.firstDueDate?.toISOString().slice(0, 10), "2031-01-10");
+            assert.equal(viewRow.nextDueDate?.toISOString().slice(0, 10), "2031-02-28");
+            assert.equal(viewRow.endsAt?.toISOString().slice(0, 10), "2031-03-31");
+        }));
+
+    it("fatura: rejeita ajuste de dia de vencimento", () =>
+        inRollback(async (tx) => {
+            const { useCase, adjustDeadlinesUseCase, session, form } = await setup(tx);
+            const created = await useCase.execute({
+                session,
+                data: form({ type: "INVOICE" }),
+            });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const result = await adjustDeadlinesUseCase.execute({
+                session,
+                id: created.data.id,
+                data: { dueDay: 20 },
+            });
+            assert.equal(result.success, false);
+            if (!result.success) assert.match(result.error, /mês a mês/i);
         }));
 });
 

@@ -52,10 +52,17 @@ export function useAdjustInstallmentValuesModal(
             return;
         }
 
+        const { totalInstallments, totalAmount, updatedCount, addedCount, cancelledCount } =
+            result.data;
+        const hasChanges = updatedCount + addedCount + cancelledCount > 0;
+        const description = hasChanges
+            ? `${totalInstallments}x • total ${formatMoney(totalAmount)}.`
+            : "Nenhuma alteração foi necessária nas parcelas em aberto.";
+
         toast.add({
-            type: "info",
-            title: "Reconciliação validada (simulação)",
-            description: `${result.data.totalInstallments}x • total ${formatMoney(result.data.totalAmount)}. Persistência no próximo ciclo de backend.`,
+            type: "success",
+            title: "Valores e parcelas atualizados",
+            description,
         });
         onClose();
     };

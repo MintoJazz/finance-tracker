@@ -51,10 +51,13 @@ export function useAdjustInstallmentDeadlinesModal(
             return;
         }
 
+        const { dueDay, affectedCount } = result.data;
         toast.add({
-            type: "info",
-            title: "Dia de vencimento validado (simulação)",
-            description: `Novo vencimento todo dia ${values.dueDay} para as parcelas em aberto. Persistência no próximo ciclo de backend.`,
+            type: "success",
+            title: "Dia de vencimento atualizado",
+            description: `Novo vencimento todo dia ${dueDay} para ${affectedCount} ${
+                affectedCount === 1 ? "parcela em aberto" : "parcelas em aberto"
+            }.`,
         });
         onClose();
     };

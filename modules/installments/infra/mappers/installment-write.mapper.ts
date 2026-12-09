@@ -1,8 +1,14 @@
 import type { Prisma } from "@/prisma/generated/prisma/client";
 import {
+    sumEffectiveAmount,
+    type LedgerEntry,
+} from "@/modules/agreements/application/services/agreement-ledger";
+import {
     civilToLocalNoon,
     civilToUtcDate,
+    toCivilString,
 } from "@/modules/agreements/application/services/civil-date";
+import type { AdjustInstallmentValuesTailPoint } from "../../application/interfaces/installment-repository.interface";
 import type { InstallmentScheduleItem } from "../../application/services/installment-schedule.calculator";
 
 export interface InstallmentWriteLeg {
@@ -65,6 +71,46 @@ export function buildInstallmentAgreementCreate(
 }
 
 /**
+ * Lançamentos de uma única parcela (ACCRUAL e, em fatura, TRANSFER) fechando em zero.
+ */
+export function buildSingleInstallmentEntries(params: {
+    description: string;
+    date: string;
+    amount: number;
+    installmentId: number;
+    subcategoryId: number;
+    cardId: number | null;
+}): InstallmentWriteEntry[] {
+    const { description, date, amount, installmentId, subcategoryId, cardId } = params;
+    const timestamp = entryDate(date);
+    const common = { description, dueDate: timestamp, competanceDate: timestamp };
+
+    const entries: InstallmentWriteEntry[] = [
+        {
+            ...common,
+            type: "ACCRUAL",
+            movements: [
+                { balanceId: installmentId, amount: -amount, direction: "DEBIT" },
+                { balanceId: subcategoryId, amount, direction: "CREDIT" },
+            ],
+        },
+    ];
+
+    if (cardId != null) {
+        entries.push({
+            ...common,
+            type: "TRANSFER",
+            movements: [
+                { balanceId: installmentId, amount, direction: "CREDIT" },
+                { balanceId: cardId, amount: -amount, direction: "DEBIT" },
+            ],
+        });
+    }
+
+    return entries;
+}
+
+/**
  * Lançamentos das parcelas, na ordem de gravação. Cada parcela k tem:
  *  - `ACCRUAL`: parcelamento -v (DEBIT) / subcategoria +v (CREDIT), nos dois tipos;
  *  - `TRANSFER` (só em fatura): parcelamento +v (CREDIT) / cartão -v (DEBIT): a dívida passa ao cartão.
@@ -80,35 +126,80 @@ export function buildInstallmentEntries(params: {
     const { name, installmentId, subcategoryId, cardId, schedule } = params;
     const total = schedule.length;
 
-    return schedule.flatMap((item) => {
-        const description = `${name} (${item.number}/${total})`;
-        const date = entryDate(item.date);
-        const common = { description, dueDate: date, competanceDate: date };
+    return schedule.flatMap((item) =>
+        buildSingleInstallmentEntries({
+            description: `${name} (${item.number}/${total})`,
+            date: item.date,
+            amount: item.amount,
+            installmentId,
+            subcategoryId,
+            cardId,
+        })
+    );
+}
 
-        const entries: InstallmentWriteEntry[] = [
-            {
-                ...common,
-                type: "ACCRUAL",
-                movements: [
-                    { balanceId: installmentId, amount: -item.amount, direction: "DEBIT" },
-                    { balanceId: subcategoryId, amount: item.amount, direction: "CREDIT" },
-                ],
-            },
-        ];
+export interface AgreementAmountAdjustmentDelta {
+    amount: number;
+    effectiveAt: Date;
+    reason: string;
+}
 
-        if (cardId != null) {
-            entries.push({
-                ...common,
-                type: "TRANSFER",
-                movements: [
-                    { balanceId: installmentId, amount: item.amount, direction: "CREDIT" },
-                    { balanceId: cardId, amount: -item.amount, direction: "DEBIT" },
-                ],
-            });
+/**
+ * Calcula os deltas append-only em `AgreementAmountEntry` necessários para que
+ * o valor vigente em cada data da cauda em aberto coincida com o novo valor da parcela,
+ * compensando inclusive eventuais restos antigos em datas >= 1ª parcela em aberto.
+ */
+export function buildAgreementAmountAdjustmentDeltas(
+    existingEntries: LedgerEntry[],
+    openTailAmounts: AdjustInstallmentValuesTailPoint[]
+): AgreementAmountAdjustmentDelta[] {
+    if (openTailAmounts.length === 0) return [];
+
+    const sortedTail = [...openTailAmounts].sort((a, b) =>
+        a.date.localeCompare(b.date)
+    );
+    const firstOpenDate = sortedTail[0].date;
+
+    const candidateDates = new Set<string>();
+    for (const point of sortedTail) {
+        candidateDates.add(point.date);
+    }
+    for (const entry of existingEntries) {
+        const civil = toCivilString(entry.effectiveAt);
+        if (civil >= firstOpenDate) {
+            candidateDates.add(civil);
+        }
+    }
+
+    const timeline = [...candidateDates].sort((a, b) => a.localeCompare(b));
+    const runningEntries: LedgerEntry[] = [...existingEntries];
+    const deltas: AgreementAmountAdjustmentDelta[] = [];
+
+    for (const date of timeline) {
+        let desired = sortedTail[0].amount;
+        for (const point of sortedTail) {
+            if (point.date <= date) {
+                desired = point.amount;
+            } else {
+                break;
+            }
         }
 
-        return entries;
-    });
+        const effectiveAt = civilToLocalNoon(date);
+        const current = sumEffectiveAmount(runningEntries, effectiveAt);
+        const delta = desired - current;
+
+        if (delta !== 0) {
+            deltas.push({
+                amount: delta,
+                effectiveAt,
+                reason: "Ajuste de valores e parcelas",
+            });
+            runningEntries.push({ amount: delta, effectiveAt });
+        }
+    }
+
+    return deltas;
 }
 
 const PARCEL_SUFFIX_RE = /(\s*\(\d+\/\d+\))$/;

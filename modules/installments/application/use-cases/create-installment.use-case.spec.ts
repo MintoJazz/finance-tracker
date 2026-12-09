@@ -80,6 +80,8 @@ function setup(
         updateName: async () => ({ id: 900, name: "", updatedEntriesCount: 0 }),
         changeCategory: async () => ({ id: 900, subcategoryId: 0, updatedEntriesCount: 0 }),
         changeCard: async () => ({ id: 900, cardId: 0, updatedEntriesCount: 0 }),
+        adjustValues: async () => ({ id: 900, updatedCount: 0, addedCount: 0, cancelledCount: 0 }),
+        adjustDeadlines: async () => ({ id: 900, dueDay: 1, effectiveFrom: "2026-01-01" }),
     };
 
     const unitOfWork: IInstallmentUnitOfWork = {

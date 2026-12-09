@@ -33,6 +33,8 @@ function makeUseCase(opts: {
         },
         changeCategory: async () => ({ id: 1, subcategoryId: 2, updatedEntriesCount: 0 }),
         changeCard: async () => ({ id: 1, cardId: 2, updatedEntriesCount: 0 }),
+        adjustValues: async () => ({ id: 1, updatedCount: 0, addedCount: 0, cancelledCount: 0 }),
+        adjustDeadlines: async () => ({ id: 1, dueDay: 1, effectiveFrom: "2026-01-01" }),
     };
 
     const unitOfWork: IInstallmentUnitOfWork = {

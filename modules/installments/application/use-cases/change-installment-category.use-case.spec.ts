@@ -48,6 +48,8 @@ function makeUseCase(opts: {
             };
         },
         changeCard: async () => ({ id: 1, cardId: 1, updatedEntriesCount: 0 }),
+        adjustValues: async () => ({ id: 1, updatedCount: 0, addedCount: 0, cancelledCount: 0 }),
+        adjustDeadlines: async () => ({ id: 1, dueDay: 1, effectiveFrom: "2026-01-01" }),
     };
 
     const unitOfWork: IInstallmentUnitOfWork = {
@@ -104,6 +106,7 @@ describe("ChangeInstallmentCategoryUseCase", () => {
                 {
                     accrualEntryId: 10,
                     transferEntryId: 11,
+                    cardId: 50,
                     refDate: "2026-01-15",
                     amount: 1000,
                     isPaid: true,
@@ -112,6 +115,7 @@ describe("ChangeInstallmentCategoryUseCase", () => {
                 {
                     accrualEntryId: 20,
                     transferEntryId: 21,
+                    cardId: 50,
                     refDate: "2026-02-15",
                     amount: 1000,
                     isPaid: false,
@@ -120,6 +124,7 @@ describe("ChangeInstallmentCategoryUseCase", () => {
                 {
                     accrualEntryId: 30,
                     transferEntryId: 31,
+                    cardId: 50,
                     refDate: "2026-03-15",
                     amount: 1000,
                     isPaid: false,
@@ -159,6 +164,7 @@ describe("ChangeInstallmentCategoryUseCase", () => {
                 {
                     accrualEntryId: 10,
                     transferEntryId: 11,
+                    cardId: 50,
                     refDate: "2026-01-15",
                     amount: 1000,
                     isPaid: true,

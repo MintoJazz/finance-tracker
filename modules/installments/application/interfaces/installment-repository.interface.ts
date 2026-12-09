@@ -23,6 +23,7 @@ export interface InstallmentRecord {
 export interface InstallmentParcelStatusRecord {
     accrualEntryId: number;
     transferEntryId: number | null;
+    cardId: number | null;
     /** Data de referência da parcela (`YYYY-MM-DD`). */
     refDate: string;
     amount: number;
@@ -72,6 +73,72 @@ export interface ChangeInstallmentCardRepositoryResult {
     updatedEntriesCount: number;
 }
 
+export interface AdjustInstallmentValuesUpdateItem {
+    accrualEntryId: number;
+    transferEntryId: number | null;
+    newAmount: number;
+    description: string;
+}
+
+export interface AdjustInstallmentValuesCancelItem {
+    accrualEntryId: number;
+    transferEntryId: number | null;
+}
+
+export interface AdjustInstallmentValuesAddItem {
+    /** Data civil da nova parcela (`YYYY-MM-DD`). */
+    date: string;
+    amount: number;
+    description: string;
+}
+
+export interface AdjustInstallmentValuesTailPoint {
+    /** Data civil da parcela em aberto (`YYYY-MM-DD`). */
+    date: string;
+    amount: number;
+}
+
+export interface AdjustInstallmentValuesRepositoryDTO {
+    id: number;
+    contextId: number;
+    /** Subcategoria padrão (`Balance.parentId`) usada nas novas parcelas adicionadas. */
+    subcategoryId: number | null;
+    /** Cartão ativo das parcelas em aberto (`INVOICE`), ou `null` no mês a mês. */
+    cardId: number | null;
+    updates: AdjustInstallmentValuesUpdateItem[];
+    cancellations: AdjustInstallmentValuesCancelItem[];
+    additions: AdjustInstallmentValuesAddItem[];
+    /** Nova data final do `Agreement` (`YYYY-MM-DD`), correspondente à última parcela ativa. */
+    newEndsAt: string;
+    /** Valores alvo de cada parcela em aberto (em ordem), para manter `AgreementAmountEntry` sincronizado. */
+    openTailAmounts: AdjustInstallmentValuesTailPoint[];
+}
+
+export interface AdjustInstallmentValuesRepositoryResult {
+    id: number;
+    updatedCount: number;
+    addedCount: number;
+    cancelledCount: number;
+}
+
+export interface AdjustInstallmentDeadlinesRepositoryDTO {
+    id: number;
+    contextId: number;
+    dueDay: number;
+    /** Data civil da 1ª parcela em aberto (`YYYY-MM-DD`), usada como `CycleRule.effectiveFrom`. */
+    effectiveFrom: string;
+    /** Nova data final do `Agreement` (`YYYY-MM-DD`), já com clamp para meses curtos. */
+    newEndsAt: string;
+    /** Remove regras futuras da cauda aberta estritamente após esta data civil (`YYYY-MM-DD`). */
+    pruneFutureRulesAfter: string;
+}
+
+export interface AdjustInstallmentDeadlinesRepositoryResult {
+    id: number;
+    dueDay: number;
+    effectiveFrom: string;
+}
+
 export interface IInstallmentRepository {
     /**
      * Cria o Balance `INSTALLMENT` (Agreement finito, CycleRule e valor da parcela) e os lançamentos
@@ -111,4 +178,21 @@ export interface IInstallmentRepository {
     changeCard(
         data: ChangeInstallmentCardRepositoryDTO
     ): Promise<ChangeInstallmentCardRepositoryResult>;
+
+    /**
+     * Reconcilia valores e quantidade da cauda em aberto de forma append-only:
+     * estorna (`REVERSAL`) parcelas alteradas/canceladas, cria novos `ACCRUAL`/`TRANSFER`
+     * e sincroniza `Agreement.endsAt` e `AgreementAmountEntry`.
+     */
+    adjustValues(
+        data: AdjustInstallmentValuesRepositoryDTO
+    ): Promise<AdjustInstallmentValuesRepositoryResult>;
+
+    /**
+     * Versiona a `CycleRule` do parcelamento mês a mês a partir da 1ª parcela em aberto
+     * (`DIR-DB-018`) e sincroniza `Agreement.endsAt`, preservando regras históricas e o ledger.
+     */
+    adjustDeadlines(
+        data: AdjustInstallmentDeadlinesRepositoryDTO
+    ): Promise<AdjustInstallmentDeadlinesRepositoryResult>;
 }
