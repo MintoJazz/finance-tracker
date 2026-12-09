@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { DEFAULT_EFFECTIVE_FROM } from "@/modules/agreements/models/effective-from.schema";
-import { useAdjustModal } from "@/modules/agreements/ui/hooks/use-adjust-modal";
+import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 import {
     CardDeadlinesAdjustmentSchema,
     CardDeadlinesDetailsSchema,
@@ -15,6 +15,11 @@ import type {
     AdjustCardDeadlinesModalProps,
 } from "./types";
 
+const MESSAGES = {
+    successTitle: "Ajuste de prazos registrado",
+    errorTitle: "Não foi possível registrar o ajuste de prazos",
+};
+
 export function useAdjustCardDeadlinesModal(
     input: AdjustCardDeadlinesModalInput
 ): AdjustCardDeadlinesModalProps {
@@ -24,10 +29,9 @@ export function useAdjustCardDeadlinesModal(
         [input.id]
     );
 
-    const modal = useAdjustModal<CardDeadlinesAdjustmentValues>({
-        label: "Ajuste de prazos",
-        entityName: input.name,
+    const modal = useRouteFormModal<CardDeadlinesAdjustmentValues>({
         persist,
+        messages: MESSAGES,
     });
 
     const initialData = useMemo<Partial<CardDeadlinesAdjustmentValues>>(

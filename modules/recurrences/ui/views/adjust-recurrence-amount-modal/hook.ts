@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { useAdjustModal } from "@/modules/agreements/ui/hooks/use-adjust-modal";
+import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 import { AmountAdjustmentDetailsSchema } from "@/modules/agreements/models/amount-adjustment.schema";
 import { DEFAULT_EFFECTIVE_FROM } from "@/modules/agreements/models/effective-from.schema";
 import {
@@ -15,6 +15,11 @@ import type {
     AdjustRecurrenceAmountModalProps,
 } from "./types";
 
+const MESSAGES = {
+    successTitle: "Ajuste de valor registrado",
+    errorTitle: "Não foi possível registrar o ajuste de valor",
+};
+
 export function useAdjustRecurrenceAmountModal(
     input: AdjustRecurrenceAmountModalInput
 ): AdjustRecurrenceAmountModalProps {
@@ -24,10 +29,9 @@ export function useAdjustRecurrenceAmountModal(
         [input.balanceId]
     );
 
-    const modal = useAdjustModal<RecurrenceAmountAdjustmentValues>({
-        label: "Ajuste de valor",
-        entityName: input.name,
+    const modal = useRouteFormModal<RecurrenceAmountAdjustmentValues>({
         persist,
+        messages: MESSAGES,
     });
 
     const initialData = useMemo<Partial<RecurrenceAmountAdjustmentValues>>(

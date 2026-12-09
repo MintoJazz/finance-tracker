@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { useQueryParams } from "@/hooks/use-query-params";
-import { useModalHref } from "@/modules/agreements/ui/hooks/use-modal-href";
+import { useModalHref } from "@/hooks/use-modal-href";
 import { planInstallmentArchive } from "@/modules/installments/application/services/installment-archive.calculator";
 import { filterInstallments } from "@/modules/installments/infra/mock/installments.mock";
 import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";

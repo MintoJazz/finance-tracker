@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { AmountAdjustmentDetailsSchema } from "@/modules/agreements/models/amount-adjustment.schema";
 import { DEFAULT_EFFECTIVE_FROM } from "@/modules/agreements/models/effective-from.schema";
-import { useAdjustModal } from "@/modules/agreements/ui/hooks/use-adjust-modal";
+import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 import {
     CardLimitAdjustmentSchema,
     type CardLimitAdjustmentValues,
@@ -11,6 +11,11 @@ import {
 import { cardLimitAdjustFields } from "@/modules/cards/ui/components/card-adjust-form/fields";
 import { adjustCardLimitAction } from "@/modules/cards/ui/actions/adjust-card-limit.action";
 import type { AdjustCardLimitModalInput, AdjustCardLimitModalProps } from "./types";
+
+const MESSAGES = {
+    successTitle: "Ajuste de limite registrado",
+    errorTitle: "Não foi possível registrar o ajuste de limite",
+};
 
 export function useAdjustCardLimitModal(
     input: AdjustCardLimitModalInput
@@ -21,10 +26,9 @@ export function useAdjustCardLimitModal(
         [input.id]
     );
 
-    const modal = useAdjustModal<CardLimitAdjustmentValues>({
-        label: "Ajuste de limite",
-        entityName: input.name,
+    const modal = useRouteFormModal<CardLimitAdjustmentValues>({
         persist,
+        messages: MESSAGES,
     });
 
     const initialData = useMemo<Partial<CardLimitAdjustmentValues>>(

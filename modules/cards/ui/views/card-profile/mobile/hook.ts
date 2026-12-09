@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useModalHref } from "@/modules/agreements/ui/hooks/use-modal-href";
+import { useModalHref } from "@/hooks/use-modal-href";
 import { CardProfileInput, CardProfileMobileProps } from "../types";
 import { useCardProfileData } from "../hooks/use-card-profile-data";
 import { useCycleStatementMobile } from "@/modules/cycles/ui/views/cycle-statement/mobile/hook";

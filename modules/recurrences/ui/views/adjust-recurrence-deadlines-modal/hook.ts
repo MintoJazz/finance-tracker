@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { useAdjustModal } from "@/modules/agreements/ui/hooks/use-adjust-modal";
+import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 import { DEFAULT_EFFECTIVE_FROM } from "@/modules/agreements/models/effective-from.schema";
 import {
     RecurrenceDeadlinesAdjustmentDetailsSchema,
@@ -15,6 +15,11 @@ import type {
     AdjustRecurrenceDeadlinesModalProps,
 } from "./types";
 
+const MESSAGES = {
+    successTitle: "Ajuste de prazos registrado",
+    errorTitle: "Não foi possível registrar o ajuste de prazos",
+};
+
 export function useAdjustRecurrenceDeadlinesModal(
     input: AdjustRecurrenceDeadlinesModalInput
 ): AdjustRecurrenceDeadlinesModalProps {
@@ -24,10 +29,9 @@ export function useAdjustRecurrenceDeadlinesModal(
         [input.balanceId]
     );
 
-    const modal = useAdjustModal<RecurrenceDeadlinesAdjustmentValues>({
-        label: "Ajuste de prazos",
-        entityName: input.name,
+    const modal = useRouteFormModal<RecurrenceDeadlinesAdjustmentValues>({
         persist,
+        messages: MESSAGES,
     });
 
     const initialData = useMemo<Partial<RecurrenceDeadlinesAdjustmentValues>>(

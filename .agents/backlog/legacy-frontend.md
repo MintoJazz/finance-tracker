@@ -34,10 +34,9 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 ## DIR-FE-004 — Rotas de modal centralizadas na raiz do módulo e fechamento via helper global
 
 - `wallets`: slot `@modal` duplicado em subrota (`wallets/[id]/@modal/(.)edit/page.tsx`, `wallets/[id]/@modal/default.tsx`); `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `archive`, `restore`)
-- `cards`: slot `@modal` duplicado em subrota (`cards/[id]/@modal/(.)edit`, `(.)adjust-deadlines`, `(.)adjust-limit`, `default.tsx`); import de helper de modal de `agreements` (`card-profile/{desktop,mobile}/hook.ts`, `adjust-card-{limit,deadlines}-modal/hook.ts`); `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `archive`, `restore`)
-- `recurrences`: import de helper de modal de `agreements` (`recurrences-overview/shared.ts`, `recurrence-profile/{desktop,mobile}/hook.ts`, `adjust-recurrence-{amount,deadlines}-modal/hook.ts`); `setTimeout(..., 300)` fora de helper global (`create`, `edit`)
-- `installments`: import de helper de modal de `agreements` (`installments-overview/shared.ts`); `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `adjust-values`, `adjust-deadlines`, `change-card`, `change-category`)
-- `agreements`: `setTimeout(..., 300)` fora de helper global (`use-adjust-modal.ts`)
+- `cards`: slot `@modal` duplicado em subrota (`cards/[id]/@modal/(.)edit`, `(.)adjust-deadlines`, `(.)adjust-limit`, `default.tsx`); `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `archive`, `restore`)
+- `recurrences`: `setTimeout(..., 300)` fora de helper global (`create`, `edit`)
+- `installments`: `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `adjust-values`, `adjust-deadlines`, `change-card`, `change-category`)
 - `categories`: `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `archive`)
 - `operations`: `setTimeout(..., 300)` fora de helper global (`operation-wizard-modal/hook.ts`)
 - `components` (global): `router.back()` seco sem animação em `components/archived/archived-sheet.tsx`
@@ -105,7 +104,6 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 - `recurrences`: chamadores de `use-archive-restore.ts` (`recurrences-overview/shared.ts`, `recurrence-profile/{desktop,mobile}`); omissão de `priority: "high"` em `archived-recurrences-list/index.tsx`
 - `cards`: chamadores de `use-archive-restore.ts` (`cards-overview/{desktop,mobile}`, `card-profile/{desktop,mobile}`); omissão de `priority: "high"` em `archived-cards-list/index.tsx`
 - `categories`: chamadores de `use-archive-restore.ts` (`category-detail-header/index.tsx`, `categories-master/{desktop,mobile}`); omissão de `priority: "high"` em `archived-categories-list/hook.ts`; `catch` sem `console.error` ou vazando `error.message` em `categories/ui/components/category-icon-picker/index.tsx`
-- `agreements`: action no cliente sem `catch`/toast genérico em `agreements/ui/hooks/use-adjust-modal.ts`
 - `auth`: actions no cliente sem `catch`/toast genérico em `auth/ui/views/{login,signup}/hook.ts`
 - `operations`: action no cliente sem `catch`/toast genérico em `operations/ui/views/operation-wizard-modal/hook.ts`
 - `installments`: actions no cliente sem `catch`/toast genérico em `installments/ui/views/{adjust-deadlines,adjust-values,change-card,change-category,edit}-modal/hook.ts` e `installments-overview/shared.ts`

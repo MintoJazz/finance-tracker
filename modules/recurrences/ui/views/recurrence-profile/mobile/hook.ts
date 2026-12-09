@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useModalHref } from "@/modules/agreements/ui/hooks/use-modal-href";
+import { useModalHref } from "@/hooks/use-modal-href";
 import { toast } from "@/components/ui/toast";
 import { useArchiveRestore } from "@/hooks/use-archive-restore";
 import { restoreRecurrenceAction } from "@/modules/recurrences/ui/actions/restore-recurrence.action";
