@@ -7,7 +7,9 @@ import type { ISpaceAccessProvider } from "@/modules/space/application/interface
 import { success } from "@/types/result.types";
 import type { InstallmentFormValues } from "../../models/schemas/installment-form.schema";
 import type { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
+import { ChangeInstallmentCategoryUseCase } from "../../application/use-cases/change-installment-category.use-case";
 import { CreateInstallmentUseCase } from "../../application/use-cases/create-installment.use-case";
+import { UpdateInstallmentNameUseCase } from "../../application/use-cases/update-installment-name.use-case";
 import { InstallmentPrismaUnitOfWork } from "../uow/installment-prisma.uow";
 import { InstallmentPrismaRepository } from "./installment-prisma.repository";
 
@@ -67,6 +69,8 @@ async function setup(tx: Prisma.TransactionClient) {
         execute: async () => success({ canViewBalances: true, canManageBalances: true }),
     } as unknown as ISpaceAccessProvider;
     const useCase = new CreateInstallmentUseCase(unitOfWork, getSpaceAccess);
+    const updateNameUseCase = new UpdateInstallmentNameUseCase(unitOfWork, getSpaceAccess);
+    const changeCategoryUseCase = new ChangeInstallmentCategoryUseCase(unitOfWork, getSpaceAccess);
     const session = { contextId: context.id, partyId: 1 };
 
     const form = (overrides: Partial<InstallmentFormValues>): InstallmentFormValues => ({
@@ -109,7 +113,18 @@ async function setup(tx: Prisma.TransactionClient) {
             orderBy: { id: "asc" },
         });
 
-    return { tx, context, card, useCase, session, form, summary, entriesOf };
+    return {
+        tx,
+        context,
+        card,
+        useCase,
+        updateNameUseCase,
+        changeCategoryUseCase,
+        session,
+        form,
+        summary,
+        entriesOf,
+    };
 }
 
 describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração", () => {
@@ -242,6 +257,208 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             const row = await summary(result.data.id);
             assert.equal(row.totalInstallments, 120);
             assert.equal(row.totalAmount, 1200000);
+        }));
+
+    it("renomear com syncEntryDescriptions=true atualiza Balance + ACCRUAL/TRANSFER preservando (k/N) e sem mexer em SETTLEMENT", () =>
+        inRollback(async (tx) => {
+            const { useCase, updateNameUseCase, session, form, entriesOf } = await setup(tx);
+            const created = await useCase.execute({
+                session,
+                data: form({ type: "MONTHLY", cardId: null, name: "Notebook" }),
+            });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const wallet = await tx.balance.create({
+                data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
+            });
+
+            // Simula pagamento (SETTLEMENT) da 1ª parcela
+            await tx.entry.create({
+                data: {
+                    description: "Pagamento parcela 1",
+                    type: "SETTLEMENT",
+                    dueDate: new Date("2030-11-15T12:00:00.000Z"),
+                    competanceDate: new Date("2030-11-15T12:00:00.000Z"),
+                    movements: {
+                        create: [
+                            { balanceId: created.data.id, amount: 3333, direction: "CREDIT" },
+                            { balanceId: wallet.id, amount: -3333, direction: "DEBIT" },
+                        ],
+                    },
+                },
+            });
+
+            const updated = await updateNameUseCase.execute({
+                session,
+                id: created.data.id,
+                data: { name: "MacBook Pro", syncEntryDescriptions: true },
+            });
+            assert.equal(updated.success, true);
+            if (!updated.success) return;
+
+            assert.equal(updated.data.name, "MacBook Pro");
+            assert.equal(updated.data.updatedEntriesCount, 3);
+
+            const balance = await tx.balance.findUniqueOrThrow({ where: { id: created.data.id } });
+            assert.equal(balance.name, "MacBook Pro");
+
+            const entries = await entriesOf(created.data.id);
+            assert.deepEqual(
+                entries.filter((e) => e.type === "ACCRUAL").map((e) => e.description),
+                ["MacBook Pro (1/3)", "MacBook Pro (2/3)", "MacBook Pro (3/3)"]
+            );
+            assert.equal(
+                entries.find((e) => e.type === "SETTLEMENT")?.description,
+                "Pagamento parcela 1"
+            );
+        }));
+
+    it("renomear com syncEntryDescriptions=false atualiza apenas Balance.name", () =>
+        inRollback(async (tx) => {
+            const { useCase, updateNameUseCase, session, form, entriesOf } = await setup(tx);
+            const created = await useCase.execute({
+                session,
+                data: form({ name: "Notebook" }),
+            });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const updated = await updateNameUseCase.execute({
+                session,
+                id: created.data.id,
+                data: { name: "MacBook", syncEntryDescriptions: false },
+            });
+            assert.equal(updated.success, true);
+            if (!updated.success) return;
+            assert.equal(updated.data.updatedEntriesCount, 0);
+
+            const balance = await tx.balance.findUniqueOrThrow({ where: { id: created.data.id } });
+            assert.equal(balance.name, "MacBook");
+
+            const entries = await entriesOf(created.data.id);
+            assert.ok(entries.every((e) => e.description.startsWith("Notebook (")));
+        }));
+
+    it("trocar categoria com scope=ALL atualiza Balance.parentId e todas as pernas CATEGORY dos ACCRUALs", () =>
+        inRollback(async (tx) => {
+            const { useCase, changeCategoryUseCase, session, form, summary, entriesOf } =
+                await setup(tx);
+            const created = await useCase.execute({ session, data: form({}) });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const result = await changeCategoryUseCase.execute({
+                session,
+                id: created.data.id,
+                data: {
+                    categoryId: null,
+                    newCategory: draft("Trabalho"),
+                    subcategoryId: null,
+                    newSubcategory: draft("Equipamentos"),
+                    scope: "ALL",
+                },
+            });
+            assert.equal(result.success, true);
+            if (!result.success) return;
+
+            assert.equal(result.data.updatedEntriesCount, 3);
+            const installmentId = created.data.id;
+            const newSubId = result.data.subcategoryId;
+
+            const row = await summary(installmentId);
+            assert.equal(row.categoryBalanceId, newSubId);
+
+            const accruals = (await entriesOf(installmentId)).filter((e) => e.type === "ACCRUAL");
+            assert.equal(accruals.length, 3);
+            for (const entry of accruals) {
+                const catLeg = entry.movements.find((m) => m.balanceId !== installmentId);
+                assert.equal(catLeg?.balanceId, newSubId);
+                assert.equal(entry.movements.reduce((acc, m) => acc + m.amount, 0), 0);
+            }
+        }));
+
+    it("trocar categoria com scope=OPEN_ONLY preserva categoria nas parcelas pagas/consolidadas e reclassifica só as em aberto", () =>
+        inRollback(async (tx) => {
+            const { useCase, changeCategoryUseCase, session, form, summary, entriesOf } =
+                await setup(tx);
+            const created = await useCase.execute({
+                session,
+                data: form({ type: "MONTHLY", cardId: null }),
+            });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const initialBalance = await tx.balance.findUniqueOrThrow({
+                where: { id: created.data.id },
+            });
+            const oldSubId = initialBalance.parentId!;
+
+            const wallet = await tx.balance.create({
+                data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
+            });
+
+            // Liquida a 1ª parcela (2030-11-15) → fica consolidada
+            await tx.entry.create({
+                data: {
+                    description: "Pagamento 1/3",
+                    type: "SETTLEMENT",
+                    dueDate: new Date("2030-11-15T12:00:00.000Z"),
+                    competanceDate: new Date("2030-11-15T12:00:00.000Z"),
+                    movements: {
+                        create: [
+                            { balanceId: created.data.id, amount: 3333, direction: "CREDIT" },
+                            { balanceId: wallet.id, amount: -3333, direction: "DEBIT" },
+                        ],
+                    },
+                },
+            });
+
+            const result = await changeCategoryUseCase.execute({
+                session,
+                id: created.data.id,
+                data: {
+                    categoryId: null,
+                    newCategory: draft("Casa"),
+                    subcategoryId: null,
+                    newSubcategory: draft("Escritório"),
+                    scope: "OPEN_ONLY",
+                },
+            });
+            assert.equal(result.success, true);
+            if (!result.success) return;
+
+            assert.equal(result.data.updatedEntriesCount, 2);
+            const newSubId = result.data.subcategoryId;
+
+            const row = await summary(created.data.id);
+            assert.equal(row.categoryBalanceId, newSubId);
+
+            const accruals = (await entriesOf(created.data.id)).filter((e) => e.type === "ACCRUAL");
+            assert.equal(accruals.length, 3);
+            const catIdsByParcel = accruals.map(
+                (e) => e.movements.find((m) => m.balanceId !== created.data.id)?.balanceId
+            );
+            assert.deepEqual(catIdsByParcel, [oldSubId, newSubId, newSubId]);
+        }));
+
+    it("listParcelsStatus: installmentId de outro contexto retorna vazio", () =>
+        inRollback(async (tx) => {
+            const { useCase, session, form } = await setup(tx);
+            const created = await useCase.execute({ session, data: form({}) });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const otherContext = await tx.financialContext.create({
+                data: { name: "spec-installment-other-context" },
+            });
+
+            const repo = new InstallmentPrismaRepository(tx);
+            const ownParcels = await repo.listParcelsStatus(created.data.id, session.contextId);
+            assert.equal(ownParcels.length, 3);
+
+            const foreignParcels = await repo.listParcelsStatus(created.data.id, otherContext.id);
+            assert.deepEqual(foreignParcels, []);
         }));
 });
 
