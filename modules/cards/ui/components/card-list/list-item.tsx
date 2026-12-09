@@ -1,6 +1,5 @@
 import { CardSummary } from "@/modules/cards/models/card.schema";
 import { BalanceAvatar } from "@/components/balance-avatar";
-import { Badge } from "@/components/ui/badge";
 import { formatMoney } from "@/lib/formatters";
 import { Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,6 +14,7 @@ import {
     ListItemFooterRight,
     ListItemFooterInfo
 } from "@/components/list-item";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 
 interface Props {
     card: CardSummary;
@@ -41,9 +41,7 @@ export default function CardListItem({
                             {name}
                         </span>
                         {isArchived && (
-                            <Badge variant="outline" className="text-muted-foreground">
-                                Arquivado
-                            </Badge>
+                            <ArchivedBadge />
                         )}
                     </ListItemTitle>
                 </ListItemContent>

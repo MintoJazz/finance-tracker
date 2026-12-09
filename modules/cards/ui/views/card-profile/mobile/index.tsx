@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { CreditCard, Eye, EyeOff } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { ErrorView } from "@/components/error-view";
 import {
     ProfileCard,
@@ -23,6 +22,7 @@ import { MovementFilter } from "@/modules/movements/ui/components/movement-filte
 import { MovementFilterDrawer } from "@/modules/movements/ui/components/movement-filter/drawer";
 import { CycleStatementMobileView } from "@/modules/cycles/ui/views/cycle-statement/mobile";
 import { CardProfileMobileProps } from "../types";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 
 export default function CardProfileViewMobile({
     profile,
@@ -90,12 +90,7 @@ export default function CardProfileViewMobile({
                                         {profile.name}
                                     </h2>
                                     {profile.isArchived && (
-                                        <Badge
-                                            variant="outline"
-                                            className="text-[10px] py-0 px-1 text-amber-700 dark:text-amber-400 border-amber-500/30 shrink-0"
-                                        >
-                                            Arquivado
-                                        </Badge>
+                                        <ArchivedBadge size="sm" />
                                     )}
                                 </div>
                                 <span className="text-[11px] sm:text-xs text-muted-foreground">

@@ -1,7 +1,6 @@
 "use client";
 
 import { Eye, EyeOff, X, Wallet } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 import { ErrorView } from "@/components/error-view";
@@ -20,6 +19,7 @@ import { MovementFilter } from "@/modules/movements/ui/components/movement-filte
 import { WalletMovementSearch } from "@/modules/movements/ui/components/wallet-movement-search";
 import { WalletProfileDesktopProps } from "../types";
 import { useState } from "react";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 
 export default function WalletProfileViewDesktop({
     profile,
@@ -124,12 +124,7 @@ export default function WalletProfileViewDesktop({
                                             {profile.name}
                                         </h2>
                                         {profile.isArchived && (
-                                            <Badge
-                                                variant="outline"
-                                                className="text-[10px] py-0 px-1 text-amber-700 dark:text-amber-400 border-amber-500/30 shrink-0"
-                                            >
-                                                Arquivada
-                                            </Badge>
+                                            <ArchivedBadge feminine size="sm" />
                                         )}
                                     </div>
                                     <span className="text-[11px] sm:text-xs text-muted-foreground">

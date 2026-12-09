@@ -367,16 +367,7 @@
   "DIR-FE-016/archived-literal": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/cards/ui/components/card-actions-drawer/header.tsx",
-      "modules/cards/ui/components/card-list/list-item.tsx",
-      "modules/cards/ui/components/card-table/columns.tsx",
-      "modules/cards/ui/views/card-profile/desktop/index.tsx",
-      "modules/cards/ui/views/card-profile/mobile/index.tsx",
-      "modules/categories/ui/components/archived-categories-list/index.tsx",
-      "modules/wallets/ui/components/wallet-list/list-item.tsx",
-      "modules/wallets/ui/components/wallet-table/columns.tsx",
-      "modules/wallets/ui/views/wallet-profile/desktop/index.tsx",
-      "modules/wallets/ui/views/wallet-profile/mobile/index.tsx"
+      "modules/categories/ui/components/archived-categories-list/index.tsx"
     ]
   },
   "DIR-FE-017/date-fns-in-ui": {

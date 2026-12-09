@@ -139,9 +139,7 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 
 ## DIR-FE-016 — Centralização de temas e rótulos de status
 
-- `wallets`: `"Arquivada"` inline divergente entre lista/tabela (`wallet-list/list-item.tsx`, `wallet-table/columns.tsx`, `wallet-actions-drawer/header.tsx`) e perfil (`wallet-profile/{desktop,mobile}`)
 - `recurrences`: cores inline em ciclos (`recurrence-cycle-list/list-item.tsx`, `recurrence-cycle-table/columns.tsx`) e ícones de status fora do tema (`recurrence-cycle-list/list-item.tsx`)
-- `cards`: `"Arquivado"` inline divergente entre lista/tabela (`card-list/list-item.tsx`, `card-table/columns.tsx`, `card-actions-drawer/header.tsx`) e perfil (`card-profile/{desktop,mobile}`)
 - `categories`: `"Categoria arquivada"` inline em `archived-categories-list/index.tsx`
 - `cycles`: 9 status de domínio fora de `ui/themes/` (estão em `cycle-summary/labels.ts`)
 - `installments`: cores inline em `installment-progress.tsx`

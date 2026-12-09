@@ -9,6 +9,7 @@ import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import BalanceAvatar from "@/components/balance-avatar";
 import { CardSummary } from "@/modules/cards/models/card.schema";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 
 interface CardActionsDrawerHeaderProps {
     card: CardSummary;
@@ -35,7 +36,7 @@ export function CardActionsDrawerHeader({ card }: CardActionsDrawerHeaderProps) 
                     </span>
                     <span>•</span>
                     <span>
-                        {isArchived ? "Arquivado" : `Vence dia ${dueDay}`}
+                        {isArchived ? <ArchivedBadge size="sm" /> : `Vence dia ${dueDay}`}
                     </span>
                 </EntityHeaderDescription>
             </EntityHeaderContent>

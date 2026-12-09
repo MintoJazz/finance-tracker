@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { CreditCard, Eye, EyeOff, X } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorView } from "@/components/error-view";
 import {
@@ -23,6 +22,7 @@ import { RestoreCardModalViewDesktop } from "../../restore-card-modal";
 import { MovementFilter } from "@/modules/movements/ui/components/movement-filter";
 import { CycleStatementDesktopView } from "@/modules/cycles/ui/views/cycle-statement/desktop";
 import { CardProfileDesktopProps } from "../types";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 
 export default function CardProfileViewDesktop({
     profile,
@@ -90,12 +90,7 @@ export default function CardProfileViewDesktop({
                                             {profile.name}
                                         </h2>
                                         {profile.isArchived && (
-                                            <Badge
-                                                variant="outline"
-                                                className="text-[10px] py-0 px-1 text-amber-700 dark:text-amber-400 border-amber-500/30 shrink-0"
-                                            >
-                                                Arquivado
-                                            </Badge>
+                                            <ArchivedBadge size="sm" />
                                         )}
                                     </div>
                                     <span className="text-[11px] sm:text-xs text-muted-foreground">

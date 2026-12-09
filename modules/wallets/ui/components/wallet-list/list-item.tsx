@@ -1,6 +1,5 @@
 import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
 import { AmountSpan } from "@/components/amount-span";
-import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/formatters";
 import { Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -16,6 +15,7 @@ import {
     ListItemFooterRight,
     ListItemFooterInfo
 } from "@/components/list-item";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 
 interface Props {
     wallet: WalletSummary;
@@ -42,9 +42,7 @@ export default function WalletListItem({
                             {name}
                         </span>
                         {isArchived && (
-                            <Badge variant="outline" className="text-muted-foreground">
-                                Arquivada
-                            </Badge>
+                            <ArchivedBadge feminine />
                         )}
                     </ListItemTitle>
                 </ListItemContent>

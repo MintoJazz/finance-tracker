@@ -1,10 +1,10 @@
-import { Badge } from "@/components/ui/badge";
 import { CardSummary } from "@/modules/cards/models/card.schema";
 import { ColumnDef } from "@tanstack/react-table";
 import { cn } from "cn";
 import BalanceAvatar from "@/components/balance-avatar";
 import { AmountSpan } from "@/components/amount-span";
 import { formatMoney } from "@/lib/formatters";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 
 export const CARD_COLUMNS: ColumnDef<CardSummary>[] = [
     {
@@ -26,9 +26,7 @@ export const CARD_COLUMNS: ColumnDef<CardSummary>[] = [
                             {card.name}
                         </span>
                         {card.isArchived && (
-                            <Badge variant="outline" className="text-muted-foreground">
-                                Arquivado
-                            </Badge>
+                            <ArchivedBadge />
                         )}
                     </div>
                 </div>

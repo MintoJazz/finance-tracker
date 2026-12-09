@@ -253,10 +253,10 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Escopo:** `modules/<modulo>/ui/themes/**` e componentes que exibem badges/estados de domínio.
 - **Invariante:** O estado genérico de arquivamento usa componente/estilo global; qualquer módulo com status próprios de domínio (ou sub-entidades, como ciclos) centraliza rótulos, classes de cor e ícones em arquivos dentro de `ui/themes/`, sem cores de status inline.
 - **Gatilho (WHEN):** Ao exibir badges, rótulos ou cores de status/estado (incluindo arquivamento ou estados de sub-entidades) em qualquer view ou componente.
-- **Ação obrigatória (THEN):** Reutilizar o componente/estilo global para estado arquivado. Para módulos com 2 ou mais status de domínio (ou sub-entidades com estados próprios), declarar os mapas de rótulos, cores e ícones em `ui/themes/` (nome de arquivo livre conforme a granularidade do módulo) e consumi-los via badge/componente dedicado.
+- **Ação obrigatória (THEN):** Reutilizar o componente/estilo global para estado arquivado (`ArchivedBadge`, `components/archived/archived-badge.tsx`). Para módulos com 2 ou mais status de domínio (ou sub-entidades com estados próprios), declarar os mapas de rótulos, cores e ícones em `ui/themes/` (nome de arquivo livre conforme a granularidade do módulo) e consumi-los via badge/componente dedicado.
 - **Antipadrão (NEVER):** Repetir rótulos de arquivamento (`"Arquivada"`, `"Arquivado"`, `"Categoria arquivada"`) inline com estilos divergentes entre superfícies; aplicar classes de cor de status inline (ex.: `text-rose-*` em ciclos) fora de `ui/themes/`; espalhar ícones de status fora dos mapas de tema.
 - **Por quê:** Garante consistência visual entre todas as superfícies sem engessar a divisão de arquivos dentro de `ui/themes/` nem criar boilerplate em módulos que só diferenciam ativo × arquivado.
-- **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `cycles`, `installments`, `movements` — ver `.agents/backlog/legacy-frontend.md#dir-fe-016`.
+- **Legado que viola:** `recurrences`, `categories`, `cycles`, `installments`, `movements` — ver `.agents/backlog/legacy-frontend.md#dir-fe-016`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** baixa
 - **Verificação:** check:rules + revisão — `DIR-FE-016/archived-literal`; cores de status em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).

@@ -1,10 +1,10 @@
 import { AmountSpan } from "@/components/amount-span";
-import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/formatters";
 import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
 import { ColumnDef } from "@tanstack/react-table";
 import { cn } from "cn";
 import BalanceAvatar from "@/components/balance-avatar";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 
 export const WALLET_COLUMNS: ColumnDef<WalletSummary>[] = [
     {
@@ -26,9 +26,7 @@ export const WALLET_COLUMNS: ColumnDef<WalletSummary>[] = [
                             {wallet.name}
                         </span>
                         {wallet.isArchived && (
-                            <Badge variant="outline" className="text-muted-foreground">
-                                Arquivada
-                            </Badge>
+                            <ArchivedBadge feminine />
                         )}
                     </div>
                 </div>
