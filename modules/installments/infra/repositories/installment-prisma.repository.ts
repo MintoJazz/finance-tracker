@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import type { PrismaClientLike } from "@/lib/prisma-client";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import type {
+    ChangeInstallmentCardRepositoryDTO,
+    ChangeInstallmentCardRepositoryResult,
     ChangeInstallmentCategoryRepositoryDTO,
     ChangeInstallmentCategoryRepositoryResult,
     CreateInstallmentRepositoryDTO,
@@ -351,6 +353,107 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             id: data.id,
             subcategoryId: data.subcategoryId,
             updatedEntriesCount: result.count,
+        };
+    }
+
+    async changeCard(
+        data: ChangeInstallmentCardRepositoryDTO
+    ): Promise<ChangeInstallmentCardRepositoryResult> {
+        if (data.transferEntryIds.length === 0) {
+            return {
+                id: data.id,
+                cardId: data.cardId,
+                updatedEntriesCount: 0,
+            };
+        }
+
+        const transferEntries = await this.prismaClient.entry.findMany({
+            where: {
+                id: { in: data.transferEntryIds },
+                type: "TRANSFER",
+                reversesEntryId: null,
+                reversedBy: { is: null },
+                movements: {
+                    some: {
+                        balanceId: data.id,
+                        balance: {
+                            contextId: data.contextId,
+                            balanceType: "INSTALLMENT",
+                        },
+                    },
+                },
+            },
+            include: {
+                movements: {
+                    include: {
+                        balance: {
+                            select: { id: true, balanceType: true, contextId: true },
+                        },
+                    },
+                },
+            },
+            orderBy: { id: "asc" },
+        });
+
+        let updatedEntriesCount = 0;
+
+        for (const entry of transferEntries) {
+            const creditLeg = entry.movements.find(
+                (m) =>
+                    m.balance.balanceType === "CREDIT" &&
+                    m.balance.contextId === data.contextId
+            );
+            if (!creditLeg || creditLeg.balanceId === data.cardId) {
+                continue;
+            }
+
+            // Estorno append-only do TRANSFER original (DIR-DB-029, DIR-DB-024, DIR-DB-025)
+            await this.prismaClient.entry.create({
+                data: {
+                    description: `Estorno: ${entry.description}`,
+                    type: "REVERSAL",
+                    reversesEntryId: entry.id,
+                    dueDate: entry.dueDate,
+                    competanceDate: entry.competanceDate,
+                    movements: {
+                        create: entry.movements.map((m) => {
+                            const reversedAmount = -m.amount;
+                            return {
+                                balanceId: m.balanceId,
+                                amount: reversedAmount,
+                                direction: reversedAmount > 0 ? "CREDIT" : "DEBIT",
+                            };
+                        }),
+                    },
+                },
+                select: { id: true },
+            });
+
+            // Novo TRANSFER apontando a perna de crédito para o novo cartão (soma = 0)
+            await this.prismaClient.entry.create({
+                data: {
+                    description: entry.description,
+                    type: "TRANSFER",
+                    dueDate: entry.dueDate,
+                    competanceDate: entry.competanceDate,
+                    movements: {
+                        create: entry.movements.map((m) => ({
+                            balanceId: m.id === creditLeg.id ? data.cardId : m.balanceId,
+                            amount: m.amount,
+                            direction: m.direction,
+                        })),
+                    },
+                },
+                select: { id: true },
+            });
+
+            updatedEntriesCount += 1;
+        }
+
+        return {
+            id: data.id,
+            cardId: data.cardId,
+            updatedEntriesCount,
         };
     }
 }

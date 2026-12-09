@@ -6,9 +6,13 @@ import { IInstallmentQueries } from "../../application/interfaces/installment-qu
 import { CategoryPrismaQueries } from "@/modules/categories/infra/repositories/category-prisma.queries";
 import { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
 import { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
+import { ChangeInstallmentCardUseCase } from "../../application/use-cases/change-installment-card.use-case";
+import { ChangeInstallmentCategoryUseCase } from "../../application/use-cases/change-installment-category.use-case";
 import { CreateInstallmentUseCase } from "../../application/use-cases/create-installment.use-case";
 import { GetContextInstallmentsUseCase } from "../../application/use-cases/get-context-installments.use-case";
+import { GetInstallmentByIdUseCase } from "../../application/use-cases/get-installment-by-id.use-case";
 import { GetInstallmentFormOptionsUseCase } from "../../application/use-cases/get-installment-form-options.use-case";
+import { UpdateInstallmentNameUseCase } from "../../application/use-cases/update-installment-name.use-case";
 import { InstallmentPrismaQueries } from "../repositories/installment-prisma.queries";
 import { InstallmentPrismaUnitOfWork } from "../uow/installment-prisma.uow";
 
@@ -30,8 +34,32 @@ export class InstallmentFactory {
             this.spaceAccessProvider
         );
 
+    public static readonly makeGetInstallmentByIdUseCase = () =>
+        new GetInstallmentByIdUseCase(
+            this.installmentQueries,
+            this.spaceAccessProvider
+        );
+
     public static readonly makeCreateInstallmentUseCase = () =>
         new CreateInstallmentUseCase(this.installmentUow, this.spaceAccessProvider);
+
+    public static readonly makeUpdateInstallmentNameUseCase = () =>
+        new UpdateInstallmentNameUseCase(
+            this.installmentUow,
+            this.spaceAccessProvider
+        );
+
+    public static readonly makeChangeInstallmentCategoryUseCase = () =>
+        new ChangeInstallmentCategoryUseCase(
+            this.installmentUow,
+            this.spaceAccessProvider
+        );
+
+    public static readonly makeChangeInstallmentCardUseCase = () =>
+        new ChangeInstallmentCardUseCase(
+            this.installmentUow,
+            this.spaceAccessProvider
+        );
 
     public static readonly makeGetInstallmentFormOptionsUseCase = () =>
         new GetInstallmentFormOptionsUseCase(

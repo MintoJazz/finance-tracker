@@ -2,7 +2,6 @@ import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
 import { getDeviceViewport } from "@/lib/device";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { MOCK_INSTALLMENT_FORM_OPTIONS } from "@/modules/installments/infra/mock/installment-form-options.mock";
 import { isFullyConsolidated } from "@/modules/installments/models/schemas/installment-item.schema";
 import { getInstallmentByIdAction } from "@/modules/installments/ui/actions/get-installment-by-id.action";
 import { getInstallmentFormOptionsAction } from "@/modules/installments/ui/actions/get-installment-form-options.action";
@@ -21,7 +20,7 @@ export default async function ChangeInstallmentCardModalPage(props: Props) {
     if (!Number.isInteger(balanceId) || balanceId <= 0) notFound();
 
     const [installmentResult, optionsResult] = await Promise.all([
-        getInstallmentByIdAction(balanceId, { preferredType: "INVOICE" }),
+        getInstallmentByIdAction(balanceId),
         getInstallmentFormOptionsAction(),
     ]);
     if (
@@ -34,16 +33,14 @@ export default async function ChangeInstallmentCardModalPage(props: Props) {
         notFound();
     }
 
-    const options = optionsResult.success
-        ? optionsResult.data
-        : MOCK_INSTALLMENT_FORM_OPTIONS;
+    const cards = optionsResult.success ? optionsResult.data.cards : [];
 
     const initialViewport = await getDeviceViewport();
 
     return (
         <ViewContainer
             initialViewport={initialViewport}
-            data={{ installment: installmentResult.data, cards: options.cards }}
+            data={{ installment: installmentResult.data, cards }}
             {...ChangeInstallmentCardModalConfig}
         />
     );

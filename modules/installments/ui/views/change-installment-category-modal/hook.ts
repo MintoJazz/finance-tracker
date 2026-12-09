@@ -54,11 +54,11 @@ export function useChangeInstallmentCategoryModal(
         const scopeLabel =
             result.data.scope === "ALL"
                 ? "todo o parcelamento"
-                : "parcelas em aberto";
+                : "as parcelas em aberto";
         toast.add({
-            type: "info",
-            title: "Troca de categoria validada (simulação)",
-            description: `Escopo selecionado: ${scopeLabel}. Persistência no próximo ciclo de backend.`,
+            type: "success",
+            title: "Categoria atualizada",
+            description: `Reclassificação aplicada em ${scopeLabel}.`,
         });
         onClose();
     };

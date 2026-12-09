@@ -58,6 +58,20 @@ export interface ChangeInstallmentCategoryRepositoryResult {
     updatedEntriesCount: number;
 }
 
+export interface ChangeInstallmentCardRepositoryDTO {
+    id: number;
+    contextId: number;
+    cardId: number;
+    /** IDs dos `Entry` `TRANSFER` ativos das parcelas em aberto a migrar para o novo cartão. */
+    transferEntryIds: number[];
+}
+
+export interface ChangeInstallmentCardRepositoryResult {
+    id: number;
+    cardId: number;
+    updatedEntriesCount: number;
+}
+
 export interface IInstallmentRepository {
     /**
      * Cria o Balance `INSTALLMENT` (Agreement finito, CycleRule e valor da parcela) e os lançamentos
@@ -89,4 +103,12 @@ export interface IInstallmentRepository {
     changeCategory(
         data: ChangeInstallmentCategoryRepositoryDTO
     ): Promise<ChangeInstallmentCategoryRepositoryResult>;
+
+    /**
+     * Migra os `TRANSFER` das parcelas em aberto para o novo cartão de forma append-only:
+     * estorna (`REVERSAL`) o `TRANSFER` original e cria novo `TRANSFER` para `cardId`.
+     */
+    changeCard(
+        data: ChangeInstallmentCardRepositoryDTO
+    ): Promise<ChangeInstallmentCardRepositoryResult>;
 }

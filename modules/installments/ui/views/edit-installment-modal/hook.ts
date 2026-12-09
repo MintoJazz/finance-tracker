@@ -52,9 +52,16 @@ export function useEditInstallmentModal(
         }
 
         toast.add({
-            type: "info",
-            title: "Nome validado (simulação)",
-            description: `"${result.data.name}" pronto para persistência no próximo ciclo de backend.`,
+            type: "success",
+            title: "Nome atualizado",
+            description:
+                result.data.updatedEntriesCount > 0
+                    ? `"${result.data.name}" salvo e sincronizado em ${result.data.updatedEntriesCount} ${
+                          result.data.updatedEntriesCount === 1
+                              ? "lançamento"
+                              : "lançamentos"
+                      }.`
+                    : `Nome alterado para "${result.data.name}".`,
         });
         onClose();
     };

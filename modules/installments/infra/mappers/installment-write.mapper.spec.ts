@@ -4,6 +4,7 @@ import { buildInstallmentSchedule } from "../../application/services/installment
 import {
     buildInstallmentAgreementCreate,
     buildInstallmentEntries,
+    rewriteInstallmentEntryDescription,
 } from "./installment-write.mapper";
 
 const INSTALLMENT = 10;
@@ -116,5 +117,35 @@ describe("buildInstallmentAgreementCreate", () => {
         }).create;
         assert.equal(list.length, 1);
         assert.equal(list[0].amount, 10000);
+    });
+});
+
+describe("rewriteInstallmentEntryDescription", () => {
+    it("substitui o nome preservando o sufixo (k/N)", () => {
+        assert.equal(
+            rewriteInstallmentEntryDescription("Notebook (2/10)", "Notebook", "MacBook Pro"),
+            "MacBook Pro (2/10)"
+        );
+    });
+
+    it("substitui quando a descrição é exatamente igual ao nome anterior", () => {
+        assert.equal(
+            rewriteInstallmentEntryDescription("Notebook", "Notebook", "MacBook Pro"),
+            "MacBook Pro"
+        );
+    });
+
+    it("preserva sufixo (k/N) mesmo se o prefixo anterior divergir", () => {
+        assert.equal(
+            rewriteInstallmentEntryDescription("Nome Antigo (5/12)", "Outro Nome", "Novo Nome"),
+            "Novo Nome (5/12)"
+        );
+    });
+
+    it("preserva descrições customizadas manualmente sem sufixo (k/N)", () => {
+        assert.equal(
+            rewriteInstallmentEntryDescription("Parcela com desconto especial", "Notebook", "MacBook Pro"),
+            "Parcela com desconto especial"
+        );
     });
 });

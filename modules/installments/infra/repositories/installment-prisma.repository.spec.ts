@@ -7,6 +7,7 @@ import type { ISpaceAccessProvider } from "@/modules/space/application/interface
 import { success } from "@/types/result.types";
 import type { InstallmentFormValues } from "../../models/schemas/installment-form.schema";
 import type { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
+import { ChangeInstallmentCardUseCase } from "../../application/use-cases/change-installment-card.use-case";
 import { ChangeInstallmentCategoryUseCase } from "../../application/use-cases/change-installment-category.use-case";
 import { CreateInstallmentUseCase } from "../../application/use-cases/create-installment.use-case";
 import { UpdateInstallmentNameUseCase } from "../../application/use-cases/update-installment-name.use-case";
@@ -71,6 +72,7 @@ async function setup(tx: Prisma.TransactionClient) {
     const useCase = new CreateInstallmentUseCase(unitOfWork, getSpaceAccess);
     const updateNameUseCase = new UpdateInstallmentNameUseCase(unitOfWork, getSpaceAccess);
     const changeCategoryUseCase = new ChangeInstallmentCategoryUseCase(unitOfWork, getSpaceAccess);
+    const changeCardUseCase = new ChangeInstallmentCardUseCase(unitOfWork, getSpaceAccess);
     const session = { contextId: context.id, partyId: 1 };
 
     const form = (overrides: Partial<InstallmentFormValues>): InstallmentFormValues => ({
@@ -120,6 +122,7 @@ async function setup(tx: Prisma.TransactionClient) {
         useCase,
         updateNameUseCase,
         changeCategoryUseCase,
+        changeCardUseCase,
         session,
         form,
         summary,
@@ -459,6 +462,161 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
 
             const foreignParcels = await repo.listParcelsStatus(created.data.id, otherContext.id);
             assert.deepEqual(foreignParcels, []);
+        }));
+
+    it("trocar cartão migra somente parcelas em aberto via REVERSAL + novo TRANSFER, preservando consolidadas e atualizando saldos e view", () =>
+        inRollback(async (tx) => {
+            const { card, useCase, changeCardUseCase, session, form, summary, entriesOf } =
+                await setup(tx);
+            const created = await useCase.execute({ session, data: form({}) });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const newCard = await tx.balance.create({
+                data: {
+                    contextId: session.contextId,
+                    name: "Cartão Novo",
+                    balanceType: "CREDIT",
+                    agreement: {
+                        create: {
+                            isActive: true,
+                            frequency: "MONTHLY",
+                            interval: 1,
+                            startsAt: new Date("2020-01-01"),
+                            rules: {
+                                create: {
+                                    effectiveFrom: new Date("2020-01-01"),
+                                    dueDay: 10,
+                                    closingDay: 28,
+                                },
+                            },
+                        },
+                    },
+                },
+            });
+
+            const wallet = await tx.balance.create({
+                data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
+            });
+
+            // Liquida a fatura da 1ª parcela (2030-11-15, valor 3333) no cartão antigo → 1ª parcela consolidada
+            await tx.entry.create({
+                data: {
+                    description: "Pagamento fatura Nov/2030",
+                    type: "SETTLEMENT",
+                    dueDate: new Date("2030-11-20T12:00:00.000Z"),
+                    competanceDate: new Date("2030-11-20T12:00:00.000Z"),
+                    movements: {
+                        create: [
+                            { balanceId: card.id, amount: 3333, direction: "CREDIT" },
+                            { balanceId: wallet.id, amount: -3333, direction: "DEBIT" },
+                        ],
+                    },
+                },
+            });
+
+            const result = await changeCardUseCase.execute({
+                session,
+                id: created.data.id,
+                data: { cardId: newCard.id },
+            });
+            assert.equal(result.success, true);
+            if (!result.success) return;
+
+            assert.equal(result.data.cardId, newCard.id);
+            assert.equal(result.data.updatedEntriesCount, 2);
+
+            // Todos os entries do parcelamento mantêm soma zero e 2 pernas (DIR-DB-024)
+            const entries = await entriesOf(created.data.id);
+            for (const entry of entries) {
+                assert.equal(entry.movements.length, 2);
+                assert.equal(
+                    entry.movements.reduce((acc, m) => acc + m.amount, 0),
+                    0
+                );
+            }
+
+            // 2 REVERSALs criados (append-only, DIR-DB-029)
+            const reversals = entries.filter((e) => e.type === "REVERSAL");
+            assert.equal(reversals.length, 2);
+            assert.ok(reversals.every((r) => r.reversesEntryId !== null));
+
+            // Saldo do cartão antigo: -10000 + 3333 (settlement) + 6667 (reversals) = 0
+            const oldCardSum = await tx.movement.aggregate({
+                where: { balanceId: card.id },
+                _sum: { amount: true },
+            });
+            assert.equal(oldCardSum._sum.amount, 0);
+
+            // Saldo do cartão novo: -(3333 + 3334) = -6667
+            const newCardSum = await tx.movement.aggregate({
+                where: { balanceId: newCard.id },
+                _sum: { amount: true },
+            });
+            assert.equal(newCardSum._sum.amount, -6667);
+
+            // View enxerga o novo cartão como cardBalanceId e mantém contagens intactas
+            const row = await summary(created.data.id);
+            assert.equal(row.cardBalanceId, newCard.id);
+            assert.equal(row.totalInstallments, 3);
+            assert.equal(row.paidInstallments, 1);
+
+            // Idempotência: enviar o mesmo cartão novamente não cria novos REVERSALs
+            const repeat = await changeCardUseCase.execute({
+                session,
+                id: created.data.id,
+                data: { cardId: newCard.id },
+            });
+            assert.equal(repeat.success, true);
+            if (!repeat.success) return;
+            assert.equal(repeat.data.updatedEntriesCount, 0);
+            assert.equal(
+                (await entriesOf(created.data.id)).filter((e) => e.type === "REVERSAL").length,
+                2
+            );
+        }));
+
+    it("trocar cartão rejeita parcelamento Mês a Mês e cartão de outro contexto", () =>
+        inRollback(async (tx) => {
+            const { card, useCase, changeCardUseCase, session, form } = await setup(tx);
+
+            const monthly = await useCase.execute({
+                session,
+                data: form({ type: "MONTHLY", cardId: null }),
+            });
+            assert.equal(monthly.success, true);
+            if (!monthly.success) return;
+
+            const monthlyRes = await changeCardUseCase.execute({
+                session,
+                id: monthly.data.id,
+                data: { cardId: card.id },
+            });
+            assert.equal(monthlyRes.success, false);
+            if (!monthlyRes.success) assert.match(monthlyRes.error, /fatura/i);
+
+            const invoice = await useCase.execute({ session, data: form({}) });
+            assert.equal(invoice.success, true);
+            if (!invoice.success) return;
+
+            const otherContext = await tx.financialContext.create({
+                data: { name: "spec-change-card-foreign" },
+            });
+            const foreignCard = await tx.balance.create({
+                data: {
+                    contextId: otherContext.id,
+                    name: "Cartão alheio",
+                    balanceType: "CREDIT",
+                },
+            });
+
+            const foreignRes = await changeCardUseCase.execute({
+                session,
+                id: invoice.data.id,
+                data: { cardId: foreignCard.id },
+            });
+            assert.equal(foreignRes.success, false);
+            if (!foreignRes.success) assert.match(foreignRes.error, /não encontrado/i);
         }));
 });
 

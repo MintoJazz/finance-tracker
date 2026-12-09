@@ -110,3 +110,35 @@ export function buildInstallmentEntries(params: {
         return entries;
     });
 }
+
+const PARCEL_SUFFIX_RE = /(\s*\(\d+\/\d+\))$/;
+
+/**
+ * Reescreve a descrição de um `Entry` de parcelamento preservando o sufixo ` (k/N)`
+ * quando presente. Se a descrição não começar com `oldName` nem seguir o padrão `(k/N)`,
+ * mantém o texto atual para não sobrescrever descrições customizadas manualmente.
+ */
+export function rewriteInstallmentEntryDescription(
+    currentDescription: string,
+    oldName: string,
+    newName: string
+): string {
+    const trimmedOld = oldName.trim();
+    const trimmedNew = newName.trim();
+    if (!trimmedNew) return currentDescription;
+
+    if (trimmedOld && currentDescription === trimmedOld) {
+        return trimmedNew;
+    }
+
+    if (trimmedOld && currentDescription.startsWith(`${trimmedOld} (`)) {
+        return `${trimmedNew}${currentDescription.slice(trimmedOld.length)}`;
+    }
+
+    const suffixMatch = currentDescription.match(PARCEL_SUFFIX_RE);
+    if (suffixMatch) {
+        return `${trimmedNew}${suffixMatch[1]}`;
+    }
+
+    return currentDescription;
+}

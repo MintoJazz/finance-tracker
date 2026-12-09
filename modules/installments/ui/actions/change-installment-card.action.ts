@@ -1,27 +1,42 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
+import type { ChangeInstallmentCardResult } from "@/modules/installments/application/use-cases/change-installment-card.use-case";
+import { InstallmentFactory } from "@/modules/installments/infra/factories/installment.factory";
 import {
     ChangeInstallmentCardSchema,
     type ChangeInstallmentCardValues,
 } from "@/modules/installments/models/schemas/installment-card.schema";
-import { failure, success, type Result } from "@/types/result.types";
+import { failure, type Result } from "@/types/result.types";
 
-/**
- * Server Action mockada para troca de cartão (exclusiva para parcelamentos Em Fatura).
- * A persistência real será conectada no próximo ciclo de backend.
- */
 export async function changeInstallmentCardAction(
     id: number,
     input: ChangeInstallmentCardValues
-): Promise<Result<ChangeInstallmentCardValues & { id: number; mocked: true }>> {
+): Promise<Result<ChangeInstallmentCardResult>> {
     const session = await SessionHandler.getSession();
-    if (!session) return failure("Sessão inválida. Faça login novamente.");
+    if (!session) return failure("Não autenticado");
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return failure("Parcelamento inválido.");
+    }
 
     const parsed = ChangeInstallmentCardSchema.safeParse(input);
     if (!parsed.success) {
         return failure(parsed.error.issues[0]?.message ?? "Selecione um cartão válido.");
     }
 
-    return success({ id, ...parsed.data, mocked: true });
+    const useCase = InstallmentFactory.makeChangeInstallmentCardUseCase();
+    const result = await useCase.execute({
+        session,
+        id,
+        data: parsed.data,
+    });
+
+    if (result.success) {
+        revalidatePath("/installments", "layout");
+        revalidatePath("/cards", "layout");
+    }
+
+    return result;
 }

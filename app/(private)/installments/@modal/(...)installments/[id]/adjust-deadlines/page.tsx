@@ -18,9 +18,7 @@ export default async function AdjustInstallmentDeadlinesModalPage(props: Props) 
     const balanceId = Number(id);
     if (!Number.isInteger(balanceId) || balanceId <= 0) notFound();
 
-    const result = await getInstallmentByIdAction(balanceId, {
-        preferredType: "MONTHLY",
-    });
+    const result = await getInstallmentByIdAction(balanceId);
     if (
         !result.success ||
         !result.data ||

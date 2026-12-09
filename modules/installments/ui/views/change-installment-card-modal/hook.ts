@@ -53,10 +53,18 @@ export function useChangeInstallmentCardModal(
 
         const cardName =
             input.cards.find((c) => c.id === result.data.cardId)?.name ?? "selecionado";
+        const count = result.data.updatedEntriesCount;
+        const description =
+            count === 0
+                ? `As parcelas em aberto já estavam vinculadas ao cartão ${cardName}.`
+                : count === 1
+                  ? `1 parcela em fatura aberta foi transferida para o cartão ${cardName}.`
+                  : `${count} parcelas em faturas abertas foram transferidas para o cartão ${cardName}.`;
+
         toast.add({
-            type: "info",
-            title: "Troca de cartão validada (simulação)",
-            description: `Parcelas em faturas abertas vinculadas ao cartão ${cardName}. Persistência no próximo ciclo de backend.`,
+            type: "success",
+            title: "Cartão atualizado",
+            description,
         });
         onClose();
     };

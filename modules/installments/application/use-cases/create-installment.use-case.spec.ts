@@ -75,6 +75,11 @@ function setup(
             created.push(data);
             return { id: 900, name: data.name };
         },
+        findByIdAndContextId: async () => null,
+        listParcelsStatus: async () => [],
+        updateName: async () => ({ id: 900, name: "", updatedEntriesCount: 0 }),
+        changeCategory: async () => ({ id: 900, subcategoryId: 0, updatedEntriesCount: 0 }),
+        changeCard: async () => ({ id: 900, cardId: 0, updatedEntriesCount: 0 }),
     };
 
     const unitOfWork: IInstallmentUnitOfWork = {
