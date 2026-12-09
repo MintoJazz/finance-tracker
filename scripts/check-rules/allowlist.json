@@ -1,0 +1,497 @@
+{
+  "DIR-ARQ-002/format-date-deprecated": {
+    "reason": "legado conhecido",
+    "refs": [
+      "components/form/date-picker/date-range.tsx",
+      "modules/cycles/ui/views/cycle-statement/desktop/index.tsx",
+      "modules/cycles/ui/views/cycle-statement/mobile/index.tsx",
+      "modules/installments/ui/components/installment-deadlines-form/monthly-fields.tsx",
+      "modules/installments/ui/components/installment-wizard/steps/review.step.tsx",
+      "modules/installments/ui/themes/installment.themes.ts",
+      "modules/installments/ui/views/adjust-installment-deadlines-modal/mobile/index.tsx",
+      "modules/movements/ui/components/movement-entry-list/item.tsx",
+      "modules/movements/ui/components/movement-entry-table/columns.tsx",
+      "modules/movements/ui/components/movement-entry/movement-entry-actions-drawer.tsx",
+      "modules/movements/ui/components/wallet-movements-actions-menu/header.tsx",
+      "modules/operations/ui/components/operation-summary/summary-value.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/intents/card-invoice-step/card-invoice-picker.tsx",
+      "modules/recurrences/application/use-cases/get-recurrence-cycles.use-case.ts",
+      "modules/recurrences/infra/mock/recurrence-cycles.mock.ts",
+      "modules/recurrences/ui/components/recurrence-cycle-list/index.tsx",
+      "modules/recurrences/ui/components/recurrence-cycle-list/list-item.tsx",
+      "modules/recurrences/ui/components/recurrence-cycle-navigator/date-range-drawer.tsx",
+      "modules/recurrences/ui/components/recurrence-cycle-navigator/date-range-popover.tsx",
+      "modules/recurrences/ui/components/recurrence-cycle-table/columns.tsx",
+      "modules/recurrences/ui/components/recurrence-wizard/steps/review.step.tsx",
+      "modules/recurrences/ui/hooks/use-recurrence-cycle-filters.ts",
+      "modules/wallets/ui/components/wallet-list/list-item.tsx",
+      "modules/wallets/ui/components/wallet-table/columns.tsx",
+      "modules/wallets/ui/views/wallet-profile/desktop/index.tsx",
+      "modules/wallets/ui/views/wallet-profile/mobile/index.tsx"
+    ]
+  },
+  "DIR-ARQ-004/failure-raw-error-message": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/recurrences/application/use-cases/get-recurrence-cycles.use-case.ts",
+      "modules/recurrences/application/use-cases/get-recurrence-profile.use-case.ts"
+    ]
+  },
+  "DIR-ARQ-005/access-denied-without-warn": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/categories/application/use-cases/archive-category.use-case.ts",
+      "modules/categories/application/use-cases/archive-subcategory.use-case.ts",
+      "modules/categories/application/use-cases/create-category.use-case.ts",
+      "modules/categories/application/use-cases/get-archived-categories.use-case.ts",
+      "modules/categories/application/use-cases/get-categories-tree.use-case.ts",
+      "modules/categories/application/use-cases/get-category-basic-info.use-case.ts",
+      "modules/categories/application/use-cases/get-category-children.use-case.ts",
+      "modules/categories/application/use-cases/restore-category.use-case.ts",
+      "modules/categories/application/use-cases/restore-subcategory.use-case.ts",
+      "modules/categories/application/use-cases/update-category.use-case.ts",
+      "modules/installments/application/use-cases/change-installment-category.use-case.ts",
+      "modules/installments/application/use-cases/get-installment-by-id.use-case.ts",
+      "modules/installments/application/use-cases/get-installment-form-options.use-case.ts",
+      "modules/installments/application/use-cases/update-installment-name.use-case.ts",
+      "modules/operations/application/use-cases/execute-operation.use-case.ts",
+      "modules/operations/application/use-cases/get-custody-options.use-case.ts",
+      "modules/operations/application/use-cases/get-operation-options.use-case.ts",
+      "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
+      "modules/recurrences/application/use-cases/get-recurrence-form-options.use-case.ts",
+      "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
+      "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
+      "modules/recurrences/application/use-cases/update-recurrence.use-case.ts"
+    ]
+  },
+  "DIR-ARQ-006/use-case-implicit-return": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/auth/application/use-cases/login.use-case.ts",
+      "modules/cards/application/use-cases/archive-card.use-case.ts",
+      "modules/cards/application/use-cases/create-card.use-case.ts",
+      "modules/cards/application/use-cases/get-card-by-id.use-case.ts",
+      "modules/cards/application/use-cases/get-context-cards.use-case.ts",
+      "modules/cards/application/use-cases/restore-card.use-case.ts",
+      "modules/cards/application/use-cases/update-card.use-case.ts",
+      "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
+      "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
+      "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
+      "modules/space/application/use-cases/get-acess.use-case.ts",
+      "modules/wallets/application/use-cases/archive-wallet.use-case.ts",
+      "modules/wallets/application/use-cases/create-wallet.use-case.ts",
+      "modules/wallets/application/use-cases/get-context-wallets.use-case.ts",
+      "modules/wallets/application/use-cases/get-wallet-by-id.use-case.ts",
+      "modules/wallets/application/use-cases/get-wallet-profile.use-case.ts",
+      "modules/wallets/application/use-cases/restore-wallet.use-case.ts",
+      "modules/wallets/application/use-cases/update-wallet.use-case.ts"
+    ]
+  },
+  "DIR-ARQ-008/write-use-case-without-spec": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/agreements/application/use-cases/adjust-agreement-amount.use-case.ts",
+      "modules/agreements/application/use-cases/adjust-agreement-deadlines.use-case.ts",
+      "modules/auth/application/use-cases/login.use-case.ts",
+      "modules/auth/application/use-cases/singup.use-case.ts",
+      "modules/auth/application/use-cases/update-avatar.use-case.ts",
+      "modules/cards/application/use-cases/archive-card.use-case.ts",
+      "modules/cards/application/use-cases/create-card.use-case.ts",
+      "modules/cards/application/use-cases/restore-card.use-case.ts",
+      "modules/cards/application/use-cases/update-card.use-case.ts",
+      "modules/categories/application/use-cases/archive-category.use-case.ts",
+      "modules/categories/application/use-cases/archive-subcategory.use-case.ts",
+      "modules/categories/application/use-cases/create-category.use-case.ts",
+      "modules/categories/application/use-cases/restore-category.use-case.ts",
+      "modules/categories/application/use-cases/restore-subcategory.use-case.ts",
+      "modules/categories/application/use-cases/update-category.use-case.ts",
+      "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
+      "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
+      "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
+      "modules/space/application/use-cases/switch-context.use-case.ts",
+      "modules/storage/application/use-cases/cleanup-stale-uploads.use-case.ts",
+      "modules/storage/application/use-cases/confirm-upload.use-case.ts",
+      "modules/storage/application/use-cases/request-upload.use-case.ts",
+      "modules/wallets/application/use-cases/archive-wallet.use-case.ts",
+      "modules/wallets/application/use-cases/create-wallet.use-case.ts",
+      "modules/wallets/application/use-cases/restore-wallet.use-case.ts",
+      "modules/wallets/application/use-cases/update-wallet.use-case.ts"
+    ]
+  },
+  "DIR-ARQ-008/service-without-spec": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/agreements/application/services/civil-date.ts",
+      "modules/cycles/application/services/cycle-detail.validator.ts",
+      "modules/cycles/application/services/cycle-engine.registry.ts",
+      "modules/cycles/application/services/cycle-horizon.calculator.ts",
+      "modules/cycles/application/services/cycle-summary.policy.ts",
+      "modules/cycles/application/services/paginate.ts",
+      "modules/movements/application/services/wallet-movement-type.registry.ts"
+    ]
+  },
+  "DIR-ARQ-009/early-return-in-queries-spec": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/installments/infra/repositories/installment-prisma.queries.spec.ts",
+      "modules/recurrences/infra/repositories/recurrence-prisma.queries.spec.ts",
+      "modules/wallets/infra/repositories/wallet-prisma.queries.spec.ts"
+    ]
+  },
+  "DIR-ARQ-012/mock-import": {
+    "reason": "legado conhecido",
+    "refs": [
+      "app/(private)/@modal/(.)operations/new/page.tsx",
+      "app/(private)/installments/@modal/(.)create/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
+      "app/(private)/recurrences/@modal/(.)create/page.tsx",
+      "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
+      "modules/installments/ui/views/installments-overview/shared.ts",
+      "modules/movements/ui/playground/statement-playground-view.tsx",
+      "modules/operations/ui/playground/playground-view.tsx",
+      "modules/recurrences/ui/components/recurrence-form/classification-fields.tsx",
+      "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx",
+      "modules/recurrences/ui/components/recurrence-wizard/steps/classification.step.tsx",
+      "modules/recurrences/ui/components/recurrence-wizard/steps/edit.steps.ts",
+      "modules/recurrences/ui/components/recurrence-wizard/steps/index.ts",
+      "modules/recurrences/ui/components/recurrence-wizard/steps/main.step.tsx",
+      "modules/recurrences/ui/components/recurrence-wizard/steps/new-entity.steps.tsx",
+      "modules/recurrences/ui/components/recurrence-wizard/steps/review.step.tsx",
+      "modules/recurrences/ui/components/recurrence-wizard/types.ts",
+      "modules/recurrences/ui/utils/recurrence-classification.utils.ts",
+      "modules/recurrences/ui/views/create-recurrence-modal/types.ts",
+      "modules/recurrences/ui/views/edit-recurrence-modal/types.ts",
+      "modules/recurrences/ui/views/recurrences-overview/shared.ts"
+    ]
+  },
+  "DIR-FE-001/page-imports-action": {
+    "reason": "legado conhecido",
+    "refs": [
+      "app/(private)/@modal/(.)operations/new/page.tsx",
+      "app/(private)/cards/@modal/(.)[id]/edit/page.tsx",
+      "app/(private)/cards/@modal/(.)archived/page.tsx",
+      "app/(private)/cards/[id]/@modal/(.)adjust-deadlines/page.tsx",
+      "app/(private)/cards/[id]/@modal/(.)adjust-limit/page.tsx",
+      "app/(private)/categories/@master/page.tsx",
+      "app/(private)/categories/@modal/(.)create/page.tsx",
+      "app/(private)/installments/@modal/(.)create/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/adjust-deadlines/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/adjust-values/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/change-card/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/edit/page.tsx",
+      "app/(private)/layout.tsx",
+      "app/(private)/recurrences/@modal/(.)archived/page.tsx",
+      "app/(private)/recurrences/@modal/(.)create/page.tsx",
+      "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-amount/page.tsx",
+      "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-deadlines/page.tsx",
+      "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
+      "app/(private)/recurrences/[id]/page.tsx",
+      "app/(private)/wallets/@modal/(.)[id]/edit/page.tsx",
+      "app/(private)/wallets/@modal/(.)archived/page.tsx"
+    ]
+  },
+  "DIR-FE-003/page-manual-params": {
+    "reason": "legado conhecido",
+    "refs": [
+      "app/(private)/cards/@modal/(.)[id]/edit/page.tsx",
+      "app/(private)/cards/[id]/@modal/(.)adjust-deadlines/page.tsx",
+      "app/(private)/cards/[id]/@modal/(.)adjust-limit/page.tsx",
+      "app/(private)/cards/[id]/page.tsx",
+      "app/(private)/cards/page.tsx",
+      "app/(private)/categories/@modal/(.)create/page.tsx",
+      "app/(private)/categories/[id]/edit/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/adjust-deadlines/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/adjust-values/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/change-card/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
+      "app/(private)/installments/@modal/(...)installments/[id]/edit/page.tsx",
+      "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-amount/page.tsx",
+      "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-deadlines/page.tsx",
+      "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
+      "app/(private)/recurrences/[id]/page.tsx",
+      "app/(private)/wallets/@modal/(.)[id]/edit/page.tsx",
+      "app/(private)/wallets/[id]/page.tsx",
+      "app/(private)/wallets/page.tsx"
+    ]
+  },
+  "DIR-FE-004/settimeout-outside-route-modal": {
+    "reason": "legado conhecido",
+    "refs": [
+      "hooks/use-archive-restore.ts",
+      "hooks/use-scroll-collapse.ts",
+      "modules/agreements/ui/hooks/use-adjust-modal.ts",
+      "modules/cards/ui/views/archive-card-modal/hook.ts",
+      "modules/cards/ui/views/create-card-modal/hook.ts",
+      "modules/cards/ui/views/edit-card-modal/hook.ts",
+      "modules/cards/ui/views/restore-card-modal/hook.ts",
+      "modules/categories/ui/views/archive-category-modal/hook.ts",
+      "modules/categories/ui/views/create-category-modal/hook.ts",
+      "modules/categories/ui/views/edit-category-modal/hook.ts",
+      "modules/installments/ui/views/adjust-installment-deadlines-modal/hook.ts",
+      "modules/installments/ui/views/adjust-installment-values-modal/hook.ts",
+      "modules/installments/ui/views/change-installment-card-modal/hook.ts",
+      "modules/installments/ui/views/change-installment-category-modal/hook.ts",
+      "modules/installments/ui/views/create-installment-modal/hook.ts",
+      "modules/installments/ui/views/edit-installment-modal/hook.ts",
+      "modules/operations/ui/views/operation-wizard-modal/hook.ts",
+      "modules/recurrences/ui/views/create-recurrence-modal/hook.ts",
+      "modules/recurrences/ui/views/edit-recurrence-modal/hook.ts",
+      "modules/wallets/ui/views/archive-wallet-modal/hook.ts",
+      "modules/wallets/ui/views/create-wallet-modal/hook.ts",
+      "modules/wallets/ui/views/edit-wallet-modal/hook.ts",
+      "modules/wallets/ui/views/restore-wallet-modal/hook.ts"
+    ]
+  },
+  "DIR-FE-004/modal-slot-in-subroute": {
+    "reason": "legado conhecido",
+    "refs": [
+      "app/(private)/cards/[id]/@modal/(.)adjust-deadlines/page.tsx",
+      "app/(private)/cards/[id]/@modal/(.)adjust-limit/page.tsx",
+      "app/(private)/cards/[id]/@modal/(.)edit/page.tsx",
+      "app/(private)/cards/[id]/@modal/default.tsx",
+      "app/(private)/wallets/[id]/@modal/(.)edit/page.tsx",
+      "app/(private)/wallets/[id]/@modal/default.tsx"
+    ]
+  },
+  "DIR-FE-006/views-shared-ts": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/installments/ui/views/installments-overview/shared.ts",
+      "modules/recurrences/ui/views/recurrences-overview/shared.ts"
+    ]
+  },
+  "DIR-FE-008/action-try-catch": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/categories/ui/actions/create-category.action.ts",
+      "modules/categories/ui/actions/update-category.action.ts",
+      "modules/operations/ui/actions/execute-operation.action.ts",
+      "modules/recurrences/ui/actions/get-recurrence-cycles.action.ts",
+      "modules/recurrences/ui/actions/get-recurrence-profile.action.ts"
+    ]
+  },
+  "DIR-FE-008/action-parse": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/recurrences/ui/actions/get-recurrence-cycles.action.ts"
+    ]
+  },
+  "DIR-FE-008/action-error-message": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/categories/ui/actions/create-category.action.ts",
+      "modules/categories/ui/actions/update-category.action.ts",
+      "modules/operations/ui/actions/execute-operation.action.ts",
+      "modules/recurrences/ui/actions/get-recurrence-cycles.action.ts",
+      "modules/recurrences/ui/actions/get-recurrence-profile.action.ts"
+    ]
+  },
+  "DIR-FE-009/revalidate-layout": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/cards/ui/actions/adjust-card-deadlines.action.ts",
+      "modules/cards/ui/actions/adjust-card-limit.action.ts",
+      "modules/cards/ui/actions/archive-card.action.ts",
+      "modules/cards/ui/actions/create-card.action.ts",
+      "modules/cards/ui/actions/restore-card.action.ts",
+      "modules/cards/ui/actions/update-card.action.ts",
+      "modules/categories/ui/actions/archive-category.action.ts",
+      "modules/categories/ui/actions/archive-subcategory.action.ts",
+      "modules/categories/ui/actions/create-category.action.ts",
+      "modules/categories/ui/actions/restore-category.action.ts",
+      "modules/categories/ui/actions/restore-subcategory.action.ts",
+      "modules/categories/ui/actions/update-category.action.ts",
+      "modules/installments/ui/actions/adjust-installment-deadlines.action.ts",
+      "modules/installments/ui/actions/adjust-installment-values.action.ts",
+      "modules/installments/ui/actions/change-installment-card.action.ts",
+      "modules/installments/ui/actions/change-installment-category.action.ts",
+      "modules/installments/ui/actions/create-installment.action.ts",
+      "modules/installments/ui/actions/update-installment-name.action.ts",
+      "modules/operations/ui/actions/execute-operation.action.ts",
+      "modules/recurrences/ui/actions/adjust-recurrence-amount.action.ts",
+      "modules/recurrences/ui/actions/adjust-recurrence-deadlines.action.ts",
+      "modules/recurrences/ui/actions/archive-recurrence.action.ts",
+      "modules/recurrences/ui/actions/create-recurrence.action.ts",
+      "modules/recurrences/ui/actions/restore-recurrence.action.ts",
+      "modules/recurrences/ui/actions/set-recurrence-active.action.ts",
+      "modules/recurrences/ui/actions/update-recurrence.action.ts",
+      "modules/wallets/ui/actions/archive-wallet.action.ts",
+      "modules/wallets/ui/actions/create-wallet.action.ts",
+      "modules/wallets/ui/actions/restore-wallet.action.ts",
+      "modules/wallets/ui/actions/update-wallet.action.ts"
+    ]
+  },
+  "DIR-FE-010/schema-shape": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/cards/ui/components/card-wizard/steps/basics.step.tsx",
+      "modules/cards/ui/components/card-wizard/steps/cycle.step.tsx",
+      "modules/cards/ui/components/card-wizard/steps/limit.step.tsx",
+      "modules/categories/ui/components/category-wizard/steps/basics.step.tsx",
+      "modules/categories/ui/components/category-wizard/steps/color.step.tsx",
+      "modules/categories/ui/components/category-wizard/steps/icon.step.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/base/amount-step/index.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/base/custody-step/index.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/base/details-step/desktop.step.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/base/details-step/mobile.steps.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/index.tsx",
+      "modules/wallets/ui/components/wallet-wizard/steps/basics.step.tsx"
+    ]
+  },
+  "DIR-FE-011/throw-result-error": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/cards/ui/views/card-profile/desktop/hook.ts",
+      "modules/cards/ui/views/card-profile/mobile/hook.ts",
+      "modules/cards/ui/views/cards-overview/desktop/hook.ts",
+      "modules/cards/ui/views/cards-overview/mobile/hook.ts",
+      "modules/categories/ui/components/category-detail-header/index.tsx",
+      "modules/categories/ui/views/categories-master/desktop/hook.ts",
+      "modules/categories/ui/views/categories-master/mobile/hook.ts",
+      "modules/recurrences/ui/views/recurrence-profile/desktop/hook.ts",
+      "modules/recurrences/ui/views/recurrence-profile/mobile/hook.ts",
+      "modules/recurrences/ui/views/recurrences-overview/shared.ts",
+      "modules/wallets/ui/views/wallet-profile/desktop/hook.ts",
+      "modules/wallets/ui/views/wallet-profile/mobile/hook.ts",
+      "modules/wallets/ui/views/wallets-overview/desktop/hook.ts",
+      "modules/wallets/ui/views/wallets-overview/mobile/hook.ts"
+    ]
+  },
+  "DIR-FE-013/global-imports-module": {
+    "reason": "legado conhecido",
+    "refs": [
+      "components/global-actions/default-actions.tsx",
+      "components/sidebar/index.tsx",
+      "components/sidebar/user-menu.tsx"
+    ]
+  },
+  "DIR-FE-015/router-refresh": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/cards/ui/components/archived-cards-list/index.tsx",
+      "modules/categories/ui/views/categories-master/desktop/hook.ts",
+      "modules/categories/ui/views/categories-master/mobile/hook.ts",
+      "modules/operations/ui/views/operation-wizard-modal/hook.ts",
+      "modules/recurrences/ui/components/archived-recurrences-list/index.tsx",
+      "modules/recurrences/ui/views/recurrence-profile/desktop/hook.ts",
+      "modules/recurrences/ui/views/recurrence-profile/mobile/hook.ts",
+      "modules/wallets/ui/components/archived-wallets-list/index.tsx"
+    ]
+  },
+  "DIR-FE-015/archive-query-param": {
+    "reason": "legado conhecido",
+    "refs": [
+      "hooks/use-archive-restore.ts",
+      "modules/installments/ui/views/installments-overview/shared.ts"
+    ]
+  },
+  "DIR-FE-016/archived-literal": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/cards/ui/components/card-actions-drawer/header.tsx",
+      "modules/cards/ui/components/card-list/list-item.tsx",
+      "modules/cards/ui/components/card-table/columns.tsx",
+      "modules/cards/ui/views/card-profile/desktop/index.tsx",
+      "modules/cards/ui/views/card-profile/mobile/index.tsx",
+      "modules/categories/ui/components/archived-categories-list/index.tsx",
+      "modules/wallets/ui/components/wallet-list/list-item.tsx",
+      "modules/wallets/ui/components/wallet-table/columns.tsx",
+      "modules/wallets/ui/views/wallet-profile/desktop/index.tsx",
+      "modules/wallets/ui/views/wallet-profile/mobile/index.tsx"
+    ]
+  },
+  "DIR-FE-017/date-fns-in-ui": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/categories/ui/components/categories-master-filter/index.tsx",
+      "modules/categories/ui/components/category-detail-header/index.tsx",
+      "modules/categories/ui/views/categories-master/hooks/use-categories-master-list.ts",
+      "modules/categories/ui/views/category-detail/index.tsx",
+      "modules/installments/ui/components/installment-values-form/preview-card.tsx",
+      "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx",
+      "modules/movements/ui/components/movement-filter/index.tsx",
+      "modules/recurrences/ui/components/recurrence-cycle-navigator/date-range-drawer.tsx",
+      "modules/recurrences/ui/components/recurrence-cycle-navigator/date-range-popover.tsx",
+      "modules/recurrences/ui/components/recurrence-form/controls/day-month-picker.tsx"
+    ]
+  },
+  "DIR-FE-018/client-viewport": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/categories/ui/components/category-detail-header/index.tsx"
+    ]
+  },
+  "DIR-FE-020/deep-cross-module-ui": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/auth/ui/components/signup-form/steps/signup-avatar-step.tsx",
+      "modules/cards/ui/views/adjust-card-deadlines-modal/desktop/index.tsx",
+      "modules/cards/ui/views/adjust-card-deadlines-modal/hook.ts",
+      "modules/cards/ui/views/adjust-card-deadlines-modal/mobile/index.tsx",
+      "modules/cards/ui/views/adjust-card-deadlines-modal/types.ts",
+      "modules/cards/ui/views/adjust-card-limit-modal/desktop/index.tsx",
+      "modules/cards/ui/views/adjust-card-limit-modal/hook.ts",
+      "modules/cards/ui/views/adjust-card-limit-modal/mobile/index.tsx",
+      "modules/cards/ui/views/adjust-card-limit-modal/types.ts",
+      "modules/cards/ui/views/card-profile/desktop/hook.ts",
+      "modules/cards/ui/views/card-profile/desktop/index.tsx",
+      "modules/cards/ui/views/card-profile/mobile/hook.ts",
+      "modules/cards/ui/views/card-profile/mobile/index.tsx",
+      "modules/cards/ui/views/card-profile/types.ts",
+      "modules/categories/ui/components/category-actions-drawer/index.tsx",
+      "modules/categories/ui/components/category-detail-header/index.tsx",
+      "modules/categories/ui/components/category-form/preview-card.tsx",
+      "modules/categories/ui/components/category-tree/category-tree-item.tsx",
+      "modules/categories/ui/components/category-wizard/steps/review.step.tsx",
+      "modules/cycles/ui/views/cycle-statement/desktop/hook.ts",
+      "modules/cycles/ui/views/cycle-statement/desktop/index.tsx",
+      "modules/cycles/ui/views/cycle-statement/hooks/use-cycle-movements-paginated.ts",
+      "modules/cycles/ui/views/cycle-statement/mobile/hook.ts",
+      "modules/cycles/ui/views/cycle-statement/mobile/index.tsx",
+      "modules/installments/ui/components/installment-avatar.tsx",
+      "modules/installments/ui/components/installment-card-form/index.tsx",
+      "modules/installments/ui/components/installment-filter/search-bar.tsx",
+      "modules/installments/ui/components/installment-form/classification-fields.tsx",
+      "modules/installments/ui/components/installment-form/fields.tsx",
+      "modules/installments/ui/components/installment-wizard/steps/classification.steps.ts",
+      "modules/installments/ui/components/installment-wizard/steps/review.step.tsx",
+      "modules/installments/ui/utils/installment-form.utils.ts",
+      "modules/installments/ui/views/change-installment-card-modal/mobile/index.tsx",
+      "modules/installments/ui/views/change-installment-category-modal/mobile/index.tsx",
+      "modules/installments/ui/views/installments-overview/shared.ts",
+      "modules/operations/ui/components/entity-picker/index.tsx",
+      "modules/operations/ui/components/operation-summary/summary-card.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/base/amount-step/amount-card.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/intents/card-invoice-step/card-invoice-picker.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/color-field.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/desktop-form.tsx",
+      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/icon-field.tsx",
+      "modules/recurrences/ui/components/recurrence-avatar.tsx",
+      "modules/recurrences/ui/components/recurrence-cycle-table/columns.tsx",
+      "modules/recurrences/ui/components/recurrence-filter/search-bar.tsx",
+      "modules/recurrences/ui/components/recurrence-form/controls/category-appearance-fields.tsx",
+      "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx",
+      "modules/recurrences/ui/components/recurrence-form/controls/entity-combobox.tsx",
+      "modules/recurrences/ui/components/recurrence-profile-card/index.tsx",
+      "modules/recurrences/ui/components/recurrence-wizard/steps/new-entity.steps.tsx",
+      "modules/recurrences/ui/utils/recurrence-form.utils.ts",
+      "modules/recurrences/ui/views/adjust-recurrence-amount-modal/desktop/index.tsx",
+      "modules/recurrences/ui/views/adjust-recurrence-amount-modal/hook.ts",
+      "modules/recurrences/ui/views/adjust-recurrence-amount-modal/mobile/index.tsx",
+      "modules/recurrences/ui/views/adjust-recurrence-amount-modal/types.ts",
+      "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/desktop/index.tsx",
+      "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/hook.ts",
+      "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/mobile/index.tsx",
+      "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/types.ts",
+      "modules/recurrences/ui/views/recurrence-profile/desktop/hook.ts",
+      "modules/recurrences/ui/views/recurrence-profile/mobile/hook.ts",
+      "modules/recurrences/ui/views/recurrences-overview/shared.ts",
+      "modules/wallets/ui/views/wallet-profile/desktop/hook.ts",
+      "modules/wallets/ui/views/wallet-profile/desktop/index.tsx",
+      "modules/wallets/ui/views/wallet-profile/mobile/hook.ts",
+      "modules/wallets/ui/views/wallet-profile/mobile/index.tsx",
+      "modules/wallets/ui/views/wallet-profile/types.ts"
+    ]
+  }
+}

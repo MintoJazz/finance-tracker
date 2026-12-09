@@ -1,0 +1,17 @@
+{
+  "DIR-DB-011/no-movement-after-removal": {
+    "reason": "Artefato do seed: prisma/seed/core/context.factory.ts cria a conta já arquivada (removedAt) e grava o histórico depois.",
+    "refs": [
+      "balance:Conta Santander Antiga <- entry:Saldo Inicial - Conta Santander Antiga",
+      "balance:Jogos & Steam (Arquivada) <- entry:Steam Summer Sale - Baldur's Gate 3 (Subcategoria Arquivada)"
+    ]
+  },
+  "DIR-DB-033/friendship-two-edges": {
+    "reason": "BUG-003: tabela FriendshipEdge sem migração (.agents/backlog/bugs.md).",
+    "skip": true
+  },
+  "DIR-DB-036/friendship-unique-pair": {
+    "reason": "BUG-003: tabela FriendshipEdge sem migração (.agents/backlog/bugs.md).",
+    "skip": true
+  }
+}

@@ -10,9 +10,12 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test modules/**/*.spec.ts",
+    "test": "tsx --test modules/**/*.spec.ts lib/**/*.spec.ts scripts/**/*.spec.ts",
     "db:seed": "tsx prisma/seed/index.ts",
-    "minio:up": "docker compose up -d minio"
+    "minio:up": "docker compose up -d minio",
+    "check:db": "tsx prisma/invariants/check.ts",
+    "check:rules": "tsx scripts/check-rules/index.ts",
+    "verify": "npm run typecheck && npm run lint && npm run check:rules && npm test"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1145.0",

@@ -153,5 +153,31 @@ describe("RecurrencePrismaQueries - Integração com Banco", () => {
             );
         }
     });
-});
 
+    it("findOverdueBalanceIds (SQL cru) não enxerga contas de outro contexto (DIR-ARQ-011)", async () => {
+        const condominio = await prisma.balance.findFirst({
+            where: {
+                name: { contains: "Condomínio Edifício Solar das Flores" },
+                agreement: { isNot: null },
+            },
+            select: { id: true, contextId: true },
+        });
+        assert.ok(condominio, "seed sem o Condomínio Edifício Solar das Flores: rode npm run db:seed");
+
+        const otherContext = await prisma.financialContext.findFirst({
+            where: { id: { not: condominio.contextId } },
+            select: { id: true },
+        });
+        assert.ok(otherContext, "seed precisa de ao menos dois contextos financeiros");
+
+        // Acesso por índice para testar a consulta crua diretamente, sem o filtro prévio do Prisma.
+        const findOverdue = queries["findOverdueBalanceIds"].bind(queries);
+        const today = new Date();
+
+        const sameContext = await findOverdue([condominio.id], condominio.contextId, today);
+        const crossContext = await findOverdue([condominio.id], otherContext.id, today);
+
+        assert.equal(sameContext.has(condominio.id), true);
+        assert.equal(crossContext.size, 0);
+    });
+});
