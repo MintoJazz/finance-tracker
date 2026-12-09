@@ -49,6 +49,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
         const balanceIds = rawBalances.map((b) => b.id);
         const overdueBalanceIds = await this.findOverdueBalanceIds(
             balanceIds,
+            contextId,
             today
         );
 
@@ -95,6 +96,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
 
         const overdueBalanceIds = await this.findOverdueBalanceIds(
             [balanceId],
+            contextId,
             today
         );
 
@@ -181,6 +183,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
 
     private async findOverdueBalanceIds(
         balanceIds: number[],
+        contextId: number,
         today: Date
     ): Promise<Set<number>> {
         if (balanceIds.length === 0) {
@@ -193,6 +196,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
             INNER JOIN "Entry" e ON e.id = m."entryId"
             INNER JOIN "Balance" b ON b.id = m."balanceId"
             WHERE m."balanceId" IN (${Prisma.join(balanceIds)})
+              AND b."contextId" = ${contextId}
               AND e."reversesEntryId" IS NULL
               AND NOT EXISTS (
                   SELECT 1 FROM "Entry" rev WHERE rev."reversesEntryId" = e.id
