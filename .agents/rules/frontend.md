@@ -25,7 +25,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations`, `(private)` — ver `.agents/backlog/legacy-frontend.md#dir-fe-001`. _(Aviso: `categories` e `(private)` exigem criar o use case primeiro.)_
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** Lint (`no-restricted-imports` bloqueando `**/ui/actions/**` em `app/**/page.tsx` e `app/**/layout.tsx`) ou `grep` em CI.
+- **Verificação:** check:rules — `DIR-FE-001/page-imports-action`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U01
 
@@ -40,7 +40,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations` — ver `.agents/backlog/legacy-frontend.md#dir-fe-002`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** Revisão de código, com apoio parcial de `grep` (bloqueio de `infra/mock` via `DIR-ARQ-012` e alerta para `notFound()` em `app/**/page.tsx` sem checagem do tipo de erro).
+- **Verificação:** revisão — Sessão, `notFound()` e log de falha dependem do fluxo. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U02
 - **Implementa:** `DIR-UX-005`
@@ -57,7 +57,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations`, `auth` — ver `.agents/backlog/legacy-frontend.md#dir-fe-003`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** `grep` em CI bloqueando `.parse(` em `app/**/page.tsx`, combinado com revisão de código para garantir cobertura de todos os `params`/`searchParams`.
+- **Verificação:** check:rules + revisão — `DIR-FE-003/page-manual-params`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U03
 
@@ -73,7 +73,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `cards`, `recurrences`, `installments`, `agreements`, `categories`, `operations`, `components` — ver `.agents/backlog/legacy-frontend.md#dir-fe-004`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** `grep` em CI bloqueando `setTimeout` em hooks/views de modal fora do helper global, combinado com revisão para estrutura de interceptação e uso do helper global.
+- **Verificação:** check:rules — `DIR-FE-004/settimeout-outside-route-modal`, `DIR-FE-004/modal-slot-in-subroute`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U05
 
@@ -89,7 +89,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `cards`, `recurrences`, `operations`, `categories`, `(private)` — ver `.agents/backlog/legacy-frontend.md#dir-fe-005`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
-- **Verificação:** Glob/script em CI bloqueando `app/(private)/*/*/@modal/**` e `default.tsx` em subrotas (somente após conferir `node_modules/next/dist/docs/`), combinado com revisão para detectar layouts pass-through.
+- **Verificação:** pendente — Glob de `default.tsx`/layout pass-through só depois de ler `node_modules/next/dist/docs/`. Estado: pendente (mapa em `.agents/backlog/tooling.md`).
 - **Status:** pendente de verificação (Next 16)
 - **Origem:** matriz UI, U06
 
@@ -104,7 +104,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `recurrences`, `installments`, `auth`, `categories` — ver `.agents/backlog/legacy-frontend.md#dir-fe-006`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
-- **Verificação:** Glob/script em CI bloqueando `**/ui/views/**/shared.ts` e verificando `index.ts` + `desktop/` + `mobile/` em pastas de `views/`, combinado com revisão de código.
+- **Verificação:** check:rules + revisão — `DIR-FE-006/views-shared-ts`; estrutura `desktop/`+`mobile/` em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U07, U08
 
@@ -119,7 +119,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `cards`, `installments`, `categories`, `cycles`, `movements` — ver `.agents/backlog/legacy-frontend.md#dir-fe-007`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** Revisão de código, com apoio de `grep` para bloqueio de `infra/mock` (`DIR-ARQ-012`).
+- **Verificação:** revisão — Filtros na URL e paginação no servidor. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U09, U10
 - **Implementa:** `DIR-UX-007`
@@ -136,7 +136,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `auth`, `cards`, `categories`, `cycles`, `installments`, `operations`, `space`, `storage` — ver `.agents/backlog/legacy-frontend.md#dir-fe-008` e `.agents/backlog/legacy-backend.md#dir-arq-007` (validação de filtros, absorvida).
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** `grep` em CI bloqueando `try {`, `.parse(` e `error.message` em `modules/*/ui/actions/**`, combinado com revisão para validar o pipeline completo e chamadas a Factories transversais.
+- **Verificação:** check:rules + revisão — `DIR-FE-008/action-without-session`, `DIR-FE-008/action-try-catch`, `DIR-FE-008/action-parse`, `DIR-FE-008/action-error-message`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U11, U13; absorve `DIR-ARQ-007` (Auditoria B14)
 
@@ -151,7 +151,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations`, `auth`, `space` — ver `.agents/backlog/legacy-frontend.md#dir-fe-009`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
-- **Verificação:** Revisão de código, com `grep` opcional em CI apenas para sinalizar `revalidatePath` apontando para prefixo diferente do módulo atual.
+- **Verificação:** check:rules + revisão — `DIR-FE-009/revalidate-layout`; invalidação entre módulos em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U12
 
@@ -166,7 +166,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `cards`, `categories`, `operations` — ver `.agents/backlog/legacy-frontend.md#dir-fe-010`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
-- **Verificação:** `grep` em CI bloqueando `.shape.` em `modules/*/ui/**`, combinado com revisão de código para garantir schemas dedicados por operação e uso de `useFormContext` em wizards.
+- **Verificação:** check:rules + revisão — `DIR-FE-010/schema-shape`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U14
 
@@ -181,7 +181,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `hooks`, `wallets`, `recurrences`, `cards`, `categories`, `agreements`, `auth`, `operations`, `installments`, `storage` — ver `.agents/backlog/legacy-frontend.md#dir-fe-011`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** `grep` em CI bloqueando `throw new Error(.*\.error)` em `modules/*/ui/**` e `hooks/**`, combinado com revisão de código para consistência de `catch` e toasts.
+- **Verificação:** check:rules + revisão — `DIR-FE-011/throw-result-error`; `catch` e prioridade de toast em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U15
 - **Implementa:** `DIR-UX-006`
@@ -197,7 +197,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `components`, `recurrences`, `wallets`, `cards`, `categories`, `installments` — ver `.agents/backlog/legacy-frontend.md#dir-fe-012`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
-- **Verificação:** Revisão de código.
+- **Verificação:** revisão — Estado de envio e Skeleton. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U16
 - **Implementa:** `DIR-UX-002`, `DIR-UX-003`
@@ -213,7 +213,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `components`, `hooks` — ver `.agents/backlog/legacy-frontend.md#dir-fe-013`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** Lint (`no-restricted-imports`) ou `grep` em CI bloqueando `@/modules/**` em `components/**` e `hooks/**` globais; vocabulário de domínio via revisão de código.
+- **Verificação:** check:rules + revisão — `DIR-FE-013/global-imports-module`; vocabulário de domínio em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U17, U18
 
@@ -228,7 +228,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `installments`, `cards`, `categories` — ver `.agents/backlog/legacy-frontend.md#dir-fe-014`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** baixa
-- **Verificação:** Revisão de código (a proibição de `shared.ts` já é coberta pelo glob/script de `DIR-FE-006`).
+- **Verificação:** revisão — Organização de menu-actions. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U19
 
@@ -243,7 +243,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `hooks`, `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations` — ver `.agents/backlog/legacy-frontend.md#dir-fe-015`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
-- **Verificação:** `grep` em CI sinalizando `router.refresh()` e query params `archive=`/`restore=` em `modules/*/ui/**`, combinado com revisão de código para exigência de confirmação.
+- **Verificação:** check:rules + revisão — `DIR-FE-015/router-refresh`, `DIR-FE-015/archive-query-param`; confirmação em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U05, U20
 - **Implementa:** `DIR-UX-001`
@@ -259,7 +259,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `cycles`, `installments`, `movements` — ver `.agents/backlog/legacy-frontend.md#dir-fe-016`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** baixa
-- **Verificação:** Revisão de código, com `grep` opcional em CI sinalizando ocorrências literais de `"Arquivada"`/`"Arquivado"` fora do componente global.
+- **Verificação:** check:rules + revisão — `DIR-FE-016/archived-literal`; cores de status em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U21
 - **Implementa:** `DIR-UX-004`
@@ -276,7 +276,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `categories`, `installments`, `movements`, `cards` — ver `.agents/backlog/legacy-frontend.md#dir-fe-017`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
-- **Verificação:** Lint (`no-restricted-imports`) ou `grep` em CI bloqueando `date-fns` e `Intl.` em `modules/*/ui/views/**` e `modules/*/ui/components/**`, combinado com revisão de código para extração de estado derivado.
+- **Verificação:** check:rules + revisão — `DIR-FE-017/date-fns-in-ui`; estado derivado em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U22
 - **Implementa:** `DIR-UX-009`
@@ -292,7 +292,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `categories` — ver `.agents/backlog/legacy-frontend.md#dir-fe-018`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** Revisão de código (com `grep` opcional bloqueando `useMediaQuery`/`useIsMobile` em `modules/*/ui/**`).
+- **Verificação:** check:rules — `DIR-FE-018/client-viewport`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U04
 
@@ -307,7 +307,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `categories`, `movements`, `cycles`, `operations` — ver `.agents/backlog/legacy-frontend.md#dir-fe-019`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** Revisão de código (com `grep` opcional sinalizando `get*Action` dentro de `useEffect` em `modules/*/ui/**`).
+- **Verificação:** revisão — Fetch no mount; heurística textual daria muito falso positivo. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** matriz UI, U09
 
@@ -323,6 +323,6 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `cycles`, `installments`, `movements`, `operations`, `auth` — ver `.agents/backlog/legacy-frontend.md#dir-fe-020`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** Lint (`no-restricted-imports`) ou `grep` em CI bloqueando imports profundos entre `modules/<A>/ui/**` e `modules/<B>/ui/**`.
+- **Verificação:** check:rules — `DIR-FE-020/deep-cross-module-ui`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** ativa (decidida em `DEC-001`)
 - **Origem:** matriz UI, U17, U18 (desmembrada da antiga DIR-FE-013)

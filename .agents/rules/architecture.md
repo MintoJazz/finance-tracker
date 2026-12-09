@@ -11,7 +11,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Retornar listas completas sem paginação para filtrar ou paginar no cliente.
 - **Por quê:** Mantém contrato único e escalável para listagens sem vazar regras de banco para fora da `infra` nem empurrar grandes volumes para o cliente.
 - **Legado que viola:** `recurrences`, `installments`, `categories` — ver `.agents/backlog/legacy-backend.md#dir-arq-001`.
-- **Verificação:** Revisão (e grep/teste de contrato opcional checando retorno `Page<...>` em `list*` de `*.queries.ts`).
+- **Verificação:** revisão — Paginação no servidor; sem padrão textual confiável. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B15)
 
@@ -24,7 +24,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Trafegar datas civis como `Date` entre camadas, usar `new Date("YYYY-MM-DD")` em lógica/UI ou aplicar normalização UTC (`toCivilDate`) em instantes reais.
 - **Por quê:** Impede deslocamentos silenciosos de fuso horário (UTC vs. UTC-3) em datas financeiras e permite que o TypeScript barre a mistura entre instantes e datas de calendário.
 - **Legado que viola:** `lib`, `wallets`, `recurrences`, `auth`, `categories`, `cycles`, `movements`, `installments`, `agreements` — ver `.agents/backlog/legacy-backend.md#dir-arq-002`.
-- **Verificação:** ESLint (`no-restricted-syntax` bloqueando `new Date(<argumento>)` — `NewExpression[callee.name="Date"][arguments.length>0]` — fora dos helpers de data, liberando `new Date()` sem argumentos para instantes como `removedAt = new Date()`, em modo catraca/allowlist para legado) + revisão de classificação (instante vs. civil).
+- **Verificação:** check:rules + revisão — `DIR-ARQ-002/format-date-deprecated`; `new Date(arg)` fica em revisão (uso legítimo nas fronteiras). Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B22)
 - **Implementa:** `DIR-UX-009`
@@ -38,7 +38,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Retornar `failure(...)` dentro de `uow.run` (causando commit parcial), dar `throw new *DomainError` solto no corpo do use case fora de transação (fora de policy) ou deixar `*DomainError` escapar sem conversão para `Result`.
 - **Por quê:** Garante rollback seguro no Prisma `$transaction` e permite reutilizar policies de domínio dentro e fora de UoW sem quebrar o contrato `Result<T>` dos use cases.
 - **Legado que viola:** Nenhum conhecido — ver `.agents/backlog/legacy-backend.md#dir-arq-003`.
-- **Verificação:** Teste unitário de use case (única proteção efetiva para garantir conversão de `*DomainError` e rollback na UoW) + revisão.
+- **Verificação:** teste — Specs de use cases com UoW (conversão de `*DomainError` e rollback). Estado: parcial (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B07)
 
@@ -51,7 +51,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Retornar `failure(error.message)` ou expor mensagens técnicas de Prisma/infraestrutura para a UI.
 - **Por quê:** Evita vazar detalhes internos de banco e infraestrutura para o usuário final mantendo o diagnóstico completo nos logs do servidor.
 - **Legado que viola:** `recurrences` — ver `.agents/backlog/legacy-backend.md#dir-arq-004`.
-- **Verificação:** Grep / ESLint (barrar `failure(err.message)` fora de blocos `instanceof *DomainError` em `*.use-case.ts`) + teste unitário simulando erro inesperado.
+- **Verificação:** check:rules + teste — `DIR-ARQ-004/failure-raw-error-message`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B07)
 - **Implementa:** `DIR-UX-006`
@@ -65,7 +65,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Retornar falha de acesso ou permissão silenciosamente sem `console.warn` ou omitir `partyId`/`contextId` no log.
 - **Por quê:** Garante rastreabilidade uniforme de tentativas de acesso indevido entre contextos sem criar pontos cegos em leituras ou escritas.
 - **Legado que viola:** `recurrences`, `categories`, `installments`, `operations`, `storage` — ver `.agents/backlog/legacy-backend.md#dir-arq-005`.
-- **Verificação:** Grep / teste de contrato (use case que chama `spaceAccessProvider`/`getSpaceAccess` deve conter `console.warn`) + revisão do formato.
+- **Verificação:** check:rules + revisão — `DIR-ARQ-005/access-denied-without-warn`; formato do log em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B08)
 
@@ -78,7 +78,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Deixar o retorno do `execute` inferido pelo TypeScript.
 - **Por quê:** Trava o contrato público na fronteira do use case para que quebras de tipo apareçam localmente em vez de vazar para actions e UI.
 - **Legado que viola:** `wallets`, `recurrences`, `cards`, `auth`, `space` — ver `.agents/backlog/legacy-backend.md#dir-arq-006`.
-- **Verificação:** ESLint (`@typescript-eslint/explicit-function-return-type` ou `@typescript-eslint/explicit-module-boundary-types` em `*.use-case.ts`).
+- **Verificação:** check:rules — `DIR-ARQ-006/use-case-implicit-return`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B05)
 
@@ -95,7 +95,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Entregar mutação nova, calculadora pura ou mapper com regra de data/valor sem spec co-localizado.
 - **Por quê:** Concentra o esforço de teste automatizado onde bugs causam corrupção de estado financeiro, sem travar a entrega com specs triviais.
 - **Legado que viola:** `wallets`, `recurrences`, `agreements`, `auth`, `cards`, `categories`, `cycles`, `installments`, `movements`, `operations`, `space`, `storage` — ver `.agents/backlog/legacy-backend.md#dir-arq-008`.
-- **Verificação:** Script/teste de contrato em modo catraca (checando `.spec.ts` irmão em arquivos novos/modificados de `application/services/` e use cases de escrita).
+- **Verificação:** check:rules — `DIR-ARQ-008/write-use-case-without-spec`, `DIR-ARQ-008/service-without-spec`; mappers com lógica em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B23)
 
@@ -108,7 +108,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Importar `@/lib/prisma` em specs de `application/` ou usar `if (!found) return;` em `*.queries.spec.ts` passando verde sem executar asserções.
 - **Por quê:** Mantém testes de domínio rápidos e determinísticos enquanto impede que testes de integração passem verde sem validar nada.
 - **Legado que viola:** `wallets`, `recurrences`, `installments` — ver `.agents/backlog/legacy-backend.md#dir-arq-009`.
-- **Verificação:** ESLint (`no-restricted-imports` bloqueando `@/lib/prisma` em `application/**/*.spec.ts`) + grep/revisão contra `return` precoce antes de `assert.` em specs.
+- **Verificação:** check:rules — `DIR-ARQ-009/prisma-in-unit-spec`, `DIR-ARQ-009/early-return-in-queries-spec`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B24)
 
@@ -121,7 +121,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Filtrar `removedAt: null` silenciosamente em métodos `find*ById` ou `findByIdAndContextId`, mascarando registros arquivados como "não encontrados", ou omitir `isArchived` no retorno.
 - **Por quê:** Garante que telas de itens arquivados e fluxos de `archive`/`restore` distingam "não existe" de "está arquivado" no use case, sem filtros silenciosos na query.
 - **Legado que viola:** `wallets`, `categories`, `cards` — ver `.agents/backlog/legacy-backend.md#dir-arq-010`.
-- **Verificação:** Teste de integração (`*.queries.spec.ts` buscando registro arquivado por ID) + revisão.
+- **Verificação:** teste + revisão — `*.queries.spec.ts` buscando arquivado por ID (falta em `wallets`, `cards`, `categories`). Estado: parcial (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B13)
 - **Implementa:** `DIR-UX-008`, `DIR-DOM-010`
@@ -134,7 +134,7 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Gatilho (WHEN):** Ao escrever ou revisar qualquer consulta com `$queryRaw` ou `$executeRaw`.
 - **Ação obrigatória (THEN):** Receber `contextId` como parâmetro obrigatório na assinatura (e na interface em `application/interfaces`, quando público) e filtrar por `contextId` no `WHERE` com interpolação parametrizada (`Prisma.sql` / template tag), unindo com `"Balance"` quando a tabela não possuir a coluna.
 - **Antipadrão (NEVER):** Executar `$queryRaw` / `$executeRaw` sem `contextId` obrigatório no `WHERE`, concatenar SQL por string ou utilizá-lo fora de `infra/repositories/`.
-- **Verificação:** Grep / ESLint (sinalizando `$queryRaw` / `$executeRaw` e restringindo a `infra/repositories/`) + teste de isolamento cross-contexto + revisão obrigatória de segurança.
+- **Verificação:** check:rules + teste + revisão — `DIR-ARQ-011/raw-sql-outside-repositories`; isolamento em `recurrence-prisma.queries.spec.ts`; `contextId` no `WHERE` em revisão de segurança. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Legado que viola:** Nenhum conhecido em código de produção — ver `.agents/backlog/legacy-backend.md#dir-arq-011`.
 - **Status:** confirmada
 - **Origem:** Auditoria `wallets` vs `recurrences` (X06)
@@ -150,6 +150,6 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Antipadrão (NEVER):** Importar constantes, funções ou `import type` de `infra/mock/` em arquivos de produção.
 - **Por quê:** Impede vazamento de dados fictícios e acoplamento acidental de rotas e componentes de produção a artefatos de prototipação.
 - **Legado que viola:** `recurrences`, `installments`, `operations`, `movements` — ver `.agents/backlog/legacy-backend.md#dir-arq-012`.
-- **Verificação:** ESLint (`no-restricted-imports` bloqueando `**/infra/mock/**` fora de `*.spec.ts`, `*.stories.tsx` e da própria pasta `infra/mock/`).
+- **Verificação:** check:rules — `DIR-ARQ-012/mock-import`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (X07)

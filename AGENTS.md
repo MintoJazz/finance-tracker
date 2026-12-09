@@ -9,7 +9,10 @@ Stack: Next.js 16 (App Router), React 19, TypeScript, Prisma 7, PostgreSQL, Zod 
 
 - Typecheck: `npm run typecheck` (`tsc --noEmit`)
 - Lint: `npm run lint` (`eslint`)
-- Testes (suíte completa): `npm test` (`tsx --test modules/**/*.spec.ts`)
+- Testes (suíte completa): `npm test` (`modules/`, `lib/` e `scripts/`)
+- Regras em catraca (código): `npm run check:rules`
+- Invariantes do banco/razão: `npm run check:db` _(precisa do banco com seed)_
+- Tudo de uma vez: `npm run verify` (`typecheck` + `lint` + `check:rules` + `test`)
 - Teste de arquivo isolado: `npx tsx --test <arquivo>` _(sem script dedicado em `package.json`)_
 - Build: `npm run build` (`next build`)
 - Subir o banco (`docker-compose`): **não configurado** em `package.json` _(existem apenas `npm run minio:up` e `npm run db:seed`)_
@@ -90,6 +93,8 @@ Para criar módulo ou use case novo, copie a anatomia de `modules/wallets` (`mod
 ## Checklist ao terminar
 
 - [ ] `npm run typecheck` e `npm run lint` passam sem erros.
+- [ ] `npm run check:rules` passa: sem violação nova e sem item obsoleto na allowlist (corrigiu legado? remova-o de `scripts/check-rules/allowlist.json` e de `.agents/backlog/legacy-*.md`).
+- [ ] Se mexeu em schema, migração ou escrita no razão, `npm run check:db` passa.
 - [ ] Nenhuma invariante foi violada no código novo ou alterado.
 - [ ] Se mexeu em SQL cru, `contextId` está obrigatório e filtrado no `WHERE`.
 - [ ] Se criou use case de escrita (ou serviço puro / mapper com lógica), criou o `.spec.ts` co-localizado (`DIR-ARQ-008`).

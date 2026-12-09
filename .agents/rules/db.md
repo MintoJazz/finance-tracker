@@ -9,7 +9,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao cadastrar uma pessoa/entidade externa ou um usuário autenticável.
 - **Ação obrigatória (THEN):** Criar `Auth` apenas para `Party` que realiza login no sistema.
 - **Antipadrão (NEVER):** Exigir registro em `Auth` para criar ou referenciar uma `Party`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** schema — `Auth.partyId` é FK única e `Party.auth` é opcional no schema Prisma. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 1
 - **Implementa:** `DIR-DOM-001`
@@ -21,7 +21,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao modelar ou gerenciar dependentes e usuários monitorados.
 - **Ação obrigatória (THEN):** Representar a gestão via `ContextMember` (`ADMIN` e `DEPENDENT`) no `FinancialContext`, sem exigir vínculo rígido em `Party.managedByPartyId`.
 - **Antipadrão (NEVER):** Exigir amarração genealógica/guardião legal rígido no cadastro de `Party` ou proibir que uma `Party` com `Auth` seja gerenciada via contexto.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Permissões de dependente dependem de regra de papel ainda sem implementação. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 17, Alinhamento arquitetural (item 2)
 - **Implementa:** `DIR-DOM-003`
@@ -32,8 +32,9 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Invariante:** Todo `Balance` pertence a exatamente um `FinancialContext`, que delimita a fronteira do livro-razão.
 - **Gatilho (WHEN):** Ao criar ou associar contas (`Balance`) e membros (`ContextMember`).
 - **Ação obrigatória (THEN):** Vincular toda conta e participação de membro a um `FinancialContext` explícito.
+- **Exceção:** `Entries` de cobrança entre espaços (`CLAIM_OPENING`, `CLAIM_PAYMENT`, `CLAIM_RECEIPT`) podem ter `Movements` em contas de contextos diferentes (credor e devedor), conforme `DIR-DB-043` e `DIR-DB-044`. Cada `Balance` continua pertencendo a um único contexto.
 - **Antipadrão (NEVER):** Criar `Balance` sem `contextId` ou misturar livros-razão fora da fronteira de `FinancialContext`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db + check:rules + teste — `DIR-DB-003/entry-single-context`; SQL cru coberto por `DIR-ARQ-011`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 1
 - **Implementa:** `DIR-DOM-002`
@@ -45,7 +46,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao atribuir ou alterar `ContextMember.role`.
 - **Ação obrigatória (THEN):** Atribuir o papel conforme a natureza do vínculo da `Party` com o `FinancialContext`.
 - **Antipadrão (NEVER):** Usar `OWNER` para administradores de grupo ou confundir `MEMBER` com `DEPENDENT`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Semântica de papéis. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 20
 - **Implementa:** `DIR-DOM-003`
@@ -57,7 +58,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar, atualizar `role`, remover ou alterar `status` de um `ContextMember`.
 - **Ação obrigatória (THEN):** Garantir que sempre permaneça ao menos um membro ativo com `role = OWNER` ou `role = ADMIN` no contexto.
 - **Antipadrão (NEVER):** Excluir, inativar ou rebaixar o último membro ativo com privilégios de gestão (`OWNER` ou `ADMIN`) de um `FinancialContext`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-005/context-has-manager`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 21, Alinhamento arquitetural (item 2)
 - **Implementa:** `DIR-DOM-004`
@@ -69,7 +70,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao convidar, aceitar ou remover um membro de um `FinancialContext`.
 - **Ação obrigatória (THEN):** Criar convite com `status = PENDING` e `joinedAt = NULL`; no aceite atualizar para `ACTIVE` preenchendo `joinedAt`; na saída/remoção atualizar para `REMOVED` preenchendo `removedAt`.
 - **Antipadrão (NEVER):** Deletar fisicamente o registro de `ContextMember` na remoção ou marcar `ACTIVE`/`REMOVED` sem preencher a data correspondente.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-006/member-status-dates`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 22
 - **Implementa:** `DIR-DOM-005`
@@ -81,7 +82,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar ou consultar categorias orçamentárias/DRE.
 - **Ação obrigatória (THEN):** Persistir categorias na tabela `Balance` com `balanceType = CATEGORY`.
 - **Antipadrão (NEVER):** Criar tabela separada de categorias fora do plano de contas de `Balance`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Definição de modelagem (categoria = `Balance` `CATEGORY`). Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 2
 - **Implementa:** `DIR-DOM-007`
@@ -93,7 +94,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao inserir `Movement` em conta do tipo `CATEGORY`.
 - **Ação obrigatória (THEN):** Validar que a categoria alvo possui `parentId IS NOT NULL` (categorias raiz atuam apenas como agrupadores).
 - **Antipadrão (NEVER):** Registrar `Movement` diretamente em uma categoria raiz (`balanceType = CATEGORY` e `parentId IS NULL`).
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-008/category-movement-on-leaf`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 2
 - **Implementa:** `DIR-DOM-007`
@@ -105,7 +106,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar ou atualizar `Balance` dos tipos `WALLET`, `CREDIT` ou `RESERVE`.
 - **Ação obrigatória (THEN):** Manter `parentId = NULL` para esses tipos de conta.
 - **Antipadrão (NEVER):** Aninhar `WALLET`, `CREDIT` ou `RESERVE` como filha de outro `Balance`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-009/patrimonial-is-root`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 3
 - **Implementa:** `DIR-DOM-008`
@@ -117,7 +118,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar contas `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT` (inclusive em repasses encadeados), ao aceitar uma cobrança ou ao resolver a categoria orçamentária de uma conta.
 - **Ação obrigatória (THEN):** Apontar `parentId` para a subcategoria `CATEGORY` ou, em repasse, para a contraparte de sentido oposto, garantindo que a subida recursiva em `parentId` alcance um ancestral `CATEGORY` — admitindo ausência temporária de ancestral `CATEGORY` exclusivamente para `PAYABLE` de `CLAIM_OPENING` pendente de aceite e para o repasse vinculado a ele.
 - **Antipadrão (NEVER):** Adicionar novas colunas relacionais de categoria em `Balance`, apontar repasse diretamente para `CATEGORY`, criar `RECEIVABLE` raiz, `INSTALLMENT` ou `PAYABLE` local sem ancestral `CATEGORY`, ou manter `parentId = NULL` em `PAYABLE` de cobrança após o aceite.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-010/commitment-has-category-ancestor` (exclui contas de cobrança à espera de aceite). Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 2, Bloco 5, Alinhamento arquitetural (item 3), Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`)
 - **Implementa:** `DIR-DOM-009`
@@ -129,7 +130,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao remover um `Balance` ou ao criar um novo `Movement`.
 - **Ação obrigatória (THEN):** Preencher `removedAt` na remoção e rejeitar criação de novos `Movements` em `Balance` com `removedAt IS NOT NULL`.
 - **Antipadrão (NEVER):** Executar `DELETE` físico em `Balance` com histórico ou aceitar novos `Movements` em conta já marcada com `removedAt`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-011/no-movement-after-removal` (2 ocorrências do seed na allowlist). Estado: catraca (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 2
 - **Implementa:** `DIR-DOM-010`
@@ -141,7 +142,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao modelar ou implementar fluxos atuais de contas.
 - **Ação obrigatória (THEN):** Manter o valor no enum sem assumir regras operacionais definitivas até especificação futura.
 - **Antipadrão (NEVER):** Inventar regras de negócio rígidas para `RESERVE` no estágio atual.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Sem regra operacional definida. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** ? (feature futura)
 - **Origem:** Pergunta 1
 - **Implementa:** `DIR-DOM-012`
@@ -153,7 +154,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao configurar prazo de um `Agreement` ou pausar/encerrar antecipadamente sua recorrência.
 - **Ação obrigatória (THEN):** Usar `endsAt` para término planejado e `isActive = false` para interrupção antecipada de novos ciclos.
 - **Antipadrão (NEVER):** Sobrescrever ou apagar histórico passado ao definir `isActive = false`, ou confundir término planejado com pausa manual.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Semântica de `endsAt` × `isActive`. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 4
 - **Implementa:** `DIR-DOM-013`
@@ -165,7 +166,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar ou atualizar um `Agreement`.
 - **Ação obrigatória (THEN):** Definir `interval = 1` quando `frequency = ONCE` e usar `interval >= 1` como multiplicador nas frequências recorrentes.
 - **Antipadrão (NEVER):** Criar `Agreement` com `frequency = ONCE` e `interval != 1` ou tratar `ONCE` como recorrente.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-014/once-has-interval-1`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 5
 - **Implementa:** `DIR-DOM-014`
@@ -177,7 +178,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao apurar ou projetar o primeiro ciclo e os ciclos subsequentes de um `Agreement` conforme a `CycleRule` vigente.
 - **Ação obrigatória (THEN):** Iniciar o 1º ciclo em `startsAt`, projetar o primeiro fechamento para o mês seguinte se `startsAt` ultrapassar o `closingDay` do mês corrente, vincular `firstDueDate` a esse fechamento e encadear ciclos contíguos a partir de `closingDate_{i-1} + 1 dia`.
 - **Antipadrão (NEVER):** Retroagir a competência do 1º ciclo para antes de `Agreement.startsAt` ou gerar lacunas/sobreposições entre ciclos subsequentes.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** teste — `cycles/application/services/cycle-window.engine.spec.ts`, `recurrences/application/services/recurrence-schedule.calculator.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 6, Alinhamento arquitetural (item 4)
 - **Implementa:** `DIR-DOM-015`
@@ -189,7 +190,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar ou validar uma `CycleRule`.
 - **Ação obrigatória (THEN):** Preencher `dueMonth`/`closingMonth` apenas para `Agreement.frequency = YEARLY` e mantê-los `NULL` para `ONCE`, `WEEKLY` e `MONTHLY`.
 - **Antipadrão (NEVER):** Preencher `dueMonth` ou `closingMonth` em `CycleRule` de contratos não anuais.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-016/months-only-yearly`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 7
 - **Implementa:** `DIR-DOM-016`
@@ -201,7 +202,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar `CycleRule` para contas `CREDIT`, `PAYABLE` ou `RECEIVABLE`.
 - **Ação obrigatória (THEN):** Permitir definição de data de início e fim (`closingDay`) também para `PAYABLE` e `RECEIVABLE`.
 - **Antipadrão (NEVER):** Restringir `closingDay` exclusivamente a `BalanceType.CREDIT`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Regra em aberto (`?` sobre obrigatoriedade em `CREDIT`). Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 8
 - **Implementa:** `DIR-DOM-016`
@@ -213,7 +214,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao alterar datas de vencimento ou fechamento de um `Agreement`.
 - **Ação obrigatória (THEN):** Inserir novo registro em `CycleRule` com `effectiveFrom` distinto (respeitando `@@unique([agreementId, effectiveFrom])`).
 - **Antipadrão (NEVER):** Sobrescrever `dueDay`, `dueMonth`, `closingDay` ou `closingMonth` de uma `CycleRule` histórica já vigente em ciclos passados.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** teste — Specs de ajuste de prazos: `installments/.../adjust-installment-deadlines.use-case.spec.ts`, `installment-prisma.repository.spec.ts`, `agreements/.../adjust-agreement.use-cases.spec.ts`. Estado: parcial (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 9
 - **Implementa:** `DIR-DOM-017`
@@ -225,7 +226,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao inserir `AgreementAmountEntry` ou calcular o valor esperado de um ciclo de `Agreement`.
 - **Ação obrigatória (THEN):** Gravar `amount` como magnitude positiva em centavos e somar todos os registros do `agreementId` até a data de referência do ciclo.
 - **Antipadrão (NEVER):** Gravar sinal de débito/crédito em `AgreementAmountEntry.amount` ou considerar apenas a última entrada ignorando o somatório acumulado até a data do ciclo.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db + teste — `DIR-DB-019/amount-entry-positive`; soma por data em `agreements/application/services/agreement-ledger.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4, Pergunta 10, Alinhamento arquitetural (item 4)
 - **Implementa:** `DIR-DOM-018`
@@ -237,7 +238,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao modelar persistência ou consultas de faturas de cartão.
 - **Ação obrigatória (THEN):** Computar faturas a partir de `Movements`, `Entry.competanceDate` e `CycleRule`.
 - **Antipadrão (NEVER):** Criar tabela física rígida para armazenar linhas/totais de fatura.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** schema — Não existe tabela de fatura no schema; leitura em `cycles/infra/repositories/cycle-prisma.queries.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4
 - **Implementa:** `DIR-DOM-019`
@@ -249,7 +250,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao registrar uma despesa futura recorrente ou obrigação pontual fora de parcelamento.
 - **Ação obrigatória (THEN):** Criar `Balance` (`PAYABLE`/`RECEIVABLE`) associado a `Agreement`, `CycleRule` e `AgreementAmountEntry`, preenchendo `endsAt` quando houver término planejado.
 - **Antipadrão (NEVER):** Modelar despesas recorrentes ou obrigações pontuais como `INSTALLMENT`, ou modelar parcelamentos (fatura ou mês a mês) como `PAYABLE`/`RECEIVABLE`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Estrutura de recorrências e obrigações. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4
 - **Implementa:** `DIR-DOM-021`
@@ -261,7 +262,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao registrar uma compra parcelada em cartão de crédito (em fatura) ou um parcelamento mês a mês (boleto/carnê).
 - **Ação obrigatória (THEN):** Criar `Balance` `INSTALLMENT`, `Agreement` mensal com `CycleRule`, as $N$ entradas `ACCRUAL` e, somente quando em fatura, os respectivos `TRANSFER` (`INSTALLMENT -> CREDIT`).
 - **Antipadrão (NEVER):** Usar `SETTLEMENT` para transferir parcelas de `INSTALLMENT` para `CREDIT`, gravar `SETTLEMENT` antecipado na criação do parcelamento mês a mês, liquidar parcelas em fatura diretamente na `WALLET` ou omitir o `Balance` `INSTALLMENT`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db + teste — `DIR-DB-022/installment-under-subcategory`; escrita em `installment-prisma.repository.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4
 - **Implementa:** `DIR-DOM-022`
@@ -273,7 +274,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao persistir qualquer registro em `Movement`.
 - **Ação obrigatória (THEN):** Gravar o valor em centavos como inteiro com sinal absoluto.
 - **Antipadrão (NEVER):** Armazenar valores monetários em ponto flutuante ou gravar valores sempre positivos dependendo de coluna externa para definir o sinal.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** schema + check:db — `Movement.amount` é `Int`; sinal coerente via `DIR-DB-025/direction-matches-sign`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 3
 
@@ -284,7 +285,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar uma `Entry` com `type != ADJUSTMENT` e seus `Movements`.
 - **Ação obrigatória (THEN):** Garantir ao menos 2 `Movements` vinculados ao `entryId` cuja soma de `amount` seja exatamente `0`.
 - **Antipadrão (NEVER):** Persistir `Entry` de circulação (`type != ADJUSTMENT`) com menos de 2 `Movements` ou desbalanceada ($\sum \text{amount} \neq 0$).
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-024/entry-sums-zero`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 3, Alinhamento arquitetural (item 1)
 
@@ -295,7 +296,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao inserir `Movement` ou apurar saldos enquanto a coluna `direction` ainda existir no schema.
 - **Ação obrigatória (THEN):** Calcular saldos exclusivamente via `SUM(Movement.amount)` e preencher `direction` apenas como dado derivado/legado.
 - **Antipadrão (NEVER):** Usar `Movement.direction` como fonte da verdade para saldo ou para inverter/contradizer o sinal gravado em `amount`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-025/direction-matches-sign` (enquanto `direction` existir). Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 3, Pergunta 16, Alinhamento arquitetural (item 6)
 
@@ -306,7 +307,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao classificar uma `Entry` como `DIRECT` ou `TRANSFER`.
 - **Ação obrigatória (THEN):** Usar `DIRECT` quando houver contrapartida em `CATEGORY` e `TRANSFER` quando a movimentação ocorrer apenas entre contas patrimoniais/líquidas (`WALLET`, `RESERVE`) ou entre contas de obrigação/compromisso (`PAYABLE`, `RECEIVABLE`, `INSTALLMENT`, `CREDIT`).
 - **Antipadrão (NEVER):** Usar `TRANSFER` envolvendo `BalanceType.CATEGORY`, usar `DIRECT` para transferência pura entre contas, ou tratar `CREDIT` como conta patrimonial líquida impedindo `TRANSFER` a partir de `INSTALLMENT`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Escolha de `DIRECT` × `TRANSFER` na escrita. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 11
 - **Implementa:** `DIR-DOM-025`
@@ -318,7 +319,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao registrar a liquidação de uma obrigação local ou de uma cobrança/rateio.
 - **Ação obrigatória (THEN):** Usar `SETTLEMENT` para liquidações locais e `CLAIM_PAYMENT`/`CLAIM_RECEIPT` para liquidações de cobranças originadas por `CLAIM_OPENING`.
 - **Antipadrão (NEVER):** Usar `SETTLEMENT` para liquidar cobranças de rateio inter-contextos ou usar `CLAIM_PAYMENT`/`CLAIM_RECEIPT` para faturas locais sem claim.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — `SETTLEMENT`/`CLAIM_*` sem escrita em produção. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 12
 - **Implementa:** `DIR-DOM-026`
@@ -330,7 +331,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar uma `Entry` com `type = ADJUSTMENT`.
 - **Ação obrigatória (THEN):** Inserir exatamente 1 `Movement` na conta conciliada contendo o delta ($\Delta$) assinado da conciliação física.
 - **Antipadrão (NEVER):** Criar categorias de ajuste, contas técnicas de patrimônio ou pernas fictícias para "fechar" um `ADJUSTMENT` em soma zero.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-028/adjustment-single-movement`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 13, Alinhamento arquitetural (item 1)
 - **Implementa:** `DIR-DOM-028`
@@ -342,7 +343,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao estornar uma `Entry` existente.
 - **Ação obrigatória (THEN):** Criar uma nova `Entry` do tipo `REVERSAL` apontando para `reversesEntryId` com os mesmos `balanceId` e `amount` invertidos (`-amount`).
 - **Antipadrão (NEVER):** Alterar/deletar a `Entry` original para estorná-la ou criar mais de um `REVERSAL` para o mesmo `reversesEntryId`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db + teste — `DIR-DB-029/reversal-links-original`, `DIR-DB-029/reversal-mirrors-original`; escrita em `installment-prisma.repository.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 14
 - **Implementa:** `DIR-DOM-027` (exceção: `DIR-DB-048`; leitura: `DIR-DB-049`)
@@ -354,7 +355,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao gravar datas de uma `Entry` ou agregar faturas/ciclos e fluxo de caixa.
 - **Ação obrigatória (THEN):** Usar `dueDate` para caixa e `competanceDate` para competência e janela de ciclos/faturas.
 - **Antipadrão (NEVER):** Usar `dueDate` no lugar de `competanceDate` para enquadrar lançamentos em ciclos de competência/faturas.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Uso de `dueDate` × `competanceDate` por fluxo. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4
 - **Implementa:** `DIR-DOM-023`
@@ -366,7 +367,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar uma `Entry`.
 - **Ação obrigatória (THEN):** Preencher `competanceDate` (`= dueDate` quando à vista sem competência estendida) e deixar `NULL` apenas quando o lançamento não possuir competência de ciclo/orçamento.
 - **Antipadrão (NEVER):** Deixar `competanceDate = NULL` em lançamentos com relevância orçamentária ou de ciclo.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-031/competence-only-null-on-transfer`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4, Pergunta 15
 - **Implementa:** `DIR-DOM-023`
@@ -378,7 +379,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao dividir/ratear uma compra já registrada entre contextos.
 - **Ação obrigatória (THEN):** Preservar intacta a `Entry` original e registrar o rateio via `CLAIM_OPENING`.
 - **Antipadrão (NEVER):** Editar valores ou `Movements` da compra original para refletir divisões posteriores.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Rateio sem escrita em produção. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 5
 - **Implementa:** `DIR-DOM-029`
@@ -390,7 +391,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar ou modificar registros em `Friendship` e `FriendshipEdge`.
 - **Ação obrigatória (THEN):** Criar sempre o par completo (`1 OUTGOING` + `1 INCOMING`) apontando para duas `Parties` diferentes.
 - **Antipadrão (NEVER):** Persistir `Friendship` com 0, 1 ou 3+ edges, auto-amizade (`partyA == partyB`), ou duas edges com a mesma `direction`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-033/friendship-two-edges` — pulada até BUG-003. Estado: pendente (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (pergunta 1)
 - **Implementa:** `DIR-DOM-032`
@@ -402,7 +403,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar um registro de `Attachment` ou confirmar a conclusão do upload.
 - **Ação obrigatória (THEN):** Criar como `PENDING` e preencher `confirmedAt` no momento da transição para `CONFIRMED`.
 - **Antipadrão (NEVER):** Marcar `Attachment.status = CONFIRMED` com `confirmedAt = NULL`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-034/attachment-confirmation`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 25
 
@@ -413,7 +414,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao evoluir ou manter a modelagem de `Attachment`.
 - **Ação obrigatória (THEN):** Tratar `ENTRY_RECEIPT` como descontinuado/fora de escopo e manter `Attachment` desacoplado de `Entry`.
 - **Antipadrão (NEVER):** Criar chaves estrangeiras entre `Attachment` e `Entry` ou implementar persistência para `ENTRY_RECEIPT`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** schema — `Attachment` não tem relação com `Entry`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 26, Alinhamento arquitetural (item 5)
 - **Implementa:** `DIR-DOM-038`
@@ -425,7 +426,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar uma nova solicitação de `Friendship` ou ao desfazer uma amizade.
 - **Ação obrigatória (THEN):** Verificar ausência de `Friendship` existente entre `{A, B}` antes de inserir e executar `DELETE` físico em `Friendship` ao desfazer o vínculo.
 - **Antipadrão (NEVER):** Criar dois `Friendship` simultâneos para o mesmo par `{A, B}` ou manter soft delete (`deletedAt`/`removedAt`) em `Friendship`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** check:db — `DIR-DB-036/friendship-unique-pair` — pulada até BUG-003. Estado: pendente (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (perguntas 2 e 3)
 - **Implementa:** `DIR-DOM-032`
@@ -437,7 +438,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar um `Friendship` cuja `Party` destino não possui `Auth`.
 - **Ação obrigatória (THEN):** Criar o `Friendship` com `status = PENDING` aguardando aceite do `ADMIN`/gestor responsável.
 - **Antipadrão (NEVER):** Proibir `Party` sem `Auth` em `FriendshipEdge` ou auto-aceitar (`ACCEPTED`) a solicitação sem aprovação de um `ADMIN`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Amizade sem escrita em produção. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (perguntas 3 e 2b)
 - **Implementa:** `DIR-DOM-033`
@@ -449,7 +450,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao bloquear ou desbloquear outra `Party` em um `Friendship`.
 - **Ação obrigatória (THEN):** Atualizar apenas a flag booleana de bloqueio na `FriendshipEdge` pertencente à `Party` que bloqueou, mantendo `Friendship.status` restrito a `PENDING`, `ACCEPTED` ou `DECLINED`.
 - **Antipadrão (NEVER):** Usar `FriendshipStatus.BLOCKED` como estado compartilhado que exponha o bloqueio à outra ponta ou sobrescrever `FriendshipEdge.direction` para indicar o bloqueador.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Amizade sem escrita em produção. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (perguntas 4 e 1b)
 - **Implementa:** `DIR-DOM-034`
@@ -461,7 +462,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar convite de `ContextMember` ou abrir cobrança/rateio (`EntryType.CLAIM_OPENING`) entre usuários.
 - **Ação obrigatória (THEN):** Validar que existe `Friendship` com `status = ACCEPTED` e nenhuma das duas `FriendshipEdge` marcada como bloqueada antes de persistir.
 - **Antipadrão (NEVER):** Persistir `CLAIM_OPENING` ou convite de contexto quando não houver amizade aceita ou quando qualquer uma das duas edges estiver bloqueada (não fingir sucesso gravando só um lado no razão).
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Convites e `CLAIM_OPENING` sem escrita em produção. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Alinhamento de `Friendship` (perguntas 6 e 4b)
 - **Implementa:** `DIR-DOM-035`
@@ -473,7 +474,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao modelar persistência ou consultar obrigações/ciclos de contas `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT`.
 - **Ação obrigatória (THEN):** Vincular a conta a um `Agreement` com `CycleRule` e derivar o estado financeiro de cada ciclo exclusivamente a partir de `Movements` e `Entry.competanceDate`.
 - **Antipadrão (NEVER):** Criar tabela física para armazenar parcelas/faturas/obrigações de `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT`, ou manter conta de obrigação sem `Agreement` atrelado.
-- **Verificação:** Não há tabela física de parcelas/obrigações em `prisma/schema/*.prisma` (`vw_installment_summary` é `view`). A obrigatoriedade de `Agreement` para `PAYABLE`/`RECEIVABLE`/`INSTALLMENT` não possui constraint de banco (`Balance.agreement` é opcional em `prisma/schema/account.prisma`), sendo garantida apenas na camada de aplicação/seed.
+- **Verificação:** check:db + teste — `DIR-DB-040/commitment-has-agreement`; leitura em `installment-summary.view.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
 - **Implementa:** `DIR-DOM-020`
@@ -485,7 +486,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao registrar uma `Entry` com `type = SETTLEMENT` para liquidar um ciclo.
 - **Ação obrigatória (THEN):** Preencher `dueDate` com a data real da movimentação na carteira e ancorar `competanceDate` dentro da janela de competência do ciclo liquidado para que a soma algébrica do ciclo chegue a zero.
 - **Antipadrão (NEVER):** Definir `competanceDate = dueDate` em `SETTLEMENT` pago fora da janela do ciclo alvo (atrasado ou adiantado), deslocando a liquidação para outro ciclo.
-- **Verificação:** Confirmada na leitura/views (`modules/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/core/context.factory.ts`, `prisma/seed/scenarios/ana.scenario.ts`); escrita de `SETTLEMENT` em produção ainda não implementada em `modules/`.
+- **Verificação:** revisão — `SETTLEMENT` sem escrita em produção (seed e views). Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada (dia exato de ancoragem dentro da janela não fixado)
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
 - **Implementa:** `DIR-DOM-024`
@@ -497,7 +498,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao projetar ou listar ciclos de um `Agreement` com `frequency = ONCE`.
 - **Ação obrigatória (THEN):** Limitar a geração de janelas a exatamente 1 ciclo para contratos `ONCE`.
 - **Antipadrão (NEVER):** Projetar ciclos subsequentes ou recorrentes para `Agreement` com `frequency = ONCE`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** teste — `recurrences/infra/repositories/recurrence-prisma.queries.spec.ts` (exclusão de `ONCE`); falta spec do motor gerando 1 ciclo. Estado: parcial (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
 - **Implementa:** `DIR-DOM-014`
@@ -509,7 +510,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao criar contas de cobrança raiz ou em cascata (`CLAIM_OPENING`) e ao processar o aceite pelo devedor.
 - **Ação obrigatória (THEN):** Estruturar a hierarquia exclusivamente via `Balance.parentId` conforme o papel do nó (raiz, intermediário ou devedor), sem criar movimentos nulos ($\pm x$) de roteamento no ledger.
 - **Antipadrão (NEVER):** Inserir movimentos fantasmas/soma zero no ledger para rotear cobranças ou vincular `RECEIVABLE` de repasse diretamente à categoria ignorando o `PAYABLE_PAI`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Cobranças sem escrita em produção; virar `check:db` quando houver. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** pendente de confirmação
 - **Origem:** Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`)
 - **Implementa:** `DIR-DOM-030`
@@ -525,7 +526,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao abrir, aceitar, pagar ou confirmar o recebimento de uma cobrança inter-contextos.
 - **Ação obrigatória (THEN):** Emitir exatamente os pares de `Movements` previstos em cada etapa e restringir o aceite à atualização de `Balance.parentId`.
 - **Antipadrão (NEVER):** Gerar lançamento contábil fantasma no aceite, liquidar `RECEIVABLE` já no `CLAIM_PAYMENT`, ou vincular rateios diretamente em `Entry` `DIRECT`/`SETTLEMENT` de origem.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Cobranças sem escrita em produção; virar `check:db` quando houver. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** pendente de confirmação
 - **Origem:** Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`)
 - **Implementa:** `DIR-DOM-030`
@@ -544,7 +545,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao computar o resumo financeiro (`remaining`, `recognized`, `paid`, `transferred`) de qualquer ciclo na aplicação ou em views.
 - **Ação obrigatória (THEN):** Calcular `remaining` sem filtro por `EntryType` e classificar cada perna combinando `EntryType` com o sinal de $m'$ conforme a polaridade do `BalanceType`.
 - **Antipadrão (NEVER):** Filtrar `EntryType` no cálculo de `remaining` ou classificar pernas de `TRANSFER`/`CLAIM_OPENING` apenas pelo `EntryType` ignorando o sentido ($m' > 0$ vs. $m' < 0$).
-- **Verificação:** ? (preencho depois)
+- **Verificação:** teste — `installments/infra/repositories/installment-summary.cycle-parity.spec.ts`, `cycles/infra/repositories/cycle-prisma.queries.spec.ts`. Estado: parcial (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
 - **Implementa:** `DIR-DOM-036`
@@ -559,7 +560,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao derivar o status de um ciclo nas queries, views ou camada de serviço.
 - **Ação obrigatória (THEN):** Distinguir baixas em `paid` (`PAID`) de baixas em `transferred` (`TRANSFERRED`), usando a classificação da `DIR-DB-045` e as condições canônicas de `modules/cycles/infra/repositories/cycle-status-sql.registry.ts`.
 - **Antipadrão (NEVER):** Marcar como `PAID` um ciclo cuja dívida foi apenas transferida para fatura `CREDIT` ou repassada via `CLAIM_OPENING`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** teste — `cycles/infra/repositories/cycle-prisma.queries.spec.ts`. Estado: parcial (mapa em `.agents/backlog/tooling.md`).
 - **Status:** pendente de confirmação
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`), `db.md` (Fora do escopo — Bloco 5)
 - **Implementa:** `DIR-DOM-037` (correspondência: Projetado=`PROJECTED`, Pago=`PAID`, Transferido=`TRANSFERRED`, Atrasado=`OVERDUE`, Parcial=`PARTIAL`, Pendente=`PENDING`, Aberto=`OPEN`, Quitado=`SETTLED`, Não registrado=`UNRECORDED`)
@@ -572,7 +573,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao executar ou apurar o impacto orçamentário (DRE) de um `CLAIM_RECEIPT`.
 - **Ação obrigatória (THEN):** Resolver as categorias de oneração e alívio navegando recursivamente por `Balance.parentId` até o primeiro ancestral com `balanceType = CATEGORY`.
 - **Antipadrão (NEVER):** Exigir movimentos artificiais de soma zero no ledger para equalizar intermediários ou assumir que `RECEIVABLE.parentId` aponta sempre diretamente para `CATEGORY`.
-- **Verificação:** ? (preencho depois)
+- **Verificação:** revisão — Cobranças sem escrita em produção; virar `check:db` quando houver. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** pendente de confirmação
 - **Origem:** Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`), `db.md` (Fora do escopo — Bloco 5)
 - **Implementa:** `DIR-DOM-031`
@@ -584,7 +585,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao implementar troca de categoria de `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT`.
 - **Ação obrigatória (THEN):** Restringir o `updateMany` a `balance.balanceType = CATEGORY`, `entry.type = ACCRUAL` e entradas ativas, limitado às `Entries` selecionadas.
 - **Antipadrão (NEVER):** Reapontar pernas de `WALLET`, `CREDIT`, `RESERVE` ou de compromisso in place; usar este atalho para trocar cartão, conta ou valor (exigem `REVERSAL` + nova `Entry`).
-- **Verificação:** `modules/installments/infra/repositories/installment-prisma.repository.ts` (`changeCategory`).
+- **Verificação:** teste — `installment-prisma.repository.spec.ts` e `change-installment-category.use-case.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** pendente de confirmação
 - **Origem:** Armadilha de `.agents/workflows/connect-mock-to-backend.md` (promovida a regra)
 - **Implementa:** `DIR-DOM-039`
@@ -596,7 +597,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao escrever query, view ou mapper que agregue `Movements` por ciclo/fatura, ou ao gravar no razão algo que esses consumidores vão ler.
 - **Ação obrigatória (THEN):** Aplicar os dois filtros juntos e conferir que a nova escrita é coerente com eles (o estorno deve tirar o par original+estorno da apuração).
 - **Antipadrão (NEVER):** Aplicar só um dos filtros; gravar no razão sem conferir como as views existentes vão enxergar o lançamento.
-- **Verificação:** `modules/cycles/infra/repositories/cycle-status-sql.registry.ts` (`existsActiveMovementSql`) e migrations de `vw_installment_summary`.
+- **Verificação:** teste — `installment-summary.view.spec.ts`, `wallet-prisma.queries.spec.ts`, `movement-entry-type.registry.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada (no código)
 - **Origem:** Armadilha de `.agents/workflows/connect-mock-to-backend.md` (promovida a regra)
 - **Implementa:** `DIR-DOM-027`
