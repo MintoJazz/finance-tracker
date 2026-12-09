@@ -16,6 +16,9 @@ import { ArchiveCategoryUseCase } from "../../application/use-cases/archive-cate
 import { ArchiveSubcategoryUseCase } from "../../application/use-cases/archive-subcategory.use-case";
 import { RestoreCategoryUseCase } from "../../application/use-cases/restore-category.use-case";
 import { RestoreSubcategoryUseCase } from "../../application/use-cases/restore-subcategory.use-case";
+import { TranslateIconSearchUseCase } from "../../application/use-cases/translate-icon-search.use-case";
+import type { IIconTranslator } from "../../application/interfaces/icon-translator.interface";
+import { GoogleIconTranslator } from "../translation/google-icon-translator";
 
 export class CategoryFactory {
   private static readonly categoryQueries: ICategoryQueries =
@@ -27,6 +30,11 @@ export class CategoryFactory {
 
   private static readonly spaceAccessProvider: ISpaceAccessProvider =
     new GetSpaceAccessUseCase(this.memberRepository);
+
+  private static readonly iconTranslator: IIconTranslator =
+    new GoogleIconTranslator();
+  /** Cache em memória do processo, compartilhado entre requisições. */
+  private static readonly iconTranslationCache = new Map<string, string[]>();
 
   public static readonly makeGetCategoriesTreeUseCase = () =>
     new GetCategoriesTreeUseCase(
@@ -86,5 +94,11 @@ export class CategoryFactory {
     new RestoreSubcategoryUseCase(
       this.categoryRepository,
       this.spaceAccessProvider
+    );
+
+  public static readonly makeTranslateIconSearchUseCase = () =>
+    new TranslateIconSearchUseCase(
+      this.iconTranslator,
+      this.iconTranslationCache
     );
 }

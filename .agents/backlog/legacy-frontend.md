@@ -14,13 +14,12 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 
 ## DIR-FE-002 — Tratamento de sessão, falhas de carga e logging em Server Pages
 
-- `wallets`: sem checagem de sessão em `@modal/(.)create/page.tsx`; sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx` (perfil e movimentos); `notFound()` genérico sem log em `@modal/(.)[id]/edit/page.tsx`
+- `wallets`: sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx` (perfil e movimentos); `notFound()` genérico sem log em `@modal/(.)[id]/edit/page.tsx`
 - `recurrences`: sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx` (perfil e ciclos); `notFound()` genérico sem log em `@modal/(...)recurrences/[id]/{adjust-amount,adjust-deadlines,edit}/page.tsx`; fallback para mock em `@modal/(.)create/page.tsx` e `edit/page.tsx` (`DIR-ARQ-012`)
-- `cards`: sem checagem de sessão em `@modal/(.)create/page.tsx`; sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx`; `notFound()` genérico sem log em `@modal/(.)[id]/edit/page.tsx` e `[id]/@modal/(.)adjust-{deadlines,limit}/page.tsx`
+- `cards`: sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx`; `notFound()` genérico sem log em `@modal/(.)[id]/edit/page.tsx` e `[id]/@modal/(.)adjust-{deadlines,limit}/page.tsx`
 - `categories`: sem log em `@master/page.tsx`, `@modal/(.)create/page.tsx`, `category-detail/index.tsx`, `category-detail-tab-content/index.tsx`; `notFound()` genérico + falha silenciosa de pai em `[id]/edit/page.tsx`
 - `installments`: fallback para mock em `@modal/(.)create/page.tsx` e `change-category/page.tsx` (`DIR-ARQ-012`); `notFound()` genérico sem log nos 5 modais `[id]` (`adjust-deadlines`, `adjust-values`, `change-card`, `change-category`, `edit`)
 - `operations`: fallback silencioso para `MOCK_OPERATION_OPTIONS` em `@modal/(.)operations/new/page.tsx` (`DIR-ARQ-012`)
-- `playground`: sem checagem de sessão em `playground/statement/page.tsx`
 
 ## DIR-FE-003 — Validação de params e searchParams com Zod safeParse em Server Pages
 
@@ -74,7 +73,7 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 - `recurrences`: `get-recurrences.action.ts` sem `safeParse` e sem retorno explícito; `get-recurrence-form-options.action.ts` sem retorno explícito; `get-recurrence-profile.action.ts` e `get-recurrence-cycles.action.ts` com `try/catch` devolvendo `error.message` (e `.parse()` em `cycles`)
 - `auth`: `get-user-context.action.ts` chama `SpaceFactory` sem contrato transversal; `login`, `signup`, `logout`, `update-avatar` sem `safeParse` e/ou retorno explícito
 - `cards`: `get-cards.action.ts` e `get-card-by-id.action.ts` sem `safeParse` e sem retorno explícito
-- `categories`: `create-category.action.ts` e `update-category.action.ts` (`try/catch` local + `err.message`); `get-categories-tree`, `get-category-basic-info`, `get-category-children` sem `safeParse`; `get-tab-content.action.ts` (6 stubs sem `safeParse`/Factory); `translate-icon-search.action.ts` (sem `getSession`, `safeParse`, Factory, com `try/catch`)
+- `categories`: `create-category.action.ts` e `update-category.action.ts` (`try/catch` local + `err.message`); `get-categories-tree`, `get-category-basic-info`, `get-category-children` sem `safeParse`; `get-tab-content.action.ts` (6 stubs sem `safeParse`/Factory)
 - `cycles`: `get-card-invoice-options.action.ts` e `get-cycle-detail.action.ts` com validação manual
 - `installments`: `adjust-installment-deadlines` e `archive-installment` mockadas sem Factory + `id` manual; `adjust-installment-values`, `change-installment-card`, `change-installment-category`, `update-installment-name`, `get-installment-by-id` com `id` sem `safeParse`; `get-installment-form-options.action.ts` sem retorno explícito
 - `operations`: `execute-operation.action.ts` sem `safeParse` + `try/catch` devolvendo `err.message`
