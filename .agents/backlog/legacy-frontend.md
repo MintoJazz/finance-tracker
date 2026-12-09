@@ -39,7 +39,6 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 - `installments`: `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `adjust-values`, `adjust-deadlines`, `change-card`, `change-category`)
 - `categories`: `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `archive`)
 - `operations`: `setTimeout(..., 300)` fora de helper global (`operation-wizard-modal/hook.ts`)
-- `components` (global): `router.back()` seco sem animação em `components/archived/archived-sheet.tsx`
 
 ## DIR-FE-005 — Um default.tsx por slot paralelo declarado na raiz e sem layouts pass-through
 

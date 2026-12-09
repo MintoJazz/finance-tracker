@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useRouteModal } from "@/hooks/use-route-modal";
 import {
   Sheet,
   SheetContent,
@@ -21,18 +21,10 @@ export function ArchivedSheet({
   description = "Itens arquivados que podem ser restaurados.",
   children,
 }: ArchivedSheetProps) {
-  const router = useRouter();
-  const [open, setOpen] = React.useState(true);
-
-  const handleOpenChange = (isOpen: boolean) => {
-    setOpen(isOpen);
-    if (!isOpen) {
-      router.back();
-    }
-  };
+  const { isOpen, onOpenChange, onOpenChangeComplete } = useRouteModal();
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
+    <Sheet open={isOpen} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
       <SheetContent side="right" className="w-full sm:max-w-lg p-0 flex flex-col gap-0">
         <SheetHeader className="p-4 border-b shrink-0">
           <SheetTitle>{title}</SheetTitle>
