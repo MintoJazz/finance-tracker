@@ -16,6 +16,8 @@ model Party {
 
   contexts              ContextMember[]
   invitedContextMembers ContextMember[] @relation("ContextMemberInvitedBy")
+
+  friendshipEdges FriendshipEdge[]
 }
 
 model Auth {
@@ -28,7 +30,4 @@ model Auth {
   updatedAt       DateTime  @updatedAt
 
   party Party @relation(fields: [partyId], references: [id], onDelete: Cascade)
-
-  sentFriendships     Friendship[] @relation("FriendshipRequester")
-  receivedFriendships Friendship[] @relation("FriendshipReceiver")
 }
