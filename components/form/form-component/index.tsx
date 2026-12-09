@@ -1,7 +1,8 @@
 "use client"
 
 import type { ReactNode } from "react"
-import type { FieldValues, SubmitErrorHandler, UseFormReturn } from "react-hook-form"
+import { useFormState, type FieldValues, type SubmitErrorHandler, type UseFormReturn } from "react-hook-form"
+import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { FormContent } from "./content"
@@ -21,7 +22,8 @@ export interface FormProps<T extends FieldValues> {
   className?: string
   contentClassName?: string
   onError?: SubmitErrorHandler<T>
-  onSubmit: (form: T) => void
+  /** Pode ser assíncrono: o botão padrão fica desabilitado com loader até a promise terminar. */
+  onSubmit: (form: T) => void | Promise<void>
 }
 
 /** Formulário pronto: Root + Content + botão de submit */
@@ -37,6 +39,8 @@ export function Form<T extends FieldValues>({
   autoComplete,
   footer,
 }: FormProps<T>) {
+  const { isSubmitting } = useFormState({ control: form.control })
+
   return (
     <FormRoot
       form={form}
@@ -50,7 +54,8 @@ export function Form<T extends FieldValues>({
       {footer !== undefined ? (
         footer
       ) : (
-        <Button type="submit" form={id}>
+        <Button type="submit" form={id} disabled={isSubmitting} aria-busy={isSubmitting}>
+          {isSubmitting && <Loader2 className="size-4 animate-spin" aria-hidden />}
           {submitText}
         </Button>
       )}

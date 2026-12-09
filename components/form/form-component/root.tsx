@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 
 interface FormRootProps<T extends FieldValues> {
   form: UseFormReturn<T>
-  onSubmit: (data: T) => void
+  onSubmit: (data: T) => void | Promise<void>
   onError?: SubmitErrorHandler<T>
   id?: string
   className?: string

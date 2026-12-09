@@ -109,7 +109,6 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 
 ## DIR-FE-012 — Estados de submitting em forms/wizards e Skeleton em carregamentos assíncronos
 
-- `components` (global): submit sem `isSubmitting`/`Loader2` em `components/form/form-component/index.tsx` (afeta `modules/auth/ui/components/login-form/index.tsx`)
 - `recurrences`: sem Skeleton dedicado em `recurrence-profile/{desktop,mobile}/index.tsx`; `recurrence-cycle-table/index.tsx` ignora `isLoading` e renderiza empty state; `recurrence-cycle-list/index.tsx` sem `isLoading`/Skeleton
 - `wallets`: `isSubmitting` como prop opcional em vez de `formState.isSubmitting` em `wallet-form/index.tsx`
 - `cards`: `isSubmitting` como prop opcional em vez de `formState.isSubmitting` em `card-form/index.tsx`
