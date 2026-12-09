@@ -69,6 +69,7 @@ export class GetCardInvoiceOptionsUseCase {
             // 3. Busca as regras de ciclo do cartão no horizonte (+1 de folga para cada lado)
             const rules = await this.cycleQueries.findCycleRulesInWindow({
                 agreementId: balanceId,
+                contextId: session.contextId,
                 from: horizon.from,
                 to: horizon.to,
             });
@@ -97,6 +98,7 @@ export class GetCardInvoiceOptionsUseCase {
             // 5. Agrega no banco como CREDIT e includeProjected = true (para exibir faturas futuras vazias no select)
             const aggregatedRows = await this.cycleQueries.aggregateCycles({
                 balanceId,
+                contextId: session.contextId,
                 balanceType: "CREDIT",
                 windows,
                 today,

@@ -119,6 +119,7 @@ async function setup(tx: Prisma.TransactionClient) {
     ) =>
         queries.aggregateCycles({
             balanceId,
+            contextId: context.id,
             balanceType,
             windows: [NOVEMBER],
             today: TODAY,
@@ -133,6 +134,7 @@ async function setup(tx: Prisma.TransactionClient) {
     ) => {
         const [row] = await queries.aggregateCycles({
             balanceId,
+            contextId: context.id,
             balanceType,
             windows: [win],
             today: TODAY,
@@ -142,7 +144,7 @@ async function setup(tx: Prisma.TransactionClient) {
         return row;
     };
 
-    return { ids, entry, cycle, filtered };
+    return { context, queries, ids, entry, cycle, filtered };
 }
 
 describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
@@ -326,5 +328,45 @@ describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
             const c = await cycle(ids.payable, "PAYABLE", NOVEMBER);
             assert.equal(c.status, "PAID");
             assert.equal(c.settlementDate?.toISOString().slice(0, 10), "2026-12-10");
+        }));
+
+    it("isolamento de tenant: balanceId de outro contexto retorna vazio em aggregateCycles e findCycleRulesInWindow", () =>
+        inRollback(async (tx) => {
+            const { queries, ids, entry } = await setup(tx);
+            await entry("ACCRUAL", [debit(ids.payable, 100), credit(ids.category, 100)]);
+            await tx.agreement.create({
+                data: {
+                    balanceId: ids.payable,
+                    frequency: "MONTHLY",
+                    interval: 1,
+                    startsAt: new Date("2026-01-01"),
+                    rules: {
+                        create: { effectiveFrom: new Date("2026-01-01"), dueDay: 5, closingDay: 30 },
+                    },
+                },
+            });
+
+            const otherContext = await tx.financialContext.create({
+                data: { name: "spec-cycles-other-context" },
+            });
+
+            const foreignRules = await queries.findCycleRulesInWindow({
+                agreementId: ids.payable,
+                contextId: otherContext.id,
+                from: new Date("2026-11-01"),
+                to: new Date("2026-11-30"),
+            });
+            assert.deepEqual(foreignRules, []);
+
+            const foreignCycles = await queries.aggregateCycles({
+                balanceId: ids.payable,
+                contextId: otherContext.id,
+                balanceType: "PAYABLE",
+                windows: [NOVEMBER, DECEMBER],
+                today: TODAY,
+                isOnce: false,
+                includeProjected: true,
+            });
+            assert.deepEqual(foreignCycles, []);
         }));
 });

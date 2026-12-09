@@ -153,6 +153,7 @@ export class GetRecurrenceCyclesUseCase {
             // 3. Buscar regras do ciclo a partir do horizonte
             const rules = await this.cycleQueries.findCycleRulesInWindow({
                 agreementId: balanceId,
+                contextId: session.contextId,
                 from: horizonFrom,
                 to: horizonTo,
             });
@@ -209,6 +210,7 @@ export class GetRecurrenceCyclesUseCase {
 
             const aggregatedRows = await this.cycleQueries.aggregateCycles({
                 balanceId,
+                contextId: session.contextId,
                 balanceType,
                 windows,
                 today,

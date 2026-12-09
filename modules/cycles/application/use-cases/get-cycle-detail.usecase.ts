@@ -131,6 +131,7 @@ export class GetCycleDetailUseCase {
                 const rulesAroundToday =
                     await this.cycleQueries.findCycleRulesInWindow({
                         agreementId: agreementCtx.balanceId,
+                        contextId: session.contextId,
                         from: subDays(today, 60),
                         to: addDays(today, 60),
                     });
@@ -168,6 +169,7 @@ export class GetCycleDetailUseCase {
             // ================================================================
             const rules = await this.cycleQueries.findCycleRulesInWindow({
                 agreementId: agreementCtx.balanceId,
+                contextId: session.contextId,
                 from: neighborhoodWindow.from,
                 to: neighborhoodWindow.to,
             });
@@ -207,6 +209,7 @@ export class GetCycleDetailUseCase {
             // ================================================================
             const aggregatedRows = await this.cycleQueries.aggregateCycles({
                 balanceId: agreementCtx.balanceId,
+                contextId: session.contextId,
                 balanceType: agreementCtx.balanceType,
                 windows: [current],
                 today,

@@ -109,7 +109,12 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
         const queries = new CyclePrismaQueries(tx as unknown as PrismaClient);
         const from = new Date(2030, 8, 1);
         const to = new Date(2031, 5, 30);
-        const rules = await queries.findCycleRulesInWindow({ agreementId: card.id, from, to });
+        const rules = await queries.findCycleRulesInWindow({
+            agreementId: card.id,
+            contextId: context.id,
+            from,
+            to,
+        });
         const windows = CycleWindowEngine.generateWindows({
             agreement: { frequency: "MONTHLY", interval: 1, startsAt, endsAt: null },
             rules,
@@ -118,6 +123,7 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
         });
         const cycles = await queries.aggregateCycles({
             balanceId: card.id,
+            contextId: context.id,
             balanceType: "CREDIT",
             windows,
             today: new Date("2030-10-01T12:00:00Z"),

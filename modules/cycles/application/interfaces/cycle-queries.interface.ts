@@ -16,12 +16,14 @@ export interface AgreementContextRecord {
 
 export interface FindCycleRulesInWindowParams {
     agreementId: number;
+    contextId: number;
     from: Date;
     to: Date;
 }
 
 export interface AggregateCyclesParams {
     balanceId: number;
+    contextId: number;
     balanceType: BalanceType;
     windows: CycleWindowBoundaries[];
     today: Date;

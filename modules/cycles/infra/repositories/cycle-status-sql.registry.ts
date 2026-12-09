@@ -3,6 +3,7 @@ import { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
 
 export interface PreFilterSqlContext {
     balanceId: number;
+    contextId: number;
     polarity: 1 | -1;
     today: Date;
     isOnce: boolean;
@@ -39,8 +40,10 @@ function existsActiveMovementSql(
     return Prisma.sql`EXISTS (
         SELECT 1
         FROM "Movement" m
+        INNER JOIN "Balance" b ON b.id = m."balanceId"
         INNER JOIN "Entry" e ON e.id = m."entryId"
         WHERE m."balanceId" = ${ctx.balanceId}
+          AND b."contextId" = ${ctx.contextId}
           AND e."reversesEntryId" IS NULL
           AND NOT EXISTS (
               SELECT 1 FROM "Entry" rev WHERE rev."reversesEntryId" = e.id

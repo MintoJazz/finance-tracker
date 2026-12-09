@@ -59,7 +59,7 @@ export class CyclePrismaQueries implements ICycleQueries {
     async findCycleRulesInWindow(
         params: FindCycleRulesInWindowParams
     ): Promise<CycleRuleRecord[]> {
-        const { agreementId, from, to } = params;
+        const { agreementId, contextId, from, to } = params;
 
         const rows = await this.prisma.$queryRaw<CycleRuleRecord[]>(Prisma.sql`
             WITH boundary_rules AS (
@@ -74,7 +74,9 @@ export class CyclePrismaQueries implements ICycleQueries {
                         r."closingMonth",
                         r."effectiveFrom"
                     FROM "CycleRule" r
+                    INNER JOIN "Balance" b ON b.id = r."agreementId"
                     WHERE r."agreementId" = ${agreementId}
+                      AND b."contextId" = ${contextId}
                       AND r."effectiveFrom" <= ${from}::date
                     ORDER BY r."effectiveFrom" DESC
                     LIMIT 2
@@ -91,7 +93,9 @@ export class CyclePrismaQueries implements ICycleQueries {
                         r."closingMonth",
                         r."effectiveFrom"
                     FROM "CycleRule" r
+                    INNER JOIN "Balance" b ON b.id = r."agreementId"
                     WHERE r."agreementId" = ${agreementId}
+                      AND b."contextId" = ${contextId}
                     ORDER BY r."effectiveFrom" ASC
                     LIMIT 1
                 )
@@ -107,7 +111,9 @@ export class CyclePrismaQueries implements ICycleQueries {
                         r."closingMonth",
                         r."effectiveFrom"
                     FROM "CycleRule" r
+                    INNER JOIN "Balance" b ON b.id = r."agreementId"
                     WHERE r."agreementId" = ${agreementId}
+                      AND b."contextId" = ${contextId}
                       AND r."effectiveFrom" > ${from}::date
                       AND r."effectiveFrom" <= ${to}::date
                 )
@@ -123,7 +129,9 @@ export class CyclePrismaQueries implements ICycleQueries {
                         r."closingMonth",
                         r."effectiveFrom"
                     FROM "CycleRule" r
+                    INNER JOIN "Balance" b ON b.id = r."agreementId"
                     WHERE r."agreementId" = ${agreementId}
+                      AND b."contextId" = ${contextId}
                       AND r."effectiveFrom" > ${to}::date
                     ORDER BY r."effectiveFrom" ASC
                     LIMIT 2
@@ -145,6 +153,7 @@ export class CyclePrismaQueries implements ICycleQueries {
     ): Promise<AggregatedCycleRow[]> {
         const {
             balanceId,
+            contextId,
             balanceType,
             windows,
             today,
@@ -174,6 +183,7 @@ export class CyclePrismaQueries implements ICycleQueries {
         // 1. Pré-filtro SQL (corta vigências antes do JOIN se houver filtro de status)
         const preFilterWhereSql = CycleStatusSqlBuilder.buildPreFilterWhere(statuses, {
             balanceId,
+            contextId,
             polarity,
             today,
             isOnce,
@@ -209,6 +219,9 @@ export class CyclePrismaQueries implements ICycleQueries {
             candidate_windows AS (
                 SELECT w.*
                 FROM input_windows w
+                INNER JOIN "Balance" b
+                    ON b.id = ${balanceId}
+                   AND b."contextId" = ${contextId}
                 WHERE ${preFilterWhereSql}
             ),
 
@@ -270,7 +283,9 @@ export class CyclePrismaQueries implements ICycleQueries {
                         ELSE COALESCE((
                             SELECT GREATEST(0, SUM(ae.amount))::int
                             FROM "AgreementAmountEntry" ae
+                            INNER JOIN "Balance" b_ae ON b_ae.id = ae."agreementId"
                             WHERE ae."agreementId" = ${balanceId}
+                              AND b_ae."contextId" = ${contextId}
                               AND ae."effectiveAt"::date <= w.due_date
                         ), 0)
                     END AS expected_amount
@@ -278,6 +293,9 @@ export class CyclePrismaQueries implements ICycleQueries {
                 FROM candidate_windows w
                 LEFT JOIN (
                     "Movement" m
+                    INNER JOIN "Balance" b_m
+                        ON b_m.id = m."balanceId"
+                       AND b_m."contextId" = ${contextId}
                     INNER JOIN "Entry" e
                         ON e.id = m."entryId"
                        AND e."reversesEntryId" IS NULL
