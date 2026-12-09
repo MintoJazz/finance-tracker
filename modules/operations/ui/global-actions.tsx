@@ -2,8 +2,8 @@ import { ArrowDownLeft, ArrowUpRight } from "lucide-react"
 import { operationHref } from "@/modules/operations/ui/href"
 import type { ResolvedAction } from "@/types/actions.types"
 
-/** Ações presentes em todas as páginas. */
-export const DEFAULT_GLOBAL_ACTIONS: ResolvedAction[] = [
+/** Ações de operação presentes em todas as páginas privadas (Receber/Pagar). */
+export const OPERATION_GLOBAL_ACTIONS: ResolvedAction[] = [
   {
     id: "receive",
     tone: "positive",

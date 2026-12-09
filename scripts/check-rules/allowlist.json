@@ -180,7 +180,6 @@
       "app/(private)/installments/@modal/(...)installments/[id]/change-card/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/edit/page.tsx",
-      "app/(private)/layout.tsx",
       "app/(private)/recurrences/@modal/(.)archived/page.tsx",
       "app/(private)/recurrences/@modal/(.)create/page.tsx",
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-amount/page.tsx",
@@ -335,14 +334,6 @@
       "modules/operations/ui/components/operation-wizard/steps/base/details-step/mobile.steps.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/index.tsx",
       "modules/wallets/ui/components/wallet-wizard/steps/basics.step.tsx"
-    ]
-  },
-  "DIR-FE-013/global-imports-module": {
-    "reason": "legado conhecido",
-    "refs": [
-      "components/global-actions/default-actions.tsx",
-      "components/sidebar/index.tsx",
-      "components/sidebar/user-menu.tsx"
     ]
   },
   "DIR-FE-015/router-refresh": {

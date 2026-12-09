@@ -3,6 +3,8 @@ import { IPartyRepository } from "@/modules/auth/application/interfaces/party-re
 import { IPasswordHasher } from "@/modules/auth/application/interfaces/password-hasher.interface";
 import { ISignupUnitOfWork } from "@/modules/auth/application/interfaces/signup-uow.interface";
 import { GetProfileUseCase } from "@/modules/auth/application/use-cases/get-profile.use-case";
+import { GetUserContextUseCase } from "@/modules/auth/application/use-cases/get-user-context.use-case";
+import { GetUserContextsUseCase } from "@/modules/space/application/use-cases/get-user-contexts.use-case";
 import { LoginUseCase } from "@/modules/auth/application/use-cases/login.use-case";
 import { SignupUseCase } from "@/modules/auth/application/use-cases/singup.use-case";
 import { UpdateAvatarUseCase } from "@/modules/auth/application/use-cases/update-avatar.use-case";
@@ -30,6 +32,12 @@ export class AuthFactory {
 
   public static readonly makeGetProfile = () =>
     new GetProfileUseCase(this.partyRepository, this.fileStorage);
+
+  public static readonly makeGetUserContext = () =>
+    new GetUserContextUseCase(
+      this.makeGetProfile(),
+      new GetUserContextsUseCase(this.contextRepository)
+    );
 
   public static readonly makeLogIn = () =>
     new LoginUseCase(

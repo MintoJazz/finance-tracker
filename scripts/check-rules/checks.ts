@@ -71,6 +71,19 @@ export function hasRawErrorMessageFailure(file: SourceFile): boolean {
   });
 }
 
+/**
+ * `revalidatePath(..., "layout")` sem a justificativa que a `DIR-FE-009` exige
+ * (comentário `// revalidate-layout: <motivo>` na linha imediatamente anterior).
+ */
+export function hasUnjustifiedLayoutRevalidation(file: SourceFile): boolean {
+  const lines = file.content.split("\n");
+  return lines.some(
+    (line, i) =>
+      /revalidatePath\([^)]*["']layout["']/.test(line) &&
+      !/\/\/\s*revalidate-layout:\s*\S/.test(lines[i - 1] ?? ""),
+  );
+}
+
 /** Use case de escrita: tudo que não começa com `get-`/`list-`. */
 export function isWriteUseCase(filePath: string): boolean {
   const base = path.posix.basename(filePath);
@@ -225,9 +238,10 @@ export const CODE_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-FE-009",
     id: "revalidate-layout",
-    description: "`revalidatePath(..., \"layout\")` em vez de rotas afetadas",
+    description:
+      "`revalidatePath(..., \"layout\")` sem justificativa `// revalidate-layout: <motivo>` na linha anterior",
     include: ["modules/*/ui/actions/**/*.ts"],
-    violates: has(/revalidatePath\([^)]*["']layout["']/),
+    violates: hasUnjustifiedLayoutRevalidation,
   },
   {
     rule: "DIR-FE-010",

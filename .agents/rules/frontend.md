@@ -22,7 +22,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Ação obrigatória (THEN):** Validar sessão e parâmetros no servidor e invocar o Use Case/Query via Factory do módulo. Manter Server Actions de leitura restritas a chamadas originadas em Client Components.
 - **Antipadrão (NEVER):** Importar ou chamar funções de `modules/*/ui/actions/*` dentro de `app/**/page.tsx`, `app/**/layout.tsx` ou Server Components de carga inicial.
 - **Por quê:** Evita expor endpoints `POST` (`"use server"`) para leituras puramente de SSR, elimina dois caminhos de leitura no servidor para o mesmo dado e mantém clara a fronteira entre Server Components e camada de transporte de UI.
-- **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations`, `(private)` — ver `.agents/backlog/legacy-frontend.md#dir-fe-001`. _(Aviso: `categories` e `(private)` exigem criar o use case primeiro.)_
+- **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations` — ver `.agents/backlog/legacy-frontend.md#dir-fe-001`. _(Aviso: `categories` exige criar o use case primeiro.)_
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules — `DIR-FE-001/page-imports-action`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
@@ -133,7 +133,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Antipadrão (NEVER):** Passar filtros crus para o use case confiando apenas no TypeScript; usar `.parse(...)` com `try/catch` expondo `error.message` bruto do Zod; omitir `safeParse` (quando há parâmetros) ou tipo de retorno explícito em actions de leitura; envolver a chamada do Use Case em `try/catch` na action; retornar `failure(error.message)` (viola `DIR-ARQ-004`); chamar Factory de outro módulo de domínio sem contrato transversal.
 - **Atenção (sessão):** o `proxy.ts` (`AuthMiddlewareGuard`) deixa passar todo `POST`, então nenhuma Server Action é protegida por ele; `getSession` na própria action é a única barreira de autenticação.
 - **Por quê:** Elimina assimetria entre leitura e escrita, evita vazamento de mensagens técnicas (`DIR-ARQ-004`) e impede acoplamento silencioso entre módulos na camada de UI.
-- **Legado que viola:** `wallets`, `recurrences`, `auth`, `cards`, `categories`, `cycles`, `installments`, `operations`, `space`, `storage` — ver `.agents/backlog/legacy-frontend.md#dir-fe-008` e `.agents/backlog/legacy-backend.md#dir-arq-007` (validação de filtros, absorvida).
+- **Legado que viola:** `wallets`, `recurrences`, `auth`, `cards`, `categories`, `cycles`, `installments`, `operations`, `storage` — ver `.agents/backlog/legacy-frontend.md#dir-fe-008` e `.agents/backlog/legacy-backend.md#dir-arq-007` (validação de filtros, absorvida).
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-008/action-without-session`, `DIR-FE-008/action-try-catch`, `DIR-FE-008/action-parse`, `DIR-FE-008/action-error-message`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
@@ -145,10 +145,10 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Escopo:** `modules/<modulo>/ui/actions/**` (actions de escrita).
 - **Invariante:** Actions de escrita revalidam as rotas específicas afetadas do próprio módulo (reservando `"layout"` apenas quando a mutação impacta o layout compartilhado ou múltiplas subrotas simultaneamente) e só revalidam rotas de outro módulo quando a escrita altera dado exibido lá, com justificativa explícita.
 - **Gatilho (WHEN):** Ao chamar `revalidatePath` em qualquer Server Action de escrita.
-- **Ação obrigatória (THEN):** Revalidar as rotas concretas do próprio módulo afetadas pela mutação (ex.: `/<modulo>` e `/<modulo>/${id}`). Usar `"layout"` apenas quando necessário para múltiplas subrotas/layout compartilhado. Se a escrita alterar contadores ou vínculos exibidos em outro módulo (ex.: `/categories`), revalidar a rota externa com comentário curto explicando a dependência.
+- **Ação obrigatória (THEN):** Revalidar as rotas concretas do próprio módulo afetadas pela mutação (ex.: `/<modulo>` e `/<modulo>/${id}`). Usar `"layout"` apenas quando necessário para múltiplas subrotas/layout compartilhado, com o comentário `// revalidate-layout: <motivo>` na linha imediatamente anterior (lido por `npm run check:rules`). Se a escrita alterar contadores ou vínculos exibidos em outro módulo (ex.: `/categories`), revalidar a rota externa com comentário curto explicando a dependência.
 - **Antipadrão (NEVER):** Aplicar `revalidatePath("/<modulo>", "layout")` por reflexo em toda escrita; revalidar rotas de outros módulos sem justificativa explícita; omitir `revalidatePath` em escritas que alteram dados exibidos em SSR.
 - **Por quê:** Evita invalidação excessiva de cache em toda a árvore do módulo sem deixar telas dependentes de outros módulos com dados obsoletos.
-- **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations`, `auth`, `space` — ver `.agents/backlog/legacy-frontend.md#dir-fe-009`.
+- **Legado que viola:** `wallets`, `recurrences`, `cards`, `categories`, `installments`, `operations`, `auth` — ver `.agents/backlog/legacy-frontend.md#dir-fe-009`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** check:rules + revisão — `DIR-FE-009/revalidate-layout`; invalidação entre módulos em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).

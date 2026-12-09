@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
 import { NavMain } from "@/components/sidebar/nav-main"
 import { UserMenu } from "@/components/sidebar/user-menu"
 import { ContextSwitcher } from "@/components/sidebar/context-switcher"
@@ -12,63 +11,45 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import { getRoleLabel } from "@/modules/space/ui/themes"
-import { switchContextAction } from "@/modules/space/ui/actions/switch-context.action"
-import type { UserContextData } from "@/modules/auth/models/user-context.schema"
 import { sidebarConfig } from "./config"
 import type { SwitcherOption, SidebarUserProfile } from "./types"
 import { NavSecondary } from "./nav-secondary"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
-  userContext?: UserContextData | null
+  /** Opções do seletor no topo. Sem opções, usa as de `sidebarConfig`. */
+  switcherOptions?: SwitcherOption[]
+  /** `id` da opção selecionada. */
+  activeOptionId?: string
+  /** Perfil exibido no rodapé. Sem perfil, usa o de `sidebarConfig`. */
+  userProfile?: SidebarUserProfile
+  /** Chamado ao escolher outra opção no seletor. */
+  onSwitchOption?: (option: SwitcherOption) => void | Promise<void>
+  /** Chamado pela ação "logout" do menu do usuário. */
+  onLogout?: () => void | Promise<void>
 }
 
-export function AppSidebar({ userContext, ...props }: AppSidebarProps) {
-  const router = useRouter()
+/** Sidebar agnóstica de domínio: dados e callbacks chegam por props (`DIR-FE-013`). */
+export function AppSidebar({
+  switcherOptions,
+  activeOptionId,
+  userProfile,
+  onSwitchOption,
+  onLogout,
+  ...props
+}: AppSidebarProps) {
   const [, startTransition] = React.useTransition()
   const { navMain, navSecondary, switcher, user } = sidebarConfig
 
-  const contexts = userContext?.contexts
-  const profile = userContext?.profile
+  const options = switcherOptions && switcherOptions.length > 0 ? switcherOptions : switcher.options
 
-  const switcherOptions = React.useMemo<SwitcherOption[]>(() => {
-    if (!contexts || contexts.length === 0) {
-      return switcher.options
-    }
-
-    return contexts.map((ctx) => ({
-      id: String(ctx.id),
-      title: ctx.name,
-      subtitle: getRoleLabel(ctx.role),
-    }))
-  }, [contexts, switcher.options])
-
-  const userProfile = React.useMemo<SidebarUserProfile>(() => {
-    if (!profile) {
-      return user.profile
-    }
-
-    return {
-      name: profile.name,
-      subtitle: profile.email,
-      avatar: profile.avatarUrl ?? undefined,
-      fallback: profile.initials,
-    }
-  }, [profile, user.profile])
-
-  const handleContextChange = React.useCallback(
+  const handleValueChange = React.useCallback(
     (option: SwitcherOption) => {
-      const targetId = Number(option.id)
-      if (Number.isNaN(targetId) || targetId === userContext?.activeContextId) return
-
+      if (!onSwitchOption || option.id === activeOptionId) return
       startTransition(async () => {
-        const result = await switchContextAction(targetId)
-        if (result.success) {
-          router.refresh()
-        }
+        await onSwitchOption(option)
       })
     },
-    [userContext?.activeContextId, router]
+    [onSwitchOption, activeOptionId]
   )
 
   return (
@@ -76,9 +57,9 @@ export function AppSidebar({ userContext, ...props }: AppSidebarProps) {
       <SidebarHeader>
         <ContextSwitcher
           {...switcher}
-          options={switcherOptions}
-          value={userContext ? String(userContext.activeContextId) : undefined}
-          onValueChange={handleContextChange}
+          options={options}
+          value={activeOptionId}
+          onValueChange={handleValueChange}
         />
       </SidebarHeader>
       <SidebarContent>
@@ -87,7 +68,11 @@ export function AppSidebar({ userContext, ...props }: AppSidebarProps) {
         <NavSecondary {...navSecondary} className="mt-auto"/>
       </SidebarContent>
       <SidebarFooter>
-        <UserMenu profile={userProfile} actionGroups={user.actionGroups} />
+        <UserMenu
+          profile={userProfile ?? user.profile}
+          actionGroups={user.actionGroups}
+          onLogout={onLogout}
+        />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

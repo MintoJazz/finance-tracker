@@ -90,6 +90,16 @@ describe("checagens por regex", () => {
     assert.equal(c.violates(file("x.ts", "await prisma.$queryRaw`SELECT 1`"), ctx), true);
   });
 
+  it("DIR-FE-009/revalidate-layout aceita \"layout\" só com justificativa na linha anterior", () => {
+    const c = check("DIR-FE-009/revalidate-layout");
+    const bare = `revalidatePath("/wallets", "layout");`;
+    const justified = `// revalidate-layout: troca de espaço muda todas as telas.\nrevalidatePath("/", "layout");`;
+    const emptyReason = `// revalidate-layout:\nrevalidatePath("/", "layout");`;
+    assert.equal(c.violates(file("a.action.ts", bare), ctx), true);
+    assert.equal(c.violates(file("a.action.ts", justified), ctx), false);
+    assert.equal(c.violates(file("a.action.ts", emptyReason), ctx), true);
+  });
+
   it("DIR-ARQ-009/early-return-in-queries-spec pega return; sozinho e inline", () => {
     const c = check("DIR-ARQ-009/early-return-in-queries-spec");
     assert.equal(c.violates(file("a.queries.spec.ts", "if (!row) return;"), ctx), true);

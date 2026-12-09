@@ -177,12 +177,12 @@ export function WizardDialog<TData = any>({
       >
         <DialogHeader className="sr-only">
           <DialogTitle>
-            {typeof title === "string" ? title : "Nova Operação"}
+            {typeof title === "string" ? title : "Assistente"}
           </DialogTitle>
           <DialogDescription>
             {typeof description === "string"
               ? description
-              : "Preencha as etapas da operação financeira."}
+              : "Preencha as etapas a seguir."}
           </DialogDescription>
         </DialogHeader>
 

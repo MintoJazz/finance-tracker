@@ -3,7 +3,6 @@
 import * as React from "react"
 import { resolveActions } from "@/components/actions/resolve"
 import type { ActionInput, ResolvedAction } from "@/types/actions.types"
-import { DEFAULT_GLOBAL_ACTIONS } from "./default-actions"
 
 interface GlobalActionsControls {
   register: (sourceId: string, actions: ResolvedAction[]) => void
@@ -11,7 +10,7 @@ interface GlobalActionsControls {
 }
 
 interface GlobalActionsContextValue {
-  /** Ações visíveis: as padrão (pagar/receber) primeiro, depois as da página na ordem registrada. */
+  /** Ações visíveis: as padrão primeiro, depois as da página na ordem registrada. */
   actions: ResolvedAction[]
 }
 
@@ -28,9 +27,11 @@ const GlobalActionsContext =
 const GlobalActionsControlsContext =
   React.createContext<GlobalActionsControls | null>(null)
 
+const NO_ACTIONS: ResolvedAction[] = []
+
 export function GlobalActionsProvider({
   children,
-  defaultActions = DEFAULT_GLOBAL_ACTIONS,
+  defaultActions = NO_ACTIONS,
 }: {
   children: React.ReactNode
   defaultActions?: ResolvedAction[]

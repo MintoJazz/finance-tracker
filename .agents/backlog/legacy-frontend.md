@@ -10,7 +10,6 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 - `categories`: `@master/page.tsx`, `@modal/(.)create/page.tsx`; Server Components `category-detail/index.tsx` e `category-detail-tab-content/index.tsx` (via `category-tab.registry.ts`, 6 actions stub sem Factory — **exige criar o use case primeiro**)
 - `installments`: `@modal/(.)create/page.tsx`, `@modal/(...)installments/[id]/{adjust-deadlines,adjust-values,change-card,change-category,edit}/page.tsx`
 - `operations`: `@modal/(.)operations/new/page.tsx` (reusada por `operations/new/page.tsx`)
-- `(private)`: `app/(private)/layout.tsx` (`getUserContextAction` — **exige criar o use case primeiro**)
 
 ## DIR-FE-002 — Tratamento de sessão, falhas de carga e logging em Server Pages
 
@@ -69,13 +68,12 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 
 - `wallets`: `get-wallets.action.ts` e `get-wallet-by-id.action.ts` sem `safeParse` e sem retorno explícito
 - `recurrences`: `get-recurrences.action.ts` sem `safeParse` e sem retorno explícito; `get-recurrence-form-options.action.ts` sem retorno explícito; `get-recurrence-profile.action.ts` e `get-recurrence-cycles.action.ts` com `try/catch` devolvendo `error.message` (e `.parse()` em `cycles`)
-- `auth`: `get-user-context.action.ts` chama `SpaceFactory` sem contrato transversal; `login`, `signup`, `logout`, `update-avatar` sem `safeParse` e/ou retorno explícito
+- `auth`: `login`, `signup`, `logout`, `update-avatar` sem `safeParse` e/ou retorno explícito
 - `cards`: `get-cards.action.ts` e `get-card-by-id.action.ts` sem `safeParse` e sem retorno explícito
 - `categories`: `create-category.action.ts` e `update-category.action.ts` (`try/catch` local + `err.message`); `get-categories-tree`, `get-category-basic-info`, `get-category-children` sem `safeParse`; `get-tab-content.action.ts` (6 stubs sem `safeParse`/Factory)
 - `cycles`: `get-card-invoice-options.action.ts` e `get-cycle-detail.action.ts` com validação manual
 - `installments`: `adjust-installment-deadlines` e `archive-installment` mockadas sem Factory + `id` manual; `adjust-installment-values`, `change-installment-card`, `change-installment-category`, `update-installment-name`, `get-installment-by-id` com `id` sem `safeParse`; `get-installment-form-options.action.ts` sem retorno explícito
 - `operations`: `execute-operation.action.ts` sem `safeParse` + `try/catch` devolvendo `err.message`
-- `space`: `switch-context.action.ts` sem `safeParse`
 - `storage`: `confirm-upload.action.ts` e `request-upload.action.ts` sem `safeParse`
 
 ## DIR-FE-009 — Escopo de revalidatePath e invalidação entre módulos
@@ -87,7 +85,6 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 - `installments`: `"layout"` em 5 escritas + revalidação cross-module (`/cards`, `/categories`) sem comentário em `adjust-installment-values`, `change-installment-card`, `change-installment-category`, `update-installment-name` (`create` tem comentários, mas usa `"layout"`)
 - `operations`: `execute-operation.action.ts` revalida 6 módulos com `"layout"` sem comentário
 - `auth`: `update-avatar.action.ts` sem `revalidatePath`
-- `space`: `switch-context.action.ts` sem `revalidatePath`
 
 ## DIR-FE-010 — Schemas dedicados por operação e Wizards com useFormContext e sub-schema por step
 
@@ -117,7 +114,7 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 
 ## DIR-FE-013 — Globais agnósticos de domínio (sem @/modules nem vocabulário de entidade)
 
-- `components` (global): imports de `@/modules/**` em `components/global-actions/default-actions.tsx`, `components/sidebar/user-menu.tsx`, `components/sidebar/index.tsx` (`operations`, `auth`, `space`); vocabulário de domínio em `components/wizard/layouts/wizard-dialog.tsx` (`"Nova Operação"`)
+- `components` (global): rótulos de rota com vocabulário de domínio em `components/header/config.ts` ("Carteiras", "Nova carteira", "Trocar cartão" etc.); mover a configuração de breadcrumb/títulos para cada módulo ou para `app/`
 
 ## DIR-FE-014 — Organização de menu-actions por superfície e montagem de contexto em hooks
 
@@ -173,4 +170,4 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 - `installments`: ← `movements`, `operations`, `recurrences`, `agreements`
 - `movements`: `get-cycle-movement-entries.action.ts` ← `cycles`
 - `operations`: ← `movements`, `cycles`, `categories`
-- `auth`: `signup-avatar-step.tsx` ← `storage`; `get-user-context.action.ts` ← `space`
+- `auth`: `signup-avatar-step.tsx` ← `storage`
