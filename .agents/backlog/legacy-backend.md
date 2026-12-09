@@ -10,7 +10,7 @@ Inventário das violações legadas às regras de `.agents/rules/architecture.md
 
 ## DIR-ARQ-002 — Separação de datas por natureza (instantes vs. datas civis)
 
-- `lib` (global): `lib/formatters.ts` (`formatDate` aplica `toCivilDate` em qualquer `Date`)
+- `lib` (global): `lib/formatters.ts` (`formatDate` aplica `toCivilDate` em qualquer `Date`). Deprecado e em catraca: novos imports falham em `DIR-ARQ-002/format-date-deprecated` (`npm run check:rules`); remover quando a allowlist zerar
 - `wallets`: `lastActivityAt` como `Date` passando por `formatDate`
 - `recurrences`: `new Date(startsAt/endsAt)` em `get-recurrence-cycles.use-case.ts` e `createdAt` como `z.union([z.string(), z.date()])` em `recurrence-profile.schema.ts`
 - `auth`: `birthDate` como `Date`
