@@ -32,7 +32,7 @@ Itens de automação (lint/grep/scripts em catraca), cobertura de testes, verifi
 - **`DIR-FE-017`**: lint (`no-restricted-imports`) ou `grep` em CI bloqueando `date-fns` e `Intl.` em `modules/*/ui/views/**` e `modules/*/ui/components/**`.
 - **`DIR-FE-018`**: `grep` opcional bloqueando `useMediaQuery`/`useIsMobile` em `modules/*/ui/**`.
 - **`DIR-FE-019`**: `grep` opcional sinalizando `get*Action` dentro de `useEffect` em `modules/*/ui/**`.
-- **`DIR-FE-020`**: lint (`no-restricted-imports`) ou `grep` em CI bloqueando imports profundos entre `modules/<A>/ui/**` e `modules/<B>/ui/**` (depende da decisão em `.agents/backlog/decisions.md#dec-001`).
+- **`DIR-FE-020`**: lint (`no-restricted-imports`) ou `grep` em CI bloqueando imports profundos entre `modules/<A>/ui/**` e `modules/<B>/ui/**` (fachada `@/modules/<m>/ui`, decidida em `.agents/backlog/decisions.md#dec-001`).
 
 ### Verificação de Parallel Routes no Next.js 16 (`DIR-FE-005`)
 - Conferir a documentação da versão instalada em `node_modules/next/dist/docs/` antes de ativar o glob de CI ou remover:

@@ -314,7 +314,7 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 
 - **Escopo:** `modules/<modulo>/ui/**`.
 - **Invariante:** Um módulo não faz imports profundos de arquivos internos de `ui/` de outro módulo de domínio; reutilização entre módulos ocorre apenas via fachada pública (`index.ts`) do módulo ou por composição na `app/**/page.tsx`.
-- **Pré-requisito:** Definir se os módulos passarão a expor uma fachada `index.ts` (hoje nenhum módulo possui `index.ts`).
+- **Decisão:** `DEC-001` (`.agents/backlog/decisions.md`): fachada pública em `modules/<modulo>/ui/index.ts`, importada como `@/modules/<modulo>/ui`.
 - **Gatilho (WHEN):** Ao precisar reutilizar componentes, hooks ou utilitários de outro módulo de domínio dentro de `modules/<modulo>/ui/**`.
 - **Ação obrigatória (THEN):** Promover utilitários genéricos para global, importar apenas da fachada pública (`index.ts`) do módulo fornecedor ou compor os módulos na `app/**/page.tsx`.
 - **Antipadrão (NEVER):** Fazer imports profundos de arquivos internos de outro módulo (`@/modules/<outro>/ui/...`).
@@ -323,5 +323,5 @@ Referências cruzadas com `architecture.md` (não duplicadas aqui):
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** Lint (`no-restricted-imports`) ou `grep` em CI bloqueando imports profundos entre `modules/<A>/ui/**` e `modules/<B>/ui/**`.
-- **Status:** pendente de decisão
+- **Status:** ativa (decidida em `DEC-001`)
 - **Origem:** matriz UI, U17, U18 (desmembrada da antiga DIR-FE-013)
