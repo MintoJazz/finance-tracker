@@ -11,7 +11,6 @@ import {
 } from "@/modules/agreements/application/services/civil-date";
 import { CycleHorizonCalculator } from "@/modules/cycles/application/services/cycle-horizon.calculator";
 import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
-import { CycleMapper } from "../../infra/mappers/cycle-option.mapper";
 
 export interface GetCardInvoiceOptionsInput {
     session: SessionPayload;
@@ -95,8 +94,9 @@ export class GetCardInvoiceOptionsUseCase {
                 return success([]);
             }
 
-            // 5. Agrega no banco como CREDIT e includeProjected = true (para exibir faturas futuras vazias no select)
-            const aggregatedRows = await this.cycleQueries.aggregateCycles({
+            // 5. Agrega no banco como CREDIT e includeProjected = true (para exibir faturas futuras vazias no select),
+            // já projetado como CycleOption pela infra
+            const options = await this.cycleQueries.aggregateCycleOptions({
                 balanceId,
                 contextId: session.contextId,
                 balanceType: "CREDIT",
@@ -106,11 +106,6 @@ export class GetCardInvoiceOptionsUseCase {
                 includeProjected: true,
                 statuses,
             });
-
-            // 6. Mapeia para CycleOption[]
-            const options = aggregatedRows.map((row) =>
-                CycleMapper.toCycleOption(row, balanceId)
-            );
 
             return success(options);
         } catch (error) {

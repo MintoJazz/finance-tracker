@@ -2,6 +2,8 @@ import { format } from "date-fns";
 import { Prisma, PrismaClient } from "@/prisma/generated/prisma/client";
 import { CycleRuleRecord } from "@/modules/cycles/application/services/cycle-engine.registry";
 import { CycleStatusSqlBuilder } from "./cycle-status-sql.registry";
+import { CycleOption } from "@/modules/cycles/models/cycle-option.schema";
+import { CycleMapper } from "../mappers/cycle-option.mapper";
 import { ICycleQueries, AgreementContextRecord, FindCycleRulesInWindowParams, AggregateCyclesParams, AggregatedCycleRow } from "../../application/interfaces/cycle-queries.interface";
 
 export class CyclePrismaQueries implements ICycleQueries {
@@ -370,5 +372,13 @@ export class CyclePrismaQueries implements ICycleQueries {
                 ${finalStatusFilterSql}
             ORDER BY ec."dueDate" ASC, ec."from" ASC;
         `);
+    }
+
+    // ========================================================================
+    // 4. AGREGAÇÃO PROJETADA COMO OPÇÃO DE CICLO
+    // ========================================================================
+    async aggregateCycleOptions(params: AggregateCyclesParams): Promise<CycleOption[]> {
+        const rows = await this.aggregateCycles(params);
+        return rows.map((row) => CycleMapper.toCycleOption(row, params.balanceId));
     }
 }

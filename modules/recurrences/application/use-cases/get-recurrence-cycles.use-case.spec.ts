@@ -83,6 +83,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
         findAgreementContext: async () => null,
         findCycleRulesInWindow: async () => [mockRule],
         aggregateCycles: async () => [mockAggregatedRow],
+        aggregateCycleOptions: async () => [],
         ...overrides,
     });
 

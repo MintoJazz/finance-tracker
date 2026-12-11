@@ -1,5 +1,6 @@
 import { BalanceType, CycleFrequency } from "@/prisma/generated/prisma/client";
 import { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
+import { CycleOption } from "@/modules/cycles/models/cycle-option.schema";
 import { CycleRuleRecord } from "@/modules/cycles/application/services/cycle-engine.registry";
 import { CycleWindowBoundaries } from "@/modules/cycles/application/services/cycle-window.engine";
 
@@ -76,4 +77,12 @@ export interface ICycleQueries {
     aggregateCycles(
         params: AggregateCyclesParams
     ): Promise<AggregatedCycleRow[]>;
+
+    /**
+     * 4. Mesma agregação de `aggregateCycles`, já projetada como opção de seleção de ciclo
+     * (ex.: escolha da fatura). A projeção é da infra (`DIR-ARQ-013`): a aplicação não chama mapper.
+     */
+    aggregateCycleOptions(
+        params: AggregateCyclesParams
+    ): Promise<CycleOption[]>;
 }
