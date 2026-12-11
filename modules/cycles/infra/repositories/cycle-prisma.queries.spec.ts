@@ -341,6 +341,25 @@ describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
             assert.deepEqual(withoutProjected.map((c) => c.status), ["UNRECORDED"]);
         }));
 
+    it("lista de compromisso sem passado vazio: includeUnrecorded=false omite o ciclo vencido sem lançamento", () =>
+        inRollback(async (tx) => {
+            const { context, queries, ids, entry, expectedAmount } = await setup(tx);
+            await expectedAmount();
+            const SEPTEMBER = window([2026, 9, 1], [2026, 9, 30], [2026, 10, 5]);
+            await entry("ACCRUAL", [debit(ids.payable, 8500), credit(ids.category, 8500)], new Date("2026-09-15T12:00:00.000Z"));
+            const rows = await queries.aggregateCycles({
+                balanceId: ids.payable,
+                contextId: context.id,
+                balanceType: "PAYABLE",
+                windows: [SEPTEMBER, OCTOBER, NOVEMBER, DECEMBER],
+                today: TODAY,
+                isOnce: false,
+                includeUnrecorded: false,
+            });
+            // Setembro tem lançamento (atrasado), outubro venceu vazio (some), novembro e dezembro são projeção.
+            assert.deepEqual(rows.map((c) => c.status), ["OVERDUE", "OPEN", "PROJECTED"]);
+        }));
+
     it("janela futura sem movimentos => PROJECTED", () =>
         inRollback(async (tx) => {
             const { ids, cycle } = await setup(tx);

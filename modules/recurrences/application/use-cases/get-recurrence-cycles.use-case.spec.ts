@@ -330,6 +330,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
         assert.equal(captured.contextId, 100);
         assert.equal(captured.balanceType, "PAYABLE");
         assert.deepEqual(captured.statuses, ["PAID", "SETTLED"]);
+        assert.equal(captured.includeUnrecorded, false, "a lista não mostra ciclo vencido sem lançamento");
         assert.ok(captured.windows.length > 0);
     });
 

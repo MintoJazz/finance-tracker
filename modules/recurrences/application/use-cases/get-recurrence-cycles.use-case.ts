@@ -216,6 +216,8 @@ export class GetRecurrenceCyclesUseCase {
                 today,
                 isOnce: (recurrence.frequency as string) === "ONCE",
                 includeProjected: filters.includeProjected !== false,
+                // Sem projeção no passado: ciclo vencido sem lançamento não entra na lista (DIR-DOM-018).
+                includeUnrecorded: false,
                 statuses: mappedStatuses,
             });
 

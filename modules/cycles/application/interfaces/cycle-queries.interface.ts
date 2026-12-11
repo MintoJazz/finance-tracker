@@ -30,6 +30,12 @@ export interface AggregateCyclesParams {
     today: Date;
     isOnce: boolean;
     includeProjected?: boolean;
+    /**
+     * Inclui ciclos vencidos sem nenhum lançamento (`UNRECORDED`). Padrão `true`: o detalhe de um ciclo
+     * e o seletor de fatura precisam da janela mesmo vazia. Listas de ciclos de um compromisso passam
+     * `false`: não há projeção no passado, então o passado só mostra o que foi registrado (DIR-DOM-018).
+     */
+    includeUnrecorded?: boolean;
     statuses?: CycleStatus[];
 }
 

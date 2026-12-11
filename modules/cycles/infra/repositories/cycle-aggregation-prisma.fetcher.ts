@@ -26,6 +26,7 @@ export class CycleAggregationPrismaFetcher {
             today,
             isOnce,
             includeProjected = true,
+            includeUnrecorded = true,
             statuses,
         } = params;
 
@@ -240,6 +241,7 @@ export class CycleAggregationPrismaFetcher {
             FROM evaluated_cycles ec
             -- "Ocultar projetadas" esconde só ciclos com valor projetado; o não registrado é passado, não projeção.
             WHERE (${includeProjected} = true OR ec."isConsolidated" = true OR ec."status" = 'UNRECORDED')
+              AND (${includeUnrecorded} = true OR ec."status" <> 'UNRECORDED')
                 ${finalStatusFilterSql}
             ORDER BY ec."dueDate" ASC, ec."from" ASC;
         `);
