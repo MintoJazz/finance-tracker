@@ -196,12 +196,17 @@ export class CycleAggregationPrismaFetcher {
                     r.transferred_amount,
                     r.latest_settlement_date,
                     r.has_settlement_receipt,
+                    -- Projeção só existe enquanto o vencimento não passou (ciclo futuro, em curso ou
+                    -- fechado aguardando pagamento). Ciclo vencido mostra só o que foi registrado
+                    -- (DIR-DOM-018 / DIR-DOM-036): sem lançamento, os valores são zero.
                     CASE
-                        WHEN r.movements_count = 0 THEN r.expected_amount
+                        WHEN r.movements_count = 0 AND r.due_date >= ${today}::date THEN r.expected_amount
+                        WHEN r.movements_count = 0 THEN 0
                         ELSE r.net_open_amount
                     END::int AS remaining_amount,
                     CASE
-                        WHEN r.movements_count = 0 THEN r.expected_amount
+                        WHEN r.movements_count = 0 AND r.due_date >= ${today}::date THEN r.expected_amount
+                        WHEN r.movements_count = 0 THEN 0
                         WHEN r.recognized_amount > 0 THEN r.recognized_amount
                         ELSE r.paid_amount
                     END::int AS total_amount
@@ -233,7 +238,8 @@ export class CycleAggregationPrismaFetcher {
 
             SELECT *
             FROM evaluated_cycles ec
-            WHERE (${includeProjected} = true OR ec."isConsolidated" = true)
+            -- "Ocultar projetadas" esconde só ciclos com valor projetado; o não registrado é passado, não projeção.
+            WHERE (${includeProjected} = true OR ec."isConsolidated" = true OR ec."status" = 'UNRECORDED')
                 ${finalStatusFilterSql}
             ORDER BY ec."dueDate" ASC, ec."from" ASC;
         `);

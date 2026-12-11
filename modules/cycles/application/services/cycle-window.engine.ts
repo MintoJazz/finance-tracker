@@ -216,6 +216,12 @@ export class CycleWindowEngine {
         let effectiveRule = activeRule;
         let isBridgeCycle = false;
 
+        // 1b. Corte no início do contrato (DIR-DOM-015 / DIR-DB-021): o 1º ciclo começa exatamente
+        // em `startsAt`, nunca no dia seguinte a um fechamento anterior ao contrato.
+        if (isBefore(beginsAt, normalizedAgreement.startsAt)) {
+            beginsAt = normalizedAgreement.startsAt;
+        }
+
         // 2. Transição com Regra Anterior (Ciclo Ponte na entrada da nova regra):
         // Se havia uma regra anterior e este ciclo contém `ruleStart`, o início nunca pode sobrepor
         // a regra anterior: começa no dia seguinte ao fechamento anterior ou no `beginsAt` do ciclo

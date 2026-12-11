@@ -69,7 +69,8 @@ function window(
     };
 }
 
-const NOVEMBER = window([2026, 11, 1], [2026, 11, 30], [2026, 12, 5]);
+const OCTOBER = window([2026, 10, 1], [2026, 10, 31], [2026, 11, 5]); // vencido em TODAY
+const NOVEMBER = window([2026, 11, 1], [2026, 11, 30], [2026, 12, 5]); // em curso em TODAY
 const DECEMBER = window([2026, 12, 1], [2026, 12, 31], [2027, 1, 5]);
 
 type Leg = { balanceId: number; amount: number; direction: MovementDirection };
@@ -144,7 +145,20 @@ async function setup(tx: Prisma.TransactionClient) {
         return row;
     };
 
-    return { context, queries, ids, entry, cycle, filtered };
+    /** Contrato do `payable` com valor esperado de 85,00 desde janeiro. */
+    const expectedAmount = async () => {
+        await tx.agreement.create({
+            data: {
+                balanceId: ids.payable,
+                startsAt: new Date("2026-01-01T00:00:00.000Z"),
+                amountEntries: {
+                    create: { amount: 8500, effectiveAt: new Date("2026-01-01T00:00:00.000Z") },
+                },
+            },
+        });
+    };
+
+    return { context, queries, ids, entry, cycle, filtered, expectedAmount };
 }
 
 describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
@@ -274,6 +288,57 @@ describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
             assert.equal((await filtered(ids.card, "CREDIT", ["TRANSFERRED"])).length, 0);
             assert.equal((await filtered(ids.card, "CREDIT", ["PAID"])).length, 0);
             assert.equal((await filtered(ids.card, "CREDIT", ["PARTIAL"])).length, 0);
+        }));
+
+    it("não projeta no passado: ciclo vencido sem lançamento => UNRECORDED com valores zerados", () =>
+        inRollback(async (tx) => {
+            const { ids, cycle, expectedAmount } = await setup(tx);
+            await expectedAmount();
+            const c = await cycle(ids.payable, "PAYABLE", OCTOBER);
+            assert.equal(c.status, "UNRECORDED");
+            assert.equal(c.totalAmount, 0);
+            assert.equal(c.remainingAmount, 0);
+            assert.equal(c.isOverdue, false);
+        }));
+
+    it("ciclo em curso sem lançamento é projeção: valor esperado e OPEN", () =>
+        inRollback(async (tx) => {
+            const { ids, cycle, expectedAmount } = await setup(tx);
+            await expectedAmount();
+            const c = await cycle(ids.payable, "PAYABLE", NOVEMBER);
+            assert.equal(c.status, "OPEN");
+            assert.equal(c.totalAmount, 8500);
+            assert.equal(c.remainingAmount, 8500);
+        }));
+
+    it("ciclo vencido com dívida reconhecida e sem pagamento continua OVERDUE", () =>
+        inRollback(async (tx) => {
+            const { ids, entry, cycle, expectedAmount } = await setup(tx);
+            await expectedAmount();
+            await entry("ACCRUAL", [debit(ids.payable, 8500), credit(ids.category, 8500)], new Date("2026-10-15T12:00:00.000Z"));
+            const c = await cycle(ids.payable, "PAYABLE", OCTOBER);
+            assert.equal(c.status, "OVERDUE");
+            assert.equal(c.remainingAmount, 8500);
+        }));
+
+    it("filtro e ocultar projetadas: o não registrado é passado, não projeção", () =>
+        inRollback(async (tx) => {
+            const { context, queries, ids, expectedAmount } = await setup(tx);
+            await expectedAmount();
+            const base = {
+                balanceId: ids.payable,
+                contextId: context.id,
+                balanceType: "PAYABLE" as const,
+                windows: [OCTOBER, NOVEMBER, DECEMBER],
+                today: TODAY,
+                isOnce: false,
+            };
+            const overdue = await queries.aggregateCycles({ ...base, statuses: ["OVERDUE"] });
+            assert.equal(overdue.length, 0);
+            const unrecorded = await queries.aggregateCycles({ ...base, statuses: ["UNRECORDED"] });
+            assert.deepEqual(unrecorded.map((c) => c.status), ["UNRECORDED"]);
+            const withoutProjected = await queries.aggregateCycles({ ...base, includeProjected: false });
+            assert.deepEqual(withoutProjected.map((c) => c.status), ["UNRECORDED"]);
         }));
 
     it("janela futura sem movimentos => PROJECTED", () =>

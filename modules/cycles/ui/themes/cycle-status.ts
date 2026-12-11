@@ -28,9 +28,10 @@ export const CYCLE_STATUS_THEME: Record<CycleStatus, CycleStatusTheme> = {
     OVERDUE: { label: "Atrasada", tone: "destructive", icon: AlertCircle },
     PAID: { label: "Paga", tone: "emerald", icon: CheckCircle2 },
     TRANSFERRED: { label: "Transferida", tone: "neutral", icon: ArrowRightLeft },
-    // Variações de filtro (DIR-DOM-037); só aparecem numa linha se a agregação as devolver.
-    SETTLED: { label: "Quitada", tone: "emerald", icon: CheckCircle2 },
+    // Ciclo vencido sem nenhum lançamento: o passado não é projetado.
     UNRECORDED: { label: "Não registrada", tone: "neutral", icon: CircleDot },
+    // Variação de filtro (DIR-DOM-037); só aparece numa linha se a agregação a devolver.
+    SETTLED: { label: "Quitada", tone: "emerald", icon: CheckCircle2 },
 };
 
 /** Selo (fundo + borda + texto) por tom. */

@@ -96,4 +96,34 @@ describe("CycleWindowEngine", () => {
         assert.deepEqual(resolvedAtEnd.range, bridge.range);
         assert.equal(resolvedAtEnd.isBridgeCycle, true);
     });
+    it("o 1º ciclo começa exatamente no início do contrato, nunca num fechamento anterior a ele (DIR-DOM-015)", () => {
+        // Início 01/01, fecha dia 5, vence dia 18: a geometria do mês daria 06/12 a 05/01.
+        const windows = CycleWindowEngine.generateWindows({
+            agreement: {
+                frequency: "MONTHLY",
+                interval: 1,
+                startsAt: new Date("2026-01-01T00:00:00.000Z"),
+                endsAt: null,
+            },
+            rules: [
+                {
+                    id: 1,
+                    agreementId: 55,
+                    dueDay: 18,
+                    dueMonth: null,
+                    closingDay: 5,
+                    closingMonth: null,
+                    effectiveFrom: new Date("2026-01-01T00:00:00.000Z"),
+                },
+            ],
+            window: {
+                from: new Date("2026-01-01T00:00:00.000Z"),
+                to: new Date("2026-03-31T00:00:00.000Z"),
+            },
+        });
+
+        assert.deepEqual(windows[0].range, { from: "2026-01-01", to: "2026-01-05" });
+        assert.equal(format(windows[0].dueDate, "yyyy-MM-dd"), "2026-01-18");
+        assert.deepEqual(windows[1].range, { from: "2026-01-06", to: "2026-02-05" });
+    });
 });

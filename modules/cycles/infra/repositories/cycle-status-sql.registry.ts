@@ -155,13 +155,14 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
             Prisma.sql`(c.total_amount > 0 AND c.paid_amount >= c.total_amount)`,
     },
 
+    // Ciclo vencido sem nenhum lançamento: o passado não é projetado (DIR-DOM-037).
     UNRECORDED: {
         status: "UNRECORDED",
-        priority: 1,
+        priority: 2,
         preFilterSql: (ctx) =>
-            Prisma.sql`NOT ${existsActiveMovementSql(ctx)}`,
-        postFilterSql: () =>
-            Prisma.sql`(c.movements_count = 0)`,
+            Prisma.sql`(w.due_date < ${ctx.today}::date AND NOT ${existsActiveMovementSql(ctx)})`,
+        postFilterSql: (today) =>
+            Prisma.sql`(c.movements_count = 0 AND c.due_date < ${today}::date)`,
     },
 };
 
@@ -169,6 +170,7 @@ export class CycleStatusSqlBuilder {
     /** Ordem estrita de precedência contábil para o CASE WHEN */
     private static readonly EVALUATION_ORDER: CycleStatus[] = [
         "PROJECTED",
+        "UNRECORDED",
         "PAID",
         "TRANSFERRED",
         "OVERDUE",
