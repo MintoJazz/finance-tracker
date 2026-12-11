@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { CardProfileDesktopProps, CardProfileInput } from "../types";
 import { useCardProfileData } from "../hooks/use-card-profile-data";
+import { INVOICE_SUMMARY_LABELS } from "../invoice-summary-labels";
 import { useCycleStatementDesktop } from "@/modules/cycles/ui/views/cycle-statement/desktop/hook";
 import { CardSummary } from "@/modules/cards/models/card.schema";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
@@ -58,7 +59,7 @@ export function useCardProfileDesktop({
     const statementProps = useCycleStatementDesktop({
         balanceId: cardId,
         range: effectiveRange,
-        scope: "CARD",
+        summaryLabels: INVOICE_SUMMARY_LABELS,
         initialDetail,
         initialMovements,
     });

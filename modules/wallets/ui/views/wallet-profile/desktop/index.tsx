@@ -13,10 +13,12 @@ import { WALLET_PROFILE_ACTIONS } from "@/modules/wallets/ui/menu-actions";
 import { ProfileSkeleton } from "@/modules/wallets/ui/components/wallet-profile/skeletons/profile-skeleton";
 import { ArchiveWalletModalViewDesktop } from "../../archive-wallet-modal";
 import { RestoreWalletModalViewDesktop } from "../../restore-wallet-modal";
-import { MovementEntryTable } from "@/modules/movements/ui/components/movement-entry-table";
-import { MOVEMENT_ENTRY_ACTIONS } from "@/modules/movements/ui/components/movement-entry/movement-entry-actions-drawer";
-import { MovementFilter } from "@/modules/movements/ui/components/movement-filter";
-import { WalletMovementSearch } from "@/modules/movements/ui/components/wallet-movement-search";
+import {
+    MovementFilter,
+    STATEMENT_ITEM_ACTIONS,
+    StatementTable,
+    WalletMovementSearch,
+} from "@/modules/movements/ui";
 import { WalletProfileDesktopProps } from "../types";
 import { useState } from "react";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
@@ -29,6 +31,7 @@ export default function WalletProfileViewDesktop({
     archiveContext,
     restoreContext,
     movementsData,
+    typeOptions,
     isLoadingMovements,
     movementsError,
     movementActionContext,
@@ -90,14 +93,13 @@ export default function WalletProfileViewDesktop({
                             error={movementsError}
                         />
                     ) : (
-                        <MovementEntryTable
+                        <StatementTable
                             data={movementsData}
-                            scope="WALLET"
                             isLoading={isLoadingMovements}
                             hasFilters={activeFilterCount > 0}
                             onClearFilters={clearFilters}
                             paginationContext={paginationContext}
-                            rowActions={MOVEMENT_ENTRY_ACTIONS}
+                            rowActions={STATEMENT_ITEM_ACTIONS}
                             actionContext={movementActionContext}
                             loadingMessage="Atualizando extrato..."
                         />
@@ -189,7 +191,7 @@ export default function WalletProfileViewDesktop({
                                     values={filters}
                                     onChange={applyFilters}
                                     onReset={clearFilters}
-                                    scope="WALLET"
+                                    typeOptions={typeOptions}
                                 >
                                     <MovementFilter.Direction />
                                     <MovementFilter.DateRange />

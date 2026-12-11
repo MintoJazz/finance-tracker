@@ -5,10 +5,15 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Page, PageRequest } from "@/types/pagination.types";
 import { getWalletMovementsAction } from "../actions/get-wallet-movements.action";
 import { WalletMovementFilters } from "@/modules/movements/models/wallet-movement.schema";
-import { MovementEntry } from "@/modules/movements/models/movement-entry.schema";
+import type {
+    MovementListItem,
+    MovementStatement,
+    MovementTypeOption,
+} from "@/modules/movements/models/movement-list-item.schema";
 
 export interface UseWalletMovementsPaginatedReturn {
-    data: Page<MovementEntry> | null;
+    data: Page<MovementListItem> | null;
+    typeOptions: MovementTypeOption[];
     isLoading: boolean;
     error: string | null;
     reload: () => Promise<void>;
@@ -21,7 +26,7 @@ export interface UseWalletMovementsPaginatedReturn {
 export function useWalletMovementsPaginated(
     walletId: number,
     filters: WalletMovementFilters,
-    initialData?: Page<MovementEntry> | null
+    initialData?: MovementStatement | null
 ): UseWalletMovementsPaginatedReturn {
     const router = useRouter();
     const pathname = usePathname();
@@ -32,7 +37,10 @@ export function useWalletMovementsPaginated(
     const page = !Number.isNaN(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
     const pageSize = !Number.isNaN(rawPageSize) && rawPageSize > 0 ? Math.floor(rawPageSize) : 10;
 
-    const [data, setData] = useState<Page<MovementEntry> | null>(initialData ?? null);
+    const [data, setData] = useState<Page<MovementListItem> | null>(initialData?.page ?? null);
+    const [typeOptions, setTypeOptions] = useState<MovementTypeOption[]>(
+        initialData?.typeOptions ?? []
+    );
     const [isLoading, setIsLoading] = useState<boolean>(!initialData);
     const [error, setError] = useState<string | null>(null);
     const hasMountedRef = useRef(false);
@@ -53,7 +61,8 @@ export function useWalletMovementsPaginated(
                 setError(result.error ?? "Erro ao carregar movimentações.");
                 setData(null);
             } else {
-                setData(result.data);
+                setData(result.data.page);
+                setTypeOptions(result.data.typeOptions);
                 setError(null);
             }
         } catch (err) {
@@ -107,6 +116,7 @@ export function useWalletMovementsPaginated(
 
     return {
         data,
+        typeOptions,
         isLoading,
         error,
         reload: loadData,
@@ -118,7 +128,8 @@ export function useWalletMovementsPaginated(
 }
 
 export interface UseWalletMovementsInfiniteReturn {
-    items: MovementEntry[];
+    items: MovementListItem[];
+    typeOptions: MovementTypeOption[];
     total: number;
     hasMore: boolean;
     isLoading: boolean;
@@ -133,12 +144,15 @@ export function useWalletMovementsInfinite(
     walletId: number,
     filters: WalletMovementFilters,
     pageSize = 10,
-    initialData?: Page<MovementEntry> | null
+    initialData?: MovementStatement | null
 ): UseWalletMovementsInfiniteReturn {
-    const [items, setItems] = useState<MovementEntry[]>(initialData?.data ?? []);
-    const [pageIndex, setPageIndex] = useState<number>(initialData?.pageIndex ?? 0);
-    const [pageCount, setPageCount] = useState<number>(initialData?.pageCount ?? 1);
-    const [total, setTotal] = useState<number>(initialData?.total ?? 0);
+    const [items, setItems] = useState<MovementListItem[]>(initialData?.page.data ?? []);
+    const [typeOptions, setTypeOptions] = useState<MovementTypeOption[]>(
+        initialData?.typeOptions ?? []
+    );
+    const [pageIndex, setPageIndex] = useState<number>(initialData?.page.pageIndex ?? 0);
+    const [pageCount, setPageCount] = useState<number>(initialData?.page.pageCount ?? 1);
+    const [total, setTotal] = useState<number>(initialData?.page.total ?? 0);
     const [isLoading, setIsLoading] = useState<boolean>(!initialData);
     const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
@@ -165,10 +179,12 @@ export function useWalletMovementsInfinite(
                 setPageIndex(0);
                 setPageCount(1);
             } else {
-                setItems(result.data.data);
-                setTotal(result.data.total);
-                setPageIndex(result.data.pageIndex);
-                setPageCount(result.data.pageCount);
+                const { page, typeOptions: options } = result.data;
+                setItems(page.data);
+                setTypeOptions(options);
+                setTotal(page.total);
+                setPageIndex(page.pageIndex);
+                setPageCount(page.pageCount);
                 setError(null);
             }
         } catch (err) {
@@ -205,10 +221,11 @@ export function useWalletMovementsInfinite(
             });
 
             if (result.success && result.data) {
-                setItems((prev) => [...prev, ...result.data.data]);
-                setPageIndex(result.data.pageIndex);
-                setPageCount(result.data.pageCount);
-                setTotal(result.data.total);
+                const { page } = result.data;
+                setItems((prev) => [...prev, ...page.data]);
+                setPageIndex(page.pageIndex);
+                setPageCount(page.pageCount);
+                setTotal(page.total);
             }
         } catch (err) {
             console.error("[useWalletMovementsInfinite] Erro ao carregar mais:", err);
@@ -251,6 +268,7 @@ export function useWalletMovementsInfinite(
 
     return {
         items,
+        typeOptions,
         total,
         hasMore,
         isLoading,

@@ -1,6 +1,5 @@
 import { CycleDetail } from "../../models/cycle-detail.schema";
 import { CycleRange } from "../../models/cycle-primitives.schema";
-import { MovementEntryScope } from "@/modules/movements/models/movement-entry.schema";
 
 /**
  * 1. Cenário das Imagens do Usuário: Parcela 12 de 24 (Contrato parcialmente pago)
@@ -532,12 +531,11 @@ export const ALL_MOCK_CYCLE_DETAILS: CycleDetail[] = [
 ];
 
 /**
- * Helper para resolver dinamicamente o detalhe do ciclo para qualquer range e escopo
+ * Helper para resolver dinamicamente o detalhe de um ciclo de fatura para qualquer range
  */
 export function resolveMockCycleDetail(
     balanceId: number,
-    range: CycleRange,
-    scope?: MovementEntryScope
+    range: CycleRange
 ): CycleDetail {
     // 1. Tenta encontrar por range exato
     const matched = ALL_MOCK_CYCLE_DETAILS.find(
@@ -545,9 +543,8 @@ export function resolveMockCycleDetail(
     );
     if (matched) return matched;
 
-    // 2. Se for CARD ou se não encontrou, usa o template do escopo
-    const isCard = scope === "CARD";
-    const template = isCard ? MOCK_CARD_CYCLE_OPEN : MOCK_CONTRACT_CYCLE_PARTIAL;
+    // 2. Se não encontrou, usa o template de fatura
+    const template = MOCK_CARD_CYCLE_OPEN;
 
     // Calcula dinamicamente meses anterior e posterior para permitir navegação fluida
     const fromParts = range.from.split("-").map(Number);
@@ -585,9 +582,7 @@ export function resolveMockCycleDetail(
         balanceId,
         from: range.from,
         to: range.to,
-        label: isCard
-            ? `Fatura ${range.from.slice(0, 7)}`
-            : `Competência ${range.from.slice(0, 7)} · Parcela do contrato`,
+        label: `Fatura ${range.from.slice(0, 7)}`,
         prev: prevRange,
         next: nextRange,
     };

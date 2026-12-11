@@ -4,15 +4,17 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { WalletProfileInput, WalletProfileMobileProps } from "../types";
 import { useWalletProfileData } from "../hooks/use-wallet-profile-data";
-import { useWalletMovementFilters } from "@/modules/movements/ui/hooks/use-wallet-movement-filters";
-import { useWalletMovementsInfinite } from "@/modules/movements/ui/hooks/use-wallet-movements-data";
+import {
+    useWalletMovementFilters,
+    useWalletMovementsInfinite,
+    type StatementItemActionContext,
+} from "@/modules/movements/ui";
 import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { archiveWalletAction } from "@/modules/wallets/ui/actions/archive-wallet.action";
 import { restoreWalletAction } from "@/modules/wallets/ui/actions/restore-wallet.action";
 import { useBreadcrumbLabel } from "@/components/header";
 import { WalletActionContext } from "../../../components/wallet-actions-drawer";
-import { MovementEntryActionContext } from "@/modules/movements/ui/components/movement-entry/movement-entry-actions-drawer";
 
 const ARCHIVE_MESSAGES: ConfirmActionMessages<WalletSummary> = {
     successTitle: "Carteira arquivada",
@@ -55,6 +57,7 @@ export function useWalletProfileMobile({
     // 3. Busca das movimentações em rolagem infinita (hidratado via SSR)
     const {
         items,
+        typeOptions,
         total,
         hasMore,
         isLoading: isLoadingMovements,
@@ -88,12 +91,10 @@ export function useWalletProfileMobile({
         [router, onArchive, onRestore]
     );
 
-    const movementActionContext = useMemo<MovementEntryActionContext>(
+    const movementActionContext = useMemo<StatementItemActionContext>(
         () => ({
-            onViewDetails: (entry) =>
-                console.log("[Ação Visual] Ver detalhes lançamento:", entry.id),
-            onViewReceipt: (entry) =>
-                console.log("[Ação Visual] Ver comprovante:", entry.id),
+            onViewDetails: (item) =>
+                console.log("[Ação Visual] Ver detalhes lançamento:", item.id),
         }),
         []
     );
@@ -107,6 +108,7 @@ export function useWalletProfileMobile({
         archiveContext,
         restoreContext,
         items,
+        typeOptions,
         total,
         hasMore,
         isLoadingMovements,

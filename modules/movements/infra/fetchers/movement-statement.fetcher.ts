@@ -1,0 +1,172 @@
+import { prisma } from "@/lib/prisma";
+import type {
+    DateTimeFilter,
+    EntryWhereInput,
+    MovementWhereInput,
+} from "@/prisma/generated/prisma/models";
+import type {
+    BalanceType as PrismaBalanceType,
+    EntryType as PrismaEntryType,
+    Movement as PrismaMovement,
+    MovementDirection as PrismaMovementDirection,
+} from "@/prisma/generated/prisma/client";
+import type { PageRequest } from "@/types/pagination.types";
+import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
+import { toTypeConditions, type StatementSearch } from "./statement-search";
+
+/** Linha crua do extrato: a perna da conta exibida e as pernas do outro lado do lançamento. */
+export type MovementStatementRow = PrismaMovement & {
+    entry: {
+        id: number;
+        description: string;
+        dueDate: Date;
+        competanceDate: Date | null;
+        type: PrismaEntryType;
+        reversedBy: { id: number } | null;
+        movements: Array<{
+            id: number;
+            balanceId: number;
+            direction: PrismaMovementDirection;
+            amount: number;
+            balance: {
+                id: number;
+                name: string;
+                balanceType: PrismaBalanceType;
+                appearance: { icon: string | null; color: string | null } | null;
+            };
+        }>;
+    };
+};
+
+export interface MovementStatementRows {
+    rows: MovementStatementRow[];
+    total: number;
+    pageIndex: number;
+    pageSize: number;
+    pageCount: number;
+}
+
+/**
+ * Mecânica de busca comum a todos os extratos (DIR-ARQ-013: composição na infra).
+ *
+ * Não tem porta e não projeta: devolve linhas cruas para as `*StatementQueries` de cada
+ * contexto, que as projetam com o próprio mapper. Nunca deve ser chamado pela aplicação.
+ */
+export class MovementStatementFetcher {
+    async fetch(
+        balanceId: number,
+        search: StatementSearch,
+        pageRequest: PageRequest,
+        filter?: Partial<MovementEntryFilters>
+    ): Promise<MovementStatementRows> {
+        const where = this.buildWhere(balanceId, search, filter);
+        const { page, pageSize } = this.normalizePage(pageRequest);
+
+        const [rows, total] = await Promise.all([
+            prisma.movement.findMany({
+                where,
+                skip: (page - 1) * pageSize,
+                take: pageSize,
+                include: {
+                    entry: {
+                        select: {
+                            id: true,
+                            description: true,
+                            dueDate: true,
+                            competanceDate: true,
+                            type: true,
+                            reversedBy: { select: { id: true } },
+                            movements: {
+                                where: { balanceId: { not: balanceId } },
+                                select: {
+                                    id: true,
+                                    balanceId: true,
+                                    direction: true,
+                                    amount: true,
+                                    balance: {
+                                        select: {
+                                            id: true,
+                                            name: true,
+                                            balanceType: true,
+                                            appearance: {
+                                                select: { icon: true, color: true },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+                orderBy: [{ entry: { dueDate: "desc" } }, { id: "desc" }],
+            }),
+            prisma.movement.count({ where }),
+        ]);
+
+        return {
+            rows,
+            total,
+            pageIndex: page - 1,
+            pageSize,
+            pageCount: Math.ceil(total / pageSize) || 1,
+        };
+    }
+
+    private normalizePage(pageRequest: PageRequest): { page: number; pageSize: number } {
+        const rawPage = Number(pageRequest.page);
+        const rawPageSize = Number(pageRequest.pageSize);
+        return {
+            page: !Number.isNaN(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1,
+            pageSize:
+                !Number.isNaN(rawPageSize) && rawPageSize > 0 ? Math.floor(rawPageSize) : 10,
+        };
+    }
+
+    private buildWhere(
+        balanceId: number,
+        search: StatementSearch,
+        filter?: Partial<MovementEntryFilters>
+    ): MovementWhereInput {
+        const entryWhere: EntryWhereInput = {};
+
+        // Por padrão omite lançamentos estornados e os próprios estornos
+        if (!filter?.includeReversed) {
+            entryWhere.reversedBy = null;
+            entryWhere.type = { not: "REVERSAL" };
+        }
+
+        if (filter?.q && filter.q.trim().length > 0) {
+            entryWhere.description = { contains: filter.q.trim(), mode: "insensitive" };
+        }
+
+        if (filter?.from || filter?.to) {
+            const dateFilter: DateTimeFilter<"Entry"> = {};
+            if (filter.from) dateFilter.gte = new Date(`${filter.from}T00:00:00.000Z`);
+            if (filter.to) dateFilter.lte = new Date(`${filter.to}T23:59:59.999Z`);
+
+            if (search.dateBasis === "cash") {
+                entryWhere.dueDate = dateFilter;
+            } else {
+                entryWhere.OR = [
+                    { competanceDate: dateFilter },
+                    { competanceDate: null, dueDate: dateFilter },
+                ];
+            }
+        }
+
+        const where: MovementWhereInput = { balanceId, entry: entryWhere };
+
+        if (filter?.direction) {
+            where.direction = filter.direction;
+        }
+
+        if (filter?.types && filter.types.length > 0) {
+            const typeConditions = toTypeConditions(search, balanceId, filter.types);
+            if (typeConditions.length > 0) {
+                where.AND = [{ OR: typeConditions }];
+            }
+        }
+
+        return where;
+    }
+}

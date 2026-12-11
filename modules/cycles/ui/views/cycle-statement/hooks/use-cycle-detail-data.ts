@@ -3,13 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CycleDetail } from "@/modules/cycles/models/cycle-detail.schema";
 import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
-import { MovementEntryScope } from "@/modules/movements/models/movement-entry.schema";
 import { getCycleDetailAction } from "@/modules/cycles/ui/actions/get-cycle-detail.action";
 
 export interface UseCycleDetailDataInput {
     balanceId: number;
     range?: CycleRange;
-    scope?: MovementEntryScope;
     initialData?: CycleDetail | null;
 }
 
@@ -23,7 +21,6 @@ export interface UseCycleDetailDataReturn {
 export function useCycleDetailData({
     balanceId,
     range,
-    scope = "CARD",
     initialData,
 }: UseCycleDetailDataInput): UseCycleDetailDataReturn {
     const isMatchingInitial =
@@ -61,7 +58,6 @@ export function useCycleDetailData({
             const res = await getCycleDetailAction({
                 balanceId,
                 range: range?.from && range?.to ? range : undefined,
-                scope,
             });
 
             if (!res.success || !res.data) {
@@ -78,7 +74,7 @@ export function useCycleDetailData({
         } finally {
             setIsLoadingDetail(false);
         }
-    }, [balanceId, range, scope]);
+    }, [balanceId, range]);
 
     useEffect(() => {
         const currentKey = `${balanceId}_${range?.from ?? ""}_${range?.to ?? ""}`;

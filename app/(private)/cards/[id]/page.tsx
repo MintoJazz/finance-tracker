@@ -75,7 +75,7 @@ export default async function CardProfilePage(props: CardProfilePageProps) {
         ? { from: initialDetail.from, to: initialDetail.to }
         : range;
 
-    const movementsUseCase = MovementFactory.makeGetCardMovementsUseCase();
+    const movementsUseCase = MovementFactory.makeGetCardStatementUseCase();
     const movementsResult = await movementsUseCase.execute({
         session,
         cardId,

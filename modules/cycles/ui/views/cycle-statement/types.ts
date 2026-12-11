@@ -1,31 +1,35 @@
 import { Page } from "@/types/pagination.types";
 import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
 import { CycleDetail } from "@/modules/cycles/models/cycle-detail.schema";
-import {
-    MovementEntry,
-    MovementEntryFilters,
-    MovementEntryScope,
-} from "@/modules/movements/models/movement-entry.schema";
+import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
+import type { CycleSummaryLabels } from "@/modules/cycles/ui/components/cycle-summary/types";
+import type {
+    MovementListItem,
+    MovementStatement,
+    MovementTypeOption,
+} from "@/modules/movements/models/movement-list-item.schema";
 import type { DataTableRowAction } from "@/components/data-table";
 
 export interface CycleStatementInput<TContext = unknown> {
     balanceId: number;
     range?: CycleRange;
-    scope: MovementEntryScope; // "CARD" | "WALLET"
+    /** Vocabulário do resumo, definido por quem usa a tela (ex.: "Total da fatura" no cartão). */
+    summaryLabels: CycleSummaryLabels;
     initialDetail?: CycleDetail | null;
-    initialMovements?: Page<MovementEntry> | null;
+    initialMovements?: MovementStatement | null;
     onNavigateCycle?: (range: CycleRange) => void;
     onOpenFilters?: () => void; // Disparo para a viewport pai abrir o drawer no mobile!
-    rowActions?: DataTableRowAction<MovementEntry, TContext>[];
+    rowActions?: DataTableRowAction<MovementListItem, TContext>[];
     actionContext?: TContext;
-    onSelectEntry?: (entry: MovementEntry) => void;
+    onSelectItem?: (item: MovementListItem) => void;
 }
 
 export interface CycleStatementDesktopProps<TContext = unknown> {
     cycleDetail: CycleDetail | null;
     isLoadingDetail: boolean;
     detailError: string | null;
-    movementsData: Page<MovementEntry> | null;
+    movementsData: Page<MovementListItem> | null;
+    typeOptions: MovementTypeOption[];
     isLoadingMovements: boolean;
     movementsError: string | null;
     filters: MovementEntryFilters;
@@ -37,8 +41,8 @@ export interface CycleStatementDesktopProps<TContext = unknown> {
         setPage: (pageIndex: number) => void;
         setPageSize: (size: number) => void;
     };
-    scope: MovementEntryScope;
-    rowActions?: DataTableRowAction<MovementEntry, TContext>[];
+    summaryLabels: CycleSummaryLabels;
+    rowActions?: DataTableRowAction<MovementListItem, TContext>[];
     actionContext?: TContext;
 }
 
@@ -46,7 +50,8 @@ export interface CycleStatementMobileProps {
     cycleDetail: CycleDetail | null;
     isLoadingDetail: boolean;
     detailError: string | null;
-    items: MovementEntry[];
+    items: MovementListItem[];
+    typeOptions: MovementTypeOption[];
     total: number;
     hasMore: boolean;
     isLoadingMovements: boolean;
@@ -59,7 +64,7 @@ export interface CycleStatementMobileProps {
     onNavigate: (range: CycleRange) => void;
     onOpenFilters?: () => void; // Repassado para o botão de filtros da toolbar mobile
     sentinelRef?: (node: HTMLDivElement | null) => void;
-    scope: MovementEntryScope;
-    onSelectEntry?: (entry: MovementEntry) => void;
+    summaryLabels: CycleSummaryLabels;
+    onSelectItem?: (item: MovementListItem) => void;
 }
 

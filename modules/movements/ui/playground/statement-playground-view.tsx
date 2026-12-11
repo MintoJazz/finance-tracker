@@ -7,7 +7,6 @@ import {
     RotateCcw,
     Eye,
     EyeOff,
-    Receipt,
     Copy,
     SlidersHorizontal,
     Code2,
@@ -19,35 +18,32 @@ import { Toggle } from "@/components/ui/toggle";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
+import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
 import {
-    MovementEntry,
-    MovementEntryScope,
-} from "@/modules/movements/models/movement-entry.schema";
-import {
-    MOCK_WALLET_ENTRIES,
-    MOCK_CARD_ENTRIES,
-} from "../../infra/mock/movement-entries.mock";
-import { MovementEntryTable } from "../components/movement-entry-table";
-import { MovementEntryList } from "../components/movement-entry-list";
+    MOCK_WALLET_STATEMENT,
+    MOCK_CARD_STATEMENT,
+} from "../../infra/mock/movement-statement.mock";
+import { StatementTable } from "../components/statement-table";
+import { StatementList } from "../components/statement-list";
 import { WalletMovementSearch } from "../components/wallet-movement-search";
 import type { DataTableRowAction } from "@/components/data-table";
 
 type ViewportMode = "desktop" | "mobile";
 type StateMode = "data" | "empty" | "loading";
+/** Qual extrato de exemplo carregar. Só escolhe os dados: os componentes não recebem contexto. */
+type Sample = "wallet" | "card";
+
+const SAMPLES = { wallet: MOCK_WALLET_STATEMENT, card: MOCK_CARD_STATEMENT } as const;
 
 export function StatementPlaygroundView() {
-    const [scope, setScope] = useState<MovementEntryScope>("WALLET");
+    const [sample, setSample] = useState<Sample>("wallet");
     const [viewport, setViewport] = useState<ViewportMode>("desktop");
     const [stateMode, setStateMode] = useState<StateMode>("data");
     const [searchTerm, setSearchTerm] = useState<string | undefined>("");
     const [includeReversed, setIncludeReversed] = useState<boolean>(true);
-    const [selectedEntry, setSelectedEntry] = useState<MovementEntry | null>(null);
+    const [selectedEntry, setSelectedEntry] = useState<MovementListItem | null>(null);
 
-    // Mocks conforme o escopo selecionado
-    const rawEntries = useMemo(() => {
-        if (scope === "WALLET") return MOCK_WALLET_ENTRIES;
-        return MOCK_CARD_ENTRIES;
-    }, [scope]);
+    const rawEntries = SAMPLES[sample].page.data;
 
     // Filtragem em memória
     const filteredEntries = useMemo(() => {
@@ -62,7 +58,7 @@ export function StatementPlaygroundView() {
             }
             const term = searchTerm.toLowerCase();
             return (
-                item.description.toLowerCase().includes(term) ||
+                item.title.toLowerCase().includes(term) ||
                 (item.counterpart.name &&
                     item.counterpart.name.toLowerCase().includes(term))
             );
@@ -70,7 +66,7 @@ export function StatementPlaygroundView() {
     }, [rawEntries, stateMode, includeReversed, searchTerm]);
 
     // Ações para a tabela
-    const rowActions: DataTableRowAction<MovementEntry, unknown>[] = useMemo(
+    const rowActions: DataTableRowAction<MovementListItem, unknown>[] = useMemo(
         () => [
             {
                 id: "inspect-json",
@@ -82,19 +78,6 @@ export function StatementPlaygroundView() {
                         title: "Lançamento Selecionado",
                         description: `Lançamento #${entry.entryId} selecionado no inspetor.`,
                         type: "info",
-                    });
-                },
-            },
-            {
-                id: "view-receipt",
-                label: "Ver comprovante",
-                icon: Receipt,
-                disabled: ({ item }) => !item.hasAttachment,
-                onClick: ({ item: entry }) => {
-                    toast.add({
-                        title: "Comprovante",
-                        description: `Abrindo comprovante do lançamento: "${entry.description}"`,
-                        type: "success",
                     });
                 },
             },
@@ -145,21 +128,21 @@ export function StatementPlaygroundView() {
                             </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                            Validação visual do modelo unificado <code>MovementEntry</code> e
-                            componentes adaptativos em Carteiras, Cartões e Ciclos.
+                            Validação visual do contrato <code>MovementListItem</code>: os mesmos
+                            componentes para qualquer conta, sem saber qual é.
                         </p>
                     </div>
 
-                    {/* Controles de Escopo e Viewport */}
+                    {/* Extrato de exemplo e viewport */}
                     <div className="flex flex-wrap items-center gap-2">
-                        {/* Seletor de Escopo */}
+                        {/* Extrato de exemplo */}
                         <div className="inline-flex items-center rounded-lg border border-border p-0.5 bg-muted/40">
                             <Button
                                 type="button"
-                                variant={scope === "WALLET" ? "secondary" : "ghost"}
+                                variant={sample === "wallet" ? "secondary" : "ghost"}
                                 size="sm"
                                 onClick={() => {
-                                    setScope("WALLET");
+                                    setSample("wallet");
                                     setSelectedEntry(null);
                                 }}
                                 className="h-7 px-2.5 text-xs gap-1.5"
@@ -169,10 +152,10 @@ export function StatementPlaygroundView() {
                             </Button>
                             <Button
                                 type="button"
-                                variant={scope === "CARD" ? "secondary" : "ghost"}
+                                variant={sample === "card" ? "secondary" : "ghost"}
                                 size="sm"
                                 onClick={() => {
-                                    setScope("CARD");
+                                    setSample("card");
                                     setSelectedEntry(null);
                                 }}
                                 className="h-7 px-2.5 text-xs gap-1.5"
@@ -274,7 +257,7 @@ export function StatementPlaygroundView() {
                         <div className="flex items-center justify-between pb-3 mb-3 border-b border-border">
                             <div className="flex items-center gap-2">
                                 <h2 className="text-sm font-semibold tracking-tight">
-                                    {scope === "WALLET"
+                                    {sample === "wallet"
                                         ? "Extrato de Carteira"
                                         : "Extrato da Fatura"}
                                 </h2>
@@ -283,14 +266,13 @@ export function StatementPlaygroundView() {
                                 </Badge>
                             </div>
                             <span className="text-xs text-muted-foreground">
-                                Renderizando: <strong>{viewport === "desktop" ? "MovementEntryTable" : "MovementEntryList"}</strong>
+                                Renderizando: <strong>{viewport === "desktop" ? "StatementTable" : "StatementList"}</strong>
                             </span>
                         </div>
 
                         {viewport === "desktop" ? (
-                            <MovementEntryTable
+                            <StatementTable
                                 data={filteredEntries}
-                                scope={scope}
                                 isLoading={stateMode === "loading"}
                                 rowActions={rowActions}
                                 hasFilters={Boolean(searchTerm) || !includeReversed}
@@ -302,15 +284,14 @@ export function StatementPlaygroundView() {
                             />
                         ) : (
                             <div className="max-w-md mx-auto border-x border-border/60 bg-background/50 rounded-lg p-1">
-                                <MovementEntryList
-                                    entries={filteredEntries}
-                                    scope={scope}
+                                <StatementList
+                                    items={filteredEntries}
                                     isLoading={stateMode === "loading"}
-                                    onSelectEntry={(entry) => {
-                                        setSelectedEntry(entry);
+                                    onSelectItem={(item) => {
+                                        setSelectedEntry(item);
                                         toast.add({
                                             title: "Lançamento Selecionado",
-                                            description: `Selecionado: "${entry.description}"`,
+                                            description: `Selecionado: "${item.title}"`,
                                             type: "info",
                                         });
                                     }}
@@ -368,29 +349,33 @@ export function StatementPlaygroundView() {
                         {selectedEntry && (
                             <div className="mt-3 pt-3 border-t border-border flex flex-col gap-1.5 text-xs">
                                 <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Tipo Contábil:</span>
+                                    <span className="text-muted-foreground">Natureza:</span>
                                     <Badge variant="outline" className="text-[10px]">
-                                        {selectedEntry.type}
+                                        {selectedEntry.kind} · {selectedEntry.typeLabel}
                                     </Badge>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Sentido:</span>
+                                    <span className="text-muted-foreground">Efeito na conta:</span>
                                     <Badge
                                         variant="outline"
                                         className={cn(
                                             "text-[10px]",
-                                            selectedEntry.direction === "CREDIT"
+                                            selectedEntry.favorable
                                                 ? "text-emerald-500 border-emerald-500/30"
-                                                : "text-rose-500 border-rose-500/30"
+                                                : "text-muted-foreground"
                                         )}
                                     >
-                                        {selectedEntry.direction}
+                                        {selectedEntry.effect}
+                                        {selectedEntry.favorable ? " · favorável" : ""}
                                     </Badge>
                                 </div>
                                 <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Kind da Contraparte:</span>
+                                    <span className="text-muted-foreground">Contraparte:</span>
                                     <Badge variant="secondary" className="text-[10px]">
-                                        {selectedEntry.counterpart.kind}
+                                        {selectedEntry.counterpart.account ?? "nenhuma"}
+                                        {selectedEntry.counterpart.relation
+                                            ? ` · ${selectedEntry.counterpart.relation}`
+                                            : ""}
                                     </Badge>
                                 </div>
                                 <div className="flex justify-between">
@@ -398,7 +383,7 @@ export function StatementPlaygroundView() {
                                     <span className="text-[11px] font-mono">
                                         {selectedEntry.counterpart.appearance
                                             ? JSON.stringify(selectedEntry.counterpart.appearance)
-                                            : "null (usa theming registry)"}
+                                            : "null (usa o mapa fixo)"}
                                     </span>
                                 </div>
                             </div>

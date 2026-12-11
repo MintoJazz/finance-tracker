@@ -5,10 +5,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
     MovementEntryDirection,
     MovementEntryFilters,
-    MovementEntryScope,
     MovementEntryType,
+    MovementEntryTypeSchema,
 } from "@/modules/movements/models/movement-entry.schema";
-import { MovementEntryFilterPrismaRegistry } from "@/modules/movements/infra/registries/movement-entry-filter-prisma.registry";
+
+/** Só valida o valor da URL; o que a conta aceita é decidido no backend (tipos que a conta não filtra são ignorados). */
+const VALID_TYPES = new Set<string>(MovementEntryTypeSchema.options);
 
 export interface UseMovementEntryFiltersReturn {
     filters: MovementEntryFilters;
@@ -17,17 +19,10 @@ export interface UseMovementEntryFiltersReturn {
     clearFilters: () => void;
 }
 
-export function useMovementEntryFilters(
-    scope: MovementEntryScope = "CARD"
-): UseMovementEntryFiltersReturn {
+export function useMovementEntryFilters(): UseMovementEntryFiltersReturn {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-
-    const allowedTypes = useMemo(
-        () => new Set<string>(MovementEntryFilterPrismaRegistry.getAllowedTypes(scope)),
-        [scope]
-    );
 
     const filters = useMemo<MovementEntryFilters>(() => {
         const q = searchParams.get("q")?.trim() || undefined;
@@ -45,7 +40,7 @@ export function useMovementEntryFilters(
             ? (rawTypes
                   .split(",")
                   .map((t) => t.trim())
-                  .filter((t) => allowedTypes.has(t)) as MovementEntryType[])
+                  .filter((t) => VALID_TYPES.has(t)) as MovementEntryType[])
             : undefined;
 
         const rawIncludeReversed = searchParams.get("includeReversed");
@@ -59,7 +54,7 @@ export function useMovementEntryFilters(
             types: types && types.length > 0 ? types : undefined,
             includeReversed,
         };
-    }, [searchParams, allowedTypes]);
+    }, [searchParams]);
 
     const activeFilterCount = useMemo(() => {
         let count = 0;

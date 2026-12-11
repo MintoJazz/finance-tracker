@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
-import { useMovementEntryFilters } from "@/modules/movements/ui/hooks/use-movement-entry-filters";
+import { useMovementEntryFilters } from "@/modules/movements/ui";
 import { useCycleDetailData } from "../hooks/use-cycle-detail-data";
 import { useCycleMovementsPaginated } from "../hooks/use-cycle-movements-paginated";
 import { CycleStatementInput, CycleStatementMobileProps } from "../types";
@@ -11,12 +11,12 @@ import { CycleStatementInput, CycleStatementMobileProps } from "../types";
 export function useCycleStatementMobile<TContext = unknown>({
     balanceId,
     range,
-    scope,
+    summaryLabels,
     initialDetail,
     initialMovements,
     onNavigateCycle,
     onOpenFilters,
-    onSelectEntry,
+    onSelectItem,
 }: CycleStatementInput<TContext>): CycleStatementMobileProps {
     const router = useRouter();
     const pathname = usePathname();
@@ -30,7 +30,6 @@ export function useCycleStatementMobile<TContext = unknown>({
     } = useCycleDetailData({
         balanceId,
         range,
-        scope,
         initialData: initialDetail,
     });
 
@@ -40,11 +39,12 @@ export function useCycleStatementMobile<TContext = unknown>({
         activeFilterCount,
         applyFilters,
         clearFilters,
-    } = useMovementEntryFilters(scope);
+    } = useMovementEntryFilters();
 
     // 3. Busca das movimentações paginadas (com append infinito no mobile)
     const {
         items,
+        typeOptions,
         total,
         hasMore,
         isLoading: isLoadingMovements,
@@ -54,7 +54,6 @@ export function useCycleStatementMobile<TContext = unknown>({
     } = useCycleMovementsPaginated({
         balanceId,
         range,
-        scope,
         filters,
         initialData: initialMovements,
     });
@@ -80,6 +79,7 @@ export function useCycleStatementMobile<TContext = unknown>({
         isLoadingDetail,
         detailError,
         items,
+        typeOptions,
         total,
         hasMore,
         isLoadingMovements,
@@ -92,8 +92,8 @@ export function useCycleStatementMobile<TContext = unknown>({
         onNavigate,
         onOpenFilters,
         sentinelRef,
-        scope,
-        onSelectEntry,
+        summaryLabels,
+        onSelectItem,
     };
 }
 

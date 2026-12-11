@@ -1,24 +1,5 @@
-import { MovementEntryScope } from "@/modules/movements/models/movement-entry.schema";
 import { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
-import { CycleSummaryLabels } from "./types";
 import { CycleStatusTone } from "../cycle-navigator/types";
-
-export const CYCLE_SUMMARY_LABELS: Record<MovementEntryScope, CycleSummaryLabels> = {
-    CARD: {
-        total: "Total da fatura",
-        period: "Ciclo",
-        dueDate: "Vencimento",
-        paid: "Pago",
-        open: "Em aberto",
-    },
-    WALLET: {
-        total: "Total",
-        period: "Período",
-        dueDate: "Vencimento",
-        paid: "Pago",
-        open: "Em aberto",
-    },
-};
 
 export const CYCLE_STATUS_TONE_MAP: Record<
     CycleStatus,

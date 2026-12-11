@@ -1,17 +1,23 @@
 import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get-acess.use-case";
 import { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface";
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
-import { WalletPrismaQueries } from "@/modules/wallets/infra/repositories/wallet-prisma.queries";
-import { GetWalletMovementsUseCase } from "@/modules/movements/application/use-cases/get-wallet-movements.use-case";
-import { GetCardMovementsUseCase } from "@/modules/movements/application/use-cases/get-card-movements.use-case";
-import { IMovementQueries } from "@/modules/movements/application/interfaces/movement-queries.interface";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import { IBalanceLookupProvider } from "@/modules/movements/application/interfaces/balance-lookup-provider.interface";
-import { MovementPrismaQueries } from "../repositories/movement-prisma.queries";
+import { WalletPrismaQueries } from "@/modules/wallets/infra/repositories/wallet-prisma.queries";
+import { IBalanceLookupProvider } from "../../application/interfaces/balance-lookup-provider.interface";
+import { IWalletStatementQueries } from "../../application/interfaces/wallet-statement-queries.interface";
+import { ICardStatementQueries } from "../../application/interfaces/card-statement-queries.interface";
+import { GetWalletStatementUseCase } from "../../application/use-cases/get-wallet-statement.use-case";
+import { GetCardStatementUseCase } from "../../application/use-cases/get-card-statement.use-case";
+import { MovementStatementFetcher } from "../fetchers/movement-statement.fetcher";
+import { WalletStatementPrismaQueries } from "../repositories/wallet-statement-prisma.queries";
+import { CardStatementPrismaQueries } from "../repositories/card-statement-prisma.queries";
 
 export class MovementFactory {
-    private static readonly movementQueries: IMovementQueries =
-        new MovementPrismaQueries();
+    private static readonly statementFetcher = new MovementStatementFetcher();
+    private static readonly walletStatementQueries: IWalletStatementQueries =
+        new WalletStatementPrismaQueries(this.statementFetcher);
+    private static readonly cardStatementQueries: ICardStatementQueries =
+        new CardStatementPrismaQueries(this.statementFetcher);
     private static readonly memberRepository: IContextMemberRepository =
         new PrismaContextMembersRepository();
     private static readonly spaceAccessProvider: ISpaceAccessProvider =
@@ -19,16 +25,16 @@ export class MovementFactory {
     private static readonly balanceLookupProvider: IBalanceLookupProvider =
         new WalletPrismaQueries();
 
-    public static readonly makeGetWalletMovementsUseCase = () =>
-        new GetWalletMovementsUseCase(
-            this.movementQueries,
+    public static readonly makeGetWalletStatementUseCase = () =>
+        new GetWalletStatementUseCase(
+            this.walletStatementQueries,
             this.spaceAccessProvider,
             this.balanceLookupProvider
         );
 
-    public static readonly makeGetCardMovementsUseCase = () =>
-        new GetCardMovementsUseCase(
-            this.movementQueries,
+    public static readonly makeGetCardStatementUseCase = () =>
+        new GetCardStatementUseCase(
+            this.cardStatementQueries,
             this.spaceAccessProvider,
             this.balanceLookupProvider
         );

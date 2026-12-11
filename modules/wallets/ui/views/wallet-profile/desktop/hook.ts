@@ -4,15 +4,17 @@ import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { WalletProfileInput, WalletProfileDesktopProps } from "../types";
 import { useWalletProfileData } from "../hooks/use-wallet-profile-data";
-import { useWalletMovementFilters } from "@/modules/movements/ui/hooks/use-wallet-movement-filters";
-import { useWalletMovementsPaginated } from "@/modules/movements/ui/hooks/use-wallet-movements-data";
+import {
+    useWalletMovementFilters,
+    useWalletMovementsPaginated,
+    type StatementItemActionContext,
+} from "@/modules/movements/ui";
 import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { archiveWalletAction } from "@/modules/wallets/ui/actions/archive-wallet.action";
 import { restoreWalletAction } from "@/modules/wallets/ui/actions/restore-wallet.action";
 import { useBreadcrumbLabel } from "@/components/header";
 import { WalletActionContext } from "../../../components/wallet-actions-drawer";
-import { MovementEntryActionContext } from "@/modules/movements/ui/components/movement-entry/movement-entry-actions-drawer";
 
 const ARCHIVE_MESSAGES: ConfirmActionMessages<WalletSummary> = {
     successTitle: "Carteira arquivada",
@@ -54,6 +56,7 @@ export function useWalletProfileDesktop({
     // 3. Busca das movimentações paginadas (hidratado via SSR)
     const {
         data: movementsData,
+        typeOptions,
         isLoading: isLoadingMovements,
         error: movementsError,
         reload: reloadMovements,
@@ -83,12 +86,10 @@ export function useWalletProfileDesktop({
         [router, onArchive, onRestore]
     );
 
-    const movementActionContext = useMemo<MovementEntryActionContext>(
+    const movementActionContext = useMemo<StatementItemActionContext>(
         () => ({
-            onViewDetails: (entry) =>
-                console.log("[Ação Visual] Ver detalhes lançamento:", entry.id),
-            onViewReceipt: (entry) =>
-                console.log("[Ação Visual] Ver comprovante:", entry.id),
+            onViewDetails: (item) =>
+                console.log("[Ação Visual] Ver detalhes lançamento:", item.id),
         }),
         []
     );
@@ -102,6 +103,7 @@ export function useWalletProfileDesktop({
         archiveContext,
         restoreContext,
         movementsData,
+        typeOptions,
         isLoadingMovements,
         movementsError,
         reloadMovements,

@@ -1,16 +1,20 @@
 import { Page } from "@/types/pagination.types";
 import { WalletProfile } from "@/modules/wallets/models/wallet-profile.schema";
 import { WalletMovementFilters } from "@/modules/movements/models/wallet-movement.schema";
-import { MovementEntry } from "@/modules/movements/models/movement-entry.schema";
+import type {
+    MovementListItem,
+    MovementStatement,
+    MovementTypeOption,
+} from "@/modules/movements/models/movement-list-item.schema";
 import { ArchiveWalletModalProps } from "../archive-wallet-modal/types";
 import { RestoreWalletModalProps } from "../restore-wallet-modal/types";
 import { WalletActionContext } from "../../components/wallet-actions-drawer";
-import { MovementEntryActionContext } from "@/modules/movements/ui/components/movement-entry/movement-entry-actions-drawer";
+import type { StatementItemActionContext } from "@/modules/movements/ui";
 
 export interface WalletProfileInput {
     walletId: number;
     profile?: WalletProfile | null;
-    initialMovements?: Page<MovementEntry> | null;
+    initialMovements?: MovementStatement | null;
 }
 
 export interface WalletProfileDesktopProps {
@@ -21,11 +25,12 @@ export interface WalletProfileDesktopProps {
     walletActionsContext: WalletActionContext;
     archiveContext: ArchiveWalletModalProps;
     restoreContext: RestoreWalletModalProps;
-    movementsData: Page<MovementEntry> | null;
+    movementsData: Page<MovementListItem> | null;
+    typeOptions: MovementTypeOption[];
     isLoadingMovements: boolean;
     movementsError: string | null;
     reloadMovements: () => Promise<void>;
-    movementActionContext: MovementEntryActionContext;
+    movementActionContext: StatementItemActionContext;
     filters: WalletMovementFilters;
     activeFilterCount: number;
     applyFilters: (updates: Partial<WalletMovementFilters>) => void;
@@ -44,7 +49,8 @@ export interface WalletProfileMobileProps {
     walletActionsContext: WalletActionContext;
     archiveContext: ArchiveWalletModalProps;
     restoreContext: RestoreWalletModalProps;
-    items: MovementEntry[];
+    items: MovementListItem[];
+    typeOptions: MovementTypeOption[];
     total: number;
     hasMore: boolean;
     isLoadingMovements: boolean;
@@ -53,7 +59,7 @@ export interface WalletProfileMobileProps {
     reloadMovements: () => Promise<void>;
     loadMore: () => Promise<void>;
     sentinelRef: (node: HTMLDivElement | null) => void;
-    movementActionContext: MovementEntryActionContext;
+    movementActionContext: StatementItemActionContext;
     filters: WalletMovementFilters;
     activeFilterCount: number;
     applyFilters: (updates: Partial<WalletMovementFilters>) => void;

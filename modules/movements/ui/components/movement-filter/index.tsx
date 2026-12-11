@@ -13,12 +13,8 @@ import {
     BadgeCarouselContent,
     BadgeCarouselControls,
 } from "@/components/form/carousel";
-import {
-    MovementEntryScope,
-    MovementEntryType,
-} from "@/modules/movements/models/movement-entry.schema";
-import { MOVEMENT_ENTRY_TYPE_THEMES } from "@/modules/movements/ui/themes/movement-entry-type";
-import { MovementEntryFilterPrismaRegistry } from "@/modules/movements/infra/registries/movement-entry-filter-prisma.registry";
+import type { MovementEntryType } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementTypeOption } from "@/modules/movements/models/movement-list-item.schema";
 import { MOVEMENT_DIRECTION_THEMES } from "@/modules/movements/ui/themes/movement-direction";
 
 export interface MovementFilterValues {
@@ -34,7 +30,8 @@ export interface MovementFilterContextValue {
     values: MovementFilterValues;
     onChange: (updates: Partial<MovementFilterValues>) => void;
     onReset?: () => void;
-    scope: MovementEntryScope;
+    /** Tipos que a conta exibida aceita, com o rótulo dela (vêm do backend). */
+    typeOptions: readonly MovementTypeOption[];
 }
 
 export const MovementFilterContext = createContext<MovementFilterContextValue | null>(null);
@@ -53,7 +50,7 @@ export interface MovementFilterRootProps<
     values: TFilters;
     onChange: (updates: Partial<TFilters>) => void;
     onReset?: () => void;
-    scope?: MovementEntryScope;
+    typeOptions?: readonly MovementTypeOption[];
     children: React.ReactNode;
     className?: string;
 }
@@ -64,7 +61,7 @@ export function MovementFilterRoot<
     values,
     onChange,
     onReset,
-    scope = "WALLET",
+    typeOptions = [],
     children,
     className,
 }: MovementFilterRootProps<TFilters>) {
@@ -73,9 +70,9 @@ export function MovementFilterRoot<
             values,
             onChange: onChange as (updates: Partial<MovementFilterValues>) => void,
             onReset,
-            scope,
+            typeOptions,
         }),
-        [values, onChange, onReset, scope]
+        [values, onChange, onReset, typeOptions]
     );
 
     return (
@@ -159,29 +156,15 @@ export function MovementFilterDateRange({ className }: { className?: string }) {
     );
 }
 
-export function MovementFilterTypes({
-    scope: propScope,
-    className,
-}: {
-    scope?: MovementEntryScope;
-    className?: string;
-}) {
-    const { values, onChange, scope: contextScope } = useMovementFilter();
-    const effectiveScope = propScope ?? contextScope ?? "WALLET";
+export function MovementFilterTypes({ className }: { className?: string }) {
+    const { values, onChange, typeOptions } = useMovementFilter();
 
-    const allowedTypes = MovementEntryFilterPrismaRegistry.getAllowedTypes(effectiveScope);
-    const options = allowedTypes.map((type) => ({
-        type,
-        label: MOVEMENT_ENTRY_TYPE_THEMES[type].resolveLabel(effectiveScope),
-    }));
+    if (typeOptions.length === 0) return null;
 
     return (
         <div className={cn("flex flex-col gap-1.5", className)}>
             <BadgeCarousel<MovementEntryType>
-                options={options.map((opt) => ({
-                    value: opt.type,
-                    label: opt.label,
-                }))}
+                options={typeOptions.map((opt) => ({ value: opt.value, label: opt.label }))}
                 value={values.types as MovementEntryType[] | undefined}
                 onChange={(types) =>
                     onChange({ types: types && types.length > 0 ? types : undefined })

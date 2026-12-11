@@ -10,14 +10,12 @@ import {
     CycleRange,
     CycleRangeSchema,
 } from "@/modules/cycles/models/cycle-primitives.schema";
-import { MovementEntryScope } from "@/modules/movements/models/movement-entry.schema";
 import { CycleFactory } from "@/modules/cycles/infra/factories/cycle.factory";
 import { mapCycleDetailOutputToCycleDetail } from "@/modules/cycles/infra/mappers/cycle-detail.mapper";
 
 export interface GetCycleDetailActionDTO {
     balanceId: number;
     range?: CycleRange;
-    scope?: MovementEntryScope;
 }
 
 export async function getCycleDetailAction(

@@ -14,12 +14,14 @@ import { WALLET_PROFILE_ACTIONS } from "@/modules/wallets/ui/menu-actions";
 import { ProfileSkeleton } from "@/modules/wallets/ui/components/wallet-profile/skeletons/profile-skeleton";
 import { ArchiveWalletModalViewMobile } from "../../archive-wallet-modal";
 import { RestoreWalletModalViewMobile } from "../../restore-wallet-modal";
-import { MovementEntryList } from "@/modules/movements/ui/components/movement-entry-list";
-import { MovementEntryActionsDrawer } from "@/modules/movements/ui/components/movement-entry/movement-entry-actions-drawer";
-import { MovementEntry } from "@/modules/movements/models/movement-entry.schema";
-import { MovementFilter } from "@/modules/movements/ui/components/movement-filter";
-import { MovementFilterDrawer } from "@/modules/movements/ui/components/movement-filter/drawer";
-import { WalletMovementSearch } from "@/modules/movements/ui/components/wallet-movement-search";
+import {
+    MovementFilter,
+    MovementFilterDrawer,
+    StatementItemActionsDrawer,
+    StatementList,
+    WalletMovementSearch,
+} from "@/modules/movements/ui";
+import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
 import { WalletProfileMobileProps } from "../types";
 import { useState } from "react";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
@@ -32,6 +34,7 @@ export default function WalletProfileViewMobile({
     archiveContext,
     restoreContext,
     items,
+    typeOptions,
     total,
     hasMore,
     isLoadingMovements,
@@ -51,7 +54,7 @@ export default function WalletProfileViewMobile({
         context: profile ? { ...walletActionsContext, item: profile } : undefined,
         enabled: Boolean(profile),
     });
-    const [activeEntry, setActiveEntry] = useState<MovementEntry | null>(null);
+    const [activeItem, setActiveItem] = useState<MovementListItem | null>(null);
 
     if (profileError) {
         return (
@@ -200,22 +203,21 @@ export default function WalletProfileViewMobile({
                     </div>
                 ) : (
                     <>
-                        <MovementEntryList
-                            entries={items}
-                            scope="WALLET"
+                        <StatementList
+                            items={items}
                             isLoading={isLoadingMovements}
                             isLoadingMore={isLoadingMore}
                             hasMore={hasMore}
                             sentinelRef={sentinelRef}
                             hasFilters={activeFilterCount > 0}
                             onClearFilters={clearFilters}
-                            onSelectEntry={(entry) => setActiveEntry(entry)}
+                            onSelectItem={setActiveItem}
                         />
-                        <MovementEntryActionsDrawer
-                            entry={activeEntry}
-                            open={Boolean(activeEntry)}
+                        <StatementItemActionsDrawer
+                            item={activeItem}
+                            open={Boolean(activeItem)}
                             onOpenChange={(open) => {
-                                if (!open) setActiveEntry(null);
+                                if (!open) setActiveItem(null);
                             }}
                             context={movementActionContext}
                         />
@@ -228,7 +230,7 @@ export default function WalletProfileViewMobile({
                 open={isFilterDrawerOpen}
                 onOpenChange={setIsFilterDrawerOpen}
                 filters={filters}
-                scope="WALLET"
+                typeOptions={typeOptions}
                 onApply={applyFilters}
                 onClear={clearFilters}
                 title="Filtros do Extrato"

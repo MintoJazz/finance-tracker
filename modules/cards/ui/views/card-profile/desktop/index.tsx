@@ -19,7 +19,7 @@ import { CARD_PROFILE_ACTIONS } from "@/modules/cards/ui/menu-actions";
 import { CardProfileSkeleton } from "@/modules/cards/ui/components/card-profile/skeletons/profile-skeleton";
 import { ArchiveCardModalViewDesktop } from "../../archive-card-modal";
 import { RestoreCardModalViewDesktop } from "../../restore-card-modal";
-import { MovementFilter } from "@/modules/movements/ui/components/movement-filter";
+import { MovementFilter } from "@/modules/movements/ui";
 import { CycleStatementDesktopView } from "@/modules/cycles/ui/views/cycle-statement/desktop";
 import { CardProfileDesktopProps } from "../types";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
@@ -52,7 +52,7 @@ export default function CardProfileViewDesktop({
         ? getHashColorStyle(profile.name || "C")
         : { backgroundColor: "", color: "" };
 
-    const { filters, activeFilterCount, applyFilters, clearFilters } =
+    const { filters, activeFilterCount, applyFilters, clearFilters, typeOptions } =
         statementProps;
 
     return (
@@ -167,6 +167,7 @@ export default function CardProfileViewDesktop({
                                     values={filters}
                                     onChange={applyFilters}
                                     onReset={clearFilters}
+                                    typeOptions={typeOptions}
                                 >
                                     <MovementFilter.Direction />
                                     <MovementFilter.Types />

@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
-import { useMovementEntryFilters } from "@/modules/movements/ui/hooks/use-movement-entry-filters";
+import { useMovementEntryFilters } from "@/modules/movements/ui";
 import { useCycleDetailData } from "../hooks/use-cycle-detail-data";
 import { useCycleMovementsPaginated } from "../hooks/use-cycle-movements-paginated";
 import { CycleStatementDesktopProps, CycleStatementInput } from "../types";
@@ -11,7 +11,7 @@ import { CycleStatementDesktopProps, CycleStatementInput } from "../types";
 export function useCycleStatementDesktop<TContext = unknown>({
     balanceId,
     range,
-    scope,
+    summaryLabels,
     initialDetail,
     initialMovements,
     onNavigateCycle,
@@ -30,7 +30,6 @@ export function useCycleStatementDesktop<TContext = unknown>({
     } = useCycleDetailData({
         balanceId,
         range,
-        scope,
         initialData: initialDetail,
     });
 
@@ -40,18 +39,18 @@ export function useCycleStatementDesktop<TContext = unknown>({
         activeFilterCount,
         applyFilters,
         clearFilters,
-    } = useMovementEntryFilters(scope);
+    } = useMovementEntryFilters();
 
     // 3. Busca das movimentações paginadas
     const {
         data: movementsData,
+        typeOptions,
         isLoading: isLoadingMovements,
         error: movementsError,
         paginationContext,
     } = useCycleMovementsPaginated({
         balanceId,
         range,
-        scope,
         filters,
         initialData: initialMovements,
     });
@@ -77,6 +76,7 @@ export function useCycleStatementDesktop<TContext = unknown>({
         isLoadingDetail,
         detailError,
         movementsData,
+        typeOptions,
         isLoadingMovements,
         movementsError,
         filters,
@@ -85,7 +85,7 @@ export function useCycleStatementDesktop<TContext = unknown>({
         clearFilters,
         onNavigate,
         paginationContext,
-        scope,
+        summaryLabels,
         rowActions,
         actionContext,
     };

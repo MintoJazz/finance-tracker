@@ -88,7 +88,7 @@ export default async function WalletProfilePage(props: WalletProfilePageProps) {
         includeReversed: searchParams.includeReversed === "true" ? true : undefined,
     };
 
-    const movementsUseCase = MovementFactory.makeGetWalletMovementsUseCase();
+    const movementsUseCase = MovementFactory.makeGetWalletStatementUseCase();
     const movementsResult = await movementsUseCase.execute({
         session,
         walletId,

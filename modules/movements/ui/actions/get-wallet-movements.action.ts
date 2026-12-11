@@ -1,18 +1,17 @@
 "use server";
 
-import { Page } from "@/types/pagination.types";
 import { failure, Result } from "@/types/result.types";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import {
     GetWalletMovementsDTO,
     GetWalletMovementsDTOSchema,
 } from "@/modules/movements/models/wallet-movement.schema";
-import { MovementEntry } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementStatement } from "@/modules/movements/models/movement-list-item.schema";
 import { MovementFactory } from "@/modules/movements/infra/factories/movement.factory";
 
 export async function getWalletMovementsAction(
     dto: GetWalletMovementsDTO
-): Promise<Result<Page<MovementEntry>>> {
+): Promise<Result<MovementStatement>> {
     const session = await SessionHandler.getSession();
     if (!session) return failure("Não autenticado");
 
@@ -24,7 +23,7 @@ export async function getWalletMovementsAction(
         );
     }
 
-    const useCase = MovementFactory.makeGetWalletMovementsUseCase();
+    const useCase = MovementFactory.makeGetWalletStatementUseCase();
     return await useCase.execute({
         session,
         walletId: parsed.data.walletId,

@@ -10,7 +10,7 @@ import {
     DrawerHeader,
     DrawerTitle,
 } from "@/components/ui/drawer";
-import { MovementEntryScope } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementTypeOption } from "@/modules/movements/models/movement-list-item.schema";
 import { MovementFilterContext, MovementFilterValues } from "./index";
 
 export interface MovementFilterDrawerProps<T extends MovementFilterValues = MovementFilterValues> {
@@ -19,7 +19,7 @@ export interface MovementFilterDrawerProps<T extends MovementFilterValues = Move
     filters: T;
     onApply: (appliedFilters: T) => void;
     onClear: () => void;
-    scope?: MovementEntryScope;
+    typeOptions?: readonly MovementTypeOption[];
     title?: string;
     description?: string;
     children: React.ReactNode;
@@ -31,7 +31,7 @@ export function MovementFilterDrawer<T extends MovementFilterValues = MovementFi
     filters,
     onApply,
     onClear,
-    scope = "WALLET",
+    typeOptions = [],
     title = "Filtros",
     description = "Filtre os lançamentos por período, tipo e direção.",
     children,
@@ -75,9 +75,9 @@ export function MovementFilterDrawer<T extends MovementFilterValues = MovementFi
         () => ({
             values: draftFilters,
             onChange: handleFieldChange,
-            scope,
+            typeOptions,
         }),
-        [draftFilters, scope]
+        [draftFilters, typeOptions]
     );
 
     return (

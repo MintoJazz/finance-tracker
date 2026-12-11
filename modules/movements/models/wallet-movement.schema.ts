@@ -9,60 +9,6 @@ export const WalletMovementTypeSchema = MovementEntryTypeSchema;
 
 export type WalletMovementType = MovementEntryType;
 
-export const MovementCategoryClassificationSchema = z.discriminatedUnion("kind", [
-    z.object({
-        kind: z.literal("category"),
-        category: z.object({
-            id: z.number().int().positive(),
-            name: z.string(),
-            appearance: z
-                .object({
-                    icon: z.string().nullable(),
-                    color: z.string().nullable(),
-                })
-                .nullable()
-                .optional(),
-        }),
-    }),
-    z.object({
-        kind: z.literal("multiple"),
-    }),
-    z.object({
-        kind: z.literal("pass-through"),
-    }),
-    z.object({
-        kind: z.literal("credit-settlement"),
-        creditCard: z
-            .object({
-                id: z.number().int().positive(),
-                name: z.string(),
-            })
-            .optional(),
-    }),
-    z.object({
-        kind: z.literal("none"),
-    }),
-]);
-
-export type MovementCategoryClassification = z.infer<
-    typeof MovementCategoryClassificationSchema
->;
-
-export const WalletMovementSchema = z.object({
-    movementId: z.number().int().positive(),
-    entryId: z.number().int().positive(),
-    description: z.string().min(1),
-    date: z.date(),
-    type: WalletMovementTypeSchema,
-    direction: MovementDirectionEnumSchema,
-    amount: z.number().int().nonnegative(),
-    isReversed: z.boolean(),
-    hasReceipt: z.boolean(),
-    categoryClassification: MovementCategoryClassificationSchema.nullable().optional(),
-});
-
-export type WalletMovement = z.infer<typeof WalletMovementSchema>;
-
 export const WalletMovementFiltersSchema = z.object({
     q: z.string().optional(),
     from: z.string().optional(),

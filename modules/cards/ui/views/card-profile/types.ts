@@ -1,11 +1,8 @@
-import { Page } from "@/types/pagination.types";
 import { CardProfile } from "@/modules/cards/models/card-profile.schema";
 import { CycleDetail } from "@/modules/cycles/models/cycle-detail.schema";
 import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
-import {
-    MovementEntry,
-    MovementEntryFilters,
-} from "@/modules/movements/models/movement-entry.schema";
+import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementStatement } from "@/modules/movements/models/movement-list-item.schema";
 import { ArchiveCardModalProps } from "../archive-card-modal/types";
 import { RestoreCardModalProps } from "../restore-card-modal/types";
 import { CardActionContext } from "@/modules/cards/ui/components/card-actions-drawer";
@@ -18,7 +15,7 @@ export interface CardProfileInput {
     cardId: number;
     profile?: CardProfile | null;
     initialDetail?: CycleDetail | null;
-    initialMovements?: Page<MovementEntry> | null;
+    initialMovements?: MovementStatement | null;
     range?: CycleRange;
 }
 

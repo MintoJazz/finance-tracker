@@ -1,26 +1,23 @@
 "use server";
 
-import { Page } from "@/types/pagination.types";
 import { failure, Result } from "@/types/result.types";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import {
     GetBalanceMovementEntriesDTO,
     GetBalanceMovementEntriesDTOSchema,
-    MovementEntry,
     MovementEntryFilters,
-    MovementEntryScope,
 } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementStatement } from "@/modules/movements/models/movement-list-item.schema";
 import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
 import { MovementFactory } from "@/modules/movements/infra/factories/movement.factory";
 
 export interface GetCycleMovementEntriesDTO extends GetBalanceMovementEntriesDTO {
     range?: CycleRange;
-    scope?: MovementEntryScope;
 }
 
 export async function getCardMovementEntriesAction(
     dto: GetBalanceMovementEntriesDTO
-): Promise<Result<Page<MovementEntry>>> {
+): Promise<Result<MovementStatement>> {
     const session = await SessionHandler.getSession();
     if (!session) return failure("Não autenticado");
 
@@ -32,7 +29,7 @@ export async function getCardMovementEntriesAction(
         );
     }
 
-    const useCase = MovementFactory.makeGetCardMovementsUseCase();
+    const useCase = MovementFactory.makeGetCardStatementUseCase();
     return await useCase.execute({
         session,
         cardId: parsed.data.balanceId,
@@ -46,7 +43,7 @@ export async function getCardMovementEntriesAction(
 
 export async function getCycleMovementEntriesAction(
     dto: GetCycleMovementEntriesDTO
-): Promise<Result<Page<MovementEntry>>> {
+): Promise<Result<MovementStatement>> {
     const effectiveFilter: MovementEntryFilters = {
         ...dto.filter,
         includeReversed: dto.filter?.includeReversed ?? false,

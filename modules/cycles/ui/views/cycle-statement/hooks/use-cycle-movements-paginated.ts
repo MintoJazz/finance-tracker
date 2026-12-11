@@ -3,25 +3,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Page, PageRequest } from "@/types/pagination.types";
-import {
-    MovementEntry,
-    MovementEntryFilters,
-    MovementEntryScope,
-} from "@/modules/movements/models/movement-entry.schema";
+import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
+import type {
+    MovementListItem,
+    MovementStatement,
+    MovementTypeOption,
+} from "@/modules/movements/models/movement-list-item.schema";
 import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
-import { getCycleMovementEntriesAction } from "@/modules/movements/ui/actions/get-cycle-movement-entries.action";
+import { getCycleMovementEntriesAction } from "@/modules/movements/ui";
 
 export interface UseCycleMovementsPaginatedInput {
     balanceId: number;
     range?: CycleRange;
-    scope?: MovementEntryScope;
     filters: MovementEntryFilters;
-    initialData?: Page<MovementEntry> | null;
+    initialData?: MovementStatement | null;
 }
 
 export interface UseCycleMovementsPaginatedReturn {
-    data: Page<MovementEntry> | null;
-    items: MovementEntry[];
+    data: Page<MovementListItem> | null;
+    items: MovementListItem[];
+    typeOptions: MovementTypeOption[];
     total: number;
     hasMore: boolean;
     isLoading: boolean;
@@ -38,7 +39,6 @@ export interface UseCycleMovementsPaginatedReturn {
 export function useCycleMovementsPaginated({
     balanceId,
     range,
-    scope = "CARD",
     filters,
     initialData,
 }: UseCycleMovementsPaginatedInput): UseCycleMovementsPaginatedReturn {
@@ -52,8 +52,11 @@ export function useCycleMovementsPaginated({
     const pageSize =
         !Number.isNaN(rawPageSize) && rawPageSize > 0 ? Math.floor(rawPageSize) : 10;
 
-    const [data, setData] = useState<Page<MovementEntry> | null>(initialData ?? null);
-    const [items, setItems] = useState<MovementEntry[]>(initialData?.data ?? []);
+    const [data, setData] = useState<Page<MovementListItem> | null>(initialData?.page ?? null);
+    const [items, setItems] = useState<MovementListItem[]>(initialData?.page.data ?? []);
+    const [typeOptions, setTypeOptions] = useState<MovementTypeOption[]>(
+        initialData?.typeOptions ?? []
+    );
     const [isLoading, setIsLoading] = useState<boolean>(!initialData);
     const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
@@ -75,7 +78,6 @@ export function useCycleMovementsPaginated({
                 const result = await getCycleMovementEntriesAction({
                     balanceId,
                     range: range?.from && range?.to ? range : undefined,
-                    scope,
                     pageRequest,
                     filter: filters,
                 });
@@ -87,11 +89,13 @@ export function useCycleMovementsPaginated({
                         setItems([]);
                     }
                 } else {
-                    setData(result.data);
+                    const { page: statementPage, typeOptions: options } = result.data;
+                    setData(statementPage);
+                    setTypeOptions(options);
                     if (isAppend) {
-                        setItems((prev) => [...prev, ...result.data.data]);
+                        setItems((prev) => [...prev, ...statementPage.data]);
                     } else {
-                        setItems(result.data.data);
+                        setItems(statementPage.data);
                     }
                     setError(null);
                 }
@@ -107,7 +111,7 @@ export function useCycleMovementsPaginated({
                 setIsLoadingMore(false);
             }
         },
-        [balanceId, range, scope, page, pageSize, filters]
+        [balanceId, range, page, pageSize, filters]
     );
 
     const hasActiveFilters = Boolean(
@@ -174,6 +178,7 @@ export function useCycleMovementsPaginated({
     return {
         data,
         items,
+        typeOptions,
         total,
         hasMore,
         isLoading,

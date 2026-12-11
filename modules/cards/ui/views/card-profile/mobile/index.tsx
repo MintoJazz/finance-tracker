@@ -18,8 +18,7 @@ import { CARD_PROFILE_ACTIONS } from "@/modules/cards/ui/menu-actions";
 import { CardProfileSkeleton } from "@/modules/cards/ui/components/card-profile/skeletons/profile-skeleton";
 import { ArchiveCardModalViewMobile } from "../../archive-card-modal";
 import { RestoreCardModalViewMobile } from "../../restore-card-modal";
-import { MovementFilter } from "@/modules/movements/ui/components/movement-filter";
-import { MovementFilterDrawer } from "@/modules/movements/ui/components/movement-filter/drawer";
+import { MovementFilter, MovementFilterDrawer } from "@/modules/movements/ui";
 import { CycleStatementMobileView } from "@/modules/cycles/ui/views/cycle-statement/mobile";
 import { CardProfileMobileProps } from "../types";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
@@ -157,7 +156,7 @@ export default function CardProfileViewMobile({
                 filters={filters}
                 onApply={applyFilters}
                 onClear={clearFilters}
-                scope="CARD"
+                typeOptions={statementProps.typeOptions}
                 title="Filtros da Fatura"
                 description="Filtre os lançamentos por tipo e direção."
             >

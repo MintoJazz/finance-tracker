@@ -7,14 +7,10 @@ import { Toggle } from "@/components/ui/toggle";
 import { InputGroupButton } from "@/components/ui/input-group";
 import { ErrorView } from "@/components/error-view";
 import { formatDate } from "@/lib/formatters";
-import { WalletMovementSearch } from "@/modules/movements/ui/components/wallet-movement-search";
-import { MovementEntryList } from "@/modules/movements/ui/components/movement-entry-list";
+import { StatementList, WalletMovementSearch } from "@/modules/movements/ui";
 import { CycleNavigatorMobile } from "@/modules/cycles/ui/components/cycle-navigator/mobile";
 import { CycleSummaryMobile } from "@/modules/cycles/ui/components/cycle-summary/mobile";
-import {
-    CYCLE_STATUS_TONE_MAP,
-    CYCLE_SUMMARY_LABELS,
-} from "@/modules/cycles/ui/components/cycle-summary/labels";
+import { CYCLE_STATUS_TONE_MAP } from "@/modules/cycles/ui/components/cycle-summary/labels";
 import { CycleStatementMobileProps } from "../types";
 
 export function CycleStatementMobileView({
@@ -34,11 +30,9 @@ export function CycleStatementMobileView({
     onNavigate,
     onOpenFilters,
     sentinelRef,
-    scope,
-    onSelectEntry,
+    summaryLabels,
+    onSelectItem,
 }: CycleStatementMobileProps) {
-    const labels = useMemo(() => CYCLE_SUMMARY_LABELS[scope], [scope]);
-
     const statusInfo = useMemo(() => {
         if (!cycleDetail) {
             return { label: "Carregando...", tone: "neutral" as const };
@@ -86,7 +80,7 @@ export function CycleStatementMobileView({
 
             {/* 2. Resumo de Valores e Metadados (Full-Bleed) */}
             <CycleSummaryMobile
-                labels={labels}
+                labels={summaryLabels}
                 total={cycleDetail?.totalAmount ?? 0}
                 paid={cycleDetail?.paidAmount ?? 0}
                 open={cycleDetail?.remainingAmount ?? 0}
@@ -163,16 +157,15 @@ export function CycleStatementMobileView({
                         error={movementsError}
                     />
                 ) : (
-                    <MovementEntryList
-                        entries={items}
-                        scope={scope}
+                    <StatementList
+                        items={items}
                         isLoading={isLoadingMovements}
                         isLoadingMore={isLoadingMore}
                         hasMore={hasMore}
                         hasFilters={activeFilterCount > 0}
                         onClearFilters={clearFilters}
                         sentinelRef={sentinelRef}
-                        onSelectEntry={onSelectEntry}
+                        onSelectItem={onSelectItem}
                     />
                 )}
             </div>

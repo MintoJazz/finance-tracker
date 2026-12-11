@@ -6,14 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Toggle } from "@/components/ui/toggle";
 import { ErrorView } from "@/components/error-view";
 import { formatDate } from "@/lib/formatters";
-import { WalletMovementSearch } from "@/modules/movements/ui/components/wallet-movement-search";
-import { MovementEntryTable } from "@/modules/movements/ui/components/movement-entry-table";
+import { StatementTable, WalletMovementSearch } from "@/modules/movements/ui";
 import { CycleNavigatorDesktop } from "@/modules/cycles/ui/components/cycle-navigator/desktop";
 import { CycleSummaryDesktop } from "@/modules/cycles/ui/components/cycle-summary/desktop";
-import {
-    CYCLE_STATUS_TONE_MAP,
-    CYCLE_SUMMARY_LABELS,
-} from "@/modules/cycles/ui/components/cycle-summary/labels";
+import { CYCLE_STATUS_TONE_MAP } from "@/modules/cycles/ui/components/cycle-summary/labels";
 import { CycleStatementDesktopProps } from "../types";
 
 export function CycleStatementDesktopView<TContext = unknown>({
@@ -29,12 +25,10 @@ export function CycleStatementDesktopView<TContext = unknown>({
     clearFilters,
     onNavigate,
     paginationContext,
-    scope,
+    summaryLabels,
     rowActions,
     actionContext,
 }: CycleStatementDesktopProps<TContext>) {
-    const labels = useMemo(() => CYCLE_SUMMARY_LABELS[scope], [scope]);
-
     const statusInfo = useMemo(() => {
         if (!cycleDetail) {
             return { label: "Carregando...", tone: "neutral" as const };
@@ -82,7 +76,7 @@ export function CycleStatementDesktopView<TContext = unknown>({
 
             {/* 2. Resumo de Valores e Metadados (Solto) */}
             <CycleSummaryDesktop
-                labels={labels}
+                labels={summaryLabels}
                 total={cycleDetail?.totalAmount ?? 0}
                 paid={cycleDetail?.paidAmount ?? 0}
                 open={cycleDetail?.remainingAmount ?? 0}
@@ -143,9 +137,8 @@ export function CycleStatementDesktopView<TContext = unknown>({
                         error={movementsError}
                     />
                 ) : (
-                    <MovementEntryTable
+                    <StatementTable
                         data={movementsData}
-                        scope={scope}
                         isLoading={isLoadingMovements}
                         paginationContext={paginationContext}
                         hasFilters={activeFilterCount > 0}

@@ -3,11 +3,7 @@
 import React from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { WalletMovement } from "@/modules/movements/models/wallet-movement.schema";
 import { MovementListSkeleton } from "../skeletons/movement-list-skeleton";
-import WalletMovementActionsDrawer, {
-    MovementActionContext,
-} from "../wallet-movements-actions-menu";
 
 interface MovementListRootProps {
     children: React.ReactNode;
@@ -77,31 +73,8 @@ export function MovementListSentinel({
     );
 }
 
-interface MovementListActionsDrawerProps {
-    movement: WalletMovement | null;
-    onOpenChange: (open: boolean) => void;
-    context?: MovementActionContext;
-}
-
-export function MovementListActionsDrawer({
-    movement,
-    onOpenChange,
-    context,
-}: MovementListActionsDrawerProps) {
-    return (
-        <WalletMovementActionsDrawer
-            open={!!movement}
-            onOpenChange={onOpenChange}
-            movement={movement}
-            context={context}
-            trigger={null}
-        />
-    );
-}
-
 export const MovementList = Object.assign(MovementListRoot, {
     Content: MovementListContent,
     Sentinel: MovementListSentinel,
-    ActionsDrawer: MovementListActionsDrawer,
     Skeleton: MovementListSkeleton,
 });
