@@ -1,11 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { ActionsDrawer } from "@/components/actions/drawer";
-import { DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { formatCivilDate } from "@/lib/formatters";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
-import { CycleList } from "@/modules/cycles/ui";
+import { CycleItemActionsDrawer, CycleList } from "@/modules/cycles/ui";
 import { ErrorView } from "@/components/error-view";
 import { Card, CardContent } from "@/components/ui/card";
 import { FilterBadgesCarousel } from "@/components/filter-badges-carousel";
@@ -147,35 +144,18 @@ export default function RecurrenceProfileViewMobile({
                 />
             </div>
 
-            {/* Gaveta de ações do ciclo tocado */}
-            <ActionsDrawer
-                open={Boolean(activeCycle)}
+            {/* Gaveta do ciclo tocado: resumo completo + ações */}
+            <CycleItemActionsDrawer
+                item={activeCycle}
+                actions={RECURRENCE_CYCLE_ACTIONS}
+                amountLabel="Valor previsto"
+                context={{
+                    ...actionContext,
+                    onViewCycle: actionContext.onViewCycle ?? onSelectCycle,
+                }}
                 onOpenChange={(open) => {
                     if (!open) setActiveCycle(null);
                 }}
-                actions={activeCycle ? RECURRENCE_CYCLE_ACTIONS : []}
-                context={
-                    activeCycle
-                        ? {
-                              ...actionContext,
-                              onViewCycle: actionContext.onViewCycle ?? onSelectCycle,
-                              item: activeCycle,
-                          }
-                        : undefined
-                }
-                header={
-                    activeCycle ? (
-                        <DrawerHeader className="text-left px-5 pt-4 pb-2 border-b border-border/40">
-                            <DrawerTitle className="text-base font-semibold">
-                                {activeCycle.title}
-                            </DrawerTitle>
-                            <DrawerDescription className="text-xs text-muted-foreground">
-                                Período: {formatCivilDate(activeCycle.from)} a{" "}
-                                {formatCivilDate(activeCycle.to)}
-                            </DrawerDescription>
-                        </DrawerHeader>
-                    ) : null
-                }
             />
 
             {/* Drawer de Filtros de Ciclo Mobile */}

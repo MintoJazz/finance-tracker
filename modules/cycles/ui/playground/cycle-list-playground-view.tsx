@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 import { CycleList } from "../components/cycle-list";
 import { CycleTable } from "../components/cycle-table";
+import { CycleItemActionsDrawer } from "../components/cycle-item-drawer";
 
 type ViewportMode = "desktop" | "mobile";
 /** Qual lista de exemplo carregar. Só escolhe os dados: os componentes não recebem contexto. */
@@ -136,7 +137,16 @@ export function CycleListPlaygroundView() {
                     {viewport === "desktop" ? (
                         <CycleTable items={items} rowActions={ROW_ACTIONS} onSelectItem={setSelected} />
                     ) : (
-                        <CycleList items={items} onSelectItem={setSelected} />
+                        <>
+                            <CycleList items={items} onSelectItem={setSelected} />
+                            <CycleItemActionsDrawer
+                                item={selected}
+                                actions={ROW_ACTIONS}
+                                onOpenChange={(open) => {
+                                    if (!open) setSelected(null);
+                                }}
+                            />
+                        </>
                     )}
                 </div>
                 <pre className="text-[11px] leading-relaxed rounded-xl border border-border bg-muted/30 p-3 overflow-auto max-h-[70vh]">

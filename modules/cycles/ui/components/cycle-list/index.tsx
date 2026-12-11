@@ -15,7 +15,10 @@ export interface CycleListProps {
     className?: string;
 }
 
-/** Lista canônica de ciclos (mobile), alimentada só pelo `CycleListItem` (DIR-FE-022). */
+/**
+ * Lista canônica de ciclos (mobile), alimentada só pelo `CycleListItem` (DIR-FE-022).
+ * A linha é enxuta; o resumo completo do ciclo fica na `CycleItemActionsDrawer` aberta pelo toque (DIR-UX-011).
+ */
 export function CycleList({
     items,
     hasFilters = false,

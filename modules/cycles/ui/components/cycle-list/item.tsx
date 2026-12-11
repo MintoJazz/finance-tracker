@@ -17,7 +17,7 @@ import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 import { resolveRelatedLabel, STATUS_TEXT_CLASSES } from "../../themes/cycle-status";
-import { CycleAmounts } from "./amounts";
+import { AmountSpan } from "@/components/amount-span";
 import { CycleStatusText } from "./status";
 
 export interface CycleListRowProps {
@@ -63,7 +63,8 @@ export function CycleListRow({ item, onSelect, className }: CycleListRowProps) {
                 </ListItemFooterLeft>
 
                 <ListItemFooterRight>
-                    <CycleAmounts item={item} />
+                    {/* Só o valor principal: pago e transferido ficam no resumo da gaveta (DIR-UX-011). */}
+                    <AmountSpan amount={item.amount} isCancelled={isProjected} />
                 </ListItemFooterRight>
             </ListItemFooter>
         </ListItem>
