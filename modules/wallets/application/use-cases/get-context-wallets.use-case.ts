@@ -2,7 +2,7 @@ import { PageRequest } from "@/types/pagination.types";
 import { IWalletQueries } from "../interfaces/wallet-queries.interface";
 import { BaseFilter } from "@/types/filters.types";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { failure, success } from "@/types/result.types";
 
 export interface GetContextWalletsUseCaseDTO {

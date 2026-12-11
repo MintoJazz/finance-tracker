@@ -1,5 +1,5 @@
 import { endOfMonth, startOfMonth } from "date-fns";
-import type { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type {
   CategoryTreeDTO,

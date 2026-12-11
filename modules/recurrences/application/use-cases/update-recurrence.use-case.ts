@@ -1,4 +1,4 @@
-import type { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { CategoryDomainError } from "@/modules/categories/application/policies/category.policy";
 import { resolveSubcategoryId } from "@/modules/categories/application/services/category-classification.resolver";

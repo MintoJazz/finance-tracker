@@ -1,4 +1,4 @@
-import type { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";

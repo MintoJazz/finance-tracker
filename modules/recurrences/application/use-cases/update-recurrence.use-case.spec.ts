@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type { CategoryEntity, CategoryItem } from "@/modules/categories/models/category.schema";
 import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";

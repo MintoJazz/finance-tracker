@@ -1,6 +1,6 @@
 import { addDays, format, parseISO, startOfDay, subDays } from "date-fns";
 import { BalanceType, CycleFrequency } from "@/prisma/generated/prisma/client";
-import { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, Result, success } from "@/types/result.types";
 import {

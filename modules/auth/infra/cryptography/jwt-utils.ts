@@ -1,13 +1,10 @@
 import { SignJWT, jwtVerify } from "jose";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 
 const SECRET_KEY = new TextEncoder().encode(
     process.env.JWT_SECRET || "chave-secreta-temporaria-para-desenvolvimento-local"
 );
 
-export type SessionPayload = {
-    partyId: number;
-    contextId: number;
-};
 
 export async function encryptToken(payload: SessionPayload): Promise<string> {
     return new SignJWT(payload)

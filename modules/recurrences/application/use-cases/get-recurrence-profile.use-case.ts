@@ -1,4 +1,4 @@
-import { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success, Result } from "@/types/result.types";
 import type { RecurrenceProfile } from "../../models/schemas/recurrence-profile.schema";

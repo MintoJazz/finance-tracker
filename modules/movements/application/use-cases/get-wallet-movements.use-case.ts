@@ -1,5 +1,5 @@
 import { Page, PageRequest } from "@/types/pagination.types";
-import { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { failure, Result, success } from "@/types/result.types";
 import { WalletMovementFilters } from "@/modules/movements/models/wallet-movement.schema";
 import { MovementEntry } from "@/modules/movements/models/movement-entry.schema";

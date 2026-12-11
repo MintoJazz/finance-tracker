@@ -1,5 +1,5 @@
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { failure, Result, success } from "@/types/result.types";
 import { CardProfile } from "../../models/card-profile.schema";
 import { ICardQueries } from "../interfaces/card-queries.interface";

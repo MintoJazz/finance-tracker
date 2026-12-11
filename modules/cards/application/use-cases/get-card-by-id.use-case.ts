@@ -1,6 +1,6 @@
 import { ICardQueries } from "../interfaces/card-queries.interface";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { failure, success } from "@/types/result.types";
 
 export interface GetCardByIdUseCaseDTO {

@@ -1,4 +1,4 @@
-import { SessionPayload } from "@/modules/auth/infra/cryptography/jwt-utils";
+import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { Result } from "@/types/result.types";
 
 export interface SpaceAccessPermissions {
