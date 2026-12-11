@@ -83,14 +83,14 @@ export function useRecurrenceProfileDesktop({
             onViewCycle: (cycle) => {
                 toast.add({
                     type: "info",
-                    title: cycle.label,
+                    title: cycle.title,
                     description: `Período: ${cycle.from} a ${cycle.to}. O extrato detalhado do ciclo será implementado nas próximas etapas.`,
                 });
             },
             onSettleCycle: (cycle) => {
                 toast.add({
                     type: "info",
-                    title: `Liquidar ${cycle.label}`,
+                    title: `Liquidar ${cycle.title}`,
                     description:
                         "O registro de quitação/baixa do ciclo estará disponível em breve.",
                 });

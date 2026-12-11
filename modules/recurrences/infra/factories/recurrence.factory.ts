@@ -5,6 +5,9 @@ import { IContextMemberRepository } from "@/modules/space/application/interfaces
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
 import { ICycleQueries } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
 import { CyclePrismaQueries } from "@/modules/cycles/infra/repositories/cycle-prisma.queries";
+import { CycleAggregationPrismaFetcher } from "@/modules/cycles/infra/repositories/cycle-aggregation-prisma.fetcher";
+import { IRecurrenceCycleListQueries } from "../../application/interfaces/recurrence-cycle-list-queries.interface";
+import { RecurrenceCycleListPrismaQueries } from "../repositories/recurrence-cycle-list-prisma.queries";
 import { IRecurrenceQueries } from "../../application/interfaces/recurrence-queries.interface";
 import { GetContextRecurrencesUseCase } from "../../application/use-cases/get-context-recurrences.use-case";
 import { GetRecurrenceProfileUseCase } from "../../application/use-cases/get-recurrence-profile.use-case";
@@ -28,6 +31,8 @@ export class RecurrenceFactory {
         new RecurrencePrismaQueries();
     private static readonly cycleQueries: ICycleQueries =
         new CyclePrismaQueries(prisma);
+    private static readonly cycleListQueries: IRecurrenceCycleListQueries =
+        new RecurrenceCycleListPrismaQueries(new CycleAggregationPrismaFetcher(prisma));
     private static readonly categoryQueries: ICategoryQueries =
         new CategoryPrismaQueries();
     private static readonly recurrenceRepository: IRecurrenceRepository =
@@ -56,6 +61,7 @@ export class RecurrenceFactory {
         new GetRecurrenceCyclesUseCase(
             this.makeGetRecurrenceProfileUseCase(),
             this.cycleQueries,
+            this.cycleListQueries,
             this.spaceAccessProvider
         );
 

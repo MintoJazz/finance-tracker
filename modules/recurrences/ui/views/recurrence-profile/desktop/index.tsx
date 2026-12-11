@@ -7,11 +7,14 @@ import { ErrorView } from "@/components/error-view";
 import { RecurrenceProfileCard } from "@/modules/recurrences/ui/components/recurrence-profile-card";
 import { RecurrenceCycleNavigatorDesktop } from "@/modules/recurrences/ui/components/recurrence-cycle-navigator";
 import { RecurrenceCycleSidebarFilter } from "@/modules/recurrences/ui/components/recurrence-cycle-filter";
-import { RecurrenceCycleTable } from "@/modules/recurrences/ui/components/recurrence-cycle-table";
+import { CycleTable } from "@/modules/cycles/ui";
 import { ArchiveRecurrenceModalViewDesktop } from "../../archive-recurrence-modal";
 import { RestoreRecurrenceModalViewDesktop } from "../../restore-recurrence-modal";
 import { useGlobalActions } from "@/components/global-actions";
-import { RECURRENCE_PROFILE_ACTIONS } from "@/modules/recurrences/ui/menu-actions";
+import {
+    RECURRENCE_CYCLE_ACTIONS,
+    RECURRENCE_PROFILE_ACTIONS,
+} from "@/modules/recurrences/ui/menu-actions";
 import type { RecurrenceProfileDesktopProps } from "../types";
 
 export function RecurrenceProfileDesktopView({
@@ -106,12 +109,13 @@ export function RecurrenceProfileDesktopView({
                         )}
 
                         {/* Tabela de Ciclos */}
-                        <RecurrenceCycleTable
-                            cycles={cycles}
+                        <CycleTable
+                            items={cycles}
+                            rowActions={RECURRENCE_CYCLE_ACTIONS}
                             actionContext={actionContext}
+                            onSelectItem={actionContext.onViewCycle}
                             hasFilters={activeFilterBadges.length > 0}
                             onClearFilters={clearFilters}
-                            isLoading={isLoadingCycles}
                         />
                     </div>
                 </main>

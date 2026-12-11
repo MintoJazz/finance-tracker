@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/formatters";
 import { StatementList, WalletMovementSearch } from "@/modules/movements/ui";
 import { CycleNavigatorMobile } from "@/modules/cycles/ui/components/cycle-navigator/mobile";
 import { CycleSummaryMobile } from "@/modules/cycles/ui/components/cycle-summary/mobile";
-import { CYCLE_STATUS_TONE_MAP } from "@/modules/cycles/ui/components/cycle-summary/labels";
+import { CYCLE_STATUS_THEME } from "@/modules/cycles/ui/themes/cycle-status";
 import { CycleStatementMobileProps } from "../types";
 
 export function CycleStatementMobileView({
@@ -37,12 +37,8 @@ export function CycleStatementMobileView({
         if (!cycleDetail) {
             return { label: "Carregando...", tone: "neutral" as const };
         }
-        return (
-            CYCLE_STATUS_TONE_MAP[cycleDetail.status] ?? {
-                label: cycleDetail.status,
-                tone: "neutral" as const,
-            }
-        );
+        const { label, tone } = CYCLE_STATUS_THEME[cycleDetail.status];
+        return { label, tone };
     }, [cycleDetail]);
 
     const formattedPeriod = useMemo(() => {

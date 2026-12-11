@@ -32,10 +32,6 @@ export async function getRecurrenceCyclesAction(
             `[getRecurrenceCyclesAction] Erro ao buscar ciclos para recorrência ${balanceId}:`,
             error
         );
-        return failure(
-            error instanceof Error
-                ? error.message
-                : "Erro inesperado ao buscar ciclos da recorrência."
-        );
+        return failure("Erro inesperado ao buscar ciclos da recorrência.");
     }
 }

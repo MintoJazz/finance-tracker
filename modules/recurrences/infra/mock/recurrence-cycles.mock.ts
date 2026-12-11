@@ -441,6 +441,17 @@ export function generateMockRecurrenceCycles(
 
     return {
         horizon,
-        cycles: filteredCycles,
+        cycles: filteredCycles.map((c) => ({
+            from: c.from,
+            to: c.to,
+            dueDate: typeof c.dueDate === "string" ? c.dueDate : format(c.dueDate, "yyyy-MM-dd"),
+            title: c.label,
+            status: c.status,
+            amount: c.totalAmount,
+            paid: c.paidAmount,
+            transferred: null,
+            remaining: c.remainingAmount,
+            related: null,
+        })),
     };
 }

@@ -19,7 +19,7 @@ import { CardProfileSkeleton } from "@/modules/cards/ui/components/card-profile/
 import { ArchiveCardModalViewMobile } from "../../archive-card-modal";
 import { RestoreCardModalViewMobile } from "../../restore-card-modal";
 import { MovementFilter, MovementFilterDrawer } from "@/modules/movements/ui";
-import { CycleStatementMobileView } from "@/modules/cycles/ui/views/cycle-statement/mobile";
+import { CycleStatementMobileView } from "@/modules/cycles/ui";
 import { CardProfileMobileProps } from "../types";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
 

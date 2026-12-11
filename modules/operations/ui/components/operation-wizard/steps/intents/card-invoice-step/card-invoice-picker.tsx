@@ -4,11 +4,11 @@ import * as React from "react"
 import { formatDate, formatMoney } from "@/lib/formatters"
 import { cn } from "@/lib/utils"
 import type { CycleOption } from "@/modules/cycles/models/cycle-option.schema"
-import { getCardInvoiceOptionsAction } from "@/modules/cycles/ui/actions/get-card-invoice-options.action"
 import {
-  CYCLE_STATUS_TONE_MAP,
+  CYCLE_STATUS_THEME,
   STATUS_BADGE_CLASSES,
-} from "@/modules/cycles/ui/components/cycle-summary/labels"
+  getCardInvoiceOptionsAction,
+} from "@/modules/cycles/ui"
 import type { ChooseCardInvoiceIntentSlice } from "@/modules/operations/models/intents/choose-card-invoice.schema"
 import {
   EntityPicker,
@@ -212,10 +212,7 @@ export function CardInvoicePicker({
   const items = React.useMemo<EntityPickerItem<string>[]>(
     () =>
       options.map((opt) => {
-        const statusInfo = CYCLE_STATUS_TONE_MAP[opt.status] ?? {
-          label: opt.status,
-          tone: "neutral" as const,
-        }
+        const statusInfo = CYCLE_STATUS_THEME[opt.status]
         const badgeClass =
           STATUS_BADGE_CLASSES[statusInfo.tone] ?? STATUS_BADGE_CLASSES.neutral
         const dueIso = toIsoDateString(opt.dueDate)

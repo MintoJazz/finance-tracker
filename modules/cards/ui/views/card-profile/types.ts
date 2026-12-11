@@ -9,7 +9,7 @@ import { CardActionContext } from "@/modules/cards/ui/components/card-actions-dr
 import {
     CycleStatementDesktopProps,
     CycleStatementMobileProps,
-} from "@/modules/cycles/ui/views/cycle-statement/types";
+} from "@/modules/cycles/ui";
 
 export interface CardProfileInput {
     cardId: number;

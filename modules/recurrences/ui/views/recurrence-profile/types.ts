@@ -1,6 +1,6 @@
 import type { DateRange } from "react-day-picker";
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
-import type { CycleItem } from "@/modules/cycles/models/cycle-item.schema";
+import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 import type {
     MacroHorizonInfo,
     RecurrenceCycleFilters,
@@ -24,7 +24,7 @@ export interface RecurrenceProfileDesktopProps {
     profileError: string | null;
     reloadProfile: () => Promise<void>;
     horizon: MacroHorizonInfo;
-    cycles: CycleItem[];
+    cycles: CycleListItem[];
     isLoadingCycles: boolean;
     cyclesError: string | null;
     filters: RecurrenceCycleFilters;
@@ -61,7 +61,7 @@ export interface RecurrenceProfileMobileProps {
     profileError: string | null;
     reloadProfile: () => Promise<void>;
     horizon: MacroHorizonInfo;
-    cycles: CycleItem[];
+    cycles: CycleListItem[];
     isLoadingCycles: boolean;
     cyclesError: string | null;
     filters: RecurrenceCycleFilters;
@@ -92,5 +92,5 @@ export interface RecurrenceProfileMobileProps {
     onRestoreRecurrence?: () => void;
     restoreContext: RestoreRecurrenceModalProps;
     onOpenRecurrenceActions?: () => void;
-    onSelectCycle?: (cycle: CycleItem) => void;
+    onSelectCycle?: (cycle: CycleListItem) => void;
 }

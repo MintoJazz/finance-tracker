@@ -1,6 +1,5 @@
 import {
     endOfDay,
-    format,
     getQuarter,
     getYear,
     parseISO,
@@ -11,11 +10,11 @@ import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success, Result } from "@/types/result.types";
 import { civilToLocalMidnight } from "@/modules/agreements/application/services/civil-date";
-import { formatDate, toCivilDate } from "@/lib/formatters";
+import { formatDate } from "@/lib/formatters";
 import type { ICycleQueries } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
+import type { IRecurrenceCycleListQueries } from "../interfaces/recurrence-cycle-list-queries.interface";
 import { CycleHorizonCalculator } from "@/modules/cycles/application/services/cycle-horizon.calculator";
 import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
-import type { CycleItem } from "@/modules/cycles/models/cycle-item.schema";
 import type { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
 import type {
     MacroHorizonInfo,
@@ -37,6 +36,7 @@ export class GetRecurrenceCyclesUseCase {
     constructor(
         private readonly getRecurrenceProfileUseCase: GetRecurrenceProfileUseCase,
         private readonly cycleQueries: ICycleQueries,
+        private readonly cycleListQueries: IRecurrenceCycleListQueries,
         private readonly spaceAccessProvider: ISpaceAccessProvider
     ) {}
 
@@ -204,11 +204,11 @@ export class GetRecurrenceCyclesUseCase {
                 mappedStatuses = ["PENDING", "PARTIAL", "OPEN"];
             }
 
-            // 6. Buscar agregações das vigências com CyclePrismaQueries
+            // 6. Buscar os ciclos já projetados no contrato canônico (DIR-ARQ-013)
             const balanceType: BalanceType =
                 recurrence.direction === "CREDIT" ? "RECEIVABLE" : "PAYABLE";
 
-            const aggregatedRows = await this.cycleQueries.aggregateCycles({
+            const cycles = await this.cycleListQueries.list({
                 balanceId,
                 contextId: session.contextId,
                 balanceType,
@@ -218,33 +218,6 @@ export class GetRecurrenceCyclesUseCase {
                 includeProjected: filters.includeProjected !== false,
                 statuses: mappedStatuses,
             });
-
-            // 7. Mapear para CycleItemSchema
-            // Colunas `date` do Postgres chegam como meia-noite UTC; formatar no fuso local deslocaria -1 dia.
-            const civil = (d: Date) => format(toCivilDate(d), "yyyy-MM-dd");
-            const cycles: CycleItem[] = aggregatedRows.map((row) => ({
-                from: civil(row.from),
-                to: civil(row.to),
-                dueDate: civil(row.dueDate),
-                closingDate: row.closingDate
-                    ? civil(row.closingDate)
-                    : null,
-                label: row.label,
-                status: row.status,
-                totalAmount: row.totalAmount,
-                paidAmount: row.paidAmount,
-                remainingAmount: row.remainingAmount,
-                isOverdue: row.isOverdue,
-                settlementDate: row.settlementDate
-                    ? civil(row.settlementDate)
-                    : null,
-                movementsCount: row.movementsCount,
-                balanceId: recurrence.balanceId,
-                balanceName: recurrence.name,
-                balanceType,
-                agreementId: recurrence.balanceId,
-                referenceDate: civil(row.from),
-            }));
 
             return success({
                 horizon,
@@ -256,9 +229,7 @@ export class GetRecurrenceCyclesUseCase {
                 error
             );
             return failure(
-                error instanceof Error
-                    ? error.message
-                    : "Ocorreu um erro interno ao processar os ciclos da recorrência."
+                "Ocorreu um erro interno ao processar os ciclos da recorrência."
             );
         }
     }

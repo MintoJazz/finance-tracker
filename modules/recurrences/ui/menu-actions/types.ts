@@ -1,5 +1,5 @@
 import type { Action } from "@/types/actions.types";
-import type { CycleItem } from "@/modules/cycles/models/cycle-item.schema";
+import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 
 export interface RecurrenceActionTarget {
     balanceId: number;
@@ -36,12 +36,12 @@ export type RecurrenceItemActionContext<
 } & RecurrenceActionContext;
 
 export interface RecurrenceCycleActionContext {
-    onViewCycle?(cycle: CycleItem): void;
-    onSettleCycle?(cycle: CycleItem): void;
+    onViewCycle?(cycle: CycleListItem): void;
+    onSettleCycle?(cycle: CycleListItem): void;
 }
 
 export type RecurrenceCycleItemActionContext = {
-    item: CycleItem;
+    item: CycleListItem;
 } & RecurrenceCycleActionContext;
 
 export type RecurrenceOverviewAction = Action<RecurrenceOverviewActionContext>;

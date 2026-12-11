@@ -1,0 +1,52 @@
+"use client";
+
+import React from "react";
+import { cn } from "@/lib/utils";
+import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import { CycleListRow } from "./item";
+import { CycleListEmpty } from "./empty";
+
+export interface CycleListProps {
+    items: CycleListItem[];
+    hasFilters?: boolean;
+    onClearFilters?: () => void;
+    /** Toque na linha. As ações por ciclo são de quem usa a lista. */
+    onSelectItem?: (item: CycleListItem) => void;
+    className?: string;
+}
+
+/** Lista canônica de ciclos (mobile), alimentada só pelo `CycleListItem` (DIR-FE-022). */
+export function CycleList({
+    items,
+    hasFilters = false,
+    onClearFilters,
+    onSelectItem,
+    className,
+}: CycleListProps) {
+    if (items.length === 0) {
+        return (
+            <div className={cn("w-full px-4", className)}>
+                <CycleListEmpty hasFilters={hasFilters} onClearFilters={onClearFilters} className="my-2" />
+            </div>
+        );
+    }
+
+    return (
+        <div
+            className={cn(
+                "w-full flex flex-col divide-y divide-border/60 border-b border-border/60",
+                className
+            )}
+        >
+            {items.map((item) => (
+                <CycleListRow
+                    key={`${item.from}_${item.to}`}
+                    item={item}
+                    onSelect={onSelectItem ? () => onSelectItem(item) : undefined}
+                />
+            ))}
+        </div>
+    );
+}
+
+export default CycleList;

@@ -1,4 +1,4 @@
-export type CycleStatusTone = "destructive" | "amber" | "emerald" | "neutral";
+import type { CycleStatusTone } from "../../themes/cycle-status";
 
 export interface CycleNavigatorStatus {
     label: string;

@@ -84,14 +84,14 @@ export function useRecurrenceProfileMobile({
             onViewCycle: (cycle) => {
                 toast.add({
                     type: "info",
-                    title: cycle.label,
+                    title: cycle.title,
                     description: `Período: ${cycle.from} a ${cycle.to}.`,
                 });
             },
             onSettleCycle: (cycle) => {
                 toast.add({
                     type: "info",
-                    title: `Liquidar ${cycle.label}`,
+                    title: `Liquidar ${cycle.title}`,
                     description:
                         "O registro de quitação/baixa do ciclo estará disponível em breve.",
                 });
@@ -153,7 +153,7 @@ export function useRecurrenceProfileMobile({
     const onSelectCycle = (cycle: (typeof cycles)[number]) => {
         toast.add({
             type: "info",
-            title: cycle.label,
+            title: cycle.title,
             description: `Vencimento: ${cycle.dueDate}. Status: ${cycle.status}.`,
         });
     };

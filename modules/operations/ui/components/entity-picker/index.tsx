@@ -22,7 +22,7 @@ import {
 import { cn } from "@/lib/utils"
 import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon"
 import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge"
-import { STATUS_BADGE_CLASSES } from "@/modules/cycles/ui/components/cycle-summary/labels"
+import { STATUS_BADGE_CLASSES } from "@/modules/cycles/ui"
 import type { EntityPickerProps } from "./types"
 
 /**

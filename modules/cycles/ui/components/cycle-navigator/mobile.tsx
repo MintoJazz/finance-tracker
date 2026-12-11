@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CycleNavigatorProps } from "./types";
-import { STATUS_BADGE_CLASSES } from "../cycle-summary/labels";
+import { STATUS_BADGE_CLASSES } from "../../themes/cycle-status";
 
 export function CycleNavigatorMobile({
     title,

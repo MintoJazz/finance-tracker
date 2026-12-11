@@ -5,10 +5,13 @@ import { format } from "date-fns";
 import { success } from "@/types/result.types";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type {
+    AggregateCyclesParams,
     AggregatedCycleRow,
     FindCycleRulesInWindowParams,
     ICycleQueries,
 } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
+import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { IRecurrenceCycleListQueries } from "../interfaces/recurrence-cycle-list-queries.interface";
 import type { CycleRuleRecord } from "@/modules/cycles/application/services/cycle-engine.registry";
 import type { RecurrenceProfile } from "../../models/schemas/recurrence-profile.schema";
 import { GetRecurrenceProfileUseCase } from "./get-recurrence-profile.use-case";
@@ -87,6 +90,28 @@ describe("GetRecurrenceCyclesUseCase", () => {
         ...overrides,
     });
 
+    const mockListItem: CycleListItem = {
+        from: "2026-01-01",
+        to: "2026-01-31",
+        dueDate: "2026-01-12",
+        title: "Janeiro 2026",
+        status: "PAID",
+        amount: 12990,
+        paid: 12990,
+        transferred: null,
+        remaining: 0,
+        related: null,
+    };
+
+    const createListQueries = (
+        onList?: (params: AggregateCyclesParams) => void
+    ): IRecurrenceCycleListQueries => ({
+        list: async (params) => {
+            onList?.(params);
+            return [mockListItem];
+        },
+    });
+
     const createAccessProvider = (canView = true): ISpaceAccessProvider => ({
         execute: async () =>
             success({
@@ -108,6 +133,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
         const useCase = new GetRecurrenceCyclesUseCase(
             createMockProfileUseCase(),
             createMockQueries(),
+            createListQueries(),
             createAccessProvider(false)
         );
 
@@ -135,6 +161,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
         const useCase = new GetRecurrenceCyclesUseCase(
             createMockProfileUseCase(mockProfileTerm),
             queries,
+            createListQueries(),
             createAccessProvider(true)
         );
 
@@ -158,6 +185,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
         const useCase = new GetRecurrenceCyclesUseCase(
             createMockProfileUseCase(mockProfileContinuous),
             createMockQueries(),
+            createListQueries(),
             createAccessProvider(true)
         );
 
@@ -184,6 +212,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
         const useCase = new GetRecurrenceCyclesUseCase(
             createMockProfileUseCase(mockProfileContinuous),
             createMockQueries(),
+            createListQueries(),
             createAccessProvider(true)
         );
 
@@ -229,6 +258,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
                         return [];
                     },
                 }),
+                createListQueries(),
                 createAccessProvider(true)
             );
 
@@ -260,6 +290,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
         const useCase = new GetRecurrenceCyclesUseCase(
             createMockProfileUseCase(mockProfileContinuous),
             queries,
+            createListQueries(),
             createAccessProvider(true)
         );
 
@@ -276,33 +307,74 @@ describe("GetRecurrenceCyclesUseCase", () => {
         }
     });
 
-    it("mapeia as linhas agregadas para CycleItem corretamente", async () => {
+    it("pede à porta da lista as janelas do horizonte, o tipo da conta e o filtro de situação", async () => {
+        let captured: AggregateCyclesParams | undefined;
         const useCase = new GetRecurrenceCyclesUseCase(
             createMockProfileUseCase(mockProfileContinuous),
             createMockQueries(),
+            createListQueries((params) => {
+                captured = params;
+            }),
+            createAccessProvider(true)
+        );
+
+        await useCase.execute({
+            session: mockSession,
+            balanceId: 42,
+            filters: { status: "PAID" },
+            today: new Date("2026-06-15"),
+        });
+
+        assert.ok(captured);
+        assert.equal(captured.balanceId, 42);
+        assert.equal(captured.contextId, 100);
+        assert.equal(captured.balanceType, "PAYABLE");
+        assert.deepEqual(captured.statuses, ["PAID", "SETTLED"]);
+        assert.ok(captured.windows.length > 0);
+    });
+
+    it("devolve os ciclos já projetados pela porta, sem remapear", async () => {
+        const useCase = new GetRecurrenceCyclesUseCase(
+            createMockProfileUseCase(mockProfileContinuous),
+            createMockQueries(),
+            createListQueries(),
             createAccessProvider(true)
         );
 
         const result = await useCase.execute({
             session: mockSession,
             balanceId: 42,
-            filters: {
-                status: "PAID",
-            },
+            filters: {},
             today: new Date("2026-06-15"),
         });
 
         assert.equal(result.success, true);
         if (result.success) {
-            assert.equal(result.data.cycles.length, 1);
-            const cycle = result.data.cycles[0];
-            assert.equal(cycle.label, "Janeiro 2026");
-            assert.equal(cycle.status, "PAID");
-            assert.equal(cycle.totalAmount, 12990);
-            assert.equal(cycle.paidAmount, 12990);
-            assert.equal(cycle.remainingAmount, 0);
-            assert.equal(cycle.balanceId, 42);
-            assert.equal(cycle.balanceName, "Internet Fibra");
+            assert.deepEqual(result.data.cycles, [mockListItem]);
+        }
+    });
+
+    it("erro inesperado vira mensagem genérica", async () => {
+        const useCase = new GetRecurrenceCyclesUseCase(
+            createMockProfileUseCase(mockProfileContinuous),
+            createMockQueries(),
+            { list: async () => { throw new Error("detalhe interno do banco"); } },
+            createAccessProvider(true)
+        );
+        const originalError = console.error;
+        console.error = () => {};
+        try {
+            const result = await useCase.execute({
+                session: mockSession,
+                balanceId: 42,
+                today: new Date("2026-06-15"),
+            });
+            assert.equal(result.success, false);
+            if (!result.success) {
+                assert.doesNotMatch(result.error, /detalhe interno/);
+            }
+        } finally {
+            console.error = originalError;
         }
     });
 });

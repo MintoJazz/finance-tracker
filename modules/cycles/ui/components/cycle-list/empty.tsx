@@ -9,18 +9,17 @@ import {
     EmptyMedia,
     EmptyTitle,
 } from "@/components/ui/empty";
+import { cn } from "@/lib/utils";
 
-interface Props {
+export interface CycleListEmptyProps {
     hasFilters?: boolean;
     onClearFilters?: () => void;
+    className?: string;
 }
 
-export default function EmptyRecurrenceCycleTable({
-    hasFilters = false,
-    onClearFilters,
-}: Props) {
+export function CycleListEmpty({ hasFilters = false, onClearFilters, className }: CycleListEmptyProps) {
     return (
-        <Empty className="rounded-xl border border-border/80 py-8">
+        <Empty className={cn("rounded-xl border border-border/80 py-8", className)}>
             <EmptyHeader>
                 <EmptyMedia variant="icon">
                     <CalendarRange className="size-6 text-muted-foreground" />
@@ -28,8 +27,8 @@ export default function EmptyRecurrenceCycleTable({
                 <EmptyTitle>Nenhum ciclo encontrado</EmptyTitle>
                 <EmptyDescription>
                     {hasFilters
-                        ? "Nenhum ciclo corresponde aos filtros ou busca ativos neste horizonte."
-                        : "Não há ciclos registrados para esta recorrência no período selecionado."}
+                        ? "Nenhum ciclo corresponde aos filtros ativos."
+                        : "Não há ciclos no período."}
                 </EmptyDescription>
             </EmptyHeader>
             {hasFilters && onClearFilters && (
@@ -48,4 +47,3 @@ export default function EmptyRecurrenceCycleTable({
         </Empty>
     );
 }
-

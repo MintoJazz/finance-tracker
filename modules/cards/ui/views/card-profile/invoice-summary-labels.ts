@@ -1,8 +1,7 @@
-/**
- * Vocabulário do resumo do ciclo quando o ciclo é a fatura do cartão.
- * Tipado pela forma (`summaryLabels` do extrato do ciclo) para não importar fundo na UI de `cycles` (DIR-FE-020).
- */
-export const INVOICE_SUMMARY_LABELS = {
+import type { CycleSummaryLabels } from "@/modules/cycles/ui";
+
+/** Vocabulário do resumo do ciclo quando o ciclo é a fatura do cartão. */
+export const INVOICE_SUMMARY_LABELS: CycleSummaryLabels = {
     total: "Total da fatura",
     period: "Ciclo",
     dueDate: "Vencimento",

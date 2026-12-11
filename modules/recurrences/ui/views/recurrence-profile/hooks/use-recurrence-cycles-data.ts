@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CycleItem } from "@/modules/cycles/models/cycle-item.schema";
+import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 import type {
     MacroHorizonInfo,
     RecurrenceCycleFilters,
@@ -17,7 +17,7 @@ export interface UseRecurrenceCyclesDataInput {
 
 export interface UseRecurrenceCyclesDataReturn {
     horizon: MacroHorizonInfo;
-    cycles: CycleItem[];
+    cycles: CycleListItem[];
     isLoadingCycles: boolean;
     cyclesError: string | null;
     reloadCycles: () => Promise<void>;
@@ -49,7 +49,7 @@ export function useRecurrenceCyclesData({
     const [horizon, setHorizon] = useState<MacroHorizonInfo>(
         isMatchingInitial && initialData ? initialData.horizon : DEFAULT_HORIZON
     );
-    const [cycles, setCycles] = useState<CycleItem[]>(
+    const [cycles, setCycles] = useState<CycleListItem[]>(
         isMatchingInitial && initialData ? initialData.cycles : []
     );
     const [isLoadingCycles, setIsLoadingCycles] = useState<boolean>(!isMatchingInitial);
