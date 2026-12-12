@@ -6,6 +6,7 @@ export const MovementEntryTypeSchema = z.enum([
     "PURCHASE",      // Compra (cartão)
     "PROVISION",     // Provisão (contrato)
     "SETTLEMENT",    // Pagamento / Quitação
+    "RECEIPT",       // Recebimento: quitação que entra na conta
     "TRANSFER",      // Transferência entre contas ou cessão de dívida
     "ADJUSTMENT",    // Ajuste
     "REVERSAL",      // Estorno

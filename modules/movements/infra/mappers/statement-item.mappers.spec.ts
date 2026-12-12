@@ -179,6 +179,15 @@ describe("WalletStatementItemMapper", () => {
         assert.deepEqual(item.links[0].period, PERIOD);
     });
 
+    it("cobrança recebida se chama Recebimento e é favorável", () => {
+        const item = toWalletItem(
+            makeRow({ amount: 1000, entryType: "CLAIM_RECEIPT", counterpart: { balanceType: "RECEIVABLE" } })
+        );
+        assert.equal(item.kind, "RECEIPT");
+        assert.equal(item.typeLabel, "Recebimento");
+        assert.equal(item.favorable, true);
+    });
+
     it("sem saber qual é a fatura, o vínculo é só o cartão", () => {
         const item = toWalletItem(
             makeRow({ amount: -1000, entryType: "SETTLEMENT", counterpart: { balanceType: "CREDIT" } })
@@ -250,10 +259,11 @@ describe("Natureza do lançamento por conta (tabela de tipos de cada contexto)",
         }
     });
 
-    it("carteira: quitações, pagamento e recebimento de cobrança são SETTLEMENT", () => {
-        assert.equal(resolveKind(WALLET_ENTRY_TYPES, "SETTLEMENT", "DEBIT"), "SETTLEMENT");
-        assert.equal(resolveKind(WALLET_ENTRY_TYPES, "CLAIM_PAYMENT", "DEBIT"), "SETTLEMENT");
-        assert.equal(resolveKind(WALLET_ENTRY_TYPES, "CLAIM_RECEIPT", "CREDIT"), "SETTLEMENT");
+    it("carteira: quitação é pagamento na saída e recebimento na entrada", () => {
+        for (const entryType of ["SETTLEMENT", "CLAIM_PAYMENT", "CLAIM_RECEIPT"] as const) {
+            assert.equal(resolveKind(WALLET_ENTRY_TYPES, entryType, "DEBIT"), "SETTLEMENT", entryType);
+            assert.equal(resolveKind(WALLET_ENTRY_TYPES, entryType, "CREDIT"), "RECEIPT", entryType);
+        }
     });
 
     it("cartão: lançamento direto, provisão e abertura de cobrança são compra em qualquer lado", () => {

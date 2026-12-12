@@ -151,6 +151,26 @@ const WALLET_ITEMS: MovementListItem[] = [
         ]
     },
     {
+        id: 1010,
+        entryId: 110,
+        date: "2026-11-02",
+        title: "Recebimento Almoço de Diego",
+        kind: "RECEIPT",
+        typeLabel: "Recebimento",
+        effect: "increase",
+        favorable: true,
+        amount: 15000,
+        isReversed: false,
+        links: [
+            {
+                type: "RECEIVABLE",
+                label: "Conta a receber",
+                target: { id: 16, name: "Cobrança Almoço Diego", icon: null, color: null },
+                period: null,
+            },
+        ]
+    },
+    {
         id: 1008,
         entryId: 108,
         date: "2026-11-01",
@@ -201,6 +221,10 @@ const WALLET_TYPE_OPTIONS: MovementTypeOption[] = [
     {
         value: "SETTLEMENT",
         label: "Pagamento"
+    },
+    {
+        value: "RECEIPT",
+        label: "Recebimento"
     },
     {
         value: "ADJUSTMENT",

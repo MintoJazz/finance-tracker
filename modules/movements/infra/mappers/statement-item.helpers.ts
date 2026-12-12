@@ -46,6 +46,7 @@ export const COMMON_TYPE_LABELS: StatementTypeLabels = {
     PURCHASE: "Compra",
     PROVISION: "Provisão",
     SETTLEMENT: "Quitação",
+    RECEIPT: "Recebimento",
     TRANSFER: "Transferência",
     ADJUSTMENT: "Ajuste",
     REVERSAL: "Estorno",

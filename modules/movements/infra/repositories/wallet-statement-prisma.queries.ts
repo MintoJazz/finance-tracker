@@ -1,3 +1,4 @@
+import type { EntryWhereInput } from "@/prisma/generated/prisma/models";
 import type { Page, PageRequest } from "@/types/pagination.types";
 import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
 import type {
@@ -14,6 +15,19 @@ import {
     WALLET_TYPE_LABELS,
     WalletStatementItemMapper,
 } from "../mappers/wallet-statement-item.mapper";
+
+/** Quitação de fatura, compromisso ou cobrança, em qualquer sentido. */
+function settlementEntry(balanceId: number): EntryWhereInput {
+    return {
+        type: { in: ["SETTLEMENT", "CLAIM_PAYMENT", "CLAIM_RECEIPT"] },
+        movements: {
+            some: {
+                balanceId: { not: balanceId },
+                balance: { balanceType: { in: ["CREDIT", "PAYABLE", "RECEIVABLE"] } },
+            },
+        },
+    };
+}
 
 /** Busca do extrato da carteira: período por data de caixa; um filtro por tipo que ela exibe. */
 export const WALLET_STATEMENT_SEARCH: StatementSearch = {
@@ -48,19 +62,9 @@ export const WALLET_STATEMENT_SEARCH: StatementSearch = {
                 },
             },
         }),
-        SETTLEMENT: (balanceId) => ({
-            entry: {
-                type: { in: ["SETTLEMENT", "CLAIM_PAYMENT", "CLAIM_RECEIPT"] },
-                movements: {
-                    some: {
-                        balanceId: { not: balanceId },
-                        balance: {
-                            balanceType: { in: ["CREDIT", "PAYABLE", "RECEIVABLE"] },
-                        },
-                    },
-                },
-            },
-        }),
+        // O sentido vem do sinal do valor, como no mapper (DIR-DB-025)
+        SETTLEMENT: (balanceId) => ({ amount: { lt: 0 }, entry: settlementEntry(balanceId) }),
+        RECEIPT: (balanceId) => ({ amount: { gte: 0 }, entry: settlementEntry(balanceId) }),
         ADJUSTMENT: () => ({
             entry: { type: "ADJUSTMENT" },
         }),

@@ -19,13 +19,16 @@ import {
  * entrada de dinheiro é favorável; a contraparte de custódia é origem ou destino.
  */
 
+/** Quitar é pagar quando o dinheiro sai e receber quando entra. */
+const SETTLEMENT_BY_SIDE = { CREDIT: "RECEIPT", DEBIT: "SETTLEMENT" } as const;
+
 export const WALLET_ENTRY_TYPES: StatementEntryTypes = {
     DIRECT: { CREDIT: "INCOME", DEBIT: "EXPENSE" },
     ACCRUAL: { CREDIT: "INCOME", DEBIT: "EXPENSE" },
     CLAIM_OPENING: { CREDIT: "INCOME", DEBIT: "EXPENSE" },
-    SETTLEMENT: "SETTLEMENT",
-    CLAIM_PAYMENT: "SETTLEMENT",
-    CLAIM_RECEIPT: "SETTLEMENT",
+    SETTLEMENT: SETTLEMENT_BY_SIDE,
+    CLAIM_PAYMENT: SETTLEMENT_BY_SIDE,
+    CLAIM_RECEIPT: SETTLEMENT_BY_SIDE,
     TRANSFER: "TRANSFER",
     ADJUSTMENT: "ADJUSTMENT",
     REVERSAL: "REVERSAL",

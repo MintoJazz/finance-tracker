@@ -43,18 +43,18 @@ describe("Busca do extrato da carteira", () => {
         });
     });
 
-    it("SETTLEMENT: quitação contra cartão, conta a pagar ou a receber", () => {
-        assert.deepEqual(filters.SETTLEMENT?.(BALANCE_ID), {
-            entry: {
-                type: { in: ["SETTLEMENT", "CLAIM_PAYMENT", "CLAIM_RECEIPT"] },
-                movements: {
-                    some: {
-                        balanceId: { not: BALANCE_ID },
-                        balance: { balanceType: { in: ["CREDIT", "PAYABLE", "RECEIVABLE"] } },
-                    },
+    it("SETTLEMENT e RECEIPT: a mesma quitação, separada pelo sinal do valor", () => {
+        const entry = {
+            type: { in: ["SETTLEMENT", "CLAIM_PAYMENT", "CLAIM_RECEIPT"] },
+            movements: {
+                some: {
+                    balanceId: { not: BALANCE_ID },
+                    balance: { balanceType: { in: ["CREDIT", "PAYABLE", "RECEIVABLE"] } },
                 },
             },
-        });
+        };
+        assert.deepEqual(filters.SETTLEMENT?.(BALANCE_ID), { amount: { lt: 0 }, entry });
+        assert.deepEqual(filters.RECEIPT?.(BALANCE_ID), { amount: { gte: 0 }, entry });
     });
 
     it("TRANSFER: transferência para outra conta de custódia", () => {
@@ -75,9 +75,10 @@ describe("Busca do extrato da carteira", () => {
         const options = new WalletStatementPrismaQueries(UNUSED_FETCHER, NO_PERIODS).typeOptions();
         assert.deepEqual(
             options.map((o) => o.value),
-            ["INCOME", "EXPENSE", "TRANSFER", "SETTLEMENT", "ADJUSTMENT", "REVERSAL"]
+            ["INCOME", "EXPENSE", "TRANSFER", "SETTLEMENT", "RECEIPT", "ADJUSTMENT", "REVERSAL"]
         );
         assert.equal(options.find((o) => o.value === "SETTLEMENT")?.label, "Pagamento");
+        assert.equal(options.find((o) => o.value === "RECEIPT")?.label, "Recebimento");
     });
 });
 
