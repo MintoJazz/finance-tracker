@@ -7,6 +7,7 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@/components/ui/drawer"
+import { ErrorView } from "@/components/error-view"
 import {
   OperationWizardContent,
   OperationWizardProvider,
@@ -17,6 +18,7 @@ export default function OperationWizardModalViewMobile({
   isOpen,
   seed,
   options,
+  loadError,
   onClose,
   onOpenChangeComplete,
   onComplete,
@@ -45,7 +47,9 @@ export default function OperationWizardModalViewMobile({
         </DrawerDescription>
 
         <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
-          {options ? (
+          {loadError ? (
+            <ErrorView title="Erro ao abrir nova operação" error={loadError} />
+          ) : options ? (
             <OperationWizardProvider lookups={options} seed={seed}>
               {content}
             </OperationWizardProvider>

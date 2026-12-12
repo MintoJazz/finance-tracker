@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { ErrorView } from "@/components/error-view"
 import {
   OperationWizardContent,
   OperationWizardProvider,
@@ -18,6 +19,7 @@ export default function OperationWizardModalViewDesktop({
   isOpen,
   seed,
   options,
+  loadError,
   onClose,
   onOpenChangeComplete,
   onComplete,
@@ -46,7 +48,9 @@ export default function OperationWizardModalViewDesktop({
           </DialogDescription>
         </DialogHeader>
 
-        {options ? (
+        {loadError ? (
+          <ErrorView title="Erro ao abrir nova operação" error={loadError} />
+        ) : options ? (
           <OperationWizardProvider lookups={options} seed={seed}>
             {content}
           </OperationWizardProvider>

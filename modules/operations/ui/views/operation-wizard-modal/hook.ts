@@ -94,6 +94,7 @@ export function useOperationWizardModal(
     isOpen,
     seed: input?.seed,
     options: input?.options,
+    loadError: input?.loadError,
     onClose,
     onOpenChangeComplete,
     onComplete,
