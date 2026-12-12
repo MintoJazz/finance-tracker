@@ -1,4 +1,4 @@
-import { format,isWithinInterval } from "date-fns";
+import { format, formatDistanceToNowStrict, isWithinInterval } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
 
@@ -10,6 +10,18 @@ export const formatMoney = (valorCentavos: number | bigint): string =>  new Intl
     currency: "BRL",
 }).format(Number(valorCentavos) / 100);
 
+/**
+ * Valor curto, sem símbolo e sem centavos quando inteiro ("35.000", "1.234,50").
+ * Para legendas em que a moeda já está implícita pelo valor ao lado.
+ */
+export const formatMoneyShort = (valorCentavos: number | bigint): string => {
+  const reais = Number(valorCentavos) / 100;
+  return new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: Number.isInteger(reais) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(reais);
+};
+
 export function formatCivilDate(date: string): string {
   const match = CIVIL_DATE_REGEX.exec(date);
   if (!match) return "";
@@ -19,6 +31,29 @@ export function formatCivilDate(date: string): string {
   if (month < 1 || month > 12 || day < 1 || day > 31) return "";
 
   return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
+/**
+ * Rótulo de um dia para cabeçalhos de grupo: "Seg, 5 de outubro", com o ano quando não é o
+ * de `today`. A data civil é lida por partes, sem fuso.
+ */
+export function formatCivilDateLabel(date: string, today: Date = new Date()): string {
+  const match = CIVIL_DATE_REGEX.exec(date);
+  if (!match) return date;
+
+  const day = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12);
+  const pattern =
+    day.getFullYear() === today.getFullYear()
+      ? "EEEEEE, d 'de' MMMM"
+      : "EEEEEE, d 'de' MMMM 'de' yyyy";
+  const label = format(day, pattern, { locale: ptBR });
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+/** Distância de um instante até agora: "há 2 meses". */
+export function formatRelativeInstant(date: Date): string {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
+  return formatDistanceToNowStrict(date, { locale: ptBR, addSuffix: true });
 }
 
 export interface FormatInstantOptions {

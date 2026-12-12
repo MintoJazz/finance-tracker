@@ -1,6 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { formatCivilDate, formatDate, formatInstant } from "./formatters";
+import {
+  formatCivilDate,
+  formatCivilDateLabel,
+  formatDate,
+  formatInstant,
+  formatMoneyShort,
+  formatRelativeInstant,
+} from "./formatters";
 
 describe("formatCivilDate", () => {
   it("formata YYYY-MM-DD para DD/MM/YYYY puramente por string", () => {
@@ -56,5 +63,43 @@ describe("formatDate (legado @deprecated)", () => {
     assert.equal(formatDate("2026-11-29"), "29/11/2026");
     assert.equal(formatDate(null), "");
     assert.equal(formatDate(undefined), "");
+  });
+});
+
+describe("formatMoneyShort", () => {
+  it("omite símbolo e centavos quando o valor é inteiro", () => {
+    assert.equal(formatMoneyShort(3_500_000), "35.000");
+    assert.equal(formatMoneyShort(0), "0");
+  });
+
+  it("mantém duas casas quando há centavos", () => {
+    assert.equal(formatMoneyShort(123_450), "1.234,50");
+  });
+});
+
+describe("formatCivilDateLabel", () => {
+  const today = new Date(2026, 11, 11, 12);
+
+  it("mostra dia da semana, dia e mês no ano atual", () => {
+    assert.equal(formatCivilDateLabel("2026-10-05", today), "Seg, 5 de outubro");
+  });
+
+  it("acrescenta o ano quando não é o atual", () => {
+    assert.equal(formatCivilDateLabel("2025-10-05", today), "Dom, 5 de outubro de 2025");
+  });
+
+  it("devolve a entrada quando não é data civil", () => {
+    assert.equal(formatCivilDateLabel("ontem", today), "ontem");
+  });
+});
+
+describe("formatRelativeInstant", () => {
+  it("descreve a distância até agora com sufixo", () => {
+    const twoMonthsAgo = new Date(Date.now() - 61 * 24 * 60 * 60 * 1000);
+    assert.equal(formatRelativeInstant(twoMonthsAgo), "há 2 meses");
+  });
+
+  it("retorna vazio para data inválida", () => {
+    assert.equal(formatRelativeInstant(new Date("x")), "");
   });
 });

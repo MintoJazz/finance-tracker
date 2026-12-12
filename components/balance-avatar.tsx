@@ -9,7 +9,7 @@ export interface BalanceAvatarProps {
     avatarUrl?: string | null;
     isArchived?: boolean;
     className?: string;
-    size?: "xs" | "sm" | "md" | "lg" | "xl";
+    size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl";
     shape?: "rounded" | "circle";
 }
 
@@ -34,9 +34,11 @@ export default function BalanceAvatar({
         md: "size-8 text-xs",
         lg: "size-9 text-sm",
         xl: "size-10 text-base",
+        "2xl": "size-12 text-base",
     }[size];
 
-    const shapeClasses = shape === "circle" ? "rounded-full" : "rounded-md";
+    const shapeClasses =
+        shape === "circle" ? "rounded-full" : size === "2xl" ? "rounded-[12px]" : "rounded-md";
 
     if (avatarUrl && !hasImageError) {
         return (
