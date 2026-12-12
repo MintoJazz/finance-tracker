@@ -19,7 +19,7 @@ import { ICycleQueries } from "../interfaces/cycle-queries.interface";
 export interface GetCycleDetailInput {
     session: SessionPayload;
     balanceId: number;
-    range?: CycleRange; // { from: 'YYYY-MM-DD', to: 'YYYY-MM-DD' } (opcional: se omitido, resolve para today)
+    range?: CycleRange; // { from: 'YYYY-MM-DD', to: 'YYYY-MM-DD' } (opcional: se omitido, o ciclo de hoje ou o mais próximo na vigência do contrato)
     today?: Date;
 }
 
@@ -128,23 +128,24 @@ export class GetCycleDetailUseCase {
 
             let effectiveRange = range;
             if (!effectiveRange) {
-                const rulesAroundToday =
+                const referenceDate = CycleWindowEngine.clampToAgreement(today, scheduleContext);
+                const rulesAroundReference =
                     await this.cycleQueries.findCycleRulesInWindow({
                         agreementId: agreementCtx.balanceId,
                         contextId: session.contextId,
-                        from: subDays(today, 60),
-                        to: addDays(today, 60),
+                        from: subDays(referenceDate, 60),
+                        to: addDays(referenceDate, 60),
                     });
 
                 const activeWindow = CycleWindowEngine.resolveWindowForDate(
-                    today,
+                    referenceDate,
                     scheduleContext,
-                    rulesAroundToday
+                    rulesAroundReference
                 );
 
                 if (!activeWindow) {
                     return failure(
-                        `Não foi possível resolver o ciclo ativo para a data corrente no acordo ${balanceId}.`
+                        `Não foi possível resolver o ciclo inicial do acordo ${balanceId}.`
                     );
                 }
                 effectiveRange = activeWindow.range;

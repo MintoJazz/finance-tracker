@@ -64,6 +64,22 @@ export interface GenerateWindowsParams {
 
 export class CycleWindowEngine {
     /**
+     * Data dentro da vigência do contrato mais próxima da informada: contrato encerrado abre no
+     * último ciclo, e contrato que ainda não começou, no primeiro.
+     */
+    static clampToAgreement(
+        date: Date,
+        agreement: Pick<AgreementScheduleContext, "startsAt" | "endsAt">
+    ): Date {
+        const target = normalizeCivilDate(date);
+        const start = normalizeCivilDate(agreement.startsAt);
+        const end = agreement.endsAt ? normalizeCivilDate(agreement.endsAt) : null;
+        if (isBefore(target, start)) return start;
+        if (end && isAfter(target, end)) return end;
+        return target;
+    }
+
+    /**
      * Gera a sequência contígua e ordenada de vigências canônicas dentro da janela informada.
      * Usado tanto pela Listagem (macro-horizonte) quanto pelo Perfil (vizinhança [prev, current, next]).
      */
