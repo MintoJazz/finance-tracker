@@ -4,8 +4,7 @@ import * as React from "react"
 import { Pencil } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon"
-import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge"
+import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar"
 import type { SummaryCard } from "@/modules/operations/application/summary/types"
 import { SummaryRowView } from "./summary-row"
 
@@ -43,7 +42,7 @@ export function SummaryCardView({ card, onEdit, className }: SummaryCardProps) {
                   : "bg-primary/10 text-primary"
             )}
           >
-            <CategoryIcon name={card.icon} className="size-4 shrink-0" />
+            <EntityIcon name={card.icon} className="size-4 shrink-0" />
           </div>
           <span className="text-xs sm:text-sm font-semibold text-foreground truncate">
             {card.title}
@@ -62,7 +61,7 @@ export function SummaryCardView({ card, onEdit, className }: SummaryCardProps) {
 
       {/* Widget Visual (ex.: Criar Categoria / Criar Subcategoria) */}
       {card.visualItem && (() => {
-        const visualTheme = getCategoryTheme(card.visualItem.color)
+        const visualTheme = getEntityColorTheme(card.visualItem.color)
         return (
           <div className="flex items-center justify-between gap-3 px-3.5 py-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -79,7 +78,7 @@ export function SummaryCardView({ card, onEdit, className }: SummaryCardProps) {
                     : "border-border/40 bg-muted/70 text-foreground"
                 )}
               >
-                <CategoryIcon name={card.visualItem.icon} className="size-5" />
+                <EntityIcon name={card.visualItem.icon} className="size-5" />
               </div>
               <div className="flex flex-col min-w-0">
                 <span className="text-sm font-semibold text-foreground truncate">

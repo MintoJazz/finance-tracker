@@ -1,8 +1,10 @@
 import type { MovementEntryType } from "@/modules/movements/models/movement-entry.schema";
 import type {
-    MovementCounterpart,
-    MovementTypeOption,
-} from "@/modules/movements/models/movement-list-item.schema";
+    AccountLink,
+    AccountType,
+    LinkPeriod,
+} from "@/modules/movements/models/account-link.schema";
+import type { MovementTypeOption } from "@/modules/movements/models/movement-list-item.schema";
 import type { EntryType as PrismaEntryType } from "@/prisma/generated/prisma/client";
 import type { MovementStatementRow } from "../fetchers/movement-statement.fetcher";
 
@@ -49,23 +51,63 @@ export const COMMON_TYPE_LABELS: StatementTypeLabels = {
     REVERSAL: "Estorno",
 };
 
-/** Conta do outro lado do lançamento: a primeira perna que não é a da conta exibida. */
-export function counterpartBalance(row: MovementStatementRow) {
-    const leg =
-        row.entry.movements.find((m) => m.balanceId !== row.balanceId) ??
-        row.entry.movements[0];
-    return leg?.balance ?? null;
+/** Descobre a fatura de um cartão ligado ao lançamento. */
+export type LinkPeriodResolver = (
+    cardId: number,
+    entry: MovementStatementRow["entry"]
+) => LinkPeriod | null;
+
+/** Rótulos de vínculo que não dependem da conta exibida; a custódia é de cada contexto. */
+export function commonLinkLabel(
+    type: Exclude<AccountType, "WALLET" | "RESERVE">,
+    period: LinkPeriod | null
+): string {
+    switch (type) {
+        case "CREDIT":
+            // Só promete a fatura quando sabe qual é (DIR-ARQ-016)
+            return period ? "Fatura" : "Cartão";
+        case "PAYABLE":
+            return "Conta a pagar";
+        case "RECEIVABLE":
+            return "Conta a receber";
+        case "INSTALLMENT":
+            return "Parcelamento";
+        case "CATEGORY":
+            return "Categoria";
+    }
 }
 
-/** Lançamento sem contraparte (ex.: ajuste simples). */
-export const NO_COUNTERPART: MovementCounterpart = {
-    account: null,
-    id: null,
-    name: null,
-    appearance: null,
-    relation: null,
-    navigable: false,
-};
+/** Contas do outro lado do lançamento, uma vez cada, sem a conta exibida. */
+export function buildLinks(
+    row: MovementStatementRow,
+    labelOf: (type: AccountType, period: LinkPeriod | null) => string,
+    resolvePeriod: LinkPeriodResolver
+): AccountLink[] {
+    const balances = new Map(
+        row.entry.movements
+            .filter((leg) => leg.balanceId !== row.balanceId)
+            .map((leg) => [leg.balanceId, leg.balance])
+    );
+
+    return [...balances.values()].map((balance) => {
+        const { id, name, balanceType: type, appearance, parent } = balance;
+        // Só a página do cartão abre num ciclo
+        const period = type === "CREDIT" ? resolvePeriod(id, row.entry) : null;
+        // Aparência efetiva: a própria ou a da classificação
+        const inherited = [appearance, parent?.appearance, parent?.parent?.appearance];
+        return {
+            type,
+            label: labelOf(type, period),
+            target: {
+                id,
+                name,
+                icon: inherited.find((a) => a?.icon)?.icon ?? null,
+                color: inherited.find((a) => a?.color)?.color ?? null,
+            },
+            period,
+        };
+    });
+}
 
 /** Opções do filtro de tipos: os tipos que a busca do contexto sabe filtrar, com o rótulo dele. */
 export function buildTypeOptions(

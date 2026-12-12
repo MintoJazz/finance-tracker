@@ -61,13 +61,3 @@ export const CYCLE_TONE_TO_STATUS_TONE: Record<CycleStatusTone, StatusTone> = {
     emerald: "success",
     neutral: "neutral",
 };
-
-/** Prefixo do ciclo relacionado, pelo tipo da conta dele. */
-const RELATED_PREFIXES: Partial<Record<string, string>> = {
-    CREDIT: "Fatura",
-};
-
-export function resolveRelatedLabel(related: { account: string; name: string }): string {
-    const prefix = RELATED_PREFIXES[related.account];
-    return prefix ? `${prefix}: ${related.name}` : related.name;
-}

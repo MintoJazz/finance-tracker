@@ -7,6 +7,9 @@ import {
     WalletStatementPrismaQueries,
 } from "./wallet-statement-prisma.queries";
 import { CARD_STATEMENT_SEARCH, CardStatementPrismaQueries } from "./card-statement-prisma.queries";
+import type { CyclePeriodPrismaFetcher } from "@/modules/cycles/infra/repositories/cycle-period-prisma.fetcher";
+
+const NO_PERIODS = {} as CyclePeriodPrismaFetcher;
 
 const BALANCE_ID = 10;
 const UNUSED_FETCHER = {} as MovementStatementFetcher;
@@ -69,7 +72,7 @@ describe("Busca do extrato da carteira", () => {
     });
 
     it("opções de tipo: os tipos filtráveis, no vocabulário da carteira", () => {
-        const options = new WalletStatementPrismaQueries(UNUSED_FETCHER).typeOptions();
+        const options = new WalletStatementPrismaQueries(UNUSED_FETCHER, NO_PERIODS).typeOptions();
         assert.deepEqual(
             options.map((o) => o.value),
             ["INCOME", "EXPENSE", "TRANSFER", "SETTLEMENT", "ADJUSTMENT", "REVERSAL"]
@@ -132,7 +135,7 @@ describe("Busca do extrato do cartão", () => {
     });
 
     it("opções de tipo: os tipos filtráveis, no vocabulário do cartão", () => {
-        const options = new CardStatementPrismaQueries(UNUSED_FETCHER).typeOptions();
+        const options = new CardStatementPrismaQueries(UNUSED_FETCHER, NO_PERIODS).typeOptions();
         assert.deepEqual(
             options.map((o) => o.value),
             ["PURCHASE", "SETTLEMENT", "TRANSFER", "ADJUSTMENT", "REVERSAL"]

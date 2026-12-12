@@ -1,16 +1,14 @@
 import { toCivilString } from "@/modules/agreements/application/services/civil-date";
-import type {
-    MovementCounterpartAccount,
-    MovementCounterpartRelation,
-    MovementListItem,
-} from "@/modules/movements/models/movement-list-item.schema";
+import type { AccountType, LinkPeriod } from "@/modules/movements/models/account-link.schema";
+import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
 import type { MovementStatementRow } from "../fetchers/movement-statement.fetcher";
 import {
     COMMON_TYPE_LABELS,
-    NO_COUNTERPART,
-    counterpartBalance,
+    buildLinks,
+    commonLinkLabel,
     resolveKind,
     sideOf,
+    type LinkPeriodResolver,
     type StatementEntryTypes,
     type StatementTypeLabels,
 } from "./statement-item.helpers";
@@ -37,27 +35,19 @@ export const CARD_TYPE_LABELS: StatementTypeLabels = {
     SETTLEMENT: "Pagamento de fatura",
 };
 
-function relationOf(account: MovementCounterpartAccount): MovementCounterpartRelation | null {
-    switch (account) {
-        case "WALLET":
-        case "RESERVE":
-            return "paid-with";
-        case "CREDIT":
-            return "invoice";
-        case "PAYABLE":
-        case "RECEIVABLE":
-        case "INSTALLMENT":
-            return "contract";
-        case "CATEGORY":
-            return null;
-    }
+/** A custódia do outro lado é quem pagou a fatura. */
+function linkLabel(type: AccountType, period: LinkPeriod | null): string {
+    if (type === "WALLET" || type === "RESERVE") return "Pago com";
+    return commonLinkLabel(type, period);
 }
 
 export class CardStatementItemMapper {
-    static toListItem(row: MovementStatementRow): MovementListItem {
+    static toListItem(
+        row: MovementStatementRow,
+        resolvePeriod: LinkPeriodResolver
+    ): MovementListItem {
         const side = sideOf(row);
         const kind = resolveKind(CARD_ENTRY_TYPES, row.entry.type, side);
-        const balance = counterpartBalance(row);
 
         return {
             id: row.id,
@@ -70,16 +60,7 @@ export class CardStatementItemMapper {
             favorable: side === "CREDIT" || kind === "SETTLEMENT" || kind === "REVERSAL",
             amount: Math.abs(row.amount),
             isReversed: row.entry.reversedBy !== null,
-            counterpart: balance
-                ? {
-                      account: balance.balanceType,
-                      id: balance.id,
-                      name: balance.name,
-                      appearance: balance.appearance ?? null,
-                      relation: relationOf(balance.balanceType),
-                      navigable: balance.balanceType !== "CATEGORY",
-                  }
-                : NO_COUNTERPART,
+            links: buildLinks(row, linkLabel, resolvePeriod),
         };
     }
 }

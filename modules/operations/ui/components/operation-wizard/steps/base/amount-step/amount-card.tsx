@@ -14,10 +14,7 @@ import {
 import { useWizard } from "@/components/wizard"
 import { formatMoney } from "@/lib/formatters"
 import { cn } from "@/lib/utils"
-import {
-  CategoryIcon,
-} from "@/modules/movements/ui/components/category-badge/category-icon"
-import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge"
+import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar"
 import { useOperationWizard } from "../../../context"
 
 export interface OperationAmountCardProps {
@@ -39,7 +36,7 @@ export function OperationAmountCard({
   }, [lookups.custodies, draft.base?.custodyBalanceId])
 
   const theme = React.useMemo(
-    () => getCategoryTheme(selectedCustody?.color),
+    () => getEntityColorTheme(selectedCustody?.color),
     [selectedCustody?.color]
   )
 
@@ -84,7 +81,7 @@ export function OperationAmountCard({
               )}
               style={theme.style}
             >
-              <CategoryIcon
+              <EntityIcon
                 name={selectedCustody?.icon ?? defaultIcon}
                 className="size-3.5 shrink-0"
               />

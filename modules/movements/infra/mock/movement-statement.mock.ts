@@ -21,17 +21,14 @@ const WALLET_ITEMS: MovementListItem[] = [
         favorable: true,
         amount: 850000,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 1,
-            name: "Salário & Renda",
-            appearance: {
-                icon: "briefcase",
-                color: "emerald"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 1, name: "Salário & Renda", icon: "briefcase", color: "emerald" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 1002,
@@ -44,17 +41,14 @@ const WALLET_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 43250,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 2,
-            name: "Alimentação & Mercado",
-            appearance: {
-                icon: "shopping-cart",
-                color: "orange"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 2, name: "Alimentação & Mercado", icon: "shopping-cart", color: "orange" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 1003,
@@ -67,14 +61,14 @@ const WALLET_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 150000,
         isReversed: false,
-        counterpart: {
-            account: "RESERVE",
-            id: 2,
-            name: "NuConta Reserva",
-            appearance: null,
-            relation: "to",
-            navigable: false
-        }
+        links: [
+            {
+                type: "RESERVE",
+                label: "Reserva de destino",
+                target: { id: 2, name: "NuConta Reserva", icon: null, color: null },
+                period: null,
+            },
+        ]
     },
     {
         id: 1004,
@@ -87,14 +81,14 @@ const WALLET_ITEMS: MovementListItem[] = [
         favorable: true,
         amount: 50000,
         isReversed: false,
-        counterpart: {
-            account: "WALLET",
-            id: 3,
-            name: "Itaú Corrente",
-            appearance: null,
-            relation: "from",
-            navigable: false
-        }
+        links: [
+            {
+                type: "WALLET",
+                label: "Carteira de origem",
+                target: { id: 3, name: "Itaú Corrente", icon: null, color: null },
+                period: null,
+            },
+        ]
     },
     {
         id: 1005,
@@ -107,14 +101,14 @@ const WALLET_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 80000,
         isReversed: false,
-        counterpart: {
-            account: "RESERVE",
-            id: 4,
-            name: "Reserva Meta 2026",
-            appearance: null,
-            relation: "to",
-            navigable: false
-        }
+        links: [
+            {
+                type: "RESERVE",
+                label: "Reserva de destino",
+                target: { id: 4, name: "Reserva Meta 2026", icon: null, color: null },
+                period: null,
+            },
+        ]
     },
     {
         id: 1006,
@@ -127,14 +121,14 @@ const WALLET_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 234050,
         isReversed: false,
-        counterpart: {
-            account: "CREDIT",
-            id: 10,
-            name: "Nubank Ultravioleta",
-            appearance: null,
-            relation: "invoice",
-            navigable: true
-        }
+        links: [
+            {
+                type: "CREDIT",
+                label: "Fatura",
+                target: { id: 10, name: "Nubank Ultravioleta", icon: null, color: null },
+                period: { from: "2026-10-06", to: "2026-11-05" },
+            },
+        ]
     },
     {
         id: 1007,
@@ -147,14 +141,14 @@ const WALLET_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 280000,
         isReversed: false,
-        counterpart: {
-            account: "PAYABLE",
-            id: 15,
-            name: "Aluguel Vila Mariana",
-            appearance: null,
-            relation: "contract",
-            navigable: true
-        }
+        links: [
+            {
+                type: "PAYABLE",
+                label: "Conta a pagar",
+                target: { id: 15, name: "Aluguel Vila Mariana", icon: null, color: null },
+                period: null,
+            },
+        ]
     },
     {
         id: 1008,
@@ -167,14 +161,7 @@ const WALLET_ITEMS: MovementListItem[] = [
         favorable: true,
         amount: 1250,
         isReversed: false,
-        counterpart: {
-            account: null,
-            id: null,
-            name: null,
-            appearance: null,
-            relation: null,
-            navigable: false
-        }
+        links: []
     },
     {
         id: 1009,
@@ -187,17 +174,14 @@ const WALLET_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 19990,
         isReversed: true,
-        counterpart: {
-            account: "CATEGORY",
-            id: 5,
-            name: "Compras & Casa",
-            appearance: {
-                icon: "tag",
-                color: "slate"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 5, name: "Compras & Casa", icon: "tag", color: "slate" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     }
 ];
 
@@ -240,17 +224,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 6890,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 2,
-            name: "Restaurantes & Delivery",
-            appearance: {
-                icon: "utensils",
-                color: "amber"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 2, name: "Restaurantes & Delivery", icon: "utensils", color: "amber" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 2002,
@@ -263,17 +244,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 3450,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 6,
-            name: "Transporte Urbano",
-            appearance: {
-                icon: "car",
-                color: "blue"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 6, name: "Transporte Urbano", icon: "car", color: "blue" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 2003,
@@ -286,17 +264,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 112000,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 7,
-            name: "Viagens & Hospedagem",
-            appearance: {
-                icon: "plane",
-                color: "sky"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 7, name: "Viagens & Hospedagem", icon: "plane", color: "sky" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 2004,
@@ -309,14 +284,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: true,
         amount: 234050,
         isReversed: false,
-        counterpart: {
-            account: "WALLET",
-            id: 1,
-            name: "Carteira Itaú Principal",
-            appearance: null,
-            relation: "paid-with",
-            navigable: true
-        }
+        links: [
+            {
+                type: "WALLET",
+                label: "Pago com",
+                target: { id: 1, name: "Carteira Itaú Principal", icon: null, color: null },
+                period: null,
+            },
+        ]
     },
     {
         id: 2005,
@@ -329,17 +304,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: true,
         amount: 12000,
         isReversed: true,
-        counterpart: {
-            account: "CATEGORY",
-            id: 2,
-            name: "Restaurantes",
-            appearance: {
-                icon: "utensils",
-                color: "amber"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 2, name: "Restaurantes", icon: "utensils", color: "amber" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 2006,
@@ -352,14 +324,7 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: true,
         amount: 5000,
         isReversed: false,
-        counterpart: {
-            account: null,
-            id: null,
-            name: null,
-            appearance: null,
-            relation: null,
-            navigable: false
-        }
+        links: []
     },
     {
         id: 2007,
@@ -372,17 +337,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 3490,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 8,
-            name: "Assinaturas & Serviços",
-            appearance: {
-                icon: "music",
-                color: "emerald"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 8, name: "Assinaturas & Serviços", icon: "music", color: "emerald" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 2008,
@@ -395,17 +357,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 8750,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 9,
-            name: "Saúde & Farmácia",
-            appearance: {
-                icon: "heart",
-                color: "rose"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 9, name: "Saúde & Farmácia", icon: "heart", color: "rose" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 2009,
@@ -418,17 +377,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 22000,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 6,
-            name: "Transporte Urbano",
-            appearance: {
-                icon: "car",
-                color: "blue"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 6, name: "Transporte Urbano", icon: "car", color: "blue" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 2010,
@@ -441,17 +397,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 14500,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 10,
-            name: "Educação & Livros",
-            appearance: {
-                icon: "book-open",
-                color: "indigo"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 10, name: "Educação & Livros", icon: "book-open", color: "indigo" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 2011,
@@ -464,17 +417,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 38000,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 2,
-            name: "Restaurantes & Delivery",
-            appearance: {
-                icon: "utensils",
-                color: "amber"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 2, name: "Restaurantes & Delivery", icon: "utensils", color: "amber" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     },
     {
         id: 2012,
@@ -487,17 +437,14 @@ const CARD_ITEMS: MovementListItem[] = [
         favorable: false,
         amount: 4200,
         isReversed: false,
-        counterpart: {
-            account: "CATEGORY",
-            id: 2,
-            name: "Restaurantes & Delivery",
-            appearance: {
-                icon: "utensils",
-                color: "amber"
+        links: [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 2, name: "Restaurantes & Delivery", icon: "utensils", color: "amber" },
+                period: null,
             },
-            relation: null,
-            navigable: false
-        }
+        ]
     }
 ];
 

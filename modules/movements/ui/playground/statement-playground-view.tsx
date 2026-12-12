@@ -59,8 +59,7 @@ export function StatementPlaygroundView() {
             const term = searchTerm.toLowerCase();
             return (
                 item.title.toLowerCase().includes(term) ||
-                (item.counterpart.name &&
-                    item.counterpart.name.toLowerCase().includes(term))
+                item.links.some((link) => link.target.name.toLowerCase().includes(term))
             );
         });
     }, [rawEntries, stateMode, includeReversed, searchTerm]);
@@ -369,23 +368,15 @@ export function StatementPlaygroundView() {
                                         {selectedEntry.favorable ? " · favorável" : ""}
                                     </Badge>
                                 </div>
-                                <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Contraparte:</span>
-                                    <Badge variant="secondary" className="text-[10px]">
-                                        {selectedEntry.counterpart.account ?? "nenhuma"}
-                                        {selectedEntry.counterpart.relation
-                                            ? ` · ${selectedEntry.counterpart.relation}`
-                                            : ""}
-                                    </Badge>
-                                </div>
-                                <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Appearance:</span>
-                                    <span className="text-[11px] font-mono">
-                                        {selectedEntry.counterpart.appearance
-                                            ? JSON.stringify(selectedEntry.counterpart.appearance)
-                                            : "null (usa o mapa fixo)"}
-                                    </span>
-                                </div>
+                                {selectedEntry.links.map((link) => (
+                                    <div key={link.target.id} className="flex justify-between gap-2">
+                                        <span className="text-muted-foreground">{link.label}:</span>
+                                        <Badge variant="secondary" className="text-[10px]">
+                                            {link.type} · {link.target.name}
+                                            {link.period && ` · ${link.period.from} a ${link.period.to}`}
+                                        </Badge>
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </div>

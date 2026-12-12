@@ -1,3 +1,5 @@
+import { prisma } from "@/lib/prisma";
+import { CyclePeriodPrismaFetcher } from "@/modules/cycles/infra/repositories/cycle-period-prisma.fetcher";
 import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get-acess.use-case";
 import { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface";
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
@@ -18,10 +20,11 @@ import { CardStatementPrismaQueries } from "../repositories/card-statement-prism
 
 export class MovementFactory {
     private static readonly statementFetcher = new MovementStatementFetcher();
+    private static readonly periodFetcher = new CyclePeriodPrismaFetcher(prisma);
     private static readonly walletStatementQueries: IWalletStatementQueries =
-        new WalletStatementPrismaQueries(this.statementFetcher);
+        new WalletStatementPrismaQueries(this.statementFetcher, this.periodFetcher);
     private static readonly cardStatementQueries: ICardStatementQueries =
-        new CardStatementPrismaQueries(this.statementFetcher);
+        new CardStatementPrismaQueries(this.statementFetcher, this.periodFetcher);
     private static readonly memberRepository: IContextMemberRepository =
         new PrismaContextMembersRepository();
     private static readonly spaceAccessProvider: ISpaceAccessProvider =

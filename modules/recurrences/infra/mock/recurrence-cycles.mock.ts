@@ -451,7 +451,7 @@ export function generateMockRecurrenceCycles(
             paid: c.paidAmount,
             transferred: null,
             remaining: c.remainingAmount,
-            related: null,
+            links: [],
         })),
     };
 }

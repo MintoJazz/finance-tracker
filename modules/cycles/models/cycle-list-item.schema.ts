@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MovementCounterpartAccountSchema } from "@/modules/movements/models/movement-list-item.schema";
+import { AccountLinkSchema } from "@/modules/movements/models/account-link.schema";
 import { CycleStatusSchema } from "./cycle-primitives.schema";
 
 /**
@@ -11,16 +11,6 @@ import { CycleStatusSchema } from "./cycle-primitives.schema";
  */
 
 const civilDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data civil no formato YYYY-MM-DD");
-
-/** Ciclo de outra conta que decide algo deste (ex.: a fatura em que uma parcela caiu). */
-export const CycleRelatedSchema = z.object({
-    account: MovementCounterpartAccountSchema,
-    id: z.number().int().positive(),
-    name: z.string().min(1),
-    from: civilDate,
-    to: civilDate,
-    navigable: z.boolean(),
-});
 
 export const CycleListItemSchema = z.object({
     from: civilDate,
@@ -37,8 +27,8 @@ export const CycleListItemSchema = z.object({
     /** `null` quando transferência não se aplica ao contexto. */
     transferred: z.number().int().nonnegative().nullable(),
     remaining: z.number().int().nonnegative(),
-    related: CycleRelatedSchema.nullable(),
+    /** Contas que decidem algo deste ciclo (ex.: a fatura em que uma parcela caiu; DIR-ARQ-016). */
+    links: z.array(AccountLinkSchema),
 });
 
-export type CycleRelated = z.infer<typeof CycleRelatedSchema>;
 export type CycleListItem = z.infer<typeof CycleListItemSchema>;

@@ -22,7 +22,7 @@ const cycle = (overrides: Partial<CycleListItem> & Pick<CycleListItem, "from" | 
     paid: 0,
     transferred: null,
     remaining: 15000,
-    related: null,
+    links: [],
     ...overrides,
 });
 
@@ -53,12 +53,12 @@ const SAMPLES: Record<Sample, { label: string; items: CycleListItem[] }> = {
             cycle({
                 from: "2026-10-01", to: "2026-10-31", dueDate: "2026-11-05", title: "Parcela 1 de 10", status: "PAID",
                 amount: 29990, paid: null, transferred: 29990, remaining: 0,
-                related: { account: "CREDIT", id: 7, name: "Fatura de novembro", from: "2026-10-06", to: "2026-11-05", navigable: true },
+                links: [{ type: "CREDIT", label: "Fatura", target: { id: 7, name: "Nubank", icon: null, color: null }, period: { from: "2026-10-06", to: "2026-11-05" } }],
             }),
             cycle({
                 from: "2026-11-01", to: "2026-11-30", dueDate: "2026-12-05", title: "Parcela 2 de 10", status: "TRANSFERRED",
                 amount: 29990, paid: null, transferred: 29990, remaining: 0,
-                related: { account: "CREDIT", id: 7, name: "Fatura de dezembro", from: "2026-11-06", to: "2026-12-05", navigable: true },
+                links: [{ type: "CREDIT", label: "Fatura", target: { id: 7, name: "Nubank", icon: null, color: null }, period: { from: "2026-11-06", to: "2026-12-05" } }],
             }),
             cycle({
                 from: "2026-12-01", to: "2026-12-31", dueDate: "2027-01-05", title: "Parcela 3 de 10", status: "PROJECTED",

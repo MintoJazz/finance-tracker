@@ -20,8 +20,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { cn } from "@/lib/utils"
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon"
-import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge"
+import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar"
 import { STATUS_BADGE_CLASSES } from "@/modules/cycles/ui"
 import type { EntityPickerProps } from "./types"
 
@@ -120,7 +119,7 @@ export function EntityPicker<TId extends string | number = number>(
         )}
       >
         {filteredItems.map((item) => {
-          const theme = getCategoryTheme(item.color)
+          const theme = getEntityColorTheme(item.color)
 
           return (
             <WidgetItem
@@ -130,7 +129,7 @@ export function EntityPicker<TId extends string | number = number>(
               className="px-3 py-2 gap-3 transition-colors data-[state=checked]:bg-primary/10 data-[state=checked]:border-l-2 data-[state=checked]:border-l-primary"
             >
               {!hideIcon && <WidgetIcon
-                icon={<CategoryIcon name={item.icon} className="size-4 shrink-0" />}
+                icon={<EntityIcon name={item.icon} className="size-4 shrink-0" />}
                 style={theme.style}
                 className={cn(
                   "size-8 rounded-lg shrink-0 transition-all border",

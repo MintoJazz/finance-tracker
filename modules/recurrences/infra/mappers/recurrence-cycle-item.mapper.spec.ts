@@ -37,7 +37,7 @@ describe("RecurrenceCycleItemMapper", () => {
             paid: 5000,
             transferred: null,
             remaining: 7990,
-            related: null,
+            links: [],
         });
     });
 
@@ -48,6 +48,6 @@ describe("RecurrenceCycleItemMapper", () => {
     it("conta a pagar/receber não transfere dívida nem tem ciclo relacionado", () => {
         const item = RecurrenceCycleItemMapper.toListItem(row({ transferredAmount: 300 }));
         assert.equal(item.transferred, null);
-        assert.equal(item.related, null);
+        assert.deepEqual(item.links, []);
     });
 });

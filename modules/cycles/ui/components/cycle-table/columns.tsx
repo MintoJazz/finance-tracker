@@ -3,8 +3,9 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { resolveLinkText } from "@/modules/movements/ui";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
-import { resolveRelatedLabel, STATUS_TEXT_CLASSES } from "../../themes/cycle-status";
+import { STATUS_TEXT_CLASSES } from "../../themes/cycle-status";
 import { CycleAmounts } from "../cycle-list/amounts";
 import { CycleStatusText } from "../cycle-list/status";
 
@@ -13,7 +14,7 @@ export const CYCLE_COLUMNS: ColumnDef<CycleListItem>[] = [
         id: "validity",
         header: "Vigência",
         cell: ({ row }) => {
-            const { from, to, dueDate, status, related } = row.original;
+            const { from, to, dueDate, status, links } = row.original;
             return (
                 <div className="flex flex-col min-w-0 py-0.5">
                     <span className="truncate font-medium text-sm text-foreground">
@@ -26,7 +27,7 @@ export const CYCLE_COLUMNS: ColumnDef<CycleListItem>[] = [
                         )}
                     >
                         {dueDate ? `Venc. ${formatCivilDate(dueDate)}` : "Sem vencimento"}
-                        {related && ` · ${resolveRelatedLabel(related)}`}
+                        {links.map((link) => ` · ${resolveLinkText(link)}`)}
                     </span>
                 </div>
             );

@@ -100,7 +100,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
         paid: 12990,
         transferred: null,
         remaining: 0,
-        related: null,
+        links: [],
     };
 
     const createListQueries = (

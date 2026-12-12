@@ -6,6 +6,8 @@ import type {
 } from "@/modules/movements/models/movement-list-item.schema";
 import type { IWalletStatementQueries } from "../../application/interfaces/wallet-statement-queries.interface";
 import type { MovementStatementFetcher } from "../fetchers/movement-statement.fetcher";
+import type { CyclePeriodPrismaFetcher } from "@/modules/cycles/infra/repositories/cycle-period-prisma.fetcher";
+import { resolveLinkPeriods } from "../fetchers/link-periods";
 import { searchableTypes, type StatementSearch } from "../fetchers/statement-search";
 import { buildTypeOptions } from "../mappers/statement-item.helpers";
 import {
@@ -69,7 +71,10 @@ export const WALLET_STATEMENT_SEARCH: StatementSearch = {
 };
 
 export class WalletStatementPrismaQueries implements IWalletStatementQueries {
-    constructor(private readonly fetcher: MovementStatementFetcher) {}
+    constructor(
+        private readonly fetcher: MovementStatementFetcher,
+        private readonly periodFetcher: CyclePeriodPrismaFetcher
+    ) {}
 
     async list(
         walletId: number,
@@ -82,7 +87,11 @@ export class WalletStatementPrismaQueries implements IWalletStatementQueries {
             pageRequest,
             filter
         );
-        return { ...page, data: rows.map(WalletStatementItemMapper.toListItem) };
+        const resolvePeriod = await resolveLinkPeriods(rows, this.periodFetcher);
+        return {
+            ...page,
+            data: rows.map((row) => WalletStatementItemMapper.toListItem(row, resolvePeriod)),
+        };
     }
 
     typeOptions(): MovementTypeOption[] {

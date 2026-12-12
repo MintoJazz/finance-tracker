@@ -6,7 +6,7 @@ import type {
 } from "@/prisma/generated/prisma/client";
 import type { MovementStatementRow } from "../fetchers/movement-statement.fetcher";
 import { CARD_ENTRY_TYPES, CardStatementItemMapper } from "./card-statement-item.mapper";
-import { resolveKind } from "./statement-item.helpers";
+import { resolveKind, type LinkPeriodResolver } from "./statement-item.helpers";
 import { WALLET_ENTRY_TYPES, WalletStatementItemMapper } from "./wallet-statement-item.mapper";
 
 const OWN_BALANCE_ID = 1;
@@ -64,9 +64,16 @@ function makeRow(opts: {
     } as unknown as MovementStatementRow;
 }
 
-describe("Projeção comum (data, valor, contraparte)", () => {
+const PERIOD = { from: "2026-11-04", to: "2026-12-03" };
+const noPeriod: LinkPeriodResolver = () => null;
+const toWalletItem = (row: MovementStatementRow, resolvePeriod = noPeriod) =>
+    WalletStatementItemMapper.toListItem(row, resolvePeriod);
+const toCardItem = (row: MovementStatementRow, resolvePeriod = noPeriod) =>
+    CardStatementItemMapper.toListItem(row, resolvePeriod);
+
+describe("Projeção comum (data, valor, vínculos)", () => {
     it("projeta data civil, valor absoluto, título e estorno", () => {
-        const item = WalletStatementItemMapper.toListItem(
+        const item = toWalletItem(
             makeRow({
                 amount: -1500,
                 entryType: "DIRECT",
@@ -81,51 +88,72 @@ describe("Projeção comum (data, valor, contraparte)", () => {
         assert.equal(item.isReversed, true);
     });
 
-    it("usa a primeira perna de outra conta como contraparte, com aparência", () => {
-        const appearance = { icon: "food", color: "orange" };
-        const item = WalletStatementItemMapper.toListItem(
+    it("liga o lançamento à conta do outro lado, só com a identidade dela", () => {
+        const item = toWalletItem(
             makeRow({
                 amount: -1500,
                 entryType: "DIRECT",
-                counterpart: { id: 9, balanceType: "CATEGORY", appearance },
+                counterpart: {
+                    id: 9,
+                    balanceType: "CATEGORY",
+                    appearance: { icon: "food", color: "orange" },
+                },
             })
         );
-        assert.equal(item.counterpart.account, "CATEGORY");
-        assert.equal(item.counterpart.id, 9);
-        assert.equal(item.counterpart.name, "Contraparte");
-        assert.deepEqual(item.counterpart.appearance, appearance);
+        assert.deepEqual(item.links, [
+            {
+                type: "CATEGORY",
+                label: "Categoria",
+                target: { id: 9, name: "Contraparte", icon: "food", color: "orange" },
+                period: null,
+            },
+        ]);
     });
 
-    it("sem pernas, devolve contraparte vazia e não navegável", () => {
-        const item = WalletStatementItemMapper.toListItem(
-            makeRow({ amount: 100, entryType: "ADJUSTMENT", counterpart: null })
-        );
-        assert.deepEqual(item.counterpart, {
-            account: null,
-            id: null,
-            name: null,
-            appearance: null,
-            relation: null,
-            navigable: false,
+    it("traz todas as contas ligadas, uma vez cada, sem a exibida", () => {
+        const row = makeRow({ amount: -1500, entryType: "DIRECT", counterpart: { id: 9, balanceType: "CATEGORY" } });
+        const leg = row.entry.movements[1];
+        const other = { ...leg, id: 102, balanceId: 10, balance: { ...leg.balance, id: 10, name: "Segunda" } };
+        row.entry.movements.push(other, { ...other, id: 103 });
+
+        assert.deepEqual(toWalletItem(row).links.map((link) => link.target.id), [9, 10]);
+    });
+
+    it("sem aparência própria, herda a da classificação, campo a campo", () => {
+        const row = makeRow({
+            amount: -1500,
+            entryType: "SETTLEMENT",
+            counterpart: { balanceType: "PAYABLE", appearance: { icon: "bolt", color: null } },
         });
+        row.entry.movements[1].balance.parent = {
+            appearance: null,
+            parent: { appearance: { icon: "home", color: "blue" } },
+        };
+        const [link] = toWalletItem(row).links;
+        assert.equal(link.target.icon, "bolt");
+        assert.equal(link.target.color, "blue");
+    });
+
+    it("sem outras pernas, não há vínculos", () => {
+        const item = toWalletItem(makeRow({ amount: 100, entryType: "ADJUSTMENT", counterpart: null }));
+        assert.deepEqual(item.links, []);
     });
 });
 
 describe("WalletStatementItemMapper", () => {
     it("débito direto é despesa, diminui o saldo e não é favorável", () => {
-        const item = WalletStatementItemMapper.toListItem(
+        const item = toWalletItem(
             makeRow({ amount: -1000, entryType: "DIRECT", counterpart: { balanceType: "CATEGORY" } })
         );
         assert.equal(item.kind, "EXPENSE");
         assert.equal(item.typeLabel, "Despesa");
         assert.equal(item.effect, "decrease");
         assert.equal(item.favorable, false);
-        assert.equal(item.counterpart.relation, null);
-        assert.equal(item.counterpart.navigable, false);
+        assert.equal(item.links[0].label, "Categoria");
     });
 
     it("crédito direto é receita, aumenta o saldo e é favorável", () => {
-        const item = WalletStatementItemMapper.toListItem(
+        const item = toWalletItem(
             makeRow({ amount: 1000, entryType: "DIRECT", counterpart: { balanceType: "CATEGORY" } })
         );
         assert.equal(item.kind, "INCOME");
@@ -134,7 +162,7 @@ describe("WalletStatementItemMapper", () => {
     });
 
     it("estorno a crédito aumenta o saldo mas não é favorável", () => {
-        const item = WalletStatementItemMapper.toListItem(
+        const item = toWalletItem(
             makeRow({ amount: 1000, entryType: "REVERSAL", counterpart: { balanceType: "CATEGORY" } })
         );
         assert.equal(item.kind, "REVERSAL");
@@ -142,83 +170,75 @@ describe("WalletStatementItemMapper", () => {
         assert.equal(item.favorable, false);
     });
 
-    it("quitação se chama Pagamento", () => {
-        const item = WalletStatementItemMapper.toListItem(
-            makeRow({ amount: -1000, entryType: "SETTLEMENT", counterpart: { balanceType: "CREDIT" } })
-        );
+    it("quitação se chama Pagamento e leva à fatura paga", () => {
+        const row = makeRow({ amount: -1000, entryType: "SETTLEMENT", counterpart: { id: 7, balanceType: "CREDIT" } });
+        const item = toWalletItem(row, (cardId) => (cardId === 7 ? PERIOD : null));
         assert.equal(item.kind, "SETTLEMENT");
         assert.equal(item.typeLabel, "Pagamento");
-        assert.equal(item.counterpart.relation, "invoice");
-        assert.equal(item.counterpart.navigable, true);
+        assert.equal(item.links[0].label, "Fatura");
+        assert.deepEqual(item.links[0].period, PERIOD);
     });
 
-    it("transferência: custódia é destino no débito e origem no crédito, sem link", () => {
-        const out = WalletStatementItemMapper.toListItem(
+    it("sem saber qual é a fatura, o vínculo é só o cartão", () => {
+        const item = toWalletItem(
+            makeRow({ amount: -1000, entryType: "SETTLEMENT", counterpart: { balanceType: "CREDIT" } })
+        );
+        assert.equal(item.links[0].label, "Cartão");
+        assert.equal(item.links[0].period, null);
+    });
+
+    it("transferência: a outra custódia é destino na saída e origem na entrada", () => {
+        const out = toWalletItem(
             makeRow({ amount: -1000, entryType: "TRANSFER", counterpart: { balanceType: "WALLET" } })
         );
-        const inn = WalletStatementItemMapper.toListItem(
+        const inn = toWalletItem(
             makeRow({ amount: 1000, entryType: "TRANSFER", counterpart: { balanceType: "RESERVE" } })
         );
-        assert.equal(out.counterpart.relation, "to");
-        assert.equal(inn.counterpart.relation, "from");
-        assert.equal(out.counterpart.navigable, false);
-        assert.equal(inn.counterpart.navigable, false);
+        assert.equal(out.links[0].label, "Carteira de destino");
+        assert.equal(inn.links[0].label, "Reserva de origem");
     });
 
-    it("contratos são relação contrato e navegáveis", () => {
+    it("compromissos dizem o que são, e só cartão procura ciclo", () => {
+        const labels = { PAYABLE: "Conta a pagar", RECEIVABLE: "Conta a receber", INSTALLMENT: "Parcelamento" } as const;
         for (const balanceType of ["PAYABLE", "RECEIVABLE", "INSTALLMENT"] as const) {
-            const item = WalletStatementItemMapper.toListItem(
-                makeRow({ amount: -1000, entryType: "CLAIM_PAYMENT", counterpart: { balanceType } })
+            const item = toWalletItem(
+                makeRow({ amount: -1000, entryType: "CLAIM_PAYMENT", counterpart: { balanceType } }),
+                () => PERIOD
             );
-            assert.equal(item.counterpart.relation, "contract", balanceType);
-            assert.equal(item.counterpart.navigable, true, balanceType);
+            assert.equal(item.links[0].label, labels[balanceType]);
+            assert.equal(item.links[0].period, null);
         }
     });
 });
 
 describe("CardStatementItemMapper", () => {
     it("débito direto é compra, aumenta a dívida e não é favorável", () => {
-        const item = CardStatementItemMapper.toListItem(
+        const item = toCardItem(
             makeRow({ amount: -1000, entryType: "DIRECT", counterpart: { balanceType: "CATEGORY" } })
         );
         assert.equal(item.kind, "PURCHASE");
         assert.equal(item.typeLabel, "Compra");
         assert.equal(item.effect, "increase");
         assert.equal(item.favorable, false);
-        assert.equal(item.counterpart.navigable, false);
     });
 
     it("pagamento de fatura reduz a dívida, é favorável e aponta quem pagou", () => {
-        const item = CardStatementItemMapper.toListItem(
+        const item = toCardItem(
             makeRow({ amount: 1000, entryType: "SETTLEMENT", counterpart: { balanceType: "WALLET" } })
         );
         assert.equal(item.kind, "SETTLEMENT");
         assert.equal(item.typeLabel, "Pagamento de fatura");
         assert.equal(item.effect, "decrease");
         assert.equal(item.favorable, true);
-        assert.equal(item.counterpart.relation, "paid-with");
-        assert.equal(item.counterpart.navigable, true);
+        assert.equal(item.links[0].label, "Pago com");
     });
 
     it("estorno é favorável mesmo a débito", () => {
-        const item = CardStatementItemMapper.toListItem(
+        const item = toCardItem(
             makeRow({ amount: -1000, entryType: "REVERSAL", counterpart: { balanceType: "CATEGORY" } })
         );
         assert.equal(item.kind, "REVERSAL");
         assert.equal(item.favorable, true);
-    });
-
-    it("outro cartão é relação fatura; contrato é relação contrato; ambos navegáveis", () => {
-        const card = CardStatementItemMapper.toListItem(
-            makeRow({ amount: 1000, entryType: "TRANSFER", counterpart: { balanceType: "CREDIT" } })
-        );
-        const contract = CardStatementItemMapper.toListItem(
-            makeRow({ amount: -1000, entryType: "CLAIM_OPENING", counterpart: { balanceType: "INSTALLMENT" } })
-        );
-        assert.equal(card.counterpart.relation, "invoice");
-        assert.equal(contract.counterpart.relation, "contract");
-        assert.equal(card.counterpart.navigable, true);
-        assert.equal(contract.counterpart.navigable, true);
     });
 });
 

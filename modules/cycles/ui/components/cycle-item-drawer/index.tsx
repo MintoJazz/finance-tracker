@@ -4,8 +4,8 @@ import * as React from "react";
 import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { Action } from "@/types/actions.types";
+import { AccountLinkDetails, AccountLinks } from "@/modules/movements/ui";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
-import { resolveRelatedLabel } from "../../themes/cycle-status";
 import { CycleStatusAvatar, CycleStatusPill } from "../cycle-list/item";
 
 export interface CycleItemActionsDrawerProps<TContext = unknown> {
@@ -89,10 +89,10 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                                 <Money value={item.remaining} />
                             </EntityDrawer.Detail>
                         )}
-                        {item.related && (
-                            <EntityDrawer.Detail label="Relacionado">{resolveRelatedLabel(item.related)}</EntityDrawer.Detail>
-                        )}
+                        <AccountLinkDetails links={item.links} />
                     </EntityDrawer.Details>
+
+                    <AccountLinks links={item.links} />
                 </>
             )}
             <EntityDrawer.Actions actions={actions} context={itemContext} />

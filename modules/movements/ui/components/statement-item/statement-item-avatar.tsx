@@ -1,8 +1,7 @@
 import React from "react";
+import { EntityAvatar } from "@/components/entity-avatar";
 import { cn } from "@/lib/utils";
 import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
-import { getCategoryTheme } from "../category-badge";
-import { CategoryIcon } from "../category-badge/category-icon";
 import { resolveAvatarAppearance } from "../../themes/statement-item";
 
 interface StatementItemAvatarProps {
@@ -24,23 +23,9 @@ export function StatementItemAvatar({ item, size = "md", className }: StatementI
     const sizeClasses = SIZE_CLASSES[size];
     const iconSize = ICON_SIZES[size];
     const semantic = resolveAvatarAppearance(item);
-    const { appearance } = item.counterpart;
 
     if (!semantic) {
-        const { palette, style } = getCategoryTheme(appearance?.color);
-        return (
-            <div
-                style={style}
-                className={cn(
-                    "flex items-center justify-center shrink-0 transition-colors",
-                    palette ? cn(palette.bg, palette.text) : !style && "bg-muted/70 text-foreground",
-                    sizeClasses,
-                    className
-                )}
-            >
-                <CategoryIcon name={appearance?.icon} size={iconSize} />
-            </div>
-        );
+        return <EntityAvatar {...item.links[0].target} size={size} className={className} />;
     }
 
     const Icon = semantic.icon;

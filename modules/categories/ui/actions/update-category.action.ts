@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { categoryHref } from "@/lib/routes";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { failure, type Result } from "@/types/result.types";
 import {
@@ -32,7 +33,7 @@ export async function updateCategoryAction(
 
     if (result.success) {
       revalidatePath("/categories", "layout");
-      revalidatePath(`/categories/${parsed.data.id}`);
+      revalidatePath(categoryHref(parsed.data.id));
     }
 
     return result;

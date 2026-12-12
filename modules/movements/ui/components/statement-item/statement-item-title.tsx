@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
 import { StatementItemSubtitle } from "./statement-item-subtitle";
 
-/** Título do lançamento, selo de estorno e contraparte: igual na lista e na tabela. */
+/** Título do lançamento, selo de estorno e conta do outro lado: igual na lista e na tabela. */
 export function StatementItemTitle({ item }: { item: MovementListItem }) {
     return (
         <div className="flex flex-col min-w-0">
@@ -27,7 +27,7 @@ export function StatementItemTitle({ item }: { item: MovementListItem }) {
                     </Badge>
                 )}
             </div>
-            <StatementItemSubtitle counterpart={item.counterpart} />
+            <StatementItemSubtitle links={item.links} />
         </div>
     );
 }

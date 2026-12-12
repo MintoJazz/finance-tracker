@@ -22,7 +22,7 @@ export class RecurrenceCycleItemMapper {
             paid: row.paidAmount,
             transferred: null,
             remaining: row.remainingAmount,
-            related: null,
+            links: [],
         };
     }
 }

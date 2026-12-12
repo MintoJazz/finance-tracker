@@ -2,41 +2,51 @@ import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { MovementCounterpart } from "@/modules/movements/models/movement-list-item.schema";
-import { resolveCounterpartSubtitle } from "../../themes/statement-item";
+import type { AccountLink } from "@/modules/movements/models/account-link.schema";
+import { resolveLinkHref, resolveLinkText } from "../../themes/account-link";
 
 interface StatementItemSubtitleProps {
-    counterpart: MovementCounterpart;
+    links: AccountLink[];
     className?: string;
 }
 
-export function StatementItemSubtitle({ counterpart, className }: StatementItemSubtitleProps) {
-    const subtitle = resolveCounterpartSubtitle(counterpart);
-    if (!subtitle) return null;
+/** Conta principal do outro lado e, havendo mais, quantas faltam (nomes no `title`). */
+export function StatementItemSubtitle({ links, className }: StatementItemSubtitleProps) {
+    const [main, ...others] = links;
+    if (!main) return null;
 
-    if (subtitle.href) {
-        return (
-            <Link
-                href={subtitle.href}
-                onClick={(e) => e.stopPropagation()}
-                className={cn(
-                    "inline-flex items-center gap-1 text-xs text-primary font-medium hover:underline group truncate min-w-0 max-w-full",
-                    className
-                )}
-                title={subtitle.text}
-            >
-                <span className="truncate">{subtitle.text}</span>
-                <ArrowUpRight className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
-            </Link>
-        );
-    }
+    const isCategory = main.type === "CATEGORY";
+    const text = isCategory ? main.target.name : resolveLinkText(main);
+    const title = links.map(resolveLinkText).join("\n");
+    const href = resolveLinkHref(main);
 
     return (
         <span
-            className={cn("text-xs text-muted-foreground truncate font-normal min-w-0 max-w-full", className)}
-            title={subtitle.text}
+            className={cn(
+                "flex items-center gap-1 text-xs text-muted-foreground font-normal min-w-0 max-w-full",
+                className
+            )}
+            title={title}
         >
-            {subtitle.text}
+            {href ? (
+                <Link
+                    href={href}
+                    onClick={(e) => e.stopPropagation()}
+                    className={cn(
+                        "inline-flex items-center gap-1 min-w-0 hover:underline group",
+                        // Categoria está em quase toda linha: só se destaca ao passar o mouse
+                        isCategory ? "hover:text-foreground" : "text-primary font-medium"
+                    )}
+                >
+                    <span className="truncate">{text}</span>
+                    {!isCategory && (
+                        <ArrowUpRight className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0" />
+                    )}
+                </Link>
+            ) : (
+                <span className="truncate">{text}</span>
+            )}
+            {others.length > 0 && <span className="shrink-0">+{others.length}</span>}
         </span>
     );
 }

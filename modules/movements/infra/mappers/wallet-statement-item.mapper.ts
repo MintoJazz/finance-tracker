@@ -1,16 +1,14 @@
 import { toCivilString } from "@/modules/agreements/application/services/civil-date";
-import type {
-    MovementCounterpartAccount,
-    MovementCounterpartRelation,
-    MovementListItem,
-} from "@/modules/movements/models/movement-list-item.schema";
+import type { AccountType, LinkPeriod } from "@/modules/movements/models/account-link.schema";
+import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
 import type { MovementStatementRow } from "../fetchers/movement-statement.fetcher";
 import {
     COMMON_TYPE_LABELS,
-    NO_COUNTERPART,
-    counterpartBalance,
+    buildLinks,
+    commonLinkLabel,
     resolveKind,
     sideOf,
+    type LinkPeriodResolver,
     type StatementEntryTypes,
     type StatementSide,
     type StatementTypeLabels,
@@ -38,40 +36,21 @@ export const WALLET_TYPE_LABELS: StatementTypeLabels = {
     SETTLEMENT: "Pagamento",
 };
 
-function relationOf(
-    account: MovementCounterpartAccount,
-    side: StatementSide
-): MovementCounterpartRelation | null {
-    switch (account) {
-        case "WALLET":
-        case "RESERVE":
-            return side === "DEBIT" ? "to" : "from";
-        case "CREDIT":
-            return "invoice";
-        case "PAYABLE":
-        case "RECEIVABLE":
-        case "INSTALLMENT":
-            return "contract";
-        case "CATEGORY":
-            return null;
-    }
-}
-
-/** A outra custódia não é destino de navegação a partir da carteira. */
-function isNavigable(account: MovementCounterpartAccount): boolean {
-    return (
-        account === "CREDIT" ||
-        account === "PAYABLE" ||
-        account === "RECEIVABLE" ||
-        account === "INSTALLMENT"
-    );
+/** A outra custódia é destino do que sai e origem do que entra. */
+function linkLabel(side: StatementSide, type: AccountType, period: LinkPeriod | null): string {
+    const direction = side === "DEBIT" ? "destino" : "origem";
+    if (type === "WALLET") return `Carteira de ${direction}`;
+    if (type === "RESERVE") return `Reserva de ${direction}`;
+    return commonLinkLabel(type, period);
 }
 
 export class WalletStatementItemMapper {
-    static toListItem(row: MovementStatementRow): MovementListItem {
+    static toListItem(
+        row: MovementStatementRow,
+        resolvePeriod: LinkPeriodResolver
+    ): MovementListItem {
         const side = sideOf(row);
         const kind = resolveKind(WALLET_ENTRY_TYPES, row.entry.type, side);
-        const balance = counterpartBalance(row);
 
         return {
             id: row.id,
@@ -84,16 +63,11 @@ export class WalletStatementItemMapper {
             favorable: side === "CREDIT" && kind !== "REVERSAL",
             amount: Math.abs(row.amount),
             isReversed: row.entry.reversedBy !== null,
-            counterpart: balance
-                ? {
-                      account: balance.balanceType,
-                      id: balance.id,
-                      name: balance.name,
-                      appearance: balance.appearance ?? null,
-                      relation: relationOf(balance.balanceType, side),
-                      navigable: isNavigable(balance.balanceType),
-                  }
-                : NO_COUNTERPART,
+            links: buildLinks(
+                row,
+                (type, period) => linkLabel(side, type, period),
+                resolvePeriod
+            ),
         };
     }
 }

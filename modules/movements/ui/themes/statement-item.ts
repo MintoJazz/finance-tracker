@@ -11,12 +11,8 @@ import {
     Wallet,
 } from "lucide-react";
 import type { MovementEntryType } from "@/modules/movements/models/movement-entry.schema";
-import type {
-    MovementCounterpart,
-    MovementCounterpartAccount,
-    MovementCounterpartRelation,
-    MovementListItem,
-} from "@/modules/movements/models/movement-list-item.schema";
+import type { AccountType } from "@/modules/movements/models/account-link.schema";
+import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
 
 /**
  * Mapas fixos de aparência do extrato (DIR-FE-021). Leem só valores semânticos que o backend
@@ -29,7 +25,7 @@ export interface AvatarAppearance {
     title?: string;
 }
 
-const ACCOUNT_AVATARS: Readonly<Record<MovementCounterpartAccount, AvatarAppearance>> = {
+const ACCOUNT_AVATARS: Readonly<Record<AccountType, AvatarAppearance>> = {
     CATEGORY: { icon: Tag, className: "bg-muted/70 text-muted-foreground" },
     WALLET: { icon: Wallet, className: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
     RESERVE: { icon: Wallet, className: "bg-blue-500/10 text-blue-600 dark:text-blue-400" },
@@ -48,7 +44,7 @@ const ACCOUNT_AVATARS: Readonly<Record<MovementCounterpartAccount, AvatarAppeara
     },
 };
 
-/** Lançamentos sem contraparte: o tipo é o que identifica o item. */
+/** Lançamentos sem conta do outro lado: o tipo é o que identifica o item. */
 const KIND_ONLY_AVATARS: Partial<Readonly<Record<MovementEntryType, AvatarAppearance>>> = {
     ADJUSTMENT: {
         icon: SlidersHorizontal,
@@ -85,19 +81,19 @@ const FALLBACK_AVATAR: AvatarAppearance = {
 };
 
 /**
- * Avatar do item. `null` significa "use a aparência cadastrada da contraparte" (ícone/cor).
+ * Avatar do item. `null` significa "use a aparência cadastrada da conta principal" (ícone/cor).
  * Ordem: transferência; quitação que reduziu uma dívida; aparência cadastrada;
- * tipo sem contraparte; conta da contraparte.
+ * tipo, quando não há outra conta; tipo da conta principal.
  */
 export function resolveAvatarAppearance(item: MovementListItem): AvatarAppearance | null {
     if (item.kind === "TRANSFER") return TRANSFER_AVATAR;
     if (item.kind === "SETTLEMENT" && item.effect === "decrease" && item.favorable) {
         return DEBT_SETTLED_AVATAR;
     }
-    const { account, appearance } = item.counterpart;
-    if (appearance && (appearance.icon || appearance.color)) return null;
-    if (!account) return KIND_ONLY_AVATARS[item.kind] ?? FALLBACK_AVATAR;
-    return ACCOUNT_AVATARS[account];
+    const [main] = item.links;
+    if (!main) return KIND_ONLY_AVATARS[item.kind] ?? FALLBACK_AVATAR;
+    if (main.target.icon || main.target.color) return null;
+    return ACCOUNT_AVATARS[main.type];
 }
 
 /** Sinal e cor do valor: só o que é favorável à conta ganha destaque e sinal. */
@@ -112,87 +108,27 @@ export function resolveAmountAppearance(item: Pick<MovementListItem, "effect" | 
     };
 }
 
-const RELATION_PREFIXES: Readonly<Record<MovementCounterpartRelation, string>> = {
-    to: "Para: ",
-    from: "De: ",
-    "paid-with": "Pago com ",
-    invoice: "Fatura: ",
-    contract: "Contrato: ",
-};
+/** Na linha mobile a direção da transferência vira seta (DIR-UX-011). */
+const TRANSFER_ARROWS = { increase: "← ", decrease: "→ " } as const;
 
-/** Página de cada tipo de conta; `null` enquanto não existir. Reserva não é carteira (DIR-DOM-012). */
-const ACCOUNT_ROUTES: Readonly<
-    Record<MovementCounterpartAccount, ((id: number) => string) | null>
-> = {
-    CATEGORY: null,
-    WALLET: (id) => `/wallets/${id}`,
-    RESERVE: null,
-    CREDIT: (id) => `/cards/${id}`,
-    PAYABLE: (id) => `/recurrences/${id}`,
-    RECEIVABLE: (id) => `/recurrences/${id}`,
-    INSTALLMENT: null,
-};
+/** Tipos que se explicam pelo nome na linha; os demais levam a relação junto ("Fatura Nubank"). */
+const SELF_EXPLANATORY: ReadonlySet<AccountType> = new Set([
+    "CATEGORY",
+    "PAYABLE",
+    "RECEIVABLE",
+    "INSTALLMENT",
+]);
 
-/** Na linha mobile a relação vira seta ou palavra curta, sem os dois-pontos (DIR-UX-011). */
-const RELATION_META_PREFIXES: Readonly<Record<MovementCounterpartRelation, string>> = {
-    to: "→ ",
-    from: "← ",
-    "paid-with": "Pago com ",
-    invoice: "Fatura ",
-    contract: "",
-};
+/** Meta da linha mobile: a conta principal do outro lado, curta, e quantas mais há. */
+export function resolveLinksMeta(item: Pick<MovementListItem, "kind" | "effect" | "links">): string | null {
+    const [main, ...others] = item.links;
+    if (!main) return null;
 
-/** Rótulo da contraparte nos detalhes da gaveta. */
-const RELATION_DETAIL_LABELS: Readonly<Record<MovementCounterpartRelation, string>> = {
-    to: "Para",
-    from: "De",
-    "paid-with": "Pago com",
-    invoice: "Fatura",
-    contract: "Contrato",
-};
+    const isCustody = main.type === "WALLET" || main.type === "RESERVE";
+    let prefix = "";
+    if (item.kind === "TRANSFER" && isCustody) prefix = TRANSFER_ARROWS[item.effect];
+    else if (!SELF_EXPLANATORY.has(main.type)) prefix = `${main.label} `;
 
-/** Meta da linha mobile: a contraparte, curta. */
-export function resolveCounterpartMeta(counterpart: MovementCounterpart): string | null {
-    if (!counterpart.name) return null;
-    const prefix = counterpart.relation ? RELATION_META_PREFIXES[counterpart.relation] : "";
-    return `${prefix}${counterpart.name}`;
-}
-
-/** Rótulo e destino da contraparte nos detalhes da gaveta. */
-export function resolveCounterpartDetail(
-    counterpart: MovementCounterpart
-): { label: string; text: string; href: string | null } | null {
-    if (!counterpart.name) return null;
-    const label = counterpart.relation
-        ? RELATION_DETAIL_LABELS[counterpart.relation]
-        : counterpart.account === "CATEGORY"
-          ? "Categoria"
-          : "Conta";
-    return {
-        label,
-        text: counterpart.name,
-        href: resolveCounterpartSubtitle(counterpart)?.href ?? null,
-    };
-}
-
-export interface CounterpartSubtitle {
-    text: string;
-    href: string | null;
-}
-
-export function resolveCounterpartSubtitle(
-    counterpart: MovementCounterpart
-): CounterpartSubtitle | null {
-    if (!counterpart.name) return null;
-
-    const prefix = counterpart.relation ? RELATION_PREFIXES[counterpart.relation] : "";
-    const route =
-        counterpart.navigable && counterpart.account && counterpart.id !== null
-            ? ACCOUNT_ROUTES[counterpart.account]
-            : null;
-
-    return {
-        text: `${prefix}${counterpart.name}`,
-        href: route && counterpart.id !== null ? route(counterpart.id) : null,
-    };
+    const more = others.length > 0 ? ` +${others.length}` : "";
+    return `${prefix}${main.target.name}${more}`;
 }

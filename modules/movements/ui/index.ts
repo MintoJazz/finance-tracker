@@ -15,6 +15,9 @@ export {
     StatementItemActionsDrawer,
     type StatementItemActionsDrawerProps,
 } from "./components/statement-item/statement-item-actions-drawer";
+/** Vínculos de um item de contrato canônico (DIR-FE-024); também usados na gaveta do ciclo. */
+export { AccountLinkDetails, AccountLinks } from "./components/account-links";
+export { resolveLinkText } from "./themes/account-link";
 export {
     MovementFilter,
     type MovementFilterValues,

@@ -14,7 +14,12 @@ import type { PageRequest } from "@/types/pagination.types";
 import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
 import { toTypeConditions, type StatementSearch } from "./statement-search";
 
-/** Linha crua do extrato: a perna da conta exibida e as pernas do outro lado do lançamento. */
+interface StatementAppearance {
+    icon: string | null;
+    color: string | null;
+}
+
+/** Linha crua do extrato: a perna da conta exibida e as outras pernas do mesmo espaço. */
 export type MovementStatementRow = PrismaMovement & {
     entry: {
         id: number;
@@ -32,7 +37,12 @@ export type MovementStatementRow = PrismaMovement & {
                 id: number;
                 name: string;
                 balanceType: PrismaBalanceType;
-                appearance: { icon: string | null; color: string | null } | null;
+                appearance: StatementAppearance | null;
+                /** Classificação da conta: de onde a aparência é herdada (DIR-ARQ-015). */
+                parent: {
+                    appearance: StatementAppearance | null;
+                    parent: { appearance: StatementAppearance | null } | null;
+                } | null;
             };
         }>;
     };
@@ -45,6 +55,8 @@ export interface MovementStatementRows {
     pageSize: number;
     pageCount: number;
 }
+
+const APPEARANCE_SELECT = { select: { icon: true, color: true } } as const;
 
 /**
  * Mecânica de busca comum a todos os extratos (DIR-ARQ-013: composição na infra).
@@ -77,7 +89,16 @@ export class MovementStatementFetcher {
                             type: true,
                             reversedBy: { select: { id: true } },
                             movements: {
-                                where: { balanceId: { not: balanceId } },
+                                where: {
+                                    balanceId: { not: balanceId },
+                                    // Cobrança tem pernas em dois espaços; as do outro não saem daqui (DIR-DB-003)
+                                    balance: {
+                                        financialContext: {
+                                            balances: { some: { id: balanceId } },
+                                        },
+                                    },
+                                },
+                                orderBy: { id: "asc" },
                                 select: {
                                     id: true,
                                     balanceId: true,
@@ -88,8 +109,14 @@ export class MovementStatementFetcher {
                                             id: true,
                                             name: true,
                                             balanceType: true,
-                                            appearance: {
-                                                select: { icon: true, color: true },
+                                            appearance: APPEARANCE_SELECT,
+                                            parent: {
+                                                select: {
+                                                    appearance: APPEARANCE_SELECT,
+                                                    parent: {
+                                                        select: { appearance: APPEARANCE_SELECT },
+                                                    },
+                                                },
                                             },
                                         },
                                     },

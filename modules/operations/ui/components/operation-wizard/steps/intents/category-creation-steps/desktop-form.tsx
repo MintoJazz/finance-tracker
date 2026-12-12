@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 import { CategoryColorPicker } from "@/modules/categories/ui/components/category-color-picker"
 import { CategoryIconPicker } from "@/modules/categories/ui/components/category-icon-picker"
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon"
+import { EntityIcon } from "@/components/entity-avatar"
 import {
   DEFAULT_CATEGORY_COLOR,
   DEFAULT_CATEGORY_ICON,
@@ -144,7 +144,7 @@ export function CategoryCreationDesktopForm({
             }}
             className="mb-3.5 flex size-13 items-center justify-center rounded-2xl border transition-colors shadow-2xs"
           >
-            <CategoryIcon name={activeIcon} className="size-6" />
+            <EntityIcon name={activeIcon} className="size-6" />
           </div>
 
           <p
