@@ -4,14 +4,14 @@ import { MobileListRow } from "@/components/mobile-list";
 import {
     getInstallmentStatus,
     isInstallmentPaid,
-    type InstallmentListItem as InstallmentListItemType,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 import { formatInstallmentNextDue } from "@/modules/installments/ui/themes/installment.themes";
 import { InstallmentAvatar } from "../installment-avatar";
 import { InstallmentStatusPill } from "../installment-status-badge";
 
 interface Props {
-    installment: InstallmentListItemType;
+    installment: InstallmentSummary;
     className?: string;
     onSelect?: () => void;
 }
@@ -23,17 +23,18 @@ interface Props {
  * - Legenda: situação (atrasado, quitado); sem situação, o andamento ("3 de 10")
  * - Barra: parcelas pagas
  * - Imagem/cor: ícone e cor da categoria
- * - Só no painel: pago × total da compra (resumo), categoria, origem (cartão ou mês a mês), parcelas pagas, data da compra
+ * - Só no painel: pago × total da compra (resumo), origem no mês a mês, parcelas pagas, data da compra
+ * - Vínculo: cartão (em fatura) e categoria completa (pai › filha)
  */
 export default function InstallmentListItem({ installment, className, onSelect }: Props) {
-    const { description, installmentAmount, paidInstallments, totalInstallments } = installment;
+    const { name, installmentAmount, paidInstallments, totalInstallments } = installment;
     const paid = isInstallmentPaid(installment);
     const hasStatus = getInstallmentStatus(installment) !== "ACTIVE";
 
     return (
         <MobileListRow
             media={<InstallmentAvatar item={installment} size="md" />}
-            title={description}
+            title={name}
             meta={formatInstallmentNextDue(installment, { withPrefix: true })}
             value={<AmountSpan amount={installmentAmount} isNegative={!paid} isCancelled={paid} />}
             caption={

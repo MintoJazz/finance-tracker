@@ -16,7 +16,6 @@ function makeUseCase(opts: {
     const queries: IInstallmentQueries = {
         listInstallmentsByContextId: async () => [],
         findInstallmentById: async () => opts.item ?? null,
-        listCardOptions: async () => [],
     };
 
     const accessProvider = {

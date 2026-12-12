@@ -1,5 +1,5 @@
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
-import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
 import type { Page } from "@/types/pagination.types";
 import type { InstallmentActionContext } from "../../components/installment-actions-drawer";
 import type { InstallmentFilterValues } from "../../components/installment-filter";
@@ -28,13 +28,13 @@ export interface InstallmentOverviewSharedProps {
 
 export interface InstallmentOverviewProps
     extends InstallmentOverviewSharedProps {
-    data: Page<InstallmentListItem>;
+    data: Page<InstallmentSummary>;
     paginationContext: InstallmentPaginationContext;
 }
 
 export interface MobileInstallmentOverviewProps
     extends InstallmentOverviewSharedProps {
-    items: InstallmentListItem[];
+    items: InstallmentSummary[];
     total: number;
     hasMore: boolean;
     isLoadingMore: boolean;

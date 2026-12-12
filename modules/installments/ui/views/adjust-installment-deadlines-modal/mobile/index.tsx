@@ -18,12 +18,12 @@ import {
 } from "@/modules/installments/models/schemas/installment-deadlines.schema";
 import {
     getOpenInstallmentsCount,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 import { InstallmentWizardDrawer } from "../../../components/installment-action-modal-shell";
 import type { AdjustInstallmentDeadlinesModalProps } from "../types";
 
-function extractCurrentDueDay(installment: InstallmentListItem): number {
+function extractCurrentDueDay(installment: InstallmentSummary): number {
     const ref = installment.nextDueDate ?? installment.purchaseDate;
     if (!ref) return 10;
     const day = Number(ref.slice(8, 10));
@@ -188,7 +188,7 @@ export default function AdjustInstallmentDeadlinesModalViewMobile({
         <InstallmentWizardDrawer<AdjustMonthlyDueDayValues>
             isOpen={isOpen}
             title="Ajustar dia de vencimento"
-            description={`Altere o dia de vencimento das parcelas em aberto de "${installment.description}".`}
+            description={`Altere o dia de vencimento das parcelas em aberto de "${installment.name}".`}
             steps={steps}
             initialData={initialData}
             onComplete={onSubmit}

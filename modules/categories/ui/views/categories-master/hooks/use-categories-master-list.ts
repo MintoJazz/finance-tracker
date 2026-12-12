@@ -8,7 +8,7 @@ import { useMasterDetail } from "@/components/master-detail";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import { useDebounce } from "@/hooks/use-debounce";
 import type { Page } from "@/types/pagination.types";
-import type { CategoryItem, CategoryTreeDTO } from "@/modules/categories/models/category.schema";
+import type { CategorySummary, CategoryTreeDTO } from "@/modules/categories/models/category.schema";
 import { getCategoriesTreeAction } from "@/modules/categories/ui/actions/get-categories-tree.action";
 import { getCategoryChildrenAction } from "@/modules/categories/ui/actions/get-category-children.action";
 import { getCategoryBasicInfoAction } from "@/modules/categories/ui/actions/get-category-basic-info.action";
@@ -70,7 +70,7 @@ export function useCategoriesMasterList(data: CategoryTreeDTO) {
   );
 
   // 3. Paginação via Rolagem Infinita com Estado Dinâmico de Page
-  const [pageData, setPageData] = React.useState<Page<CategoryItem>>(data.page);
+  const [pageData, setPageData] = React.useState<Page<CategorySummary>>(data.page);
 
   // Se `data.page` mudar do servidor (ex: navegação com full reload), sincroniza `pageData`
   React.useEffect(() => {
@@ -85,7 +85,7 @@ export function useCategoriesMasterList(data: CategoryTreeDTO) {
     hasMore,
     isLoadingMore,
     sentinelRef,
-  } = useInfiniteScroll<CategoryItem>({
+  } = useInfiniteScroll<CategorySummary>({
     data: pageData,
     fetchNextPage: async (pageRequest) => {
       const result = await getCategoriesTreeAction({

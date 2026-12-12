@@ -20,7 +20,7 @@ import {
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
 import {
     getOpenInstallmentsCount,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 import { describeClassification } from "@/modules/recurrences/ui/utils/recurrence-classification.utils";
 import { InstallmentWizardDrawer } from "../../../components/installment-action-modal-shell";
@@ -36,10 +36,10 @@ const ScopeStepSchema = z.object({
 });
 
 function resolveInitialCategory(
-    installment: InstallmentListItem,
+    installment: InstallmentSummary,
     options: InstallmentFormOptions
 ): { categoryId: number | null; subcategoryId: number | null } {
-    const currentId = installment.category?.balanceId ?? null;
+    const currentId = installment.category?.id ?? null;
     if (!currentId) return { categoryId: null, subcategoryId: null };
 
     const matchingSub = options.subcategories.find((s) => s.id === currentId);
@@ -253,7 +253,7 @@ export default function ChangeInstallmentCategoryModalViewMobile({
         <InstallmentWizardDrawer<ChangeInstallmentCategoryValues>
             isOpen={isOpen}
             title="Trocar categoria"
-            description={`Escolha a nova categoria para "${installment.description}".`}
+            description={`Escolha a nova categoria para "${installment.name}".`}
             steps={steps}
             initialData={initialData}
             pruneInactive={true}

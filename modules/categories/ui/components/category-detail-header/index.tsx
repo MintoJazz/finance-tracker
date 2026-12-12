@@ -2,17 +2,18 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { categoryHref } from "@/lib/routes";
 import { X, ArrowRight, ArrowLeft, MoreVertical } from "lucide-react";
 import { format, isValid, parse } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 import { useMasterDetail } from "@/components/master-detail";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
-import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge";
-import type { CategoryBasicInfoDTO } from "@/modules/categories/models/category-tab.schema";
-import type { CategoryItem } from "@/modules/categories/models/category.schema";
+import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar";
+import type { CategoryPageInfo } from "@/modules/categories/models/category-tab.schema";
+import type { CategorySummary } from "@/modules/categories/models/category.schema";
 import { CategoriesMasterFilter } from "@/modules/categories/ui/components/categories-master-filter";
 import { CategoryActionsDrawer } from "@/modules/categories/ui/components/category-actions-drawer";
 import { ActionsMenu } from "@/components/actions/menu";
@@ -29,8 +30,8 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface CategoryDetailHeaderProps {
-  basicInfo: CategoryBasicInfoDTO;
-  category?: CategoryItem | null;
+  basicInfo: CategoryPageInfo;
+  category?: CategorySummary | null;
   className?: string;
 }
 
@@ -56,7 +57,7 @@ export function CategoryDetailHeader({
     if (basicInfo.parentId) {
       const params = new URLSearchParams(searchParams.toString());
       const query = params.toString() ? `?${params.toString()}` : "";
-      router.push(`/categories/${basicInfo.parentId}${query}`);
+      router.push(`${categoryHref(basicInfo.parentId)}${query}`);
     } else {
       handleClearSelection();
     }
@@ -96,20 +97,21 @@ export function CategoryDetailHeader({
     router.push(`?${params.toString()}`);
   };
 
-  const categoryColor = basicInfo.appearance?.color ?? basicInfo.color;
-  const categoryIcon = basicInfo.appearance?.icon ?? basicInfo.icon;
-  const theme = isCategorySelected ? getCategoryTheme(categoryColor) : null;
+  const categoryIcon = basicInfo.icon;
+  const theme = isCategorySelected ? getEntityColorTheme(basicInfo.color) : null;
 
-  const rowLikeCategory: CategoryItem | null = React.useMemo(() => {
-    if (!basicInfo.id) return null;
+  const rowLikeCategory: CategorySummary | null = React.useMemo(() => {
+    // Arquivada abre só para consulta: restaurar fica na lista de arquivadas
+    if (!basicInfo.id || basicInfo.isArchived) return null;
     return (
       category ?? {
         id: basicInfo.id,
         name: basicInfo.name,
-        icon: basicInfo.icon,
-        color: basicInfo.color,
+        icon: basicInfo.icon ?? null,
+        color: basicInfo.color ?? null,
         amount: 0,
-        parentId: basicInfo.parentId,
+        isArchived: false,
+        parentId: basicInfo.parentId ?? null,
         childrenCount: 0,
         children: [],
       }
@@ -117,9 +119,9 @@ export function CategoryDetailHeader({
   }, [basicInfo, category]);
 
   const isMobile = useIsMobile();
-  const [targetCategory, setTargetCategory] = React.useState<CategoryItem | null>(null);
+  const [targetCategory, setTargetCategory] = React.useState<CategorySummary | null>(null);
 
-  const archiveMessages = React.useMemo<ConfirmActionMessages<CategoryItem>>(() => {
+  const archiveMessages = React.useMemo<ConfirmActionMessages<CategorySummary>>(() => {
     const label = basicInfo.parentId ? "Subcategoria" : "Categoria";
     return {
       successTitle: `${label} arquivada`,
@@ -128,7 +130,7 @@ export function CategoryDetailHeader({
     };
   }, [basicInfo.parentId]);
 
-  const { context: baseArchiveContext, open: triggerArchive } = useConfirmAction<CategoryItem>({
+  const { context: baseArchiveContext, open: triggerArchive } = useConfirmAction<CategorySummary>({
     action: (cat) =>
       cat.parentId
         ? archiveSubcategoryAction({ id: cat.id })
@@ -138,7 +140,7 @@ export function CategoryDetailHeader({
   });
 
   const onArchive = React.useCallback(
-    (cat: CategoryItem) => {
+    (cat: CategorySummary) => {
       setTargetCategory(cat);
       triggerArchive(cat);
     },
@@ -147,11 +149,11 @@ export function CategoryDetailHeader({
 
   const actionContext = React.useMemo<CategoryActionContext>(
     () => ({
-      onAddSubcategory: (cat: CategoryItem) => {
+      onAddSubcategory: (cat: CategorySummary) => {
         router.push(`/categories/create?parentId=${cat.id}`);
       },
-      onEdit: (cat: CategoryItem) => {
-        router.push(`/categories/${cat.id}/edit`);
+      onEdit: (cat: CategorySummary) => {
+        router.push(`${categoryHref(cat.id)}/edit`);
       },
       onArchive,
     }),
@@ -225,12 +227,13 @@ export function CategoryDetailHeader({
                     : "border-border/40 bg-muted/70 text-foreground"
                 )}
               >
-                <CategoryIcon name={categoryIcon} className="size-3.5" />
+                <EntityIcon name={categoryIcon} className="size-3.5" />
               </div>
             )}
             <h1 className="text-lg font-semibold tracking-tight text-foreground truncate">
               {basicInfo.name}
             </h1>
+            {basicInfo.isArchived && <ArchivedBadge feminine size="sm" />}
           </div>
 
           {rowLikeCategory && (
@@ -293,14 +296,17 @@ export function CategoryDetailHeader({
                   : "border-border/40 bg-muted/70 text-foreground"
               )}
             >
-              <CategoryIcon name={categoryIcon} className="size-4" />
+              <EntityIcon name={categoryIcon} className="size-4" />
             </div>
           )}
 
           <div className="flex flex-col min-w-0">
-            <h1 className="text-xl font-semibold tracking-tight text-foreground truncate">
-              {basicInfo.name}
-            </h1>
+            <div className="flex items-center gap-2 min-w-0">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground truncate">
+                {basicInfo.name}
+              </h1>
+              {basicInfo.isArchived && <ArchivedBadge feminine size="sm" />}
+            </div>
             <p className="text-xs text-muted-foreground truncate">
               {isCategorySelected
                 ? basicInfo.scope === "ROOT"

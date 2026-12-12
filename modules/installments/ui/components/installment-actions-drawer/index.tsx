@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import { cardHref, categoryHref } from "@/lib/routes";
 import {
     isInstallmentPaid,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 import {
     formatInstallmentNextDue,
@@ -20,7 +22,7 @@ import { InstallmentAvatar } from "../installment-avatar";
 import { InstallmentStatusPill } from "../installment-status-badge";
 
 export interface InstallmentActionsDrawerProps {
-    installment?: InstallmentListItem | null;
+    installment?: InstallmentSummary | null;
     context?: InstallmentActionContext;
     actions?: InstallmentItemAction[];
     open?: boolean;
@@ -51,7 +53,7 @@ export function InstallmentActionsDrawer({
                         <DrawerHeader.Leading>
                             <InstallmentAvatar item={installment} size="xl" />
                         </DrawerHeader.Leading>
-                        <DrawerHeader.Title>{installment.description}</DrawerHeader.Title>
+                        <DrawerHeader.Title>{installment.name}</DrawerHeader.Title>
                         <DrawerHeader.Value tone={paid ? "muted" : "danger"}>
                             {formatMoney(installment.installmentAmount)}
                         </DrawerHeader.Value>
@@ -73,10 +75,9 @@ export function InstallmentActionsDrawer({
                     </EntityDrawer.Summary>
 
                     <EntityDrawer.Details>
-                        <EntityDrawer.Detail label="Categoria">
-                            {installment.category?.name ?? "Sem categoria"}
-                        </EntityDrawer.Detail>
-                        <EntityDrawer.Detail label="Origem">{getInstallmentSourceLabel(installment)}</EntityDrawer.Detail>
+                        {!installment.card && (
+                            <EntityDrawer.Detail label="Origem">{getInstallmentSourceLabel(installment)}</EntityDrawer.Detail>
+                        )}
                         <EntityDrawer.Detail label="Parcelas">
                             {installment.paidInstallments} de {installment.totalInstallments} pagas
                         </EntityDrawer.Detail>
@@ -89,6 +90,25 @@ export function InstallmentActionsDrawer({
                             </EntityDrawer.Detail>
                         )}
                     </EntityDrawer.Details>
+
+                    <EntityDrawer.Links>
+                        {installment.card && (
+                            <EntityDrawer.Link
+                                media={<EntityAvatar {...installment.card} />}
+                                label="Cartão"
+                                name={installment.card.name}
+                                href={cardHref(installment.card.id)}
+                            />
+                        )}
+                        {installment.category && (
+                            <EntityDrawer.Link
+                                media={<EntityAvatar {...installment.category} />}
+                                label="Categoria"
+                                name={`${installment.category.parentName} › ${installment.category.name}`}
+                                href={categoryHref(installment.category.id)}
+                            />
+                        )}
+                    </EntityDrawer.Links>
                 </>
             )}
             <EntityDrawer.Actions actions={actions} context={itemContext} />

@@ -1,11 +1,11 @@
 import type { DateRange } from "react-day-picker";
-import type { CategoryItem, CategoryTreeDTO } from "@/modules/categories/models/category.schema";
+import type { CategorySummary, CategoryTreeDTO } from "@/modules/categories/models/category.schema";
 import type { CategoryActionContext } from "@/modules/categories/ui/menu-actions";
 import type { ArchiveCategoryModalProps } from "@/modules/categories/ui/views/archive-category-modal/types";
 
 export interface CategoriesMasterCommonProps {
   data: CategoryTreeDTO;
-  items: CategoryItem[];
+  items: CategorySummary[];
   total: number;
   hasMore: boolean;
   isLoadingMore: boolean;
@@ -26,9 +26,9 @@ export interface CategoriesMasterCommonProps {
 export type CategoriesMasterDesktopProps = CategoriesMasterCommonProps;
 
 export interface CategoriesMasterMobileProps extends CategoriesMasterCommonProps {
-  activeCategoryForActions: CategoryItem | null;
+  activeCategoryForActions: CategorySummary | null;
   isActionsDrawerOpen: boolean;
-  onOpenActions: (category: CategoryItem) => void;
+  onOpenActions: (category: CategorySummary) => void;
   onCloseActions: () => void;
   onCloseMaster: () => void;
 }

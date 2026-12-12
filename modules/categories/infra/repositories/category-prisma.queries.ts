@@ -3,12 +3,12 @@ import { prisma } from "@/lib/prisma";
 import type { BalanceWhereInput } from "@/prisma/generated/prisma/models";
 import type { Page, PageRequest } from "@/types/pagination.types";
 import type {
-  CategoryItem,
+  CategoryDetails,
+  CategorySummary,
   ArchivedCategoryGroup,
   SubcategoryOption,
 } from "@/modules/categories/models/category.schema";
 import type {
-  CategoryDetailFoundDTO,
   ICategoryQueries,
 } from "../../application/interfaces/category-queries.interface";
 import { CategoryMapper } from "../mappers/category.mapper";
@@ -18,7 +18,7 @@ export class CategoryPrismaQueries implements ICategoryQueries {
     contextId: number,
     pageRequest: PageRequest,
     filter?: { search?: string }
-  ): Promise<Page<CategoryItem>> {
+  ): Promise<Page<CategorySummary>> {
     const where: BalanceWhereInput = {
       contextId,
       balanceType: "CATEGORY",
@@ -75,7 +75,7 @@ export class CategoryPrismaQueries implements ICategoryQueries {
       prisma.balance.count({ where }),
     ]);
 
-    const items = rawItems.map((raw) => CategoryMapper.toItem(raw));
+    const items = rawItems.map((raw) => CategoryMapper.toSummary(raw));
 
     return {
       data: items,
@@ -89,7 +89,7 @@ export class CategoryPrismaQueries implements ICategoryQueries {
   async listCategoryChildren(
     contextId: number,
     parentId: number
-  ): Promise<CategoryItem[]> {
+  ): Promise<CategorySummary[]> {
     const rawItems = await prisma.balance.findMany({
       where: {
         contextId,
@@ -99,30 +99,30 @@ export class CategoryPrismaQueries implements ICategoryQueries {
       },
       include: {
         appearance: true,
+        parent: { select: { appearance: true } },
       },
       orderBy: { name: "asc" },
     });
 
-    return rawItems.map((raw) => CategoryMapper.toItem(raw));
+    return rawItems.map((raw) => CategoryMapper.toSummary(raw));
   }
 
   async findCategoryById(
     contextId: number,
     categoryId: number
-  ): Promise<CategoryDetailFoundDTO | null> {
+  ): Promise<CategoryDetails | null> {
     const found = await prisma.balance.findFirst({
       where: {
         id: categoryId,
         contextId,
         balanceType: "CATEGORY",
-        removedAt: null,
       },
       include: {
         appearance: true,
         parent: {
           select: {
-            id: true,
             name: true,
+            appearance: true,
           },
         },
         _count: {
@@ -141,13 +141,8 @@ export class CategoryPrismaQueries implements ICategoryQueries {
     if (!found) return null;
 
     return {
-      id: found.id,
-      name: found.name,
-      parentId: found.parentId,
-      icon: found.appearance?.icon ?? null,
-      color: found.appearance?.color ?? null,
+      ...CategoryMapper.toSummary(found),
       parentName: found.parent?.name ?? null,
-      childrenCount: found._count.children,
     };
   }
 

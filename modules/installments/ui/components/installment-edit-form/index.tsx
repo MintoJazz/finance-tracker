@@ -11,12 +11,12 @@ import {
     type UpdateInstallmentNameInput,
     type UpdateInstallmentNameValues,
 } from "@/modules/installments/models/schemas/installment-edit.schema";
-import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
 import { InstallmentAvatar } from "../installment-avatar";
 
 export interface InstallmentEditFormProps {
     formId: string;
-    installment: InstallmentListItem;
+    installment: InstallmentSummary;
     onSubmit: (values: UpdateInstallmentNameValues) => Promise<void>;
     onSubmittingChange?: (isSubmitting: boolean) => void;
 }
@@ -34,7 +34,7 @@ export function InstallmentEditForm({
     const form = useForm<UpdateInstallmentNameInput, unknown, UpdateInstallmentNameValues>({
         resolver: zodResolver(UpdateInstallmentNameSchema),
         defaultValues: {
-            name: installment.description,
+            name: installment.name,
             syncEntryDescriptions: true,
         },
     });
@@ -57,7 +57,7 @@ export function InstallmentEditForm({
                 <InstallmentAvatar item={installment} size="md" />
                 <div className="flex flex-col min-w-0">
                     <span className="truncate text-sm font-medium text-foreground">
-                        {currentName?.trim() || installment.description}
+                        {currentName?.trim() || installment.name}
                     </span>
                     <span className="truncate text-xs text-muted-foreground">
                         {installment.category?.name ?? "Sem categoria"} • Aparência herdada da categoria

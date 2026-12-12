@@ -1,7 +1,7 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type {
-  CategoryItem,
+  CategorySummary,
   UpdateCategoryInput,
 } from "@/modules/categories/models/category.schema";
 import { failure, success, type Result } from "@/types/result.types";
@@ -22,7 +22,7 @@ export class UpdateCategoryUseCase {
   async execute({
     session,
     data,
-  }: UpdateCategoryUseCaseDTO): Promise<Result<CategoryItem>> {
+  }: UpdateCategoryUseCaseDTO): Promise<Result<CategorySummary>> {
     try {
       const { success: accessSuccess, data: accessData, error } =
         await this.getSpaceAccess.execute(session);

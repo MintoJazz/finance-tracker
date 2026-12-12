@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { CategoryEntity, CategoryItem } from "@/modules/categories/models/category.schema";
+import type { CategoryEntity, CategorySummary } from "@/modules/categories/models/category.schema";
 import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";
 import type { EditRecurrenceInput } from "@/modules/recurrences/models/schemas/recurrence-edit.schema";
 import { success } from "@/types/result.types";
@@ -51,7 +51,7 @@ function setup(options?: {
     const categoryRepo = {
         create: async (_ctx: number, data: Parameters<ICategoryRepository["create"]>[1]) => {
             calls.push(data.parentId ? "create-subcategory" : "create-category");
-            return { id: nextId++, name: data.name } as CategoryItem;
+            return { id: nextId++, name: data.name } as CategorySummary;
         },
         findByIdAndContextId: async (id: number) => {
             calls.push(`find-${id}`);

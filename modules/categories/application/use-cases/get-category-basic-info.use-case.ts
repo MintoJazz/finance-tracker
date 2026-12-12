@@ -1,7 +1,7 @@
 import { endOfMonth, startOfMonth } from "date-fns";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { CategoryBasicInfoDTO } from "@/modules/categories/models/category-tab.schema";
+import type { CategoryPageInfo } from "@/modules/categories/models/category-tab.schema";
 import { failure, success, type Result } from "@/types/result.types";
 import type { ICategoryQueries } from "../interfaces/category-queries.interface";
 
@@ -23,7 +23,7 @@ export class GetCategoryBasicInfoUseCase {
     id,
     from,
     to,
-  }: GetCategoryBasicInfoUseCaseDTO): Promise<Result<CategoryBasicInfoDTO>> {
+  }: GetCategoryBasicInfoUseCaseDTO): Promise<Result<CategoryPageInfo>> {
     try {
       const { success: accessSuccess, data, error } =
         await this.getSpaceAccess.execute(session);
@@ -76,10 +76,10 @@ export class GetCategoryBasicInfoUseCase {
           scope: "ROOT",
           id: found.id,
           name: found.name,
-          icon: found.icon ?? null,
-          color: found.color ?? null,
-          appearance: { icon: found.icon ?? null, color: found.color ?? null },
-          parentId: found.parentId ?? null,
+          icon: found.icon,
+          color: found.color,
+          isArchived: found.isArchived,
+          parentId: found.parentId,
           period,
           availableTabs: ["ROOT_INDICATORS", "ROOT_ENTRIES", "CHILDREN"],
           defaultTab: "INDICATORS",
@@ -90,11 +90,11 @@ export class GetCategoryBasicInfoUseCase {
         scope: "LEAF",
         id: found.id,
         name: found.name,
-        icon: found.icon ?? null,
-        color: found.color ?? null,
-        appearance: { icon: found.icon ?? null, color: found.color ?? null },
-        parentId: found.parentId ?? null,
-        parentName: found.parentName ?? null,
+        icon: found.icon,
+        color: found.color,
+        isArchived: found.isArchived,
+        parentId: found.parentId,
+        parentName: found.parentName,
         period,
         availableTabs: ["LEAF_INDICATORS", "LEAF_ENTRIES"],
         defaultTab: "INDICATORS",

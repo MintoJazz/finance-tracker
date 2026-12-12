@@ -1,7 +1,7 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success, type Result } from "@/types/result.types";
-import type { InstallmentListItem } from "../../models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "../../models/schemas/installment-item.schema";
 import type { IInstallmentQueries } from "../interfaces/installment-queries.interface";
 
 export interface GetInstallmentByIdUseCaseDTO {
@@ -18,7 +18,7 @@ export class GetInstallmentByIdUseCase {
     async execute({
         session,
         balanceId,
-    }: GetInstallmentByIdUseCaseDTO): Promise<Result<InstallmentListItem>> {
+    }: GetInstallmentByIdUseCaseDTO): Promise<Result<InstallmentSummary>> {
         try {
             const {
                 success: accessSuccess,

@@ -35,7 +35,8 @@ export default async function EditCategoryPage(props: Props) {
     id: categoryId,
   });
 
-  if (!result.success || !result.data || !result.data.id) {
+  // Arquivada é só consulta: restaure antes de editar
+  if (!result.success || !result.data?.id || result.data.isArchived) {
     notFound();
   }
 
@@ -51,8 +52,8 @@ export default async function EditCategoryPage(props: Props) {
       parentCategory = {
         id: parentResult.data.id,
         name: parentResult.data.name,
-        icon: parentResult.data.appearance?.icon ?? parentResult.data.icon ?? null,
-        color: parentResult.data.appearance?.color ?? parentResult.data.color ?? null,
+        icon: parentResult.data.icon ?? null,
+        color: parentResult.data.color ?? null,
       };
     }
   }
@@ -69,8 +70,8 @@ export default async function EditCategoryPage(props: Props) {
           parentCategory,
           defaultValues: {
             name: category.name,
-            color: category.appearance?.color ?? category.color ?? null,
-            icon: category.appearance?.icon ?? category.icon ?? null,
+            color: category.color ?? null,
+            icon: category.icon ?? null,
             parentId: category.parentId ?? null,
           },
         }}

@@ -21,7 +21,7 @@ export default function AdjustInstallmentValuesModalViewDesktop({
         <InstallmentActionDialog
             isOpen={isOpen}
             title="Ajustar valores e parcelas"
-            description={`Reestruture a quantidade e o valor das parcelas em aberto de "${installment.description}".`}
+            description={`Reestruture a quantidade e o valor das parcelas em aberto de "${installment.name}".`}
             formId={FORM_ID}
             submitText="Confirmar ajuste"
             isSubmitting={isSubmitting}

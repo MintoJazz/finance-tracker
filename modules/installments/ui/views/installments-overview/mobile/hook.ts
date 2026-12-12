@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
-import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
 import type { Page } from "@/types/pagination.types";
 import { useInstallmentOverviewShared } from "../shared";
 import type { MobileInstallmentOverviewProps } from "../types";
@@ -10,11 +10,11 @@ import type { MobileInstallmentOverviewProps } from "../types";
 const MOBILE_PAGE_SIZE = 10;
 
 export function useMobileInstallmentOverview(
-    rawData: InstallmentListItem[]
+    rawData: InstallmentSummary[]
 ): MobileInstallmentOverviewProps {
     const shared = useInstallmentOverviewShared(rawData);
 
-    const initialPage = useMemo<Page<InstallmentListItem>>(() => {
+    const initialPage = useMemo<Page<InstallmentSummary>>(() => {
         const total = shared.filteredItems.length;
 
         return {

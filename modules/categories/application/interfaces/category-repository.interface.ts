@@ -1,5 +1,5 @@
 import type {
-  CategoryItem,
+  CategorySummary,
   CategoryEntity,
   ArchiveCategoryResult,
   ArchiveSubcategoryResult,
@@ -19,12 +19,12 @@ export interface ICategoryRepository {
   create(
     contextId: number,
     data: CreateCategoryRepositoryDTO
-  ): Promise<CategoryItem>;
+  ): Promise<CategorySummary>;
 
   update(
     contextId: number,
     data: UpdateCategoryInput
-  ): Promise<CategoryItem>;
+  ): Promise<CategorySummary>;
 
   findParentCategory(
     contextId: number,

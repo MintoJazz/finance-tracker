@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { categoryHref } from "@/lib/routes";
 import { useMasterDetail } from "@/components/master-detail";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import {
-  type CategoryItem,
+  type CategorySummary,
   type CategoryTreeDTO,
 } from "@/modules/categories/models/category.schema";
 import type { CategoriesMasterMobileProps } from "../types";
@@ -14,7 +15,7 @@ import { archiveCategoryAction } from "@/modules/categories/ui/actions/archive-c
 import { archiveSubcategoryAction } from "@/modules/categories/ui/actions/archive-subcategory.action";
 import { useCategoriesMasterList } from "../hooks/use-categories-master-list";
 
-const ARCHIVE_MESSAGES: ConfirmActionMessages<CategoryItem> = {
+const ARCHIVE_MESSAGES: ConfirmActionMessages<CategorySummary> = {
     successTitle: "Categoria arquivada",
     successDescription: (item) => `A categoria "${item.name}" foi arquivada com sucesso.`,
     errorTitle: "Erro ao arquivar categoria",
@@ -28,11 +29,11 @@ export function useMobileCategoriesMaster(
   const listProps = useCategoriesMasterList(data);
 
   const [activeCategoryForActions, setActiveCategoryForActions] =
-    React.useState<CategoryItem | null>(null);
+    React.useState<CategorySummary | null>(null);
   const [isActionsDrawerOpen, setIsActionsDrawerOpen] = React.useState(false);
-  const [targetCategory, setTargetCategory] = React.useState<CategoryItem | null>(null);
+  const [targetCategory, setTargetCategory] = React.useState<CategorySummary | null>(null);
 
-  const { context: baseArchiveContext, open: triggerArchive } = useConfirmAction<CategoryItem>({
+  const { context: baseArchiveContext, open: triggerArchive } = useConfirmAction<CategorySummary>({
     action: (category) =>
       category.parentId === null
         ? archiveCategoryAction({ id: category.id })
@@ -42,7 +43,7 @@ export function useMobileCategoriesMaster(
   });
 
   const onArchive = React.useCallback(
-    (cat: CategoryItem) => {
+    (cat: CategorySummary) => {
       setIsActionsDrawerOpen(false);
       setTargetCategory(cat);
       triggerArchive(cat);
@@ -56,20 +57,20 @@ export function useMobileCategoriesMaster(
 
   const actionContext = React.useMemo<CategoryActionContext>(
     () => ({
-      onAddSubcategory: (cat: CategoryItem) => {
+      onAddSubcategory: (cat: CategorySummary) => {
         setIsActionsDrawerOpen(false);
         router.push(`/categories/create?parentId=${cat.id}`);
       },
-      onEdit: (cat: CategoryItem) => {
+      onEdit: (cat: CategorySummary) => {
         setIsActionsDrawerOpen(false);
-        router.push(`/categories/${cat.id}/edit`);
+        router.push(`${categoryHref(cat.id)}/edit`);
       },
       onArchive,
     }),
     [router, onArchive]
   );
 
-  const handleOpenActions = (category: CategoryItem) => {
+  const handleOpenActions = (category: CategorySummary) => {
     setActiveCategoryForActions(category);
     setIsActionsDrawerOpen(true);
   };

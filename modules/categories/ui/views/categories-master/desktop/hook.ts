@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { categoryHref } from "@/lib/routes";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import {
-  type CategoryItem,
+  type CategorySummary,
   type CategoryTreeDTO,
 } from "@/modules/categories/models/category.schema";
 import type { CategoriesMasterDesktopProps } from "../types";
@@ -13,7 +14,7 @@ import { archiveCategoryAction } from "@/modules/categories/ui/actions/archive-c
 import { archiveSubcategoryAction } from "@/modules/categories/ui/actions/archive-subcategory.action";
 import { useCategoriesMasterList } from "../hooks/use-categories-master-list";
 
-const ARCHIVE_MESSAGES: ConfirmActionMessages<CategoryItem> = {
+const ARCHIVE_MESSAGES: ConfirmActionMessages<CategorySummary> = {
     successTitle: "Categoria arquivada",
     successDescription: (item) => `A categoria "${item.name}" foi arquivada com sucesso.`,
     errorTitle: "Erro ao arquivar categoria",
@@ -25,9 +26,9 @@ export function useDesktopCategoriesMaster(
   const router = useRouter();
   const listProps = useCategoriesMasterList(data);
 
-  const [targetCategory, setTargetCategory] = React.useState<CategoryItem | null>(null);
+  const [targetCategory, setTargetCategory] = React.useState<CategorySummary | null>(null);
 
-  const { context: baseArchiveContext, open: triggerArchive } = useConfirmAction<CategoryItem>({
+  const { context: baseArchiveContext, open: triggerArchive } = useConfirmAction<CategorySummary>({
     action: (category) =>
       category.parentId === null
         ? archiveCategoryAction({ id: category.id })
@@ -37,7 +38,7 @@ export function useDesktopCategoriesMaster(
   });
 
   const onArchive = React.useCallback(
-    (cat: CategoryItem) => {
+    (cat: CategorySummary) => {
       setTargetCategory(cat);
       triggerArchive(cat);
     },
@@ -50,11 +51,11 @@ export function useDesktopCategoriesMaster(
 
   const actionContext = React.useMemo<CategoryActionContext>(
     () => ({
-      onAddSubcategory: (cat: CategoryItem) => {
+      onAddSubcategory: (cat: CategorySummary) => {
         router.push(`/categories/create?parentId=${cat.id}`);
       },
-      onEdit: (cat: CategoryItem) => {
-        router.push(`/categories/${cat.id}/edit`);
+      onEdit: (cat: CategorySummary) => {
+        router.push(`${categoryHref(cat.id)}/edit`);
       },
       onArchive,
     }),

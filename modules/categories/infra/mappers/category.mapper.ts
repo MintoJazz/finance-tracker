@@ -1,6 +1,6 @@
 import type { EntityOption } from "@/types/entity.types";
 import type {
-  CategoryItem,
+  CategorySummary,
   ArchivedCategoryGroup,
   ArchivedSubcategory,
   SubcategoryOption,
@@ -13,35 +13,34 @@ export interface RawCategoryBalanceRecord {
   removedAt?: Date | null;
 }
 
-export class CategoryMapper {
-  static toItem(
-    raw: {
-      id: number;
-      name: string;
-      parentId: number | null;
-      appearance?: {
-        icon: string | null;
-        color: string | null;
-      } | null;
-      _count?: {
-        children: number;
-      };
-    },
-    children: CategoryItem[] = []
-  ): CategoryItem {
-    const icon = raw.appearance?.icon ?? null;
-    const color = raw.appearance?.color ?? null;
+interface RawAppearance {
+  icon: string | null;
+  color: string | null;
+}
 
+export class CategoryMapper {
+  static toSummary(raw: {
+    id: number;
+    name: string;
+    parentId: number | null;
+    removedAt: Date | null;
+    appearance?: RawAppearance | null;
+    parent?: { appearance?: RawAppearance | null } | null;
+    _count?: {
+      children: number;
+    };
+  }): CategorySummary {
     return {
       id: raw.id,
       name: raw.name,
-      icon,
-      color,
-      appearance: { icon, color },
+      // Aparência efetiva: a própria ou a da categoria raiz (DIR-ARQ-015)
+      icon: raw.appearance?.icon ?? raw.parent?.appearance?.icon ?? null,
+      color: raw.appearance?.color ?? raw.parent?.appearance?.color ?? null,
       amount: 0,
+      isArchived: raw.removedAt !== null,
       parentId: raw.parentId,
-      childrenCount: raw._count?.children ?? children.length,
-      children,
+      childrenCount: raw._count?.children ?? 0,
+      children: [],
     };
   }
 

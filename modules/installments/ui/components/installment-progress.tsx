@@ -3,12 +3,12 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import {
     getInstallmentStatus,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 
 export interface InstallmentProgressProps {
     item: Pick<
-        InstallmentListItem,
+        InstallmentSummary,
         "paidInstallments" | "totalInstallments" | "isOverdue"
     >;
     className?: string;

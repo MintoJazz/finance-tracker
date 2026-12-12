@@ -155,7 +155,7 @@ export default function ChangeInstallmentCardModalViewMobile({
         <InstallmentWizardDrawer<ChangeInstallmentCardValues>
             isOpen={isOpen}
             title="Trocar cartão"
-            description={`Transfira as parcelas em faturas abertas de "${installment.description}" para outro cartão.`}
+            description={`Transfira as parcelas em faturas abertas de "${installment.name}" para outro cartão.`}
             steps={steps}
             initialData={initialData}
             onComplete={onSubmit}

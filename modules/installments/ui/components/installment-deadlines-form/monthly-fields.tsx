@@ -14,17 +14,17 @@ import {
 } from "@/modules/installments/models/schemas/installment-deadlines.schema";
 import {
     getOpenInstallmentsCount,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 
 export interface MonthlyDeadlinesFormProps {
     formId: string;
-    installment: InstallmentListItem;
+    installment: InstallmentSummary;
     onSubmit: (values: AdjustMonthlyDueDayValues) => Promise<void>;
     onSubmittingChange?: (isSubmitting: boolean) => void;
 }
 
-function extractCurrentDueDay(installment: InstallmentListItem): number {
+function extractCurrentDueDay(installment: InstallmentSummary): number {
     const ref = installment.nextDueDate ?? installment.purchaseDate;
     if (!ref) return 10;
     const day = Number(ref.slice(8, 10));

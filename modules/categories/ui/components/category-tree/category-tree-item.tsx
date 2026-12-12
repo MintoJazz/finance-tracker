@@ -2,12 +2,12 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { categoryHref } from "@/lib/routes";
 import { ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMasterDetail } from "@/components/master-detail";
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
-import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge";
-import type { CategoryItem } from "@/modules/categories/models/category.schema";
+import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar";
+import type { CategorySummary } from "@/modules/categories/models/category.schema";
 import {
   ListItem,
   ListItemHeader,
@@ -21,7 +21,7 @@ import {
 } from "@/components/list-item";
 
 export interface CategoryTreeItemProps {
-  item: CategoryItem;
+  item: CategorySummary;
   level?: number;
   isActive?: boolean;
   isExpanded?: boolean;
@@ -50,15 +50,12 @@ export function CategoryTreeItem({
   const isEffectivelyExpanded = isExpanded && hasChildrenLoaded;
   const isSubitem = level > 0;
 
-  // Resolve a aparência da categoria (cor e ícone)
-  const categoryColor = item.appearance?.color ?? item.color;
-  const categoryIcon = item.appearance?.icon ?? item.icon;
-  const theme = getCategoryTheme(categoryColor);
+  const theme = getEntityColorTheme(item.color);
 
   const handleSelect = () => {
     const params = searchParams?.toString();
     const query = params ? `?${params}` : "";
-    router.push(`/categories/${item.id}${query}`);
+    router.push(`${categoryHref(item.id)}${query}`);
     if (isMobile) {
       closeMaster();
     }
@@ -95,8 +92,8 @@ export function CategoryTreeItem({
                 : "border-border/40 bg-muted/70 text-foreground"
             )}
           >
-            <CategoryIcon
-              name={categoryIcon}
+            <EntityIcon
+              name={item.icon}
               className={cn(isSubitem ? "size-3.5" : "size-4")}
             />
           </div>

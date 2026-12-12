@@ -30,7 +30,7 @@ export default function ChangeInstallmentCategoryModalViewDesktop({
                 <DialogHeader className="sr-only">
                     <DialogTitle>Trocar categoria</DialogTitle>
                     <DialogDescription>
-                        Escolha a nova categoria para &quot;{installment.description}&quot; e defina o escopo.
+                        Escolha a nova categoria para &quot;{installment.name}&quot; e defina o escopo.
                     </DialogDescription>
                 </DialogHeader>
                 <InstallmentCategoryForm

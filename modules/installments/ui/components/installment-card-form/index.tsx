@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityOption } from "@/types/entity.types";
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Info } from "lucide-react";
@@ -11,15 +12,14 @@ import {
 } from "@/modules/installments/models/schemas/installment-card.schema";
 import {
     getOpenInstallmentsCount,
-    type InstallmentCard,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker";
 
 export interface InstallmentCardFormProps {
     formId: string;
-    installment: InstallmentListItem;
-    cards: InstallmentCard[];
+    installment: InstallmentSummary;
+    cards: EntityOption[];
     onSubmit: (values: ChangeInstallmentCardValues) => Promise<void>;
     onSubmittingChange?: (isSubmitting: boolean) => void;
 }

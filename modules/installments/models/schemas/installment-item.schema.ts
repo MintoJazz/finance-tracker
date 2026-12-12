@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { SubcategoryOptionSchema } from "@/modules/categories/models/category.schema";
+import { EntityOptionSchema } from "@/types/entity.types";
 
 const DateStringSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -8,21 +10,8 @@ export const InstallmentTypeSchema = z.enum(["INVOICE", "MONTHLY"]);
 export const InstallmentStatusSchema = z.enum(["ALL", "ACTIVE", "OVERDUE", "PAID"]);
 export const InstallmentItemStatusSchema = z.enum(["ACTIVE", "OVERDUE", "PAID"]);
 
-export const InstallmentCategorySchema = z.object({
-    balanceId: z.number().int().positive(),
-    name: z.string().min(1),
-    color: z.string().nullable(),
-    icon: z.string().nullable().optional(),
-});
-
-export const InstallmentCardSchema = z.object({
-    id: z.number().int().positive(),
-    name: z.string().min(1),
-});
-
-export const InstallmentListItemSchema = z.object({
-    id: z.number().int().positive(),
-    description: z.string().min(1),
+/** Como o parcelamento está (DIR-ARQ-015): linha da lista, gaveta e modais. Não tem página própria. */
+export const InstallmentSummarySchema = EntityOptionSchema.extend({
     type: InstallmentTypeSchema,
     /** Valor total da compra, em centavos. */
     totalAmount: z.number().int().nonnegative(),
@@ -42,10 +31,9 @@ export const InstallmentListItemSchema = z.object({
     endsAt: DateStringSchema.nullable(),
     isOverdue: z.boolean(),
     isArchived: z.boolean().default(false),
-    card: InstallmentCardSchema.nullable(),
-    category: InstallmentCategorySchema.nullable(),
-    icon: z.string().nullable(),
-    color: z.string().nullable(),
+    /** Referências (DIR-ARQ-016): cartão das faturas (nulo no mês a mês) e subcategoria. */
+    card: EntityOptionSchema.nullable(),
+    category: SubcategoryOptionSchema.nullable(),
 });
 
 export const InstallmentFiltersSchema = z.object({
@@ -58,9 +46,7 @@ export const InstallmentFiltersSchema = z.object({
 export type InstallmentType = z.infer<typeof InstallmentTypeSchema>;
 export type InstallmentStatus = z.infer<typeof InstallmentStatusSchema>;
 export type InstallmentItemStatus = z.infer<typeof InstallmentItemStatusSchema>;
-export type InstallmentCategory = z.infer<typeof InstallmentCategorySchema>;
-export type InstallmentCard = z.infer<typeof InstallmentCardSchema>;
-export type InstallmentListItem = z.infer<typeof InstallmentListItemSchema>;
+export type InstallmentSummary = z.infer<typeof InstallmentSummarySchema>;
 export type InstallmentFilters = z.infer<typeof InstallmentFiltersSchema>;
 
 /** Em fatura quando as parcelas caem num cartão de crédito; caso contrário, mês a mês. */
@@ -71,14 +57,14 @@ export function resolveInstallmentType(
 }
 
 export function isInstallmentPaid(
-    item: Pick<InstallmentListItem, "paidInstallments" | "totalInstallments">
+    item: Pick<InstallmentSummary, "paidInstallments" | "totalInstallments">
 ): boolean {
     return item.totalInstallments > 0 && item.paidInstallments >= item.totalInstallments;
 }
 
 export function getInstallmentStatus(
     item: Pick<
-        InstallmentListItem,
+        InstallmentSummary,
         "paidInstallments" | "totalInstallments" | "isOverdue"
     >
 ): InstallmentItemStatus {
@@ -89,34 +75,34 @@ export function getInstallmentStatus(
 }
 
 export function getRemainingInstallments(
-    item: Pick<InstallmentListItem, "paidInstallments" | "totalInstallments">
+    item: Pick<InstallmentSummary, "paidInstallments" | "totalInstallments">
 ): number {
     return Math.max(0, item.totalInstallments - item.paidInstallments);
 }
 
 /** Quantidade de parcelas ainda em aberto (mutáveis) respeitando a fronteira de consolidação. */
 export function getOpenInstallmentsCount(
-    item: Pick<InstallmentListItem, "consolidatedInstallments" | "totalInstallments">
+    item: Pick<InstallmentSummary, "consolidatedInstallments" | "totalInstallments">
 ): number {
     return Math.max(0, item.totalInstallments - item.consolidatedInstallments);
 }
 
 export function isFullyConsolidated(
-    item: Pick<InstallmentListItem, "consolidatedInstallments" | "totalInstallments">
+    item: Pick<InstallmentSummary, "consolidatedInstallments" | "totalInstallments">
 ): boolean {
     return getOpenInstallmentsCount(item) === 0;
 }
 
 /** Saldo devedor exato em centavos: total menos o que já foi efetivamente pago. */
 export function getRemainingAmount(
-    item: Pick<InstallmentListItem, "totalAmount" | "paidAmount">
+    item: Pick<InstallmentSummary, "totalAmount" | "paidAmount">
 ): number {
     return Math.max(0, item.totalAmount - item.paidAmount);
 }
 
 /** Progresso de 0 a 100. */
 export function getInstallmentProgress(
-    item: Pick<InstallmentListItem, "paidInstallments" | "totalInstallments">
+    item: Pick<InstallmentSummary, "paidInstallments" | "totalInstallments">
 ): number {
     if (item.totalInstallments <= 0) return 0;
     return Math.min(

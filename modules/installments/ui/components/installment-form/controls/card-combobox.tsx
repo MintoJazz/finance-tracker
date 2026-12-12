@@ -1,5 +1,6 @@
 "use client";
 
+import type { EntityOption } from "@/types/entity.types";
 import * as React from "react";
 import {
     Combobox,
@@ -9,12 +10,11 @@ import {
     ComboboxItem,
     ComboboxList,
 } from "@/components/ui/combobox";
-import type { InstallmentCard } from "@/modules/installments/models/schemas/installment-item.schema";
 
 interface Props {
     id?: string;
     "aria-invalid"?: boolean;
-    cards: InstallmentCard[];
+    cards: EntityOption[];
     value?: number | null;
     onChange: (value: number | null) => void;
     onBlur?: () => void;
@@ -64,7 +64,7 @@ export function InstallmentCardCombobox({
     }, [cards, query, selected]);
 
     return (
-        <Combobox<InstallmentCard>
+        <Combobox<EntityOption>
             items={items}
             filter={null}
             value={selected}
@@ -87,7 +87,7 @@ export function InstallmentCardCombobox({
             <ComboboxContent>
                 <ComboboxEmpty>{emptyMessage}</ComboboxEmpty>
                 <ComboboxList>
-                    {(card: InstallmentCard) => (
+                    {(card: EntityOption) => (
                         <ComboboxItem key={card.id} value={card}>
                             <span className="truncate">{card.name}</span>
                         </ComboboxItem>

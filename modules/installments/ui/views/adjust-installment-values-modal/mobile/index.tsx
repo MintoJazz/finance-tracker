@@ -25,7 +25,7 @@ import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
 } from "@/modules/installments/models/schemas/installment-form.schema";
-import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
 import {
     AdjustInstallmentValuesSchema,
     type AdjustInstallmentValuesValues,
@@ -82,7 +82,7 @@ function MobileInstallmentsStepControl({
     minTotalInstallments,
     onLiveChange,
 }: {
-    installment: InstallmentListItem;
+    installment: InstallmentSummary;
     minTotalInstallments: number;
     onLiveChange: (next: LiveSummaryState) => void;
 }) {
@@ -205,7 +205,7 @@ function MobileAmountStepControl({
     installment,
     onLiveChange,
 }: {
-    installment: InstallmentListItem;
+    installment: InstallmentSummary;
     onLiveChange: (next: LiveSummaryState) => void;
 }) {
     const { setValue, control } = useFormContext<AdjustInstallmentValuesValues>();
@@ -529,7 +529,7 @@ export default function AdjustInstallmentValuesModalViewMobile({
         <InstallmentWizardDrawer<AdjustInstallmentValuesValues>
             isOpen={isOpen}
             title="Ajustar valores e parcelas"
-            description={`Reestruture a quantidade e o valor das parcelas em aberto de "${installment.description}".`}
+            description={`Reestruture a quantidade e o valor das parcelas em aberto de "${installment.name}".`}
             steps={steps}
             initialData={initialData}
             headerExtra={<ValuesSummaryBadge summary={liveSummary} />}

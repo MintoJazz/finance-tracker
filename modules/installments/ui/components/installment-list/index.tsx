@@ -4,7 +4,7 @@ import { MobileList } from "@/components/mobile-list";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { Page } from "@/types/pagination.types";
-import type { InstallmentListItem as InstallmentListItemType } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
 import {
     InstallmentActionsDrawer,
     type InstallmentActionContext,
@@ -13,7 +13,7 @@ import EmptyInstallmentList from "./empty";
 import InstallmentListItem from "./list-item";
 
 interface Props {
-    data: Page<InstallmentListItemType> | InstallmentListItemType[];
+    data: Page<InstallmentSummary> | InstallmentSummary[];
     actionContext: InstallmentActionContext;
     hasFilters?: boolean;
     onClearFilters?: () => void;
@@ -29,7 +29,7 @@ export default function InstallmentList({
 }: Props) {
     const items = Array.isArray(data) ? data : data.data;
     const [activeInstallment, setActiveInstallment] =
-        useState<InstallmentListItemType | null>(null);
+        useState<InstallmentSummary | null>(null);
 
     if (items.length === 0) {
         return (

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { BaseFilter } from "@/types/filters.types";
+import type { EntityOption } from "@/types/entity.types";
 import {
     CardEditData,
     ICardQueries,
@@ -50,6 +51,19 @@ export class CardPrismaQueries implements ICardQueries {
             },
         },
     } satisfies BalanceInclude;
+
+    async listCardOptions(contextId: number): Promise<EntityOption[]> {
+        const cards = await prisma.balance.findMany({
+            where: { contextId, balanceType: "CREDIT", removedAt: null },
+            select: {
+                id: true,
+                name: true,
+                appearance: { select: { icon: true, color: true } },
+            },
+            orderBy: { name: "asc" },
+        });
+        return cards.map((card) => CardMapper.toOption(card));
+    }
 
     async listCardsByContextId(
         contextId: number,

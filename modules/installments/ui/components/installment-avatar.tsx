@@ -1,60 +1,26 @@
-import { cn } from "@/lib/utils";
-import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge";
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
+import { EntityAvatar, type EntityAvatarProps } from "@/components/entity-avatar";
 import {
     isInstallmentPaid,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 
-export interface InstallmentAvatarProps {
+export interface InstallmentAvatarProps extends Pick<EntityAvatarProps, "size" | "className"> {
     item: Pick<
-        InstallmentListItem,
-        "icon" | "color" | "category" | "paidInstallments" | "totalInstallments"
+        InstallmentSummary,
+        "name" | "icon" | "color" | "paidInstallments" | "totalInstallments"
     >;
-    size?: "sm" | "md" | "lg" | "xl";
-    className?: string;
 }
 
-const SIZE_CLASSES = {
-    sm: "size-7 min-w-7 rounded-lg",
-    md: "size-8 min-w-8 rounded-md",
-    lg: "size-10 min-w-10 rounded-lg",
-    xl: "size-12 min-w-12 rounded-[12px]",
-} as const;
-
-const ICON_SIZES = {
-    sm: 14,
-    md: 16,
-    lg: 20,
-    xl: 24,
-} as const;
-
-/**
- * Avatar do parcelamento com o ícone e a paleta de cor da categoria.
- */
-export function InstallmentAvatar({
-    item,
-    size = "md",
-    className,
-}: InstallmentAvatarProps) {
-    const color = item.category?.color ?? item.color;
-    const icon = item.category?.icon ?? item.icon;
-    const { palette, style: colorStyle } = getCategoryTheme(color);
-
+/** Imagem do parcelamento (a da categoria), apagada quando quitado. */
+export function InstallmentAvatar({ item, size, className }: InstallmentAvatarProps) {
     return (
-        <div
-            style={colorStyle}
-            className={cn(
-                "flex shrink-0 items-center justify-center transition-colors",
-                palette
-                    ? cn(palette.bg, palette.text)
-                    : !colorStyle && "bg-muted/70 text-muted-foreground",
-                SIZE_CLASSES[size],
-                isInstallmentPaid(item) && "opacity-60",
-                className
-            )}
-        >
-            <CategoryIcon name={icon} size={ICON_SIZES[size]} />
-        </div>
+        <EntityAvatar
+            name={item.name}
+            icon={item.icon}
+            color={item.color}
+            size={size}
+            dimmed={isInstallmentPaid(item)}
+            className={className}
+        />
     );
 }

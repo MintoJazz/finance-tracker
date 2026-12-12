@@ -1,6 +1,6 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { CategoryItem } from "@/modules/categories/models/category.schema";
+import type { CategorySummary } from "@/modules/categories/models/category.schema";
 import { failure, success, type Result } from "@/types/result.types";
 import type { ICategoryQueries } from "../interfaces/category-queries.interface";
 
@@ -18,7 +18,7 @@ export class GetCategoryChildrenUseCase {
   async execute({
     session,
     parentId,
-  }: GetCategoryChildrenUseCaseDTO): Promise<Result<CategoryItem[]>> {
+  }: GetCategoryChildrenUseCaseDTO): Promise<Result<CategorySummary[]>> {
     try {
       const { success: accessSuccess, data, error } =
         await this.getSpaceAccess.execute(session);

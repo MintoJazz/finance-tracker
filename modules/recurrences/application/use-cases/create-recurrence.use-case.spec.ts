@@ -4,7 +4,7 @@ import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type {
     CategoryEntity,
-    CategoryItem,
+    CategorySummary,
 } from "@/modules/categories/models/category.schema";
 import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";
 import { CategoryDomainError } from "@/modules/categories/application/policies/category.policy";
@@ -63,7 +63,7 @@ function setup(options?: {
         create: async (contextId: number, data: Parameters<ICategoryRepository["create"]>[1]) => {
             calls.push(data.parentId ? "create-subcategory" : "create-category");
             createdCategories.push({ contextId, data });
-            return { id: nextId++, name: data.name } as CategoryItem;
+            return { id: nextId++, name: data.name } as CategorySummary;
         },
         findByIdAndContextId: async (id: number) => {
             calls.push(`find-${id}`);

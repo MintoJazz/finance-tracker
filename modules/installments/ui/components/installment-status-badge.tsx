@@ -4,13 +4,13 @@ import { cn } from "@/lib/utils";
 import {
     getInstallmentStatus,
     type InstallmentItemStatus,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 import { INSTALLMENT_STATUS_THEMES } from "@/modules/installments/ui/themes/installment.themes";
 
 export interface InstallmentStatusBadgeProps {
     item?: Pick<
-        InstallmentListItem,
+        InstallmentSummary,
         "paidInstallments" | "totalInstallments" | "isOverdue"
     >;
     status?: InstallmentItemStatus;
@@ -42,7 +42,7 @@ export function InstallmentStatusBadge({
 export function InstallmentStatusPill({
     item,
 }: {
-    item: Pick<InstallmentListItem, "paidInstallments" | "totalInstallments" | "isOverdue">;
+    item: Pick<InstallmentSummary, "paidInstallments" | "totalInstallments" | "isOverdue">;
 }) {
     const status = getInstallmentStatus(item);
     if (status === "ACTIVE") return null;

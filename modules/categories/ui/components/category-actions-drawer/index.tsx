@@ -1,19 +1,17 @@
 "use client";
 
 import * as React from "react";
-import type { CategoryItem } from "@/modules/categories/models/category.schema";
+import type { CategorySummary } from "@/modules/categories/models/category.schema";
 import {
   CATEGORY_LIST_ACTIONS,
   type CategoryActionContext,
   type CategoryItemAction,
 } from "../../menu-actions";
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
-import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge";
-import { cn } from "@/lib/utils";
+import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer } from "@/components/entity-drawer";
 
 export interface CategoryActionsDrawerProps {
-  category?: CategoryItem | null;
+  category?: CategorySummary | null;
   context?: CategoryActionContext;
   actions?: CategoryItemAction[];
   open?: boolean;
@@ -34,22 +32,13 @@ export function CategoryActionsDrawer({
     () => (category && context ? { ...context, item: category } : undefined),
     [category, context]
   );
-  const theme = getCategoryTheme(category?.appearance?.color ?? category?.color);
 
   return (
     <EntityDrawer open={open} onOpenChange={onOpenChange} trigger={trigger}>
       {category && (
         <DrawerHeader>
           <DrawerHeader.Leading>
-            <div
-              style={theme.style}
-              className={cn(
-                "flex size-12 items-center justify-center rounded-[12px]",
-                theme.palette ? cn(theme.palette.bg, theme.palette.text) : "bg-muted text-foreground"
-              )}
-            >
-              <CategoryIcon name={category.appearance?.icon ?? category.icon} className="size-6" />
-            </div>
+            <EntityAvatar name={category.name} icon={category.icon} color={category.color} size="xl" />
           </DrawerHeader.Leading>
           <DrawerHeader.Title>{category.name}</DrawerHeader.Title>
           <DrawerHeader.Meta>

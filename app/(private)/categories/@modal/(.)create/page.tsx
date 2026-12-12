@@ -30,13 +30,17 @@ export default async function CreateCategoryModalPage(
       const result = await getCategoryBasicInfoAction({ id: parsedId });
 
       // Subcategoria só pode ser vinculada a uma categoria raiz (parentId === null)
-      if (result.success && result.data && result.data.parentId === null && result.data.id) {
+      if (
+        result.success &&
+        result.data?.id &&
+        result.data.parentId === null &&
+        !result.data.isArchived
+      ) {
         parentCategory = {
           id: result.data.id,
           name: result.data.name,
-          icon: result.data.appearance?.icon ?? result.data.icon ?? null,
-          color:
-            result.data.appearance?.color ?? result.data.color ?? null,
+          icon: result.data.icon ?? null,
+          color: result.data.color ?? null,
         };
       }
     }

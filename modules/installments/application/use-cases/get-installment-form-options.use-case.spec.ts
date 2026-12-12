@@ -4,7 +4,7 @@ import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success } from "@/types/result.types";
-import type { IInstallmentQueries } from "../interfaces/installment-queries.interface";
+import type { ICardQueries } from "@/modules/cards/application/interfaces/card-queries.interface";
 import { GetInstallmentFormOptionsUseCase } from "./get-installment-form-options.use-case";
 
 const session: SessionPayload = { contextId: 100, partyId: 5 };
@@ -13,7 +13,7 @@ const categories = [{ id: 1, name: "Casa", icon: null, color: null }];
 const subcategories = [
     { id: 11, parentId: 1, parentName: "Casa", name: "Aluguel", icon: null, color: null },
 ];
-const cards = [{ id: 7, name: "Nubank" }];
+const cards = [{ id: 7, name: "Nubank", icon: null, color: null }];
 
 function build(access: unknown, spy: string[] = []) {
     const categoryQueries = {
@@ -26,14 +26,14 @@ function build(access: unknown, spy: string[] = []) {
             return subcategories;
         },
     } as unknown as ICategoryQueries;
-    const installmentQueries = {
+    const cardQueries = {
         listCardOptions: async (contextId: number) => {
             spy.push(`cards-${contextId}`);
             return cards;
         },
-    } as unknown as IInstallmentQueries;
+    } as unknown as ICardQueries;
     const getSpaceAccess: ISpaceAccessProvider = { execute: async () => access as never };
-    return new GetInstallmentFormOptionsUseCase(categoryQueries, installmentQueries, getSpaceAccess);
+    return new GetInstallmentFormOptionsUseCase(categoryQueries, cardQueries, getSpaceAccess);
 }
 
 describe("GetInstallmentFormOptionsUseCase", () => {
@@ -68,7 +68,7 @@ describe("GetInstallmentFormOptionsUseCase", () => {
                 },
                 listActiveSubcategoryOptions: async () => [],
             } as unknown as ICategoryQueries,
-            { listCardOptions: async () => [] } as unknown as IInstallmentQueries,
+            { listCardOptions: async () => [] } as unknown as ICardQueries,
             { execute: async () => success({ canViewBalances: true, canManageBalances: false }) } as unknown as ISpaceAccessProvider
         );
         const result = await useCase.execute({ session });

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useFormContext } from "react-hook-form";
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
+import { EntityIcon } from "@/components/entity-avatar";
 import {
   DEFAULT_CATEGORY_COLOR,
   DEFAULT_CATEGORY_ICON,
@@ -52,7 +52,7 @@ export function CategoryPreviewCard({
         }}
         className="mb-3.5 flex size-13 items-center justify-center rounded-2xl border transition-colors shadow-2xs"
       >
-        <CategoryIcon name={icon} className="size-6" />
+        <EntityIcon name={icon} className="size-6" />
       </div>
 
       <p

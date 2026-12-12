@@ -13,7 +13,7 @@ import { CategoriesMasterFilter } from "@/modules/categories/ui/components/categ
 import { CategoryTree } from "@/modules/categories/ui/components/category-tree/category-tree";
 import { CategoryActionsDrawer } from "@/modules/categories/ui/components/category-actions-drawer";
 import { ArchiveCategoryModalViewMobile } from "@/modules/categories/ui/views/archive-category-modal";
-import type { CategoryItem } from "@/modules/categories/models/category.schema";
+import type { CategorySummary } from "@/modules/categories/models/category.schema";
 import type { CategoriesMasterMobileProps } from "../types";
 
 export default function CategoriesMasterViewMobile({
@@ -109,7 +109,7 @@ export default function CategoriesMasterViewMobile({
         activeParentId={activeParentId}
         loadingChildrenIds={loadingChildrenIds}
         onFetchChildren={onFetchChildren}
-        renderItemActions={(item: CategoryItem) => (
+        renderItemActions={(item: CategorySummary) => (
           <Button
             type="button"
             variant="ghost"

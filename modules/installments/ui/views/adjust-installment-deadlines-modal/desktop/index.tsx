@@ -20,7 +20,7 @@ export default function AdjustInstallmentDeadlinesModalViewDesktop({
         <InstallmentActionDialog
             isOpen={isOpen}
             title="Ajustar dia de vencimento"
-            description={`Altere o dia de vencimento das parcelas em aberto de "${installment.description}".`}
+            description={`Altere o dia de vencimento das parcelas em aberto de "${installment.name}".`}
             formId={FORM_ID}
             submitText="Salvar vencimento"
             isSubmitting={isSubmitting}

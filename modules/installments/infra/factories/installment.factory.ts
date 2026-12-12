@@ -4,6 +4,8 @@ import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
 import { IInstallmentQueries } from "../../application/interfaces/installment-queries.interface";
 import { CategoryPrismaQueries } from "@/modules/categories/infra/repositories/category-prisma.queries";
+import { ICardQueries } from "@/modules/cards/application/interfaces/card-queries.interface";
+import { CardPrismaQueries } from "@/modules/cards/infra/repositories/card-prisma.queries";
 import { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
 import { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
 import { AdjustInstallmentDeadlinesUseCase } from "../../application/use-cases/adjust-installment-deadlines.use-case";
@@ -23,6 +25,7 @@ export class InstallmentFactory {
         new InstallmentPrismaQueries();
     private static readonly categoryQueries: ICategoryQueries =
         new CategoryPrismaQueries();
+    private static readonly cardQueries: ICardQueries = new CardPrismaQueries();
     private static readonly installmentUow: IInstallmentUnitOfWork =
         new InstallmentPrismaUnitOfWork();
     private static readonly memberRepository: IContextMemberRepository =
@@ -78,7 +81,7 @@ export class InstallmentFactory {
     public static readonly makeGetInstallmentFormOptionsUseCase = () =>
         new GetInstallmentFormOptionsUseCase(
             this.categoryQueries,
-            this.installmentQueries,
+            this.cardQueries,
             this.spaceAccessProvider
         );
 }

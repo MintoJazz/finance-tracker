@@ -3,7 +3,7 @@ import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/spa
 import { failure, success, Result } from "@/types/result.types";
 import type {
     InstallmentFilters,
-    InstallmentListItem,
+    InstallmentSummary,
 } from "../../models/schemas/installment-item.schema";
 import type { IInstallmentQueries } from "../interfaces/installment-queries.interface";
 
@@ -21,7 +21,7 @@ export class GetContextInstallmentsUseCase {
     async execute({
         session,
         filter,
-    }: GetContextInstallmentsUseCaseDTO): Promise<Result<InstallmentListItem[]>> {
+    }: GetContextInstallmentsUseCaseDTO): Promise<Result<InstallmentSummary[]>> {
         try {
             const { success: accessSuccess, data: access, error } =
                 await this.spaceAccessProvider.execute(session);

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import {
     getRemainingAmount,
     isInstallmentPaid,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 import {
     formatInstallmentNextDue,
@@ -17,7 +17,7 @@ import { InstallmentAvatar } from "../installment-avatar";
 import { InstallmentProgress } from "../installment-progress";
 import { InstallmentStatusBadge } from "../installment-status-badge";
 
-export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentListItem>[] = [
+export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentSummary>[] = [
     {
         id: "description",
         header: "Descrição",
@@ -33,9 +33,9 @@ export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentListItem>[] = [
                                 "truncate font-medium text-foreground",
                                 isInstallmentPaid(item) && "text-muted-foreground"
                             )}
-                            title={item.description}
+                            title={item.name}
                         >
-                            {item.description}
+                            {item.name}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
                             {item.category?.name ?? "Sem categoria"} •{" "}

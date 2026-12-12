@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { CategoryAppearance } from "./category.schema";
 
 /**
  * Identificador padrão de cada aba de detalhes (UPPERCASE).
@@ -94,15 +93,16 @@ export const CategoryScopeEnumSchema = z.enum([
 export type CategoryScopeEnum = z.infer<typeof CategoryScopeEnumSchema>;
 
 /**
- * DTO com informações básicas e abas disponíveis da categoria / visão geral.
+ * Cabeçalho e abas da página de categorias. Não é um nível da entidade (DIR-ARQ-015): cobre
+ * também a visão geral, que não tem categoria nenhuma.
  */
-export const CategoryBasicInfoDTOSchema = z.object({
+export const CategoryPageInfoSchema = z.object({
   scope: CategoryScopeEnumSchema,
   id: z.number().int().positive().nullable().optional(),
   name: z.string().min(1),
   icon: z.string().nullable().optional(),
   color: z.string().nullable().optional(),
-  appearance: z.custom<CategoryAppearance>().optional(),
+  isArchived: z.boolean().optional(),
   parentId: z.number().int().positive().nullable().optional(),
   parentName: z.string().nullable().optional(),
   period: z.object({
@@ -112,4 +112,4 @@ export const CategoryBasicInfoDTOSchema = z.object({
   availableTabs: z.array(CategoryDetailTabEnumSchema),
   defaultTab: CategoryUrlTabEnumSchema,
 });
-export type CategoryBasicInfoDTO = z.infer<typeof CategoryBasicInfoDTOSchema>;
+export type CategoryPageInfo = z.infer<typeof CategoryPageInfoSchema>;

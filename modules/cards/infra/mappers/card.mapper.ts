@@ -4,6 +4,7 @@ import {
     CycleRule as PrismaCycleRule,
     AgreementAmountEntry as PrismaAgreementAmountEntry,
 } from "@/prisma/generated/prisma/client";
+import type { EntityOption } from "@/types/entity.types";
 import { CardSummary } from "@/modules/cards/models/card.schema";
 import { CardProfile } from "@/modules/cards/models/card-profile.schema";
 import {
@@ -24,6 +25,19 @@ export type BalanceWithCreditDetails = PrismaBalance & {
 };
 
 export class CardMapper {
+    static toOption(raw: {
+        id: number;
+        name: string;
+        appearance: { icon: string | null; color: string | null } | null;
+    }): EntityOption {
+        return {
+            id: raw.id,
+            name: raw.name,
+            icon: raw.appearance?.icon ?? null,
+            color: raw.appearance?.color ?? null,
+        };
+    }
+
     private static extractCardDetails(
         balance: BalanceWithCreditDetails,
         usedLimit: number

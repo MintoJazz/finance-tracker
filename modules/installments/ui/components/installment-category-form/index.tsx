@@ -20,7 +20,7 @@ import {
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
 import {
     getOpenInstallmentsCount,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 import type { FormFieldRow } from "@/types/form.types";
 import { installmentClassificationRow } from "../installment-form/classification-fields";
@@ -30,7 +30,7 @@ import {
 } from "../installment-wizard/steps/classification.steps";
 
 export interface InstallmentCategoryFormProps {
-    installment: InstallmentListItem;
+    installment: InstallmentSummary;
     options: InstallmentFormOptions;
     onSubmit: (values: ChangeInstallmentCategoryValues) => Promise<void>;
     onClose: () => void;
@@ -38,10 +38,10 @@ export interface InstallmentCategoryFormProps {
 }
 
 function resolveInitialCategory(
-    installment: InstallmentListItem,
+    installment: InstallmentSummary,
     options: InstallmentFormOptions
 ): { categoryId: number | null; subcategoryId: number | null } {
-    const currentId = installment.category?.balanceId ?? null;
+    const currentId = installment.category?.id ?? null;
     if (!currentId) return { categoryId: null, subcategoryId: null };
 
     const matchingSub = options.subcategories.find((s) => s.id === currentId);
@@ -184,7 +184,7 @@ export function InstallmentCategoryForm({
             {
                 id: "main",
                 title: "Trocar categoria",
-                description: `Escolha a nova categoria para "${installment.description}" e defina o escopo.`,
+                description: `Escolha a nova categoria para "${installment.name}" e defina o escopo.`,
                 schema: ChangeInstallmentCategoryMainStepSchema,
                 fields: [
                     classificationRow,
@@ -210,7 +210,7 @@ export function InstallmentCategoryForm({
         ];
     }, [
         options,
-        installment.description,
+        installment.name,
         installment.totalInstallments,
         hasOpenParcels,
         openCount,

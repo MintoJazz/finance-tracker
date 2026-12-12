@@ -1,5 +1,5 @@
 import type {
-  CategoryItem,
+  CategorySummary,
   CreateCategoryFormValues,
 } from "@/modules/categories/models/category.schema";
 import {
@@ -200,13 +200,14 @@ export class CategoriesMockService {
   /**
    * Retorna todas as categorias em formato de árvore completa para consultas globais.
    */
-  static getFullTree(): CategoryItem[] {
+  static getFullTree(): CategorySummary[] {
     return MOCK_FULL_CATEGORIES.map((raw) => ({
       id: raw.id,
       name: raw.name,
       icon: raw.icon,
       color: raw.color,
       amount: raw.amount,
+      isArchived: false,
       parentId: raw.parentId,
       childrenCount: raw.children.length,
       children: raw.children.map((sub) => ({
@@ -215,6 +216,7 @@ export class CategoriesMockService {
         icon: sub.icon,
         color: sub.color,
         amount: sub.amount,
+        isArchived: false,
         parentId: raw.id,
         childrenCount: 0,
         children: [],
@@ -226,8 +228,8 @@ export class CategoriesMockService {
    * Localiza qualquer categoria (pai ou filha) pelo ID.
    */
   static findCategoryById(id: number): {
-    category: CategoryItem;
-    parent: CategoryItem | null;
+    category: CategorySummary;
+    parent: CategorySummary | null;
   } | null {
     for (const raw of MOCK_FULL_CATEGORIES) {
       if (raw.id === id) {
@@ -238,6 +240,7 @@ export class CategoriesMockService {
             icon: raw.icon,
             color: raw.color,
             amount: raw.amount,
+            isArchived: false,
             parentId: null,
             childrenCount: raw.children.length,
             children: [],
@@ -255,6 +258,7 @@ export class CategoriesMockService {
             icon: sub.icon,
             color: sub.color,
             amount: sub.amount,
+            isArchived: false,
             parentId: raw.id,
             childrenCount: 0,
             children: [],
@@ -265,6 +269,7 @@ export class CategoriesMockService {
             icon: raw.icon,
             color: raw.color,
             amount: raw.amount,
+            isArchived: false,
             parentId: null,
             childrenCount: raw.children.length,
             children: [],
@@ -281,7 +286,7 @@ export class CategoriesMockService {
   static listParentCategories(params?: {
     search?: string;
     pageRequest?: PageRequest;
-  }): Page<CategoryItem> {
+  }): Page<CategorySummary> {
     const page = params?.pageRequest?.page ?? 1;
     const pageSize = params?.pageRequest?.pageSize ?? 6;
 
@@ -291,6 +296,7 @@ export class CategoriesMockService {
       icon: raw.icon,
       color: raw.color,
       amount: raw.amount,
+      isArchived: false,
       parentId: null,
       childrenCount: raw.children.length,
       children: [],
@@ -326,7 +332,7 @@ export class CategoriesMockService {
   /**
    * Retorna subcategorias de uma categoria pai.
    */
-  static listCategoryChildren(parentId: number): CategoryItem[] {
+  static listCategoryChildren(parentId: number): CategorySummary[] {
     const raw = MOCK_FULL_CATEGORIES.find((c) => c.id === parentId);
     if (!raw) return [];
 
@@ -336,6 +342,7 @@ export class CategoriesMockService {
       icon: sub.icon,
       color: sub.color,
       amount: sub.amount,
+      isArchived: false,
       parentId: raw.id,
       childrenCount: 0,
       children: [],
@@ -352,7 +359,7 @@ export class CategoriesMockService {
   /**
    * Cria uma nova categoria raiz ou subcategoria em memória.
    */
-  static createCategory(input: CreateCategoryFormValues): CategoryItem {
+  static createCategory(input: CreateCategoryFormValues): CategorySummary {
     const allIds: number[] = [];
     for (const root of MOCK_FULL_CATEGORIES) {
       allIds.push(root.id);
@@ -380,6 +387,7 @@ export class CategoriesMockService {
         icon,
         color,
         amount: 0,
+        isArchived: false,
       };
 
       parentRaw.children.push(newSub);
@@ -389,8 +397,8 @@ export class CategoriesMockService {
         name: newSub.name,
         icon: newSub.icon,
         color: newSub.color,
-        appearance: { icon: newSub.icon, color: newSub.color },
         amount: 0,
+        isArchived: false,
         parentId: parentRaw.id,
         childrenCount: 0,
         children: [],
@@ -414,8 +422,8 @@ export class CategoriesMockService {
       name: newRoot.name,
       icon: newRoot.icon,
       color: newRoot.color,
-      appearance: { icon: newRoot.icon, color: newRoot.color },
       amount: 0,
+      isArchived: false,
       parentId: null,
       childrenCount: 0,
       children: [],

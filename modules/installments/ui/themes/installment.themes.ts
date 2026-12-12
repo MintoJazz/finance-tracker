@@ -2,7 +2,7 @@ import type { StatusTone } from "@/components/status-pill";
 import { formatDate } from "@/lib/formatters";
 import type {
     InstallmentItemStatus,
-    InstallmentListItem,
+    InstallmentSummary,
     InstallmentStatus,
     InstallmentType,
 } from "@/modules/installments/models/schemas/installment-item.schema";
@@ -56,7 +56,7 @@ export const INSTALLMENT_STATUS_THEMES: Record<
 
 /** Origem da parcela: nome do cartão (em fatura) ou "Mês a mês". */
 export function getInstallmentSourceLabel(
-    item: Pick<InstallmentListItem, "type" | "card">
+    item: Pick<InstallmentSummary, "type" | "card">
 ): string {
     return item.type === "INVOICE" && item.card
         ? item.card.name
@@ -65,7 +65,7 @@ export function getInstallmentSourceLabel(
 
 /** Vencimento da próxima parcela, ou "Quitado" quando não há mais parcelas. */
 export function formatInstallmentNextDue(
-    item: Pick<InstallmentListItem, "nextDueDate">,
+    item: Pick<InstallmentSummary, "nextDueDate">,
     { withPrefix = false }: { withPrefix?: boolean } = {}
 ): string {
     if (!item.nextDueDate) return "Quitado";

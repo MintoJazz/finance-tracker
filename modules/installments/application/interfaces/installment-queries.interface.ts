@@ -1,7 +1,6 @@
 import type {
-    InstallmentCard,
     InstallmentFilters,
-    InstallmentListItem,
+    InstallmentSummary,
 } from "../../models/schemas/installment-item.schema";
 
 export interface IInstallmentQueries {
@@ -9,14 +8,11 @@ export interface IInstallmentQueries {
     listInstallmentsByContextId(
         contextId: number,
         filter?: InstallmentFilters
-    ): Promise<InstallmentListItem[]>;
+    ): Promise<InstallmentSummary[]>;
 
     /** Busca um parcelamento pelo seu balanceId e contextId. */
     findInstallmentById(
         balanceId: number,
         contextId: number
-    ): Promise<InstallmentListItem | null>;
-
-    /** Cartões de crédito ativos do contexto, para o seletor do formulário. */
-    listCardOptions(contextId: number): Promise<InstallmentCard[]>;
+    ): Promise<InstallmentSummary | null>;
 }

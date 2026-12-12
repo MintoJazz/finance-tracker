@@ -1,9 +1,9 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
+import type { ICardQueries } from "@/modules/cards/application/interfaces/card-queries.interface";
 import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
 import { failure, success, type Result } from "@/types/result.types";
-import type { IInstallmentQueries } from "../interfaces/installment-queries.interface";
 
 export interface GetInstallmentFormOptionsUseCaseDTO {
     session: SessionPayload;
@@ -12,7 +12,7 @@ export interface GetInstallmentFormOptionsUseCaseDTO {
 export class GetInstallmentFormOptionsUseCase {
     constructor(
         private readonly categoryQueries: ICategoryQueries,
-        private readonly installmentQueries: IInstallmentQueries,
+        private readonly cardQueries: ICardQueries,
         private readonly getSpaceAccess: ISpaceAccessProvider
     ) {}
 
@@ -39,7 +39,7 @@ export class GetInstallmentFormOptionsUseCase {
             const [categories, subcategories, cards] = await Promise.all([
                 this.categoryQueries.listActiveCategoryOptions(session.contextId),
                 this.categoryQueries.listActiveSubcategoryOptions(session.contextId),
-                this.installmentQueries.listCardOptions(session.contextId),
+                this.cardQueries.listCardOptions(session.contextId),
             ]);
 
             return success({ categories, subcategories, cards });

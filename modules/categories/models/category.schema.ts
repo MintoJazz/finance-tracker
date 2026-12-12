@@ -1,16 +1,6 @@
 import { z } from "zod";
-import { EntityOptionSchema } from "@/types/entity.types";
+import { EntityOptionSchema, type EntityOption } from "@/types/entity.types";
 import type { Page } from "@/types/pagination.types";
-
-/**
- * Representa a aparência visual de uma categoria, espelhando o modelo BalanceAppearance do Prisma.
- */
-export const CategoryAppearanceSchema = z.object({
-  icon: z.string().nullable().optional(),
-  color: z.string().nullable().optional(),
-});
-
-export type CategoryAppearance = z.infer<typeof CategoryAppearanceSchema>;
 
 /**
  * Identidade de uma subcategoria (DIR-ARQ-015): a única extensão de `EntityOption`, porque
@@ -23,31 +13,19 @@ export const SubcategoryOptionSchema = EntityOptionSchema.extend({
 
 export type SubcategoryOption = z.infer<typeof SubcategoryOptionSchema>;
 
-export interface CategoryItem {
-  id: number;
-  name: string;
-  icon?: string | null;
-  color?: string | null;
-  appearance?: CategoryAppearance;
+/** Como a categoria está (DIR-ARQ-015): árvore de categorias e gaveta. */
+export interface CategorySummary extends EntityOption {
   amount: number; // em centavos (ex: 184200 = R$ 1.842,00)
-  parentId?: number | null;
+  isArchived: boolean;
+  parentId: number | null;
   childrenCount: number; // quantidade de subcategorias filhas
-  children: CategoryItem[]; // array de filhas (vazio na carga inicial, injetado ao expandir)
+  children: CategorySummary[]; // array de filhas (vazio na carga inicial, injetado ao expandir)
 }
 
-export const CategoryItemSchema: z.ZodType<CategoryItem> = z.lazy(() =>
-  z.object({
-    id: z.number().int().positive(),
-    name: z.string().min(1),
-    icon: z.string().nullable().optional(),
-    color: z.string().nullable().optional(),
-    appearance: CategoryAppearanceSchema.optional(),
-    amount: z.number().int(),
-    parentId: z.number().int().positive().nullable().optional(),
-    childrenCount: z.number().int().nonnegative().default(0),
-    children: z.array(CategoryItemSchema).default([]),
-  })
-);
+/** O que só a página da categoria mostra, além do resumo (DIR-ARQ-015). */
+export interface CategoryDetails extends CategorySummary {
+  parentName: string | null;
+}
 
 export interface CategoryTreeDTO {
   period: {
@@ -55,8 +33,8 @@ export interface CategoryTreeDTO {
     to: Date;
   };
   totalAmount: number;
-  page: Page<CategoryItem>;
-  items?: CategoryItem[];
+  page: Page<CategorySummary>;
+  items?: CategorySummary[];
 }
 
 export const CategoryTreeFilterSchema = z.object({
@@ -181,7 +159,7 @@ export type ArchivedCategoryGroup = z.infer<typeof ArchivedCategoryGroupSchema>;
 /**
  * Busca recursivamente uma categoria pelo ID na árvore de categorias.
  */
-export function findCategoryInTree(items: CategoryItem[], id: number): CategoryItem | null {
+export function findCategoryInTree(items: CategorySummary[], id: number): CategorySummary | null {
   for (const item of items) {
     if (item.id === id) return item;
     if (item.children && item.children.length > 0) {

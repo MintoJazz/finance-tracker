@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { categoryHref } from "@/lib/routes";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -56,7 +57,7 @@ export function useEditCategoryModal(
     if (!hasNavigatedRef.current) {
       hasNavigatedRef.current = true;
       if (input?.id) {
-        router.push(`/categories/${input.id}`);
+        router.push(categoryHref(input.id));
       } else {
         router.back();
       }

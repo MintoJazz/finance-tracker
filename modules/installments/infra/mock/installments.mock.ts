@@ -1,23 +1,23 @@
+import type { EntityOption } from "@/types/entity.types";
 import {
     getInstallmentStatus,
     getRemainingAmount,
-    type InstallmentCard,
     type InstallmentFilters,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 
-export const MOCK_INSTALLMENT_CARDS: InstallmentCard[] = [
-    { id: 1, name: "Nubank" },
-    { id: 2, name: "Itaú Click" },
-    { id: 3, name: "Inter Gold" },
+export const MOCK_INSTALLMENT_CARDS: EntityOption[] = [
+    { id: 1, name: "Nubank", icon: null, color: null },
+    { id: 2, name: "Itaú Click", icon: null, color: null },
+    { id: 3, name: "Inter Gold", icon: null, color: null },
 ];
 
 const [NUBANK, ITAU, INTER] = MOCK_INSTALLMENT_CARDS;
 
-export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
+export const MOCK_INSTALLMENTS: InstallmentSummary[] = [
     {
         id: 301,
-        description: "iPhone 16 Pro 256GB",
+        name: "iPhone 16 Pro 256GB",
         type: "INVOICE",
         totalAmount: 960000,
         installmentAmount: 80000,
@@ -32,13 +32,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: NUBANK,
-        category: { balanceId: 401, name: "Eletrônicos", color: "indigo", icon: "smartphone" },
+        category: { id: 401, parentId: 400, parentName: "Categoria", name: "Eletrônicos", color: "indigo", icon: "smartphone" },
         icon: "smartphone",
         color: "indigo",
     },
     {
         id: 302,
-        description: "Geladeira Brastemp Inverse",
+        name: "Geladeira Brastemp Inverse",
         type: "INVOICE",
         totalAmount: 540000,
         installmentAmount: 45000,
@@ -53,13 +53,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: true,
         isArchived: false,
         card: ITAU,
-        category: { balanceId: 402, name: "Eletrodomésticos", color: "sky", icon: "refrigerator" },
+        category: { id: 402, parentId: 400, parentName: "Categoria", name: "Eletrodomésticos", color: "sky", icon: "refrigerator" },
         icon: "refrigerator",
         color: "sky",
     },
     {
         id: 303,
-        description: "Notebook Dell XPS 15",
+        name: "Notebook Dell XPS 15",
         type: "INVOICE",
         totalAmount: 1260000,
         installmentAmount: 105000,
@@ -74,13 +74,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: INTER,
-        category: { balanceId: 401, name: "Eletrônicos", color: "indigo", icon: "laptop" },
+        category: { id: 401, parentId: 400, parentName: "Categoria", name: "Eletrônicos", color: "indigo", icon: "laptop" },
         icon: "laptop",
         color: "indigo",
     },
     {
         id: 304,
-        description: "Passagens Aéreas Lisboa",
+        name: "Passagens Aéreas Lisboa",
         type: "INVOICE",
         totalAmount: 720000,
         installmentAmount: 60000,
@@ -95,13 +95,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: NUBANK,
-        category: { balanceId: 403, name: "Viagens", color: "cyan", icon: "plane" },
+        category: { id: 403, parentId: 400, parentName: "Categoria", name: "Viagens", color: "cyan", icon: "plane" },
         icon: "plane",
         color: "cyan",
     },
     {
         id: 305,
-        description: "Sofá Retrátil 3 Lugares",
+        name: "Sofá Retrátil 3 Lugares",
         type: "INVOICE",
         totalAmount: 360000,
         installmentAmount: 36000,
@@ -116,13 +116,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: ITAU,
-        category: { balanceId: 404, name: "Casa & Decoração", color: "amber", icon: "sofa" },
+        category: { id: 404, parentId: 400, parentName: "Categoria", name: "Casa & Decoração", color: "amber", icon: "sofa" },
         icon: "sofa",
         color: "amber",
     },
     {
         id: 306,
-        description: "Curso de Especialização UX",
+        name: "Curso de Especialização UX",
         type: "MONTHLY",
         totalAmount: 480000,
         installmentAmount: 40000,
@@ -137,13 +137,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: null,
-        category: { balanceId: 405, name: "Educação", color: "violet", icon: "graduation-cap" },
+        category: { id: 405, parentId: 400, parentName: "Categoria", name: "Educação", color: "violet", icon: "graduation-cap" },
         icon: "graduation-cap",
         color: "violet",
     },
     {
         id: 307,
-        description: "Tratamento Odontológico",
+        name: "Tratamento Odontológico",
         type: "INVOICE",
         totalAmount: 300000,
         installmentAmount: 25000,
@@ -158,13 +158,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: INTER,
-        category: { balanceId: 406, name: "Saúde", color: "rose", icon: "heart-pulse" },
+        category: { id: 406, parentId: 400, parentName: "Categoria", name: "Saúde", color: "rose", icon: "heart-pulse" },
         icon: "heart-pulse",
         color: "rose",
     },
     {
         id: 308,
-        description: "Smart TV Samsung 65\"",
+        name: "Smart TV Samsung 65\"",
         type: "INVOICE",
         totalAmount: 420000,
         installmentAmount: 35000,
@@ -179,13 +179,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: NUBANK,
-        category: { balanceId: 401, name: "Eletrônicos", color: "indigo", icon: "tv" },
+        category: { id: 401, parentId: 400, parentName: "Categoria", name: "Eletrônicos", color: "indigo", icon: "tv" },
         icon: "tv",
         color: "indigo",
     },
     {
         id: 309,
-        description: "Pneus e Alinhamento",
+        name: "Pneus e Alinhamento",
         type: "INVOICE",
         totalAmount: 240000,
         installmentAmount: 40000,
@@ -200,13 +200,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: true,
         isArchived: false,
         card: ITAU,
-        category: { balanceId: 407, name: "Veículo", color: "amber", icon: "car" },
+        category: { id: 407, parentId: 400, parentName: "Categoria", name: "Veículo", color: "amber", icon: "car" },
         icon: "car",
         color: "amber",
     },
     {
         id: 310,
-        description: "Guarda-roupa Planejado",
+        name: "Guarda-roupa Planejado",
         type: "MONTHLY",
         totalAmount: 890000,
         installmentAmount: 89000,
@@ -221,13 +221,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: null,
-        category: { balanceId: 404, name: "Casa & Decoração", color: "amber", icon: "armchair" },
+        category: { id: 404, parentId: 400, parentName: "Categoria", name: "Casa & Decoração", color: "amber", icon: "armchair" },
         icon: "armchair",
         color: "amber",
     },
     {
         id: 311,
-        description: "Bicicleta Elétrica",
+        name: "Bicicleta Elétrica",
         type: "INVOICE",
         totalAmount: 660000,
         installmentAmount: 55000,
@@ -242,13 +242,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: NUBANK,
-        category: { balanceId: 408, name: "Lazer & Esportes", color: "emerald", icon: "bike" },
+        category: { id: 408, parentId: 400, parentName: "Categoria", name: "Lazer & Esportes", color: "emerald", icon: "bike" },
         icon: "bike",
         color: "emerald",
     },
     {
         id: 312,
-        description: "Mensalidade Pós-Graduação",
+        name: "Mensalidade Pós-Graduação",
         type: "INVOICE",
         totalAmount: 1800000,
         installmentAmount: 75000,
@@ -263,13 +263,13 @@ export const MOCK_INSTALLMENTS: InstallmentListItem[] = [
         isOverdue: false,
         isArchived: false,
         card: INTER,
-        category: { balanceId: 405, name: "Educação", color: "violet", icon: "graduation-cap" },
+        category: { id: 405, parentId: 400, parentName: "Categoria", name: "Educação", color: "violet", icon: "graduation-cap" },
         icon: "graduation-cap",
         color: "violet",
     },
 ];
 
-export function findMockInstallmentById(id: number): InstallmentListItem | null {
+export function findMockInstallmentById(id: number): InstallmentSummary | null {
     return MOCK_INSTALLMENTS.find((item) => item.id === id) ?? null;
 }
 
@@ -277,9 +277,9 @@ export function findMockInstallmentById(id: number): InstallmentListItem | null 
  * Aplica filtragem em memória sobre a lista de parcelamentos de acordo com os filtros ativos.
  */
 export function filterInstallments(
-    items: InstallmentListItem[],
+    items: InstallmentSummary[],
     filters: InstallmentFilters
-): InstallmentListItem[] {
+): InstallmentSummary[] {
     const term = filters.q?.trim().toLowerCase();
 
     return items.filter((item) => {
@@ -293,7 +293,7 @@ export function filterInstallments(
             return false;
         }
         if (term) {
-            const matchesDescription = item.description.toLowerCase().includes(term);
+            const matchesDescription = item.name.toLowerCase().includes(term);
             const matchesCategory = item.category?.name.toLowerCase().includes(term);
             const matchesCard = item.card?.name.toLowerCase().includes(term);
             if (!matchesDescription && !matchesCategory && !matchesCard) {
@@ -315,7 +315,7 @@ export interface InstallmentsSummary {
 
 /** Resumo exibido no topo da listagem. `monthPrefix` no formato `YYYY-MM`. */
 export function summarizeInstallments(
-    items: InstallmentListItem[],
+    items: InstallmentSummary[],
     monthPrefix: string
 ): InstallmentsSummary {
     return items.reduce<InstallmentsSummary>(

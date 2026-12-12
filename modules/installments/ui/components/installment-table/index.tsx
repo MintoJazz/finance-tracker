@@ -2,7 +2,7 @@
 
 import { DataTable } from "@/components/data-table";
 import type { Page } from "@/types/pagination.types";
-import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
 import {
     INSTALLMENT_LIST_ACTIONS,
     type InstallmentActionContext,
@@ -11,7 +11,7 @@ import { INSTALLMENT_COLUMNS } from "./columns";
 import EmptyInstallmentTable from "./empty";
 
 interface Props {
-    data: Page<InstallmentListItem>;
+    data: Page<InstallmentSummary>;
     actionContext: InstallmentActionContext;
     hasFilters?: boolean;
     onClearFilters?: () => void;

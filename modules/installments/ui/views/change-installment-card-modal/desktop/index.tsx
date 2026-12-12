@@ -21,7 +21,7 @@ export default function ChangeInstallmentCardModalViewDesktop({
         <InstallmentActionDialog
             isOpen={isOpen}
             title="Trocar cartão"
-            description={`Transfira as parcelas em faturas abertas de "${installment.description}" para outro cartão.`}
+            description={`Transfira as parcelas em faturas abertas de "${installment.name}" para outro cartão.`}
             formId={FORM_ID}
             submitText="Trocar cartão"
             isSubmitting={isSubmitting}

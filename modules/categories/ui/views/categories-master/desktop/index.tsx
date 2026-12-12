@@ -14,7 +14,7 @@ import { CategoriesMasterFilter } from "@/modules/categories/ui/components/categ
 import { CategoryTree } from "@/modules/categories/ui/components/category-tree/category-tree";
 import { CATEGORY_LIST_ACTIONS } from "@/modules/categories/ui/menu-actions";
 import { ArchiveCategoryModalViewDesktop } from "@/modules/categories/ui/views/archive-category-modal";
-import type { CategoryItem } from "@/modules/categories/models/category.schema";
+import type { CategorySummary } from "@/modules/categories/models/category.schema";
 import type { CategoriesMasterDesktopProps } from "../types";
 
 export default function CategoriesMasterViewDesktop({
@@ -93,7 +93,7 @@ export default function CategoriesMasterViewDesktop({
         activeParentId={activeParentId}
         loadingChildrenIds={loadingChildrenIds}
         onFetchChildren={onFetchChildren}
-        renderItemActions={(item: CategoryItem) => (
+        renderItemActions={(item: CategorySummary) => (
           <ActionsMenu
             actions={CATEGORY_LIST_ACTIONS}
             context={{ ...actionContext, item }}

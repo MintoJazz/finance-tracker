@@ -22,7 +22,7 @@ import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
 } from "@/modules/installments/models/schemas/installment-form.schema";
-import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
 import {
     AdjustInstallmentValuesSchema,
     type AdjustInstallmentValuesValues,
@@ -35,7 +35,7 @@ const MONEY_INPUT_CLASS =
 
 export interface InstallmentValuesFormProps {
     formId: string;
-    installment: InstallmentListItem;
+    installment: InstallmentSummary;
     onSubmit: (values: AdjustInstallmentValuesValues) => Promise<void>;
     onSubmittingChange?: (isSubmitting: boolean) => void;
     onValidityChange?: (isValid: boolean) => void;

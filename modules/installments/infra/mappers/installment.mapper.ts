@@ -4,38 +4,45 @@ import type {
     BalanceAppearance as PrismaBalanceAppearance,
     InstallmentSummaryView as PrismaInstallmentSummary,
 } from "@/prisma/generated/prisma/client";
+import { CardMapper } from "@/modules/cards/infra/mappers/card.mapper";
+import { CategoryMapper } from "@/modules/categories/infra/mappers/category.mapper";
 import {
     resolveInstallmentType,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
 
 export type InstallmentBalanceRecord = PrismaBalance & {
     appearance: PrismaBalanceAppearance | null;
+    /** Categoria raiz, quando o registro é a subcategoria. */
+    parent: (PrismaBalance & { appearance: PrismaBalanceAppearance | null }) | null;
 };
 
 export interface InstallmentMapperInput {
     summary: PrismaInstallmentSummary;
     /** Balance `INSTALLMENT` (nome). Parcelamentos não possuem BalanceAppearance próprio. */
     balance: PrismaBalance;
-    card: PrismaBalance | null;
+    card: InstallmentBalanceRecord | null;
     category: InstallmentBalanceRecord | null;
 }
 
 const toDay = (date: Date) => format(date, "yyyy-MM-dd");
 
 export class InstallmentMapper {
-    static toListItem({
+    static toSummary({
         summary,
         balance,
         card,
         category,
-    }: InstallmentMapperInput): InstallmentListItem {
-        const categoryIcon = category?.appearance?.icon ?? null;
-        const categoryColor = category?.appearance?.color ?? null;
+    }: InstallmentMapperInput): InstallmentSummary {
+        // Parcelamento é classificado numa subcategoria (DIR-DOM-007)
+        const categoryOption =
+            category?.parentId != null
+                ? CategoryMapper.toSubcategoryOption({ ...category, parentId: category.parentId })
+                : null;
 
         return {
             id: summary.balanceId,
-            description: balance.name,
+            name: balance.name,
             type: resolveInstallmentType(summary.cardBalanceId),
             totalAmount: summary.totalAmount,
             installmentAmount: summary.installmentAmount,
@@ -49,17 +56,11 @@ export class InstallmentMapper {
             endsAt: summary.endsAt ? toDay(summary.endsAt) : null,
             isOverdue: summary.isOverdue,
             isArchived: summary.removedAt != null,
-            card: card ? { id: card.id, name: card.name } : null,
-            category: category
-                ? {
-                      balanceId: category.id,
-                      name: category.name,
-                      color: categoryColor,
-                      icon: categoryIcon,
-                  }
-                : null,
-            icon: categoryIcon,
-            color: categoryColor,
+            card: card ? CardMapper.toOption(card) : null,
+            category: categoryOption,
+            // Aparência efetiva: a da categoria (DIR-ARQ-015)
+            icon: categoryOption?.icon ?? null,
+            color: categoryOption?.color ?? null,
         };
     }
 }

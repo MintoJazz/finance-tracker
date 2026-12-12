@@ -6,13 +6,13 @@ import { failure, type Result } from "@/types/result.types";
 import {
   UpdateCategorySchema,
   type UpdateCategoryInput,
-  type CategoryItem,
+  type CategorySummary,
 } from "@/modules/categories/models/category.schema";
 import { CategoryFactory } from "@/modules/categories/infra/factories/category.factory";
 
 export async function updateCategoryAction(
   formData: UpdateCategoryInput
-): Promise<Result<CategoryItem>> {
+): Promise<Result<CategorySummary>> {
   const session = await SessionHandler.getSession();
   if (!session) {
     return failure("Não autenticado");

@@ -2,9 +2,8 @@ import { prisma } from "@/lib/prisma";
 import type { IInstallmentQueries } from "../../application/interfaces/installment-queries.interface";
 import {
     getInstallmentStatus,
-    type InstallmentCard,
     type InstallmentFilters,
-    type InstallmentListItem,
+    type InstallmentSummary,
 } from "../../models/schemas/installment-item.schema";
 import {
     InstallmentMapper,
@@ -15,7 +14,7 @@ export class InstallmentPrismaQueries implements IInstallmentQueries {
     async listInstallmentsByContextId(
         contextId: number,
         filter?: InstallmentFilters
-    ): Promise<InstallmentListItem[]> {
+    ): Promise<InstallmentSummary[]> {
         const summaries = await prisma.installmentSummaryView.findMany({
             where: {
                 contextId,
@@ -38,21 +37,21 @@ export class InstallmentPrismaQueries implements IInstallmentQueries {
             .filter(
                 (item) =>
                     !term ||
-                    item.description.toLowerCase().includes(term) ||
+                    item.name.toLowerCase().includes(term) ||
                     item.category?.name.toLowerCase().includes(term)
             )
             .sort(
                 (a, b) =>
                     (a.nextDueDate ?? "9999-12-31").localeCompare(
                         b.nextDueDate ?? "9999-12-31"
-                    ) || a.description.localeCompare(b.description)
+                    ) || a.name.localeCompare(b.name)
             );
     }
 
     async findInstallmentById(
         balanceId: number,
         contextId: number
-    ): Promise<InstallmentListItem | null> {
+    ): Promise<InstallmentSummary | null> {
         const summary = await prisma.installmentSummaryView.findFirst({
             where: { balanceId, contextId },
         });
@@ -62,20 +61,12 @@ export class InstallmentPrismaQueries implements IInstallmentQueries {
         return item ?? null;
     }
 
-    async listCardOptions(contextId: number): Promise<InstallmentCard[]> {
-        return prisma.balance.findMany({
-            where: { contextId, balanceType: "CREDIT", removedAt: null },
-            select: { id: true, name: true },
-            orderBy: { name: "asc" },
-        });
-    }
-
     /** Junta nome/aparência do parcelamento, cartão e categoria (uma consulta para todos). */
     private async hydrate(
         summaries: Awaited<
             ReturnType<typeof prisma.installmentSummaryView.findMany>
         >
-    ): Promise<InstallmentListItem[]> {
+    ): Promise<InstallmentSummary[]> {
         if (summaries.length === 0) return [];
 
         const ids = new Set<number>();
@@ -87,7 +78,10 @@ export class InstallmentPrismaQueries implements IInstallmentQueries {
 
         const balances = await prisma.balance.findMany({
             where: { id: { in: [...ids] } },
-            include: { appearance: true },
+            include: {
+                appearance: true,
+                parent: { include: { appearance: true } },
+            },
         });
         const byId = new Map<number, InstallmentBalanceRecord>(
             balances.map((b) => [b.id, b])
@@ -97,7 +91,7 @@ export class InstallmentPrismaQueries implements IInstallmentQueries {
             const balance = byId.get(summary.balanceId);
             if (!balance) return [];
             return [
-                InstallmentMapper.toListItem({
+                InstallmentMapper.toSummary({
                     summary,
                     balance,
                     card:

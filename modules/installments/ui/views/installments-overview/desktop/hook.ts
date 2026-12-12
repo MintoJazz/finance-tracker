@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { usePaginationQueryParams } from "@/hooks/use-pagination-query-params";
-import type { InstallmentListItem } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
 import type { Page } from "@/types/pagination.types";
 import { useInstallmentOverviewShared } from "../shared";
 import type { InstallmentOverviewProps } from "../types";
@@ -11,13 +11,13 @@ import type { InstallmentOverviewProps } from "../types";
 const DEFAULT_PAGE_SIZE = 10;
 
 export function useInstallmentOverview(
-    rawData: InstallmentListItem[]
+    rawData: InstallmentSummary[]
 ): InstallmentOverviewProps {
     const searchParams = useSearchParams();
     const { paginationContext } = usePaginationQueryParams();
     const shared = useInstallmentOverviewShared(rawData);
 
-    const data = useMemo<Page<InstallmentListItem>>(() => {
+    const data = useMemo<Page<InstallmentSummary>>(() => {
         const rawPage = Number(searchParams.get("page") ?? "1");
         const rawPageSize = Number(
             searchParams.get("pageSize") ?? String(DEFAULT_PAGE_SIZE)

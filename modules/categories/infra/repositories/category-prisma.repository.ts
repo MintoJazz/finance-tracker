@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { PrismaClientLike } from "@/lib/prisma-client";
 import type {
-  CategoryItem,
+  CategorySummary,
   CategoryEntity,
   ArchiveCategoryResult,
   ArchiveSubcategoryResult,
@@ -77,7 +77,7 @@ export class CategoryPrismaRepository implements ICategoryRepository {
   async create(
     contextId: number,
     data: CreateCategoryRepositoryDTO
-  ): Promise<CategoryItem> {
+  ): Promise<CategorySummary> {
     return await this.prismaClient.$transaction(async (tx) => {
       let parentEntity: CategoryEntity | null = null;
 
@@ -134,14 +134,14 @@ export class CategoryPrismaRepository implements ICategoryRepository {
         },
       });
 
-      return CategoryMapper.toItem(created);
+      return CategoryMapper.toSummary(created);
     });
   }
 
   async update(
     contextId: number,
     data: UpdateCategoryInput
-  ): Promise<CategoryItem> {
+  ): Promise<CategorySummary> {
     return await this.prismaClient.$transaction(async (tx) => {
       const existing = await tx.balance.findFirst({
         where: {
@@ -200,7 +200,7 @@ export class CategoryPrismaRepository implements ICategoryRepository {
         },
       });
 
-      return CategoryMapper.toItem(updated);
+      return CategoryMapper.toSummary(updated);
     });
   }
 

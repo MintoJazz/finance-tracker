@@ -8,7 +8,7 @@ import {
   type CustomStepProps,
   type WizardStep,
 } from "@/components/wizard";
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
+import { EntityIcon } from "@/components/entity-avatar";
 import {
   DEFAULT_CATEGORY_COLOR,
   DEFAULT_CATEGORY_ICON,
@@ -33,7 +33,7 @@ export function CategoryReviewContent({
         <WizardReviewRow stepId="basics" editAriaLabel="Editar nome da categoria">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-muted/70 text-foreground border border-border/50">
-              <CategoryIcon name={resolvedIcon} className="size-4.5" />
+              <EntityIcon name={resolvedIcon} className="size-4.5" />
             </div>
             <div className="min-w-0 flex-1">
               <span className="text-[11px] text-muted-foreground block font-medium">
@@ -66,7 +66,7 @@ export function CategoryReviewContent({
                 }}
                 className="flex size-7 shrink-0 items-center justify-center rounded-lg border"
               >
-                <CategoryIcon name={resolvedIcon} className="size-3.5" />
+                <EntityIcon name={resolvedIcon} className="size-3.5" />
               </div>
               <span className="text-xs font-mono text-muted-foreground tabular-nums">
                 Cor:{" "}

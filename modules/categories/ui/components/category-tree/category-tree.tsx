@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Layers, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMasterDetail } from "@/components/master-detail";
-import type { CategoryItem } from "@/modules/categories/models/category.schema";
+import type { CategorySummary } from "@/modules/categories/models/category.schema";
 import { CategoryTreeItem } from "./category-tree-item";
 import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import {
@@ -18,10 +18,10 @@ import {
 } from "@/components/list-item";
 
 export interface CategoryTreeProps {
-  items: CategoryItem[];
+  items: CategorySummary[];
   activeId?: number | null;
   activeParentId?: number | null;
-  renderItemActions?: (item: CategoryItem) => React.ReactNode;
+  renderItemActions?: (item: CategorySummary) => React.ReactNode;
   loadingChildrenIds?: number[];
   onFetchChildren?: (categoryId: number) => Promise<void>;
   className?: string;
@@ -43,7 +43,7 @@ export function CategoryTree({
   // Rastreia itens explicitamente alternados pelo usuário
   const [toggledMap, setToggledMap] = React.useState<Record<number, boolean>>({});
 
-  const isItemExpanded = (category: CategoryItem) => {
+  const isItemExpanded = (category: CategorySummary) => {
     if (toggledMap[category.id] !== undefined) {
       return toggledMap[category.id];
     }
@@ -131,7 +131,7 @@ export function CategoryTree({
       </ListItem>
 
       {/* Categorias principais e subcategorias */}
-      {items.map((category: CategoryItem) => {
+      {items.map((category: CategorySummary) => {
         const isExpanded = isItemExpanded(category);
         const isParentActive = activeId === category.id;
         const isLoading = loadingChildrenIds.includes(category.id);
@@ -172,7 +172,7 @@ export function CategoryTree({
                 )}
 
                 {!isLoading && hasChildrenLoaded && (
-                  category.children.map((subitem: CategoryItem) => {
+                  category.children.map((subitem: CategorySummary) => {
                     const isSubActive = activeId === subitem.id;
                     return (
                       <CategoryTreeItem
