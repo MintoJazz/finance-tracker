@@ -120,13 +120,13 @@ const RELATION_PREFIXES: Readonly<Record<MovementCounterpartRelation, string>> =
     contract: "Contrato: ",
 };
 
-/** Página de perfil de cada tipo de conta; `null` enquanto o perfil não existir. */
+/** Página de cada tipo de conta; `null` enquanto não existir. Reserva não é carteira (DIR-DOM-012). */
 const ACCOUNT_ROUTES: Readonly<
     Record<MovementCounterpartAccount, ((id: number) => string) | null>
 > = {
     CATEGORY: null,
     WALLET: (id) => `/wallets/${id}`,
-    RESERVE: (id) => `/wallets/${id}`,
+    RESERVE: null,
     CREDIT: (id) => `/cards/${id}`,
     PAYABLE: (id) => `/recurrences/${id}`,
     RECEIVABLE: (id) => `/recurrences/${id}`,

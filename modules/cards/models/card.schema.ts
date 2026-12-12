@@ -1,4 +1,5 @@
 import z from "zod"
+import { EntityOptionSchema } from "@/types/entity.types"
 
 export const CardEntitySchema = z.object({
   id: z.number().int().positive(),
@@ -9,9 +10,8 @@ export const CardEntitySchema = z.object({
 
 export type CardEntity = z.infer<typeof CardEntitySchema>
 
-export const CardSummarySchema = z.object({
-  id: z.number(),
-  name: z.string(),
+/** Como o cartão está (DIR-ARQ-015): lista, gaveta e seletor que mostra limite. */
+export const CardSummarySchema = EntityOptionSchema.extend({
   limit: z.number().int(), // Limite total (em centavos)
   usedLimit: z.number().int(), // Fatura atual / Limite utilizado (em centavos)
   availableLimit: z.number().int(), // Limite disponível (em centavos)

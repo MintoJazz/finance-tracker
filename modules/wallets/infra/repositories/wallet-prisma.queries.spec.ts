@@ -1,51 +1,57 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import { WalletPrismaQueries } from "./wallet-prisma.queries";
+import { after, describe, it } from "node:test";
 import { prisma } from "@/lib/prisma";
+import { WalletSummarySchema } from "@/modules/wallets/models/wallet.schema";
+import { WalletPrismaQueries } from "./wallet-prisma.queries";
 
-describe("WalletPrismaQueries - Agregação de Saldo no Banco", () => {
-    const walletQueries = new WalletPrismaQueries();
+describe("WalletPrismaQueries", () => {
+    const queries = new WalletPrismaQueries();
+    after(() => prisma.$disconnect());
 
-    it("retorna Map vazio se array de balanceIds estiver vazio", async () => {
-        const result = await walletQueries.sumAmountsByBalance([]);
-        assert.equal(result.size, 0);
+    it("lista, seletor e busca por ID devolvem o mesmo item (DIR-ARQ-015)", async () => {
+        const row = await prisma.balance.findFirst({
+            where: { balanceType: "WALLET", removedAt: null },
+        });
+        assert.ok(row, "o seed precisa ter uma carteira");
+
+        const byId = await queries.findWalletById(row.id, row.contextId);
+        const active = await queries.listActiveWallets(row.contextId);
+        const page = await queries.listWalletsByContextId(row.contextId, { page: 1, pageSize: 200 });
+
+        assert.ok(WalletSummarySchema.safeParse(byId).success);
+        assert.deepEqual(active.find((item) => item.id === row.id), byId);
+        assert.deepEqual(page.data, active);
     });
 
-    it("retorna 0 para balanceIds inexistentes ou sem movimentos", async () => {
-        const nonExistentId = 99999999;
-        const result = await walletQueries.sumAmountsByBalance([nonExistentId]);
-        assert.equal(result.get(nonExistentId), 0);
+    it("busca por ID inclui arquivada, marcada como tal, e as listas não (DIR-ARQ-010)", async () => {
+        const archived = await prisma.balance.findFirst({
+            where: { balanceType: "WALLET", removedAt: { not: null } },
+        });
+        assert.ok(archived, "o seed precisa ter uma carteira arquivada");
+
+        const byId = await queries.findWalletById(archived.id, archived.contextId);
+        const details = await queries.findWalletDetailsById(archived.id, archived.contextId);
+        const active = await queries.listActiveWallets(archived.contextId);
+
+        assert.equal(byId?.isArchived, true);
+        assert.equal(details?.isArchived, true);
+        assert.ok(!active.some((item) => item.id === archived.id));
     });
 
-    it("calcula corretamente saldo da carteira agregando no banco", async () => {
-        // Busca uma carteira real com movimentos
-        const wallet = await prisma.balance.findFirst({
-            where: {
-                balanceType: "WALLET",
-                movements: { some: {} },
-            },
-            select: { id: true },
-        });
+    it("não devolve uma carteira de outro contexto", async () => {
+        const row = await prisma.balance.findFirst({ where: { balanceType: "WALLET" } });
+        assert.ok(row, "o seed precisa ter uma carteira");
 
-        if (!wallet) {
-            return;
-        }
+        assert.equal(await queries.findWalletById(row.id, -1), null);
+    });
 
-        const result = await walletQueries.sumAmountsByBalance([wallet.id]);
-        assert.ok(result.has(wallet.id));
-        const currentBalance = result.get(wallet.id)!;
+    it("reserva não é carteira: não aparece na lista nem por ID (DIR-DOM-012)", async () => {
+        const reserve = await prisma.balance.findFirst({ where: { balanceType: "RESERVE" } });
+        assert.ok(reserve, "o seed precisa ter uma reserva");
 
-        // Valida contra soma manual direta do banco
-        const manualMovements = await prisma.movement.findMany({
-            where: {
-                balanceId: wallet.id,
-                entry: { reversedBy: null, reversesEntryId: null },
-            },
-            select: { amount: true },
-        });
-        const expectedBalance = manualMovements.reduce((acc, m) => acc + m.amount, 0);
+        const active = await queries.listActiveWallets(reserve.contextId);
 
-        assert.equal(currentBalance, expectedBalance);
+        assert.equal(await queries.findWalletById(reserve.id, reserve.contextId), null);
+        assert.ok(!active.some((item) => item.id === reserve.id));
     });
 });
-

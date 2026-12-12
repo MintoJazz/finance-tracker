@@ -12,12 +12,11 @@ import type {
 } from "../interfaces/operation-options-provider.interface"
 import {
   OperationOptionsSchema,
-  CategoryOptionSchema,
-  SubcategoryOptionSchema,
   CustodyOptionSchema,
 } from "../../models/operation-options.schema"
+import { EntityOptionSchema } from "@/types/entity.types"
+import { SubcategoryOptionSchema } from "@/modules/categories/models/category.schema"
 import { CategoryOptionsPrismaProvider } from "../../infra/providers/category-options-prisma.provider"
-import { CustodyOptionsPrismaProvider } from "../../infra/providers/custody-options-prisma.provider"
 import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface"
 import { CategoryMapper } from "@/modules/categories/infra/mappers/category.mapper"
 
@@ -54,6 +53,9 @@ describe("GetOperationOptionsUseCase, GetCustodyOptionsUseCase & Category Option
         name: "Carteira Itaú",
         type: "WALLET",
         subtitle: "Carteira",
+        icon: null,
+        color: null,
+        balanceCents: 0,
       },
     ],
   }
@@ -166,17 +168,6 @@ describe("GetOperationOptionsUseCase, GetCustodyOptionsUseCase & Category Option
     }
   })
 
-  it("CustodyOptionsPrismaProvider retorna vazio para spaceId inválido", async () => {
-    const provider = new CustodyOptionsPrismaProvider()
-    const emptyZero = await provider.listCustodyOptions(0)
-    const emptyNegative = await provider.listCustodyOptions(-5)
-    const emptyUndefined = await provider.listCustodyOptions(undefined)
-
-    assert.deepEqual(emptyZero, [])
-    assert.deepEqual(emptyNegative, [])
-    assert.deepEqual(emptyUndefined, [])
-  })
-
   it("CategoryOptionsPrismaProvider retorna vazio para contextId inválido", async () => {
     let called = false
     const mockQueries: ICategoryQueries = {
@@ -277,7 +268,7 @@ describe("GetOperationOptionsUseCase, GetCustodyOptionsUseCase & Category Option
     assert.equal(cat.icon, "Home")
     assert.equal(cat.color, "#3B82F6")
 
-    const validation = CategoryOptionSchema.safeParse(cat)
+    const validation = EntityOptionSchema.safeParse(cat)
     assert.ok(validation.success)
   })
 })

@@ -22,7 +22,7 @@ export default async function EditCardModalPage(props: Props) {
 
     const result = await getCardByIdAction(cardId);
 
-    if (!result.success || !result.data) {
+    if (!result.success || !result.data || result.data.isArchived) {
         notFound();
     }
 

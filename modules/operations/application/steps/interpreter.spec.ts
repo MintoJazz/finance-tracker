@@ -130,7 +130,7 @@ describe("Operation Steps & Intents Declarative Interpreter (Clean Core)", () =>
   it("ao selecionar categoria existente sem subcategorias nos lookups, ativa CREATE_SUBCATEGORY automaticamente", () => {
     const mockLookups = {
       custodies: [],
-      categories: [{ id: 999, name: "Categoria Sem Filhas" }],
+      categories: [{ id: 999, name: "Categoria Sem Filhas", icon: null, color: null }],
       subcategories: [], // nenhuma subcategoria
     }
 
@@ -154,9 +154,9 @@ describe("Operation Steps & Intents Declarative Interpreter (Clean Core)", () =>
   it("ao selecionar categoria existente COM subcategorias nos lookups, mantém base.subcategory e NÃO auto-ativa CREATE_SUBCATEGORY", () => {
     const mockLookups = {
       custodies: [],
-      categories: [{ id: 101, name: "Alimentação" }],
+      categories: [{ id: 101, name: "Alimentação", icon: null, color: null }],
       subcategories: [
-        { id: 1001, parentId: 101, parentName: "Alimentação", name: "Mercado" },
+        { id: 1001, parentId: 101, parentName: "Alimentação", name: "Mercado", icon: null, color: null },
       ],
     }
 
@@ -259,9 +259,9 @@ describe("Operation Steps & Intents Declarative Interpreter (Clean Core)", () =>
     // 2. Com categoria selecionada e lookups com subcategorias, subcategoria aparece entre categoria e revisão
     const mockLookups = {
       custodies: [],
-      categories: [{ id: 101, name: "Alimentação" }],
+      categories: [{ id: 101, name: "Alimentação", icon: null, color: null }],
       subcategories: [
-        { id: 1001, parentId: 101, parentName: "Alimentação", name: "Mercado" },
+        { id: 1001, parentId: 101, parentName: "Alimentação", name: "Mercado", icon: null, color: null },
       ],
     }
 

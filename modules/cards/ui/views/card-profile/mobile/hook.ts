@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { cardHref } from "@/lib/routes";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { CardProfileInput, CardProfileMobileProps } from "../types";
 import { useCardProfileData } from "../hooks/use-card-profile-data";
@@ -82,9 +83,9 @@ export function useCardProfileMobile({
     // 5. Contexto de ações rápidas
     const cardActionsContext = useMemo<CardActionContext>(
         () => ({
-            onEdit: (c) => router.push(`/cards/${c.id}/edit`),
-            onAdjustLimit: (c) => router.push(modalHref(`/cards/${c.id}/adjust-limit`)),
-            onAdjustDeadlines: (c) => router.push(modalHref(`/cards/${c.id}/adjust-deadlines`)),
+            onEdit: (c) => router.push(`${cardHref(c.id)}/edit`),
+            onAdjustLimit: (c) => router.push(modalHref(`${cardHref(c.id)}/adjust-limit`)),
+            onAdjustDeadlines: (c) => router.push(modalHref(`${cardHref(c.id)}/adjust-deadlines`)),
             onArchive,
             onRestore,
         }),

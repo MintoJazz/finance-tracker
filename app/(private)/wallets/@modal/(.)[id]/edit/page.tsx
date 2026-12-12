@@ -22,7 +22,7 @@ export default async function EditWalletModalPage(props: Props) {
 
     const result = await getWalletByIdAction(walletId);
 
-    if (!result.success || !result.data) {
+    if (!result.success || !result.data || result.data.isArchived) {
         notFound();
     }
 

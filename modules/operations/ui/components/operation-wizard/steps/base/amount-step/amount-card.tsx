@@ -53,9 +53,7 @@ export function OperationAmountCard({
   }
 
   const availableInfo = React.useMemo(() => {
-    if (!selectedCustody || typeof selectedCustody.balanceCents !== "number") {
-      return null
-    }
+    if (!selectedCustody) return null
 
     const isCredit = selectedCustody.type === "CREDIT"
     return {
@@ -65,11 +63,7 @@ export function OperationAmountCard({
   }, [selectedCustody])
 
   const defaultIcon =
-    selectedCustody?.type === "CREDIT"
-      ? "CreditCard"
-      : selectedCustody?.type === "RESERVE"
-        ? "PiggyBank"
-        : "Wallet"
+    selectedCustody?.type === "CREDIT" ? "CreditCard" : "Wallet"
 
   return (
     <div className="w-full max-w-sm mx-auto py-1">

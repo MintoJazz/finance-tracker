@@ -33,7 +33,7 @@ export class GetWalletProfileUseCase {
                 return failure("Sem permissão para visualizar as carteiras deste contexto!");
             }
 
-            const profile = await this.walletQueries.findWalletProfileById(walletId, session.contextId);
+            const profile = await this.walletQueries.findWalletDetailsById(walletId, session.contextId);
             if (!profile) {
                 return failure("Carteira não encontrada.");
             }

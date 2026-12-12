@@ -1,5 +1,5 @@
 import { Page } from "@/types/pagination.types";
-import { WalletProfile } from "@/modules/wallets/models/wallet-profile.schema";
+import { WalletDetails } from "@/modules/wallets/models/wallet-details.schema";
 import { WalletMovementFilters } from "@/modules/movements/models/wallet-movement.schema";
 import type {
     MovementListItem,
@@ -13,12 +13,12 @@ import type { StatementItemActionContext } from "@/modules/movements/ui";
 
 export interface WalletProfileInput {
     walletId: number;
-    profile?: WalletProfile | null;
+    profile?: WalletDetails | null;
     initialMovements?: MovementStatement | null;
 }
 
 export interface WalletProfileDesktopProps {
-    profile: WalletProfile | null;
+    profile: WalletDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
     reloadProfile: () => Promise<void>;
@@ -42,7 +42,7 @@ export interface WalletProfileDesktopProps {
 }
 
 export interface WalletProfileMobileProps {
-    profile: WalletProfile | null;
+    profile: WalletDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
     reloadProfile: () => Promise<void>;

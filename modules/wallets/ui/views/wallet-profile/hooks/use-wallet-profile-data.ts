@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { WalletProfile } from "@/modules/wallets/models/wallet-profile.schema";
+import { walletHref } from "@/lib/routes";
+import { WalletDetails } from "@/modules/wallets/models/wallet-details.schema";
 import { getWalletProfileAction } from "@/modules/wallets/ui/actions/get-wallet-profile.action";
 
 export interface UseWalletProfileDataReturn {
-    profile: WalletProfile | null;
+    profile: WalletDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
     reloadProfile: () => Promise<void>;
@@ -14,13 +15,13 @@ export interface UseWalletProfileDataReturn {
 
 export function useWalletProfileData(
     walletId: number,
-    initialProfile?: WalletProfile | null
+    initialProfile?: WalletDetails | null
 ): UseWalletProfileDataReturn {
     const pathname = usePathname();
     const prevPathnameRef = useRef<string>(pathname);
     const hasMountedRef = useRef(false);
 
-    const [profile, setProfile] = useState<WalletProfile | null>(initialProfile ?? null);
+    const [profile, setProfile] = useState<WalletDetails | null>(initialProfile ?? null);
     const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(!initialProfile);
     const [profileError, setProfileError] = useState<string | null>(null);
 
@@ -66,7 +67,7 @@ export function useWalletProfileData(
         const wasInSubRoute = prevPathnameRef.current !== pathname && prevPathnameRef.current.endsWith("/edit");
         prevPathnameRef.current = pathname;
 
-        if (wasInSubRoute && pathname === `/wallets/${walletId}`) {
+        if (wasInSubRoute && pathname === walletHref(walletId)) {
             void fetchProfile();
         }
     }, [pathname, walletId, fetchProfile]);

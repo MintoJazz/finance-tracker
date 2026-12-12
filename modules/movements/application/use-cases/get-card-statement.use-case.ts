@@ -4,7 +4,7 @@ import { failure, success, type Result } from "@/types/result.types";
 import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
 import type { MovementStatement } from "@/modules/movements/models/movement-list-item.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { IBalanceLookupProvider } from "../interfaces/balance-lookup-provider.interface";
+import type { ICardLookupProvider } from "../interfaces/balance-lookup-provider.interface";
 import type { ICardStatementQueries } from "../interfaces/card-statement-queries.interface";
 
 export interface GetCardStatementUseCaseDTO {
@@ -19,7 +19,7 @@ export class GetCardStatementUseCase {
     constructor(
         private readonly statementQueries: ICardStatementQueries,
         private readonly spaceAccessProvider: ISpaceAccessProvider,
-        private readonly balanceLookupProvider: IBalanceLookupProvider
+        private readonly cardLookupProvider: ICardLookupProvider
     ) {}
 
     async execute({
@@ -52,9 +52,7 @@ export class GetCardStatementUseCase {
                 );
             }
 
-            const card = this.balanceLookupProvider.findCardById
-                ? await this.balanceLookupProvider.findCardById(cardId, session.contextId)
-                : null;
+            const card = await this.cardLookupProvider.findCardById(cardId, session.contextId);
             if (!card) {
                 return failure("Cartão não encontrado.");
             }

@@ -1,4 +1,4 @@
-import { CardProfile } from "@/modules/cards/models/card-profile.schema";
+import { CardDetails } from "@/modules/cards/models/card-details.schema";
 import { CycleDetail } from "@/modules/cycles/models/cycle-detail.schema";
 import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
 import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
@@ -13,14 +13,14 @@ import {
 
 export interface CardProfileInput {
     cardId: number;
-    profile?: CardProfile | null;
+    profile?: CardDetails | null;
     initialDetail?: CycleDetail | null;
     initialMovements?: MovementStatement | null;
     range?: CycleRange;
 }
 
 export interface CardProfileDesktopProps {
-    profile: CardProfile | null;
+    profile: CardDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
     reloadProfile: () => Promise<void>;
@@ -31,7 +31,7 @@ export interface CardProfileDesktopProps {
 }
 
 export interface CardProfileMobileProps {
-    profile: CardProfile | null;
+    profile: CardDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
     reloadProfile: () => Promise<void>;

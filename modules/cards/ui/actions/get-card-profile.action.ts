@@ -2,15 +2,15 @@
 
 import { failure, Result } from "@/types/result.types";
 import {
-    CardProfile,
+    CardDetails,
     GetCardProfileSchema,
-} from "../../models/card-profile.schema";
+} from "../../models/card-details.schema";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { CardFactory } from "@/modules/cards/infra/factories/card.factory";
 
 export async function getCardProfileAction(
     id: number
-): Promise<Result<CardProfile>> {
+): Promise<Result<CardDetails>> {
     const session = await SessionHandler.getSession();
     if (!session) return failure("Não autenticado");
 

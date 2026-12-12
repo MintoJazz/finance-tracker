@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CardMapper, type BalanceWithCreditDetails } from "./card.mapper";
+import { CardMapper, type CardRow } from "./card.mapper";
 
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
 const utc = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -16,12 +16,14 @@ const isoUtc = (n: number) => {
     );
 };
 
-function card(): BalanceWithCreditDetails {
+function card(): CardRow {
     return {
         id: 1,
         name: "Nubank",
         createdAt: day(2026, 1, 1),
         removedAt: null,
+        appearance: null,
+        movements: [],
         agreement: {
             createdAt: day(2026, 1, 1),
             rules: [
@@ -34,21 +36,28 @@ function card(): BalanceWithCreditDetails {
                 { id: 2, agreementId: 1, amount: 50000, effectiveAt: plusDays(15), reason: null, createdAt: today },
             ],
         },
-    } as unknown as BalanceWithCreditDetails;
+    } as unknown as CardRow;
 }
 
 describe("CardMapper respeita a vigência", () => {
     it("limite e ciclo ignoram ajustes com vigência futura", () => {
-        const profile = CardMapper.toProfile(card(), 20000);
-        assert.equal(profile.limit, 100000);
-        assert.equal(profile.availableLimit, 80000);
-        assert.equal(profile.closingDay, 3);
-        assert.equal(profile.dueDay, 10);
+        const details = CardMapper.toDetails(card(), -20000);
+        assert.equal(details.limit, 100000);
+        assert.equal(details.usedLimit, 20000);
+        assert.equal(details.availableLimit, 80000);
+        assert.equal(details.closingDay, 3);
+        assert.equal(details.dueDay, 10);
     });
 
     it("o resumo da listagem segue a mesma regra", () => {
         const summary = CardMapper.toSummary(card(), 0);
         assert.equal(summary.limit, 100000);
         assert.equal(summary.closingDay, 3);
+    });
+
+    it("pagamento acima da dívida não vira limite extra", () => {
+        const summary = CardMapper.toSummary(card(), 5000);
+        assert.equal(summary.usedLimit, 0);
+        assert.equal(summary.availableLimit, 100000);
     });
 });

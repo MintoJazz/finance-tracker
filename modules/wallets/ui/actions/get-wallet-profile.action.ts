@@ -1,12 +1,12 @@
 "use server";
 
 import { failure, Result } from "@/types/result.types";
-import { WalletProfile } from "../../models/wallet-profile.schema";
-import { GetWalletProfileSchema } from "../../models/wallet-profile.schema";
+import { WalletDetails } from "../../models/wallet-details.schema";
+import { GetWalletProfileSchema } from "../../models/wallet-details.schema";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";
 
-export async function getWalletProfileAction(id: number): Promise<Result<WalletProfile>> {
+export async function getWalletProfileAction(id: number): Promise<Result<WalletDetails>> {
     const session = await SessionHandler.getSession();
     if (!session) return failure("Não autenticado");
 

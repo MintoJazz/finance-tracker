@@ -1,11 +1,17 @@
 import { Page, PageRequest } from "@/types/pagination.types";
 import { BaseFilter } from "@/types/filters.types";
 import { WalletSummary } from "../../models/wallet.schema";
-import { WalletProfile } from "../../models/wallet-profile.schema";
+import { WalletDetails } from "../../models/wallet-details.schema";
 
 export interface IWalletQueries {
-    listWalletsByContextId( contextId: number, pageRequest: PageRequest, filter?: BaseFilter & { balanceType?: string } ): Promise<Page<WalletSummary>>;
-    findWalletById(id: number, contextId: number): Promise<{ id: number; name: string } | null>;
-    findWalletProfileById(id: number, contextId: number): Promise<WalletProfile | null>;
-    sumAmountsByBalance(balanceIds: number[]): Promise<Map<number, number>>;
+    listWalletsByContextId(
+        contextId: number,
+        pageRequest: PageRequest,
+        filter?: BaseFilter
+    ): Promise<Page<WalletSummary>>;
+    /** Todas as carteiras ativas, sem paginação, para seletores que mostram saldo. */
+    listActiveWallets(contextId: number): Promise<WalletSummary[]>;
+    /** Inclui arquivadas, com `isArchived` (DIR-ARQ-010). */
+    findWalletById(id: number, contextId: number): Promise<WalletSummary | null>;
+    findWalletDetailsById(id: number, contextId: number): Promise<WalletDetails | null>;
 }

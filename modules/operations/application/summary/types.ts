@@ -3,26 +3,22 @@ import type {
   OperationIntentKey,
 } from "../../models/operation-input.schema"
 import type { CustodyBalanceType } from "../../models/operation-seed.schema"
-import type {
-  CategoryOption,
-  CustodyOption,
-  SubcategoryOption,
-} from "../../models/operation-options.schema"
+import type { EntityOption } from "@/types/entity.types"
+import type { SubcategoryOption } from "@/modules/categories/models/category.schema"
+import type { CustodyOption } from "../../models/operation-options.schema"
 
 export type {
   CustodyOption,
-  CategoryOption,
-  SubcategoryOption,
   OperationOptions,
 } from "../../models/operation-options.schema"
 
 export type CustodyLookupItem = CustodyOption
-export type CategoryLookupItem = CategoryOption | SubcategoryOption
+export type CategoryLookupItem = EntityOption | SubcategoryOption
 export type SubcategoryLookupItem = SubcategoryOption
 
 export interface OperationLookupData {
   readonly custodies: readonly CustodyOption[]
-  readonly categories: readonly CategoryOption[]
+  readonly categories: readonly EntityOption[]
   readonly subcategories: readonly SubcategoryOption[]
 }
 

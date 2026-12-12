@@ -3,7 +3,11 @@ import { IContextMemberRepository } from "@/modules/space/application/interfaces
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { WalletPrismaQueries } from "@/modules/wallets/infra/repositories/wallet-prisma.queries";
-import { IBalanceLookupProvider } from "../../application/interfaces/balance-lookup-provider.interface";
+import { CardPrismaQueries } from "@/modules/cards/infra/repositories/card-prisma.queries";
+import {
+    ICardLookupProvider,
+    IWalletLookupProvider,
+} from "../../application/interfaces/balance-lookup-provider.interface";
 import { IWalletStatementQueries } from "../../application/interfaces/wallet-statement-queries.interface";
 import { ICardStatementQueries } from "../../application/interfaces/card-statement-queries.interface";
 import { GetWalletStatementUseCase } from "../../application/use-cases/get-wallet-statement.use-case";
@@ -22,20 +26,22 @@ export class MovementFactory {
         new PrismaContextMembersRepository();
     private static readonly spaceAccessProvider: ISpaceAccessProvider =
         new GetSpaceAccessUseCase(this.memberRepository);
-    private static readonly balanceLookupProvider: IBalanceLookupProvider =
+    private static readonly walletLookupProvider: IWalletLookupProvider =
         new WalletPrismaQueries();
+    private static readonly cardLookupProvider: ICardLookupProvider =
+        new CardPrismaQueries();
 
     public static readonly makeGetWalletStatementUseCase = () =>
         new GetWalletStatementUseCase(
             this.walletStatementQueries,
             this.spaceAccessProvider,
-            this.balanceLookupProvider
+            this.walletLookupProvider
         );
 
     public static readonly makeGetCardStatementUseCase = () =>
         new GetCardStatementUseCase(
             this.cardStatementQueries,
             this.spaceAccessProvider,
-            this.balanceLookupProvider
+            this.cardLookupProvider
         );
 }

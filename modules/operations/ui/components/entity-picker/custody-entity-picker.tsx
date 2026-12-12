@@ -39,7 +39,6 @@ const CUSTODY_META: Record<
   { label: string; icon: string }
 > = {
   CREDIT: { label: "Cartão de crédito", icon: "CreditCard" },
-  RESERVE: { label: "Reserva", icon: "PiggyBank" },
   WALLET: { label: "Carteira", icon: "Wallet" },
 }
 

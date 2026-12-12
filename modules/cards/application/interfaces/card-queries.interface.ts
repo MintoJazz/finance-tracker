@@ -2,15 +2,7 @@ import { Page, PageRequest } from "@/types/pagination.types";
 import { BaseFilter } from "@/types/filters.types";
 import type { EntityOption } from "@/types/entity.types";
 import { CardSummary } from "../../models/card.schema";
-import { CardProfile } from "../../models/card-profile.schema";
-
-export interface CardEditData {
-    id: number;
-    name: string;
-    limit: number;
-    closingDay: number;
-    dueDay: number;
-}
+import { CardDetails } from "../../models/card-details.schema";
 
 export interface ICardQueries {
     listCardsByContextId(
@@ -20,7 +12,9 @@ export interface ICardQueries {
     ): Promise<Page<CardSummary>>;
     /** Identidade dos cartões ativos, para seletores que não mostram limite (DIR-ARQ-015). */
     listCardOptions(contextId: number): Promise<EntityOption[]>;
-    findCardById(id: number, contextId: number): Promise<CardEditData | null>;
-    findCardProfileById(id: number, contextId: number): Promise<CardProfile | null>;
-    sumAmountsByBalance(balanceIds: number[]): Promise<Map<number, number>>;
+    /** Todos os cartões ativos, sem paginação, para seletores que mostram limite. */
+    listActiveCards(contextId: number): Promise<CardSummary[]>;
+    /** Inclui arquivados, com `isArchived` (DIR-ARQ-010). */
+    findCardById(id: number, contextId: number): Promise<CardSummary | null>;
+    findCardDetailsById(id: number, contextId: number): Promise<CardDetails | null>;
 }

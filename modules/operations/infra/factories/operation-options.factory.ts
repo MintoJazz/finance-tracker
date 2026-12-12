@@ -7,7 +7,9 @@ import type {
   ICustodyOptionsProvider,
   ISubcategoryOptionsProvider,
 } from "../../application/interfaces/operation-options-provider.interface"
-import { CustodyOptionsPrismaProvider } from "../providers/custody-options-prisma.provider"
+import { WalletPrismaQueries } from "@/modules/wallets/infra/repositories/wallet-prisma.queries"
+import { CardPrismaQueries } from "@/modules/cards/infra/repositories/card-prisma.queries"
+import { CustodyOptionsService } from "../../application/services/custody-options.service"
 import { CategoryOptionsPrismaProvider } from "../providers/category-options-prisma.provider"
 import { PrismaOperationPlanExecutor } from "../executors/operation-plan-prisma.executor"
 import type { IOperationPlanExecutor } from "../../application/interfaces/operation-plan-executor.interface"
@@ -22,7 +24,7 @@ export class OperationOptionsFactory {
     new GetSpaceAccessUseCase(this.memberRepository)
 
   private static readonly custodyOptionsProvider =
-    new CustodyOptionsPrismaProvider()
+    new CustodyOptionsService(new WalletPrismaQueries(), new CardPrismaQueries())
   private static readonly categoryOptionsProvider =
     new CategoryOptionsPrismaProvider()
   private static readonly planExecutor: IOperationPlanExecutor =

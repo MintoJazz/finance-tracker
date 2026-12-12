@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { walletHref } from "@/lib/routes";
 import { WalletProfileInput, WalletProfileMobileProps } from "../types";
 import { useWalletProfileData } from "../hooks/use-wallet-profile-data";
 import {
@@ -84,7 +85,7 @@ export function useWalletProfileMobile({
     // 5. Contexto de ações da carteira (Rota para Editar + Estado para Arquivar/Desarquivar)
     const walletActionsContext = useMemo<WalletActionContext>(
         () => ({
-            onEdit: (w) => router.push(`/wallets/${w.id}/edit`),
+            onEdit: (w) => router.push(`${walletHref(w.id)}/edit`),
             onArchive,
             onRestore,
         }),

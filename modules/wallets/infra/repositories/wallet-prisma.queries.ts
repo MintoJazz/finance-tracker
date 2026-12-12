@@ -1,29 +1,37 @@
 import { prisma } from "@/lib/prisma";
 import { BaseFilter } from "@/types/filters.types";
 import { IWalletQueries } from "@/modules/wallets/application/interfaces/wallet-queries.interface";
-import { BalanceInclude, BalanceWhereInput, StringFilter } from "@/prisma/generated/prisma/models";
+import {
+    BalanceInclude,
+    BalanceOrderByWithRelationInput,
+    BalanceWhereInput,
+} from "@/prisma/generated/prisma/models";
 import { PageRequest, Page } from "@/types/pagination.types";
-import { WalletMapper } from "../mappers/wallet.mapper";
+import type { IBalanceAmountQueries } from "@/modules/movements/application/interfaces/balance-amount-queries.interface";
+import { BalanceAmountPrismaQueries } from "@/modules/movements/infra/repositories/balance-amount-prisma.queries";
+import { WalletMapper, type WalletRow } from "../mappers/wallet.mapper";
 import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
-import { WalletProfile } from "@/modules/wallets/models/wallet-profile.schema";
+import { WalletDetails } from "@/modules/wallets/models/wallet-details.schema";
 
 export class WalletPrismaQueries implements IWalletQueries {
-    private static readonly includeLastActivity = {
+    constructor(
+        private readonly amountQueries: IBalanceAmountQueries = new BalanceAmountPrismaQueries()
+    ) {}
+
+    private static readonly include = {
+        appearance: { select: { icon: true, color: true } },
         movements: {
             take: 1,
-            orderBy: {
-                entry: { dueDate: "desc" },
-            },
-            where: {
-                entry: { reversedBy: null, reversesEntryId: null },
-            },
-            include: {
-                entry: {
-                    select: { dueDate: true },
-                },
-            },
+            orderBy: { entry: { dueDate: "desc" } },
+            where: { entry: { reversedBy: null, reversesEntryId: null } },
+            include: { entry: { select: { dueDate: true } } },
         },
     } satisfies BalanceInclude;
+
+    private static readonly orderBy = [
+        { name: "asc" },
+        { id: "asc" },
+    ] satisfies BalanceOrderByWithRelationInput[];
 
     async listWalletsByContextId(
         contextId: number,
@@ -31,38 +39,31 @@ export class WalletPrismaQueries implements IWalletQueries {
         filter?: BaseFilter
     ): Promise<Page<WalletSummary>> {
         const { search, archivedOnly } = filter ?? {};
-        const include = WalletPrismaQueries.includeLastActivity;
         const where: BalanceWhereInput = {
             contextId,
             balanceType: "WALLET",
             removedAt: archivedOnly ? { not: null } : null,
+            ...(search ? { name: { contains: search, mode: "insensitive" } } : {}),
         };
-
-        if (search) {
-            const name: StringFilter<"Balance"> = { contains: search, mode: "insensitive" };
-            where.OR = [{ name }];
-        }
 
         const rawPage = Number(pageRequest.page);
         const rawPageSize = Number(pageRequest.pageSize);
         const page = !Number.isNaN(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
         const pageSize = !Number.isNaN(rawPageSize) && rawPageSize > 0 ? Math.floor(rawPageSize) : 10;
-        const skip = (page - 1) * pageSize;
-        const take = pageSize;
 
-        const [rawItems, total] = await Promise.all([
-            prisma.balance.findMany({ where, skip, take, include }),
+        const [rows, total] = await Promise.all([
+            prisma.balance.findMany({
+                where,
+                skip: (page - 1) * pageSize,
+                take: pageSize,
+                include: WalletPrismaQueries.include,
+                orderBy: WalletPrismaQueries.orderBy,
+            }),
             prisma.balance.count({ where }),
         ]);
 
-        const amountByBalanceId = await this.sumAmountsByBalance(rawItems.map((b) => b.id));
-
-        const items: WalletSummary[] = rawItems.map((balance) =>
-            WalletMapper.toSummary(balance, amountByBalanceId.get(balance.id) ?? 0)
-        );
-
         return {
-            data: items,
+            data: await this.hydrate(rows),
             total,
             pageIndex: page - 1,
             pageSize,
@@ -70,81 +71,39 @@ export class WalletPrismaQueries implements IWalletQueries {
         };
     }
 
-    async findWalletById(id: number, contextId: number): Promise<{ id: number; name: string } | null> {
-        const wallet = await prisma.balance.findFirst({
-            where: {
-                id,
-                contextId,
-                balanceType: "WALLET",
-                removedAt: null,
-            },
-            select: {
-                id: true,
-                name: true,
-            },
+    async listActiveWallets(contextId: number): Promise<WalletSummary[]> {
+        const rows = await prisma.balance.findMany({
+            where: { contextId, balanceType: "WALLET", removedAt: null },
+            include: WalletPrismaQueries.include,
+            orderBy: WalletPrismaQueries.orderBy,
         });
-        return wallet;
+        return this.hydrate(rows);
     }
 
-    async findCardById(id: number, contextId: number): Promise<{ id: number; name: string } | null> {
-        const card = await prisma.balance.findFirst({
-            where: {
-                id,
-                contextId,
-                balanceType: "CREDIT",
-                removedAt: null,
-            },
-            select: {
-                id: true,
-                name: true,
-            },
-        });
-        return card;
+    async findWalletById(id: number, contextId: number): Promise<WalletSummary | null> {
+        const row = await this.findRow(id, contextId);
+        if (!row) return null;
+        const [summary] = await this.hydrate([row]);
+        return summary;
     }
 
-    async findWalletProfileById(id: number, contextId: number): Promise<WalletProfile | null> {
-        const wallet = await prisma.balance.findFirst({
-            where: {
-                id,
-                contextId,
-                balanceType: "WALLET",
-            },
-        });
-
-        if (!wallet) return null;
-
-        const amountByBalanceId = await this.sumAmountsByBalance([wallet.id]);
-        const currentBalance = amountByBalanceId.get(wallet.id) ?? 0;
-
-        return WalletMapper.toProfile(wallet, currentBalance);
+    async findWalletDetailsById(id: number, contextId: number): Promise<WalletDetails | null> {
+        const row = await this.findRow(id, contextId);
+        if (!row) return null;
+        const amounts = await this.amountQueries.sumByBalance([row.id]);
+        return WalletMapper.toDetails(row, amounts.get(row.id) ?? 0);
     }
 
-    async sumAmountsByBalance(balanceIds: number[]): Promise<Map<number, number>> {
-        if (balanceIds.length === 0) return new Map();
-
-        const grouped = await prisma.movement.groupBy({
-            by: ["balanceId"],
-            where: {
-                balanceId: { in: balanceIds },
-                entry: {
-                    reversedBy: null,
-                    reversesEntryId: null,
-                },
-            },
-            _sum: {
-                amount: true,
-            },
+    private findRow(id: number, contextId: number): Promise<WalletRow | null> {
+        return prisma.balance.findFirst({
+            where: { id, contextId, balanceType: "WALLET" },
+            include: WalletPrismaQueries.include,
         });
+    }
 
-        const resultMap = new Map<number, number>();
-        for (const id of balanceIds) {
-            resultMap.set(id, 0);
-        }
-
-        for (const item of grouped) {
-            resultMap.set(item.balanceId, item._sum.amount ?? 0);
-        }
-
-        return resultMap;
+    /** Montagem única do resumo: lista, seletor e busca por ID devolvem o mesmo item (DIR-ARQ-015). */
+    private async hydrate(rows: WalletRow[]): Promise<WalletSummary[]> {
+        const amounts = await this.amountQueries.sumByBalance(rows.map((row) => row.id));
+        return rows.map((row) => WalletMapper.toSummary(row, amounts.get(row.id) ?? 0));
     }
 }

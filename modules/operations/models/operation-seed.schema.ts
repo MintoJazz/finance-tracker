@@ -3,7 +3,7 @@ import { z } from "zod"
 export const OperationNatureSchema = z.enum(["PAY", "RECEIVE"])
 export type OperationNature = z.infer<typeof OperationNatureSchema>
 
-export const CustodyBalanceTypeSchema = z.enum(["WALLET", "CREDIT", "RESERVE"])
+export const CustodyBalanceTypeSchema = z.enum(["WALLET", "CREDIT"])
 export type CustodyBalanceType = z.infer<typeof CustodyBalanceTypeSchema>
 
 export const OperationSeedSchema = z.object({

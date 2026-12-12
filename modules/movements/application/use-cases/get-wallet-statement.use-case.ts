@@ -4,7 +4,7 @@ import { failure, success, type Result } from "@/types/result.types";
 import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
 import type { MovementStatement } from "@/modules/movements/models/movement-list-item.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { IBalanceLookupProvider } from "../interfaces/balance-lookup-provider.interface";
+import type { IWalletLookupProvider } from "../interfaces/balance-lookup-provider.interface";
 import type { IWalletStatementQueries } from "../interfaces/wallet-statement-queries.interface";
 
 export interface GetWalletStatementUseCaseDTO {
@@ -19,7 +19,7 @@ export class GetWalletStatementUseCase {
     constructor(
         private readonly statementQueries: IWalletStatementQueries,
         private readonly spaceAccessProvider: ISpaceAccessProvider,
-        private readonly balanceLookupProvider: IBalanceLookupProvider
+        private readonly walletLookupProvider: IWalletLookupProvider
     ) {}
 
     async execute({
@@ -52,7 +52,7 @@ export class GetWalletStatementUseCase {
                 );
             }
 
-            const wallet = await this.balanceLookupProvider.findWalletById(
+            const wallet = await this.walletLookupProvider.findWalletById(
                 walletId,
                 session.contextId
             );

@@ -8,7 +8,10 @@ import type {
     MovementListItem,
     MovementTypeOption,
 } from "@/modules/movements/models/movement-list-item.schema";
-import type { IBalanceLookupProvider } from "../interfaces/balance-lookup-provider.interface";
+import type {
+    ICardLookupProvider,
+    IWalletLookupProvider,
+} from "../interfaces/balance-lookup-provider.interface";
 import type { IWalletStatementQueries } from "../interfaces/wallet-statement-queries.interface";
 import type { ICardStatementQueries } from "../interfaces/card-statement-queries.interface";
 import { GetWalletStatementUseCase } from "./get-wallet-statement.use-case";
@@ -53,7 +56,7 @@ function makeDeps(opts: FakeOpts) {
                   }),
     } as unknown as ISpaceAccessProvider;
     const found = opts.balanceExists === false ? null : { id: 7, name: "Conta" };
-    const lookup: IBalanceLookupProvider = {
+    const lookup: IWalletLookupProvider & ICardLookupProvider = {
         findWalletById: async () => found,
         findCardById: async () => found,
     };

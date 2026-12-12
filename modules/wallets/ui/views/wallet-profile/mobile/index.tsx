@@ -66,7 +66,7 @@ export default function WalletProfileViewMobile({
     }
 
     const hashStyle = profile ? getHashColorStyle(profile.name || "C") : { backgroundColor: "", color: "" };
-    const isNegative = profile ? profile.currentBalance < 0 : false;
+    const isNegative = profile ? profile.amount < 0 : false;
 
     return (
         <div className="flex w-full flex-col gap-4 pb-12">
@@ -130,7 +130,7 @@ export default function WalletProfileViewMobile({
                                         profile.isArchived && "opacity-75"
                                     )}
                                 >
-                                    {isVisible ? formatMoney(profile.currentBalance) : "R$ ••••••"}
+                                    {isVisible ? formatMoney(profile.amount) : "R$ ••••••"}
                                 </div>
                             </div>
                         </ProfileCardContent>

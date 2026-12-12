@@ -1,4 +1,5 @@
 import z from "zod";
+import { EntityOptionSchema } from "@/types/entity.types";
 
 export const WalletEntitySchema = z.object({
     id: z.number().int().positive(),
@@ -9,9 +10,9 @@ export const WalletEntitySchema = z.object({
 
 export type WalletEntity = z.infer<typeof WalletEntitySchema>;
 
-export const WalletSummarySchema = z.object({
-    id: z.number(),
-    name: z.string(),
+/** Como a carteira está (DIR-ARQ-015): lista, gaveta e seletor que mostra saldo. */
+export const WalletSummarySchema = EntityOptionSchema.extend({
+    /** Saldo em centavos; pode ser negativo. */
     amount: z.number().int(),
     lastActivityAt: z.date().nullable(),
     isArchived: z.boolean(),

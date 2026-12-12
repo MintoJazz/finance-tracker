@@ -6,30 +6,25 @@ import {
 } from "@/prisma/generated/prisma/client";
 import type { EntityOption } from "@/types/entity.types";
 import { CardSummary } from "@/modules/cards/models/card.schema";
-import { CardProfile } from "@/modules/cards/models/card-profile.schema";
+import { CardDetails } from "@/modules/cards/models/card-details.schema";
 import {
     resolveEffectiveRule,
     sumEffectiveAmount,
 } from "@/modules/agreements/application/services/agreement-ledger";
 
-export type BalanceWithCreditDetails = PrismaBalance & {
-    agreement?: (PrismaAgreement & {
-        rules: PrismaCycleRule[];
-        amountEntries?: PrismaAgreementAmountEntry[];
-    }) | null;
-    movements?: {
-        entry?: {
-            dueDate: Date;
-        } | null;
-    }[];
+export type CardRow = PrismaBalance & {
+    appearance: { icon: string | null; color: string | null } | null;
+    agreement:
+        | (PrismaAgreement & {
+              rules: PrismaCycleRule[];
+              amountEntries: PrismaAgreementAmountEntry[];
+          })
+        | null;
+    movements: { entry: { dueDate: Date } }[];
 };
 
 export class CardMapper {
-    static toOption(raw: {
-        id: number;
-        name: string;
-        appearance: { icon: string | null; color: string | null } | null;
-    }): EntityOption {
+    static toOption(raw: Pick<CardRow, "id" | "name" | "appearance">): EntityOption {
         return {
             id: raw.id,
             name: raw.name,
@@ -38,68 +33,30 @@ export class CardMapper {
         };
     }
 
-    private static extractCardDetails(
-        balance: BalanceWithCreditDetails,
-        usedLimit: number
-    ) {
-        const isArchived = balance.removedAt !== null;
-
-        // Limite efetivo hoje: soma dos deltas do Agreement já em vigência
-        const limit = sumEffectiveAmount(balance.agreement?.amountEntries ?? []);
-        const availableLimit = Math.max(0, limit - usedLimit);
-
-        // Regra de ciclo vigente hoje (regras futuras ainda não valem)
-        const currentRule = resolveEffectiveRule(balance.agreement?.rules ?? []);
-        const closingDay = currentRule?.closingDay ?? currentRule?.dueDay ?? 1;
-        const dueDay = currentRule?.dueDay ?? 10;
+    /** @param netAmount soma dos lançamentos com sinal: compra é negativa, pagamento é positivo. */
+    static toSummary(card: CardRow, netAmount: number): CardSummary {
+        // Limite usado é a dívida líquida; saldo a favor não aumenta o limite
+        const usedLimit = Math.max(0, -netAmount);
+        // Só o que já está em vigência hoje: ajustes futuros de limite e de prazo ainda não valem
+        const limit = sumEffectiveAmount(card.agreement?.amountEntries ?? []);
+        const currentRule = resolveEffectiveRule(card.agreement?.rules ?? []);
 
         return {
-            isArchived,
+            ...CardMapper.toOption(card),
             limit,
-            availableLimit,
-            closingDay,
-            dueDay,
+            usedLimit,
+            availableLimit: Math.max(0, limit - usedLimit),
+            closingDay: currentRule?.closingDay ?? currentRule?.dueDay ?? 1,
+            dueDay: currentRule?.dueDay ?? 10,
+            lastActivityAt: card.movements[0]?.entry.dueDate ?? null,
+            isArchived: card.removedAt !== null,
         };
     }
 
-    static toSummary(
-        balance: BalanceWithCreditDetails,
-        usedLimit: number
-    ): CardSummary {
-        const lastActivityAt = balance.movements?.[0]?.entry?.dueDate ?? null;
-        const { isArchived, limit, availableLimit, closingDay, dueDay } =
-            CardMapper.extractCardDetails(balance, usedLimit);
-
+    static toDetails(card: CardRow, netAmount: number): CardDetails {
         return {
-            id: balance.id,
-            name: balance.name,
-            limit,
-            usedLimit,
-            availableLimit,
-            closingDay,
-            dueDay,
-            lastActivityAt,
-            isArchived,
-        };
-    }
-
-    static toProfile(
-        balance: BalanceWithCreditDetails,
-        usedLimit: number
-    ): CardProfile {
-        const { isArchived, limit, availableLimit, closingDay, dueDay } =
-            CardMapper.extractCardDetails(balance, usedLimit);
-
-        return {
-            id: balance.id,
-            name: balance.name,
-            limit,
-            usedLimit,
-            availableLimit,
-            closingDay,
-            dueDay,
-            isArchived,
-            createdAt: balance.agreement?.createdAt ?? balance.createdAt,
+            ...CardMapper.toSummary(card, netAmount),
+            createdAt: card.agreement?.createdAt ?? card.createdAt,
         };
     }
 }

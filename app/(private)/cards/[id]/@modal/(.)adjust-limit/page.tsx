@@ -18,7 +18,7 @@ export default async function AdjustCardLimitModalPage(props: Props) {
     if (Number.isNaN(cardId) || cardId <= 0) notFound();
 
     const result = await getCardByIdAction(cardId);
-    if (!result.success || !result.data) notFound();
+    if (!result.success || !result.data || result.data.isArchived) notFound();
 
     const initialViewport = await getDeviceViewport();
 

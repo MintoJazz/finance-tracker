@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { CardProfile } from "@/modules/cards/models/card-profile.schema";
+import { cardHref } from "@/lib/routes";
+import { CardDetails } from "@/modules/cards/models/card-details.schema";
 import { getCardProfileAction } from "@/modules/cards/ui/actions/get-card-profile.action";
 
 export interface UseCardProfileDataReturn {
-    profile: CardProfile | null;
+    profile: CardDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
     reloadProfile: () => Promise<void>;
@@ -14,12 +15,12 @@ export interface UseCardProfileDataReturn {
 
 export function useCardProfileData(
     cardId: number,
-    initialProfile?: CardProfile | null
+    initialProfile?: CardDetails | null
 ): UseCardProfileDataReturn {
     const pathname = usePathname();
     const prevPathnameRef = useRef<string>(pathname);
     const hasMountedRef = useRef(false);
-    const [profile, setProfile] = useState<CardProfile | null>(initialProfile ?? null);
+    const [profile, setProfile] = useState<CardDetails | null>(initialProfile ?? null);
     const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(!initialProfile);
     const [profileError, setProfileError] = useState<string | null>(null);
 
@@ -80,7 +81,7 @@ export function useCardProfileData(
             prevPathnameRef.current.endsWith("/edit");
         prevPathnameRef.current = pathname;
 
-        if (wasInSubRoute && pathname === `/cards/${cardId}`) {
+        if (wasInSubRoute && pathname === cardHref(cardId)) {
             void fetchProfile();
         }
     }, [pathname, cardId, fetchProfile]);

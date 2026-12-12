@@ -3,12 +3,9 @@ import type {
   ICustodyOptionsProvider,
   ISubcategoryOptionsProvider,
 } from "../../application/interfaces/operation-options-provider.interface"
-import type {
-  CategoryOption,
-  CustodyOption,
-  OperationOptions,
-  SubcategoryOption,
-} from "../../models/operation-options.schema"
+import type { EntityOption } from "@/types/entity.types"
+import type { SubcategoryOption } from "@/modules/categories/models/category.schema"
+import type { CustodyOption, OperationOptions } from "../../models/operation-options.schema"
 
 export const MOCK_CUSTODY_OPTIONS: CustodyOption[] = [
   {
@@ -39,15 +36,6 @@ export const MOCK_CUSTODY_OPTIONS: CustodyOption[] = [
     balanceCents: 2500000,
   },
   {
-    id: 4,
-    name: "Reserva de Emergência",
-    type: "RESERVE",
-    subtitle: "Reserva • Saldo R$ 12.500,00",
-    icon: "PiggyBank",
-    color: "#10B981",
-    balanceCents: 1250000,
-  },
-  {
     id: 5,
     name: "Caixa em Espécie",
     type: "WALLET",
@@ -58,7 +46,7 @@ export const MOCK_CUSTODY_OPTIONS: CustodyOption[] = [
   },
 ]
 
-export const MOCK_CATEGORY_OPTIONS: CategoryOption[] = [
+export const MOCK_CATEGORY_OPTIONS: EntityOption[] = [
   {
     id: 101,
     name: "Alimentação",
@@ -166,7 +154,7 @@ export class OperationOptionsMockService
     return MOCK_CUSTODY_OPTIONS
   }
 
-  async listCategoryOptions(_spaceId?: number): Promise<CategoryOption[]> {
+  async listCategoryOptions(_spaceId?: number): Promise<EntityOption[]> {
     return MOCK_CATEGORY_OPTIONS
   }
 

@@ -1,7 +1,7 @@
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { failure, Result, success } from "@/types/result.types";
-import { CardProfile } from "../../models/card-profile.schema";
+import { CardDetails } from "../../models/card-details.schema";
 import { ICardQueries } from "../interfaces/card-queries.interface";
 
 export interface GetCardProfileInput {
@@ -10,7 +10,7 @@ export interface GetCardProfileInput {
 }
 
 export type GetCardProfileUseCaseDTO = GetCardProfileInput;
-export type GetCardProfileOutput = CardProfile;
+export type GetCardProfileOutput = CardDetails;
 
 export class GetCardProfileUseCase {
     constructor(
@@ -47,7 +47,7 @@ export class GetCardProfileUseCase {
                 );
             }
 
-            const profile = await this.cardQueries.findCardProfileById(
+            const profile = await this.cardQueries.findCardDetailsById(
                 cardId,
                 session.contextId
             );
