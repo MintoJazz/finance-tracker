@@ -3,7 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { AmountSpan } from "@/components/amount-span";
 import { cn } from "@/lib/utils";
-import type { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import {
     formatRecurrenceDue,
     RECURRENCE_FREQUENCY_LABELS,
@@ -11,7 +11,7 @@ import {
 import { RecurrenceAvatar } from "../recurrence-avatar";
 import { RecurrenceStatusBadge } from "../recurrence-status-badge";
 
-export const RECURRENCE_COLUMNS: ColumnDef<RecurrenceListItem>[] = [
+export const RECURRENCE_COLUMNS: ColumnDef<RecurrenceSummary>[] = [
     {
         id: "name",
         header: "Nome",

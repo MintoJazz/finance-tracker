@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import { Card } from "@/components/ui/card";
 import { ListItem, ListItemActions } from "@/components/list-item";
 import { Button } from "@/components/ui/button";
@@ -11,18 +11,18 @@ import { restoreRecurrenceAction } from "@/modules/recurrences/ui/actions/restor
 import { toast } from "@/components/ui/toast";
 
 interface ArchivedRecurrencesListProps {
-  initialItems: RecurrenceListItem[];
+  initialItems: RecurrenceSummary[];
 }
 
 export function ArchivedRecurrencesList({ initialItems }: ArchivedRecurrencesListProps) {
   const router = useRouter();
-  const [items, setItems] = useState<RecurrenceListItem[]>(initialItems);
+  const [items, setItems] = useState<RecurrenceSummary[]>(initialItems);
   const [restoringId, setRestoringId] = useState<number | null>(null);
 
-  const handleRestore = async (recurrence: RecurrenceListItem) => {
+  const handleRestore = async (recurrence: RecurrenceSummary) => {
     try {
-      setRestoringId(recurrence.balanceId);
-      const result = await restoreRecurrenceAction({ id: recurrence.balanceId });
+      setRestoringId(recurrence.id);
+      const result = await restoreRecurrenceAction({ id: recurrence.id });
       if (!result.success) {
         toast.add({
           type: "error",
@@ -32,7 +32,7 @@ export function ArchivedRecurrencesList({ initialItems }: ArchivedRecurrencesLis
         return;
       }
 
-      setItems((prev) => prev.filter((item) => item.balanceId !== recurrence.balanceId));
+      setItems((prev) => prev.filter((item) => item.id !== recurrence.id));
       toast.add({
         type: "success",
         title: "Recorrência recuperada",
@@ -68,7 +68,7 @@ export function ArchivedRecurrencesList({ initialItems }: ArchivedRecurrencesLis
       <div className="divide-y divide-border">
         {items.map((recurrence) => (
           <ListItem
-            key={recurrence.balanceId}
+            key={recurrence.id}
             className="flex-row items-center justify-between gap-3 py-2.5 px-3.5 hover:bg-muted/40 transition-colors"
           >
             <span className="text-sm font-medium text-foreground truncate">
@@ -80,11 +80,11 @@ export function ArchivedRecurrencesList({ initialItems }: ArchivedRecurrencesLis
                 variant="ghost"
                 size="icon-sm"
                 className="size-7 text-muted-foreground hover:text-foreground shrink-0"
-                disabled={restoringId === recurrence.balanceId}
+                disabled={restoringId === recurrence.id}
                 onClick={() => handleRestore(recurrence)}
                 title="Recuperar recorrência"
               >
-                {restoringId === recurrence.balanceId ? (
+                {restoringId === recurrence.id ? (
                   <Loader2 className="size-3.5 animate-spin" />
                 ) : (
                   <ArchiveRestore className="size-4" />

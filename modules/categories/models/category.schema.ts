@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EntityOptionSchema } from "@/types/entity.types";
 import type { Page } from "@/types/pagination.types";
 
 /**
@@ -12,26 +13,15 @@ export const CategoryAppearanceSchema = z.object({
 export type CategoryAppearance = z.infer<typeof CategoryAppearanceSchema>;
 
 /**
- * DTO para opções de Categoria Raiz em seletores e fluxos de operações.
+ * Identidade de uma subcategoria (DIR-ARQ-015): a única extensão de `EntityOption`, porque
+ * ela não se identifica sem a categoria raiz. A categoria raiz é um `EntityOption` comum.
  */
-export interface CategoryOptionDTO {
-  id: number;
-  name: string;
-  icon?: string | null;
-  color?: string | null;
-}
+export const SubcategoryOptionSchema = EntityOptionSchema.extend({
+  parentId: z.number().int().positive(),
+  parentName: z.string(),
+});
 
-/**
- * DTO para opções de Subcategoria em seletores e fluxos de operações.
- */
-export interface SubcategoryOptionDTO {
-  id: number;
-  parentId: number;
-  parentName: string;
-  name: string;
-  icon?: string | null;
-  color?: string | null;
-}
+export type SubcategoryOption = z.infer<typeof SubcategoryOptionSchema>;
 
 export interface CategoryItem {
   id: number;

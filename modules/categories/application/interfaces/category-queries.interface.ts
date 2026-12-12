@@ -1,9 +1,9 @@
+import type { EntityOption } from "@/types/entity.types";
 import type { Page, PageRequest } from "@/types/pagination.types";
 import type {
   CategoryItem,
   ArchivedCategoryGroup,
-  CategoryOptionDTO,
-  SubcategoryOptionDTO,
+  SubcategoryOption,
 } from "@/modules/categories/models/category.schema";
 
 export interface CategoryDetailFoundDTO {
@@ -39,10 +39,10 @@ export interface ICategoryQueries {
 
   listActiveCategoryOptions(
     contextId: number
-  ): Promise<CategoryOptionDTO[]>;
+  ): Promise<EntityOption[]>;
 
   listActiveSubcategoryOptions(
     contextId: number
-  ): Promise<SubcategoryOptionDTO[]>;
+  ): Promise<SubcategoryOption[]>;
 }
 

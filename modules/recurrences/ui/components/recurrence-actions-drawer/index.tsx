@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import type { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import { categoryHref } from "@/lib/routes";
+import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import {
     formatRecurrenceDue,
     formatRecurrenceFrequency,
@@ -17,7 +19,7 @@ import { RecurrenceAvatar } from "../recurrence-avatar";
 import { RecurrenceStatusPill } from "../recurrence-status-badge";
 
 export interface RecurrenceActionsDrawerProps {
-    recurrence?: RecurrenceListItem | null;
+    recurrence?: RecurrenceSummary | null;
     context?: RecurrenceActionContext;
     actions?: RecurrenceItemAction[];
     open?: boolean;
@@ -26,14 +28,9 @@ export interface RecurrenceActionsDrawerProps {
 }
 
 /** Receita em verde, despesa em vermelho; inativa sem destaque. */
-export function recurrenceValueTone(recurrence: RecurrenceListItem): DrawerHeaderValueTone {
+export function recurrenceValueTone(recurrence: RecurrenceSummary): DrawerHeaderValueTone {
     if (!recurrence.isActive) return "muted";
     return recurrence.direction === "CREDIT" ? "success" : "danger";
-}
-
-function categoryLabel(category: RecurrenceListItem["category"]): string {
-    if (!category) return "Sem categoria";
-    return category.parentName ? `${category.parentName} › ${category.name}` : category.name;
 }
 
 export function RecurrenceActionsDrawer({
@@ -72,7 +69,6 @@ export function RecurrenceActionsDrawer({
                     </DrawerHeader>
 
                     <EntityDrawer.Details>
-                        <EntityDrawer.Detail label="Categoria">{categoryLabel(recurrence.category)}</EntityDrawer.Detail>
                         <EntityDrawer.Detail label="Frequência">{formatRecurrenceFrequency(recurrence)}</EntityDrawer.Detail>
                         <EntityDrawer.Detail label="Vencimento">{formatRecurrenceDue(recurrence)}</EntityDrawer.Detail>
                         {recurrence.nextDueDate && (
@@ -81,6 +77,17 @@ export function RecurrenceActionsDrawer({
                             </EntityDrawer.Detail>
                         )}
                     </EntityDrawer.Details>
+
+                    <EntityDrawer.Links>
+                        {recurrence.category && (
+                            <EntityDrawer.Link
+                                media={<EntityAvatar {...recurrence.category} />}
+                                label="Categoria"
+                                name={`${recurrence.category.parentName} › ${recurrence.category.name}`}
+                                href={categoryHref(recurrence.category.id)}
+                            />
+                        )}
+                    </EntityDrawer.Links>
                 </>
             )}
             <EntityDrawer.Actions actions={actions} context={itemContext} />

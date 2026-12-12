@@ -1,11 +1,11 @@
+import type { EntityOption } from "@/types/entity.types";
 import { prisma } from "@/lib/prisma";
 import type { BalanceWhereInput } from "@/prisma/generated/prisma/models";
 import type { Page, PageRequest } from "@/types/pagination.types";
 import type {
   CategoryItem,
   ArchivedCategoryGroup,
-  CategoryOptionDTO,
-  SubcategoryOptionDTO,
+  SubcategoryOption,
 } from "@/modules/categories/models/category.schema";
 import type {
   CategoryDetailFoundDTO,
@@ -220,7 +220,7 @@ export class CategoryPrismaQueries implements ICategoryQueries {
 
   async listActiveCategoryOptions(
     contextId: number
-  ): Promise<CategoryOptionDTO[]> {
+  ): Promise<EntityOption[]> {
     if (!contextId || contextId <= 0) return [];
 
     const raw = await prisma.balance.findMany({
@@ -241,7 +241,7 @@ export class CategoryPrismaQueries implements ICategoryQueries {
 
   async listActiveSubcategoryOptions(
     contextId: number
-  ): Promise<SubcategoryOptionDTO[]> {
+  ): Promise<SubcategoryOption[]> {
     if (!contextId || contextId <= 0) return [];
 
     const raw = await prisma.balance.findMany({

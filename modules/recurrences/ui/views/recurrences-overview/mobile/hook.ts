@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
-import type { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import type { Page } from "@/types/pagination.types";
 import { useRecurrenceOverviewShared } from "../shared";
 import type { MobileRecurrenceOverviewProps } from "../types";
@@ -10,11 +10,11 @@ import type { MobileRecurrenceOverviewProps } from "../types";
 const MOBILE_PAGE_SIZE = 10;
 
 export function useMobileRecurrenceOverview(
-    rawData: RecurrenceListItem[]
+    rawData: RecurrenceSummary[]
 ): MobileRecurrenceOverviewProps {
     const shared = useRecurrenceOverviewShared(rawData);
 
-    const initialPage = useMemo<Page<RecurrenceListItem>>(() => {
+    const initialPage = useMemo<Page<RecurrenceSummary>>(() => {
         const total = shared.filteredItems.length;
         const pageCount = Math.max(1, Math.ceil(total / MOBILE_PAGE_SIZE));
 

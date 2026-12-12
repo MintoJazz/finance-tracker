@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar";
 import {
     ProfileCard,
     ProfileCardAvatar,
@@ -11,18 +12,16 @@ import {
 import { getHashColorStyle } from "@/lib/avatar-utils";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge";
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
 import { RecurrenceStatusBadge } from "../recurrence-status-badge";
 import {
     formatRecurrenceDue,
     RECURRENCE_FREQUENCY_LABELS,
 } from "@/modules/recurrences/ui/themes/recurrence.themes";
 import type { RecurrenceFrequency } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
-import type { RecurrenceProfile } from "@/modules/recurrences/models/schemas/recurrence-profile.schema";
+import type { RecurrenceDetails } from "@/modules/recurrences/models/schemas/recurrence-details.schema";
 
 export interface RecurrenceProfileCardProps {
-    recurrence: RecurrenceProfile;
+    recurrence: RecurrenceDetails;
     isVisible: boolean;
     onToggleVisibility: () => void;
     className?: string;
@@ -44,8 +43,7 @@ export function RecurrenceProfileCard({
         direction,
     } = recurrence;
 
-    const color = recurrence.color ?? category?.color;
-    const { palette, style: colorStyle } = getCategoryTheme(color);
+    const { palette, style: colorStyle } = getEntityColorTheme(recurrence.color);
     const hasCategoryTheme = Boolean(palette || colorStyle);
     const hashStyle = hasCategoryTheme ? null : getHashColorStyle(name);
 
@@ -78,7 +76,7 @@ export function RecurrenceProfileCard({
                             !isActive && "opacity-75"
                         )}
                     >
-                        <CategoryIcon name={recurrence.icon} size={24} />
+                        <EntityIcon name={recurrence.icon} size={24} />
                     </div>
                 </ProfileCardAvatar>
             </ProfileCardBanner>

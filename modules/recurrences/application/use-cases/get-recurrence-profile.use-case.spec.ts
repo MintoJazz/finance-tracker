@@ -5,7 +5,7 @@ import { failure, success } from "@/types/result.types";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { IRecurrenceQueries } from "../interfaces/recurrence-queries.interface";
 import { GetRecurrenceProfileUseCase } from "./get-recurrence-profile.use-case";
-import type { RecurrenceListItem } from "../../models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "../../models/schemas/recurrence-item.schema";
 
 describe("GetRecurrenceProfileUseCase", () => {
     const mockSession: SessionPayload = {
@@ -13,8 +13,8 @@ describe("GetRecurrenceProfileUseCase", () => {
         partyId: 5,
     };
 
-    const mockRecurrenceItem: RecurrenceListItem = {
-        balanceId: 42,
+    const mockRecurrenceItem: RecurrenceSummary = {
+        id: 42,
         name: "Academia Smart Fit",
         direction: "DEBIT",
         frequency: "MONTHLY",
@@ -147,7 +147,7 @@ describe("GetRecurrenceProfileUseCase", () => {
 
         assert.equal(result.success, true);
         if (result.success) {
-            assert.equal(result.data.balanceId, 42);
+            assert.equal(result.data.id, 42);
             assert.equal(result.data.name, "Academia Smart Fit");
             assert.equal(result.data.currentAmount, 14990);
             assert.equal(result.data.description, null);

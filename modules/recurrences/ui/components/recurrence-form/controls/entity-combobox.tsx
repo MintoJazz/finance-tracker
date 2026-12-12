@@ -11,8 +11,7 @@ import {
     ComboboxList,
 } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
-import { getCategoryTheme } from "@/modules/movements/ui/components/category-badge";
+import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar";
 
 export interface EntityComboboxOption {
     id: number;
@@ -49,7 +48,7 @@ const norm = (s: string) =>
     s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
 
 function OptionAvatar({ icon, color }: { icon?: string | null; color?: string | null }) {
-    const theme = getCategoryTheme(color);
+    const theme = getEntityColorTheme(color);
     return (
         <span
             style={theme.style}
@@ -60,7 +59,7 @@ function OptionAvatar({ icon, color }: { icon?: string | null; color?: string | 
                     : "border-border/40 bg-muted/70 text-foreground"
             )}
         >
-            <CategoryIcon name={icon} className="size-3.5" />
+            <EntityIcon name={icon} className="size-3.5" />
         </span>
     );
 }

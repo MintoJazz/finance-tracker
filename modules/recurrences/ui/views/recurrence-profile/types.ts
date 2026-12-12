@@ -8,18 +8,18 @@ import type {
 } from "@/modules/recurrences/models/schemas/recurrence-cycle-filters.schema";
 import type { ArchiveRecurrenceModalProps } from "../archive-recurrence-modal/types";
 import type { RestoreRecurrenceModalProps } from "../restore-recurrence-modal/types";
-import type { RecurrenceProfile } from "@/modules/recurrences/models/schemas/recurrence-profile.schema";
+import type { RecurrenceDetails } from "@/modules/recurrences/models/schemas/recurrence-details.schema";
 import type { RecurrenceCycleActionContext } from "@/modules/recurrences/ui/menu-actions";
 import type { RecurrenceCycleFilterBadgeKey } from "@/modules/recurrences/ui/hooks/use-recurrence-cycle-filters";
 
 export interface RecurrenceProfileInput {
     balanceId: number;
-    profile?: RecurrenceProfile | null;
+    profile?: RecurrenceDetails | null;
     initialCyclesData?: RecurrenceCyclesResult | null;
 }
 
 export interface RecurrenceProfileDesktopProps {
-    profile: RecurrenceProfile | null;
+    profile: RecurrenceDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
     reloadProfile: () => Promise<void>;
@@ -56,7 +56,7 @@ export interface RecurrenceProfileDesktopProps {
 }
 
 export interface RecurrenceProfileMobileProps {
-    profile: RecurrenceProfile | null;
+    profile: RecurrenceDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
     reloadProfile: () => Promise<void>;

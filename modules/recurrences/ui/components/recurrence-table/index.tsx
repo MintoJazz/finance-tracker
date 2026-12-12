@@ -2,7 +2,7 @@
 
 import { DataTable } from "@/components/data-table";
 import type { Page } from "@/types/pagination.types";
-import type { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import {
     RECURRENCE_LIST_ACTIONS,
     type RecurrenceActionContext,
@@ -11,7 +11,7 @@ import { RECURRENCE_COLUMNS } from "./columns";
 import EmptyRecurrenceTable from "./empty";
 
 interface Props {
-    data: Page<RecurrenceListItem>;
+    data: Page<RecurrenceSummary>;
     actionContext: RecurrenceActionContext;
     hasFilters?: boolean;
     onClearFilters?: () => void;

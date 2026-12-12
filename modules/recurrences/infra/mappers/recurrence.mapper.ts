@@ -10,15 +10,19 @@ import {
     getRecurrenceStatus,
     type RecurrenceDirection,
     type RecurrenceFrequency,
-    type RecurrenceListItem,
+    type RecurrenceSummary,
 } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { SubcategoryOption } from "@/modules/categories/models/category.schema";
+import { CategoryMapper } from "@/modules/categories/infra/mappers/category.mapper";
 import { RecurrenceScheduleCalculator } from "@/modules/recurrences/application/services/recurrence-schedule.calculator";
 
 export type PrismaRecurrenceRecord = PrismaBalance & {
     appearance: PrismaBalanceAppearance | null;
     parent: (PrismaBalance & {
         appearance: PrismaBalanceAppearance | null;
-        parent?: PrismaBalance | null;
+        parent?: (PrismaBalance & {
+            appearance: PrismaBalanceAppearance | null;
+        }) | null;
     }) | null;
     agreement: (PrismaAgreement & {
         rules: PrismaCycleRule[];
@@ -27,11 +31,11 @@ export type PrismaRecurrenceRecord = PrismaBalance & {
 };
 
 export class RecurrenceMapper {
-    static toListItem(
+    static toSummary(
         balance: PrismaRecurrenceRecord,
         isOverdue: boolean,
         today: Date = new Date()
-    ): RecurrenceListItem {
+    ): RecurrenceSummary {
         const agreement = balance.agreement;
         if (!agreement) {
             throw new Error(
@@ -78,8 +82,10 @@ export class RecurrenceMapper {
         const direction: RecurrenceDirection =
             balance.balanceType === "RECEIVABLE" ? "CREDIT" : "DEBIT";
 
+        const category = RecurrenceMapper.toCategory(balance.parent);
+
         return {
-            balanceId: balance.id,
+            id: balance.id,
             name: balance.name,
             direction,
             frequency,
@@ -94,23 +100,10 @@ export class RecurrenceMapper {
             isOverdue,
             isArchived: balance.removedAt !== null,
             status: getRecurrenceStatus({ isActive, isOverdue }),
-            category: balance.parent
-                ? {
-                      balanceId: balance.parent.id,
-                      name: balance.parent.name,
-                      color: balance.parent.appearance?.color ?? null,
-                      parentId: balance.parent.parent?.id ?? null,
-                      parentName: balance.parent.parent?.name ?? null,
-                  }
-                : null,
-            icon:
-                balance.appearance?.icon ??
-                balance.parent?.appearance?.icon ??
-                null,
-            color:
-                balance.appearance?.color ??
-                balance.parent?.appearance?.color ??
-                null,
+            category,
+            // Aparência efetiva: a própria ou a da categoria (DIR-ARQ-015)
+            icon: balance.appearance?.icon ?? category?.icon ?? null,
+            color: balance.appearance?.color ?? category?.color ?? null,
             startsAt: agreement.startsAt
                 ? format(agreement.startsAt, "yyyy-MM-dd")
                 : undefined,
@@ -119,5 +112,17 @@ export class RecurrenceMapper {
                 : null,
         };
     }
-}
 
+    /** Recorrência é classificada numa subcategoria (DIR-DOM-007); fora disso, fica sem categoria. */
+    private static toCategory(
+        parent: PrismaRecurrenceRecord["parent"]
+    ): SubcategoryOption | null {
+        if (parent?.balanceType !== "CATEGORY" || parent.parentId === null) {
+            return null;
+        }
+        return CategoryMapper.toSubcategoryOption({
+            ...parent,
+            parentId: parent.parentId,
+        });
+    }
+}

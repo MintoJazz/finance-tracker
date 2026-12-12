@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { EntityIcon } from "@/components/entity-avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { CategoryColorPicker } from "@/modules/categories/ui/components/category-color-picker";
 import { CategoryIconPicker } from "@/modules/categories/ui/components/category-icon-picker";
-import { CategoryIcon } from "@/modules/movements/ui/components/category-badge/category-icon";
 import {
     DEFAULT_CATEGORY_COLOR,
     DEFAULT_CATEGORY_ICON,
@@ -50,7 +50,7 @@ export function CategoryAppearanceFields({
                 style={{ backgroundColor: `${color}1F`, borderColor: `${color}66`, color }}
                 className="mb-3 flex size-12 shrink-0 items-center justify-center rounded-2xl border shadow-2xs"
             >
-                <CategoryIcon name={icon} className="size-6" />
+                <EntityIcon name={icon} className="size-6" />
             </div>
             <div className="min-w-0">
                 <p

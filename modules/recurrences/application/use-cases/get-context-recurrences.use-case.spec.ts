@@ -5,7 +5,7 @@ import { failure, success } from "@/types/result.types";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { IRecurrenceQueries } from "../interfaces/recurrence-queries.interface";
 import { GetContextRecurrencesUseCase } from "./get-context-recurrences.use-case";
-import type { RecurrenceListItem } from "../../models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "../../models/schemas/recurrence-item.schema";
 
 describe("GetContextRecurrencesUseCase", () => {
     const mockSession: SessionPayload = {
@@ -13,8 +13,8 @@ describe("GetContextRecurrencesUseCase", () => {
         partyId: 5,
     };
 
-    const mockRecurrenceItem: RecurrenceListItem = {
-        balanceId: 1,
+    const mockRecurrenceItem: RecurrenceSummary = {
+        id: 1,
         name: "Aluguel",
         direction: "DEBIT",
         frequency: "MONTHLY",

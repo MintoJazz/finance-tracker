@@ -1,5 +1,5 @@
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
-import type { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import type { Page } from "@/types/pagination.types";
 import type { ArchiveRecurrenceModalProps } from "../archive-recurrence-modal/types";
 import type { RecurrenceActionContext } from "../../components/recurrence-actions-drawer";
@@ -27,13 +27,13 @@ export interface RecurrenceOverviewSharedProps {
 }
 
 export interface RecurrenceOverviewProps extends RecurrenceOverviewSharedProps {
-    data: Page<RecurrenceListItem>;
+    data: Page<RecurrenceSummary>;
     paginationContext: RecurrencePaginationContext;
 }
 
 export interface MobileRecurrenceOverviewProps
     extends RecurrenceOverviewSharedProps {
-    items: RecurrenceListItem[];
+    items: RecurrenceSummary[];
     total: number;
     hasMore: boolean;
     isLoadingMore: boolean;

@@ -4,7 +4,7 @@ import type {
     RecurrenceDirection,
     RecurrenceFrequency,
     RecurrenceItemStatus,
-    RecurrenceListItem,
+    RecurrenceSummary,
     RecurrenceStatus,
 } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 
@@ -22,7 +22,7 @@ const RECURRENCE_INTERVAL_UNITS: Record<RecurrenceFrequency, string> = {
 
 /** "Mensal", ou "A cada 2 meses" quando o intervalo é maior que 1. */
 export function formatRecurrenceFrequency(
-    item: Pick<RecurrenceListItem, "frequency" | "interval">
+    item: Pick<RecurrenceSummary, "frequency" | "interval">
 ): string {
     return item.interval > 1
         ? `A cada ${item.interval} ${RECURRENCE_INTERVAL_UNITS[item.frequency]}`
@@ -31,7 +31,7 @@ export function formatRecurrenceFrequency(
 
 /** Mensal a cada mês é o padrão: na lista, só a exceção aparece. */
 export function isDefaultRecurrenceFrequency(
-    item: Pick<RecurrenceListItem, "frequency" | "interval">
+    item: Pick<RecurrenceSummary, "frequency" | "interval">
 ): boolean {
     return item.frequency === "MONTHLY" && item.interval === 1;
 }
@@ -99,7 +99,7 @@ export const RECURRENCE_MONTH_LABELS: Record<number, string> = {
  * - Anual: dia e mês
  */
 export function formatRecurrenceDue(
-    item: Pick<RecurrenceListItem, "frequency" | "dueDay" | "dueMonth">,
+    item: Pick<RecurrenceSummary, "frequency" | "dueDay" | "dueMonth">,
     options?: { withPrefix?: boolean }
 ): string {
     switch (item.frequency) {

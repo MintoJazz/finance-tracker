@@ -1,9 +1,9 @@
+import type { EntityOption } from "@/types/entity.types";
 import type {
   CategoryItem,
   ArchivedCategoryGroup,
   ArchivedSubcategory,
-  CategoryOptionDTO,
-  SubcategoryOptionDTO,
+  SubcategoryOption,
 } from "@/modules/categories/models/category.schema";
 
 export interface RawCategoryBalanceRecord {
@@ -124,7 +124,7 @@ export class CategoryMapper {
       icon: string | null;
       color: string | null;
     } | null;
-  }): CategoryOptionDTO {
+  }): EntityOption {
     return {
       id: raw.id,
       name: raw.name,
@@ -149,7 +149,7 @@ export class CategoryMapper {
         color: string | null;
       } | null;
     } | null;
-  }): SubcategoryOptionDTO {
+  }): SubcategoryOption {
     return {
       id: raw.id,
       parentId: raw.parentId,

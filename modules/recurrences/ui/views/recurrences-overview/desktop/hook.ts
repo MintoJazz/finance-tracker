@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { usePaginationQueryParams } from "@/hooks/use-pagination-query-params";
-import type { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import type { Page } from "@/types/pagination.types";
 import { useRecurrenceOverviewShared } from "../shared";
 import type { RecurrenceOverviewProps } from "../types";
@@ -11,13 +11,13 @@ import type { RecurrenceOverviewProps } from "../types";
 const DEFAULT_PAGE_SIZE = 10;
 
 export function useRecurrenceOverview(
-    rawData: RecurrenceListItem[]
+    rawData: RecurrenceSummary[]
 ): RecurrenceOverviewProps {
     const searchParams = useSearchParams();
     const { paginationContext } = usePaginationQueryParams();
     const shared = useRecurrenceOverviewShared(rawData);
 
-    const data = useMemo<Page<RecurrenceListItem>>(() => {
+    const data = useMemo<Page<RecurrenceSummary>>(() => {
         const rawPage = Number(searchParams.get("page") ?? "1");
         const rawPageSize = Number(
             searchParams.get("pageSize") ?? String(DEFAULT_PAGE_SIZE)

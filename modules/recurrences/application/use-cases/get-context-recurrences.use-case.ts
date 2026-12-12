@@ -3,7 +3,7 @@ import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/spa
 import { failure, success, Result } from "@/types/result.types";
 import type {
     RecurrenceFilters,
-    RecurrenceListItem,
+    RecurrenceSummary,
 } from "../../models/schemas/recurrence-item.schema";
 import type { IRecurrenceQueries } from "../interfaces/recurrence-queries.interface";
 
@@ -21,7 +21,7 @@ export class GetContextRecurrencesUseCase {
     async execute({
         session,
         filter,
-    }: GetContextRecurrencesUseCaseDTO): Promise<Result<RecurrenceListItem[]>> {
+    }: GetContextRecurrencesUseCaseDTO): Promise<Result<RecurrenceSummary[]>> {
         try {
             const { success: accessSuccess, data: access, error } =
                 await this.spaceAccessProvider.execute(session);

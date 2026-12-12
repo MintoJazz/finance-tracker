@@ -1,6 +1,6 @@
 import type {
     RecurrenceFilters,
-    RecurrenceListItem,
+    RecurrenceSummary,
 } from "../../models/schemas/recurrence-item.schema";
 
 export interface IRecurrenceQueries {
@@ -11,7 +11,7 @@ export interface IRecurrenceQueries {
     listRecurrencesByContextId(
         contextId: number,
         filter?: RecurrenceFilters
-    ): Promise<RecurrenceListItem[]>;
+    ): Promise<RecurrenceSummary[]>;
 
     /**
      * Busca uma recorrência específica pelo seu balanceId e contextId.
@@ -19,6 +19,6 @@ export interface IRecurrenceQueries {
     findRecurrenceById(
         balanceId: number,
         contextId: number
-    ): Promise<RecurrenceListItem | null>;
+    ): Promise<RecurrenceSummary | null>;
 }
 

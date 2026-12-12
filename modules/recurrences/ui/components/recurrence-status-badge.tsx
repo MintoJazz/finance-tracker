@@ -5,12 +5,12 @@ import { cn } from "@/lib/utils";
 import {
     getRecurrenceStatus,
     type RecurrenceItemStatus,
-    type RecurrenceListItem,
+    type RecurrenceSummary,
 } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import { RECURRENCE_STATUS_THEMES } from "@/modules/recurrences/ui/themes/recurrence.themes";
 
 export interface RecurrenceStatusBadgeProps {
-    item?: Pick<RecurrenceListItem, "isActive" | "isOverdue"> & {
+    item?: Pick<RecurrenceSummary, "isActive" | "isOverdue"> & {
         status?: RecurrenceItemStatus;
     };
     status?: RecurrenceItemStatus;
@@ -44,7 +44,7 @@ export function RecurrenceStatusBadge({
 }
 
 
-type StatusInput = Pick<RecurrenceListItem, "isActive" | "isOverdue"> & {
+type StatusInput = Pick<RecurrenceSummary, "isActive" | "isOverdue"> & {
     status?: RecurrenceItemStatus;
 };
 

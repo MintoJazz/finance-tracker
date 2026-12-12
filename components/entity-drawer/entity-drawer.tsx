@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { MoreHorizontal } from "lucide-react"
+import Link from "next/link"
+import { ChevronRight, MoreHorizontal } from "lucide-react"
 
 import { DrawerActionBox } from "@/components/actions/drawer-action-box"
 import { resolveActions } from "@/components/actions/resolve"
@@ -27,7 +28,7 @@ const EntityDrawerContext = React.createContext<{ close: () => void }>({ close: 
 
 /**
  * Gaveta do item, montada por composição, nesta ordem:
- * `DrawerHeader` → `Summary` → `Details` → `Actions` → `DangerActions`.
+ * `DrawerHeader` → `Summary` → `Details` → `Links` → `Actions` → `DangerActions`.
  */
 function EntityDrawerRoot({ open, onOpenChange, trigger, children }: EntityDrawerRootProps) {
   const close = React.useCallback(() => onOpenChange?.(false), [onOpenChange])
@@ -101,6 +102,53 @@ function EntityDrawerDetail({ label, children }: { label: string; children: Reac
 }
 
 /* ------------------------------------------------------------------------------------------------
+ * Vínculos (DIR-UX-013): levam à página das entidades ligadas ao item
+ * ----------------------------------------------------------------------------------------------*/
+
+/** Filhos: `EntityDrawer.Link`. Sem nenhum, o bloco não aparece. */
+function EntityDrawerLinks({ children }: { children?: React.ReactNode }) {
+  if (React.Children.toArray(children).length === 0) return null
+
+  return (
+    <section>
+      <SectionLabel>Vínculos</SectionLabel>
+      <SectionBox>{children}</SectionBox>
+    </section>
+  )
+}
+
+interface EntityDrawerLinkProps {
+  /** Imagem da entidade em 32px (`EntityAvatar`). */
+  media: React.ReactNode
+  /** Relação, do ponto de vista do item aberto (ex.: "Carteira de origem"). */
+  label: string
+  name: string
+  href: string
+}
+
+/** Só desenha (DIR-FE-024): a gaveta de cada módulo decide o vínculo, o rótulo e o destino. */
+function EntityDrawerLink({ media, label, name, href }: EntityDrawerLinkProps) {
+  const { close } = React.useContext(EntityDrawerContext)
+
+  return (
+    <Link
+      href={href}
+      onClick={close}
+      className="flex min-h-11 items-center gap-2.5 border-b border-border px-3 py-2 transition-colors outline-none last:border-b-0 hover:bg-muted/50 focus-visible:bg-muted/50 active:bg-muted"
+    >
+      {media}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] leading-tight text-muted-foreground">{label}</span>
+        <span className="line-clamp-2 text-[12.5px] leading-snug font-medium break-words text-foreground">
+          {name}
+        </span>
+      </span>
+      <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+    </Link>
+  )
+}
+
+/* ------------------------------------------------------------------------------------------------
  * Ações
  * ----------------------------------------------------------------------------------------------*/
 
@@ -162,6 +210,8 @@ export const EntityDrawer = Object.assign(EntityDrawerRoot, {
   Summary: EntityDrawerSummary,
   Details: EntityDrawerDetails,
   Detail: EntityDrawerDetail,
+  Links: EntityDrawerLinks,
+  Link: EntityDrawerLink,
   Actions: EntityDrawerActions,
   DangerActions: EntityDrawerDangerActions,
 })

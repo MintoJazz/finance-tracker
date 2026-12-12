@@ -2,7 +2,7 @@ import {
     createCategoryDraft,
     type RecurrenceFormValues,
 } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { SubcategoryOptionDTO } from "@/modules/categories/models/category.schema";
+import type { SubcategoryOption } from "@/modules/categories/models/category.schema";
 import type { RecurrenceCategoryOptions } from "@/modules/recurrences/infra/mock/recurrence-category-options.mock";
 
 export type ClassificationPatch = Pick<
@@ -44,7 +44,7 @@ export function clearClassificationPatch(): ClassificationPatch {
 }
 
 /** Subcategoria existente: o pai vira a categoria selecionada. */
-export function selectSubcategoryPatch(sub: SubcategoryOptionDTO): ClassificationPatch {
+export function selectSubcategoryPatch(sub: SubcategoryOption): ClassificationPatch {
     return {
         categoryId: sub.parentId,
         newCategory: null,

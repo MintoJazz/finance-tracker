@@ -2,12 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { recurrenceHref } from "@/lib/routes";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { archiveRecurrenceAction } from "@/modules/recurrences/ui/actions/archive-recurrence.action";
 import { useRecurrenceStatusActions } from "@/modules/recurrences/ui/hooks/use-recurrence-status-actions";
 import { filterRecurrences } from "@/modules/recurrences/infra/mock/recurrences.mock";
-import type { RecurrenceListItem } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import { useRecurrenceFilters } from "@/modules/recurrences/ui/hooks/use-recurrence-filters";
 import type { RecurrenceActionContext } from "../../components/recurrence-actions-drawer";
 
@@ -20,7 +21,7 @@ const ARCHIVE_MESSAGES: ConfirmActionMessages<{ id: number; name: string }> = {
     errorTitle: "Erro ao arquivar recorrência",
 };
 
-export function useRecurrenceOverviewShared(rawData: RecurrenceListItem[]) {
+export function useRecurrenceOverviewShared(rawData: RecurrenceSummary[]) {
     const router = useRouter();
     const modalHref = useModalHref();
     const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -53,25 +54,25 @@ export function useRecurrenceOverviewShared(rawData: RecurrenceListItem[]) {
     const actionsMenuContext = useMemo<RecurrenceActionContext>(
         () => ({
             onView: (recurrence) => {
-                router.push(`/recurrences/${recurrence.balanceId}`);
+                router.push(recurrenceHref(recurrence.id));
             },
             onAdjustAmount: (recurrence) => {
-                router.push(modalHref(`/recurrences/${recurrence.balanceId}/adjust-amount`));
+                router.push(modalHref(`${recurrenceHref(recurrence.id)}/adjust-amount`));
             },
             onAdjustDeadlines: (recurrence) => {
-                router.push(modalHref(`/recurrences/${recurrence.balanceId}/adjust-deadlines`));
+                router.push(modalHref(`${recurrenceHref(recurrence.id)}/adjust-deadlines`));
             },
             onActivate: (recurrence) => {
-                void setActive(recurrence.balanceId, recurrence.name, true);
+                void setActive(recurrence.id, recurrence.name, true);
             },
             onDeactivate: (recurrence) => {
-                void setActive(recurrence.balanceId, recurrence.name, false);
+                void setActive(recurrence.id, recurrence.name, false);
             },
             onArchive: (recurrence) => {
-                onArchive({ id: recurrence.balanceId, name: recurrence.name });
+                onArchive({ id: recurrence.id, name: recurrence.name });
             },
             onEdit: (recurrence) => {
-                router.push(modalHref(`/recurrences/${recurrence.balanceId}/edit`));
+                router.push(modalHref(`${recurrenceHref(recurrence.id)}/edit`));
             },
         }),
         [router, modalHref, setActive, onArchive]

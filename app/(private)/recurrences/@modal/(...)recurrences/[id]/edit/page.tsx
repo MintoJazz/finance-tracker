@@ -46,7 +46,7 @@ export default async function EditRecurrenceModalPage(props: Props) {
                 balanceId,
                 name,
                 categoryId: category?.parentId ?? null,
-                subcategoryId: category?.balanceId ?? null,
+                subcategoryId: category?.id ?? null,
                 options,
             }}
             {...EditRecurrenceModalConfig}

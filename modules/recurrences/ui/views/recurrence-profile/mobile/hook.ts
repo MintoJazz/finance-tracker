@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { recurrenceHref } from "@/lib/routes";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { toast } from "@/components/ui/toast";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
@@ -104,15 +105,15 @@ export function useRecurrenceProfileMobile({
     const modalHref = useModalHref();
 
     const onAdjustAmount = () => {
-        router.push(modalHref(`/recurrences/${balanceId}/adjust-amount`));
+        router.push(modalHref(`${recurrenceHref(balanceId)}/adjust-amount`));
     };
 
     const onAdjustDeadlines = () => {
-        router.push(modalHref(`/recurrences/${balanceId}/adjust-deadlines`));
+        router.push(modalHref(`${recurrenceHref(balanceId)}/adjust-deadlines`));
     };
 
     const onEditRecurrence = () => {
-        router.push(modalHref(`/recurrences/${balanceId}/edit`));
+        router.push(modalHref(`${recurrenceHref(balanceId)}/edit`));
     };
 
     const { setActive } = useRecurrenceStatusActions(reloadProfile);
@@ -138,12 +139,12 @@ export function useRecurrenceProfileMobile({
 
     const onRestoreRecurrence = () => {
         if (!profile) return;
-        onRestore({ id: profile.balanceId, name: profile.name });
+        onRestore({ id: profile.id, name: profile.name });
     };
 
     const onArchiveRecurrence = () => {
         if (!profile) return;
-        onArchive({ id: profile.balanceId, name: profile.name });
+        onArchive({ id: profile.id, name: profile.name });
     };
 
     const onOpenRecurrenceActions = () => {

@@ -3,7 +3,7 @@ import { Prisma } from "@/prisma/generated/prisma/client";
 import type { BalanceWhereInput } from "@/prisma/generated/prisma/models";
 import type {
     RecurrenceFilters,
-    RecurrenceListItem,
+    RecurrenceSummary,
 } from "../../models/schemas/recurrence-item.schema";
 import type { IRecurrenceQueries } from "../../application/interfaces/recurrence-queries.interface";
 import {
@@ -18,7 +18,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
             include: {
                 appearance: true,
                 // Categoria raiz (pai da subcategoria)
-                parent: true,
+                parent: { include: { appearance: true } },
             },
         },
         agreement: {
@@ -36,7 +36,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
     async listRecurrencesByContextId(
         contextId: number,
         filter?: RecurrenceFilters
-    ): Promise<RecurrenceListItem[]> {
+    ): Promise<RecurrenceSummary[]> {
         const today = new Date();
         const where = this.buildWhereClause(contextId, filter, today);
 
@@ -54,7 +54,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
         );
 
         let items = rawBalances.map((balance) =>
-            RecurrenceMapper.toListItem(
+            RecurrenceMapper.toSummary(
                 balance,
                 overdueBalanceIds.has(balance.id),
                 today
@@ -73,7 +73,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
     async findRecurrenceById(
         balanceId: number,
         contextId: number
-    ): Promise<RecurrenceListItem | null> {
+    ): Promise<RecurrenceSummary | null> {
         const today = new Date();
         const rawBalance = (await prisma.balance.findFirst({
             where: {
@@ -100,7 +100,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
             today
         );
 
-        return RecurrenceMapper.toListItem(
+        return RecurrenceMapper.toSummary(
             rawBalance,
             overdueBalanceIds.has(balanceId),
             today

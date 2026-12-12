@@ -1,7 +1,7 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success, Result } from "@/types/result.types";
-import type { RecurrenceProfile } from "../../models/schemas/recurrence-profile.schema";
+import type { RecurrenceDetails } from "../../models/schemas/recurrence-details.schema";
 import type { IRecurrenceQueries } from "../interfaces/recurrence-queries.interface";
 
 export interface GetRecurrenceProfileInput {
@@ -18,7 +18,7 @@ export class GetRecurrenceProfileUseCase {
     async execute({
         session,
         balanceId,
-    }: GetRecurrenceProfileInput): Promise<Result<RecurrenceProfile>> {
+    }: GetRecurrenceProfileInput): Promise<Result<RecurrenceDetails>> {
         try {
             const { success: accessSuccess, data: access, error } =
                 await this.spaceAccessProvider.execute(session);
@@ -50,7 +50,7 @@ export class GetRecurrenceProfileUseCase {
                 return failure("Recorrência não encontrada.");
             }
 
-            const profile: RecurrenceProfile = {
+            const profile: RecurrenceDetails = {
                 ...recurrence,
                 description: null,
             };
@@ -62,9 +62,7 @@ export class GetRecurrenceProfileUseCase {
                 error
             );
             return failure(
-                error instanceof Error
-                    ? error.message
-                    : "Ocorreu um erro interno ao carregar os dados da recorrência."
+                "Ocorreu um erro interno ao carregar os dados da recorrência."
             );
         }
     }

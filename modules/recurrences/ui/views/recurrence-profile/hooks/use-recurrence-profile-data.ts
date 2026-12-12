@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RecurrenceProfile } from "@/modules/recurrences/models/schemas/recurrence-profile.schema";
+import type { RecurrenceDetails } from "@/modules/recurrences/models/schemas/recurrence-details.schema";
 import { getRecurrenceProfileAction } from "@/modules/recurrences/ui/actions/get-recurrence-profile.action";
 
 export interface UseRecurrenceProfileDataReturn {
-    profile: RecurrenceProfile | null;
+    profile: RecurrenceDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
     reloadProfile: () => Promise<void>;
@@ -13,10 +13,10 @@ export interface UseRecurrenceProfileDataReturn {
 
 export function useRecurrenceProfileData(
     balanceId: number,
-    initialProfile?: RecurrenceProfile | null
+    initialProfile?: RecurrenceDetails | null
 ): UseRecurrenceProfileDataReturn {
     const hasMountedRef = useRef(false);
-    const [profile, setProfile] = useState<RecurrenceProfile | null>(
+    const [profile, setProfile] = useState<RecurrenceDetails | null>(
         initialProfile ?? null
     );
     const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(

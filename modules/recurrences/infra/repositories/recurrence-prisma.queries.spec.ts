@@ -28,7 +28,7 @@ describe("RecurrencePrismaQueries - Integração com Banco", () => {
         assert.ok(items.length > 0);
 
         const first = items[0];
-        assert.ok(first.balanceId > 0);
+        assert.ok(first.id > 0);
         assert.ok(first.name.length > 0);
         assert.ok(typeof first.isActive === "boolean");
         assert.ok(typeof first.isOverdue === "boolean");

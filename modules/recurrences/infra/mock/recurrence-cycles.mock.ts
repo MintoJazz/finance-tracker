@@ -22,7 +22,7 @@ import type {
 } from "../../models/schemas/recurrence-cycle-filters.schema";
 import type {
     RecurrenceFrequency,
-    RecurrenceListItem,
+    RecurrenceSummary,
 } from "../../models/schemas/recurrence-item.schema";
 
 const MONTH_NAMES = [
@@ -41,7 +41,7 @@ const MONTH_NAMES = [
 ];
 
 export function generateMockRecurrenceCycles(
-    recurrence: RecurrenceListItem,
+    recurrence: RecurrenceSummary,
     filters: RecurrenceCycleFilters,
     today: Date = new Date()
 ): RecurrenceCyclesResult {
@@ -99,7 +99,7 @@ export function generateMockRecurrenceCycles(
                 }
 
                 rawCycles.push({
-                    balanceId: recurrence.balanceId,
+                    balanceId: recurrence.id,
                     from: fromStr,
                     to: toStr,
                     dueDate: dueDateStr,
@@ -147,7 +147,7 @@ export function generateMockRecurrenceCycles(
                 }
 
                 rawCycles.push({
-                    balanceId: recurrence.balanceId,
+                    balanceId: recurrence.id,
                     from: fromStr,
                     to: toStr,
                     dueDate: dueDateStr,
@@ -205,7 +205,7 @@ export function generateMockRecurrenceCycles(
                 }
 
                 rawCycles.push({
-                    balanceId: recurrence.balanceId,
+                    balanceId: recurrence.id,
                     from: fromStr,
                     to: toStr,
                     dueDate: dueDateStr,
@@ -267,7 +267,7 @@ export function generateMockRecurrenceCycles(
             }
 
             rawCycles.push({
-                balanceId: recurrence.balanceId,
+                balanceId: recurrence.id,
                 from: fromStr,
                 to: toStr,
                 dueDate: dueDateStr,
@@ -329,7 +329,7 @@ export function generateMockRecurrenceCycles(
             }
 
             rawCycles.push({
-                balanceId: recurrence.balanceId,
+                balanceId: recurrence.id,
                 from: fromStr,
                 to: toStr,
                 dueDate: dueDateStr,
@@ -400,7 +400,7 @@ export function generateMockRecurrenceCycles(
             }
 
             rawCycles.push({
-                balanceId: recurrence.balanceId,
+                balanceId: recurrence.id,
                 from: fromStr,
                 to: toStr,
                 dueDate: dueDateStr,

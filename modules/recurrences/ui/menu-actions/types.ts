@@ -2,7 +2,7 @@ import type { Action } from "@/types/actions.types";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 
 export interface RecurrenceActionTarget {
-    balanceId: number;
+    id: number;
     name: string;
     isArchived: boolean;
     isActive: boolean;

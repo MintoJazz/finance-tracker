@@ -13,7 +13,7 @@ import type {
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 import type { IRecurrenceCycleListQueries } from "../interfaces/recurrence-cycle-list-queries.interface";
 import type { CycleRuleRecord } from "@/modules/cycles/application/services/cycle-engine.registry";
-import type { RecurrenceProfile } from "../../models/schemas/recurrence-profile.schema";
+import type { RecurrenceDetails } from "../../models/schemas/recurrence-details.schema";
 import { GetRecurrenceProfileUseCase } from "./get-recurrence-profile.use-case";
 import { GetRecurrenceCyclesUseCase } from "./get-recurrence-cycles.use-case";
 
@@ -23,8 +23,8 @@ describe("GetRecurrenceCyclesUseCase", () => {
         partyId: 5,
     };
 
-    const mockProfileContinuous: RecurrenceProfile = {
-        balanceId: 42,
+    const mockProfileContinuous: RecurrenceDetails = {
+        id: 42,
         name: "Internet Fibra",
         direction: "DEBIT",
         frequency: "MONTHLY",
@@ -44,9 +44,9 @@ describe("GetRecurrenceCyclesUseCase", () => {
         color: "#3b82f6",
     };
 
-    const mockProfileTerm: RecurrenceProfile = {
+    const mockProfileTerm: RecurrenceDetails = {
         ...mockProfileContinuous,
-        balanceId: 99,
+        id: 99,
         name: "Empréstimo Caixa (12 parcelas)",
         startsAt: "2026-01-01",
         endsAt: "2026-12-31",
@@ -123,7 +123,7 @@ describe("GetRecurrenceCyclesUseCase", () => {
             }),
     });
 
-    const createMockProfileUseCase = (profile: RecurrenceProfile = mockProfileContinuous): GetRecurrenceProfileUseCase => {
+    const createMockProfileUseCase = (profile: RecurrenceDetails = mockProfileContinuous): GetRecurrenceProfileUseCase => {
         return {
             execute: async () => success(profile),
         } as unknown as GetRecurrenceProfileUseCase;

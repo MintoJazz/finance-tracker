@@ -4,7 +4,7 @@ import { MobileList } from "@/components/mobile-list";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { Page } from "@/types/pagination.types";
-import type { RecurrenceListItem as RecurrenceListItemType } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import {
     RecurrenceActionsDrawer,
     type RecurrenceActionContext,
@@ -13,7 +13,7 @@ import EmptyRecurrenceList from "./empty";
 import RecurrenceListItem from "./list-item";
 
 interface Props {
-    data: Page<RecurrenceListItemType> | RecurrenceListItemType[];
+    data: Page<RecurrenceSummary> | RecurrenceSummary[];
     actionContext: RecurrenceActionContext;
     hasFilters?: boolean;
     onClearFilters?: () => void;
@@ -29,7 +29,7 @@ export default function RecurrenceList({
 }: Props) {
     const items = Array.isArray(data) ? data : data.data;
     const [activeRecurrence, setActiveRecurrence] =
-        useState<RecurrenceListItemType | null>(null);
+        useState<RecurrenceSummary | null>(null);
 
     if (items.length === 0) {
         return (
@@ -46,7 +46,7 @@ export default function RecurrenceList({
         <MobileList className={className}>
             {items.map((recurrence) => (
                 <RecurrenceListItem
-                    key={recurrence.balanceId}
+                    key={recurrence.id}
                     recurrence={recurrence}
                     onSelect={() => setActiveRecurrence(recurrence)}
                 />
