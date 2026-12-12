@@ -9,7 +9,6 @@ export { CycleList, type CycleListProps } from "./components/cycle-list";
 export { CycleTable, type CycleTableProps } from "./components/cycle-table";
 export {
     CycleItemActionsDrawer,
-    CycleItemSummary,
     type CycleItemActionsDrawerProps,
 } from "./components/cycle-item-drawer";
 export {

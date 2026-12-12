@@ -1,5 +1,6 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
+import { StatusPill } from "@/components/status-pill";
 import { cn } from "@/lib/utils";
 import {
     getRecurrenceStatus,
@@ -42,3 +43,20 @@ export function RecurrenceStatusBadge({
     );
 }
 
+
+type StatusInput = Pick<RecurrenceListItem, "isActive" | "isOverdue"> & {
+    status?: RecurrenceItemStatus;
+};
+
+/** "Ativa" é o normal e não ganha etiqueta: só a exceção aparece. */
+export function hasRecurrenceStatusPill(item: StatusInput): boolean {
+    return getRecurrenceStatus(item) !== "ACTIVE";
+}
+
+/** Etiqueta compacta da situação (lista mobile e gaveta). */
+export function RecurrenceStatusPill({ item }: { item: StatusInput }) {
+    const status = getRecurrenceStatus(item);
+    if (status === "ACTIVE") return null;
+    const theme = RECURRENCE_STATUS_THEMES[status];
+    return <StatusPill tone={theme.tone}>{theme.label}</StatusPill>;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileList } from "@/components/mobile-list";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { Page } from "@/types/pagination.types";
@@ -42,12 +43,7 @@ export default function InstallmentList({
     }
 
     return (
-        <div
-            className={cn(
-                "w-full flex flex-col divide-y divide-border border-y border-border",
-                className
-            )}
-        >
+        <MobileList className={className}>
             {items.map((installment) => (
                 <InstallmentListItem
                     key={installment.id}
@@ -65,6 +61,6 @@ export default function InstallmentList({
                 context={actionContext}
                 trigger={null}
             />
-        </div>
+        </MobileList>
     );
 }

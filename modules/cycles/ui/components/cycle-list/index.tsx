@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { MobileList } from "@/components/mobile-list";
 import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 import { CycleListRow } from "./item";
@@ -35,12 +36,7 @@ export function CycleList({
     }
 
     return (
-        <div
-            className={cn(
-                "w-full flex flex-col divide-y divide-border/60 border-b border-border/60",
-                className
-            )}
-        >
+        <MobileList className={className}>
             {items.map((item) => (
                 <CycleListRow
                     key={`${item.from}_${item.to}`}
@@ -48,7 +44,7 @@ export function CycleList({
                     onSelect={onSelectItem ? () => onSelectItem(item) : undefined}
                 />
             ))}
-        </div>
+        </MobileList>
     );
 }
 

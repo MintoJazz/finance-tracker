@@ -1,24 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { ActionsDrawer } from "@/components/actions/drawer";
-import {
-    EntityHeader,
-    EntityHeaderContent,
-    EntityHeaderDescription,
-    EntityHeaderMedia,
-    EntityHeaderTitle,
-} from "@/components/entity-header";
+import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
 import type { Action } from "@/types/actions.types";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
-import {
-    CYCLE_STATUS_THEME,
-    resolveRelatedLabel,
-    STATUS_BADGE_CLASSES,
-    STATUS_TEXT_CLASSES,
-} from "../../themes/cycle-status";
+import { resolveRelatedLabel } from "../../themes/cycle-status";
+import { CycleStatusAvatar, CycleStatusPill } from "../cycle-list/item";
 
 export interface CycleItemActionsDrawerProps<TContext = unknown> {
     item: CycleListItem | null;
@@ -30,15 +18,19 @@ export interface CycleItemActionsDrawerProps<TContext = unknown> {
     onOpenChange: (open: boolean) => void;
 }
 
+function Money({ value }: { value: number }) {
+    return <span className="font-mono tabular-nums">{formatMoney(value)}</span>;
+}
+
 /**
- * Gaveta do ciclo tocado na lista (mobile). O cabeçalho é o resumo completo do ciclo:
- * o que a linha omite para não crescer na vertical aparece aqui (DIR-UX-011).
+ * Gaveta do ciclo tocado na lista (mobile). O cabeçalho mostra o valor do ciclo; o resumo
+ * complementa com pago × em aberto (DIR-DOM-036: pago e transferido nunca se somam).
  */
 export function CycleItemActionsDrawer<TContext = unknown>({
     item,
     actions = [],
     context,
-    amountLabel,
+    amountLabel = "Valor",
     onOpenChange,
 }: CycleItemActionsDrawerProps<TContext>) {
     const itemContext = React.useMemo(
@@ -47,119 +39,64 @@ export function CycleItemActionsDrawer<TContext = unknown>({
     );
 
     return (
-        <ActionsDrawer
-            open={Boolean(item)}
-            onOpenChange={onOpenChange}
-            actions={itemContext ? actions : []}
-            context={itemContext}
-            header={item ? <CycleItemSummary item={item} amountLabel={amountLabel} /> : null}
-        />
-    );
-}
+        <EntityDrawer open={Boolean(item)} onOpenChange={onOpenChange} trigger={null}>
+            {item && (
+                <>
+                    <DrawerHeader>
+                        <DrawerHeader.Leading>
+                            <CycleStatusAvatar item={item} size="xl" />
+                        </DrawerHeader.Leading>
+                        <DrawerHeader.Title>{item.title}</DrawerHeader.Title>
+                        <DrawerHeader.Value tone={item.status === "PROJECTED" ? "muted" : "neutral"}>
+                            {formatMoney(item.amount)}
+                        </DrawerHeader.Value>
+                        <DrawerHeader.Meta>
+                            <DrawerHeader.Context>
+                                {item.dueDate ? `Venc. ${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
+                            </DrawerHeader.Context>
+                            <DrawerHeader.Badge>
+                                <CycleStatusPill item={item} />
+                            </DrawerHeader.Badge>
+                        </DrawerHeader.Meta>
+                    </DrawerHeader>
 
-function SummaryValue({ label, value, align = "left" }: { label: string; value: number; align?: "left" | "right" }) {
-    return (
-        <div className={cn("flex flex-col min-w-0", align === "right" && "text-right")}>
-            <span className="text-xs text-muted-foreground">{label}</span>
-            <span className="text-sm font-medium font-mono tabular-nums text-foreground [overflow-wrap:anywhere]">
-                {formatMoney(value)}
-            </span>
-        </div>
-    );
-}
-
-function SummaryLine({ label, value }: { label: string; value: string }) {
-    return (
-        <div className="flex items-center justify-between gap-4">
-            <span className="text-xs text-muted-foreground shrink-0">{label}</span>
-            <span className="text-xs text-foreground text-right [overflow-wrap:anywhere]">{value}</span>
-        </div>
-    );
-}
-
-/**
- * Resumo do ciclo na gaveta. Componente próprio, com a mesma linguagem visual do resumo
- * da fatura (valor principal em destaque, barra de pagamento, valores secundários em grade
- * e linhas de período), para o ciclo parecer o mesmo em qualquer lugar.
- */
-export function CycleItemSummary({ item, amountLabel = "Valor" }: { item: CycleListItem; amountLabel?: string }) {
-    const theme = CYCLE_STATUS_THEME[item.status];
-    const StatusIcon = theme.icon;
-    const isOverdue = item.status === "OVERDUE";
-    // Pago e transferido nunca se somam (DIR-DOM-036): a barra mede só o pago, quando ele se aplica.
-    const paidPercent =
-        item.paid !== null && item.amount > 0 ? Math.min(100, Math.max(0, (item.paid / item.amount) * 100)) : null;
-    const secondary: { label: string; value: number }[] = [];
-    if (item.paid !== null) secondary.push({ label: "Pago", value: item.paid });
-    if (item.transferred !== null) secondary.push({ label: "Transferido", value: item.transferred });
-    secondary.push({ label: "Em aberto", value: item.remaining });
-
-    return (
-        <div className="flex flex-col gap-2.5">
-            <EntityHeader>
-                <EntityHeaderMedia>
-                    <span
-                        className={cn(
-                            "flex size-11 items-center justify-center rounded-full border",
-                            STATUS_BADGE_CLASSES[theme.tone]
-                        )}
-                    >
-                        <StatusIcon className="size-5" aria-hidden />
-                    </span>
-                </EntityHeaderMedia>
-                <EntityHeaderContent>
-                    <EntityHeaderTitle>{item.title}</EntityHeaderTitle>
-                    <EntityHeaderDescription className="flex items-center gap-1.5 mt-0.5">
-                        <span className={STATUS_TEXT_CLASSES[theme.tone]}>{theme.label}</span>
-                        <span>•</span>
-                        <span className={cn(isOverdue && STATUS_TEXT_CLASSES.destructive)}>
-                            {item.dueDate ? `Venc. ${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
-                        </span>
-                    </EntityHeaderDescription>
-                </EntityHeaderContent>
-            </EntityHeader>
-
-            <section
-                aria-label="Resumo do ciclo"
-                className="rounded-xl border border-border bg-card/60 shadow-xs px-4 pt-3.5 pb-3 flex flex-col"
-            >
-                <span className="text-xs text-muted-foreground">{amountLabel}</span>
-                <span
-                    className={cn(
-                        "text-2xl font-medium font-mono tabular-nums text-foreground [overflow-wrap:anywhere] leading-tight",
-                        item.status === "PROJECTED" && "text-muted-foreground"
+                    {item.paid !== null && (
+                        <EntityDrawer.Summary>
+                            <ProgressSummary
+                                start={{ label: "Pago", value: formatMoney(item.paid) }}
+                                end={{ label: "Em aberto", value: formatMoney(item.remaining) }}
+                                percent={toPercent(item.paid, item.amount)}
+                                tone="success"
+                            />
+                        </EntityDrawer.Summary>
                     )}
-                >
-                    {formatMoney(item.amount)}
-                </span>
 
-                {paidPercent !== null ? (
-                    <div className="h-1.5 w-full rounded-full bg-muted my-3 overflow-hidden">
-                        <div className="h-full rounded-full bg-emerald-500" style={{ width: `${paidPercent}%` }} />
-                    </div>
-                ) : (
-                    <div className="h-3" />
-                )}
-
-                <div
-                    className="grid gap-3"
-                    style={{ gridTemplateColumns: `repeat(${secondary.length}, minmax(0, 1fr))` }}
-                >
-                    {secondary.map((value, index) => (
-                        <SummaryValue
-                            key={value.label}
-                            label={value.label}
-                            value={value.value}
-                            align={index === secondary.length - 1 && index > 0 ? "right" : "left"}
-                        />
-                    ))}
-                </div>
-
-                <div className="border-t border-border/40 mt-3 pt-2.5 flex flex-col gap-1.5">
-                    <SummaryLine label="Período" value={`${formatCivilDate(item.from)} a ${formatCivilDate(item.to)}`} />
-                    {item.related && <SummaryLine label="Relacionado" value={resolveRelatedLabel(item.related)} />}
-                </div>
-            </section>
-        </div>
+                    <EntityDrawer.Details>
+                        <EntityDrawer.Detail label={amountLabel}>
+                            <Money value={item.amount} />
+                        </EntityDrawer.Detail>
+                        <EntityDrawer.Detail label="Vigência">
+                            {formatCivilDate(item.from)} a {formatCivilDate(item.to)}
+                        </EntityDrawer.Detail>
+                        {item.transferred !== null && (
+                            <EntityDrawer.Detail label="Transferido">
+                                <Money value={item.transferred} />
+                            </EntityDrawer.Detail>
+                        )}
+                        {/* Sem pago, o resumo não aparece: o restante vai para os detalhes. */}
+                        {item.paid === null && (
+                            <EntityDrawer.Detail label="Em aberto">
+                                <Money value={item.remaining} />
+                            </EntityDrawer.Detail>
+                        )}
+                        {item.related && (
+                            <EntityDrawer.Detail label="Relacionado">{resolveRelatedLabel(item.related)}</EntityDrawer.Detail>
+                        )}
+                    </EntityDrawer.Details>
+                </>
+            )}
+            <EntityDrawer.Actions actions={actions} context={itemContext} />
+            <EntityDrawer.DangerActions actions={actions} context={itemContext} />
+        </EntityDrawer>
     );
 }

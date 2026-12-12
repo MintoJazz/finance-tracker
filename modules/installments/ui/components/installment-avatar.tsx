@@ -11,20 +11,22 @@ export interface InstallmentAvatarProps {
         InstallmentListItem,
         "icon" | "color" | "category" | "paidInstallments" | "totalInstallments"
     >;
-    size?: "sm" | "md" | "lg";
+    size?: "sm" | "md" | "lg" | "xl";
     className?: string;
 }
 
 const SIZE_CLASSES = {
     sm: "size-7 min-w-7 rounded-lg",
-    md: "size-9 min-w-9 rounded-xl",
-    lg: "size-11 min-w-11 rounded-xl",
+    md: "size-8 min-w-8 rounded-md",
+    lg: "size-10 min-w-10 rounded-lg",
+    xl: "size-12 min-w-12 rounded-[12px]",
 } as const;
 
 const ICON_SIZES = {
     sm: 14,
-    md: 18,
-    lg: 22,
+    md: 16,
+    lg: 20,
+    xl: 24,
 } as const;
 
 /**

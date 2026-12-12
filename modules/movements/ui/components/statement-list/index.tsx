@@ -3,6 +3,9 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import { MobileList, MobileListSection } from "@/components/mobile-list";
+import { groupAdjacent } from "@/lib/group-adjacent";
+import { formatCivilDateLabel } from "@/lib/formatters";
 import { StatementListItem } from "./item";
 import { MovementList } from "../movement-list";
 import { MovementListSkeleton } from "../skeletons/movement-list-skeleton";
@@ -77,15 +80,21 @@ export function StatementList({
 
     return (
         <MovementList className={cn("w-full flex flex-col", className)}>
-            <MovementList.Content>
-                {items.map((item) => (
-                    <StatementListItem
-                        key={item.id}
-                        item={item}
-                        onSelect={onSelectItem ? () => onSelectItem(item) : undefined}
-                    />
+            {/* A data sai da linha e vira cabeçalho do dia; a ordem é a do servidor. */}
+            <MobileList>
+                {groupAdjacent(items, (item) => item.date).map((group) => (
+                    <React.Fragment key={`${group.key}-${group.items[0].id}`}>
+                        <MobileListSection>{formatCivilDateLabel(group.key)}</MobileListSection>
+                        {group.items.map((item) => (
+                            <StatementListItem
+                                key={item.id}
+                                item={item}
+                                onSelect={onSelectItem ? () => onSelectItem(item) : undefined}
+                            />
+                        ))}
+                    </React.Fragment>
                 ))}
-            </MovementList.Content>
+            </MobileList>
 
             <MovementList.Sentinel
                 hasMore={hasMore}

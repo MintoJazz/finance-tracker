@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { StatusPill } from "@/components/status-pill";
 import { cn } from "@/lib/utils";
 import {
     getInstallmentStatus,
@@ -35,4 +36,16 @@ export function InstallmentStatusBadge({
             {theme.label}
         </Badge>
     );
+}
+
+/** Etiqueta compacta (lista mobile e gaveta). "Em andamento" é o normal e não aparece. */
+export function InstallmentStatusPill({
+    item,
+}: {
+    item: Pick<InstallmentListItem, "paidInstallments" | "totalInstallments" | "isOverdue">;
+}) {
+    const status = getInstallmentStatus(item);
+    if (status === "ACTIVE") return null;
+    const theme = INSTALLMENT_STATUS_THEMES[status];
+    return <StatusPill tone={theme.tone}>{theme.label}</StatusPill>;
 }

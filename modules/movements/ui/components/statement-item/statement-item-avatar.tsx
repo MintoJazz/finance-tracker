@@ -7,17 +7,18 @@ import { resolveAvatarAppearance } from "../../themes/statement-item";
 
 interface StatementItemAvatarProps {
     item: MovementListItem;
-    size?: "sm" | "md" | "lg";
+    size?: "sm" | "md" | "lg" | "xl";
     className?: string;
 }
 
 const SIZE_CLASSES = {
     sm: "size-7 min-w-7 text-xs rounded-lg",
-    md: "size-9 min-w-9 text-sm rounded-xl",
-    lg: "size-11 min-w-11 text-base rounded-xl",
+    md: "size-8 min-w-8 text-sm rounded-md",
+    lg: "size-10 min-w-10 text-base rounded-lg",
+    xl: "size-12 min-w-12 text-base rounded-[12px]",
 } as const;
 
-const ICON_SIZES = { sm: 14, md: 18, lg: 22 } as const;
+const ICON_SIZES = { sm: 14, md: 16, lg: 20, xl: 24 } as const;
 
 export function StatementItemAvatar({ item, size = "md", className }: StatementItemAvatarProps) {
     const sizeClasses = SIZE_CLASSES[size];

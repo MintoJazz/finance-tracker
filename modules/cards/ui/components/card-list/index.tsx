@@ -1,5 +1,6 @@
 "use client";
 
+import { MobileList } from "@/components/mobile-list";
 import { useState } from "react";
 import { Page } from "@/types/pagination.types";
 import { CardSummary } from "@/modules/cards/models/card.schema";
@@ -30,12 +31,7 @@ export default function CardList({ data, actionContext, className }: Props) {
     }
 
     return (
-        <div
-            className={cn(
-                "w-full flex flex-col divide-y divide-border border-y border-border",
-                className
-            )}
-        >
+        <MobileList className={className}>
             {items.map((card) => (
                 <CardListItem
                     key={card.id}
@@ -53,6 +49,6 @@ export default function CardList({ data, actionContext, className }: Props) {
                 context={actionContext}
                 trigger={null}
             />
-        </div>
+        </MobileList>
     );
 }

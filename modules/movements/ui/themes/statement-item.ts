@@ -1,14 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import {
-    ArrowDownLeft,
     ArrowLeftRight,
-    ArrowUpRight,
     CheckCircle2,
     CreditCard,
     FileText,
     Handshake,
     RotateCcw,
-    ShoppingBag,
     SlidersHorizontal,
     Tag,
     Wallet,
@@ -31,18 +28,6 @@ export interface AvatarAppearance {
     className: string;
     title?: string;
 }
-
-/** Ícone do tipo de lançamento (rodapé do item e avatar sem contraparte). */
-export const KIND_ICONS: Readonly<Record<MovementEntryType, LucideIcon>> = {
-    INCOME: ArrowDownLeft,
-    EXPENSE: ArrowUpRight,
-    PURCHASE: ShoppingBag,
-    PROVISION: FileText,
-    SETTLEMENT: CheckCircle2,
-    TRANSFER: ArrowLeftRight,
-    ADJUSTMENT: SlidersHorizontal,
-    REVERSAL: RotateCcw,
-};
 
 const ACCOUNT_AVATARS: Readonly<Record<MovementCounterpartAccount, AvatarAppearance>> = {
     CATEGORY: { icon: Tag, className: "bg-muted/70 text-muted-foreground" },
@@ -147,6 +132,48 @@ const ACCOUNT_ROUTES: Readonly<
     RECEIVABLE: (id) => `/recurrences/${id}`,
     INSTALLMENT: null,
 };
+
+/** Na linha mobile a relação vira seta ou palavra curta, sem os dois-pontos (DIR-UX-011). */
+const RELATION_META_PREFIXES: Readonly<Record<MovementCounterpartRelation, string>> = {
+    to: "→ ",
+    from: "← ",
+    "paid-with": "Pago com ",
+    invoice: "Fatura ",
+    contract: "",
+};
+
+/** Rótulo da contraparte nos detalhes da gaveta. */
+const RELATION_DETAIL_LABELS: Readonly<Record<MovementCounterpartRelation, string>> = {
+    to: "Para",
+    from: "De",
+    "paid-with": "Pago com",
+    invoice: "Fatura",
+    contract: "Contrato",
+};
+
+/** Meta da linha mobile: a contraparte, curta. */
+export function resolveCounterpartMeta(counterpart: MovementCounterpart): string | null {
+    if (!counterpart.name) return null;
+    const prefix = counterpart.relation ? RELATION_META_PREFIXES[counterpart.relation] : "";
+    return `${prefix}${counterpart.name}`;
+}
+
+/** Rótulo e destino da contraparte nos detalhes da gaveta. */
+export function resolveCounterpartDetail(
+    counterpart: MovementCounterpart
+): { label: string; text: string; href: string | null } | null {
+    if (!counterpart.name) return null;
+    const label = counterpart.relation
+        ? RELATION_DETAIL_LABELS[counterpart.relation]
+        : counterpart.account === "CATEGORY"
+          ? "Categoria"
+          : "Conta";
+    return {
+        label,
+        text: counterpart.name,
+        href: resolveCounterpartSubtitle(counterpart)?.href ?? null,
+    };
+}
 
 export interface CounterpartSubtitle {
     text: string;

@@ -1,24 +1,41 @@
 "use client";
 
 import React from "react";
-import { Calendar } from "lucide-react";
-import {
-    ListItem,
-    ListItemContent,
-    ListItemFooter,
-    ListItemFooterInfo,
-    ListItemFooterLeft,
-    ListItemFooterRight,
-    ListItemHeader,
-    ListItemSubtitle,
-    ListItemTitle,
-} from "@/components/list-item";
+import { AmountSpan } from "@/components/amount-span";
+import { MobileListRow } from "@/components/mobile-list";
+import { StatusPill, STATUS_PILL_CLASSES } from "@/components/status-pill";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
-import { resolveRelatedLabel, STATUS_TEXT_CLASSES } from "../../themes/cycle-status";
-import { AmountSpan } from "@/components/amount-span";
-import { CycleStatusText } from "./status";
+import { CYCLE_STATUS_THEME, CYCLE_TONE_TO_STATUS_TONE } from "../../themes/cycle-status";
+
+/** "18/09/2026" → "18/09": na lista o ano fica implícito. */
+function formatDayMonth(date: string): string {
+    return formatCivilDate(date).slice(0, 5);
+}
+
+/** Ícone da situação no tom dela. `size="xl"` é o da gaveta (48px). */
+export function CycleStatusAvatar({ item, size = "md" }: { item: CycleListItem; size?: "md" | "xl" }) {
+    const theme = CYCLE_STATUS_THEME[item.status];
+    const Icon = theme.icon;
+
+    return (
+        <span
+            className={cn(
+                "flex items-center justify-center",
+                size === "xl" ? "size-12 rounded-[12px]" : "size-8 rounded-md",
+                STATUS_PILL_CLASSES[CYCLE_TONE_TO_STATUS_TONE[theme.tone]]
+            )}
+        >
+            <Icon className={size === "xl" ? "size-6" : "size-4"} aria-hidden />
+        </span>
+    );
+}
+
+export function CycleStatusPill({ item }: { item: CycleListItem }) {
+    const theme = CYCLE_STATUS_THEME[item.status];
+    return <StatusPill tone={CYCLE_TONE_TO_STATUS_TONE[theme.tone]}>{theme.label}</StatusPill>;
+}
 
 export interface CycleListRowProps {
     item: CycleListItem;
@@ -26,47 +43,27 @@ export interface CycleListRowProps {
     className?: string;
 }
 
+/**
+ * Linha × painel (DIR-UX-012)
+ * - Meta: vencimento sem o ano ("Vence 18/09")
+ * - Valor: valor principal (previsto ou realizado)
+ * - Legenda: situação
+ * - Imagem/cor: ícone da situação no tom dela
+ * - Só no painel: pago × em aberto (resumo), vigência, vencimento completo, transferido, ciclo relacionado
+ */
 export function CycleListRow({ item, onSelect, className }: CycleListRowProps) {
     const isProjected = item.status === "PROJECTED";
-    const isOverdue = item.status === "OVERDUE";
 
     return (
-        <ListItem onSelect={onSelect} className={cn(isProjected && "opacity-80 italic", className)}>
-            <ListItemHeader>
-                <ListItemContent>
-                    <ListItemTitle>
-                        <span
-                            className={cn(
-                                "truncate font-medium text-foreground text-sm",
-                                isProjected && "font-normal"
-                            )}
-                            title={item.title}
-                        >
-                            {item.title}
-                        </span>
-                    </ListItemTitle>
-                    <ListItemSubtitle>
-                        {formatCivilDate(item.from)} a {formatCivilDate(item.to)}
-                        {item.related && ` · ${resolveRelatedLabel(item.related)}`}
-                    </ListItemSubtitle>
-                </ListItemContent>
-            </ListItemHeader>
-
-            <ListItemFooter>
-                <ListItemFooterLeft>
-                    <ListItemFooterInfo icon={Calendar}>
-                        <span className={cn(isOverdue && STATUS_TEXT_CLASSES.destructive)}>
-                            {item.dueDate ? `Venc. ${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
-                        </span>
-                    </ListItemFooterInfo>
-                    <CycleStatusText status={item.status} className="text-xs" />
-                </ListItemFooterLeft>
-
-                <ListItemFooterRight>
-                    {/* Só o valor principal: pago e transferido ficam no resumo da gaveta (DIR-UX-011). */}
-                    <AmountSpan amount={item.amount} isCancelled={isProjected} />
-                </ListItemFooterRight>
-            </ListItemFooter>
-        </ListItem>
+        <MobileListRow
+            media={<CycleStatusAvatar item={item} />}
+            title={<span className={cn(isProjected && "font-normal italic")}>{item.title}</span>}
+            titleHint={item.title}
+            meta={item.dueDate ? `Vence ${formatDayMonth(item.dueDate)}` : "Sem vencimento"}
+            value={<AmountSpan amount={item.amount} isCancelled={isProjected} />}
+            caption={<CycleStatusPill item={item} />}
+            onSelect={onSelect}
+            className={className}
+        />
     );
 }

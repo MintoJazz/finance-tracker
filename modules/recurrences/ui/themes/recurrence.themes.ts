@@ -1,3 +1,4 @@
+import type { StatusTone } from "@/components/status-pill";
 import type { RecurrenceFormFrequency } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 import type {
     RecurrenceDirection,
@@ -12,6 +13,28 @@ export const RECURRENCE_FREQUENCY_LABELS: Record<RecurrenceFrequency, string> = 
     MONTHLY: "Mensal",
     YEARLY: "Anual",
 };
+
+const RECURRENCE_INTERVAL_UNITS: Record<RecurrenceFrequency, string> = {
+    WEEKLY: "semanas",
+    MONTHLY: "meses",
+    YEARLY: "anos",
+};
+
+/** "Mensal", ou "A cada 2 meses" quando o intervalo é maior que 1. */
+export function formatRecurrenceFrequency(
+    item: Pick<RecurrenceListItem, "frequency" | "interval">
+): string {
+    return item.interval > 1
+        ? `A cada ${item.interval} ${RECURRENCE_INTERVAL_UNITS[item.frequency]}`
+        : RECURRENCE_FREQUENCY_LABELS[item.frequency];
+}
+
+/** Mensal a cada mês é o padrão: na lista, só a exceção aparece. */
+export function isDefaultRecurrenceFrequency(
+    item: Pick<RecurrenceListItem, "frequency" | "interval">
+): boolean {
+    return item.frequency === "MONTHLY" && item.interval === 1;
+}
 
 /** Frequências disponíveis no formulário de criação. */
 export const RECURRENCE_FORM_FREQUENCY_LABELS: Record<
@@ -104,6 +127,7 @@ export function formatRecurrenceDue(
 export interface RecurrenceStatusTheme {
     label: string;
     badgeClassName: string;
+    tone: StatusTone;
 }
 
 /**
@@ -115,16 +139,19 @@ export const RECURRENCE_STATUS_THEMES: Record<
 > = {
     ACTIVE: {
         label: "Ativa",
+        tone: "success",
         badgeClassName:
             "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
     },
     OVERDUE: {
         label: "Em atraso",
+        tone: "danger",
         badgeClassName:
             "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30",
     },
     INACTIVE: {
         label: "Inativa",
+        tone: "neutral",
         badgeClassName: "text-muted-foreground border-border",
     },
 };

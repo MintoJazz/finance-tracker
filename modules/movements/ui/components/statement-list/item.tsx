@@ -1,23 +1,10 @@
 import React from "react";
-import { Calendar } from "lucide-react";
-import { formatCivilDate } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
+import { MobileListRow } from "@/components/mobile-list";
+import { StatusPill } from "@/components/status-pill";
 import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
-import {
-    ListItem,
-    ListItemHeader,
-    ListItemAvatar,
-    ListItemContent,
-    ListItemTitle,
-    ListItemFooter,
-    ListItemFooterLeft,
-    ListItemFooterRight,
-    ListItemFooterInfo,
-} from "@/components/list-item";
-import { KIND_ICONS } from "../../themes/statement-item";
+import { resolveCounterpartMeta } from "../../themes/statement-item";
 import { StatementItemAvatar } from "../statement-item/statement-item-avatar";
 import { StatementItemAmount } from "../statement-item/statement-item-amount";
-import { StatementItemTitle } from "../statement-item/statement-item-title";
 
 interface StatementListItemProps {
     item: MovementListItem;
@@ -25,33 +12,27 @@ interface StatementListItemProps {
     className?: string;
 }
 
+/**
+ * Linha × painel (DIR-UX-012)
+ * - Cabeçalho do grupo: data do lançamento ("Seg, 5 de outubro")
+ * - Meta: contraparte, sem prefixo ("→ Reserva", "Fatura Nubank")
+ * - Valor: valor na perspectiva da conta; sinal e cor só quando favorável
+ * - Legenda: tipo no vocabulário da conta; estornada ocupa o lugar
+ * - Imagem/cor: aparência da contraparte ou do tipo
+ * - Só no painel: título completo, data exata, contraparte com link para o perfil
+ */
 export function StatementListItem({ item, onSelect, className }: StatementListItemProps) {
     return (
-        <ListItem onSelect={onSelect} className={cn(item.isReversed && "opacity-75", className)}>
-            <ListItemHeader>
-                <ListItemAvatar>
-                    <StatementItemAvatar item={item} size="md" />
-                </ListItemAvatar>
-                <ListItemContent>
-                    <ListItemTitle>
-                        <StatementItemTitle item={item} />
-                    </ListItemTitle>
-                </ListItemContent>
-            </ListItemHeader>
-
-            <ListItemFooter>
-                <ListItemFooterLeft>
-                    <ListItemFooterInfo icon={Calendar}>
-                        {formatCivilDate(item.date)}
-                    </ListItemFooterInfo>
-                    <ListItemFooterInfo icon={KIND_ICONS[item.kind]}>
-                        {item.typeLabel}
-                    </ListItemFooterInfo>
-                </ListItemFooterLeft>
-                <ListItemFooterRight>
-                    <StatementItemAmount item={item} />
-                </ListItemFooterRight>
-            </ListItemFooter>
-        </ListItem>
+        <MobileListRow
+            media={<StatementItemAvatar item={item} size="md" />}
+            title={<span className={item.isReversed ? "line-through" : undefined}>{item.title}</span>}
+            titleHint={item.title}
+            meta={resolveCounterpartMeta(item.counterpart)}
+            value={<StatementItemAmount item={item} className="text-[12.5px]" />}
+            caption={item.isReversed ? <StatusPill tone="neutral">Estornada</StatusPill> : item.typeLabel}
+            dimmed={item.isReversed}
+            onSelect={onSelect}
+            className={className}
+        />
     );
 }

@@ -6,6 +6,7 @@ import {
     Clock,
     type LucideIcon,
 } from "lucide-react";
+import type { StatusTone } from "@/components/status-pill";
 import type { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
 
 /**
@@ -51,6 +52,14 @@ export const STATUS_TEXT_CLASSES: Record<CycleStatusTone, string> = {
     amber: "text-amber-600 dark:text-amber-400 font-medium",
     emerald: "text-emerald-600 dark:text-emerald-400 font-medium",
     neutral: "",
+};
+
+/** Tom global (etiqueta da lista mobile e da gaveta) de cada tom de ciclo. */
+export const CYCLE_TONE_TO_STATUS_TONE: Record<CycleStatusTone, StatusTone> = {
+    destructive: "danger",
+    amber: "warning",
+    emerald: "success",
+    neutral: "neutral",
 };
 
 /** Prefixo do ciclo relacionado, pelo tipo da conta dele. */

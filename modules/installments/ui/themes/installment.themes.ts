@@ -1,3 +1,4 @@
+import type { StatusTone } from "@/components/status-pill";
 import { formatDate } from "@/lib/formatters";
 import type {
     InstallmentItemStatus,
@@ -32,20 +33,23 @@ export const INSTALLMENT_STATUS_FILTER_THEMES: Record<
 
 export const INSTALLMENT_STATUS_THEMES: Record<
     InstallmentItemStatus,
-    { label: string; badgeClassName: string }
+    { label: string; badgeClassName: string; tone: StatusTone }
 > = {
     ACTIVE: {
         label: "Em andamento",
+        tone: "success",
         badgeClassName:
             "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
     },
     OVERDUE: {
         label: "Atrasado",
+        tone: "danger",
         badgeClassName:
             "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30",
     },
     PAID: {
         label: "Quitado",
+        tone: "neutral",
         badgeClassName: "text-muted-foreground border-border",
     },
 };
