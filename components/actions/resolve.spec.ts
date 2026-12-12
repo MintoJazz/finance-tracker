@@ -40,14 +40,18 @@ describe("resolveActions", () => {
       },
     ]
 
-    const [action] = resolveActions(actions, { id: "card-1", active: false })
+    const [action] = resolveActions(actions, { id: "card-1", active: true })
     assert.equal(action.id, "pay-invoice")
     assert.equal(action.globalId, "pay")
     assert.equal(action.href, "/operations/create?cardId=card-1")
-    assert.equal(action.disabled, true)
+    assert.equal(action.disabled, false)
     assert.equal(action.featured, true)
     assert.equal(action.tone, "negative")
     assert.equal(action.separatorBefore, true)
+
+    const [disabled] = resolveActions(actions, { id: "card-1", active: false })
+    assert.equal(disabled.disabled, true)
+    assert.equal(disabled.href, undefined, "link desabilitado continuaria clicável")
   })
 
   it("aceita ActionCatalog (Record) além de arrays", () => {

@@ -14,8 +14,6 @@ export interface WalletActionContext {
     onView?(wallet: WalletActionTarget): void;
     onEdit(wallet: WalletActionTarget): void;
     onArchive(wallet: WalletActionTarget): void;
-    onIncome?(wallet: WalletActionTarget): void;
-    onExpense?(wallet: WalletActionTarget): void;
     onTransfer?(wallet: WalletActionTarget): void;
 }
 

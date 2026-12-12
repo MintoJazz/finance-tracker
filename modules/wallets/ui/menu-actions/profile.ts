@@ -1,6 +1,12 @@
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from "lucide-react";
+import { operationHref } from "@/modules/operations/ui";
 import { WALLET_LIST_ACTIONS, WALLET_VIEW_ACTION_ID } from "./list";
-import type { WalletItemAction } from "./types";
+import type { WalletActionTarget, WalletItemAction } from "./types";
+
+/** Nova operação com a carteira já escolhida. */
+function walletOperationHref(nature: "PAY" | "RECEIVE", wallet: WalletActionTarget) {
+    return operationHref({ nature, custodyBalanceId: wallet.id, custodyType: "WALLET" });
+}
 
 const WALLET_PROFILE_SPECIFIC_ACTIONS: WalletItemAction[] = [
     {
@@ -9,7 +15,7 @@ const WALLET_PROFILE_SPECIFIC_ACTIONS: WalletItemAction[] = [
         label: "Receber",
         icon: ArrowDownLeft,
         disabled: (ctx) => ctx.item.isArchived,
-        onClick: (ctx) => ctx.onIncome?.(ctx.item),
+        href: (ctx) => walletOperationHref("RECEIVE", ctx.item),
     },
     {
         id: "expense",
@@ -17,7 +23,7 @@ const WALLET_PROFILE_SPECIFIC_ACTIONS: WalletItemAction[] = [
         label: "Pagar",
         icon: ArrowUpRight,
         disabled: (ctx) => ctx.item.isArchived,
-        onClick: (ctx) => ctx.onExpense?.(ctx.item),
+        href: (ctx) => walletOperationHref("PAY", ctx.item),
     },
     {
         id: "transfer",
@@ -25,6 +31,8 @@ const WALLET_PROFILE_SPECIFIC_ACTIONS: WalletItemAction[] = [
         icon: ArrowLeftRight,
         disabled: (ctx) => ctx.item.isArchived,
         onClick: (ctx) => ctx.onTransfer?.(ctx.item),
+        // Ainda não há operação de transferência
+        hidden: (ctx) => !ctx.onTransfer,
     },
 ];
 

@@ -14,7 +14,6 @@ export interface CardActionContext {
     onView?(card: CardActionTarget): void;
     onEdit(card: CardActionTarget): void;
     onArchive(card: CardActionTarget): void;
-    onExpense?(card: CardActionTarget): void;
     onPayInvoice?(card: CardActionTarget): void;
     /** Registra um novo AgreementAmountEntry (limite). */
     onAdjustLimit?(card: CardActionTarget): void;

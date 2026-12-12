@@ -46,8 +46,12 @@ export function resolveActions<TContext>(
         ? action.disabled(context)
         : action.disabled
 
-    const href =
-      typeof action.href === "function" ? action.href(context) : action.href
+    // Desabilitada não leva link: um `<a>` continuaria clicável
+    const href = disabled
+      ? undefined
+      : typeof action.href === "function"
+        ? action.href(context)
+        : action.href
 
     const onClick = action.onClick
       ? () =>

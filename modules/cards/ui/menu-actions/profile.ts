@@ -1,4 +1,5 @@
 import { CalendarClock, CreditCard, Receipt, SlidersHorizontal } from "lucide-react";
+import { operationHref } from "@/modules/operations/ui";
 import { CARD_LIST_ACTIONS, CARD_VIEW_ACTION_ID } from "./list";
 import type { CardItemAction } from "./types";
 
@@ -8,7 +9,9 @@ const CARD_PROFILE_SPECIFIC_ACTIONS: CardItemAction[] = [
         label: "Comprar",
         icon: CreditCard,
         disabled: (ctx) => ctx.item.isArchived,
-        onClick: (ctx) => ctx.onExpense?.(ctx.item),
+        // Compra com o cartão já escolhido
+        href: ({ item }) =>
+            operationHref({ nature: "PAY", custodyBalanceId: item.id, custodyType: "CREDIT" }),
     },
     {
         id: "pay-invoice",
@@ -17,6 +20,8 @@ const CARD_PROFILE_SPECIFIC_ACTIONS: CardItemAction[] = [
         icon: Receipt,
         disabled: (ctx) => ctx.item.isArchived,
         onClick: (ctx) => ctx.onPayInvoice?.(ctx.item),
+        // Sem pagamento de fatura disponível, vale o "Pagar" geral
+        hidden: (ctx) => !ctx.onPayInvoice,
     },
     {
         id: "adjust-limit",
