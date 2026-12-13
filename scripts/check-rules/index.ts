@@ -4,7 +4,7 @@
  *   npm run check:rules              # falha com violação nova ou item obsoleto na allowlist
  *   npm run check:rules -- --update  # regrava a allowlist com as violações atuais (só para legado)
  */
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import {
@@ -23,7 +23,7 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const ALLOWLIST_PATH = fileURLToPath(new URL("./allowlist.json", import.meta.url));
 const ALLOWLIST_LABEL = "scripts/check-rules/allowlist.json";
 
-const SOURCE_ROOTS = ["app", "components", "hooks", "lib", "modules"];
+const SOURCE_ROOTS = ["app", "components", "domain", "features", "hooks", "lib", "modules", "types"];
 const RULES_DIR = ".agents/rules";
 
 function readAllowlist(): Allowlist {
@@ -42,7 +42,9 @@ function readRuleFiles(): RuleFile[] {
 }
 
 export function runChecks(): Finding[] {
-  const allFiles = SOURCE_ROOTS.flatMap((dir) => listFiles(ROOT, dir)).sort();
+  const allFiles = SOURCE_ROOTS.filter((dir) => existsSync(path.join(ROOT, dir)))
+    .flatMap((dir) => listFiles(ROOT, dir))
+    .sort();
   const fileSet = new Set(allFiles);
   const ctx = { exists: (p: string) => fileSet.has(p) };
   const cache = new Map<string, string>();

@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { BOUNDARY_CHECKS } from "./boundaries";
+import { importsOf } from "./imports";
+import { checkKey } from "./checks";
+import { matchesGlob } from "../lib/glob";
+
+const none = { exists: () => false };
+
+/** A checagem acusa o arquivo (respeitando include/exclude, como o script faz). */
+function flags(key: string, path: string, content = ""): boolean {
+  const check = BOUNDARY_CHECKS.find((c) => checkKey(c) === key);
+  assert.ok(check, `checagem ${key} não existe`);
+  const matches = (globs: string[]) => globs.some((g) => matchesGlob(path, g));
+  return matches(check.include) && !matches(check.exclude ?? []) && check.violates({ path, content }, none);
+}
+
+const from = (specifier: string) => `import { x } from "${specifier}";`;
+const typeFrom = (specifier: string) => `import type { X } from "${specifier}";`;
+
+describe("importsOf", () => {
+  it("resolve alias, relativo, multilinha, efeito colateral e dinâmico", () => {
+    const content = [
+      `import {\n  a,\n  b,\n} from "@/lib/a";`,
+      typeFrom("../models/b"),
+      `import "server-only";`,
+      `export * from "./c";`,
+      `const d = await import("@/lib/d");`,
+    ].join("\n");
+
+    const targets = importsOf({ path: "domain/w/core/x.ts", content }).map((r) => [r.target, r.typeOnly]);
+    assert.deepEqual(targets.sort(), [
+      ["domain/w/core/c", false],
+      ["domain/w/models/b", true],
+      ["lib/a", false],
+      ["lib/d", false],
+      ["server-only", false],
+    ]);
+  });
+});
+
+describe("fronteiras do código novo", () => {
+  const cases: [key: string, path: string, content: string, expected: boolean][] = [
+    ["DIR-ARQ-018/domain-imports-feature", "domain/w/core/a.ts", from("@/features/x/factory"), true],
+    ["DIR-ARQ-018/feature-imports-infra", "features/x/actions/a.ts", from("@/domain/w/infra/instances"), true],
+    ["DIR-ARQ-018/feature-imports-infra", "features/x/factory.ts", from("@/domain/w/infra/instances"), false],
+    ["DIR-ARQ-018/cross-domain-import", "domain/w/core/a.ts", typeFrom("@/domain/c/models/c"), false],
+    ["DIR-ARQ-018/cross-domain-import", "domain/w/core/a.ts", from("@/domain/c/models/c"), true],
+    ["DIR-ARQ-018/cross-domain-import", "domain/w/infra/a.ts", typeFrom("../../c/infra/instances"), true],
+    ["DIR-ARQ-018/cross-domain-import", "domain/w/core/a.ts", from("../models/w"), false],
+    ["DIR-APP-001/use-case-imports-infra", "features/x/use-cases/a.use-case.ts", typeFrom("@/domain/w/infra/instances"), true],
+    ["DIR-APP-004/use-case-imports-prisma", "features/x/use-cases/a.use-case.ts", typeFrom("@/prisma/generated/prisma/client"), true],
+    ["DIR-APP-005/factory-without-server-only", "features/x/factory.ts", `import "server-only";\n`, false],
+    ["DIR-APP-005/factory-without-server-only", "features/x/factory.ts", from("@/lib/a"), true],
+    ["DIR-ARQ-021/client-imports-server", "features/x/views/a.tsx", `"use client";\n${from("@/lib/server/session")}`, true],
+    ["DIR-ARQ-022/domain-ui-imports-server", "domain/w/ui/a.tsx", from("@/features/x/factory"), true],
+    ["DIR-ARQ-022/domain-ui-imports-server", "domain/w/ui/a.tsx", from("@/domain/w/models/w"), false],
+    ["DIR-INFRA-003/instance-outside-instances", "features/x/factory.ts", "new WalletPrismaRepository()", true],
+    ["DIR-INFRA-003/instance-outside-instances", "domain/w/infra/instances.ts", "new WalletPrismaQueries()", false],
+    ["DIR-TRP-001/action-imports-internals", "features/x/actions/a.ts", from("@/features/x/factory"), false],
+    ["DIR-TRP-001/action-imports-internals", "features/x/actions/a.ts", from("@/features/y/factory"), true],
+    ["DIR-TRP-001/action-imports-internals", "features/x/actions/a.ts", from("../use-cases/a.use-case"), true],
+    ["DIR-TRP-001/page-imports-internals", "app/(private)/w/page.tsx", from("@/features/x/actions/a"), true],
+    ["DIR-TRP-001/page-imports-internals", "app/(private)/w/page.tsx", from("@/features/x/factory"), false],
+    ["DIR-FE-028/cross-feature-import", "features/x/views/a.tsx", from("@/features/y/views/b"), true],
+    ["DIR-FE-028/cross-feature-import", "features/x/factory.ts", from("@/features/y/factory"), false],
+    ["DIR-FE-028/cross-feature-import", "features/x/factory.ts", from("@/features/y/use-cases/b"), true],
+    ["DIR-ARQ-023/new-code-imports-legacy", "domain/w/core/a.ts", typeFrom("@/modules/wallets/models"), true],
+    ["DIR-ARQ-023/new-code-imports-legacy", "modules/a/ui/a.ts", from("@/modules/wallets/models"), false],
+    ["DIR-CORE-001/framework-in-models", "domain/w/models/a.ts", from("next/cache"), true],
+    ["DIR-CORE-003/impure-core", "domain/w/core/a.ts", "const now = new Date();", true],
+    ["DIR-CORE-003/impure-core", "domain/w/core/a.ts", "const d = new Date(value);", false],
+    ["DIR-INFRA-001/write-in-queries", "domain/w/infra/repositories/w-prisma.queries.ts", "this.db.wallet.update({})", true],
+    ["DIR-INFRA-002/prototype-method", "domain/w/infra/repositories/w-prisma.queries.ts", "  async find(id: number) {}", true],
+    ["DIR-INFRA-002/prototype-method", "domain/w/infra/repositories/w-prisma.queries.ts", "  find = async (id: number) => {};", false],
+    ["DIR-APP-002/use-case-implicit-return", "features/x/use-cases/a.use-case.ts", "return async (s: Session) => {", true],
+    ["DIR-APP-002/use-case-implicit-return", "features/x/use-cases/a.use-case.ts", "return (s: Session): Promise<Result<void>> =>", false],
+    ["DIR-APP-003/manual-access-boilerplate", "features/x/use-cases/a.use-case.ts", "try {", true],
+    ["DIR-TRP-002/action-without-session", "features/x/actions/a.ts", `"use server";`, true],
+    ["DIR-FE-031/global-imports-domain", "components/a.tsx", from("@/domain/w/models/w"), true],
+    ["DIR-TEST-001/infra-in-unit-spec", "features/x/use-cases/a.use-case.spec.ts", from("node:test"), true],
+    ["DIR-TEST-002/write-use-case-without-spec", "features/x/use-cases/archive-w.use-case.ts", "", true],
+    ["DIR-TEST-002/write-use-case-without-spec", "features/x/use-cases/list-w.use-case.ts", "", false],
+    ["DIR-TEST-002/core-without-spec", "domain/w/core/a.ts", "", true],
+    ["DIR-TEST-003/early-return-in-integration-spec", "domain/w/infra/w.queries.spec.ts", "return;", true],
+  ];
+
+  for (const [key, path, content, expected] of cases) {
+    it(`${key} ${expected ? "acusa" : "aceita"} ${path}: ${content.split("\n").at(-1)}`, () => {
+      assert.equal(flags(key, path, content), expected);
+    });
+  }
+});

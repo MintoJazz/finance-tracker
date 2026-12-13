@@ -6,37 +6,22 @@
  *
  * São heurísticas de texto: pegam o padrão óbvio e deixam o resto para revisão.
  */
-import path from "node:path";
+import { BOUNDARY_CHECKS } from "./boundaries";
+import {
+  has,
+  hasRawErrorMessageFailure,
+  isWriteUseCase,
+  SPECS_AND_STORIES,
+  type CodeCheck,
+  type SourceFile,
+} from "./shared";
 
-export interface SourceFile {
-  /** Caminho relativo à raiz, com `/`. */
-  path: string;
-  content: string;
-}
+export { hasRawErrorMessageFailure, isWriteUseCase };
+export type { CheckContext, CodeCheck, SourceFile } from "./shared";
 
-export interface CodeCheck {
-  rule: string;
-  id: string;
-  description: string;
-  /** Globs (relativos à raiz) dos arquivos inspecionados. */
-  include: string[];
-  /** Globs excluídos. */
-  exclude?: string[];
-  /** `true` quando o arquivo viola. */
-  violates: (file: SourceFile, ctx: CheckContext) => boolean;
-}
-
-export interface CheckContext {
-  /** Verdadeiro se o caminho relativo existe no conjunto de arquivos varrido. */
-  exists: (relativePath: string) => boolean;
-}
-
-const UI = "modules/*/ui/**/*.{ts,tsx}";
+const UI = "{modules/*/ui,domain/*/ui,features/*/{views,blocks,components,hooks,commands}}/**/*.{ts,tsx}";
 /** Inclui o sufixo legado `.usecase.ts` (dois arquivos em `cycles`). */
 const USE_CASES = "modules/*/application/use-cases/*.{use-case,usecase}.ts";
-const SPECS_AND_STORIES = ["**/*.spec.ts", "**/*.spec.tsx", "**/*.stories.tsx"];
-
-const has = (re: RegExp) => (file: SourceFile) => re.test(file.content);
 
 /** Módulo dono de um caminho `modules/<m>/...`. */
 export function moduleOf(filePath: string): string | null {
@@ -55,23 +40,6 @@ export function hasDeepCrossModuleUiImport(file: SourceFile): boolean {
 }
 
 /**
- * `failure(...)` cujo argumento (até 3 linhas) usa a mensagem de uma exceção capturada
- * (`error`/`err`/`e`/`ex`.message, sem ser propriedade de outro objeto), fora de um bloco que
- * testa `instanceof ...DomainError` nas linhas anteriores.
- */
-export function hasRawErrorMessageFailure(file: SourceFile): boolean {
-  const lines = file.content.split("\n");
-  return lines.some((line, i) => {
-    if (!/\bfailure\(/.test(line)) return false;
-    const window = lines.slice(i, i + 4).join("\n");
-    const argument = window.slice(window.indexOf("failure("));
-    if (!/^[^;]*?(?<![.\w])(error|err|e|ex)\.message\b/.test(argument)) return false;
-    const before = lines.slice(Math.max(0, i - 4), i + 1).join("\n");
-    return !/instanceof\s+\w*DomainError/.test(before);
-  });
-}
-
-/**
  * `revalidatePath(..., "layout")` sem a justificativa que a `DIR-FE-009` exige
  * (comentário `// revalidate-layout: <motivo>` na linha imediatamente anterior).
  */
@@ -84,19 +52,13 @@ export function hasUnjustifiedLayoutRevalidation(file: SourceFile): boolean {
   );
 }
 
-/** Use case de escrita: tudo que não começa com `get-`/`list-`. */
-export function isWriteUseCase(filePath: string): boolean {
-  const base = path.posix.basename(filePath);
-  return !/^(get|list)-/.test(base);
-}
-
 export const CODE_CHECKS: CodeCheck[] = [
   // ---------------------------------------------------------------- Arquitetura
   {
     rule: "DIR-ARQ-002",
     id: "format-date-deprecated",
     description: "Importa `formatDate` (deprecado); use `formatCivilDate`/`formatInstant`",
-    include: ["{app,components,hooks,modules,lib}/**/*.{ts,tsx}"],
+    include: ["{app,components,hooks,lib,modules,domain,features}/**/*.{ts,tsx}"],
     exclude: ["lib/formatters.ts", ...SPECS_AND_STORIES],
     violates: has(/import\s*(type\s*)?{[^}]*\bformatDate\b[^}]*}\s*from\s*["']@\/lib\/formatters["']/),
   },
@@ -154,16 +116,16 @@ export const CODE_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-ARQ-011",
     id: "raw-sql-outside-repositories",
-    description: "`$queryRaw`/`$executeRaw` fora de `modules/*/infra/repositories/`",
-    include: ["{app,components,hooks,lib,modules}/**/*.{ts,tsx}"],
-    exclude: ["modules/*/infra/repositories/**", ...SPECS_AND_STORIES],
+    description: "`$queryRaw`/`$executeRaw` fora de `infra/repositories/`",
+    include: ["{app,components,hooks,lib,modules,domain,features}/**/*.{ts,tsx}"],
+    exclude: ["{modules,domain}/*/infra/repositories/**", ...SPECS_AND_STORIES],
     violates: has(/\$(queryRaw|executeRaw)(Unsafe)?\s*[`(<]/),
   },
   {
     rule: "DIR-ARQ-012",
     id: "mock-import",
     description: "Código de produção importa de `infra/mock/`",
-    include: ["{app,components,hooks,lib,modules}/**/*.{ts,tsx}"],
+    include: ["{app,components,hooks,lib,modules,domain,features}/**/*.{ts,tsx}"],
     exclude: ["**/infra/mock/**", ...SPECS_AND_STORIES],
     violates: has(/from\s+["'][^"']*\/infra\/mock\/[^"']*["']/),
   },
@@ -240,7 +202,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     id: "revalidate-layout",
     description:
       "`revalidatePath(..., \"layout\")` sem justificativa `// revalidate-layout: <motivo>` na linha anterior",
-    include: ["modules/*/ui/actions/**/*.ts"],
+    include: ["{modules/*/ui,features/*}/actions/**/*.ts"],
     violates: hasUnjustifiedLayoutRevalidation,
   },
   {
@@ -282,7 +244,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-016",
     id: "archived-literal",
     description: "Rótulo de arquivamento inline fora do componente global",
-    include: ["modules/*/ui/**/*.tsx", "components/**/*.tsx"],
+    include: ["{modules/*/ui,domain/*/ui,features}/**/*.tsx", "components/**/*.tsx"],
     exclude: ["components/archived/**"],
     violates: has(/["'>]\s*(Categoria\s+)?[Aa]rquivad[oa]\s*["'<]/),
   },
@@ -290,7 +252,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-017",
     id: "date-fns-in-ui",
     description: "`date-fns` ou `Intl.` direto em views/components de módulo",
-    include: ["modules/*/ui/{views,components}/**/*.{ts,tsx}"],
+    include: ["{modules/*/ui,domain/*/ui,features/*}/{views,blocks,components}/**/*.{ts,tsx}"],
     violates: has(/from\s+["']date-fns|\bIntl\./),
   },
   {
@@ -328,6 +290,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     include: [UI],
     violates: has(/from\s+["']@\/components\/actions\/drawer["']/),
   },
+  ...BOUNDARY_CHECKS,
 ];
 
 export const checkKey = (c: Pick<CodeCheck, "rule" | "id">): string => `${c.rule}/${c.id}`;
