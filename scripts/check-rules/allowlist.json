@@ -9,32 +9,15 @@
       "modules/installments/ui/components/installment-wizard/steps/review.step.tsx",
       "modules/installments/ui/themes/installment.themes.ts",
       "modules/installments/ui/views/adjust-installment-deadlines-modal/mobile/index.tsx",
-      "modules/movements/ui/components/movement-entry-list/item.tsx",
-      "modules/movements/ui/components/movement-entry-table/columns.tsx",
-      "modules/movements/ui/components/movement-entry/movement-entry-actions-drawer.tsx",
-      "modules/movements/ui/components/wallet-movements-actions-menu/header.tsx",
       "modules/operations/ui/components/operation-summary/summary-value.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/card-invoice-step/card-invoice-picker.tsx",
       "modules/recurrences/application/use-cases/get-recurrence-cycles.use-case.ts",
       "modules/recurrences/infra/mock/recurrence-cycles.mock.ts",
-      "modules/recurrences/ui/components/recurrence-cycle-list/index.tsx",
-      "modules/recurrences/ui/components/recurrence-cycle-list/list-item.tsx",
-      "modules/recurrences/ui/components/recurrence-cycle-navigator/date-range-drawer.tsx",
-      "modules/recurrences/ui/components/recurrence-cycle-navigator/date-range-popover.tsx",
-      "modules/recurrences/ui/components/recurrence-cycle-table/columns.tsx",
       "modules/recurrences/ui/components/recurrence-wizard/steps/review.step.tsx",
       "modules/recurrences/ui/hooks/use-recurrence-cycle-filters.ts",
-      "modules/wallets/ui/components/wallet-list/list-item.tsx",
       "modules/wallets/ui/components/wallet-table/columns.tsx",
       "modules/wallets/ui/views/wallet-profile/desktop/index.tsx",
       "modules/wallets/ui/views/wallet-profile/mobile/index.tsx"
-    ]
-  },
-  "DIR-ARQ-004/failure-raw-error-message": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/recurrences/application/use-cases/get-recurrence-cycles.use-case.ts",
-      "modules/recurrences/application/use-cases/get-recurrence-profile.use-case.ts"
     ]
   },
   "DIR-ARQ-005/access-denied-without-warn": {
@@ -121,27 +104,23 @@
   "DIR-ARQ-008/service-without-spec": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/agreements/application/services/civil-date.ts",
       "modules/cycles/application/services/cycle-detail.validator.ts",
       "modules/cycles/application/services/cycle-engine.registry.ts",
       "modules/cycles/application/services/cycle-horizon.calculator.ts",
       "modules/cycles/application/services/cycle-summary.policy.ts",
-      "modules/cycles/application/services/paginate.ts",
-      "modules/movements/application/services/wallet-movement-type.registry.ts"
+      "modules/cycles/application/services/paginate.ts"
     ]
   },
   "DIR-ARQ-009/early-return-in-queries-spec": {
     "reason": "legado conhecido",
     "refs": [
       "modules/installments/infra/repositories/installment-prisma.queries.spec.ts",
-      "modules/recurrences/infra/repositories/recurrence-prisma.queries.spec.ts",
-      "modules/wallets/infra/repositories/wallet-prisma.queries.spec.ts"
+      "modules/recurrences/infra/repositories/recurrence-prisma.queries.spec.ts"
     ]
   },
   "DIR-ARQ-012/mock-import": {
     "reason": "legado conhecido",
     "refs": [
-      "app/(private)/@modal/(.)operations/new/page.tsx",
       "app/(private)/installments/@modal/(.)create/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
       "app/(private)/recurrences/@modal/(.)create/page.tsx",
@@ -167,7 +146,6 @@
   "DIR-FE-001/page-imports-action": {
     "reason": "legado conhecido",
     "refs": [
-      "app/(private)/@modal/(.)operations/new/page.tsx",
       "app/(private)/cards/@modal/(.)[id]/edit/page.tsx",
       "app/(private)/cards/@modal/(.)archived/page.tsx",
       "app/(private)/cards/[id]/@modal/(.)adjust-deadlines/page.tsx",
@@ -264,8 +242,7 @@
       "modules/categories/ui/actions/create-category.action.ts",
       "modules/categories/ui/actions/update-category.action.ts",
       "modules/operations/ui/actions/execute-operation.action.ts",
-      "modules/recurrences/ui/actions/get-recurrence-cycles.action.ts",
-      "modules/recurrences/ui/actions/get-recurrence-profile.action.ts"
+      "modules/recurrences/ui/actions/get-recurrence-cycles.action.ts"
     ]
   },
   "DIR-FE-008/action-parse": {
@@ -279,9 +256,7 @@
     "refs": [
       "modules/categories/ui/actions/create-category.action.ts",
       "modules/categories/ui/actions/update-category.action.ts",
-      "modules/operations/ui/actions/execute-operation.action.ts",
-      "modules/recurrences/ui/actions/get-recurrence-cycles.action.ts",
-      "modules/recurrences/ui/actions/get-recurrence-profile.action.ts"
+      "modules/operations/ui/actions/execute-operation.action.ts"
     ]
   },
   "DIR-FE-009/revalidate-layout": {
@@ -368,11 +343,11 @@
       "modules/categories/ui/components/category-detail-header/index.tsx",
       "modules/categories/ui/views/categories-master/hooks/use-categories-master-list.ts",
       "modules/categories/ui/views/category-detail/index.tsx",
+      "modules/cycles/ui/components/horizon-navigator/date-range-drawer.tsx",
+      "modules/cycles/ui/components/horizon-navigator/date-range-popover.tsx",
       "modules/installments/ui/components/installment-values-form/preview-card.tsx",
       "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx",
       "modules/movements/ui/components/movement-filter/index.tsx",
-      "modules/recurrences/ui/components/recurrence-cycle-navigator/date-range-drawer.tsx",
-      "modules/recurrences/ui/components/recurrence-cycle-navigator/date-range-popover.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/day-month-picker.tsx"
     ]
   },
@@ -392,22 +367,6 @@
       "modules/cards/ui/views/adjust-card-limit-modal/desktop/index.tsx",
       "modules/cards/ui/views/adjust-card-limit-modal/mobile/index.tsx",
       "modules/cards/ui/views/adjust-card-limit-modal/types.ts",
-      "modules/cards/ui/views/card-profile/desktop/hook.ts",
-      "modules/cards/ui/views/card-profile/desktop/index.tsx",
-      "modules/cards/ui/views/card-profile/mobile/hook.ts",
-      "modules/cards/ui/views/card-profile/mobile/index.tsx",
-      "modules/cards/ui/views/card-profile/types.ts",
-      "modules/categories/ui/components/category-actions-drawer/index.tsx",
-      "modules/categories/ui/components/category-detail-header/index.tsx",
-      "modules/categories/ui/components/category-form/preview-card.tsx",
-      "modules/categories/ui/components/category-tree/category-tree-item.tsx",
-      "modules/categories/ui/components/category-wizard/steps/review.step.tsx",
-      "modules/cycles/ui/views/cycle-statement/desktop/hook.ts",
-      "modules/cycles/ui/views/cycle-statement/desktop/index.tsx",
-      "modules/cycles/ui/views/cycle-statement/hooks/use-cycle-movements-paginated.ts",
-      "modules/cycles/ui/views/cycle-statement/mobile/hook.ts",
-      "modules/cycles/ui/views/cycle-statement/mobile/index.tsx",
-      "modules/installments/ui/components/installment-avatar.tsx",
       "modules/installments/ui/components/installment-card-form/index.tsx",
       "modules/installments/ui/components/installment-filter/search-bar.tsx",
       "modules/installments/ui/components/installment-form/classification-fields.tsx",
@@ -417,20 +376,12 @@
       "modules/installments/ui/utils/installment-form.utils.ts",
       "modules/installments/ui/views/change-installment-card-modal/mobile/index.tsx",
       "modules/installments/ui/views/change-installment-category-modal/mobile/index.tsx",
-      "modules/operations/ui/components/entity-picker/index.tsx",
-      "modules/operations/ui/components/operation-summary/summary-card.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/base/amount-step/amount-card.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/intents/card-invoice-step/card-invoice-picker.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/color-field.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/desktop-form.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/icon-field.tsx",
-      "modules/recurrences/ui/components/recurrence-avatar.tsx",
-      "modules/recurrences/ui/components/recurrence-cycle-table/columns.tsx",
       "modules/recurrences/ui/components/recurrence-filter/search-bar.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/category-appearance-fields.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx",
-      "modules/recurrences/ui/components/recurrence-form/controls/entity-combobox.tsx",
-      "modules/recurrences/ui/components/recurrence-profile-card/index.tsx",
       "modules/recurrences/ui/components/recurrence-wizard/steps/new-entity.steps.tsx",
       "modules/recurrences/ui/utils/recurrence-form.utils.ts",
       "modules/recurrences/ui/views/adjust-recurrence-amount-modal/desktop/index.tsx",
@@ -438,12 +389,17 @@
       "modules/recurrences/ui/views/adjust-recurrence-amount-modal/types.ts",
       "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/desktop/index.tsx",
       "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/mobile/index.tsx",
-      "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/types.ts",
-      "modules/wallets/ui/views/wallet-profile/desktop/hook.ts",
-      "modules/wallets/ui/views/wallet-profile/desktop/index.tsx",
-      "modules/wallets/ui/views/wallet-profile/mobile/hook.ts",
-      "modules/wallets/ui/views/wallet-profile/mobile/index.tsx",
-      "modules/wallets/ui/views/wallet-profile/types.ts"
+      "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/types.ts"
+    ]
+  },
+  "DIR-FE-023/list-item-row": {
+    "reason": "legado conhecido",
+    "refs": [
+      "modules/cards/ui/components/archived-cards-list/index.tsx",
+      "modules/categories/ui/components/category-tree/category-tree-item.tsx",
+      "modules/categories/ui/components/category-tree/category-tree.tsx",
+      "modules/recurrences/ui/components/archived-recurrences-list/index.tsx",
+      "modules/wallets/ui/components/archived-wallets-list/index.tsx"
     ]
   }
 }

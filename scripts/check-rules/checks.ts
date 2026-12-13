@@ -307,6 +307,27 @@ export const CODE_CHECKS: CodeCheck[] = [
     include: [UI],
     violates: hasDeepCrossModuleUiImport,
   },
+  {
+    rule: "DIR-FE-023",
+    id: "list-item-row",
+    description: "Linha de lista com `@/components/list-item` (use `MobileListRow` de `@/components/mobile-list`)",
+    include: [UI],
+    violates: has(/from\s+["']@\/components\/list-item["']/),
+  },
+  {
+    rule: "DIR-FE-023",
+    id: "row-without-map",
+    description: "Componente com `<MobileListRow` sem o comentário `Linha × painel` (mapa da DIR-UX-012)",
+    include: [UI],
+    violates: (file) => /<MobileListRow\b/.test(file.content) && !/Linha × painel/.test(file.content),
+  },
+  {
+    rule: "DIR-FE-023",
+    id: "actions-drawer-in-module",
+    description: "`ActionsDrawer` em UI de módulo (gaveta de item é `EntityDrawer` + `DrawerHeader`)",
+    include: [UI],
+    violates: has(/from\s+["']@\/components\/actions\/drawer["']/),
+  },
 ];
 
 export const checkKey = (c: Pick<CodeCheck, "rule" | "id">): string => `${c.rule}/${c.id}`;

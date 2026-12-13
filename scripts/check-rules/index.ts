@@ -4,7 +4,7 @@
  *   npm run check:rules              # falha com violação nova ou item obsoleto na allowlist
  *   npm run check:rules -- --update  # regrava a allowlist com as violações atuais (só para legado)
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import {
@@ -17,12 +17,14 @@ import {
 } from "../lib/ratchet";
 import { listFiles, matchesGlob } from "../lib/glob";
 import { CODE_CHECKS, checkKey, type SourceFile } from "./checks";
+import { checkRuleLinks, type RuleFile } from "./rule-links";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const ALLOWLIST_PATH = fileURLToPath(new URL("./allowlist.json", import.meta.url));
 const ALLOWLIST_LABEL = "scripts/check-rules/allowlist.json";
 
 const SOURCE_ROOTS = ["app", "components", "hooks", "lib", "modules"];
+const RULES_DIR = ".agents/rules";
 
 function readAllowlist(): Allowlist {
   try {
@@ -30,6 +32,13 @@ function readAllowlist(): Allowlist {
   } catch {
     return {};
   }
+}
+
+function readRuleFiles(): RuleFile[] {
+  const dir = path.join(ROOT, RULES_DIR);
+  return readdirSync(dir, { recursive: true, encoding: "utf8" })
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => ({ name, content: readFileSync(path.join(dir, name), "utf8") }));
 }
 
 export function runChecks(): Finding[] {
@@ -76,7 +85,16 @@ function main(): number {
 
   const report = evaluateRatchet(checks, findings, allowlist);
   console.log(formatReport(report, ALLOWLIST_LABEL));
-  return isClean(report) ? 0 : 1;
+
+  const linkErrors = checkRuleLinks(readRuleFiles());
+  if (linkErrors.length > 0) {
+    console.log(`\nVínculos quebrados entre regras (${RULES_DIR}):`);
+    for (const error of linkErrors) console.log(`  - ${error}`);
+  } else {
+    console.log(`\nVínculos entre regras (${RULES_DIR}): ok`);
+  }
+
+  return isClean(report) && linkErrors.length === 0 ? 0 : 1;
 }
 
 process.exitCode = main();
