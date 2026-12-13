@@ -1,7 +1,8 @@
 import { MovementDirection } from "../../generated/prisma/enums";
-import { ClaimSeedFactory } from "../core/claim.factory";
 import { ENTRY_DESCRIPTIONS } from "../presets/scenario-keys";
-import type { SystemSeedFactory } from "../core/system.factory";
+import { acceptClaim, createClaimAccounts, openChildClaim, openRootClaim, payClaim, receiveClaim } from "../factories/claim.factory";
+import { createDirectEntry } from "../factories/entry.factory";
+import type { SeedPrisma } from "../types";
 import type { seedAnaScenario } from "./ana.scenario";
 import type { seedOtherUsersScenario } from "./others.scenario";
 import type { seedSharedSpacesScenario } from "./shared-spaces.scenario";
@@ -11,14 +12,13 @@ type OthersScenarioResult = Awaited<ReturnType<typeof seedOtherUsersScenario>>;
 type SharedSpacesScenarioResult = Awaited<ReturnType<typeof seedSharedSpacesScenario>>;
 
 export async function seedClaimsScenario(
-  factory: SystemSeedFactory,
+  prisma: SeedPrisma,
   data: {
     ana: AnaScenarioResult;
     others: OthersScenarioResult;
     sharedSpaces: SharedSpacesScenarioResult;
   }
 ) {
-  const claimFactory = new ClaimSeedFactory(factory.prisma);
   const { ana, others, sharedSpaces } = data;
   const { bruno, carla, diego, eduarda } = others;
 
@@ -26,7 +26,7 @@ export async function seedClaimsScenario(
   // ÁRVORE 1: BILATERAL SIMPLES (Ana credora -> Diego devedor) - R$ 150,00
   // Todas as pontas apontam para SUBCATEGORIAS (restaurantes)
   // =========================================================================
-  await ana.space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: ana.wallets.nubank.id,
     counterpartBalanceId: ana.subCategories.restaurantes.id,
     description: "Almoço Compartilhado Restaurante - Conta Diego",
@@ -35,13 +35,13 @@ export async function seedClaimsScenario(
     date: "2026-08-10T12:30:00Z",
   });
 
-  const claimAnaDiegoAccounts = await claimFactory.createClaimAccounts({
+  const claimAnaDiegoAccounts = await createClaimAccounts(prisma, {
     creditorContextId: ana.space.contextId,
     debtorContextId: diego.space.contextId,
     name: "Cobrança Almoço Diego",
   });
 
-  const entryOpeningAnaDiego = await claimFactory.openRootClaim({
+  const entryOpeningAnaDiego = await openRootClaim(prisma, {
     payableId: claimAnaDiegoAccounts.payable.id,
     receivableId: claimAnaDiegoAccounts.receivable.id,
     anchorCategoryId: ana.subCategories.restaurantes.id,
@@ -50,15 +50,12 @@ export async function seedClaimsScenario(
     date: "2026-08-10T14:00:00Z",
   });
 
-  const entryAcceptDiego = await claimFactory.acceptClaim({
+  const entryAcceptDiego = await acceptClaim(prisma, {
     payableId: claimAnaDiegoAccounts.payable.id,
     categoryDId: diego.subCategories.restaurantes.id,
-    amount: 15000,
-    description: "Aceite Cobrança Almoço Restaurante",
-    date: "2026-08-11T10:00:00Z",
   });
 
-  const entryPayDiego = await claimFactory.payClaim({
+  const entryPayDiego = await payClaim(prisma, {
     walletDId: diego.wallets.bradesco.id,
     payableId: claimAnaDiegoAccounts.payable.id,
     amount: 15000,
@@ -66,7 +63,7 @@ export async function seedClaimsScenario(
     date: "2026-08-12T15:00:00Z",
   });
 
-  const entryReceiveAna = await claimFactory.receiveClaim({
+  const entryReceiveAna = await receiveClaim(prisma, {
     receivableId: claimAnaDiegoAccounts.receivable.id,
     walletCId: ana.wallets.nubank.id,
     amount: 15000,
@@ -86,7 +83,7 @@ export async function seedClaimsScenario(
   // ÁRVORE 2: CASCATA COM REPASSE INTERMEDIÁRIO (Bruno -> Ana -> Carla) - R$ 300,00
   // O RECEIVABLE da Ana (contra Carla) aponta seu parentId para o PAYABLE da Ana (para Bruno)
   // =========================================================================
-  await bruno.space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: bruno.wallets.inter.id,
     counterpartBalanceId: bruno.subCategories.showsEventos.id,
     description: "Compra Ingressos Festival Música",
@@ -95,19 +92,19 @@ export async function seedClaimsScenario(
     date: "2026-08-15T10:00:00Z",
   });
 
-  const claimBrunoAnaAccounts = await claimFactory.createClaimAccounts({
+  const claimBrunoAnaAccounts = await createClaimAccounts(prisma, {
     creditorContextId: bruno.space.contextId,
     debtorContextId: ana.space.contextId,
     name: "Cobrança Ingressos Bruno-Ana",
   });
 
-  const claimAnaCarlaAccounts = await claimFactory.createClaimAccounts({
+  const claimAnaCarlaAccounts = await createClaimAccounts(prisma, {
     creditorContextId: ana.space.contextId,
     debtorContextId: carla.space.contextId,
     name: "Repasse Ingressos Ana-Carla",
   });
 
-  const entryOpeningBrunoAna = await claimFactory.openRootClaim({
+  const entryOpeningBrunoAna = await openRootClaim(prisma, {
     payableId: claimBrunoAnaAccounts.payable.id,
     receivableId: claimBrunoAnaAccounts.receivable.id,
     anchorCategoryId: bruno.subCategories.showsEventos.id,
@@ -117,7 +114,7 @@ export async function seedClaimsScenario(
   });
 
   // Ana repassa R$ 100,00 para Carla vinculando childReceivable.parentId = claimBrunoAnaAccounts.payable.id
-  const entryOpeningAnaCarla = await claimFactory.openChildClaim({
+  const entryOpeningAnaCarla = await openChildClaim(prisma, {
     childPayableId: claimAnaCarlaAccounts.payable.id,
     childReceivableId: claimAnaCarlaAccounts.receivable.id,
     parentPayableId: claimBrunoAnaAccounts.payable.id,
@@ -126,15 +123,12 @@ export async function seedClaimsScenario(
     date: "2026-08-15T14:00:00Z",
   });
 
-  const entryAcceptCarla = await claimFactory.acceptClaim({
+  const entryAcceptCarla = await acceptClaim(prisma, {
     payableId: claimAnaCarlaAccounts.payable.id,
     categoryDId: carla.subCategories.showsEventos.id,
-    amount: 10000,
-    description: "Aceite Repasse Ingresso Festival (Carla)",
-    date: "2026-08-16T09:00:00Z",
   });
 
-  const entryPayCarla = await claimFactory.payClaim({
+  const entryPayCarla = await payClaim(prisma, {
     walletDId: carla.wallets.santander.id,
     payableId: claimAnaCarlaAccounts.payable.id,
     amount: 10000,
@@ -142,15 +136,12 @@ export async function seedClaimsScenario(
     date: "2026-08-16T10:00:00Z",
   });
 
-  const entryAcceptAna = await claimFactory.acceptClaim({
+  const entryAcceptAna = await acceptClaim(prisma, {
     payableId: claimBrunoAnaAccounts.payable.id,
     categoryDId: ana.subCategories.cinemaShows.id,
-    amount: 20000,
-    description: "Aceite Cobrança Ingressos Festival (Ana)",
-    date: "2026-08-16T11:00:00Z",
   });
 
-  const entryPayAna = await claimFactory.payClaim({
+  const entryPayAna = await payClaim(prisma, {
     walletDId: ana.wallets.nubank.id,
     payableId: claimBrunoAnaAccounts.payable.id,
     amount: 20000,
@@ -158,7 +149,7 @@ export async function seedClaimsScenario(
     date: "2026-08-17T09:00:00Z",
   });
 
-  const entryReceiveAnaCarla = await claimFactory.receiveClaim({
+  const entryReceiveAnaCarla = await receiveClaim(prisma, {
     receivableId: claimAnaCarlaAccounts.receivable.id,
     walletCId: ana.wallets.nubank.id,
     amount: 10000,
@@ -174,7 +165,7 @@ export async function seedClaimsScenario(
     },
   });
 
-  const entryReceiveBrunoAna = await claimFactory.receiveClaim({
+  const entryReceiveBrunoAna = await receiveClaim(prisma, {
     receivableId: claimBrunoAnaAccounts.receivable.id,
     walletCId: bruno.wallets.inter.id,
     amount: 20000,
@@ -193,7 +184,7 @@ export async function seedClaimsScenario(
   // =========================================================================
   // ÁRVORE 3: COBRANÇA PENDENTE DE ACEITE (Ana -> Eduarda) - R$ 50,00
   // =========================================================================
-  await ana.space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: ana.wallets.nubank.id,
     counterpartBalanceId: ana.subCategories.deliveryPadaria.id,
     description: "Café da Tarde - Conta Eduarda",
@@ -202,13 +193,13 @@ export async function seedClaimsScenario(
     date: "2026-08-20T16:00:00Z",
   });
 
-  const claimAnaEduardaAccounts = await claimFactory.createClaimAccounts({
+  const claimAnaEduardaAccounts = await createClaimAccounts(prisma, {
     creditorContextId: ana.space.contextId,
     debtorContextId: eduarda.space.contextId,
     name: "Cobrança Café Eduarda",
   });
 
-  const entryOpeningAnaEduarda = await claimFactory.openRootClaim({
+  const entryOpeningAnaEduarda = await openRootClaim(prisma, {
     payableId: claimAnaEduardaAccounts.payable.id,
     receivableId: claimAnaEduardaAccounts.receivable.id,
     anchorCategoryId: ana.subCategories.deliveryPadaria.id,
@@ -226,13 +217,13 @@ export async function seedClaimsScenario(
   const condominioPayableId = family.agreements.condominioAgreement.id;
 
   // Rateio Membro 1: Casa Ana & Bruno -> Ana (R$ 725,00 - Quitado)
-  const rateioCondominioAnaAccounts = await claimFactory.createClaimAccounts({
+  const rateioCondominioAnaAccounts = await createClaimAccounts(prisma, {
     creditorContextId: family.space.contextId,
     debtorContextId: ana.space.contextId,
     name: "Rateio Condomínio Set/26 - Cota Ana",
   });
 
-  const entryOpenRateioAna = await claimFactory.openChildClaim({
+  const entryOpenRateioAna = await openChildClaim(prisma, {
     childPayableId: rateioCondominioAnaAccounts.payable.id,
     childReceivableId: rateioCondominioAnaAccounts.receivable.id,
     parentPayableId: condominioPayableId,
@@ -241,12 +232,12 @@ export async function seedClaimsScenario(
     date: "2026-09-02T09:00:00Z",
   });
 
-  await claimFactory.acceptClaim({
+  await acceptClaim(prisma, {
     payableId: rateioCondominioAnaAccounts.payable.id,
     categoryDId: ana.subCategories.condominio.id,
   });
 
-  await claimFactory.payClaim({
+  await payClaim(prisma, {
     walletDId: ana.wallets.nubank.id,
     payableId: rateioCondominioAnaAccounts.payable.id,
     amount: 72500,
@@ -254,7 +245,7 @@ export async function seedClaimsScenario(
     date: "2026-09-08T14:00:00Z",
   });
 
-  const entryReceiveRateioAna = await claimFactory.receiveClaim({
+  const entryReceiveRateioAna = await receiveClaim(prisma, {
     receivableId: rateioCondominioAnaAccounts.receivable.id,
     walletCId: family.wallets.contaConjunta.id,
     amount: 72500,
@@ -271,13 +262,13 @@ export async function seedClaimsScenario(
   });
 
   // Rateio Membro 2: Casa Ana & Bruno -> Bruno (R$ 725,00 - Aceito mas Ainda em Aberto)
-  const rateioCondominioBrunoAccounts = await claimFactory.createClaimAccounts({
+  const rateioCondominioBrunoAccounts = await createClaimAccounts(prisma, {
     creditorContextId: family.space.contextId,
     debtorContextId: bruno.space.contextId,
     name: "Rateio Condomínio Set/26 - Cota Bruno",
   });
 
-  const entryOpenRateioBruno = await claimFactory.openChildClaim({
+  const entryOpenRateioBruno = await openChildClaim(prisma, {
     childPayableId: rateioCondominioBrunoAccounts.payable.id,
     childReceivableId: rateioCondominioBrunoAccounts.receivable.id,
     parentPayableId: condominioPayableId,
@@ -286,7 +277,7 @@ export async function seedClaimsScenario(
     date: "2026-09-02T09:05:00Z",
   });
 
-  await claimFactory.acceptClaim({
+  await acceptClaim(prisma, {
     payableId: rateioCondominioBrunoAccounts.payable.id,
     categoryDId: bruno.subCategories.condominio.id,
   });
@@ -295,13 +286,13 @@ export async function seedClaimsScenario(
   // ÁRVORE 5 (Caso de Borda): COBRANÇA BILATERAL COM PAGAMENTO PARCIAL
   // Bruno cobra Ana R$ 120,00 de Churrasco; Ana paga R$ 50,00 e resta R$ 70,00 em aberto.
   // =========================================================================
-  const claimChurrascoBrunoAna = await claimFactory.createClaimAccounts({
+  const claimChurrascoBrunoAna = await createClaimAccounts(prisma, {
     creditorContextId: bruno.space.contextId,
     debtorContextId: ana.space.contextId,
     name: "Rateio Churrasco Fim de Semana",
   });
 
-  await claimFactory.openRootClaim({
+  await openRootClaim(prisma, {
     payableId: claimChurrascoBrunoAna.payable.id,
     receivableId: claimChurrascoBrunoAna.receivable.id,
     anchorCategoryId: bruno.subCategories.supermercado.id,
@@ -310,12 +301,12 @@ export async function seedClaimsScenario(
     date: "2026-09-20T12:00:00Z",
   });
 
-  await claimFactory.acceptClaim({
+  await acceptClaim(prisma, {
     payableId: claimChurrascoBrunoAna.payable.id,
     categoryDId: ana.subCategories.restaurantes.id,
   });
 
-  await claimFactory.payClaim({
+  await payClaim(prisma, {
     walletDId: ana.wallets.nubank.id,
     payableId: claimChurrascoBrunoAna.payable.id,
     amount: 5000,
@@ -323,7 +314,7 @@ export async function seedClaimsScenario(
     date: "2026-09-21T18:00:00Z",
   });
 
-  await claimFactory.receiveClaim({
+  await receiveClaim(prisma, {
     receivableId: claimChurrascoBrunoAna.receivable.id,
     walletCId: bruno.wallets.inter.id,
     amount: 5000,

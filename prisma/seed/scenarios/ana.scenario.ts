@@ -7,14 +7,20 @@ import {
 import { ANA_CATEGORY_TREE } from "../presets/categories.preset";
 import { ENTRY_DESCRIPTIONS } from "../presets/scenario-keys";
 import { USERS } from "../presets/users.preset";
-import type { SystemSeedFactory } from "../core/system.factory";
+import { createAccrual, createAgreement, createAgreements, createSettlement } from "../factories/agreement.factory";
+import { createCategoryTree } from "../factories/category.factory";
+import { createCreditCards } from "../factories/credit-card.factory";
+import { createDirectEntry, createSplitEntry, createTransfer, reverseEntry } from "../factories/entry.factory";
+import { createUser } from "../factories/user.factory";
+import { createWallets } from "../factories/wallet.factory";
+import type { SeedPrisma } from "../types";
 
-export async function seedAnaScenario(factory: SystemSeedFactory) {
+export async function seedAnaScenario(prisma: SeedPrisma, passwordHash: string) {
   console.log(
     "🚀 Populando cenário da Ana (Carteiras, Árvore de Subcategorias 2 Níveis, Contratos, Ciclos e Transações)..."
   );
 
-  const { party, space } = await factory.createUser(USERS.ana);
+  const space = await createUser(prisma, passwordHash, USERS.ana);
 
   // =========================================================================
   // 1. CARTEIRAS (6 carteiras cobrindo todos os cenários de UI)
@@ -26,7 +32,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     carteiraFisica,  // Dinheiro em espécie
     ricoCorretora,   // Carteira Vazia (R$ 0,00 -> Empty State)
     santanderAntigo, // Carteira Arquivada e com saldo negativo
-  ] = await space.addWallets([
+  ] = await createWallets(prisma, space, [
     {
       name: "Conta Nubank",
       createdAt: "2025-01-10T10:00:00Z",
@@ -68,7 +74,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   // 2. ÁRVORE DE CATEGORIAS (2 Níveis: Categoria Pai -> Subcategoria Folha)
   // Regra: Apenas 1 nível de subcategorias; TODAS as Entries e Agreements apontam para `sub.*`.
   // =========================================================================
-  const { roots: rootCategories, sub: subCategories } = await space.addCategoryTree(ANA_CATEGORY_TREE);
+  const { roots: rootCategories, sub: subCategories } = await createCategoryTree(prisma, space, ANA_CATEGORY_TREE);
 
   // =========================================================================
   // 3. CONTRATOS E OBRIGAÇÕES RECORRENTES (PAYABLE/RECEIVABLE + AGREEMENT + RULES)
@@ -87,7 +93,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     contratoAcademia,
     contratoAguaCorsan,
     contratoGeekBoxDia31,
-  ] = await space.addCommitmentAgreements([
+  ] = await createAgreements(prisma, space, [
     {
       // Caso 1: Contrato com linha do tempo completa (PAST, CURRENT e FUTURE agendada) e histórico de reajustes
       name: "Aluguel Apartamento",
@@ -225,7 +231,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   // =========================================================================
 
   // Caso de Borda: Compra histórica em subcategoria hoje arquivada
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.jogosArquivada.id,
     description: "Steam Summer Sale - Baldur's Gate 3 (Subcategoria Arquivada)",
@@ -235,7 +241,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Cenários de teste de carteira para subcategorias especiais (Split -> multiple, Fallbacks)
-  await space.addSplitDirectEntry({
+  await createSplitEntry(prisma, {
     balanceId: nubank.id,
     splits: [
       { categoryId: subCategories.supermercado.id, amount: 8000 },
@@ -246,7 +252,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-08-02T14:30:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.veterinarioVacinas.id,
     description: "Consulta Veterinária - Vacinação (Sem Appearance)",
@@ -255,7 +261,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-08-03T11:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.cursosIdiomas.id,
     description: "Curso Online de TypeScript Avançado (Ícone Inválido)",
@@ -265,7 +271,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Academia Agosto: dois ACCRUAL com subcategorias diferentes na mesma competência + SETTLEMENT -> multiple
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoAcademia.id,
     categoryBalanceId: subCategories.academiaFitness.id,
     description: "Mensalidade Academia (Provisão Inicial - Saúde)",
@@ -273,7 +279,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-08-15T08:00:00Z",
     competanceDate: "2026-08-15T00:00:00Z",
   });
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoAcademia.id,
     categoryBalanceId: subCategories.cinemaShows.id,
     description: "Evento Aulão Especial (Provisão Adicional - Lazer)",
@@ -281,7 +287,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-08-15T08:00:00Z",
     competanceDate: "2026-08-15T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: contratoAcademia.id,
     description: ENTRY_DESCRIPTIONS.academiaAgosto,
@@ -291,7 +297,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // --- AGOSTO / 2026 ---
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.salarioClt.id,
     description: ENTRY_DESCRIPTIONS.salarioAgosto,
@@ -302,7 +308,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Aluguel Agosto: ACCRUAL + SETTLEMENT (Quitado)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoAluguel.id,
     categoryBalanceId: subCategories.aluguel.id,
     description: ENTRY_DESCRIPTIONS.provisaoAluguelAgosto,
@@ -310,7 +316,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-08-05T08:00:00Z",
     competanceDate: "2026-08-05T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: contratoAluguel.id,
     description: ENTRY_DESCRIPTIONS.aluguelAgosto,
@@ -319,7 +325,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     competanceDate: "2026-08-05T00:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.supermercado.id,
     description: "Supermercado Carrefour - Compra Mensal",
@@ -329,7 +335,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Energia Agosto: ACCRUAL + SETTLEMENT (Quitado)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoEnergia.id,
     categoryBalanceId: subCategories.energiaGas.id,
     description: "Fatura Energia CEEE (08/2026)",
@@ -337,7 +343,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-08-10T08:00:00Z",
     competanceDate: "2026-08-03T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: contratoEnergia.id,
     description: "Conta de Energia CEEE Equatorial",
@@ -347,7 +353,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Internet Agosto: ACCRUAL + SETTLEMENT (Quitado)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoInternet.id,
     categoryBalanceId: subCategories.internetFibra.id,
     description: "Fatura Internet Fibra (08/2026)",
@@ -355,7 +361,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-08-12T08:00:00Z",
     competanceDate: "2026-08-05T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: contratoInternet.id,
     description: "Internet Fibra 600Mb",
@@ -364,7 +370,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     competanceDate: "2026-08-05T00:00:00Z",
   });
 
-  await space.addTransfer({
+  await createTransfer(prisma, {
     fromBalanceId: nubank.id,
     toBalanceId: reservaSelic.id,
     description: "Aporte Mensal Reserva de Emergência",
@@ -372,7 +378,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-08-15T15:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.cinemaShows.id,
     description: "Cinema Cinemark + Pipoca",
@@ -381,7 +387,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-08-18T20:30:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.combustivel.id,
     description: "Posto Ipiranga - Abastecimento Completo",
@@ -390,7 +396,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-08-21T17:45:00Z",
   });
 
-  const cobrancaDuplicadaAgo = await space.addDirectEntry({
+  const cobrancaDuplicadaAgo = await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.streamingApps.id,
     description: "Cobrança Duplicada - Apple Services",
@@ -398,7 +404,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     direction: MovementDirection.DEBIT,
     date: "2026-08-24T13:10:00Z",
   });
-  await space.reverseEntry({
+  await reverseEntry(prisma, {
     originalEntryId: cobrancaDuplicadaAgo.id,
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.streamingApps.id,
@@ -408,7 +414,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-08-25T10:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.deliveryPadaria.id,
     description: "iFood - Sushi Delivery",
@@ -418,7 +424,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // --- SETEMBRO / 2026 ---
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.dividendosRendimentos.id,
     description: "Dividendos FIIs (MXRF11 e HGLG11)",
@@ -427,7 +433,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-02T11:30:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.salarioClt.id,
     description: "Salário Mensal - Tech Corp (Setembro)",
@@ -437,7 +443,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Aluguel Setembro: ACCRUAL + SETTLEMENT (Quitado)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoAluguel.id,
     categoryBalanceId: subCategories.aluguel.id,
     description: "Provisão Aluguel Apartamento (09/2026)",
@@ -445,7 +451,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-09-05T08:00:00Z",
     competanceDate: "2026-09-05T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: contratoAluguel.id,
     description: "Aluguel Apartamento (Setembro)",
@@ -455,7 +461,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Energia Setembro: ACCRUAL + SETTLEMENT (Quitado)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoEnergia.id,
     categoryBalanceId: subCategories.energiaGas.id,
     description: "Fatura Energia CEEE (09/2026)",
@@ -463,7 +469,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-09-10T08:00:00Z",
     competanceDate: "2026-09-03T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: contratoEnergia.id,
     description: "Conta de Energia CEEE Equatorial (Setembro)",
@@ -473,7 +479,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Unimed Setembro (Pago pelo Itaú)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoUnimed.id,
     categoryBalanceId: subCategories.planoSaude.id,
     description: "Mensalidade Unimed (09/2026)",
@@ -481,7 +487,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-09-10T08:00:00Z",
     competanceDate: "2026-09-01T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: itau.id,
     commitmentBalanceId: contratoUnimed.id,
     description: "Plano de Saúde Unimed",
@@ -491,7 +497,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Caso de Borda (OVERPAID): Água CORSAN Setembro (Provisão R$ 85,00, Pago R$ 100,00)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoAguaCorsan.id,
     categoryBalanceId: subCategories.aguaSaneamento.id,
     description: "Fatura Água CORSAN (09/2026)",
@@ -499,7 +505,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-09-18T08:00:00Z",
     competanceDate: "2026-09-05T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: contratoAguaCorsan.id,
     description: "Pagamento Água CORSAN (Pago a Maior R$ 100,00)",
@@ -509,7 +515,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Condomínio Setembro: APENAS ACCRUAL sem pagamento (Gera status OVERDUE)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoCondominio.id,
     categoryBalanceId: subCategories.condominio.id,
     description: "Taxa Condominial Solar das Flores (09/2026)",
@@ -519,7 +525,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Caso de Borda (Clamping dia 31 -> 30/09): Geek Box Setembro
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoGeekBoxDia31.id,
     categoryBalanceId: subCategories.clubesAssinatura.id,
     description: "Mensalidade Geek Box (09/2026 - Clamping Dia 30)",
@@ -527,7 +533,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-09-30T08:00:00Z",
     competanceDate: "2026-09-20T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: contratoGeekBoxDia31.id,
     description: "Pagamento Geek Box (Setembro)",
@@ -536,7 +542,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     competanceDate: "2026-09-20T00:00:00Z",
   });
 
-  await space.addTransfer({
+  await createTransfer(prisma, {
     fromBalanceId: nubank.id,
     toBalanceId: carteiraFisica.id,
     description: "Saque Banco24Horas para Carteira Física",
@@ -544,7 +550,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-07T16:20:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.deliveryPadaria.id,
     description: "Padaria & Confeitaria Colonial",
@@ -553,7 +559,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-10T08:40:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.uberTransporte.id,
     description: "Uber Viagens - Semana",
@@ -562,7 +568,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-12T22:10:00Z",
   });
 
-  await space.addTransfer({
+  await createTransfer(prisma, {
     fromBalanceId: itau.id,
     toBalanceId: nubank.id,
     description: "Transferência Pix Recebida - Conta Itaú",
@@ -570,7 +576,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-14T19:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.farmacia.id,
     description: "Farmácia Panvel - Medicamentos",
@@ -579,7 +585,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-16T12:45:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.streamingApps.id,
     description: "Assinatura Netflix & Spotify Duo",
@@ -588,7 +594,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-18T07:30:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.freelance.id,
     description: "Recebimento Freelance UI/UX Design",
@@ -597,7 +603,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-20T14:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.combustivel.id,
     description: "Posto Shell - Combustível",
@@ -606,7 +612,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-22T17:35:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.dividendosRendimentos.id,
     description: "Rendimento Automático CDI (100% CDI)",
@@ -615,7 +621,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-24T08:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     description: "Ajuste de Conciliação Bancária",
     amount: 1520,
@@ -624,7 +630,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-25T18:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.restaurantes.id,
     description: "Restaurante Outback Steakhouse",
@@ -633,7 +639,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-27T21:10:00Z",
   });
 
-  const compraFone = await space.addDirectEntry({
+  const compraFone = await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.comprasHobbies.id,
     description: "Compra Loja FastShop - Fone Bluetooth",
@@ -641,7 +647,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     direction: MovementDirection.DEBIT,
     date: "2026-09-28T16:20:00Z",
   });
-  await space.reverseEntry({
+  await reverseEntry(prisma, {
     originalEntryId: compraFone.id,
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.comprasHobbies.id,
@@ -652,7 +658,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // --- OUTUBRO / 2026 ---
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.salarioClt.id,
     description: "Salário Mensal - Tech Corp (Outubro)",
@@ -662,7 +668,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Aluguel Outubro: ACCRUAL + SETTLEMENT (Quitado antecipadamente dia 02/10)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoAluguel.id,
     categoryBalanceId: subCategories.aluguel.id,
     description: "Provisão Aluguel Apartamento (10/2026)",
@@ -670,7 +676,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-10-05T08:00:00Z",
     competanceDate: "2026-10-05T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: contratoAluguel.id,
     description: "Aluguel Apartamento (Outubro)",
@@ -680,7 +686,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Lançamento com estorno no ciclo de Outubro
-  const taxaExtraAluguel = await space.addAccrual({
+  const taxaExtraAluguel = await createAccrual(prisma, {
     commitmentBalanceId: contratoAluguel.id,
     categoryBalanceId: subCategories.aluguel.id,
     description: "Taxa Extraordinária de Reforma (Lançamento Indevido)",
@@ -688,7 +694,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-10-05T08:00:00Z",
     competanceDate: "2026-10-05T00:00:00Z",
   });
-  await space.reverseEntry({
+  await reverseEntry(prisma, {
     originalEntryId: taxaExtraAluguel.id,
     balanceId: contratoAluguel.id,
     counterpartBalanceId: subCategories.aluguel.id,
@@ -700,7 +706,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Unimed Outubro: ACCRUAL + SETTLEMENT PARCIAL (Gera status PARTIAL)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoUnimed.id,
     categoryBalanceId: subCategories.planoSaude.id,
     description: "Mensalidade Unimed (10/2026)",
@@ -708,7 +714,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     dueDate: "2026-10-10T08:00:00Z",
     competanceDate: "2026-10-01T00:00:00Z",
   });
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: itau.id,
     commitmentBalanceId: contratoUnimed.id,
     description: "Pagamento Parcial Mensalidade Unimed (50%)",
@@ -718,7 +724,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Energia Outubro: APENAS ACCRUAL (Em aberto)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoEnergia.id,
     categoryBalanceId: subCategories.energiaGas.id,
     description: "Fatura Energia CEEE (10/2026) - Em Aberto",
@@ -728,7 +734,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Ciclo Internet Outubro: APENAS ACCRUAL (Em aberto)
-  await space.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: contratoInternet.id,
     categoryBalanceId: subCategories.internetFibra.id,
     description: "Fatura Internet Fibra (10/2026) - Em Aberto",
@@ -737,7 +743,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     competanceDate: "2026-10-05T00:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: nubank.id,
     counterpartBalanceId: subCategories.supermercado.id,
     description: ENTRY_DESCRIPTIONS.paoDeAcucar,
@@ -746,7 +752,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-10-03T19:45:00Z",
   });
 
-  await space.addTransfer({
+  await createTransfer(prisma, {
     fromBalanceId: nubank.id,
     toBalanceId: reservaSelic.id,
     description: "Transferência para Reserva de Emergência",
@@ -757,7 +763,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   // =========================================================================
   // 5. TRANSAÇÕES EXTRAS NAS DEMAIS CARTEIRAS (Itaú e Carteira Física)
   // =========================================================================
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: itau.id,
     counterpartBalanceId: subCategories.restituicaoReembolsos.id,
     description: "Restituição Imposto de Renda (Lote 4)",
@@ -766,7 +772,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-30T09:00:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: carteiraFisica.id,
     counterpartBalanceId: subCategories.supermercado.id,
     description: "Feira Livre de Domingo (Hortifruti)",
@@ -775,7 +781,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     date: "2026-09-13T10:30:00Z",
   });
 
-  await space.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: carteiraFisica.id,
     counterpartBalanceId: subCategories.estacionamentoPedagio.id,
     description: "Estacionamento Centro",
@@ -787,7 +793,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   // =========================================================================
   // 6. CARTÕES DE CRÉDITO (Com regras versionadas e casos de borda de virada de ano)
   // =========================================================================
-  const [cartaoUltravioleta] = await space.addCreditCards([
+  const [cartaoUltravioleta] = await createCreditCards(prisma, space, [
     {
       name: "Nubank Ultravioleta Mastercard Black",
       limit: 3500000,
@@ -882,7 +888,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   ]);
 
   // Despesa no cartão com múltiplas subcategorias (Split de cartão -> kind: multiple)
-  await space.addSplitDirectEntry({
+  await createSplitEntry(prisma, {
     balanceId: cartaoUltravioleta.id,
     splits: [
       { categoryId: subCategories.supermercado.id, amount: 9500 },
@@ -894,7 +900,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Despesa no cartão com estorno subsequente (REVERSAL de cartão)
-  const compraCartaoEstornada = await space.addDirectEntry({
+  const compraCartaoEstornada = await createDirectEntry(prisma, {
     balanceId: cartaoUltravioleta.id,
     counterpartBalanceId: subCategories.cinemaShows.id,
     description: "Ingresso Show Internacional - Lote Promocional",
@@ -902,7 +908,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     direction: MovementDirection.DEBIT,
     date: "2026-08-20T14:00:00Z",
   });
-  await space.reverseEntry({
+  await reverseEntry(prisma, {
     originalEntryId: compraCartaoEstornada.id,
     balanceId: cartaoUltravioleta.id,
     counterpartBalanceId: subCategories.cinemaShows.id,
@@ -913,7 +919,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   // Pagamentos de Fatura (SETTLEMENT de saldo CREDIT -> kind: credit-settlement)
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: cartaoUltravioleta.id,
     description: ENTRY_DESCRIPTIONS.faturaAgosto,
@@ -922,7 +928,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     competanceDate: "2026-08-28T00:00:00Z",
   });
 
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: cartaoUltravioleta.id,
     description: "Pagamento de Fatura Nubank Ultravioleta (Setembro)",
@@ -944,7 +950,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
 
   // Em fatura: 4x de R$ 250,00 no cartão Ultravioleta (regra vigente: fecha dia 3, vence dia 10)
   const notebookParcelas = [25000, 25000, 25000, 25000];
-  const parcelamentoNotebook = await space.addCommitmentAgreement({
+  const parcelamentoNotebook = await createAgreement(prisma, space, {
     name: "Notebook Dell XPS (4x na fatura)",
     balanceType: BalanceType.INSTALLMENT,
     categoryId: subCategories.comprasHobbies.id,
@@ -956,14 +962,14 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   for (const [k, amount] of notebookParcelas.entries()) {
     const date = parcelaDate("2026-12-10T12:00:00Z", k);
     const description = `Notebook Dell XPS (${k + 1}/${notebookParcelas.length})`;
-    await space.addAccrual({
+    await createAccrual(prisma, {
       commitmentBalanceId: parcelamentoNotebook.id,
       categoryBalanceId: subCategories.comprasHobbies.id,
       description,
       amount,
       dueDate: date,
     });
-    await space.addTransfer({
+    await createTransfer(prisma, {
       fromBalanceId: cartaoUltravioleta.id,
       toBalanceId: parcelamentoNotebook.id,
       description,
@@ -974,7 +980,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
 
   // Mês a mês: curso em 3x de R$ 400,00 pagos pela carteira (a 1ª parcela já foi paga)
   const cursoParcelas = [40000, 40000, 40000];
-  const parcelamentoCurso = await space.addCommitmentAgreement({
+  const parcelamentoCurso = await createAgreement(prisma, space, {
     name: "Curso de Inglês (3x mês a mês)",
     balanceType: BalanceType.INSTALLMENT,
     categoryId: subCategories.cursosIdiomas.id,
@@ -984,7 +990,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
     amountEntries: [{ amount: 40000, effectiveAt: "2026-11-20", reason: "Valor da parcela" }],
   });
   for (const [k, amount] of cursoParcelas.entries()) {
-    await space.addAccrual({
+    await createAccrual(prisma, {
       commitmentBalanceId: parcelamentoCurso.id,
       categoryBalanceId: subCategories.cursosIdiomas.id,
       description: `Curso de Inglês (${k + 1}/${cursoParcelas.length})`,
@@ -992,7 +998,7 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
       dueDate: parcelaDate("2026-11-20T12:00:00Z", k),
     });
   }
-  await space.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: nubank.id,
     commitmentBalanceId: parcelamentoCurso.id,
     description: "Pagamento Curso de Inglês (1/3)",
@@ -1002,7 +1008,6 @@ export async function seedAnaScenario(factory: SystemSeedFactory) {
   });
 
   return {
-    party,
     space,
     wallets: { nubank, itau, reservaSelic, carteiraFisica, ricoCorretora, santanderAntigo },
     cards: { cartaoUltravioleta },

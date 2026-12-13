@@ -1,3 +1,4 @@
+import { DEFAULT_CATEGORY_TREE } from "../presets/categories.preset";
 import {
   BalanceType,
   ContextMemberRole,
@@ -7,7 +8,14 @@ import {
   MovementDirection,
 } from "../../generated/prisma/enums";
 import { FAMILY_CONTEXT_NAME } from "../presets/scenario-keys";
-import type { SystemSeedFactory } from "../core/system.factory";
+import { createAccrual, createAgreement, createSettlement } from "../factories/agreement.factory";
+import { createCategoryTree } from "../factories/category.factory";
+import { addMember, createSharedContext } from "../factories/context.factory";
+import { createCreditCard } from "../factories/credit-card.factory";
+import { createDependent } from "../factories/dependent.factory";
+import { createDirectEntry } from "../factories/entry.factory";
+import { createWallet } from "../factories/wallet.factory";
+import type { SeedPrisma } from "../types";
 
 interface SharedSpacesParticipants {
   anaId: number;
@@ -18,7 +26,7 @@ interface SharedSpacesParticipants {
 }
 
 export async function seedSharedSpacesScenario(
-  factory: SystemSeedFactory,
+  prisma: SeedPrisma,
   users: SharedSpacesParticipants
 ) {
   console.log("🤝 Populando contextos compartilhados, membros e obrigações de grupo...");
@@ -26,56 +34,56 @@ export async function seedSharedSpacesScenario(
   // =========================================================================
   // CENÁRIO 1: "Casa Ana & Bruno" (Gestão Familiar + Rateio de Condomínio)
   // =========================================================================
-  const familySpace = await factory.createSpace(users.anaId, FAMILY_CONTEXT_NAME);
+  const familySpace = await createSharedContext(prisma, users.anaId, FAMILY_CONTEXT_NAME);
 
-  await familySpace.addMember({
+  await addMember(prisma, familySpace, {
     partyId: users.brunoId,
     role: ContextMemberRole.ADMIN,
     status: ContextMemberStatus.ACTIVE,
     invitedByPartyId: users.anaId,
   });
 
-  const lucasDependent = await factory.createDependent(users.anaId, {
+  const lucasDependent = await createDependent(prisma, users.anaId, {
     name: "Lucas Souza Lima",
     birthDate: "2016-05-20",
   });
-  await familySpace.addMember({
+  await addMember(prisma, familySpace, {
     partyId: lucasDependent.id,
     role: ContextMemberRole.DEPENDENT,
     status: ContextMemberStatus.ACTIVE,
     invitedByPartyId: users.anaId,
   });
 
-  await familySpace.addMember({
+  await addMember(prisma, familySpace, {
     partyId: users.carlaId,
     role: ContextMemberRole.MEMBER,
     status: ContextMemberStatus.PENDING,
     invitedByPartyId: users.brunoId,
   });
 
-  await familySpace.addMember({
+  await addMember(prisma, familySpace, {
     partyId: users.diegoId,
     role: ContextMemberRole.MEMBER,
     status: ContextMemberStatus.REMOVED,
     invitedByPartyId: users.anaId,
   });
 
-  const contaConjunta = await familySpace.addWallet({
+  const contaConjunta = await createWallet(prisma, familySpace, {
     name: "Conta Conjunta Itaú",
     initialBalance: { amount: 850000, date: "2026-09-01T10:00:00Z" },
   });
 
-  await familySpace.addWallet({
+  await createWallet(prisma, familySpace, {
     name: "Reserva Reforma da Sala",
     type: BalanceType.RESERVE,
     initialBalance: { amount: 1200000, date: "2026-09-01T10:05:00Z" },
   });
 
-  const familyCategories = await familySpace.addDefaultCategoryTree();
+  const familyCategories = await createCategoryTree(prisma, familySpace, DEFAULT_CATEGORY_TREE);
 
   // Obrigação original a pagar do grupo (PAYABLE ancorado na subcategoria Condomínio)
   // Será rateada entre Ana e Bruno em claims.scenario.ts via parentId!
-  const condominioAgreement = await familySpace.addCommitmentAgreement({
+  const condominioAgreement = await createAgreement(prisma, familySpace, {
     name: "Condomínio Edifício Solar",
     categoryId: familyCategories.sub.condominio.id,
     amount: 145000,
@@ -85,7 +93,7 @@ export async function seedSharedSpacesScenario(
     ],
   });
 
-  await familySpace.addAccrual({
+  await createAccrual(prisma, {
     commitmentBalanceId: condominioAgreement.id,
     categoryBalanceId: familyCategories.sub.condominio.id,
     description: "Taxa Condominial Setembro/2026",
@@ -94,7 +102,7 @@ export async function seedSharedSpacesScenario(
     competanceDate: "2026-09-01T00:00:00Z",
   });
 
-  await familySpace.addSettlement({
+  await createSettlement(prisma, {
     walletBalanceId: contaConjunta.id,
     commitmentBalanceId: condominioAgreement.id,
     description: "Pagamento Condomínio Setembro",
@@ -103,7 +111,7 @@ export async function seedSharedSpacesScenario(
     competanceDate: "2026-09-01T00:00:00Z",
   });
 
-  await familySpace.addCreditCard({
+  await createCreditCard(prisma, familySpace, {
     name: "Cartão Família C6 Carbon",
     limit: 2000000,
     closingDay: 10,
@@ -121,11 +129,11 @@ export async function seedSharedSpacesScenario(
   // =========================================================================
   // CENÁRIO 2: "Viagem Bariloche 2026" (Grupo de Amigos)
   // =========================================================================
-  const tripSpace = await factory.createSpace(users.carlaId, "Viagem Bariloche 2026");
+  const tripSpace = await createSharedContext(prisma, users.carlaId, "Viagem Bariloche 2026");
 
   await Promise.all(
     [users.anaId, users.brunoId, users.diegoId].map((friendId) =>
-      tripSpace.addMember({
+      addMember(prisma, tripSpace, {
         partyId: friendId,
         role: ContextMemberRole.MEMBER,
         status: ContextMemberStatus.ACTIVE,
@@ -134,21 +142,21 @@ export async function seedSharedSpacesScenario(
     )
   );
 
-  await tripSpace.addMember({
+  await addMember(prisma, tripSpace, {
     partyId: users.eduardaId,
     role: ContextMemberRole.MEMBER,
     status: ContextMemberStatus.PENDING,
     invitedByPartyId: users.carlaId,
   });
 
-  const caixinhaViagem = await tripSpace.addWallet({
+  const caixinhaViagem = await createWallet(prisma, tripSpace, {
     name: "Caixinha Coletiva Wise",
     initialBalance: { amount: 600000, date: "2026-09-15T14:00:00Z" },
   });
 
-  const tripCategories = await tripSpace.addDefaultCategoryTree();
+  const tripCategories = await createCategoryTree(prisma, tripSpace, DEFAULT_CATEGORY_TREE);
 
-  await tripSpace.addDirectEntry({
+  await createDirectEntry(prisma, {
     balanceId: caixinhaViagem.id,
     counterpartBalanceId: tripCategories.sub.viagens.id,
     description: "Sinal Chalé Airbnb (4 diárias)",
@@ -161,24 +169,24 @@ export async function seedSharedSpacesScenario(
   // =========================================================================
   // CENÁRIO 3: "República & Rateio" (Diego OWNER -> Ana PENDING)
   // =========================================================================
-  const repSpace = await factory.createSpace(users.diegoId, "República & Rateio");
+  const repSpace = await createSharedContext(prisma, users.diegoId, "República & Rateio");
 
-  await repSpace.addMember({
+  await addMember(prisma, repSpace, {
     partyId: users.eduardaId,
     role: ContextMemberRole.ADMIN,
     status: ContextMemberStatus.ACTIVE,
   });
 
-  await repSpace.addMember({
+  await addMember(prisma, repSpace, {
     partyId: users.anaId,
     role: ContextMemberRole.MEMBER,
     status: ContextMemberStatus.PENDING,
     invitedByPartyId: users.diegoId,
   });
 
-  await repSpace.addDefaultCategoryTree();
+  await createCategoryTree(prisma, repSpace, DEFAULT_CATEGORY_TREE);
 
-  await repSpace.addWallet({
+  await createWallet(prisma, repSpace, {
     name: "Fundo Luz, Água e Fibra",
     initialBalance: { amount: 42000, date: "2026-09-20T09:00:00Z" },
   });

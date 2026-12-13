@@ -1,20 +1,25 @@
+import { DEFAULT_CATEGORY_TREE } from "../presets/categories.preset";
 import { USERS } from "../presets/users.preset";
-import type { SystemSeedFactory } from "../core/system.factory";
+import { createCategoryTree } from "../factories/category.factory";
+import { createCreditCard, createCreditCards } from "../factories/credit-card.factory";
+import { createUser } from "../factories/user.factory";
+import { createWallets } from "../factories/wallet.factory";
+import type { SeedPrisma } from "../types";
 
-export async function seedOtherUsersScenario(factory: SystemSeedFactory) {
+export async function seedOtherUsersScenario(prisma: SeedPrisma, passwordHash: string) {
   console.log("👥 Populando cenários de Bruno, Carla, Diego e Eduarda (com árvores de subcategorias)...");
 
   // ==========================================
   // Bruno
   // ==========================================
-  const bruno = await factory.createUser(USERS.bruno);
-  const brunoCatTree = await bruno.space.addDefaultCategoryTree();
-  const [brunoInter, brunoPicPay] = await bruno.space.addWallets([
+  const bruno = await createUser(prisma, passwordHash, USERS.bruno);
+  const brunoCatTree = await createCategoryTree(prisma, bruno, DEFAULT_CATEGORY_TREE);
+  const [brunoInter, brunoPicPay] = await createWallets(prisma, bruno, [
     { name: "Banco Inter", initialBalance: { amount: 320000, date: "2026-09-02T11:00:00Z" } },
     { name: "PicPay", initialBalance: { amount: 45000 } },
   ]);
 
-  await bruno.space.addCreditCards([
+  await createCreditCards(prisma, bruno, [
     {
       name: "Inter Mastercard Black",
       limit: 2000000,
@@ -48,15 +53,15 @@ export async function seedOtherUsersScenario(factory: SystemSeedFactory) {
   // ==========================================
   // Carla
   // ==========================================
-  const carla = await factory.createUser(USERS.carla);
-  const carlaCatTree = await carla.space.addDefaultCategoryTree();
-  const [carlaSantander, carlaC6, carlaDinheiro] = await carla.space.addWallets([
+  const carla = await createUser(prisma, passwordHash, USERS.carla);
+  const carlaCatTree = await createCategoryTree(prisma, carla, DEFAULT_CATEGORY_TREE);
+  const [carlaSantander, carlaC6, carlaDinheiro] = await createWallets(prisma, carla, [
     { name: "Conta Santander", initialBalance: { amount: 610000, date: "2026-09-12T16:20:00Z" } },
     { name: "C6 Bank", initialBalance: { amount: 125000, date: "2026-09-15T08:00:00Z" } },
     { name: "Dinheiro em Espécie" },
   ]);
 
-  await carla.space.addCreditCards([
+  await createCreditCards(prisma, carla, [
     {
       name: "Santander SX Visa Gold",
       limit: 800000,
@@ -82,14 +87,14 @@ export async function seedOtherUsersScenario(factory: SystemSeedFactory) {
   // ==========================================
   // Diego
   // ==========================================
-  const diego = await factory.createUser(USERS.diego);
-  const diegoCatTree = await diego.space.addDefaultCategoryTree();
-  const [diegoBradesco, diegoMercadoPago] = await diego.space.addWallets([
+  const diego = await createUser(prisma, passwordHash, USERS.diego);
+  const diegoCatTree = await createCategoryTree(prisma, diego, DEFAULT_CATEGORY_TREE);
+  const [diegoBradesco, diegoMercadoPago] = await createWallets(prisma, diego, [
     { name: "Conta Bradesco", initialBalance: { amount: 185000, date: "2026-09-18T13:45:00Z" } },
     { name: "Mercado Pago", initialBalance: { amount: 78000, date: "2026-09-20T19:00:00Z" } },
   ]);
 
-  await diego.space.addCreditCard({
+  await createCreditCard(prisma, diego, {
     name: "Bradesco Like Visa",
     limit: 1500000,
     closingDay: 20,
@@ -107,34 +112,34 @@ export async function seedOtherUsersScenario(factory: SystemSeedFactory) {
   // ==========================================
   // Eduarda
   // ==========================================
-  const eduarda = await factory.createUser(USERS.eduarda);
-  const eduardaCatTree = await eduarda.space.addDefaultCategoryTree();
-  const [eduardaNubank, eduardaCaixa] = await eduarda.space.addWallets([
+  const eduarda = await createUser(prisma, passwordHash, USERS.eduarda);
+  const eduardaCatTree = await createCategoryTree(prisma, eduarda, DEFAULT_CATEGORY_TREE);
+  const [eduardaNubank, eduardaCaixa] = await createWallets(prisma, eduarda, [
     { name: "Conta Nubank", initialBalance: { amount: 95000, date: "2026-09-22T10:10:00Z" } },
     { name: "Caixa Econômica", initialBalance: { amount: 210000, date: "2026-09-25T15:00:00Z" } },
   ]);
 
   return {
     bruno: {
-      ...bruno,
+      space: bruno,
       wallets: { inter: brunoInter, picPay: brunoPicPay },
       subCategories: brunoCatTree.sub,
       rootCategories: brunoCatTree.roots,
     },
     carla: {
-      ...carla,
+      space: carla,
       wallets: { santander: carlaSantander, c6: carlaC6, dinheiro: carlaDinheiro },
       subCategories: carlaCatTree.sub,
       rootCategories: carlaCatTree.roots,
     },
     diego: {
-      ...diego,
+      space: diego,
       wallets: { bradesco: diegoBradesco, mercadoPago: diegoMercadoPago },
       subCategories: diegoCatTree.sub,
       rootCategories: diegoCatTree.roots,
     },
     eduarda: {
-      ...eduarda,
+      space: eduarda,
       wallets: { nubank: eduardaNubank, caixa: eduardaCaixa },
       subCategories: eduardaCatTree.sub,
       rootCategories: eduardaCatTree.roots,
