@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { decryptToken } from '@/lib/server/jwt'
-import { SESSION_COOKIE_NAME } from '@/lib/server/session'
+import { decryptToken, SESSION_COOKIE_NAME as NOME_DO_COOKIE } from '@/lib/server/jwt'
 
 const ROTAS_PUBLICAS = new Set(['/login', '/signup'])
-const NOME_DO_COOKIE = SESSION_COOKIE_NAME
 
 export class AuthMiddlewareGuard {
     static async handle(request: NextRequest): Promise<NextResponse> {

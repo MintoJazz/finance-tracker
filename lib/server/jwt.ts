@@ -1,6 +1,8 @@
 import { SignJWT, jwtVerify } from "jose";
 import type { Session } from "@/types/session.types";
 
+export const SESSION_COOKIE_NAME = "session_token";
+
 const SECRET_KEY = new TextEncoder().encode(
   process.env.JWT_SECRET || "chave-secreta-temporaria-para-desenvolvimento-local",
 );

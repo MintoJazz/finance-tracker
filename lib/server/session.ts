@@ -1,8 +1,6 @@
 import { cookies } from "next/headers";
 import type { Session } from "@/types/session.types";
-import { decryptToken, encryptToken } from "./jwt";
-
-export const SESSION_COOKIE_NAME = "session_token";
+import { decryptToken, encryptToken, SESSION_COOKIE_NAME } from "./jwt";
 
 export async function createSession(partyId: number, contextId: number): Promise<void> {
   const cookieStore = await cookies();
