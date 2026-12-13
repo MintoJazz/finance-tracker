@@ -1,5 +1,5 @@
 /** Contrato (`Balance` + `Agreement` + regras de ciclo + valores) e os lançamentos dele. */
-import { civilToUtcDate } from "@/lib/civil-date";
+import { civilToLocalNoon, civilToUtcDate } from "@/lib/civil-date";
 import { BalanceType, CycleFrequency, EntryType } from "../../generated/prisma/enums";
 import type { SeedPrisma } from "../types";
 import { createEntry, credit, debit, entryDates } from "./entry.factory";
@@ -42,7 +42,8 @@ export interface AgreementInput {
 export function buildAmountEntry(input: AmountEntryInput, defaultReason: string) {
   return {
     amount: input.amount,
-    effectiveAt: civilToUtcDate(input.effectiveAt),
+    // `effectiveAt` é `DateTime`: meio-dia local, para o dia civil não virar na leitura.
+    effectiveAt: civilToLocalNoon(input.effectiveAt),
     reason: input.reason ?? defaultReason,
   };
 }
@@ -140,7 +141,7 @@ export function addAmountDelta(
     data: {
       agreementId: input.balanceId,
       amount: input.amount,
-      effectiveAt: civilToUtcDate(input.effectiveAt),
+      effectiveAt: civilToLocalNoon(input.effectiveAt),
       reason: input.reason,
     },
   });

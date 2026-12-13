@@ -1,5 +1,5 @@
 /** Cartão (`Balance` CREDIT + `Agreement` + regras + limites) e despesas iniciais. */
-import { civilToLocalMidnight, civilToUtcDate } from "@/lib/civil-date";
+import { civilToLocalNoon, civilToUtcDate } from "@/lib/civil-date";
 import { BalanceType, CycleFrequency, MovementDirection } from "../../generated/prisma/enums";
 import type { SeedPrisma } from "../types";
 import { buildAmountEntry, type AmountEntryInput, type CycleRuleInput } from "./agreement.factory";
@@ -30,10 +30,8 @@ export interface CreditCardInput {
 }
 
 export function buildCreditCard(scope: ContextScope, input: CreditCardInput) {
-  // Sem `startsAt`, a vigência começa na meia-noite local: o limite é gravado em `DateTime`.
-  const startsAt = input.startsAt
-    ? civilToUtcDate(input.startsAt)
-    : civilToLocalMidnight(DEFAULT_STARTS_AT);
+  const startDay = input.startsAt ?? DEFAULT_STARTS_AT;
+  const startsAt = civilToUtcDate(startDay);
 
   return {
     contextId: scope.contextId,
@@ -60,7 +58,13 @@ export function buildCreditCard(scope: ContextScope, input: CreditCardInput) {
         amountEntries: {
           create: input.limitEntries?.length
             ? input.limitEntries.map((entry) => buildAmountEntry(entry, "Ajuste de Limite"))
-            : [{ amount: input.limit, effectiveAt: startsAt, reason: "Limite Inicial" }],
+            : [
+                {
+                  amount: input.limit,
+                  effectiveAt: civilToLocalNoon(startDay),
+                  reason: "Limite Inicial",
+                },
+              ],
         },
       },
     },
