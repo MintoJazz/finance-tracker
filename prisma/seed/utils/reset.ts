@@ -6,6 +6,8 @@ export async function resetDatabase(prisma: SeedPrisma): Promise<void> {
     throw new Error("Reset do banco bloqueado: NODE_ENV é 'production'.");
   }
 
+  console.log("🧹 Limpando banco de dados e resetando IDs...");
+
   const tablenames = await prisma.$queryRaw<Array<{ tablename: string }>>`
     SELECT tablename
     FROM pg_tables

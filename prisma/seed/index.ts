@@ -34,7 +34,6 @@ async function main() {
   const modules = resolveModules({ profile, only });
 
   if (reset) {
-    console.log("🧹 Limpando banco de dados e resetando IDs...");
     await resetDatabase(prisma);
   } else if (
     modules.some((seedModule) => !seedModule.profiles.includes("base")) &&

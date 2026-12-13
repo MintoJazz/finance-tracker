@@ -1,4 +1,10 @@
-import { anaModule } from "./modules/ana";
+import { anaAgreementsModule } from "./modules/ana-agreements";
+import { anaCategoriesModule } from "./modules/ana-categories";
+import { anaCreditCardsModule } from "./modules/ana-credit-cards";
+import { anaInstallmentsModule } from "./modules/ana-installments";
+import { anaTransactionsModule } from "./modules/ana-transactions";
+import { anaUserModule } from "./modules/ana-user";
+import { anaWalletsModule } from "./modules/ana-wallets";
 import { claimsModule } from "./modules/claims";
 import { otherUsersModule } from "./modules/other-users";
 import { sharedSpacesModule } from "./modules/shared-spaces";
@@ -9,7 +15,13 @@ import type { SeedModule, SeedProfile } from "./types";
  * de um módulo quando uma dependência dele está listada depois.
  */
 export const SEED_MODULES: readonly SeedModule[] = [
-  anaModule,
+  anaUserModule,
+  anaWalletsModule,
+  anaCategoriesModule,
+  anaAgreementsModule,
+  anaTransactionsModule,
+  anaCreditCardsModule,
+  anaInstallmentsModule,
   otherUsersModule,
   sharedSpacesModule,
   claimsModule,
