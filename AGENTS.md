@@ -21,7 +21,8 @@ Regras completas em `.agents/rules/architecture.md` (`DIR-ARQ-017` a `023`).
 
 - Typecheck: `npm run typecheck` (`tsc --noEmit`)
 - Lint: `npm run lint` (`eslint`)
-- Testes (suíte completa): `npm test` (hoje `tsx --test` em `modules/`, `lib/` e `scripts/`; o código novo usa Vitest, configurado na fase 0 da refatoração)
+- Testes (suíte completa): `npm test` (`test:legacy`: `tsx --test` em `modules/`, `lib/` e `scripts/`; `test:unit`: Vitest em `domain/`, `features/`, `lib/server/` e `types/`)
+- Testes de integração (banco real): `npm run test:integration`
 - Regras em catraca (código e vínculos entre regras): `npm run check:rules`
 - Invariantes do banco/razão: `npm run check:db` _(precisa do banco com seed)_
 - Tudo de uma vez: `npm run verify` (`typecheck` + `lint` + `check:rules` + `test`)
