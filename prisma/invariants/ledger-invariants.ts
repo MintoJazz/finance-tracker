@@ -1,5 +1,5 @@
 /**
- * Invariantes de banco e do razão (`.agents/rules/db.md`) expressas como consultas
+ * Invariantes de banco e do razão (`.agents/rules/database/`) expressas como consultas
  * que devem retornar ZERO linhas. Cada linha devolvida é uma violação, identificada por `ref`.
  *
  * Ferramenta de auditoria: varre todos os contextos de propósito, por isso vive fora de
@@ -7,7 +7,7 @@
  * externa; todas são constantes.
  */
 export interface LedgerInvariant {
-  /** Regra em `.agents/rules/db.md` (ex.: `DIR-DB-024`). */
+  /** Regra em `.agents/rules/database/` (ex.: `DIR-DB-024`). */
   rule: string;
   /** Identificador estável da checagem dentro da regra. */
   id: string;
