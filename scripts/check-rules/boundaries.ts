@@ -128,12 +128,16 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-FE-028",
     id: "cross-feature-import",
-    description: "Feature importa outra (só `factory.ts` importa a `factory.ts` de outra)",
+    description:
+      "Feature importa outra (só `factory.ts` → `factory.ts` e `{views,blocks,hooks,commands}` → `actions/`)",
     include: [FEATURES],
     violates: imports(({ target }, file) => {
       const other = /^features\/([^/]+)/.exec(target)?.[1];
       if (!other || other === featureOf(file.path)) return false;
-      return !(/^features\/[^/]+\/factory\.ts$/.test(file.path) && FACTORY.test(target));
+      if (/^features\/[^/]+\/factory\.ts$/.test(file.path) && FACTORY.test(target)) return false;
+      // DEC-015: a tela chama a Server Action pública de uma operação só de confirmação.
+      const fromScreen = /^features\/[^/]+\/(views|blocks|hooks|commands)\//.test(file.path);
+      return !(fromScreen && /^features\/[^/]+\/actions\//.test(target));
     }),
   },
   {

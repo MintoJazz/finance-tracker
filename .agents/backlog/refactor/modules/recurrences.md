@@ -121,7 +121,7 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-FE-023 — Lista mobile com `MobileListRow`, gaveta com `EntityDrawer`/`DrawerHeader` e mapa linha × painel
 
-- [ ] listas de arquivados (`archived-*-list/index.tsx`) com `ListItem` e botão de restaurar na própria linha. Migrar exige decidir onde fica "restaurar" (ação na gaveta, como as outras, ou exceção registrada na regra). _(item compartilhado com `cards`, `wallets`, `recurrences`)_
+- [ ] listas de arquivados (`archived-*-list/index.tsx`) com `ListItem` e botão de restaurar na própria linha. Restaurar vai para a gaveta, com confirmação (`DEC-016`). _(item compartilhado com `cards`, `wallets`, `recurrences`)_
 
 ## Notas
 

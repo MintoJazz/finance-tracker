@@ -152,7 +152,7 @@ Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente vale
 | `DIR-FE-025` | revisão + lint | Sentido entre camadas de UI | pendente |
 | `DIR-FE-026` | revisão + grep | Action ou hook de dados em `components/` | pendente |
 | `DIR-FE-027` | check:rules + revisão | `DIR-ARQ-022/domain-ui-imports-server`, `DIR-FE-028/cross-feature-import`; action em `domain/*/ui` em revisão | parcial |
-| `DIR-FE-028` | check:rules | `DIR-FE-028/cross-feature-import` | ativo |
+| `DIR-FE-028` | check:rules | `DIR-FE-028/cross-feature-import` (libera `factory.ts` → `factory.ts` e `{views,blocks,hooks,commands}` → `actions/`, `DEC-015`) | ativo |
 | `DIR-FE-029` | check:rules + revisão | `DIR-FE-029/views-shared-ts`; duplicação em revisão | ativo |
 | `DIR-FE-030` | revisão | Organização de `commands/` | pendente |
 | `DIR-FE-031` | check:rules | `DIR-FE-031/global-imports-domain` | ativo |

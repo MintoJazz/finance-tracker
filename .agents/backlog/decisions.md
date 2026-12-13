@@ -135,3 +135,21 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** Parte do domínio. A regra papel e situação → permissões é pura e vai para `domain/space/core`; a busca do membro com essa regra é `findSpaceAccess` em `domain/space/infra`. O registro de acesso negado, a mensagem e o `Result` ficam no helper `runWithSpaceAccess`. As factories injetam `findSpaceAccess` direto de `domain/space/infra/instances.ts`.
 - **Por quê:** Não há orquestração além de "buscar e derivar"; a parte de use case (log, falha, erro genérico) já é o helper. Uma feature só para isso criaria uma dependência de toda feature com outra feature.
 - **Impacto:** `DIR-APP-003`, `DIR-ARQ-017`, `DIR-ARQ-020`; `phase-0.md` e o prompt da fundação; substitui a menção a `features/space-access` de `DEC-003`.
+
+### [DEC-015] Operações só de confirmação: action pública, sem UI própria
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** a `DIR-FE-015` manda abrir a confirmação de arquivar/restaurar por estado local, e a `DIR-FE-028` mandava abrir operação de outra feature por rota `@modal`. Como uma tela usa arquivar ou restaurar, que pertencem a outra feature?
+- **Decisão:** Operação só de confirmação (arquivar, restaurar, ativar/desativar) é uma feature sem UI (`factory.ts`, `use-cases/`, `actions/`). A tela importa a Server Action pública dela no hook ou em `commands/` e a chama depois do diálogo de confirmação genérico, aberto por estado local. Operação com formulário (criar, editar) continua aberta por rota `@modal`. Opção descartada: rota `@modal` também para confirmação (entraria no histórico do navegador e revogaria parte da `DIR-FE-015`).
+- **Por quê:** Mantém a `DIR-FE-015`, evita view e rota para um simples "tem certeza?" e continua sem import de UI entre features.
+- **Impacto:** `DIR-FE-028`, `DIR-FE-030`, `DIR-ARQ-020`; checagem `DIR-FE-028/cross-feature-import` passa a liberar `{views,blocks,hooks,commands}` → `actions/` de outra feature.
+
+### [DEC-016] Restaurar nas listas de arquivados fica na gaveta
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** nas listas de arquivados (carteiras, cartões, recorrências), restaurar fica num botão da linha ou na gaveta do item?
+- **Decisão:** Na gaveta, com confirmação, como as ações das outras listas; a linha só abre a gaveta.
+- **Por quê:** Todas as listas ficam iguais na mão do usuário (`DIR-FE-023`) e restaurar deixa de acontecer sem confirmação (`DIR-FE-015`).
+- **Impacto:** `DIR-FE-023`; itens de `DIR-FE-023` e `DIR-FE-015` em `wallets`, `cards` e `recurrences`.

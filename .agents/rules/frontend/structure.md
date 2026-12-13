@@ -41,14 +41,14 @@ Nível: **onde cada peça de UI mora** no código novo (`features/*` e `domain/*
 ## [DIR-FE-028] Composição entre features na UI por rota
 
 - **Escopo:** `features/*/**`, `app/(private)/**/@modal/**`
-- **Invariante:** Uma feature nunca importa UI de outra feature. Quando uma tela precisa abrir a operação de outra feature (arquivar, editar, restaurar), ela navega para a rota dessa operação, interceptada no slot `@modal` (`DIR-FE-004`); a página da rota monta a view da feature dona. A composição acontece em `app/`, não dentro das features.
+- **Invariante:** Uma feature nunca importa UI (views, blocks, components, hooks) de outra feature. Operação com formulário ou view própria (criar, editar) é aberta pela rota dela, interceptada no slot `@modal` (`DIR-FE-004`), e a página da rota monta a view da feature dona; a composição acontece em `app/`. Operação só de confirmação (arquivar, restaurar, ativar/desativar) não tem UI própria: a tela chama a Server Action pública da feature dona (`features/<op>/actions/`) a partir do hook ou dos `commands/`, com o diálogo de confirmação genérico aberto por estado local (`DIR-FE-015`).
 - **Gatilho (WHEN):** Quando uma tela oferece uma ação que pertence a outra feature.
-- **Ação obrigatória (THEN):** Expor a ação no `commands/` da tela com `href` (ou `router.push`) para a rota da operação; declarar a rota interceptada na raiz do segmento; a página chama a factory da feature dona e renderiza a view dela.
-- **Antipadrão (NEVER):** Renderizar a view de outra feature como filho (`<ArchiveWalletModalView {...ctx} />` dentro de outra tela); fachada `index.ts` de feature para UI; estado local controlando modal de outra feature.
-- **Por quê:** O acoplamento entre features vira uma URL, não um import; a operação funciona igual de qualquer tela e pode ser aberta por link.
-- **Verificação:** lint bloqueando `@/features/<outra>/**` em `features/<feature>/**` (fase 0).
+- **Ação obrigatória (THEN):** Com formulário: expor a ação no `commands/` com `href` (via `useModalHref`) para a rota da operação, declarada na raiz do segmento, cuja página chama a factory da feature dona e renderiza a view dela. Só confirmação: importar a action de `features/<op>/actions/` no hook ou em `commands/` da tela e chamá-la depois da confirmação, tratando o `Result` (`DIR-FE-011`).
+- **Antipadrão (NEVER):** Renderizar a view de outra feature como filho (`<CreateWalletModalView {...ctx} />` dentro de outra tela); fachada `index.ts` de feature para UI; criar view ou rota para uma operação que é só confirmação; abrir confirmação pela URL (`DIR-FE-015`); importar action de outra feature em `components/`.
+- **Por quê:** O acoplamento entre features vira uma URL ou a assinatura de uma Server Action, nunca um import de UI; a operação funciona igual de qualquer tela, e confirmações transitórias não entram no histórico do navegador.
+- **Verificação:** `check:rules` (`DIR-FE-028/cross-feature-import`), liberando só `factory.ts` → `factory.ts` e `{views,blocks,hooks,commands}` → `actions/` de outra feature.
 - **Status:** confirmada
-- **Origem:** Planejamento da refatoração (12/2026); substitui `DIR-FE-020` e `DEC-001` no código novo, `DEC-012`
+- **Origem:** Planejamento da refatoração (12/2026); substitui `DIR-FE-020` e `DEC-001` no código novo, `DEC-012`, `DEC-015`
 
 ## [DIR-FE-029] Views adaptativas: hook base comum e delta por viewport
 
@@ -65,7 +65,7 @@ Nível: **onde cada peça de UI mora** no código novo (`features/*` e `domain/*
 ## [DIR-FE-030] `commands/` por superfície, com contexto montado no hook
 
 - **Escopo:** `features/*/commands/**`
-- **Invariante:** Ações de menu ficam em `commands/`, um arquivo por superfície (`overview.ts`, `list.ts`, `profile.ts`, e extras só para sub-entidades reais) mais `types.ts`. O contexto com callbacks é montado no hook da view. Ações que pertencem a outra feature são descritas com `href` para a rota dela (`DIR-FE-028`).
+- **Invariante:** Ações de menu ficam em `commands/`, um arquivo por superfície (`overview.ts`, `list.ts`, `profile.ts`, e extras só para sub-entidades reais) mais `types.ts`. O contexto com callbacks é montado no hook da view. Ações que pertencem a outra feature são descritas com `href` para a rota dela, quando têm formulário, ou com um callback que chama a action pública dela, montado no hook, quando são só confirmação (`DIR-FE-028`).
 - **Gatilho (WHEN):** Ao criar ou alterar ações de menu de uma superfície.
 - **Ação obrigatória (THEN):** Declarar cada superfície no seu arquivo e manter ações simétricas coerentes (ex.: `restore` onde a lista suporta restauração).
 - **Antipadrão (NEVER):** Listas de ações inline em componentes de tabela ou card; montar contexto em `shared.ts`; misturar sub-entidades num arquivo só.

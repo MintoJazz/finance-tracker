@@ -7,7 +7,9 @@
 ## Destino previsto
 
 - `domain/wallets/`: `models/` (`wallet.schema.ts`, `wallet-profile.schema.ts`), `infra/` (repository, queries, mapper, mock, `instances.ts`), `ui/components/wallet-form/` (usado por `create-wallet` e `update-wallet`).
-- Features: `wallets-overview`, `wallet-profile`, `archived-wallets`, `create-wallet`, `update-wallet`, `archive-wallet`, `restore-wallet`.
+- Features de tela: `wallets-overview`, `wallet-profile`, `archived-wallets`.
+- Features de operação com formulário (rota `@modal`): `create-wallet`, `update-wallet`.
+- Features de operação só de confirmação (sem UI: `factory.ts`, `use-cases/`, `actions/`): `archive-wallet`, `restore-wallet` (`DEC-015`).
 
 ## Pipeline
 
@@ -102,14 +104,14 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-FE-023 — Lista mobile com `MobileListRow`, gaveta com `EntityDrawer`/`DrawerHeader` e mapa linha × painel
 
-- [ ] listas de arquivados (`archived-*-list/index.tsx`) com `ListItem` e botão de restaurar na própria linha. Migrar exige decidir onde fica "restaurar" (ação na gaveta, como as outras, ou exceção registrada na regra). _(item compartilhado com `cards`, `wallets`, `recurrences`)_
+- [ ] listas de arquivados (`archived-*-list/index.tsx`) com `ListItem` e botão de restaurar na própria linha. Restaurar vai para a gaveta, com confirmação (`DEC-016`). _(item compartilhado com `cards`, `wallets`, `recurrences`)_
 
 ## Notas
 
 - **Piloto.** Ao fim, fazer a retrospectiva prevista em `plan.md` e ajustar as regras antes do próximo módulo.
 - **Divergência de saldo:** a view desktop do perfil lê `profile.currentBalance` e a mobile lê `profile.amount` (item da fase 0). Resolver antes de unificar as views.
 - **Desktop × mobile:** `wallet-profile/desktop/hook.ts` e `mobile/hook.ts` são ~85% iguais (mensagens, `useConfirmAction`, contextos, filtros); o card de perfil (~70 linhas) é idêntico nas duas views. Aplicar `DIR-FE-029`: hook base + delta (paginação × rolagem infinita, gaveta de filtros) e um block compartilhado para o card.
-- **Modais de arquivar/restaurar** hoje são renderizados como filhos de `wallets-overview` e `wallet-profile` por estado local. No código novo, abrem por rota `@modal` (`DIR-FE-028`).
+- **Arquivar/restaurar** hoje são views (`archive-wallet-modal`, `restore-wallet-modal`) renderizadas como filhas de `wallets-overview` e `wallet-profile`. No código novo, as telas chamam as actions públicas de `archive-wallet` e `restore-wallet` com o diálogo de confirmação genérico por estado local; as duas views somem (`DIR-FE-028`, `DIR-FE-015`, `DEC-015`).
 - **Arestas temporárias (allowlist):** `wallet-profile` → `modules/movements` (`StatementTable`, `StatementList`, `MovementFilter`, `MovementFilterDrawer`, `StatementItemActionsDrawer`, `WalletMovementSearch`, hooks de extrato, `STATEMENT_ITEM_ACTIONS`). Somem quando `movements` migrar.
-- **Decisão pendente (`DIR-FE-023`):** onde fica "restaurar" nas listas de arquivados (ação na gaveta ou exceção registrada). Vale também para `cards` e `recurrences`; decidir no piloto.
+- **Restaurar na lista de arquivados:** vai para a gaveta do item, com confirmação; a linha só abre a gaveta (`DEC-016`).
 - **Seed:** a Ana já cobre os estados de tela (carteira principal, secundária, reserva, dinheiro, vazia, arquivada com saldo negativo). Na reestruturação do seed, viram o módulo `ana-wallets`; acrescentar fixtures no perfil `test` para os specs de queries.

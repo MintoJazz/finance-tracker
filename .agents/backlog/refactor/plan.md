@@ -16,7 +16,7 @@ Só o que todos os módulos precisam no primeiro dia. Checklist em `phase-0.md`.
 
 ## Pipeline por módulo
 
-As 8 etapas estão em cada `modules/<módulo>.md`:
+As 8 etapas estão em cada `modules/<módulo>.md`. Prompt para o agente executar a pipeline de um módulo: `module-migration.prompt.md` (com checkpoint de aprovação depois da etapa 1).
 
 1. **Casos de seed** do módulo (estados de tela + fixtures do perfil `test`) e mapa de destino dos arquivos.
 2. **Rede de segurança:** specs de caracterização na forma atual.

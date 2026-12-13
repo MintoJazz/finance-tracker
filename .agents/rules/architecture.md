@@ -44,7 +44,7 @@ Nível: **organização geral do código**: onde cada coisa mora, quem pode depe
 - **Invariante:** No servidor, uma feature usa a capacidade de outra apenas importando a função pronta exposta pela `factory.ts` da feature dona, e somente dentro da própria `factory.ts`, que a injeta como `Dep`. Use case não chama use case.
 - **Gatilho (WHEN):** Quando uma feature precisa de uma capacidade exposta por outra (uma leitura com regra própria, `DIR-APP-006`). Leituras do domínio, como o acesso ao espaço, não passam por aqui: a factory as importa direto de `domain/*/infra`.
 - **Ação obrigatória (THEN):** Importar a função da `factory.ts` da feature dona na `factory.ts` consumidora e injetá-la nas `Deps` do use case.
-- **Antipadrão (NEVER):** Importar `use-cases/` ou `actions/` de outra feature; instanciar o use case de outra feature; chamar a factory de outra feature fora de uma `factory.ts`.
+- **Antipadrão (NEVER):** Importar `use-cases/` de outra feature; instanciar o use case de outra feature; chamar a factory de outra feature fora de uma `factory.ts`. A única outra importação entre features é no cliente: uma tela chamando a Server Action pública de uma operação de confirmação (`DIR-FE-028`, `DEC-015`).
 - **Por quê:** A factory é a porta de entrada de cada feature; o grafo entre features fica explícito em poucos arquivos.
 - **Verificação:** lint de fronteira (fase 0) e revisão.
 - **Status:** confirmada
