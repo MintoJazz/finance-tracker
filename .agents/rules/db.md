@@ -222,10 +222,10 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 ### [DIR-DB-019] Valor esperado do ciclo via somatório positivo de `AgreementAmountEntry`
 
 - **Escopo:** `AgreementAmountEntry`, `Agreement`, `BalanceType`
-- **Invariante:** `AgreementAmountEntry.amount` é registrado sempre como valor absoluto positivo em centavos (com semântica de débito/crédito herdada do `BalanceType` associado), e o valor esperado de um ciclo é o somatório de `AgreementAmountEntry.amount` das entradas com `effectiveAt <= data de referência do ciclo`.
+- **Invariante:** `AgreementAmountEntry.amount` é registrado sempre como valor absoluto positivo em centavos (com semântica de débito/crédito herdada do `BalanceType` associado), e o valor esperado de um ciclo é o somatório de `AgreementAmountEntry.amount` das entradas com `effectiveAt <= data de referência do ciclo`. Na agregação, o esperado só substitui `total_amount`/`remaining_amount` de um ciclo sem movimentos enquanto `due_date >= hoje`; ciclo vencido sem movimentos tem os dois em zero e status `UNRECORDED`, e as listas de ciclos de um compromisso o omitem (`includeUnrecorded: false`).
 - **Gatilho (WHEN):** Ao inserir `AgreementAmountEntry` ou calcular o valor esperado de um ciclo de `Agreement`.
 - **Ação obrigatória (THEN):** Gravar `amount` como magnitude positiva em centavos e somar todos os registros do `agreementId` até a data de referência do ciclo.
-- **Antipadrão (NEVER):** Gravar sinal de débito/crédito em `AgreementAmountEntry.amount` ou considerar apenas a última entrada ignorando o somatório acumulado até a data do ciclo.
+- **Antipadrão (NEVER):** Gravar sinal de débito/crédito em `AgreementAmountEntry.amount` ou considerar apenas a última entrada ignorando o somatório acumulado até a data do ciclo; usar o esperado como valor de ciclo vencido sem movimentos.
 - **Verificação:** check:db + teste — `DIR-DB-019/amount-entry-positive`; soma por data em `agreements/application/services/agreement-ledger.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4, Pergunta 10, Alinhamento arquitetural (item 4)
@@ -265,7 +265,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Verificação:** check:db + teste — `DIR-DB-022/installment-under-subcategory`; escrita em `installment-prisma.repository.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4
-- **Implementa:** `DIR-DOM-022`
+- **Implementa:** `DIR-DOM-022`, `DIR-DOM-040`
 
 ### [DIR-DB-023] Valores monetários em centavos com sinal absoluto
 
@@ -310,7 +310,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Verificação:** revisão — Escolha de `DIRECT` × `TRANSFER` na escrita. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 11
-- **Implementa:** `DIR-DOM-025`
+- **Implementa:** `DIR-DOM-025`, `DIR-DOM-040`
 
 ### [DIR-DB-027] Distinção entre `SETTLEMENT`, `CLAIM_PAYMENT` e `CLAIM_RECEIPT`
 
@@ -322,7 +322,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Verificação:** revisão — `SETTLEMENT`/`CLAIM_*` sem escrita em produção. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 12
-- **Implementa:** `DIR-DOM-026`
+- **Implementa:** `DIR-DOM-026`, `DIR-DOM-040`
 
 ### [DIR-DB-028] Invariante de conciliação unilateral (`EntryType.ADJUSTMENT`)
 
@@ -334,7 +334,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Verificação:** check:db — `DIR-DB-028/adjustment-single-movement`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 13, Alinhamento arquitetural (item 1)
-- **Implementa:** `DIR-DOM-028`
+- **Implementa:** `DIR-DOM-028`, `DIR-DOM-040`
 
 ### [DIR-DB-029] Estorno append-only via `EntryType.REVERSAL`
 
@@ -346,7 +346,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Verificação:** check:db + teste — `DIR-DB-029/reversal-links-original`, `DIR-DB-029/reversal-mirrors-original`; escrita em `installment-prisma.repository.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 14
-- **Implementa:** `DIR-DOM-027` (exceção: `DIR-DB-048`; leitura: `DIR-DB-049`)
+- **Implementa:** `DIR-DOM-027` (exceção: `DIR-DB-048`; leitura: `DIR-DB-049`), `DIR-DOM-040`
 
 ### [DIR-DB-030] Relógio duplo: `dueDate` vs `competanceDate`
 
@@ -529,7 +529,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Verificação:** revisão — Cobranças sem escrita em produção; virar `check:db` quando houver. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
 - **Status:** pendente de confirmação
 - **Origem:** Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`)
-- **Implementa:** `DIR-DOM-030`
+- **Implementa:** `DIR-DOM-030`, `DIR-DOM-040`
 
 ---
 
@@ -554,13 +554,15 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 
 - **Escopo:** `EntryType`, `BalanceType`
 - **Invariante:** Quando um ciclo é baixado, seu status derivado é:
-  - `PAID`: quando a redução ocorre por liquidação efetiva de caixa (`paid`, via `WALLET` em `SETTLEMENT`, `CLAIM_PAYMENT` ou `CLAIM_RECEIPT`), satisfazendo `total_amount > 0 AND paid_amount >= total_amount`;
-  - `TRANSFERRED`: quando a baixa ocorre por transferência da obrigação para outra conta ou cobrança (`transferred`, via `TRANSFER` de `INSTALLMENT` para `CREDIT` conforme `DIR-DB-022`/`DIR-DB-026`, ou via `CLAIM_OPENING`), satisfazendo `transferred_amount > 0 AND remaining_amount = 0 AND paid_amount < total_amount`.
+  - `PAID`: quando a redução ocorre por liquidação efetiva de caixa (`paid`, via `WALLET` em `SETTLEMENT`, `CLAIM_PAYMENT` ou `CLAIM_RECEIPT`), satisfazendo `total_amount > 0 AND paid_amount >= total_amount`, ou quando o ciclo é `TRANSFERRED` e todo ciclo de destino está com `remaining_amount = 0`;
+  - `TRANSFERRED`: quando a baixa ocorre por transferência da obrigação para outra conta ou cobrança (`transferred`, via `TRANSFER` de `INSTALLMENT` para `CREDIT` conforme `DIR-DB-022`/`DIR-DB-026`, ou via `CLAIM_OPENING`), satisfazendo `transferred_amount > 0 AND remaining_amount = 0 AND paid_amount < total_amount`, enquanto a dívida estiver em aberto no destino;
+  - `OVERDUE`: além do caso próprio (restante > 0 e vencido), quando o ciclo é `TRANSFERRED` e algum ciclo de destino está `OVERDUE`.
+    O ciclo de destino é a janela da conta que recebeu a perna da mesma `Entry`, no mesmo `contextId`, pela competência. Destino sem janela resolvida (sem `Agreement`, ou em outro contexto) mantém `TRANSFERRED`. `paid_amount` e `transferred_amount` nunca mudam por causa do destino.
     Para os demais status do ciclo (`PROJECTED`, `OVERDUE`, `PARTIAL`, `PENDING`, `OPEN`, `SETTLED`, `UNRECORDED`) e sua ordem de precedência, ver `modules/cycles/infra/repositories/cycle-status-sql.registry.ts`.
 - **Gatilho (WHEN):** Ao derivar o status de um ciclo nas queries, views ou camada de serviço.
-- **Ação obrigatória (THEN):** Distinguir baixas em `paid` (`PAID`) de baixas em `transferred` (`TRANSFERRED`), usando a classificação da `DIR-DB-045` e as condições canônicas de `modules/cycles/infra/repositories/cycle-status-sql.registry.ts`.
-- **Antipadrão (NEVER):** Marcar como `PAID` um ciclo cuja dívida foi apenas transferida para fatura `CREDIT` ou repassada via `CLAIM_OPENING`.
-- **Verificação:** teste — `cycles/infra/repositories/cycle-prisma.queries.spec.ts`. Estado: parcial (mapa em `.agents/backlog/tooling.md`).
+- **Ação obrigatória (THEN):** Distinguir baixas em `paid` (`PAID`) de baixas em `transferred` (`TRANSFERRED`), usando a classificação da `DIR-DB-045`, as condições canônicas de `modules/cycles/infra/repositories/cycle-status-sql.registry.ts` e, para o ciclo transferido, `CycleTransferStatusPolicy` (aplicada por `CycleAggregationPrismaFetcher`).
+- **Antipadrão (NEVER):** Marcar como `PAID` um ciclo cuja dívida foi transferida e ainda não foi quitada no destino; resolver a situação do destino no mapper ou na tela de um contexto.
+- **Verificação:** teste — `cycles/infra/repositories/cycle-prisma.queries.spec.ts`, `cycles/application/services/cycle-transfer-status.policy.spec.ts`. Estado: parcial (mapa em `.agents/backlog/tooling.md`).
 - **Status:** pendente de confirmação
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`), `db.md` (Fora do escopo — Bloco 5)
 - **Implementa:** `DIR-DOM-037` (correspondência: Projetado=`PROJECTED`, Pago=`PAID`, Transferido=`TRANSFERRED`, Atrasado=`OVERDUE`, Parcial=`PARTIAL`, Pendente=`PENDING`, Aberto=`OPEN`, Quitado=`SETTLED`, Não registrado=`UNRECORDED`)
@@ -569,7 +571,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 
 - **Escopo:** `Balance`, `BalanceType`, `EntryType`
 - **Invariante:** No processamento de `CLAIM_RECEIPT`, a migração orçamentária bilateral resolve origem e destino subindo a árvore de `Balance.parentId` (conforme `DIR-DB-010` e `DIR-DB-043`): onera a `CATEGORY_D` alcançada a partir de `PAYABLE.parentId` e alivia a `CATEGORY` de origem alcançada a partir de `RECEIVABLE.parentId` (pai imediato no nó raiz; `RECEIVABLE -> PAYABLE -> CATEGORY` em nós intermediários), equalizando automaticamente a categoria de passagem em cascatas.
-- **Limitação atual:** `vw_entry_category` sobe apenas 2 níveis (sem `WITH RECURSIVE`), `modules/claims` ainda não existe e `prisma/seed/scenarios/claims.scenario.ts` (Árvore 2) aponta `reliefCategory` direto para o credor raiz — ver `.agents/backlog/decisions.md`.
+- **Limitação atual:** `vw_entry_category` sobe apenas 2 níveis (sem `WITH RECURSIVE`), `modules/claims` ainda não existe e `prisma/seed/modules/claims.ts` (Árvore 2) aponta `reliefCategory` direto para o credor raiz — ver `.agents/backlog/decisions.md`.
 - **Gatilho (WHEN):** Ao executar ou apurar o impacto orçamentário (DRE) de um `CLAIM_RECEIPT`.
 - **Ação obrigatória (THEN):** Resolver as categorias de oneração e alívio navegando recursivamente por `Balance.parentId` até o primeiro ancestral com `balanceType = CATEGORY`.
 - **Antipadrão (NEVER):** Exigir movimentos artificiais de soma zero no ledger para equalizar intermediários ou assumir que `RECEIVABLE.parentId` aponta sempre diretamente para `CATEGORY`.
@@ -597,7 +599,7 @@ Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada 
 - **Gatilho (WHEN):** Ao escrever query, view ou mapper que agregue `Movements` por ciclo/fatura, ou ao gravar no razão algo que esses consumidores vão ler.
 - **Ação obrigatória (THEN):** Aplicar os dois filtros juntos e conferir que a nova escrita é coerente com eles (o estorno deve tirar o par original+estorno da apuração).
 - **Antipadrão (NEVER):** Aplicar só um dos filtros; gravar no razão sem conferir como as views existentes vão enxergar o lançamento.
-- **Verificação:** teste — `installment-summary.view.spec.ts`, `wallet-prisma.queries.spec.ts`, `movement-entry-type.registry.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
+- **Verificação:** teste — `installment-summary.view.spec.ts`, `wallet-prisma.queries.spec.ts`, `statement-item.mappers.spec.ts`. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
 - **Status:** confirmada (no código)
 - **Origem:** Armadilha de `.agents/workflows/connect-mock-to-backend.md` (promovida a regra)
 - **Implementa:** `DIR-DOM-027`

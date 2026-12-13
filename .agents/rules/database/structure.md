@@ -1,0 +1,113 @@
+# Banco de Dados: estrutura e relacionamentos
+
+Nível: **como gravar e apurar** (schema e ledger). O fato de negócio que cada regra garante está em `business/domain.md`, apontado por `Implementa:`; em caso de dúvida sobre o *porquê*, leia só a `DIR-DOM` citada.
+
+Entidades e relações do schema.
+
+## [DIR-DB-001] Desacoplamento entre `Party` e `Auth`
+
+- **Escopo:** `Party`, `Auth`
+- **Invariante:** Toda credencial `Auth` pertence a uma `Party`, mas uma `Party` pode existir sem `Auth` (contrapartes, dependentes e contatos externos).
+- **Gatilho (WHEN):** Ao cadastrar uma pessoa/entidade externa ou um usuário autenticável.
+- **Ação obrigatória (THEN):** Criar `Auth` apenas para `Party` que realiza login no sistema.
+- **Antipadrão (NEVER):** Exigir registro em `Auth` para criar ou referenciar uma `Party`.
+- **Verificação:** schema — `Auth.partyId` é FK única e `Party.auth` é opcional no schema Prisma. Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada
+- **Origem:** Bloco 1
+- **Implementa:** `DIR-DOM-001`
+
+## [DIR-DB-002] Gestão de dependentes via `ContextMember`
+
+- **Escopo:** `Party`, `ContextMember`, `ContextMemberRole`
+- **Invariante:** A gestão de dependentes fica restrita ao nível de permissão no espaço financeiro (`ContextMemberRole.DEPENDENT` sob gestão de um membro `ADMIN`), dispensando amarrações genealógicas ou guardião legal rígido em `Party` (inclusive permitindo que `Party` com `Auth` seja gerenciada em um contexto).
+- **Gatilho (WHEN):** Ao modelar ou gerenciar dependentes e usuários monitorados.
+- **Ação obrigatória (THEN):** Representar a gestão via `ContextMember` (`ADMIN` e `DEPENDENT`) no `FinancialContext`, sem exigir vínculo rígido em `Party.managedByPartyId`.
+- **Antipadrão (NEVER):** Exigir amarração genealógica/guardião legal rígido no cadastro de `Party` ou proibir que uma `Party` com `Auth` seja gerenciada via contexto.
+- **Verificação:** revisão — Permissões de dependente dependem de regra de papel ainda sem implementação. Estado: revisão (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada
+- **Origem:** Pergunta 17, Alinhamento arquitetural (item 2)
+- **Implementa:** `DIR-DOM-003`
+
+## [DIR-DB-007] Categorias contábeis modeladas como `Balance`
+
+- **Escopo:** `Balance`, `BalanceType`
+- **Invariante:** Toda categoria contábil é representada por um registro em `Balance` com `balanceType = CATEGORY`.
+- **Gatilho (WHEN):** Ao criar ou consultar categorias orçamentárias/DRE.
+- **Ação obrigatória (THEN):** Persistir categorias na tabela `Balance` com `balanceType = CATEGORY`.
+- **Antipadrão (NEVER):** Criar tabela separada de categorias fora do plano de contas de `Balance`.
+- **Verificação:** revisão — Definição de modelagem (categoria = `Balance` `CATEGORY`). Estado: revisão (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada
+- **Origem:** Bloco 2
+- **Implementa:** `DIR-DOM-007`
+
+## [DIR-DB-009] Contas patrimoniais sempre como nós raiz
+
+- **Escopo:** `Balance`, `BalanceType`
+- **Invariante:** `Balance` com `balanceType` em (`WALLET`, `CREDIT`, `RESERVE`) deve sempre ter `parentId IS NULL`.
+- **Gatilho (WHEN):** Ao criar ou atualizar `Balance` dos tipos `WALLET`, `CREDIT` ou `RESERVE`.
+- **Ação obrigatória (THEN):** Manter `parentId = NULL` para esses tipos de conta.
+- **Antipadrão (NEVER):** Aninhar `WALLET`, `CREDIT` ou `RESERVE` como filha de outro `Balance`.
+- **Verificação:** check:db — `DIR-DB-009/patrimonial-is-root`. Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada
+- **Origem:** Pergunta 3
+- **Implementa:** `DIR-DOM-008`
+
+## [DIR-DB-010] Herança recursiva de categoria via `parentId`
+
+- **Escopo:** `Balance`, `BalanceType`
+- **Invariante:** Contas de obrigação, amortização ou repasse (`PAYABLE`, `RECEIVABLE`, `INSTALLMENT`) mantêm a hierarquia pura em `Balance.parentId` (sem colunas relacionais adicionais) e herdam sua classificação orçamentária (DRE) do primeiro ancestral na árvore cujo `balanceType = CATEGORY`. **Repasse:** um `PAYABLE` ou `RECEIVABLE` que só repassa valores para a contraparte de sentido oposto tem `parentId` apontando para essa contraparte (`RECEIVABLE → PAYABLE` ou `PAYABLE → RECEIVABLE`), nunca para `CATEGORY`; da dupla, um aponta para `CATEGORY` e o outro para a contraparte, e repasses podem se encadear. **Exceção:** um `PAYABLE` originado por `CLAIM_OPENING` pode permanecer temporariamente com `parentId IS NULL` enquanto aguarda aceite do devedor (`DIR-DB-043`) — e, por consequência, o repasse cujo `parentId` aponta para ele também permanece temporariamente sem ancestral `CATEGORY` até o aceite.
+- **Gatilho (WHEN):** Ao criar contas `PAYABLE`, `RECEIVABLE` ou `INSTALLMENT` (inclusive em repasses encadeados), ao aceitar uma cobrança ou ao resolver a categoria orçamentária de uma conta.
+- **Ação obrigatória (THEN):** Apontar `parentId` para a subcategoria `CATEGORY` ou, em repasse, para a contraparte de sentido oposto, garantindo que a subida recursiva em `parentId` alcance um ancestral `CATEGORY` — admitindo ausência temporária de ancestral `CATEGORY` exclusivamente para `PAYABLE` de `CLAIM_OPENING` pendente de aceite e para o repasse vinculado a ele.
+- **Antipadrão (NEVER):** Adicionar novas colunas relacionais de categoria em `Balance`, apontar repasse diretamente para `CATEGORY`, criar `RECEIVABLE` raiz, `INSTALLMENT` ou `PAYABLE` local sem ancestral `CATEGORY`, ou manter `parentId = NULL` em `PAYABLE` de cobrança após o aceite.
+- **Verificação:** check:db — `DIR-DB-010/commitment-has-category-ancestor` (exclui contas de cobrança à espera de aceite). Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada
+- **Origem:** Bloco 2, Bloco 5, Alinhamento arquitetural (item 3), Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`)
+- **Implementa:** `DIR-DOM-009`
+
+## [DIR-DB-020] Faturas derivadas sem tabela física
+
+- **Escopo:** `Movement`, `Entry`, `CycleRule`
+- **Invariante:** O banco não possui tabela física de faturas; toda fatura é derivada dinamicamente agregando `Movements` filtrados por `competanceDate` dentro da janela definida pelas `CycleRules`.
+- **Gatilho (WHEN):** Ao modelar persistência ou consultas de faturas de cartão.
+- **Ação obrigatória (THEN):** Computar faturas a partir de `Movements`, `Entry.competanceDate` e `CycleRule`.
+- **Antipadrão (NEVER):** Criar tabela física rígida para armazenar linhas/totais de fatura.
+- **Verificação:** schema — Não existe tabela de fatura no schema; leitura em `cycles/infra/repositories/cycle-prisma.queries.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada
+- **Origem:** Bloco 4
+- **Implementa:** `DIR-DOM-019`
+
+## [DIR-DB-021] Estrutura de despesas futuras recorrentes e obrigações pontuais
+
+- **Escopo:** `Balance`, `BalanceType`, `Agreement`, `CycleRule`, `AgreementAmountEntry`
+- **Invariante:** Despesas futuras recorrentes e obrigações pontuais utilizam `Balance` do tipo `PAYABLE`/`RECEIVABLE` com `Agreement`, `CycleRule` e `AgreementAmountEntry` (com `endsAt` preenchido quando houver prazo definido e liquidação via `SETTLEMENT` na `WALLET`); parcelamentos (tanto em fatura quanto mês a mês) utilizam `BalanceType.INSTALLMENT` (`DIR-DB-022`).
+- **Gatilho (WHEN):** Ao registrar uma despesa futura recorrente ou obrigação pontual fora de parcelamento.
+- **Ação obrigatória (THEN):** Criar `Balance` (`PAYABLE`/`RECEIVABLE`) associado a `Agreement`, `CycleRule` e `AgreementAmountEntry`, preenchendo `endsAt` quando houver término planejado.
+- **Antipadrão (NEVER):** Modelar despesas recorrentes ou obrigações pontuais como `INSTALLMENT`, ou modelar parcelamentos (fatura ou mês a mês) como `PAYABLE`/`RECEIVABLE`.
+- **Verificação:** revisão — Estrutura de recorrências e obrigações. Estado: revisão (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada
+- **Origem:** Bloco 4
+- **Implementa:** `DIR-DOM-021`
+
+## [DIR-DB-022] Estrutura de parcelamentos (`INSTALLMENT` em fatura e mês a mês)
+
+- **Escopo:** `Balance`, `BalanceType`, `Agreement`, `CycleRule`, `Entry`, `EntryType`
+- **Invariante:** Todo parcelamento (em fatura de cartão ou mês a mês) gera um `Balance` do tipo `INSTALLMENT` (filho de subcategoria `CATEGORY`), um `Agreement` mensal finito (`endsAt` na última parcela) com `CycleRule` e $N$ `Entries` de `ACCRUAL` (`INSTALLMENT -v / CATEGORY +v`, com `dueDate = competanceDate` na data civil de cada parcela). Quando em fatura de cartão, cada parcela gera também uma `Entry` de `TRANSFER` (`INSTALLMENT +v / CREDIT -v`, mesma `dueDate = competanceDate`), transferindo a dívida para a fatura do cartão (`DIR-DB-026`, `DIR-DB-046`). No parcelamento mês a mês, a criação grava apenas os `ACCRUAL` (sem `TRANSFER` nem `SETTLEMENT`); a liquidação posterior de cada parcela ocorre via `SETTLEMENT` na `WALLET` (`WALLET -v / INSTALLMENT +v`, ancorado na janela da parcela conforme `DIR-DB-041`).
+- **Gatilho (WHEN):** Ao registrar uma compra parcelada em cartão de crédito (em fatura) ou um parcelamento mês a mês (boleto/carnê).
+- **Ação obrigatória (THEN):** Criar `Balance` `INSTALLMENT`, `Agreement` mensal com `CycleRule`, as $N$ entradas `ACCRUAL` e, somente quando em fatura, os respectivos `TRANSFER` (`INSTALLMENT -> CREDIT`).
+- **Antipadrão (NEVER):** Usar `SETTLEMENT` para transferir parcelas de `INSTALLMENT` para `CREDIT`, gravar `SETTLEMENT` antecipado na criação do parcelamento mês a mês, liquidar parcelas em fatura diretamente na `WALLET` ou omitir o `Balance` `INSTALLMENT`.
+- **Verificação:** check:db + teste — `DIR-DB-022/installment-under-subcategory`; escrita em `installment-prisma.repository.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada
+- **Origem:** Bloco 4
+- **Implementa:** `DIR-DOM-022`, `DIR-DOM-040`
+
+## [DIR-DB-043] Unidade atômica de 6 contas e estrutura de `parentId` em cobranças
+
+- **Escopo:** `Balance`, `BalanceType`, `EntryType`
+- **Invariante:** Cada nó de cobrança inter-contextos (_Claim_) conecta exatamente 6 contas (`RECEIVABLE`, `CATEGORY_C` e `WALLET_C` no credor; `PAYABLE`, `CATEGORY_D` e `WALLET_D` no devedor) e delega o vínculo orçamentário e de cascata a `Balance.parentId` (conforme exceção da `DIR-DB-010`): `RECEIVABLE` raiz nasce com `parentId = CATEGORY_C`; `RECEIVABLE` de repasse nasce com `parentId = PAYABLE_PAI` (no mesmo contexto do intermediário, podendo permanecer temporariamente sem ancestral `CATEGORY` caso o `PAYABLE_PAI` ainda esteja pendente de aceite); e `PAYABLE` do devedor nasce com `parentId = NULL` (pendente de aceite) até receber `parentId = CATEGORY_D` no aceite.
+- **Gatilho (WHEN):** Ao criar contas de cobrança raiz ou em cascata (`CLAIM_OPENING`) e ao processar o aceite pelo devedor.
+- **Ação obrigatória (THEN):** Estruturar a hierarquia exclusivamente via `Balance.parentId` conforme o papel do nó (raiz, intermediário ou devedor), sem criar movimentos nulos ($\pm x$) de roteamento no ledger.
+- **Antipadrão (NEVER):** Inserir movimentos fantasmas/soma zero no ledger para rotear cobranças ou vincular `RECEIVABLE` de repasse diretamente à categoria ignorando o `PAYABLE_PAI`.
+- **Verificação:** revisão — Cobranças sem escrita em produção; virar `check:db` quando houver. Estado: revisão (mapa em `.agents/rules/verification.md`).
+- **Status:** pendente de confirmação
+- **Origem:** Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`)
+- **Implementa:** `DIR-DOM-030`

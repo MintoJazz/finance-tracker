@@ -114,7 +114,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-010] Arquivar preserva o histórico e congela a conta
 
 - **Conceitos:** conta, arquivamento
-- **Invariante:** Arquivar uma conta preserva todo o seu histórico; uma conta arquivada continua consultável, mas não recebe lançamentos novos. Arquivar é reversível (restaurar).
+- **Invariante:** Arquivar uma conta preserva todo o seu histórico; uma conta arquivada continua consultável, mas não recebe lançamentos novos. Arquivar é reversível (restaurar), exceto o parcelamento, cujo arquivamento é um encerramento antecipado e irreversível (`DIR-DOM-041`).
 - **Gatilho (WHEN):** Ao arquivar, consultar ou lançar em uma conta.
 - **Ação obrigatória (THEN):** Recusar lançamentos novos em conta arquivada e mantê-la acessível para consulta e restauração.
 - **Antipadrão (NEVER):** Excluir definitivamente conta com histórico; tratar conta arquivada como inexistente.
@@ -204,10 +204,10 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-018] Valor esperado do ciclo e reajustes
 
 - **Conceitos:** contrato, ciclo, reajuste
-- **Invariante:** O valor esperado de um ciclo é a soma dos valores e reajustes do contrato que já vigoravam na data do ciclo. Um reajuste vale a partir da sua data; ciclos anteriores mantêm o valor antigo.
+- **Invariante:** O valor esperado de um ciclo é a soma dos valores e reajustes do contrato que já vigoravam na data do ciclo. Um reajuste vale a partir da sua data; ciclos anteriores mantêm o valor antigo. O esperado é **projeção**: só ocupa o lugar dos valores de um ciclo sem lançamentos enquanto o vencimento dele não passou (ciclo futuro, em curso ou fechado aguardando pagamento). Não existe projeção no passado: ciclo vencido mostra só o que foi registrado (`DIR-DOM-036`), e a lista de ciclos de um compromisso não mostra ciclo vencido em que nada foi registrado.
 - **Gatilho (WHEN):** Ao reajustar um contrato ou exibir o valor esperado de um ciclo.
 - **Ação obrigatória (THEN):** Calcular o esperado acumulando os reajustes vigentes até a data do ciclo.
-- **Antipadrão (NEVER):** Usar só o último valor, ou aplicar reajuste retroativamente.
+- **Antipadrão (NEVER):** Usar só o último valor, ou aplicar reajuste retroativamente; projetar o esperado num ciclo vencido (o que transformaria em dívida atrasada um mês em que nada foi registrado, ex.: contrato cadastrado com início retroativo).
 - **Implementada por:** `DIR-DB-019`
 - **Status:** confirmada
 - **Origem:** `DIR-DB-019` (Bloco 4, Pergunta 10)
@@ -249,11 +249,11 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 
 - **Conceitos:** parcelamento, parcela, cartão, fatura, carteira, categoria
 - **Invariante:** Um parcelamento divide uma compra em N parcelas mensais, termina na última parcela e é classificado em uma subcategoria; cada parcela vira despesa da categoria na sua data.
-  - **No cartão:** cada parcela é **transferida** para a fatura do cartão na sua data. A parcela fica "Transferida", nunca "Paga" — o pagamento acontece quando a fatura do cartão é paga.
+  - **No cartão:** cada parcela é **transferida** para a fatura do cartão na sua data. Para o usuário, a parcela aparece como "Transferida" enquanto a fatura em que ela caiu está em aberto, e como "Paga" quando essa fatura é quitada (saldo zero). Pagamento parcial da fatura não marca nenhuma parcela como paga, porque o pagamento da fatura não é alocado por item.
   - **Mês a mês (boleto/carnê):** as parcelas nascem em aberto e cada uma é **paga** pela carteira; criar o parcelamento não paga nenhuma.
 - **Gatilho (WHEN):** Ao criar, exibir ou quitar parcelas de um parcelamento.
 - **Ação obrigatória (THEN):** Distinguir as duas modalidades na exibição e nas ações disponíveis.
-- **Antipadrão (NEVER):** Mostrar parcela de cartão como paga; oferecer "pagar parcela" pela carteira em parcelamento no cartão; nascer com parcelas mês a mês já pagas.
+- **Antipadrão (NEVER):** Mostrar parcela de cartão como paga enquanto a fatura dela não está quitada, ou com a fatura quitada só em parte; oferecer "pagar parcela" pela carteira em parcelamento no cartão; nascer com parcelas mês a mês já pagas.
 - **Implementada por:** `DIR-DB-022`
 - **Status:** confirmada
 - **Origem:** `DIR-DB-022` (Bloco 4)
@@ -434,19 +434,22 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Conceitos:** ciclo, vencimento
 - **Invariante:** A situação é calculada e avaliada nesta ordem (a primeira que se aplica vence):
   1. **Projetado:** ciclo começa no futuro e nada foi registrado.
-  2. **Pago:** pago ≥ total (com total > 0).
-  3. **Transferido:** algo foi transferido, restante zero e pago < total.
-  4. **Atrasado:** há restante e o vencimento passou.
-  5. **Parcial:** algo pago, menos que o total, vencimento ainda não passou.
-  6. **Pendente:** nada pago, há restante, vencimento não passou, e a janela já fechou ou já há valor reconhecido.
-  7. **Aberto:** demais casos (janela em curso, vencimento futuro).
-  Variações usadas em filtros/assistentes: **Quitado** (= Pago) e **Não registrado** (ciclo sem nenhum lançamento, em qualquer data).
+  2. **Não registrado:** o vencimento passou e nada foi registrado no ciclo. Não é dívida: o passado não é projetado (`DIR-DOM-018`). Por isso não aparece na lista de ciclos de um compromisso; só existe ao abrir um ciclo específico (ex.: navegar até uma fatura passada sem compras) ou ao filtrar por ele.
+  3. **Pago:** pago ≥ total (com total > 0), ou a dívida transferida foi toda quitada no destino.
+  4. **Transferido:** algo foi transferido, restante zero, pago < total e a dívida segue em aberto no destino.
+  5. **Atrasado:** há restante e o vencimento passou (só acontece com algo registrado no ciclo), ou a dívida transferida venceu em aberto no destino.
+  6. **Parcial:** algo pago, menos que o total, vencimento ainda não passou.
+  7. **Pendente:** nada pago, há restante, vencimento não passou, e a janela já fechou ou já há valor reconhecido.
+  8. **Aberto:** demais casos (janela em curso, vencimento futuro).
+  Variação usada em filtros/assistentes: **Quitado** (= Pago).
+
+  **Transferir uma dívida não a paga.** A situação de um ciclo transferido acompanha o ciclo da conta de destino em que a dívida caiu: Pago quando esse ciclo é quitado por inteiro, Atrasado quando ele vence em aberto, Transferido nos demais casos. Com mais de um destino, um destino atrasado basta para Atrasado, e Pago exige todos quitados. Só a situação acompanha o destino: os valores do ciclo não mudam, e o transferido continua não contando como pago (`DIR-DOM-036`). A parcela no cartão é um caso desta regra (`DIR-DOM-022`).
 - **Gatilho (WHEN):** Ao exibir ou filtrar ciclos por situação.
 - **Ação obrigatória (THEN):** Usar exatamente essas situações e essa precedência.
-- **Antipadrão (NEVER):** Mostrar como Pago um ciclo transferido; criar situação nova na tela sem regra aqui.
+- **Antipadrão (NEVER):** Mostrar como Pago um ciclo cuja dívida transferida ainda não foi quitada no destino; mostrar como Atrasado um ciclo vencido em que nada foi registrado; criar situação nova na tela sem regra aqui.
 - **Implementada por:** `DIR-DB-046`
 - **Status:** pendente de confirmação (extraída do código)
-- **Origem:** `DIR-DB-046`; `modules/cycles/infra/repositories/cycle-status-sql.registry.ts`
+- **Origem:** `DIR-DB-046`; `modules/cycles/infra/repositories/cycle-status-sql.registry.ts`; "Não registrado" como situação de ciclo vencido sem lançamento decidido em 11/12/2026 (não há projeção no passado); situação do ciclo transferido acompanha o destino, decidido em 12/12/2026
 
 ## Escopo e exceções
 
@@ -478,7 +481,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Invariante:** Todo lançamento é de um destes tipos:
   - **Compra/lançamento direto:** gasto ou receita à vista em uma categoria.
   - **Provisão:** reconhece uma dívida ou direito futuro em um compromisso (ex.: cada parcela de um parcelamento) e a despesa ou receita na categoria, sem mover dinheiro.
-  - **Pagamento:** dinheiro da carteira quita um compromisso ou fatura do próprio espaço.
+  - **Pagamento:** dinheiro da carteira quita um compromisso ou fatura do próprio espaço. Quando a quitação faz o dinheiro entrar na carteira (conta a receber, cobrança recebida), ela é exibida como **Recebimento**.
   - **Transferência:** valor muda de conta sem tocar categoria (entre carteiras, ou dívida mudando de dono, como parcela indo para a fatura).
   - **Etapas da cobrança:** abrir, pagar e receber (`DIR-DOM-030`).
   - **Ajuste de saldo:** acerta uma conta ao valor real (`DIR-DOM-028`).
@@ -489,3 +492,15 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Implementada por:** `DIR-DB-022`, `DIR-DB-026`, `DIR-DB-027`, `DIR-DB-028`, `DIR-DB-029`, `DIR-DB-044`
 - **Status:** confirmada
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`) (§5, tabela de tipos)
+
+### [DIR-DOM-041] Arquivar parcelamento é encerrá-lo antecipadamente
+
+- **Conceitos:** parcelamento, parcela, arquivamento
+- **Invariante:** Arquivar um parcelamento o encerra antes do fim e não pode ser desfeito. As parcelas já consolidadas (que não podem mais mudar: pagas, ou em fatura já fechada) permanecem no histórico; as parcelas em aberto são canceladas; o término passa a ser a última parcela mantida (ou nenhum, se nenhuma foi consolidada). Parcelamento arquivado continua consultável, sem ações de ajuste.
+- **Gatilho (WHEN):** Ao oferecer, confirmar ou exibir o arquivamento de um parcelamento.
+- **Ação obrigatória (THEN):** Informar na confirmação que a ação é irreversível e quantas parcelas serão mantidas e canceladas; após arquivar, exibir o parcelamento apenas para consulta.
+- **Antipadrão (NEVER):** Oferecer restaurar um parcelamento arquivado; apagar parcelas já consolidadas; manter parcelas em aberto depois do arquivamento.
+- **Implementada por:** — _(implementação pendente)_
+- **Status:** confirmada
+- **Origem:** decisão de 09/12/2026 no piloto do perfil do parcelamento; exceção ao `DIR-DOM-010`
+

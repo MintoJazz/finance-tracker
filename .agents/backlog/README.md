@@ -1,15 +1,19 @@
-# Backlog Técnico e Arquitetural
+# Backlog
 
-Esta pasta separa do conjunto de regras (`.agents/rules/`) tudo o que é trabalho pendente, dívida técnica legada, bugs e decisões em aberto.
+O trabalho pendente do projeto é, principalmente, a refatoração para a estrutura nova (`domain/` + `features/`). Ela é o trilho principal deste backlog: a dívida legada que antes ficava em inventários por regra agora está distribuída pelos módulos, porque migrar um módulo significa deixá-lo conforme.
 
-### Estrutura dos arquivos
+## Arquivos
 
-- **`bugs.md`**: vulnerabilidades de segurança e falhas críticas que devem ser tratadas antes de qualquer refatoração.
-- **`decisions.md`**: decisões arquiteturais e de modelagem (pendentes e tomadas), com opções, recomendação e responsável (`eu`).
-- **`tooling.md`**: regras de lint/grep/scripts em catraca por diretriz, pendências de cobertura de testes, verificações de framework (Next.js 16) e notas de auditoria removidas das regras.
-- **`legacy-backend.md`**: inventário completo de violações legadas às diretrizes de `.agents/rules/architecture.md` (`DIR-ARQ-*`), agrupado por regra e módulo.
-- **`legacy-frontend.md`**: inventário completo de violações legadas às diretrizes de `.agents/rules/frontend.md` (`DIR-FE-*`), agrupado por regra e módulo.
+- **`refactor/plan.md`**: estratégia, fases, pipeline de 8 etapas, ordem dos módulos, regras de convivência e retrospectiva do piloto. Comece por aqui.
+- **`refactor/tracker.md`**: estado de cada módulo por etapa.
+- **`refactor/phase-0.md`**: checklist da fundação (regras, bugs, primitivas, capacidades transversais, ferramentas, seed, legado global).
+- **`refactor/modules/<módulo>.md`**: destino previsto, checklist da pipeline, dívida legada a fechar e notas de cada módulo.
+- **`refactor/seed-restructure.prompt.md`**: prompt para reestruturar o seed no padrão `DIR-SEED` (item da fase 0).
+- **`decisions.md`**: decisões de arquitetura e modelagem, com opções, escolha e impacto nas regras.
+- **`bugs.md`**: bugs e vulnerabilidades. Os que bloqueiam a refatoração também aparecem na fase 0.
 
-### Sobre o legado em catraca
+As regras ficam em `.agents/rules/` (índice em `.agents/rules/README.md`), e o mapa de como cada uma é verificada em `.agents/rules/verification.md`.
 
-Os inventários em `legacy-backend.md` e `legacy-frontend.md` correspondem a regras sob regime de **código novo obrigatório, legado em catraca** — ou seja, esse legado é **temporário**. À medida que os módulos são tocados ou refatorados, os itens devem ser removidos dos arquivos `legacy-*.md` e das allowlists de lint/CI até zerar cada seção.
+## Catraca
+
+O legado listado nos arquivos de módulo é temporário. Ao fechar um item, marque-o no arquivo do módulo e remova a entrada correspondente das allowlists (`scripts/check-rules/allowlist.json` ou `prisma/invariants/allowlist.json`). As allowlists só encolhem: código novo com violação falha, e entrada que não ocorre mais também falha.

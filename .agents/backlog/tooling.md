@@ -6,7 +6,7 @@ Como as regras de `.agents/rules/` são verificadas, o que falta automatizar e n
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run check:rules` | Checagens estáticas de arquitetura e frontend (`scripts/check-rules/checks.ts`) contra a allowlist `scripts/check-rules/allowlist.json`. |
+| `npm run check:rules` | Checagens estáticas de arquitetura e frontend (`scripts/check-rules/checks.ts`) contra a allowlist `scripts/check-rules/allowlist.json`. Também valida os vínculos `Implementa:` ↔ `Implementada por:` entre os arquivos de `.agents/rules/` (`scripts/check-rules/rule-links.ts`), sem catraca: vínculo quebrado sempre falha. |
 | `npm run check:db` | Invariantes do banco e do razão (`prisma/invariants/ledger-invariants.ts`) contra o banco de `DATABASE_URL`, com allowlist `prisma/invariants/allowlist.json`. Rodar com o seed carregado. |
 | `npm run verify` | `typecheck` + `lint` + `check:rules` + `test`. |
 | `npm run check:rules -- --update` / `npm run check:db -- --update` | Regrava a allowlist com as ocorrências atuais. Só para registrar legado que já existia; nunca para liberar código novo. |
@@ -30,7 +30,7 @@ Estados:
 - **revisão**: sem verificação automática viável hoje; fica no checklist de revisão.
 - **pendente**: verificação definida, mas bloqueada (motivo na coluna).
 
-`DIR-DOM-*` e `DIR-UX-*` não têm verificação própria: valem as das regras listadas em **Implementada por**. Sem regra de implementação: `DIR-DOM-011` (saldo negativo em carteira é permitido, nada a verificar), `DIR-DOM-006` (permissões por papel) e `DIR-UX-010` (sinal do valor na perspectiva da conta).
+`DIR-DOM-*` e `DIR-UX-*` não têm verificação própria: valem as das regras listadas em **Implementada por**. Sem regra de implementação: `DIR-DOM-011` (saldo negativo em carteira é permitido, nada a verificar), `DIR-DOM-006` (permissões por papel), `DIR-DOM-041` (arquivar parcelamento; escrita ainda mockada) e `DIR-UX-010` (sinal do valor na perspectiva da conta).
 
 | Regra | Mecanismo | Checagem / evidência | Estado |
 | --- | --- | --- | --- |
@@ -43,9 +43,11 @@ Estados:
 | `DIR-ARQ-007` | check:rules | Absorvida por `DIR-FE-008` (`DIR-FE-008/action-parse`) | catraca |
 | `DIR-ARQ-008` | check:rules | `DIR-ARQ-008/write-use-case-without-spec`, `DIR-ARQ-008/service-without-spec`; mappers com lógica em revisão | catraca |
 | `DIR-ARQ-009` | check:rules | `DIR-ARQ-009/prisma-in-unit-spec`, `DIR-ARQ-009/early-return-in-queries-spec` | catraca |
-| `DIR-ARQ-010` | teste + revisão | `*.queries.spec.ts` buscando arquivado por ID (falta em `wallets`, `cards`, `categories`) | parcial |
+| `DIR-ARQ-010` | teste + revisão | `*.queries.spec.ts` buscando arquivado por ID (`categories`, `wallets`, `cards`) | parcial |
 | `DIR-ARQ-011` | check:rules + teste + revisão | `DIR-ARQ-011/raw-sql-outside-repositories`; isolamento em `recurrence-prisma.queries.spec.ts`; `contextId` no `WHERE` em revisão de segurança | ativo |
 | `DIR-ARQ-012` | check:rules | `DIR-ARQ-012/mock-import` | catraca |
+| `DIR-ARQ-015` | revisão | Formato, extensão e módulo dono de cada leitura | revisão |
+| `DIR-ARQ-016` | revisão | Referências só como `EntityOption`, sem rota no contrato | revisão |
 | `DIR-DB-001` | schema | `Auth.partyId` é FK única e `Party.auth` é opcional no schema Prisma | ativo |
 | `DIR-DB-002` | revisão | Permissões de dependente dependem de regra de papel ainda sem implementação | revisão |
 | `DIR-DB-003` | check:db + check:rules + teste | `DIR-DB-003/entry-single-context`; SQL cru coberto por `DIR-ARQ-011` | ativo |
@@ -91,10 +93,10 @@ Estados:
 | `DIR-DB-043` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-044` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-045` | teste | `installments/infra/repositories/installment-summary.cycle-parity.spec.ts`, `cycles/infra/repositories/cycle-prisma.queries.spec.ts` | parcial |
-| `DIR-DB-046` | teste | `cycles/infra/repositories/cycle-prisma.queries.spec.ts` | parcial |
+| `DIR-DB-046` | teste | `cycles/infra/repositories/cycle-prisma.queries.spec.ts`, `cycles/application/services/cycle-transfer-status.policy.spec.ts` | parcial |
 | `DIR-DB-047` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-048` | teste | `installment-prisma.repository.spec.ts` e `change-installment-category.use-case.spec.ts` | ativo |
-| `DIR-DB-049` | teste | `installment-summary.view.spec.ts`, `wallet-prisma.queries.spec.ts`, `movement-entry-type.registry.spec.ts` | ativo |
+| `DIR-DB-049` | teste | `installment-summary.view.spec.ts`, `balance-amount-prisma.queries.spec.ts`, `statement-item.mappers.spec.ts` | ativo |
 | `DIR-FE-001` | check:rules | `DIR-FE-001/page-imports-action` | catraca |
 | `DIR-FE-002` | revisão | Sessão, `notFound()` e log de falha dependem do fluxo | revisão |
 | `DIR-FE-003` | check:rules + revisão | `DIR-FE-003/page-manual-params` | catraca |
@@ -115,6 +117,8 @@ Estados:
 | `DIR-FE-018` | check:rules | `DIR-FE-018/client-viewport` | catraca |
 | `DIR-FE-019` | revisão | Fetch no mount; heurística textual daria muito falso positivo | revisão |
 | `DIR-FE-020` | check:rules | `DIR-FE-020/deep-cross-module-ui` | catraca |
+| `DIR-FE-023` | check:rules + revisão | `DIR-FE-023/list-item-row`, `DIR-FE-023/row-without-map`, `DIR-FE-023/actions-drawer-in-module`; a distribuição do mapa em revisão | catraca |
+| `DIR-FE-024` | revisão | Montagem dos vínculos no módulo de origem; caminho escrito à mão vira checagem quando `lib/routes.ts` existir | revisão |
 
 ## Pendências de automação
 
@@ -125,13 +129,12 @@ Estados:
   - `categories/default.tsx` (slot implícito `children`);
   - `categories/@modal/{page,[...catchAll]/page}.tsx` e `(private)/@modal/{page,[...catchAll]/page}.tsx` (padrão do Next.js para fechar modais interceptados ao navegar).
 - **`DIR-ARQ-003`:** completar a cobertura unitária dos use cases com UoW (conversão de `*DomainError` em `failure(err.message)` e rollback). Grep não é garantia confiável.
-- **`DIR-ARQ-009`:** garantir fixture/seed mínimo para `*.queries.spec.ts` e trocar os `return;` precoces (allowlist de `DIR-ARQ-009/early-return-in-queries-spec`) por falha explícita quando faltar dado (`installments`, `recurrences`, `wallets`).
-- **`DIR-ARQ-010`:** testes de integração buscando arquivado por ID em `wallets`, `cards` e `categories`.
+- **`DIR-ARQ-009`:** garantir fixture/seed mínimo para `*.queries.spec.ts` e trocar os `return;` precoces (allowlist de `DIR-ARQ-009/early-return-in-queries-spec`) por falha explícita quando faltar dado (`installments`, `recurrences`).
 - **`DIR-DB-042`:** spec do motor de ciclos garantindo exatamente 1 ciclo para `ONCE`.
 - **`DIR-DB-043` a `047`:** virar consultas em `prisma/invariants/` quando a escrita de cobranças existir em produção.
 - **`DIR-DB-033`/`036`:** reativar (remover o `skip`) quando BUG-003 for resolvido.
 
 ## Notas de auditoria removidas das regras
-- **`DIR-FE-008`**: auditoria confirmou que todos os 5 Use Cases por trás das actions com `try/catch` já capturam exceções internamente; antes de remover o `try/catch` de `get-recurrence-cycles.action.ts`, trocar `.parse()` na linha 22 por `.safeParse()`, e corrigir `error.message` nos use cases `profile`/`cycles` de `recurrences` conforme `DIR-ARQ-004`.
+- **`DIR-FE-008`**: auditoria confirmou que todos os 5 Use Cases por trás das actions com `try/catch` já capturam exceções internamente; antes de remover o `try/catch` de `get-recurrence-cycles.action.ts`, trocar `.parse()` na linha 22 por `.safeParse()`, e corrigir `error.message` no use case `profile` de `recurrences` conforme `DIR-ARQ-004` (o de `cycles` já foi corrigido).
 - **`DIR-DB-040`**: não há tabela física de parcelas/obrigações em `prisma/schema/*.prisma` (`vw_installment_summary` é `view`). A obrigatoriedade de `Agreement` para `PAYABLE`/`RECEIVABLE`/`INSTALLMENT` não possui constraint de banco (`Balance.agreement` é opcional em `prisma/schema/account.prisma`), sendo garantida apenas na camada de aplicação/seed.
-- **`DIR-DB-041`**: confirmada na leitura/views (`modules/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/core/context.factory.ts`, `prisma/seed/scenarios/ana.scenario.ts`); escrita de `SETTLEMENT` em produção ainda não implementada em `modules/`.
+- **`DIR-DB-041`**: confirmada na leitura/views (`modules/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/factories/agreement.factory.ts`, `prisma/seed/modules/ana-transactions.ts`); escrita de `SETTLEMENT` em produção ainda não implementada em `modules/`.

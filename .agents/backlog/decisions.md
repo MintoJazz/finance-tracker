@@ -17,3 +17,121 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
   - Utilitários sem vocabulário de domínio são promovidos para `components/`, `hooks/` ou `lib/`.
 - **Por quê:** a opção 2 exigiria reescrever boa parte das views de `recurrences`, `installments` e `cards`. A fachada mantém o reuso e torna explícito o que cada módulo publica.
 - **Impacto:** `DIR-FE-020` deixa de estar pendente de decisão; a verificação passa a ser lint (`no-restricted-imports`) com allowlist do legado.
+- **Escopo atual:** vale só para `modules/**`. No código novo foi substituída por `DEC-012` (`DIR-FE-028`).
+
+### [DEC-002] Estrutura `domain/` + `features/` + `app/`
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** como organizar o código de domínio no lugar de `modules/<m>/{models,application,infra,ui}`?
+- **Decisão:** `domain/<entidade>/` guarda o que a entidade é (`models/`, `core/`, `infra/`, `ui/` só por props); `features/<feature>/` guarda o que o usuário faz, uma pasta por operação, tela ou capacidade (`factory.ts`, `use-cases/`, `actions/`, UI). `app/` só declara rotas e compõe.
+- **Por quê:** A unidade de mudança passa a ser a operação ou a tela; o que é da entidade fica num lugar neutro, reutilizável sem dependência entre features. Operações que cruzam entidades (extrato, transferência) ganham um lugar natural.
+- **Impacto:** `DIR-ARQ-017`, `DIR-ARQ-018`, `DIR-ARQ-019`; reorganização de `.agents/rules/` (`DEC-010`).
+
+### [DEC-003] Factory por feature como única porta de entrada
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** onde fica o composition root, se o use case mora na feature?
+- **Decisão:** Cada feature tem um `factory.ts` (com `server-only`), único contato entre a aplicação e actions/pages. As instâncias de repositório e queries ficam em `domain/*/infra/instances.ts`. Entre features, a comunicação é pela factory da feature dona, só dentro de outra factory.
+- **Por quê:** A direção de dependência fica `features → domain`; a factory central por módulo deixa de acoplar operações que não têm relação entre si; mock de tela e troca de implementação acontecem num lugar só por feature.
+- **Impacto:** `DIR-APP-005`, `DIR-ARQ-020`, `DIR-TRP-001`, `DIR-INFRA-003`; substitui `DIR-FE-001` no código novo.
+
+### [DEC-004] Use cases funcionais (`make*`) com `Deps` tipadas por `models/`
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** como tirar interfaces 1:1 sem perder isolamento e testabilidade?
+- **Decisão:** Use case = `make<Verbo><Entidade>(deps)`; `deps` é um tipo local escrito com tipos de `domain/*/models`, listando só as funções usadas. O use case não importa nada de `infra/`, nem `import type`.
+- **Por quê:** Segregação de interfaces sem arquivos `.interface.ts`; o use case não sabe que existe Prisma; divergência entre repositório e `Deps` aparece como erro de tipo na factory.
+- **Impacto:** `DIR-APP-001`, `DIR-ARQ-019`.
+
+### [DEC-005] `runInTransaction` sem tipos do Prisma, no lugar do UoW
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** como coordenar escritas atômicas no modelo funcional?
+- **Decisão:** Port `RunInTransaction<TTx>` em `types/`; o use case declara as funções que precisam rodar na transação e as recebe ligadas a ela no callback. `makeRunInTransaction` em `lib/server/` é o único lugar com o tipo de transação do Prisma; repositórios aceitam cliente no construtor e `instances.ts` expõe `bind<Entidade>Repository(client)`. Transação implícita via `AsyncLocalStorage` foi descartada.
+- **Por quê:** Atomicidade explícita, sem acoplar o use case ao ORM; fake de teste trivial; o use case só consegue escrever na transação pelo que recebeu.
+- **Impacto:** `DIR-APP-004`, `DIR-INFRA-002`, `DIR-INFRA-003`; substitui o UoW de `DIR-ARQ-003` no código novo.
+
+### [DEC-006] Erro inesperado capturado com `failure` genérica
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** o use case deixa o erro inesperado subir (como na API) ou captura?
+- **Decisão:** Captura. O helper `runWithSpaceAccess` registra com `console.error` e devolve `failure` com mensagem genérica; `DomainError` vira `failure(err.message)`. Opção descartada: deixar subir até `onRequestError`/`error.tsx`.
+- **Por quê:** Mantém o comportamento atual de `DIR-ARQ-004` e `DIR-FE-002` (páginas degradam com `ErrorView` e log), agora sem boilerplate.
+- **Impacto:** `DIR-APP-002`, `DIR-APP-003`; diverge da work-tracker.api nesse ponto.
+
+### [DEC-007] Vitest como test runner
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** qual runner usar daqui em diante?
+- **Decisão:** Vitest para `domain/` e `features/`; os specs de `modules/**` seguem em `node:test` (`tsx --test`) até cada módulo migrar.
+- **Por quê:** Mesma convenção da work-tracker.api; a migração dos specs acontece na pipeline de cada módulo, sem um passo horizontal.
+- **Impacto:** `DIR-TEST-001` a `003`; item de ferramentas da fase 0.
+
+### [DEC-008] Nomes: `domain/`, `blocks/`, `commands/`
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** que nomes usar para a pasta de entidades e as camadas de UI?
+- **Decisão:** `domain/` para entidades; `views → blocks → components` na UI; `commands/` no lugar de `menu-actions/`. Prefixo das regras técnicas de `models/` e `core/`: `DIR-CORE` (`DIR-DOM` continua sendo regra de negócio).
+- **Por quê:** `blocks` é vocabulário conhecido do shadcn e não colide com nada; `containers` colidiria com `ViewContainer`; `commands` evita confusão com `actions/` (Server Actions).
+- **Impacto:** `DIR-FE-025`, `DIR-FE-026`, `DIR-FE-030`.
+
+### [DEC-009] Seed no padrão `DIR-SEED`
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** como estruturar o seed?
+- **Decisão:** Igual à work-tracker.api: `registry` com `dependsOn`, perfis, `SeedContext`, factories por entidade, presets e checks sem falha silenciosa. Adaptações: perfil `base` começa vazio; trava contra rodar `dev` em banco com dados sem `--reset`; `entry.factory.ts` como caminho único de escrita do ledger, validado por `check:db` depois do seed.
+- **Por quê:** Montagem modular dos cenários e base para os casos de seed de cada módulo da refatoração e para as fixtures do perfil `test`.
+- **Impacto:** `database/seeding.md`; prompt em `refactor/seed-restructure.prompt.md`.
+
+### [DEC-010] Regras organizadas em pastas, com legado separado
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** como organizar `.agents/rules/` para a estrutura nova sem perder os IDs?
+- **Decisão:** Pastas `business/`, `database/`, `backend/`, `frontend/`, `legacy/` e índice em `README.md`. Cada regra existente foi para um único arquivo, sem mudar o ID; as substituídas pelo modelo novo foram para `legacy/modules.md` (só `modules/**`).
+- **Por quê:** Nenhuma regra fica em dois lugares; quem abre um assunto encontra tudo dele; o backlog e as allowlists continuam válidos porque citam IDs.
+- **Impacto:** `.agents/rules/README.md`; `scripts/check-rules/index.ts` passou a ler as regras recursivamente.
+
+### [DEC-011] Backlog como trilho da refatoração, vertical por módulo
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** como planejar a migração?
+- **Decisão:** Fase 0 horizontal (fundação) e depois cada módulo pela pipeline de 8 etapas, na ordem `wallets` (piloto) → `cycles` → `movements` → demais pelo grafo de imports → `operations`. A dívida legada passou de inventários por regra (`legacy-*.md`) para checklists por módulo.
+- **Por quê:** Evita tocar cada arquivo duas vezes e deixar todos os módulos pela metade; valida o desenho no piloto antes de replicar.
+- **Impacto:** `refactor/plan.md`, `refactor/phase-0.md`, `refactor/tracker.md`, `refactor/modules/*.md`, `DIR-ARQ-023`.
+
+### [DEC-012] Composição entre features na UI por rota
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** como uma tela usa a operação de outra feature (arquivar, editar, restaurar)?
+- **Decisão:** Nunca por import de UI entre features. A tela navega para a rota da operação, interceptada no slot `@modal` (`DIR-FE-004`), e a página monta a view da feature dona. Peças visuais reutilizadas por duas ou mais features vão para `domain/*/ui` (só por props).
+- **Por quê:** O acoplamento entre features vira uma URL em vez de import; a operação funciona igual de qualquer tela.
+- **Impacto:** `DIR-FE-027`, `DIR-FE-028`; substitui `DEC-001` e `DIR-FE-020` no código novo.
+
+### [DEC-013] `server-only` só na factory
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** onde marcar código de servidor sem quebrar seed e testes?
+- **Decisão:** `import "server-only"` só em `features/*/factory.ts`. `domain/*/infra/instances.ts` e `lib/server/**` ficam sem ele, porque o pacote lança erro em Node puro (seed com `tsx`, Vitest); a proteção deles vem do lint de fronteira.
+- **Por quê:** Um import errado num componente quebra o build pela factory, e o seed e os testes continuam podendo reaproveitar o acesso a dados.
+- **Impacto:** `DIR-ARQ-022`.
+
+### [DEC-014] Acesso ao espaço como leitura do domínio `space`
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** o acesso ao espaço deve ser uma feature de capacidade (`features/space-access`) ou parte do domínio `space`?
+- **Decisão:** Parte do domínio. A regra papel e situação → permissões é pura e vai para `domain/space/core`; a busca do membro com essa regra é `findSpaceAccess` em `domain/space/infra`. O registro de acesso negado, a mensagem e o `Result` ficam no helper `runWithSpaceAccess`. As factories injetam `findSpaceAccess` direto de `domain/space/infra/instances.ts`.
+- **Por quê:** Não há orquestração além de "buscar e derivar"; a parte de use case (log, falha, erro genérico) já é o helper. Uma feature só para isso criaria uma dependência de toda feature com outra feature.
+- **Impacto:** `DIR-APP-003`, `DIR-ARQ-017`, `DIR-ARQ-020`; `phase-0.md` e o prompt da fundação; substitui a menção a `features/space-access` de `DEC-003`.

@@ -1,0 +1,20 @@
+# Tracker da migração
+
+Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir a etapa e atualize o status.
+
+**Fase 0:** em andamento (`phase-0.md`).
+
+| Ordem | Módulo | Status | 1 Seed | 2 Rede | 3 Domain | 4 Aplicação | 5 Transporte | 6 UI | 7 Fechamento | 8 Validação |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | [`wallets`](modules/wallets.md) | não iniciado | | | | | | | | |
+| 2 | [`cycles`](modules/cycles.md) | não iniciado | | | | | | | | |
+| 3 | [`movements`](modules/movements.md) | não iniciado | | | | | | | | |
+| — | [`cards`](modules/cards.md) | não iniciado | | | | | | | | |
+| — | [`categories`](modules/categories.md) | não iniciado | | | | | | | | |
+| — | [`agreements`](modules/agreements.md) | não iniciado | | | | | | | | |
+| — | [`recurrences`](modules/recurrences.md) | não iniciado | | | | | | | | |
+| — | [`installments`](modules/installments.md) | não iniciado | | | | | | | | |
+| — | [`space`](modules/space.md) | parcial (fase 0) | | | | | | | | |
+| — | [`auth`](modules/auth.md) | parcial (fase 0) | | | | | | | | |
+| — | [`storage`](modules/storage.md) | não iniciado | | | | | | | | |
+| 12 | [`operations`](modules/operations.md) | não iniciado | | | | | | | | |

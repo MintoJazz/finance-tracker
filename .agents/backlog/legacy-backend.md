@@ -16,7 +16,6 @@ Inventário das violações legadas às regras de `.agents/rules/architecture.md
 - `auth`: `birthDate` como `Date`
 - `categories`: `from`/`to` como `Date`
 - `cycles`: `closingDate`, `settlementDate`, `dueDate` aceitando `Date`
-- `movements`: `dueDate`, `competanceDate`, `date` como `Date` e `new Date(...)` direto na UI
 - `installments`: `toDay` usando `format(date, "yyyy-MM-dd")` em fuso local
 - `agreements`: `startsAt`, `endsAt`, `effectiveAt`, `effectiveFrom` como `Date`
 
@@ -26,7 +25,7 @@ Inventário das violações legadas às regras de `.agents/rules/architecture.md
 
 ## DIR-ARQ-004 — Mensagem genérica para erros inesperados
 
-- `recurrences`: `GetRecurrenceProfileUseCase` e `GetRecurrenceCyclesUseCase`
+- _Sem legado conhecido._
 
 ## DIR-ARQ-005 — Log padronizado de falha de acesso e permissão
 
@@ -70,16 +69,13 @@ Inventário das violações legadas às regras de `.agents/rules/architecture.md
 
 ## DIR-ARQ-009 — Isolamento de testes unitários e asserções obrigatórias em queries
 
-- `wallets`: `return;` precoce sem asserções em specs de queries
 - `recurrences`: `return;` precoce sem asserções em specs de queries
 - `installments`: `return;` precoce sem asserções em specs de queries
 - _(Nota: nenhum spec de `application/` ou mapper importa `@/lib/prisma`.)_
 
 ## DIR-ARQ-010 — Leitura de registros arquivados por ID (`removedAt`)
 
-- `wallets`: `findWalletById` e `findCardById` filtram `removedAt: null` e não expõem `isArchived`
-- `categories`: `findCategoryById` filtra `removedAt: null` e não expõe `isArchived`
-- `cards`: `findCardById` não expõe `isArchived`
+- _Sem legado conhecido._
 
 ## DIR-ARQ-011 — Escopo de tenant em SQL cru (`$queryRaw` / `$executeRaw`)
 
@@ -89,5 +85,22 @@ Inventário das violações legadas às regras de `.agents/rules/architecture.md
 
 - `recurrences`: rotas `@modal`, `shared.ts` e 12 arquivos de `ui/` com `import type`
 - `installments`: 3 rotas `@modal` e `shared.ts`
-- `operations`: `app/(private)/@modal/(.)operations/new/page.tsx` e `playground-view.tsx`
+- `operations`: `playground-view.tsx`
 - `movements`: `statement-playground-view.tsx`
+
+## DIR-ARQ-013 — Projeção de leitura por contexto no backend (View Model para componentes canônicos)
+
+- _Sem legado conhecido._
+
+## DIR-ARQ-014 — Separação semântica de CQRS (Commands de domínio × Queries × Repository)
+
+- `wallets`, `cards`, `recurrences`, `categories`: possuem use cases `update-*` genéricos que agrupam alterações distintas; novos comandos devem nascer separados por intenção de domínio (refatoração dos existentes sob demanda)
+
+## DIR-ARQ-015 — Identidade comum (`EntityOption`) e dois níveis (`XSummary` → `XDetails`)
+
+- _Sem legado conhecido._ Aplicada a `wallets`, `cards`, `recurrences`, `installments`, `categories` e ao seletor de meio de pagamento de `operations` (12/2026).
+- Referência de montagem única de lista e busca por ID: `hydrate`, em `wallet-prisma.queries.ts` e `installment-prisma.queries.ts`.
+
+## DIR-ARQ-016 — Referência a outra entidade é sempre uma `EntityOption`
+
+- _Sem legado conhecido._ `movements` e `cycles` usam `links` (`AccountLinkSchema`, em `movements/models/account-link.schema.ts`), com rótulo resolvido no mapper do contexto e `period` só para cartão (12/2026).

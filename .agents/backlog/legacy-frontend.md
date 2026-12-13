@@ -9,7 +9,6 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 - `cards`: `@modal/(.)archived/page.tsx`, `@modal/(.)[id]/edit/page.tsx`, `[id]/@modal/(.)adjust-{deadlines,limit}/page.tsx`
 - `categories`: `@master/page.tsx`, `@modal/(.)create/page.tsx`; Server Components `category-detail/index.tsx` e `category-detail-tab-content/index.tsx` (via `category-tab.registry.ts`, 6 actions stub sem Factory — **exige criar o use case primeiro**)
 - `installments`: `@modal/(.)create/page.tsx`, `@modal/(...)installments/[id]/{adjust-deadlines,adjust-values,change-card,change-category,edit}/page.tsx`
-- `operations`: `@modal/(.)operations/new/page.tsx` (reusada por `operations/new/page.tsx`)
 
 ## DIR-FE-002 — Tratamento de sessão, falhas de carga e logging em Server Pages
 
@@ -18,7 +17,6 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 - `cards`: sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx`; `notFound()` genérico sem log em `@modal/(.)[id]/edit/page.tsx` e `[id]/@modal/(.)adjust-{deadlines,limit}/page.tsx`
 - `categories`: sem log em `@master/page.tsx`, `@modal/(.)create/page.tsx`, `category-detail/index.tsx`, `category-detail-tab-content/index.tsx`; `notFound()` genérico + falha silenciosa de pai em `[id]/edit/page.tsx`
 - `installments`: fallback para mock em `@modal/(.)create/page.tsx` e `change-category/page.tsx` (`DIR-ARQ-012`); `notFound()` genérico sem log nos 5 modais `[id]` (`adjust-deadlines`, `adjust-values`, `change-card`, `change-category`, `edit`)
-- `operations`: fallback silencioso para `MOCK_OPERATION_OPTIONS` em `@modal/(.)operations/new/page.tsx` (`DIR-ARQ-012`)
 
 ## DIR-FE-003 — Validação de params e searchParams com Zod safeParse em Server Pages
 
@@ -62,12 +60,12 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 - `installments`: `page.tsx` ignora `searchParams`; `installments-overview/shared.ts` filtra com `filterInstallments` do mock (`DIR-ARQ-012`); `desktop/hook.ts` e `mobile/hook.ts` fazem `.slice()` local
 - `categories`: validação manual de paginação/filtros sem `safeParse` em `categories/@master/page.tsx`
 - `cycles`: validação manual de paginação/filtros sem `safeParse` em `use-cycle-movements-paginated.ts`
-- `movements`: validação manual de paginação/filtros sem `safeParse` em `use-movement-entries-data.ts`, `use-wallet-movements-data.ts`, `use-movement-entry-filters.ts`, `use-wallet-movement-filters.ts`
+- `movements`: validação manual de paginação/filtros sem `safeParse` em `use-wallet-movements-data.ts`, `use-movement-entry-filters.ts`, `use-wallet-movement-filters.ts`
 
 ## DIR-FE-008 — Pipeline único em Server Actions, sem try/catch local
 
 - `wallets`: `get-wallets.action.ts` e `get-wallet-by-id.action.ts` sem `safeParse` e sem retorno explícito
-- `recurrences`: `get-recurrences.action.ts` sem `safeParse` e sem retorno explícito; `get-recurrence-form-options.action.ts` sem retorno explícito; `get-recurrence-profile.action.ts` e `get-recurrence-cycles.action.ts` com `try/catch` devolvendo `error.message` (e `.parse()` em `cycles`)
+- `recurrences`: `get-recurrences.action.ts` sem `safeParse` e sem retorno explícito; `get-recurrence-form-options.action.ts` sem retorno explícito; `get-recurrence-cycles.action.ts` com `try/catch` e `.parse()`
 - `auth`: `login`, `signup`, `logout`, `update-avatar` sem `safeParse` e/ou retorno explícito
 - `cards`: `get-cards.action.ts` e `get-card-by-id.action.ts` sem `safeParse` e sem retorno explícito
 - `categories`: `create-category.action.ts` e `update-category.action.ts` (`try/catch` local + `err.message`); `get-categories-tree`, `get-category-basic-info`, `get-category-children` sem `safeParse`; `get-tab-content.action.ts` (6 stubs sem `safeParse`/Factory)
@@ -106,7 +104,7 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 
 ## DIR-FE-012 — Estados de submitting em forms/wizards e Skeleton em carregamentos assíncronos
 
-- `recurrences`: sem Skeleton dedicado em `recurrence-profile/{desktop,mobile}/index.tsx`; `recurrence-cycle-table/index.tsx` ignora `isLoading` e renderiza empty state; `recurrence-cycle-list/index.tsx` sem `isLoading`/Skeleton
+- `recurrences`: sem Skeleton dedicado em `recurrence-profile/{desktop,mobile}/index.tsx`
 - `wallets`: `isSubmitting` como prop opcional em vez de `formState.isSubmitting` em `wallet-form/index.tsx`
 - `cards`: `isSubmitting` como prop opcional em vez de `formState.isSubmitting` em `card-form/index.tsx`
 - `categories`: `isSubmitting` como prop opcional em vez de `formState.isSubmitting` em `category-form/index.tsx`
@@ -135,16 +133,13 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 
 ## DIR-FE-016 — Centralização de temas e rótulos de status
 
-- `recurrences`: cores inline em ciclos (`recurrence-cycle-list/list-item.tsx`, `recurrence-cycle-table/columns.tsx`) e ícones de status fora do tema (`recurrence-cycle-list/list-item.tsx`)
 - `categories`: `"Categoria arquivada"` inline em `archived-categories-list/index.tsx`
-- `cycles`: 9 status de domínio fora de `ui/themes/` (estão em `cycle-summary/labels.ts`)
 - `installments`: cores inline em `installment-progress.tsx`
-- `movements`: cores inline em `movement-amount-span.tsx`, `presentation.ts`, `movement-entry-avatar.tsx`
 
 ## DIR-FE-017 — Formatação via helpers globais e extração de estado derivado
 
 - `wallets`: estado derivado inline (`isNegative`) em `wallet-list/list-item.tsx`, `wallet-actions-drawer/header.tsx`, `wallet-table/columns.tsx`, `wallet-profile/{desktop,mobile}`
-- `recurrences`: `date-fns` direto em `day-month-picker.tsx`, `date-range-{popover,drawer}.tsx`, `recurrence-form.utils.ts`, `use-recurrence-cycle-filters.ts`
+- `recurrences`: `date-fns` direto em `day-month-picker.tsx`, `recurrence-form.utils.ts`, `use-recurrence-cycle-filters.ts`
 - `categories`: `date-fns` direto em `categories-master-filter/index.tsx`, `category-detail-header/index.tsx`, `use-categories-master-list.ts`, `category-detail/index.tsx`
 - `installments`: `date-fns` direto em `installment-values-form/preview-card.tsx`, `adjust-installment-values-modal/mobile/index.tsx`, `installment-form.utils.ts`
 - `movements`: `date-fns` direto em `movement-filter/index.tsx`
@@ -157,17 +152,31 @@ Inventário das violações legadas às regras de `.agents/rules/frontend.md`, a
 ## DIR-FE-019 — Carga inicial sempre via Server Page (sem useEffect de fetch no mount)
 
 - `categories`: `archived/page.tsx` e `@modal/(.)archived/page.tsx` não carregam dados iniciais (`archived-categories-list/hook.ts` busca via `useEffect` no mount); `use-categories-master-list.ts` faz fetch no mount ao abrir subcategoria por URL direta
-- `movements` / `cycles`: refetch no mount quando há `page > 1` ou filtros na URL em `use-wallet-movements-data.ts`, `use-cycle-movements-paginated.ts`, `use-movement-entries-data.ts`
+- `movements` / `cycles`: refetch no mount quando há `page > 1` ou filtros na URL em `use-wallet-movements-data.ts`, `use-cycle-movements-paginated.ts`
 - `operations`: `card-invoice-picker.tsx` busca faturas via `useEffect` no mount quando o wizard abre com cartão pré-selecionado
 
 ## DIR-FE-020 — Fronteira entre módulos em ui/ via fachada pública ou composição em app/
 
-- `wallets`: `wallet-profile/*` ← `movements`
-- `recurrences`: `adjust-recurrence-*`, `recurrence-profile/*`, `recurrences-overview/shared.ts` ← `agreements`, `movements`, `categories`, `cycles`, etc.
-- `cards`: `adjust-card-*`, `card-profile/*` ← `agreements`, `cycles`, `movements`
-- `categories`: 5 arquivos ← `movements/.../category-badge*`
-- `cycles`: `cycle-statement/*`, `cycle-summary/labels.ts`, `get-cycle-detail.action.ts` ← `movements`
+- `recurrences`: `adjust-recurrence-*`, `recurrence-profile/*`, `recurrences-overview/shared.ts` ← `agreements`, `movements`, `categories`, etc.
+- `cards`: `adjust-card-*`, `card-profile/*` ← `agreements`
 - `installments`: ← `movements`, `operations`, `recurrences`, `agreements`
 - `movements`: `get-cycle-movement-entries.action.ts` ← `cycles`
-- `operations`: ← `movements`, `cycles`, `categories`
+- `operations`: ← `movements`, `categories`
 - `auth`: `signup-avatar-step.tsx` ← `storage`
+
+## DIR-FE-021 — Componentes canônicos orientados a contrato de apresentação (sem `scope` nem `switch` de contexto)
+
+- _Sem legado conhecido._
+
+## DIR-FE-022 — Catálogo obrigatório de componentes canônicos de domínio
+
+- Nenhum item pendente: a gaveta do extrato passou a mostrar tipo e contraparte nos detalhes (`EntityDrawer`).
+
+## DIR-FE-023 — Lista mobile com `MobileListRow`, gaveta com `EntityDrawer`/`DrawerHeader` e mapa linha × painel
+
+- `cards`, `wallets`, `recurrences`: listas de arquivados (`archived-*-list/index.tsx`) com `ListItem` e botão de restaurar na própria linha. Migrar exige decidir onde fica "restaurar" (ação na gaveta, como as outras, ou exceção registrada na regra).
+- `categories`: árvore de categorias (`category-tree/category-tree.tsx`, `category-tree-item.tsx`) com `ListItem`. Árvore não é lista plana: avaliar se entra no padrão (linha com recuo) ou vira exceção registrada na regra.
+
+## DIR-FE-024 — Vínculos na gaveta
+
+- _Sem legado conhecido._ Referência para `links`: `AccountLinks` e `resolveLinkHref`, em `movements/ui`, reusados pela gaveta de `cycles` (12/2026).

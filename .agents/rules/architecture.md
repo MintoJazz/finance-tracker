@@ -1,19 +1,92 @@
 # Diretrizes de Arquitetura
 
-Nível: **organização do backend** (use cases, repositórios, queries, mappers, testes). Server actions ficam em `frontend.md` (`DIR-FE-008`).
+Nível: **organização geral do código**: onde cada coisa mora, quem pode depender de quem e como o código novo convive com o legado. O detalhe de cada camada está em `backend/` (aplicação, núcleo, infra, transporte) e `frontend/`. O índice de todas as regras está em `README.md`.
 
-## [DIR-ARQ-001] Paginação no servidor com exceção para séries temporais
+## [DIR-ARQ-017] Estrutura: `domain/`, `features/` e `app/`
 
-- **Escopo:** `modules/*/application/interfaces/*-queries.interface.ts`, `modules/*/infra/repositories/*-prisma.queries.ts`
-- **Invariante:** Toda listagem de domínio é paginada no servidor retornando `Page<T>`, exceto séries temporais paginadas por horizonte (`offset` / `from` / `to`). _(Regime: código novo obrigatório, legado em catraca.)_
-- **Gatilho (WHEN):** Ao criar ou estender uma consulta de listagem (`list*`) ou filtro dependente de estado derivado.
-- **Ação obrigatória (THEN):** Aplicar `skip/take/count` na `infra` retornando `Page<T>` e resolver filtros de estado derivado na persistência via predicados locais do módulo ou views SQL.
-- **Antipadrão (NEVER):** Retornar listas completas sem paginação para filtrar ou paginar no cliente.
-- **Por quê:** Mantém contrato único e escalável para listagens sem vazar regras de banco para fora da `infra` nem empurrar grandes volumes para o cliente.
-- **Legado que viola:** `recurrences`, `installments`, `categories` — ver `.agents/backlog/legacy-backend.md#dir-arq-001`.
-- **Verificação:** revisão — Paginação no servidor; sem padrão textual confiável. Estado: revisão (mapa em `.agents/backlog/tooling.md`).
+- **Escopo:** raiz do repositório (`domain/**`, `features/**`, `app/**`, `modules/**`)
+- **Invariante:** Código de domínio novo vive em duas árvores. `domain/<entidade>/` guarda o que a entidade é: `models/`, `core/` (opcional), `infra/` e `ui/` (peças reutilizáveis só por props). `features/<feature>/` guarda o que o usuário faz: `factory.ts`, `use-cases/`, `actions/`, `schemas/` e a UI da feature. Uma feature é uma tela (`wallet-profile`), uma operação (`archive-wallet`) ou uma capacidade sem UI (`card-invoice-options`). `app/` só declara rotas e compõe. `modules/` é legado em migração.
+- **Gatilho (WHEN):** Ao criar arquivo de domínio, use case, action, tela ou componente de entidade.
+- **Ação obrigatória (THEN):** Colocar o arquivo em `domain/<entidade>/` se ele descreve a entidade e serve a mais de uma feature; em `features/<feature>/` se ele pertence a uma operação ou tela. Nomear features em kebab-case com verbo e entidade para operações (`archive-wallet`), nome da tela para telas (`wallets-overview`) e nome da capacidade para as demais.
+- **Antipadrão (NEVER):** Criar código novo dentro de `modules/`; colocar use case, action ou hook de dados em `domain/`; criar pasta de feature por entidade agrupando várias operações (`features/wallets/`).
+- **Por quê:** A unidade de mudança passa a ser a operação ou a tela. O que é da entidade fica num lugar neutro, reutilizável por qualquer feature sem dependência entre features.
+- **Verificação:** revisão; glob em `check:rules` bloqueando arquivos novos em `modules/**` (fase 0).
 - **Status:** confirmada
-- **Origem:** Auditoria completa dos módulos (B15)
+- **Origem:** Planejamento da refatoração (12/2026), `DEC-002`
+
+## [DIR-ARQ-018] Direção de dependência entre camadas
+
+- **Escopo:** `domain/**`, `features/**`, `app/**`
+- **Invariante:** As dependências seguem um sentido só. Dentro da feature: `actions/` e Server Pages → `factory.ts` → `use-cases/` → `domain/*/core` e `domain/*/models`. Só `factory.ts` importa `domain/*/infra`. No domain: `infra` → `core` → `models`; `ui` → `models` e `core`. `domain/*` nunca importa `features/*`. `domain/A` só importa `domain/B` com `import type` de `models/`.
+- **Gatilho (WHEN):** Ao adicionar um import entre arquivos de `domain/`, `features/` ou `app/`.
+- **Ação obrigatória (THEN):** Respeitar o sentido acima. Quando uma feature precisa de dados de duas entidades, juntar as instâncias na `factory.ts` da feature.
+- **Antipadrão (NEVER):** Importar `domain/*/infra` em use case, action, page ou componente; importar `features/*` em `domain/*`; importar `infra/` de outro domínio dentro de um domínio.
+- **Por quê:** Mantém a regra de negócio testável sem banco nem framework, e faz da factory o único lugar onde as peças se conectam.
+- **Verificação:** lint de fronteira (`no-restricted-imports` ou `eslint-plugin-boundaries`) e `check:rules` (fase 0).
+- **Status:** confirmada
+- **Origem:** work-tracker.api `DIR-ARQ-001`, adaptada (12/2026)
+
+## [DIR-ARQ-019] Assimetria interna e corte de cerimônia
+
+- **Escopo:** `domain/*/{core,infra}/**`, `features/*/use-cases/**`
+- **Invariante:** A complexidade interna acompanha a complexidade real do domínio. `core/` e `infra/mappers/` só existem com justificativa concreta (regra pura, tradução de dados não trivial). Não existem interfaces `I*Repository` espelhando uma única implementação: os use cases declaram tipos estruturais locais (`Deps`).
+- **Gatilho (WHEN):** Ao estruturar um domínio novo ou adicionar uma operação.
+- **Ação obrigatória (THEN):** Usar Zod (`z.infer`) e o `select` do Prisma como fonte de verdade dos contratos e declarar `Deps` inline no use case (`DIR-APP-001`).
+- **Antipadrão (NEVER):** Criar `core/` vazio, arquivo `*.interface.ts` 1:1 com uma implementação, ou mapper que só repassa campos.
+- **Por quê:** Evita boilerplate em domínios simples e reserva o isolamento completo para onde ele dá retorno.
+- **Verificação:** revisão.
+- **Status:** confirmada
+- **Origem:** work-tracker.api `DIR-ARQ-002` (12/2026)
+
+## [DIR-ARQ-020] Comunicação entre features pela factory
+
+- **Escopo:** `features/*/factory.ts`
+- **Invariante:** No servidor, uma feature usa a capacidade de outra apenas importando a função pronta exposta pela `factory.ts` da feature dona, e somente dentro da própria `factory.ts`, que a injeta como `Dep`. Use case não chama use case.
+- **Gatilho (WHEN):** Quando uma feature precisa de uma capacidade exposta por outra (uma leitura com regra própria, `DIR-APP-006`). Leituras do domínio, como o acesso ao espaço, não passam por aqui: a factory as importa direto de `domain/*/infra`.
+- **Ação obrigatória (THEN):** Importar a função da `factory.ts` da feature dona na `factory.ts` consumidora e injetá-la nas `Deps` do use case.
+- **Antipadrão (NEVER):** Importar `use-cases/` ou `actions/` de outra feature; instanciar o use case de outra feature; chamar a factory de outra feature fora de uma `factory.ts`.
+- **Por quê:** A factory é a porta de entrada de cada feature; o grafo entre features fica explícito em poucos arquivos.
+- **Verificação:** lint de fronteira (fase 0) e revisão.
+- **Status:** confirmada
+- **Origem:** work-tracker.api `DIR-ARQ-003`, adaptada para features (12/2026), `DEC-003`
+
+## [DIR-ARQ-021] Primitivas compartilhadas em endereços fixos
+
+- **Escopo:** `types/**`, `lib/**`, `lib/server/**`
+- **Invariante:** Primitivas usadas por dois ou mais domínios ou features vivem em três endereços, separados por pureza: `types/` para contratos de tipo globais (`Result<T>`, `Page<T>`, `RunInTransaction<TTx>`); `lib/` para o que é puro e pode rodar no cliente e no servidor (formatadores, datas civis, schemas base, `DomainError`); `lib/server/` para o que depende de I/O ou do servidor (cliente Prisma, `makeRunInTransaction`, `runWithSpaceAccess`, leitura de sessão).
+- **Gatilho (WHEN):** Ao criar ou reutilizar uma primitiva entre domínios ou features.
+- **Ação obrigatória (THEN):** Centralizar a primitiva no endereço correspondente antes de reutilizá-la.
+- **Antipadrão (NEVER):** Duplicar `Result`, `DomainError` ou helpers de validação dentro de `domain/` ou `features/`; colocar em `lib/` (fora de `lib/server/`) algo que importe Prisma, `next/headers` ou APIs do Node.
+- **Por quê:** Elimina divergência de contratos básicos e dá aos agentes um endereço previsível; a separação por pureza impede que código de servidor entre no bundle do cliente.
+- **Verificação:** revisão; lint bloqueando `@/lib/server/**` em arquivos `"use client"` (fase 0).
+- **Status:** confirmada
+- **Origem:** work-tracker.api `DIR-ARQ-004`, adaptada (12/2026)
+
+## [DIR-ARQ-022] Fronteira entre servidor e cliente
+
+- **Escopo:** `features/*/factory.ts`, `domain/*/infra/**`, `domain/*/ui/**`, `lib/server/**`
+- **Invariante:** Todo `features/*/factory.ts` começa com `import "server-only"`. `domain/*/ui/**` nunca importa `domain/*/infra/**`, `features/*/use-cases/**`, `features/*/factory.ts` nem `lib/server/**`. `domain/*/infra/instances.ts` e `lib/server/**` não usam `server-only`, porque seed e testes rodam em Node puro (`tsx`, Vitest), onde esse pacote lança erro; a proteção deles vem do lint.
+- **Gatilho (WHEN):** Ao criar uma factory, um componente em `domain/*/ui` ou um helper de servidor.
+- **Ação obrigatória (THEN):** Marcar a factory com `server-only` e manter os imports de servidor fora de qualquer árvore de cliente.
+- **Antipadrão (NEVER):** Importar factory, infra ou `lib/server` em componente; colocar `server-only` em `instances.ts` ou em `lib/server/prisma.ts`.
+- **Por quê:** Um import errado quebra o build em vez de vazar Prisma e credenciais para o navegador, sem impedir o seed e os testes de reaproveitarem o acesso a dados.
+- **Verificação:** build do Next (para `server-only`) e lint de fronteira (fase 0).
+- **Status:** confirmada
+- **Origem:** Planejamento da refatoração (12/2026)
+
+## [DIR-ARQ-023] Convivência com o legado durante a migração
+
+- **Escopo:** `modules/**`, `domain/**`, `features/**`, `scripts/check-rules/allowlist.json`
+- **Invariante:** `modules/**` segue as regras gerais desta pasta mais `legacy/modules.md`; as regras que dependem da estrutura nova (`DIR-ARQ-017` a `020`, `DIR-APP-001`, `DIR-APP-005`, `DIR-INFRA-003`, `DIR-TRP-001`, `DIR-TRP-002`, `DIR-FE-025` a `031`, `DIR-TEST-001`) não se aplicam a ele. Código legado pode importar de `domain/` e `features/` (pelas portas públicas). Código novo só importa de `modules/**` por arestas registradas na allowlist de `check:rules`, que só encolhe.
+- **Gatilho (WHEN):** Ao migrar um módulo ou quando código novo precisa de algo que ainda está em `modules/`.
+- **Ação obrigatória (THEN):** Registrar a aresta temporária na allowlist com o módulo de destino e removê-la quando esse módulo migrar. Ao concluir a migração de um módulo, apagar sua pasta em `modules/` e fechar seus itens em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Antipadrão (NEVER):** Copiar padrões de `modules/` para código novo; criar aresta nova de código novo para `modules/` sem registrá-la; deixar um módulo meio migrado (parte em `modules/`, parte em `domain/`/`features/`) ao fim da sua pipeline.
+- **Por quê:** Permite migrar um módulo por vez sem perder o controle de dependências: cada módulo migrado reduz a allowlist, nunca aumenta.
+- **Verificação:** `check:rules` com catraca de arestas (fase 0).
+- **Status:** confirmada
+- **Origem:** Planejamento da refatoração (12/2026), `DEC-011`
+
+---
 
 ## [DIR-ARQ-002] Separação de datas por natureza (instantes vs. datas civis)
 
@@ -23,133 +96,8 @@ Nível: **organização do backend** (use cases, repositórios, queries, mappers
 - **Ação obrigatória (THEN):** Usar `Date` + `formatInstant` para instantes e string `"YYYY-MM-DD"` + `formatCivilDate` para datas civis, concentrando conversões Prisma/string nos helpers compartilhados da `infra`.
 - **Antipadrão (NEVER):** Trafegar datas civis como `Date` entre camadas, usar `new Date("YYYY-MM-DD")` em lógica/UI ou aplicar normalização UTC (`toCivilDate`) em instantes reais.
 - **Por quê:** Impede deslocamentos silenciosos de fuso horário (UTC vs. UTC-3) em datas financeiras e permite que o TypeScript barre a mistura entre instantes e datas de calendário.
-- **Legado que viola:** `lib`, `wallets`, `recurrences`, `auth`, `categories`, `cycles`, `movements`, `installments`, `agreements` — ver `.agents/backlog/legacy-backend.md#dir-arq-002`.
-- **Verificação:** check:rules + revisão — `DIR-ARQ-002/format-date-deprecated`; `new Date(arg)` fica em revisão (uso legítimo nas fronteiras). Estado: catraca (mapa em `.agents/backlog/tooling.md`).
+- **Legado que viola:** `lib`, `wallets`, `recurrences`, `auth`, `categories`, `cycles`, `installments`, `agreements` — ver a seção `DIR-ARQ-002` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Verificação:** check:rules + revisão — `DIR-ARQ-002/format-date-deprecated`; `new Date(arg)` fica em revisão (uso legítimo nas fronteiras). Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B22)
 - **Implementa:** `DIR-UX-009`
-
-## [DIR-ARQ-003] Erro de domínio (`policies/`, `Result` e UoW)
-
-- **Escopo:** `modules/*/application/use-cases/`, `modules/*/application/policies/`
-- **Invariante:** Policies de domínio (`application/policies/`) validam invariantes lançando `*DomainError` (funcionando dentro ou fora de transação); use cases nunca deixam `*DomainError` escapar (convertem para `failure(err.message)` no `catch`), usam `return failure(msg)` para validações locais fora de transação e nunca retornam `failure(...)` dentro de `uow.run`.
-- **Gatilho (WHEN):** Ao implementar regras de negócio em policies ou tratar erros de domínio em use cases, com ou sem UoW.
-- **Ação obrigatória (THEN):** Lançar `*DomainError` em policies e dentro de `uow.run` (garantindo rollback no Prisma), usar `return failure("...")` em validações locais do use case fora de transação, e capturar `*DomainError` no `catch` do use case devolvendo `failure(err.message)`.
-- **Antipadrão (NEVER):** Retornar `failure(...)` dentro de `uow.run` (causando commit parcial), dar `throw new *DomainError` solto no corpo do use case fora de transação (fora de policy) ou deixar `*DomainError` escapar sem conversão para `Result`.
-- **Por quê:** Garante rollback seguro no Prisma `$transaction` e permite reutilizar policies de domínio dentro e fora de UoW sem quebrar o contrato `Result<T>` dos use cases.
-- **Legado que viola:** Nenhum conhecido — ver `.agents/backlog/legacy-backend.md#dir-arq-003`.
-- **Verificação:** teste — Specs de use cases com UoW (conversão de `*DomainError` e rollback). Estado: parcial (mapa em `.agents/backlog/tooling.md`).
-- **Status:** confirmada
-- **Origem:** Auditoria completa dos módulos (B07)
-
-## [DIR-ARQ-004] Mensagem genérica para erros inesperados
-
-- **Escopo:** `modules/*/application/use-cases/`
-- **Invariante:** Erros inesperados capturados no `catch` de qualquer use case (leitura ou escrita) são registrados no servidor com `console.error` e retornam sempre uma mensagem genérica ao cliente, nunca `error.message`.
-- **Gatilho (WHEN):** Ao implementar ou revisar o bloco `catch` de qualquer use case.
-- **Ação obrigatória (THEN):** Logar o erro detalhado com `console.error("[NomeUseCase] ...", err)` e retornar `failure("Ocorreu um erro interno. Tente novamente mais tarde.")` (exceto quando o erro for um `*DomainError` tratado explicitamente).
-- **Antipadrão (NEVER):** Retornar `failure(error.message)` ou expor mensagens técnicas de Prisma/infraestrutura para a UI.
-- **Por quê:** Evita vazar detalhes internos de banco e infraestrutura para o usuário final mantendo o diagnóstico completo nos logs do servidor.
-- **Legado que viola:** `recurrences` — ver `.agents/backlog/legacy-backend.md#dir-arq-004`.
-- **Verificação:** check:rules + teste — `DIR-ARQ-004/failure-raw-error-message`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
-- **Status:** confirmada
-- **Origem:** Auditoria completa dos módulos (B07)
-- **Implementa:** `DIR-UX-006`
-
-## [DIR-ARQ-005] Log padronizado de falha de acesso e permissão
-
-- **Escopo:** `modules/*/application/use-cases/`
-- **Invariante:** Todo use case que valida acesso ao espaço ou permissão registra falhas de acesso e permissão negada com `console.warn` no formato `` `[NomeUseCase] ... partyId=…, contextId=…` ``. _(Regime: código novo obrigatório, legado em catraca.)_
-- **Gatilho (WHEN):** Ao implementar ou revisar as guardas de acesso ao espaço e permissão em qualquer use case (leitura ou escrita).
-- **Ação obrigatória (THEN):** Registrar `console.warn` contendo `[NomeUseCase]`, `partyId` e `contextId` antes de retornar `failure(...)`.
-- **Antipadrão (NEVER):** Retornar falha de acesso ou permissão silenciosamente sem `console.warn` ou omitir `partyId`/`contextId` no log.
-- **Por quê:** Garante rastreabilidade uniforme de tentativas de acesso indevido entre contextos sem criar pontos cegos em leituras ou escritas.
-- **Legado que viola:** `recurrences`, `categories`, `installments`, `operations`, `storage` — ver `.agents/backlog/legacy-backend.md#dir-arq-005`.
-- **Verificação:** check:rules + revisão — `DIR-ARQ-005/access-denied-without-warn`; formato do log em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
-- **Status:** confirmada
-- **Origem:** Auditoria completa dos módulos (B08)
-
-## [DIR-ARQ-006] Retorno explícito em use cases
-
-- **Escopo:** `modules/*/application/use-cases/`
-- **Invariante:** Todo método `execute` de use case declara explicitamente o tipo de retorno `Promise<Result<T>>`. _(Regime: código novo obrigatório, legado em catraca.)_
-- **Gatilho (WHEN):** Ao criar ou alterar qualquer use case em `application/use-cases/`.
-- **Ação obrigatória (THEN):** Declarar `: Promise<Result<T>>` na assinatura do método `execute`.
-- **Antipadrão (NEVER):** Deixar o retorno do `execute` inferido pelo TypeScript.
-- **Por quê:** Trava o contrato público na fronteira do use case para que quebras de tipo apareçam localmente em vez de vazar para actions e UI.
-- **Legado que viola:** `wallets`, `recurrences`, `cards`, `auth`, `space` — ver `.agents/backlog/legacy-backend.md#dir-arq-006`.
-- **Verificação:** check:rules — `DIR-ARQ-006/use-case-implicit-return`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
-- **Status:** confirmada
-- **Origem:** Auditoria completa dos módulos (B05)
-
-## [DIR-ARQ-007] ~~Validação de filtros de listagem com `safeParse` na Server Action~~ — absorvida por `DIR-FE-008`
-
-- **Status:** absorvida (12/2026). Conteúdo integral (schema em `models/`, `safeParse` e mensagem da primeira issue) está em `DIR-FE-008`. ID mantido apenas para não ser reaproveitado; cite `DIR-FE-008`.
-
-## [DIR-ARQ-008] Cobertura mínima de specs co-localizados (escopo enxuto)
-
-- **Escopo:** `modules/*/application/use-cases/`, `modules/*/application/services/`, `modules/*/infra/mappers/`
-- **Invariante:** Todo use case de escrita (mutação), serviço puro em `application/services/` e mapper com lógica de transformação/datas possui um `.spec.ts` co-localizado ao lado do arquivo testado. _(Regime: código novo obrigatório, legado em catraca — 12 módulos violam.)_
-- **Gatilho (WHEN):** Ao criar um novo use case de escrita, serviço de aplicação puro ou mapper com lógica.
-- **Ação obrigatória (THEN):** Criar o arquivo `.spec.ts` irmão na mesma pasta usando `node:test` e `node:assert/strict`.
-- **Antipadrão (NEVER):** Entregar mutação nova, calculadora pura ou mapper com regra de data/valor sem spec co-localizado.
-- **Por quê:** Concentra o esforço de teste automatizado onde bugs causam corrupção de estado financeiro, sem travar a entrega com specs triviais.
-- **Legado que viola:** `wallets`, `recurrences`, `agreements`, `auth`, `cards`, `categories`, `cycles`, `installments`, `movements`, `operations`, `space`, `storage` — ver `.agents/backlog/legacy-backend.md#dir-arq-008`.
-- **Verificação:** check:rules — `DIR-ARQ-008/write-use-case-without-spec`, `DIR-ARQ-008/service-without-spec`; mappers com lógica em revisão. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
-- **Status:** confirmada
-- **Origem:** Auditoria completa dos módulos (B23)
-
-## [DIR-ARQ-009] Isolamento de testes unitários e asserções obrigatórias em queries
-
-- **Escopo:** `modules/**/*.spec.ts`
-- **Invariante:** Specs de `application/` (use cases e services) e mappers rodam isolados com fakes inline (`setup()`), sem importar Prisma; specs de `*.queries.ts` rodam contra banco de teste real com asserções obrigatórias.
-- **Gatilho (WHEN):** Ao escrever ou manter qualquer arquivo `.spec.ts` de módulo.
-- **Ação obrigatória (THEN):** Usar fakes inline via `setup()` em testes de `application/` e mappers; em `*.queries.spec.ts`, garantir dados mínimos (fixture/seed) ou falhar explicitamente caso o ambiente não tenha os dados necessários.
-- **Antipadrão (NEVER):** Importar `@/lib/prisma` em specs de `application/` ou usar `if (!found) return;` em `*.queries.spec.ts` passando verde sem executar asserções.
-- **Por quê:** Mantém testes de domínio rápidos e determinísticos enquanto impede que testes de integração passem verde sem validar nada.
-- **Legado que viola:** `wallets`, `recurrences`, `installments` — ver `.agents/backlog/legacy-backend.md#dir-arq-009`.
-- **Verificação:** check:rules — `DIR-ARQ-009/prisma-in-unit-spec`, `DIR-ARQ-009/early-return-in-queries-spec`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
-- **Status:** confirmada
-- **Origem:** Auditoria completa dos módulos (B24)
-
-## [DIR-ARQ-010] Leitura de registros arquivados por ID (`removedAt`)
-
-- **Escopo:** `modules/*/infra/repositories/*-prisma.queries.ts`, `modules/*/infra/repositories/*-prisma.repository.ts`, `modules/*/application/use-cases/`
-- **Invariante:** Listagens (`list*`) filtram `removedAt: null` por padrão (ou `{ not: null }` quando `archivedOnly: true`); buscas por ID (`findByIdAndContextId`, `find*ProfileById`, `find*ById`) nunca filtram `removedAt` e sempre expõem `isArchived: boolean`.
-- **Gatilho (WHEN):** Ao implementar consultas de listagem ou busca por ID em módulos com soft delete (`removedAt`).
-- **Ação obrigatória (THEN):** Retornar o registro arquivado nas buscas por ID expondo `isArchived`, deixando a decisão de bloquear edição ou permitir visualização/restauração para o use case.
-- **Antipadrão (NEVER):** Filtrar `removedAt: null` silenciosamente em métodos `find*ById` ou `findByIdAndContextId`, mascarando registros arquivados como "não encontrados", ou omitir `isArchived` no retorno.
-- **Por quê:** Garante que telas de itens arquivados e fluxos de `archive`/`restore` distingam "não existe" de "está arquivado" no use case, sem filtros silenciosos na query.
-- **Legado que viola:** `wallets`, `categories`, `cards` — ver `.agents/backlog/legacy-backend.md#dir-arq-010`.
-- **Verificação:** teste + revisão — `*.queries.spec.ts` buscando arquivado por ID (falta em `wallets`, `cards`, `categories`). Estado: parcial (mapa em `.agents/backlog/tooling.md`).
-- **Status:** confirmada
-- **Origem:** Auditoria completa dos módulos (B13)
-- **Implementa:** `DIR-UX-008`, `DIR-DOM-010`
-
-## [DIR-ARQ-011] Escopo de tenant em SQL cru (`$queryRaw` / `$executeRaw`)
-
-- **Escopo:** `modules/*/infra/repositories/`
-- **Invariante:** SQL cru (`$queryRaw` / `$executeRaw`) só existe em `infra/repositories/`, nunca confia apenas em escopo prévio do chamador, e exige `contextId` como parâmetro obrigatório filtrado no `WHERE` (diretamente ou via `INNER JOIN "Balance" b ON ... AND b."contextId" = ${contextId}`). Pode ser método público ou privado desde que cumpra essa regra.
-- **Por quê:** O SQL cru contorna os filtros do Prisma Client e das chaves compostas, então não pode depender de quem chama.
-- **Gatilho (WHEN):** Ao escrever ou revisar qualquer consulta com `$queryRaw` ou `$executeRaw`.
-- **Ação obrigatória (THEN):** Receber `contextId` como parâmetro obrigatório na assinatura (e na interface em `application/interfaces`, quando público) e filtrar por `contextId` no `WHERE` com interpolação parametrizada (`Prisma.sql` / template tag), unindo com `"Balance"` quando a tabela não possuir a coluna.
-- **Antipadrão (NEVER):** Executar `$queryRaw` / `$executeRaw` sem `contextId` obrigatório no `WHERE`, concatenar SQL por string ou utilizá-lo fora de `infra/repositories/`.
-- **Verificação:** check:rules + teste + revisão — `DIR-ARQ-011/raw-sql-outside-repositories`; isolamento em `recurrence-prisma.queries.spec.ts`; `contextId` no `WHERE` em revisão de segurança. Estado: ativo (mapa em `.agents/backlog/tooling.md`).
-- **Legado que viola:** Nenhum conhecido em código de produção — ver `.agents/backlog/legacy-backend.md#dir-arq-011`.
-- **Status:** confirmada
-- **Origem:** Auditoria `wallets` vs `recurrences` (X06)
-- **Implementa:** `DIR-DOM-002`
-
-## [DIR-ARQ-012] Isolamento de `infra/mock`
-
-- **Escopo:** `app/`, `modules/*/ui/`, `modules/*/application/`, `modules/*/infra/` (exceto `infra/mock/`, `*.spec.ts` e `*.stories.tsx`)
-- **Invariante:** Nenhum código de produção importa valores, helpers ou tipos (`import type`) de `infra/mock/`; tipos de produção vivem em `models/` e helpers de UI ou domínio vivem em `ui/` ou `application/`.
-- **Gatilho (WHEN):** Ao criar ou revisar imports em rotas, actions, views, componentes, use cases ou mappers.
-- **Exceção:** `infra/factories/` pode importar de `infra/mock/` enquanto a feature está na etapa de validação de interface. Ao conectar ao backend, o import de mock sai da factory (checklist final: `grep -rn "infra/mock" modules/*/infra/factories` sem ocorrências do módulo).
-- **Ação obrigatória (THEN):** Importar tipos de produção exclusivamente de `models/` e helpers de produção de `ui/` ou `application/`, mantendo `infra/mock/` restrito a testes, stories ou prototipação isolada.
-- **Antipadrão (NEVER):** Importar constantes, funções ou `import type` de `infra/mock/` em arquivos de produção.
-- **Por quê:** Impede vazamento de dados fictícios e acoplamento acidental de rotas e componentes de produção a artefatos de prototipação.
-- **Legado que viola:** `recurrences`, `installments`, `operations`, `movements` — ver `.agents/backlog/legacy-backend.md#dir-arq-012`.
-- **Verificação:** check:rules — `DIR-ARQ-012/mock-import`. Estado: catraca (mapa em `.agents/backlog/tooling.md`).
-- **Status:** confirmada
-- **Origem:** Auditoria completa dos módulos (X07)
