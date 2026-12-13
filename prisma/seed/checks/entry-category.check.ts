@@ -1,4 +1,6 @@
-import { prisma } from "../../../lib/prisma";
+import { prisma } from "@/lib/prisma";
+import { ENTRY_DESCRIPTIONS, FAMILY_CONTEXT_NAME } from "../presets/scenario-keys";
+import { USERS } from "../presets/users.preset";
 
 interface ViewRow {
   entryId: number;
@@ -8,16 +10,141 @@ interface ViewRow {
   creditBalanceId: number | null;
 }
 
-interface ScenarioCheck {
+const CONTEXTS = {
+  Ana: USERS.ana.defaultContextName,
+  Bruno: USERS.bruno.defaultContextName,
+  Carla: USERS.carla.defaultContextName,
+  Diego: USERS.diego.defaultContextName,
+  Eduarda: USERS.eduarda.defaultContextName,
+  [FAMILY_CONTEXT_NAME]: FAMILY_CONTEXT_NAME,
+} as const;
+
+interface ExpectedScenario {
   scenario: string;
   entryDescription: string;
-  contextName: string;
+  contextName: keyof typeof CONTEXTS;
   expectedKind: string;
+  /** Nome da subcategoria ou, na quitação de fatura, do cartão. */
   expectedCatOrCreditName?: string;
+}
+
+const SCENARIOS: readonly ExpectedScenario[] = [
+  {
+    scenario: "1. Despesa Direta Única",
+    entryDescription: ENTRY_DESCRIPTIONS.paoDeAcucar,
+    contextName: "Ana",
+    expectedKind: "category",
+    expectedCatOrCreditName: "Supermercado & Feira",
+  },
+  {
+    scenario: "2. Receita Direta Única",
+    entryDescription: ENTRY_DESCRIPTIONS.salarioAgosto,
+    contextName: "Ana",
+    expectedKind: "category",
+    expectedCatOrCreditName: "Salário Mensal CLT",
+  },
+  {
+    scenario: "3. Split na Carteira",
+    entryDescription: ENTRY_DESCRIPTIONS.splitCarteira,
+    contextName: "Ana",
+    expectedKind: "multiple",
+  },
+  {
+    scenario: "4. Split no Cartão",
+    entryDescription: ENTRY_DESCRIPTIONS.splitCartao,
+    contextName: "Ana",
+    expectedKind: "multiple",
+  },
+  {
+    scenario: "5. Estorno no Cartão (REVERSAL)",
+    entryDescription: ENTRY_DESCRIPTIONS.estornoIngresso,
+    contextName: "Ana",
+    expectedKind: "category",
+    expectedCatOrCreditName: "Cinema, Shows & Eventos",
+  },
+  {
+    scenario: "6. Pagamento Fatura Cartão",
+    entryDescription: ENTRY_DESCRIPTIONS.faturaAgosto,
+    contextName: "Ana",
+    expectedKind: "credit-settlement",
+    expectedCatOrCreditName: "Nubank Ultravioleta Mastercard Black",
+  },
+  {
+    scenario: "7. Provisão Contrato (ACCRUAL)",
+    entryDescription: ENTRY_DESCRIPTIONS.provisaoAluguelAgosto,
+    contextName: "Ana",
+    expectedKind: "category",
+    expectedCatOrCreditName: "Aluguel & Encargos",
+  },
+  {
+    scenario: "8. Quitação Contrato (SETTLEMENT)",
+    entryDescription: ENTRY_DESCRIPTIONS.aluguelAgosto,
+    contextName: "Ana",
+    expectedKind: "category",
+    expectedCatOrCreditName: "Aluguel & Encargos",
+  },
+  {
+    scenario: "9. Quitação Contrato Multicategorias",
+    entryDescription: ENTRY_DESCRIPTIONS.academiaAgosto,
+    contextName: "Ana",
+    expectedKind: "multiple",
+  },
+  {
+    scenario: "10a. Cobrança Raiz (Ctx Credor)",
+    entryDescription: ENTRY_DESCRIPTIONS.cobrancaAlmocoDiego,
+    contextName: "Ana",
+    expectedKind: "category",
+    expectedCatOrCreditName: "Restaurantes & Bistrôs",
+  },
+  {
+    scenario: "10b. Cobrança Raiz Aceita (Ctx Devedor)",
+    entryDescription: ENTRY_DESCRIPTIONS.cobrancaAlmocoDiego,
+    contextName: "Diego",
+    expectedKind: "category",
+    expectedCatOrCreditName: "Restaurantes & Bares",
+  },
+  {
+    scenario: "10c. Cobrança Pendente (Ctx Devedor)",
+    entryDescription: ENTRY_DESCRIPTIONS.cobrancaCafeEduarda,
+    contextName: "Eduarda",
+    expectedKind: "none",
+  },
+  {
+    scenario: "14a. Cascata Passagem (Ctx Intermediário)",
+    entryDescription: ENTRY_DESCRIPTIONS.recebimentoFestivalCarla,
+    contextName: "Ana",
+    expectedKind: "pass-through",
+    expectedCatOrCreditName: "Cinema, Shows & Eventos",
+  },
+  {
+    scenario: "14b. Cascata Alívio (Ctx Credor Raiz)",
+    entryDescription: ENTRY_DESCRIPTIONS.recebimentoFestivalCarla,
+    contextName: "Bruno",
+    expectedKind: "category",
+    expectedCatOrCreditName: "Shows, Cinema & Eventos",
+  },
+  {
+    scenario: "14c. Cascata Ônus (Ctx Devedor Filho)",
+    entryDescription: ENTRY_DESCRIPTIONS.recebimentoFestivalCarla,
+    contextName: "Carla",
+    expectedKind: "category",
+    expectedCatOrCreditName: "Shows, Cinema & Eventos",
+  },
+  {
+    scenario: "15. Rateio Obrigação Grupo (Ctx Grupo)",
+    entryDescription: ENTRY_DESCRIPTIONS.rateioCondominioAna,
+    contextName: FAMILY_CONTEXT_NAME,
+    expectedKind: "category",
+    expectedCatOrCreditName: "Condomínio",
+  },
+];
+
+interface ScenarioResult extends ExpectedScenario {
   actualKind: string;
   actualCatOrCreditName?: string;
-  status: "MATCH" | "DIVERGENCE_KNOWN" | "UNEXPECTED_DIFF";
-  divergenceReason?: string;
+  status: "MATCH" | "UNEXPECTED_DIFF" | "NOT_FOUND";
+  /** Registro esperado que não existe no banco. */
+  missing?: string;
 }
 
 async function runCheck() {
@@ -101,307 +228,52 @@ async function runCheck() {
     return b?.name;
   }
 
-  const anaContext = await prisma.financialContext.findFirst({ where: { name: "Finanças da Ana" } });
-  const brunoContext = await prisma.financialContext.findFirst({ where: { name: "Finanças do Bruno" } });
-  const carlaContext = await prisma.financialContext.findFirst({ where: { name: "Finanças da Carla" } });
-  const diegoContext = await prisma.financialContext.findFirst({ where: { name: "Finanças do Diego" } });
-  const eduardaContext = await prisma.financialContext.findFirst({ where: { name: "Finanças da Eduarda" } });
-  const familyContext = await prisma.financialContext.findFirst({ where: { name: "Casa Ana & Bruno" } });
-
-  if (!anaContext) {
-    throw new Error("Contexto da Ana não encontrado! Execute a seed primeiro.");
+  async function findContext(name: string) {
+    return prisma.financialContext.findFirst({ where: { name } });
   }
 
-  const results: ScenarioCheck[] = [];
-
-  // Cenário 1: Despesa Direta Comum (Subcategoria Supermercado & Feira)
-  const directPaoAcucar = await prisma.entry.findFirst({
-    where: { description: "Supermercado Pão de Açúcar" },
-  });
-  if (directPaoAcucar) {
-    const row = await getViewRow(directPaoAcucar.id, anaContext.id);
-    const catName = await getBalanceName(row?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "1. Despesa Direta Única",
-      entryDescription: directPaoAcucar.description,
-      contextName: "Ana",
-      expectedKind: "category",
-      expectedCatOrCreditName: "Supermercado & Feira",
-      actualKind: row?.kind || "none",
-      actualCatOrCreditName: catName,
-      status: row?.kind === "category" && catName === "Supermercado & Feira" ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-  }
-
-  // Cenário 2: Receita Direta Comum (Subcategoria Salário Mensal CLT)
-  const directSalario = await prisma.entry.findFirst({
-    where: { description: { contains: "Salário Mensal - Tech Corp (Agosto)" } },
-  });
-  if (directSalario) {
-    const row = await getViewRow(directSalario.id, anaContext.id);
-    const catName = await getBalanceName(row?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "2. Receita Direta Única",
-      entryDescription: directSalario.description,
-      contextName: "Ana",
-      expectedKind: "category",
-      expectedCatOrCreditName: "Salário Mensal CLT",
-      actualKind: row?.kind || "none",
-      actualCatOrCreditName: catName,
-      status: row?.kind === "category" && catName === "Salário Mensal CLT" ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-  }
-
-  // Cenário 3: Despesa Split em Carteira (Multiple)
-  const splitCarteira = await prisma.entry.findFirst({
-    where: { description: { contains: "Mercado & Pet Shop Express (Split)" } },
-  });
-  if (splitCarteira) {
-    const row = await getViewRow(splitCarteira.id, anaContext.id);
-    const catName = await getBalanceName(row?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "3. Split na Carteira",
-      entryDescription: splitCarteira.description,
-      contextName: "Ana",
-      expectedKind: "multiple",
-      actualKind: row?.kind || "none",
-      actualCatOrCreditName: catName,
-      status: row?.kind === "multiple" ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-  }
-
-  // Cenário 4: Despesa Split no Cartão de Crédito (Multiple)
-  const splitCartao = await prisma.entry.findFirst({
-    where: { description: { contains: "Empório Gourmet - Vinhos & Queijos (Split Cartão)" } },
-  });
-  if (splitCartao) {
-    const row = await getViewRow(splitCartao.id, anaContext.id);
-    const catName = await getBalanceName(row?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "4. Split no Cartão",
-      entryDescription: splitCartao.description,
-      contextName: "Ana",
-      expectedKind: "multiple",
-      actualKind: row?.kind || "none",
-      actualCatOrCreditName: catName,
-      status: row?.kind === "multiple" ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-  }
-
-  // Cenário 5: Estorno no Cartão de Crédito (REVERSAL)
-  const reversalCartao = await prisma.entry.findFirst({
-    where: { description: { contains: "Estorno Ingresso Show" } },
-  });
-  if (reversalCartao) {
-    const row = await getViewRow(reversalCartao.id, anaContext.id);
-    const catName = await getBalanceName(row?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "5. Estorno no Cartão (REVERSAL)",
-      entryDescription: reversalCartao.description,
-      contextName: "Ana",
-      expectedKind: "category",
-      expectedCatOrCreditName: "Cinema, Shows & Eventos",
-      actualKind: row?.kind || "none",
-      actualCatOrCreditName: catName,
-      status: row?.kind === "category" && catName === "Cinema, Shows & Eventos" ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-  }
-
-  // Cenário 6: Pagamento de Fatura do Cartão (SETTLEMENT de saldo CREDIT)
-  const faturaAgosto = await prisma.entry.findFirst({
-    where: { description: { contains: "Pagamento de Fatura Nubank Ultravioleta (Agosto)" } },
-  });
-  if (faturaAgosto) {
-    const row = await getViewRow(faturaAgosto.id, anaContext.id);
-    const creditName = await getBalanceName(row?.creditBalanceId ?? null);
-    results.push({
-      scenario: "6. Pagamento Fatura Cartão",
-      entryDescription: faturaAgosto.description,
-      contextName: "Ana",
-      expectedKind: "credit-settlement",
-      expectedCatOrCreditName: "Nubank Ultravioleta Mastercard Black",
-      actualKind: row?.kind || "none",
-      actualCatOrCreditName: creditName,
-      status:
-        row?.kind === "credit-settlement" && creditName?.includes("Ultravioleta")
-          ? "MATCH"
-          : "UNEXPECTED_DIFF",
-    });
-  }
-
-  // Cenário 7: Provisão de Contrato (ACCRUAL)
-  const accrualAluguel = await prisma.entry.findFirst({
-    where: { description: { contains: "Provisão Aluguel Apartamento (08/2026)" } },
-  });
-  if (accrualAluguel) {
-    const row = await getViewRow(accrualAluguel.id, anaContext.id);
-    const catName = await getBalanceName(row?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "7. Provisão Contrato (ACCRUAL)",
-      entryDescription: accrualAluguel.description,
-      contextName: "Ana",
-      expectedKind: "category",
-      expectedCatOrCreditName: "Aluguel & Encargos",
-      actualKind: row?.kind || "none",
-      actualCatOrCreditName: catName,
-      status: row?.kind === "category" && catName === "Aluguel & Encargos" ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-  }
-
-  // Cenário 8: Quitação de Contrato com Ciclo Casado (SETTLEMENT)
-  const settlementAluguel = await prisma.entry.findFirst({
-    where: { description: { contains: "Aluguel Apartamento (Agosto)" } },
-  });
-  if (settlementAluguel) {
-    const row = await getViewRow(settlementAluguel.id, anaContext.id);
-    const catName = await getBalanceName(row?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "8. Quitação Contrato (SETTLEMENT)",
-      entryDescription: settlementAluguel.description,
-      contextName: "Ana",
-      expectedKind: "category",
-      expectedCatOrCreditName: "Aluguel & Encargos",
-      actualKind: row?.kind || "none",
-      actualCatOrCreditName: catName,
-      status: row?.kind === "category" && catName === "Aluguel & Encargos" ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-  }
-
-  // Cenário 9: Contrato com Multicategorias no Ciclo (Academia: Academia & Personal + Cinema, Shows & Eventos)
-  const settlementAcademia = await prisma.entry.findFirst({
-    where: { description: { contains: "Pagamento Academia Smart Fit (Agosto)" } },
-  });
-  if (settlementAcademia) {
-    const row = await getViewRow(settlementAcademia.id, anaContext.id);
-    const catName = await getBalanceName(row?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "9. Quitação Contrato Multicategorias",
-      entryDescription: settlementAcademia.description,
-      contextName: "Ana",
-      expectedKind: "multiple",
-      actualKind: row?.kind || "none",
-      actualCatOrCreditName: catName,
-      status: row?.kind === "multiple" ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-  }
-
-  // Cenário 10: Cobrança Bilateral - Abertura Raiz (CLAIM_OPENING)
-  const claimOpenBilateral = await prisma.entry.findFirst({
-    where: { description: { contains: "Cobrança Almoço Restaurante (Ana -> Diego)" } },
-  });
-  if (claimOpenBilateral) {
-    const rowAna = await getViewRow(claimOpenBilateral.id, anaContext.id);
-    const catAna = await getBalanceName(rowAna?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "10a. Cobrança Raiz (Ctx Credor)",
-      entryDescription: claimOpenBilateral.description,
-      contextName: "Ana",
-      expectedKind: "category",
-      expectedCatOrCreditName: "Restaurantes & Bistrôs",
-      actualKind: rowAna?.kind || "none",
-      actualCatOrCreditName: catAna,
-      status: rowAna?.kind === "category" && catAna?.includes("Restaurantes") ? "MATCH" : "UNEXPECTED_DIFF",
+  async function checkScenario(expected: ExpectedScenario): Promise<ScenarioResult> {
+    const notFound = (missing: string): ScenarioResult => ({
+      ...expected,
+      actualKind: "-",
+      status: "NOT_FOUND",
+      missing,
     });
 
-    if (diegoContext) {
-      const rowDiego = await getViewRow(claimOpenBilateral.id, diegoContext.id);
-      const catDiego = await getBalanceName(rowDiego?.categoryBalanceId ?? null);
-      results.push({
-        scenario: "10b. Cobrança Raiz Aceita (Ctx Devedor)",
-        entryDescription: claimOpenBilateral.description,
-        contextName: "Diego",
-        expectedKind: "category",
-        expectedCatOrCreditName: "Restaurantes & Bares",
-        actualKind: rowDiego?.kind || "none",
-        actualCatOrCreditName: catDiego,
-        status: rowDiego?.kind === "category" && catDiego?.includes("Restaurantes") ? "MATCH" : "UNEXPECTED_DIFF",
-      });
-    }
-  }
+    const contextName = CONTEXTS[expected.contextName];
+    const context = await findContext(contextName);
+    if (!context) return notFound(`contexto "${contextName}"`);
 
-  // Cenário 10c: Cobrança Pendente de Aceite
-  const claimOpenPending = await prisma.entry.findFirst({
-    where: { description: { contains: "Cobrança Café Compartilhado (Ana -> Eduarda)" } },
-  });
-  if (claimOpenPending && eduardaContext) {
-    const rowEduarda = await getViewRow(claimOpenPending.id, eduardaContext.id);
-    results.push({
-      scenario: "10c. Cobrança Pendente (Ctx Devedor)",
-      entryDescription: claimOpenPending.description,
-      contextName: "Eduarda",
-      expectedKind: "none",
-      actualKind: rowEduarda?.kind || "none",
-      status: rowEduarda?.kind === "none" ? "MATCH" : "UNEXPECTED_DIFF",
+    const entry = await prisma.entry.findFirst({
+      where: { description: expected.entryDescription },
     });
-  }
+    if (!entry) return notFound(`lançamento "${expected.entryDescription}"`);
 
-  // Cenário 14: Cascata - Recebimento com Passagem Intermediária (CLAIM_RECEIPT)
-  const claimReceiveCascata = await prisma.entry.findFirst({
-    where: { description: { contains: "Recebimento Pix Ingresso Festival de Carla" } },
-  });
-  if (claimReceiveCascata) {
-    const rowAna = await getViewRow(claimReceiveCascata.id, anaContext.id);
-    const catAna = await getBalanceName(rowAna?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "14a. Cascata Passagem (Ctx Intermediário)",
-      entryDescription: claimReceiveCascata.description,
-      contextName: "Ana",
-      expectedKind: "pass-through",
-      expectedCatOrCreditName: "Cinema, Shows & Eventos",
-      actualKind: rowAna?.kind || "none",
-      actualCatOrCreditName: catAna,
-      status: rowAna?.kind === "pass-through" && catAna?.includes("Shows") ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-
-    if (brunoContext) {
-      const rowBruno = await getViewRow(claimReceiveCascata.id, brunoContext.id);
-      const catBruno = await getBalanceName(rowBruno?.categoryBalanceId ?? null);
-      results.push({
-        scenario: "14b. Cascata Alívio (Ctx Credor Raiz)",
-        entryDescription: claimReceiveCascata.description,
-        contextName: "Bruno",
-        expectedKind: "category",
-        expectedCatOrCreditName: "Shows, Cinema & Eventos",
-        actualKind: rowBruno?.kind || "none",
-        actualCatOrCreditName: catBruno,
-        status: rowBruno?.kind === "category" && catBruno?.includes("Shows") ? "MATCH" : "UNEXPECTED_DIFF",
-      });
+    const row = await getViewRow(entry.id, context.id);
+    if (!row) {
+      return notFound(
+        `linha de vw_entry_category para "${expected.entryDescription}" em "${contextName}"`
+      );
     }
 
-    if (carlaContext) {
-      const rowCarla = await getViewRow(claimReceiveCascata.id, carlaContext.id);
-      const catCarla = await getBalanceName(rowCarla?.categoryBalanceId ?? null);
-      results.push({
-        scenario: "14c. Cascata Ônus (Ctx Devedor Filho)",
-        entryDescription: claimReceiveCascata.description,
-        contextName: "Carla",
-        expectedKind: "category",
-        expectedCatOrCreditName: "Shows, Cinema & Eventos",
-        actualKind: rowCarla?.kind || "none",
-        actualCatOrCreditName: catCarla,
-        status: rowCarla?.kind === "category" && catCarla?.includes("Shows") ? "MATCH" : "UNEXPECTED_DIFF",
-      });
-    }
+    const isSettlement = expected.expectedKind === "credit-settlement";
+    const actualName = await getBalanceName(
+      isSettlement ? row.creditBalanceId : row.categoryBalanceId
+    );
+    const matches =
+      row.kind === expected.expectedKind &&
+      (!expected.expectedCatOrCreditName || actualName === expected.expectedCatOrCreditName);
+
+    return {
+      ...expected,
+      actualKind: row.kind,
+      actualCatOrCreditName: actualName,
+      status: matches ? "MATCH" : "UNEXPECTED_DIFF",
+    };
   }
 
-  // Cenário 15 (Novo): Rateio de Obrigação de Grupo (Casa Ana & Bruno -> Ana)
-  const claimGroupSplit = await prisma.entry.findFirst({
-    where: { description: { contains: "Rateio Condomínio Setembro (Casa -> Ana 50%)" } },
-  });
-  if (claimGroupSplit && familyContext) {
-    const rowFamily = await getViewRow(claimGroupSplit.id, familyContext.id);
-    const catFamily = await getBalanceName(rowFamily?.categoryBalanceId ?? null);
-    results.push({
-      scenario: "15. Rateio Obrigação Grupo (Ctx Grupo)",
-      entryDescription: claimGroupSplit.description,
-      contextName: "Casa Ana & Bruno",
-      expectedKind: "category",
-      expectedCatOrCreditName: "Condomínio",
-      actualKind: rowFamily?.kind || "none",
-      actualCatOrCreditName: catFamily,
-      status: rowFamily?.kind === "category" && catFamily === "Condomínio" ? "MATCH" : "UNEXPECTED_DIFF",
-    });
-  }
+  const results: ScenarioResult[] = [];
+  for (const expected of SCENARIOS) results.push(await checkScenario(expected));
 
   console.log("📋 Tabela Comparativa de Cenários (Esperado de Negócio vs Obtido da View):");
   console.table(
@@ -415,11 +287,15 @@ async function runCheck() {
     }))
   );
 
-  const unexpected = results.filter((r) => r.status === "UNEXPECTED_DIFF");
-  if (unexpected.length > 0) {
+  const failures = results.filter((r) => r.status !== "MATCH");
+  if (failures.length > 0) {
     console.error("\n❌ ERRO: Divergências Inesperadas Detectadas:");
-    unexpected.forEach((u) => {
-      console.error(`  - [${u.scenario}]: Esperado '${u.expectedKind}', obtido '${u.actualKind}' (${u.actualCatOrCreditName})`);
+    failures.forEach((f) => {
+      console.error(
+        f.missing
+          ? `  - [${f.scenario}]: registro esperado não encontrado: ${f.missing}`
+          : `  - [${f.scenario}]: Esperado '${f.expectedKind}' (${f.expectedCatOrCreditName ?? "-"}), obtido '${f.actualKind}' (${f.actualCatOrCreditName ?? "-"})`
+      );
     });
     process.exitCode = 1;
   } else {
@@ -427,10 +303,17 @@ async function runCheck() {
   }
 
   if (runExplain) {
-    const nubankWallet = await prisma.balance.findFirst({
-      where: { name: "Conta Nubank", contextId: anaContext.id },
-    });
-    if (!nubankWallet) return;
+    const anaContext = await findContext(CONTEXTS.Ana);
+    const nubankWallet =
+      anaContext &&
+      (await prisma.balance.findFirst({
+        where: { name: "Conta Nubank", contextId: anaContext.id },
+      }));
+    if (!nubankWallet) {
+      console.error('❌ --explain: carteira "Conta Nubank" da Ana não encontrada.');
+      process.exitCode = 1;
+      return;
+    }
 
     const explainQuery = `
       EXPLAIN (ANALYZE, BUFFERS, COSTS, TIMING, VERBOSE)
