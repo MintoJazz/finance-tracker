@@ -1,5 +1,5 @@
 import type { EntityOption } from "@/types/entity.types";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import type { BalanceWhereInput } from "@/prisma/generated/prisma/models";
 import type { Page, PageRequest } from "@/types/pagination.types";
 import type {

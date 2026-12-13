@@ -1,4 +1,4 @@
-import type { prisma } from "@/lib/prisma";
+import type { prisma } from "@/lib/server/prisma";
 
 export type SeedPrisma = typeof prisma;
 

@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { resolveModules } from "./registry";
 import { createSeedContext, SEED_PROFILES, type SeedProfile } from "./types";
 import { hasSeedData } from "./utils/database";

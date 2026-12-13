@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import type { IBalanceAmountQueries } from "@/modules/movements/application/interfaces/balance-amount-queries.interface";
 
 export class BalanceAmountPrismaQueries implements IBalanceAmountQueries {

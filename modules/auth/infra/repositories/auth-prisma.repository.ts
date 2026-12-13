@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { Prisma, PrismaClient } from "@/prisma/generated/prisma/client";
 import { AuthMapper } from "../mappers/auth.mapper";
 import {

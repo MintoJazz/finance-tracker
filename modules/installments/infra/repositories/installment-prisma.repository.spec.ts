@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { Prisma, type PrismaClient } from "@/prisma/generated/prisma/client";
 import { CategoryPrismaRepository } from "@/modules/categories/infra/repositories/category-prisma.repository";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";

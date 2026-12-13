@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import type { BalanceWhereInput } from "@/prisma/generated/prisma/models";
 import type {

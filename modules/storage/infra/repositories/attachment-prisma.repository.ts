@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { Prisma, PrismaClient } from "@/prisma/generated/prisma/client";
 import { CreatePendingAttachmentDTO, IAttachmentRepository } from "@/modules/storage/application/interfaces/attachment-repository.interface";
 import { Attachment } from "@/modules/storage/models/attachment.schema";

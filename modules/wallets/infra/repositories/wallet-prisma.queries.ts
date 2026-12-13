@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { BaseFilter } from "@/types/filters.types";
 import { IWalletQueries } from "@/modules/wallets/application/interfaces/wallet-queries.interface";
 import {

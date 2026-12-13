@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { MovementStatementFetcher } from "./movement-statement.fetcher";
 import { WALLET_STATEMENT_SEARCH } from "../repositories/wallet-statement-prisma.queries";
 

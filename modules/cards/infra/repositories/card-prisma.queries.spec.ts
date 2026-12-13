@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { CardSummarySchema } from "@/modules/cards/models/card.schema";
 import { CardPrismaQueries } from "./card-prisma.queries";
 

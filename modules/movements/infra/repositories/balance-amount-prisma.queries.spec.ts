@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { BalanceAmountPrismaQueries } from "./balance-amount-prisma.queries";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 
 describe("BalanceAmountPrismaQueries (DIR-DB-025, DIR-DB-049)", () => {
     const amountQueries = new BalanceAmountPrismaQueries();

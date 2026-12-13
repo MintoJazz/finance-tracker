@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import {
     BalanceType,
     EntryType,

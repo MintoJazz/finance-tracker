@@ -140,9 +140,9 @@ export const CODE_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-ARQ-009",
     id: "prisma-in-unit-spec",
-    description: "Spec unitário de `application/` importa `@/lib/prisma`",
+    description: "Spec unitário de `application/` importa o cliente Prisma",
     include: ["modules/*/application/**/*.spec.ts"],
-    violates: has(/["']@\/lib\/prisma["']/),
+    violates: has(/["']@\/lib\/(server\/)?prisma["']/),
   },
   {
     rule: "DIR-ARQ-009",

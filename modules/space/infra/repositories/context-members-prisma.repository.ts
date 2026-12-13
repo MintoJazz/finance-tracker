@@ -1,5 +1,5 @@
 import { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { ContextMemberType } from "@/modules/space/models/context-member.schema";
 
 export class PrismaContextMembersRepository implements IContextMemberRepository {

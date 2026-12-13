@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
-import type { PrismaClientLike } from "@/lib/prisma-client";
+import { prisma } from "@/lib/server/prisma";
+import type { PrismaClientLike } from "@/lib/server/prisma-client";
 import type {
     CreateRecurrenceRepositoryDTO,
     IRecurrenceRepository,

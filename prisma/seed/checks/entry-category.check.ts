@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { ENTRY_DESCRIPTIONS, FAMILY_CONTEXT_NAME } from "../presets/scenario-keys";
 import { USERS } from "../presets/users.preset";
 

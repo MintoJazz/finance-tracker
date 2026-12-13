@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import { BaseFilter } from "@/types/filters.types";
 import type { EntityOption } from "@/types/entity.types";
 import { ICardQueries } from "@/modules/cards/application/interfaces/card-queries.interface";

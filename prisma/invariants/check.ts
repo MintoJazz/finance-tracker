@@ -6,7 +6,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/server/prisma";
 import {
   buildAllowlist,
   evaluateRatchet,
