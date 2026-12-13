@@ -6,7 +6,7 @@ Como as regras de `.agents/rules/` são verificadas e o estado de cada verifica�
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run check:rules` | Checagens estáticas de arquitetura e frontend (`scripts/check-rules/checks.ts`) contra a allowlist `scripts/check-rules/allowlist.json`. Também valida os vínculos `Implementa:` ↔ `Implementada por:` entre os arquivos de `.agents/rules/` (`scripts/check-rules/rule-links.ts`, lendo `.agents/rules/` recursivamente), sem catraca: vínculo quebrado sempre falha. |
+| `npm run check:rules` | Checagens estáticas de arquitetura e frontend (`scripts/check-rules/checks.ts` e `boundaries.ts`) contra a allowlist `scripts/check-rules/allowlist.json`. Também valida os vínculos `Implementa:` ↔ `Implementada por:` entre os arquivos de `.agents/rules/` (`scripts/check-rules/rule-links.ts`, lendo `.agents/rules/` recursivamente), sem catraca: vínculo quebrado sempre falha. |
 | `npm run check:db` | Invariantes do banco e do razão (`prisma/invariants/ledger-invariants.ts`) contra o banco de `DATABASE_URL`, com allowlist `prisma/invariants/allowlist.json`. Rodar com o seed carregado. |
 | `npm run verify` | `typecheck` + `lint` + `check:rules` + `test`. |
 | `npm run check:rules -- --update` / `npm run check:db -- --update` | Regrava a allowlist com as ocorrências atuais. Só para registrar legado que já existia; nunca para liberar código novo. |
@@ -122,43 +122,43 @@ Estados:
 
 ### Regras novas (código em `domain/` e `features/`)
 
-Todas com verificação a implementar na fase 0 da refatoração (`.agents/backlog/refactor/phase-0.md`). Até lá, valem por revisão.
+Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente valem por revisão. As regras de frontend que continuam valendo (`DIR-FE-004`, `010`, `011`, `015` a `018`, `023`) e `DIR-ARQ-002`, `011`, `012` também varrem `domain/` e `features/`.
 
-| Regra | Mecanismo previsto | Checagem | Estado |
+| Regra | Mecanismo | Checagem | Estado |
 | --- | --- | --- | --- |
 | `DIR-ARQ-017` | revisão + check:rules | Arquivo novo em `modules/**` | pendente |
-| `DIR-ARQ-018` | lint de fronteira | Imports entre camadas de `domain/` e `features/` | pendente |
+| `DIR-ARQ-018` | check:rules | `DIR-ARQ-018/domain-imports-feature`, `/feature-imports-infra`, `/cross-domain-import`; o sentido entre camadas do mesmo domínio fica em revisão | ativo |
 | `DIR-ARQ-019` | revisão | `*.interface.ts` 1:1, `core/` vazio, mapper trivial | pendente |
-| `DIR-ARQ-020` | lint de fronteira + revisão | Import de outra feature fora de `factory.ts` | pendente |
-| `DIR-ARQ-021` | revisão + lint | `@/lib/server/**` em arquivo `"use client"` | pendente |
-| `DIR-ARQ-022` | build + lint | `server-only` em `factory.ts`; infra e `lib/server` fora de árvores de cliente | pendente |
-| `DIR-ARQ-023` | check:rules | Catraca de arestas de código novo para `modules/**` | pendente |
-| `DIR-CORE-001` | check:rules | `@prisma/`, `prisma/generated`, `next/` em `domain/*/models/**` | pendente |
+| `DIR-ARQ-020` | check:rules + revisão | `DIR-FE-028/cross-feature-import` | ativo |
+| `DIR-ARQ-021` | check:rules + revisão | `DIR-ARQ-021/client-imports-server`; duplicação de primitiva em revisão | ativo |
+| `DIR-ARQ-022` | build + check:rules | `DIR-ARQ-022/domain-ui-imports-server`; `server-only` via `DIR-APP-005/factory-without-server-only` | ativo |
+| `DIR-ARQ-023` | check:rules | `DIR-ARQ-023/new-code-imports-legacy` | ativo |
+| `DIR-CORE-001` | check:rules | `DIR-CORE-001/framework-in-models` | ativo |
 | `DIR-CORE-002` | revisão | Reuso das primitivas de `lib/schemas/` | pendente |
-| `DIR-CORE-003` | check:rules | `async`, `new Date()`, imports de infra em `domain/*/core/**` | pendente |
+| `DIR-CORE-003` | check:rules | `DIR-CORE-003/impure-core` | ativo |
 | `DIR-CORE-004` | teste | Specs de `core/` com `toThrow(DomainError)` | pendente |
-| `DIR-APP-001` | lint + teste | `@/domain/*/infra/**` em `features/*/use-cases/**`; spec com fakes | pendente |
-| `DIR-APP-002` | tipagem + check:rules | Porte de `DIR-ARQ-004/failure-raw-error-message` e `DIR-ARQ-006/use-case-implicit-return` | pendente |
-| `DIR-APP-003` | check:rules + revisão | `try {` e `console.warn` manual em use cases | pendente |
-| `DIR-APP-004` | lint + teste | `@prisma/*` em use cases; specs de fluxos multi-escrita | pendente |
-| `DIR-APP-005` | check:rules | `server-only` em `factory.ts`; `new *Repository` fora de `instances.ts` | pendente |
+| `DIR-APP-001` | check:rules + teste | `DIR-APP-001/use-case-imports-infra`; spec com fakes | ativo |
+| `DIR-APP-002` | tipagem + check:rules | `DIR-APP-002/failure-raw-error-message`, `/use-case-implicit-return` | ativo |
+| `DIR-APP-003` | check:rules + teste + revisão | `DIR-APP-003/manual-access-boilerplate`; `lib/server/run-with-space-access.spec.ts` | ativo |
+| `DIR-APP-004` | check:rules + teste | `DIR-APP-004/use-case-imports-prisma`; specs de fluxos multi-escrita | ativo |
+| `DIR-APP-005` | check:rules | `DIR-APP-005/factory-without-server-only`; instâncias via `DIR-INFRA-003` | ativo |
 | `DIR-APP-006` | revisão | Leitura compartilhada entre telas | pendente |
-| `DIR-INFRA-001` | check:rules | Escrita em `*.queries.ts` | pendente |
-| `DIR-INFRA-002` | check:rules + revisão | Métodos de protótipo em repositórios e queries | pendente |
-| `DIR-INFRA-003` | check:rules | `new *PrismaRepository`/`new *PrismaQueries` fora de `instances.ts` | pendente |
+| `DIR-INFRA-001` | check:rules | `DIR-INFRA-001/write-in-queries` | ativo |
+| `DIR-INFRA-002` | check:rules + revisão | `DIR-INFRA-002/prototype-method` | ativo |
+| `DIR-INFRA-003` | check:rules | `DIR-INFRA-003/instance-outside-instances` | ativo |
 | `DIR-INFRA-004` | revisão | Mapper trivial | pendente |
-| `DIR-TRP-001` | lint | Imports proibidos em actions e pages | pendente |
-| `DIR-TRP-002` | check:rules | Porte das checagens de `DIR-FE-008` para `features/*/actions/**` | pendente |
+| `DIR-TRP-001` | check:rules | `DIR-TRP-001/action-imports-internals`, `/page-imports-internals` | ativo |
+| `DIR-TRP-002` | check:rules | `DIR-TRP-002/action-without-session`, `/action-try-catch`, `/action-parse`, `/action-error-message`; `DIR-FE-009/revalidate-layout` | ativo |
 | `DIR-FE-025` | revisão + lint | Sentido entre camadas de UI | pendente |
 | `DIR-FE-026` | revisão + grep | Action ou hook de dados em `components/` | pendente |
-| `DIR-FE-027` | lint | Import entre features; action ou `lib/server` em `domain/*/ui/**` | pendente |
-| `DIR-FE-028` | lint | `@/features/<outra>/**` dentro de uma feature | pendente |
-| `DIR-FE-029` | check:rules + revisão | Porte de `DIR-FE-006/views-shared-ts`; duplicação em revisão | pendente |
+| `DIR-FE-027` | check:rules + revisão | `DIR-ARQ-022/domain-ui-imports-server`, `DIR-FE-028/cross-feature-import`; action em `domain/*/ui` em revisão | parcial |
+| `DIR-FE-028` | check:rules | `DIR-FE-028/cross-feature-import` | ativo |
+| `DIR-FE-029` | check:rules + revisão | `DIR-FE-029/views-shared-ts`; duplicação em revisão | ativo |
 | `DIR-FE-030` | revisão | Organização de `commands/` | pendente |
-| `DIR-FE-031` | check:rules | Porte de `DIR-FE-013/global-imports-module` para `@/domain` e `@/features` | pendente |
-| `DIR-TEST-001` | teste + check:rules | Vitest; porte de `DIR-ARQ-009/prisma-in-unit-spec` | pendente |
-| `DIR-TEST-002` | check:rules | Porte de `DIR-ARQ-008/*` para `features/**` e `domain/*/core/**` | pendente |
-| `DIR-TEST-003` | teste + check:rules | Script de integração; porte de `DIR-ARQ-009/early-return-in-queries-spec` | pendente |
+| `DIR-FE-031` | check:rules | `DIR-FE-031/global-imports-domain` | ativo |
+| `DIR-TEST-001` | teste + check:rules | Vitest; `DIR-TEST-001/infra-in-unit-spec` | ativo |
+| `DIR-TEST-002` | check:rules | `DIR-TEST-002/write-use-case-without-spec`, `/core-without-spec` | ativo |
+| `DIR-TEST-003` | teste + check:rules | `npm run test:integration`; `DIR-TEST-003/early-return-in-integration-spec` | ativo |
 
 ## Notas de auditoria removidas das regras
 - **`DIR-DB-040`**: não há tabela física de parcelas/obrigações em `prisma/schema/*.prisma` (`vw_installment_summary` é `view`). A obrigatoriedade de `Agreement` para `PAYABLE`/`RECEIVABLE`/`INSTALLMENT` não possui constraint de banco (`Balance.agreement` é opcional em `prisma/schema/account.prisma`), sendo garantida apenas na camada de aplicação/seed.

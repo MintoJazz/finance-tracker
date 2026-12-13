@@ -11,37 +11,37 @@ Itens marcados **(bloqueia o piloto)** precisam estar prontos antes de começar 
 - [x] Escrever as regras novas: `DIR-ARQ-017` a `023`, `DIR-CORE-*`, `DIR-APP-*`, `DIR-INFRA-*`, `DIR-TRP-*`, `DIR-FE-025` a `031`, `DIR-TEST-*`.
 - [x] Fazer `check:rules` ler `.agents/rules/` recursivamente (`scripts/check-rules/index.ts`).
 - [x] Atualizar `AGENTS.md`.
-- [ ] Remover os arquivos substituídos: **(bloqueia o piloto)** `git rm .agents/rules/{db,domain,frontend,seeding,ux}.md .agents/backlog/{legacy-backend,legacy-frontend,tooling}.md`. Enquanto existirem, cada regra aparece duas vezes.
+- [x] Remover os arquivos substituídos: `git rm .agents/rules/{db,domain,frontend,seeding,ux}.md .agents/backlog/{legacy-backend,legacy-frontend,tooling}.md`. Enquanto existirem, cada regra aparece duas vezes.
 - [ ] Atualizar os workflows `.agents/workflows/define-screen-contract.md` e `connect-mock-to-backend.md` para a estrutura nova (hoje descrevem `modules/<m>/infra/factories` e `make…().execute(input)`).
 - [ ] Sincronizar os documentos do Project no claude.ai ("Diretrizes - Frontend", "Diretrizes - Arquitetura", "Diretrizes - Banco de Dados") com a nova organização, ou substituí-los por um ponteiro para o repositório.
 
 ## 2. Bugs
 
 - [ ] **BUG-003:** `FriendshipEdge` declarado no schema sem migração (`../bugs.md`). Ao resolver, reativar as checagens `DIR-DB-033` e `DIR-DB-036` em `prisma/invariants/`.
-- [ ] **BUG-004:** acesso ao espaço não confere a situação do membro (`../bugs.md`). Corrigido na regra nova de `domain/space/core` e no legado. **(bloqueia o piloto)**
+- [x] **BUG-004:** acesso ao espaço não confere a situação do membro (`../bugs.md`). Corrigido na regra nova de `domain/space/core` e no legado.
 - [ ] **Divergência de saldo no perfil da carteira** (pode ser resolvida na etapa 2 do piloto, já que é de `wallets`): `wallet-profile/desktop/index.tsx` lê `profile.currentBalance` e `mobile/index.tsx` lê `profile.amount`. Descobrir qual campo é o certo e alinhar.
 
 ## 3. Primitivas compartilhadas (`DIR-ARQ-021`)
 
-- [ ] `types/transaction.types.ts`: `RunInTransaction<TTx>`, sem nenhum import (`DIR-APP-004`). **(bloqueia o piloto)**
-- [ ] `lib/server/run-in-transaction.ts`: `makeRunInTransaction(bind)`, único lugar com o tipo de transação do Prisma. **(bloqueia o piloto)**
-- [ ] `lib/server/run-with-space-access.ts`: helper com checagem de acesso e permissão, `console.warn` com `partyId`/`contextId`, conversão de `DomainError` e captura de erro inesperado com mensagem genérica (`DIR-APP-003`). **(bloqueia o piloto)**
-- [ ] `lib/domain-error.ts`: `DomainError` base (`DIR-CORE-004`). **(bloqueia o piloto)**
-- [ ] Separar `lib/` entre puro (`lib/`) e servidor (`lib/server/`): mover `prisma.ts` e `prisma-client.ts` para `lib/server/` (sem `server-only`, `DIR-ARQ-022`) e ajustar imports, incluindo seed e `prisma/invariants/`. **(bloqueia o piloto)**
-- [ ] Repositórios aceitando cliente no construtor: definir o tipo `DbClient` em `lib/server/` (`DIR-INFRA-002`). **(bloqueia o piloto)**
+- [x] `types/transaction.types.ts`: `RunInTransaction<TTx>`, sem nenhum import (`DIR-APP-004`).
+- [x] `lib/server/run-in-transaction.ts`: `makeRunInTransaction(bind)`, único lugar com o tipo de transação do Prisma.
+- [x] `lib/server/run-with-space-access.ts`: helper com checagem de acesso e permissão, `console.warn` com `partyId`/`contextId`, conversão de `DomainError` e captura de erro inesperado com mensagem genérica (`DIR-APP-003`).
+- [x] `lib/domain-error.ts`: `DomainError` base (`DIR-CORE-004`).
+- [x] Separar `lib/` entre puro (`lib/`) e servidor (`lib/server/`): mover `prisma.ts` e `prisma-client.ts` para `lib/server/` (sem `server-only`, `DIR-ARQ-022`) e ajustar imports, incluindo seed e `prisma/invariants/`.
+- [x] Repositórios aceitando cliente no construtor: definir o tipo `DbClient` em `lib/server/` (`DIR-INFRA-002`). _`lib/server/db-client.ts`; `PrismaClientLike` virou apelido para o legado._
 
 ## 4. Capacidades transversais
 
-- [ ] **Sessão:** leitura de sessão para actions e pages em `lib/server/` (hoje `SessionHandler` em `modules/auth/infra/handlers/`). **(bloqueia o piloto)**
-- [ ] **Acesso ao espaço:** `domain/space/models` (membro, papel, permissões), `domain/space/core` (regra pura: papel e situação → permissões) e `domain/space/infra` (queries de membro com `findSpaceAccess`, `instances.ts`). Sem feature: cada factory injeta `findSpaceAccess` nos use cases, que o repassam ao `runWithSpaceAccess` (`DEC-014`). **(bloqueia o piloto)**
+- [x] **Sessão:** leitura de sessão para actions e pages em `lib/server/` (hoje `SessionHandler` em `modules/auth/infra/handlers/`). _`lib/server/session.ts` e `jwt.ts`; `SessionHandler` delega._
+- [x] **Acesso ao espaço:** `domain/space/models` (membro, papel, permissões), `domain/space/core` (regra pura: papel e situação → permissões) e `domain/space/infra` (queries de membro com `findSpaceAccess`, `instances.ts`). Sem feature: cada factory injeta `findSpaceAccess` nos use cases, que o repassam ao `runWithSpaceAccess` (`DEC-014`). _Sem permissões de planejamento: `IPlanningAccessProvider` não tem implementação._
 
 ## 5. Ferramentas
 
 - [x] `tsconfig`: o alias `@/*` → `./*` já resolve `@/domain/*` e `@/features/*`; nada a fazer.
-- [ ] `check:rules`: incluir `domain` e `features` em `SOURCE_ROOTS` (tolerando pasta ausente) e portar para `features/**` e `domain/**` as checagens das regras substituídas (ver tabela em `.agents/rules/verification.md`, "Regras novas"). **(bloqueia o piloto)**
-- [ ] Regras de fronteira: `no-restricted-imports` ou `eslint-plugin-boundaries` para `DIR-ARQ-018`, `DIR-ARQ-020`, `DIR-ARQ-022`, `DIR-APP-001`, `DIR-TRP-001`, `DIR-FE-027`, `DIR-FE-028`, como erro nos caminhos novos. **(bloqueia o piloto)**
-- [ ] Catraca de arestas de código novo para `modules/**` (`DIR-ARQ-023`), integrada à allowlist de `check:rules`.
-- [ ] Vitest: configuração com os aliases do `tsconfig`; `npm test` rodando Vitest para `domain/` e `features/` e `tsx --test` para os specs legados até cada módulo migrar; script `test:integration` separado (`DIR-TEST-003`). **(bloqueia o piloto)**
+- [x] `check:rules`: incluir `domain` e `features` em `SOURCE_ROOTS` (tolerando pasta ausente) e portar para `features/**` e `domain/**` as checagens das regras substituídas (ver tabela em `.agents/rules/verification.md`, "Regras novas").
+- [x] Regras de fronteira: `no-restricted-imports` ou `eslint-plugin-boundaries` para `DIR-ARQ-018`, `DIR-ARQ-020`, `DIR-ARQ-022`, `DIR-APP-001`, `DIR-TRP-001`, `DIR-FE-027`, `DIR-FE-028`, como erro nos caminhos novos. _Desvio: implementadas no `check:rules`, não no ESLint (ver "Feedback no editor")._
+- [x] Catraca de arestas de código novo para `modules/**` (`DIR-ARQ-023`), integrada à allowlist de `check:rules`.
+- [x] Vitest: configuração com os aliases do `tsconfig`; `npm test` rodando Vitest para `domain/` e `features/` e `tsx --test` para os specs legados até cada módulo migrar; script `test:integration` separado (`DIR-TEST-003`). _Vitest 4 (o 5 exige `@types/node` 22+)._
 - [ ] Grafo de imports entre módulos (script simples ou `madge`) para definir a ordem dos módulos 4 a 11 em `plan.md`.
 - [ ] Lint pré-existente: `npm run lint` tinha 102 erros e 41 avisos, o que faz `npm run verify` falhar. Zerar ou registrar em catraca.
 - [ ] CI: não existe workflow (`.github/` ausente). Opcional, mas sem ele a catraca só roda quando alguém executa `npm run verify`.

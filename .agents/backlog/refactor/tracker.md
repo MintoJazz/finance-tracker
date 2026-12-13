@@ -2,7 +2,7 @@
 
 Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir a etapa e atualize o status.
 
-**Fase 0:** em andamento (`phase-0.md`).
+**Fase 0:** itens que bloqueiam o piloto concluídos; restam os paralelos (`phase-0.md`).
 
 | Ordem | Módulo | Status | 1 Seed | 2 Rede | 3 Domain | 4 Aplicação | 5 Transporte | 6 UI | 7 Fechamento | 8 Validação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
