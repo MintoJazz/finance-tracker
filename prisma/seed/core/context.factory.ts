@@ -6,6 +6,7 @@ import {
   EntryType,
   MovementDirection,
 } from "../../generated/prisma/enums";
+import { DEFAULT_CATEGORY_TREE, type CategoryGroup } from "../presets/categories.preset";
 import type { SeedPrisma as PrismaClientInstance } from "../types";
 
 export interface WalletSeedInput {
@@ -73,17 +74,6 @@ export interface CommitmentAgreementSeedInput {
   isActive?: boolean;
   isArchived?: boolean;
   rules: CycleRuleSeedInput[];
-}
-
-export interface CategoryTreeSeedInput {
-  name: string;
-  appearance?: { icon?: string | null; color?: string | null };
-  subcategories: Array<{
-    key: string;
-    name: string;
-    isArchived?: boolean;
-    appearance?: { icon?: string | null; color?: string | null };
-  }>;
 }
 
 export class FinancialContextFactory {
@@ -199,16 +189,7 @@ export class FinancialContextFactory {
    * Retorna tanto as raízes quanto um mapa tipado de subcategorias para vínculo em Entries e Agreements.
    */
   async addCategoryTree<TSubKey extends string>(
-    groups: Array<{
-      name: string;
-      appearance?: { icon?: string | null; color?: string | null };
-      subcategories: Array<{
-        key: TSubKey;
-        name: string;
-        isArchived?: boolean;
-        appearance?: { icon?: string | null; color?: string | null };
-      }>;
-    }>
+    groups: readonly CategoryGroup<TSubKey>[]
   ) {
     const roots: Record<string, Awaited<ReturnType<typeof this.addCategory>>> = {};
     const sub: Record<TSubKey, Awaited<ReturnType<typeof this.addCategory>>> = {} as Record<
@@ -241,72 +222,7 @@ export class FinancialContextFactory {
    * Árvore padrão de 2 níveis para contextos de outros usuários e grupos.
    */
   async addDefaultCategoryTree() {
-    return this.addCategoryTree([
-      {
-        name: "Renda & Entradas",
-        appearance: { icon: "wallet", color: "emerald" },
-        subcategories: [
-          { key: "salario", name: "Salário CLT" },
-          { key: "freelance", name: "Freelance & Projetos" },
-          { key: "rendimentos", name: "Dividendos & Rendimentos" },
-        ],
-      },
-      {
-        name: "Moradia & Contas",
-        appearance: { icon: "house", color: "sky" },
-        subcategories: [
-          { key: "aluguel", name: "Aluguel" },
-          { key: "condominio", name: "Condomínio" },
-          { key: "energiaAgua", name: "Energia & Água" },
-          { key: "internet", name: "Internet & TV" },
-        ],
-      },
-      {
-        name: "Alimentação & Mercado",
-        appearance: { icon: "utensils", color: "orange" },
-        subcategories: [
-          { key: "supermercado", name: "Supermercado & Feira" },
-          { key: "restaurantes", name: "Restaurantes & Bares" },
-          { key: "delivery", name: "Delivery & Cafés" },
-        ],
-      },
-      {
-        name: "Transporte & Combustível",
-        appearance: { icon: "car", color: "amber" },
-        subcategories: [
-          { key: "combustivel", name: "Combustível" },
-          { key: "appsTransporte", name: "Uber & Transporte Urbano" },
-          { key: "pedagioEstacionamento", name: "Estacionamento & Pedágio" },
-          { key: "impostosAuto", name: "IPVA & Seguro Auto" },
-        ],
-      },
-      {
-        name: "Lazer & Estilo de Vida",
-        appearance: { icon: "party-popper", color: "violet" },
-        subcategories: [
-          { key: "showsEventos", name: "Shows, Cinema & Eventos" },
-          { key: "viagens", name: "Hospedagem & Viagens" },
-          { key: "hobbies", name: "Compras, Livros & Hobbies" },
-        ],
-      },
-      {
-        name: "Saúde & Bem-Estar",
-        appearance: { icon: "heart-pulse", color: "rose" },
-        subcategories: [
-          { key: "farmacia", name: "Farmácia & Medicamentos" },
-          { key: "planoSaude", name: "Plano de Saúde & Consultas" },
-          { key: "academia", name: "Academia & Esportes" },
-        ],
-      },
-      {
-        name: "Assinaturas & Serviços",
-        appearance: { icon: "tv", color: "indigo" },
-        subcategories: [
-          { key: "streaming", name: "Streaming de Vídeo & Música" },
-          { key: "softwares", name: "Apps, Nuvem & Clubes" },
-        ],
-      },
-    ]);
+    return this.addCategoryTree(DEFAULT_CATEGORY_TREE);
   }
 
   /**

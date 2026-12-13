@@ -1,5 +1,6 @@
 import { MovementDirection } from "../../generated/prisma/enums";
 import { ClaimSeedFactory } from "../core/claim.factory";
+import { ENTRY_DESCRIPTIONS } from "../presets/scenario-keys";
 import type { SystemSeedFactory } from "../core/system.factory";
 import type { seedAnaScenario } from "./ana.scenario";
 import type { seedOtherUsersScenario } from "./others.scenario";
@@ -45,7 +46,7 @@ export async function seedClaimsScenario(
     receivableId: claimAnaDiegoAccounts.receivable.id,
     anchorCategoryId: ana.subCategories.restaurantes.id,
     amount: 15000,
-    description: "Cobrança Almoço Restaurante (Ana -> Diego)",
+    description: ENTRY_DESCRIPTIONS.cobrancaAlmocoDiego,
     date: "2026-08-10T14:00:00Z",
   });
 
@@ -161,7 +162,7 @@ export async function seedClaimsScenario(
     receivableId: claimAnaCarlaAccounts.receivable.id,
     walletCId: ana.wallets.nubank.id,
     amount: 10000,
-    description: "Recebimento Pix Ingresso Festival de Carla",
+    description: ENTRY_DESCRIPTIONS.recebimentoFestivalCarla,
     date: "2026-08-17T10:00:00Z",
     reliefCategory: {
       categoryId: bruno.subCategories.showsEventos.id,
@@ -212,7 +213,7 @@ export async function seedClaimsScenario(
     receivableId: claimAnaEduardaAccounts.receivable.id,
     anchorCategoryId: ana.subCategories.deliveryPadaria.id,
     amount: 5000,
-    description: "Cobrança Café Compartilhado (Ana -> Eduarda)",
+    description: ENTRY_DESCRIPTIONS.cobrancaCafeEduarda,
     date: "2026-08-20T16:30:00Z",
   });
 
@@ -236,7 +237,7 @@ export async function seedClaimsScenario(
     childReceivableId: rateioCondominioAnaAccounts.receivable.id,
     parentPayableId: condominioPayableId,
     amount: 72500,
-    description: "Rateio Condomínio Setembro (Casa -> Ana 50%)",
+    description: ENTRY_DESCRIPTIONS.rateioCondominioAna,
     date: "2026-09-02T09:00:00Z",
   });
 

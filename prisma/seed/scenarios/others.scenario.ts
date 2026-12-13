@@ -1,3 +1,4 @@
+import { USERS } from "../presets/users.preset";
 import type { SystemSeedFactory } from "../core/system.factory";
 
 export async function seedOtherUsersScenario(factory: SystemSeedFactory) {
@@ -6,13 +7,7 @@ export async function seedOtherUsersScenario(factory: SystemSeedFactory) {
   // ==========================================
   // Bruno
   // ==========================================
-  const bruno = await factory.createUser({
-    name: "Bruno Lima",
-    email: "bruno@teste.com",
-    birthDate: "1990-07-25",
-    phone: "53991110002",
-    defaultContextName: "Finanças do Bruno",
-  });
+  const bruno = await factory.createUser(USERS.bruno);
   const brunoCatTree = await bruno.space.addDefaultCategoryTree();
   const [brunoInter, brunoPicPay] = await bruno.space.addWallets([
     { name: "Banco Inter", initialBalance: { amount: 320000, date: "2026-09-02T11:00:00Z" } },
@@ -53,13 +48,7 @@ export async function seedOtherUsersScenario(factory: SystemSeedFactory) {
   // ==========================================
   // Carla
   // ==========================================
-  const carla = await factory.createUser({
-    name: "Carla Mendes",
-    email: "carla@teste.com",
-    birthDate: "1988-11-02",
-    phone: "53991110003",
-    defaultContextName: "Finanças da Carla",
-  });
+  const carla = await factory.createUser(USERS.carla);
   const carlaCatTree = await carla.space.addDefaultCategoryTree();
   const [carlaSantander, carlaC6, carlaDinheiro] = await carla.space.addWallets([
     { name: "Conta Santander", initialBalance: { amount: 610000, date: "2026-09-12T16:20:00Z" } },
@@ -93,13 +82,7 @@ export async function seedOtherUsersScenario(factory: SystemSeedFactory) {
   // ==========================================
   // Diego
   // ==========================================
-  const diego = await factory.createUser({
-    name: "Diego Ferreira",
-    email: "diego@teste.com",
-    birthDate: "1997-01-30",
-    phone: "53991110004",
-    defaultContextName: "Finanças do Diego",
-  });
+  const diego = await factory.createUser(USERS.diego);
   const diegoCatTree = await diego.space.addDefaultCategoryTree();
   const [diegoBradesco, diegoMercadoPago] = await diego.space.addWallets([
     { name: "Conta Bradesco", initialBalance: { amount: 185000, date: "2026-09-18T13:45:00Z" } },
@@ -124,13 +107,7 @@ export async function seedOtherUsersScenario(factory: SystemSeedFactory) {
   // ==========================================
   // Eduarda
   // ==========================================
-  const eduarda = await factory.createUser({
-    name: "Eduarda Costa",
-    email: "eduarda@teste.com",
-    birthDate: "2000-09-18",
-    phone: "53991110005",
-    defaultContextName: "Finanças da Eduarda",
-  });
+  const eduarda = await factory.createUser(USERS.eduarda);
   const eduardaCatTree = await eduarda.space.addDefaultCategoryTree();
   const [eduardaNubank, eduardaCaixa] = await eduarda.space.addWallets([
     { name: "Conta Nubank", initialBalance: { amount: 95000, date: "2026-09-22T10:10:00Z" } },

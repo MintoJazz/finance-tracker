@@ -6,6 +6,7 @@ import {
   EntryType,
   MovementDirection,
 } from "../../generated/prisma/enums";
+import { FAMILY_CONTEXT_NAME } from "../presets/scenario-keys";
 import type { SystemSeedFactory } from "../core/system.factory";
 
 interface SharedSpacesParticipants {
@@ -25,7 +26,7 @@ export async function seedSharedSpacesScenario(
   // =========================================================================
   // CENÁRIO 1: "Casa Ana & Bruno" (Gestão Familiar + Rateio de Condomínio)
   // =========================================================================
-  const familySpace = await factory.createSpace(users.anaId, "Casa Ana & Bruno");
+  const familySpace = await factory.createSpace(users.anaId, FAMILY_CONTEXT_NAME);
 
   await familySpace.addMember({
     partyId: users.brunoId,
