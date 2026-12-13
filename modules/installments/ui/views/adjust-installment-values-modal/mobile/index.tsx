@@ -18,7 +18,7 @@ import {
 } from "@/components/wizard";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import { civilToLocalNoon } from "@/modules/agreements/application/services/civil-date";
+import { civilToLocalNoon } from "@/lib/civil-date";
 import { InstallmentDomainError } from "@/modules/installments/application/policies/installment.policy";
 import { planInstallmentValuesReconciliation } from "@/modules/installments/application/services/installment-values-reconciliation.calculator";
 import {

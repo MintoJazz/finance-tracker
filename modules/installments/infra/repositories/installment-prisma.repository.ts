@@ -3,7 +3,7 @@ import type { PrismaClientLike } from "@/lib/prisma-client";
 import {
     civilToUtcDate,
     utcDateToCivil,
-} from "@/modules/agreements/application/services/civil-date";
+} from "@/lib/civil-date";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import type {
     AdjustInstallmentDeadlinesRepositoryDTO,

@@ -20,7 +20,10 @@ describe("resolveLinkHref", () => {
 
     it("conta sem página não leva a lugar nenhum", () => {
         assert.equal(resolveLinkHref(link("RESERVE")), null);
-        assert.equal(resolveLinkHref(link("INSTALLMENT")), null);
+    });
+
+    it("parcelamento abre o perfil", () => {
+        assert.equal(resolveLinkHref(link("INSTALLMENT")), "/installments/7");
     });
 });
 

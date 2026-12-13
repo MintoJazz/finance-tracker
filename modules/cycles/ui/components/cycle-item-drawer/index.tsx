@@ -6,6 +6,7 @@ import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { Action } from "@/types/actions.types";
 import { AccountLinkDetails, AccountLinks } from "@/modules/movements/ui";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import { PAYMENT_LABELS, type CycleSettlementLabels } from "../../themes/cycle-status";
 import { CycleStatusAvatar, CycleStatusPill } from "../cycle-list/item";
 
 export interface CycleItemActionsDrawerProps<TContext = unknown> {
@@ -15,6 +16,8 @@ export interface CycleItemActionsDrawerProps<TContext = unknown> {
     context?: TContext;
     /** Rótulo do valor principal no vocabulário de quem usa (ex.: "Valor previsto"). */
     amountLabel?: string;
+    /** Textos de quitação no vocabulário de quem usa. Padrão: "Paga" / "Pago". */
+    settlementLabels?: CycleSettlementLabels;
     onOpenChange: (open: boolean) => void;
 }
 
@@ -24,13 +27,15 @@ function Money({ value }: { value: number }) {
 
 /**
  * Gaveta do ciclo tocado na lista (mobile). O cabeçalho mostra o valor do ciclo; o resumo
- * complementa com pago × em aberto (DIR-DOM-036: pago e transferido nunca se somam).
+ * complementa com pago × em aberto (DIR-DOM-036: pago e transferido nunca se somam). Sem pagamento
+ * por ciclo (`paid` nulo), o em aberto também não aparece: a dívida está na conta ligada.
  */
 export function CycleItemActionsDrawer<TContext = unknown>({
     item,
     actions = [],
     context,
     amountLabel = "Valor",
+    settlementLabels = PAYMENT_LABELS,
     onOpenChange,
 }: CycleItemActionsDrawerProps<TContext>) {
     const itemContext = React.useMemo(
@@ -55,7 +60,7 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                                 {item.dueDate ? `Venc. ${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
                             </DrawerHeader.Context>
                             <DrawerHeader.Badge>
-                                <CycleStatusPill item={item} />
+                                <CycleStatusPill item={item} settlementLabels={settlementLabels} />
                             </DrawerHeader.Badge>
                         </DrawerHeader.Meta>
                     </DrawerHeader>
@@ -63,7 +68,7 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                     {item.paid !== null && (
                         <EntityDrawer.Summary>
                             <ProgressSummary
-                                start={{ label: "Pago", value: formatMoney(item.paid) }}
+                                start={{ label: settlementLabels.amount, value: formatMoney(item.paid) }}
                                 end={{ label: "Em aberto", value: formatMoney(item.remaining) }}
                                 percent={toPercent(item.paid, item.amount)}
                                 tone="success"
@@ -81,12 +86,6 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                         {item.transferred !== null && (
                             <EntityDrawer.Detail label="Transferido">
                                 <Money value={item.transferred} />
-                            </EntityDrawer.Detail>
-                        )}
-                        {/* Sem pago, o resumo não aparece: o restante vai para os detalhes. */}
-                        {item.paid === null && (
-                            <EntityDrawer.Detail label="Em aberto">
-                                <Money value={item.remaining} />
                             </EntityDrawer.Detail>
                         )}
                         <AccountLinkDetails links={item.links} />

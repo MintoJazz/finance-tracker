@@ -5,13 +5,16 @@ import { cn } from "@/lib/utils";
 import type { AccountLink } from "@/modules/movements/models/account-link.schema";
 import { resolveLinkHref, resolveLinkText } from "../../themes/account-link";
 
-interface StatementItemSubtitleProps {
+interface AccountLinksInlineProps {
     links: AccountLink[];
     className?: string;
 }
 
-/** Conta principal do outro lado e, havendo mais, quantas faltam (nomes no `title`). */
-export function StatementItemSubtitle({ links, className }: StatementItemSubtitleProps) {
+/**
+ * Contas ligadas em uma linha de texto (tabelas): a principal, clicável se tiver página,
+ * e, havendo mais, quantas faltam (nomes no `title`).
+ */
+export function AccountLinksInline({ links, className }: AccountLinksInlineProps) {
     const [main, ...others] = links;
     if (!main) return null;
 

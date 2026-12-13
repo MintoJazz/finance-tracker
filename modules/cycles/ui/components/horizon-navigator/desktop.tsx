@@ -1,23 +1,22 @@
 "use client";
 
 import React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ButtonGroup } from "@/components/ui/button-group";
+import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import { cn } from "@/lib/utils";
 import { DateRangePopover } from "./date-range-popover";
-import type { RecurrenceCycleNavigatorDesktopProps } from "./types";
+import type { HorizonNavigatorProps } from "./types";
 
-export function RecurrenceCycleNavigatorDesktop({
+/** Navegador do bloco de tempo exibido por uma lista de ciclos (DIR-ARQ-001). */
+export function HorizonNavigatorDesktop({
     horizon,
     onPrev,
     onNext,
     isLoading = false,
-    dateRange,
-    onSelectDateRange,
-    onResetDateRange,
+    period,
     className,
-}: RecurrenceCycleNavigatorDesktopProps) {
+}: HorizonNavigatorProps) {
     const { canPrev, canNext, hasPagination = true } = horizon;
 
     return (
@@ -36,14 +35,28 @@ export function RecurrenceCycleNavigatorDesktop({
                 </Button>
             )}
 
-            <DateRangePopover
-                horizon={horizon}
-                dateRange={dateRange}
-                onSelectDateRange={onSelectDateRange}
-                onResetDateRange={onResetDateRange}
-                isLoading={isLoading}
-                className="h-9"
-            />
+            {period ? (
+                <DateRangePopover
+                    horizon={horizon}
+                    period={period}
+                    isLoading={isLoading}
+                    className="h-9"
+                />
+            ) : (
+                <ButtonGroupText
+                    aria-live="polite"
+                    className="flex-1 min-w-0 justify-center bg-background px-3 h-9 gap-1.5 font-semibold text-sm"
+                >
+                    {isLoading ? (
+                        <span className="h-4 w-32 rounded bg-muted/60 animate-pulse" />
+                    ) : (
+                        <>
+                            <CalendarIcon className="size-3.5 text-muted-foreground shrink-0" />
+                            <span className="truncate">{horizon.label}</span>
+                        </>
+                    )}
+                </ButtonGroupText>
+            )}
 
             {hasPagination && (
                 <Button
@@ -61,5 +74,3 @@ export function RecurrenceCycleNavigatorDesktop({
         </ButtonGroup>
     );
 }
-
-export default RecurrenceCycleNavigatorDesktop;

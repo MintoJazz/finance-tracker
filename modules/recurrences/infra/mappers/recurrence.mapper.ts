@@ -14,6 +14,10 @@ import {
 } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import type { SubcategoryOption } from "@/modules/categories/models/category.schema";
 import { CategoryMapper } from "@/modules/categories/infra/mappers/category.mapper";
+import {
+    resolveDisplayAmount,
+    resolveEffectiveRule,
+} from "@/modules/agreements/application/services/agreement-ledger";
 import { RecurrenceScheduleCalculator } from "@/modules/recurrences/application/services/recurrence-schedule.calculator";
 
 export type PrismaRecurrenceRecord = PrismaBalance & {
@@ -43,11 +47,11 @@ export class RecurrenceMapper {
             );
         }
 
-        const activeRule = RecurrenceScheduleCalculator.resolveActiveRule(
+        const activeRule = resolveEffectiveRule(
             agreement.rules,
             today
         );
-        const currentAmount = RecurrenceScheduleCalculator.calculateCurrentAmount(
+        const currentAmount = resolveDisplayAmount(
             agreement.amountEntries,
             today
         );
@@ -71,8 +75,8 @@ export class RecurrenceMapper {
             ? RecurrenceScheduleCalculator.calculateNextDueDate({
                   frequency,
                   interval: agreement.interval,
-                  dueDay: activeRule.dueDay,
-                  dueMonth: activeRule.dueMonth,
+                  dueDay: activeRule?.dueDay ?? 1,
+                  dueMonth: activeRule?.dueMonth,
                   startsAt: agreement.startsAt,
                   endsAt: agreement.endsAt,
                   today,
@@ -90,10 +94,10 @@ export class RecurrenceMapper {
             direction,
             frequency,
             interval: agreement.interval,
-            dueDay: activeRule.dueDay,
-            dueMonth: activeRule.dueMonth ?? null,
-            closingDay: activeRule.closingDay ?? null,
-            closingMonth: activeRule.closingMonth ?? null,
+            dueDay: activeRule?.dueDay ?? 1,
+            dueMonth: activeRule?.dueMonth ?? null,
+            closingDay: activeRule?.closingDay ?? null,
+            closingMonth: activeRule?.closingMonth ?? null,
             currentAmount,
             nextDueDate,
             isActive,

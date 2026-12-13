@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Separator } from "@/components/ui/separator";
 import { formatMoney } from "@/lib/formatters";
-import { civilToLocalNoon } from "@/modules/agreements/application/services/civil-date";
+import { civilToLocalNoon } from "@/lib/civil-date";
 import type { InstallmentValuesReconciliationPlan } from "@/modules/installments/application/services/installment-values-reconciliation.calculator";
 
 function formatMonthYear(dateStr: string | null): string {

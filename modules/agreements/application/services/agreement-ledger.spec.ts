@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
     hasEntriesAfter,
+    resolveDisplayAmount,
     resolveEffectiveRule,
     sumEffectiveAmount,
     toAmountDelta,
@@ -26,6 +27,24 @@ describe("sumEffectiveAmount", () => {
 
     it("não fica negativo", () => {
         assert.equal(sumEffectiveAmount([{ amount: -10, effectiveAt: at(2026, 1, 1) }], today), 0);
+    });
+});
+
+describe("resolveDisplayAmount", () => {
+    it("soma os reajustes já vigentes", () => {
+        assert.equal(resolveDisplayAmount(entries, today), 100000);
+    });
+
+    it("se nada começou, usa o primeiro valor por vigência, não pela ordem da lista", () => {
+        const future = [
+            { amount: 2000, effectiveAt: at(2027, 6, 1) },
+            { amount: 10000, effectiveAt: at(2027, 2, 1) },
+        ];
+        assert.equal(resolveDisplayAmount(future, today), 10000);
+    });
+
+    it("sem linhas, retorna zero", () => {
+        assert.equal(resolveDisplayAmount([], today), 0);
     });
 });
 

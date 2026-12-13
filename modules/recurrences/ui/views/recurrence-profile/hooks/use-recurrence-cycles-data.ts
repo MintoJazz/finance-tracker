@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
 import type {
-    MacroHorizonInfo,
     RecurrenceCycleFilters,
     RecurrenceCyclesResult,
 } from "@/modules/recurrences/models/schemas/recurrence-cycle-filters.schema";
@@ -20,7 +20,6 @@ export interface UseRecurrenceCyclesDataReturn {
     cycles: CycleListItem[];
     isLoadingCycles: boolean;
     cyclesError: string | null;
-    reloadCycles: () => Promise<void>;
 }
 
 const DEFAULT_HORIZON: MacroHorizonInfo = {
@@ -46,6 +45,8 @@ export function useRecurrenceCyclesData({
         !filters.to &&
         !filters.q;
 
+    const filterKey = `${balanceId}_${filters.offset}_${filters.status}_${filters.includeProjected}_${filters.from ?? ""}_${filters.to ?? ""}_${filters.q ?? ""}`;
+
     const [horizon, setHorizon] = useState<MacroHorizonInfo>(
         isMatchingInitial && initialData ? initialData.horizon : DEFAULT_HORIZON
     );
@@ -55,73 +56,64 @@ export function useRecurrenceCyclesData({
     const [isLoadingCycles, setIsLoadingCycles] = useState<boolean>(!isMatchingInitial);
     const [cyclesError, setCyclesError] = useState<string | null>(null);
 
-    const prevFilterKeyRef = useRef<string>(
-        isMatchingInitial
-            ? `${balanceId}_${filters.offset}_${filters.status}_${filters.includeProjected}_${filters.from ?? ""}_${filters.to ?? ""}_${filters.q ?? ""}`
-            : ""
-    );
-    const hasMountedRef = useRef(false);
+    const prevFilterKeyRef = useRef<string>(isMatchingInitial ? filterKey : "");
+    /** Busca mais recente; resposta de uma busca anterior é descartada. */
+    const requestRef = useRef(0);
 
-    // Ciclos novos vindos do servidor (ex.: após um ajuste de prazos/valor): só aplica se
-    // forem do horizonte/filtros atuais, sem chamar a action (a URL pode ser a de um modal).
-    const [syncedInitial, setSyncedInitial] = useState(initialData);
-    if (initialData !== syncedInitial) {
-        setSyncedInitial(initialData);
+    // Ciclos vindos do servidor (navegação para outro horizonte, ajuste de prazos/valor): só aplica
+    // se forem do horizonte/filtros atuais, sem chamar a action (a URL pode ser a de um modal).
+    const [synced, setSynced] = useState({ initialData, filterKey });
+    if (initialData !== synced.initialData || filterKey !== synced.filterKey) {
+        setSynced({ initialData, filterKey });
         if (isMatchingInitial && initialData) {
             setHorizon(initialData.horizon);
             setCycles(initialData.cycles);
             setCyclesError(null);
             setIsLoadingCycles(false);
+        } else if (filterKey !== synced.filterKey) {
+            // Filtro que o servidor não trouxe: o efeito abaixo busca pela action.
+            setCyclesError(null);
+            setIsLoadingCycles(true);
         }
     }
 
-    const fetchCycles = useCallback(async () => {
-        setIsLoadingCycles(true);
-        setCyclesError(null);
+    useEffect(() => {
+        if (prevFilterKeyRef.current === filterKey) return;
+        prevFilterKeyRef.current = filterKey;
 
-        try {
-            const res = await getRecurrenceCyclesAction(balanceId, filters);
+        // Invalida a busca em andamento: a resposta dela já não é a do filtro atual.
+        const request = ++requestRef.current;
+        const isCurrent = () => request === requestRef.current;
 
-            if (!res.success || !res.data) {
-                setCyclesError(res.error ?? "Erro ao carregar ciclos da recorrência.");
-            } else {
+        // A navegação já trouxe estes ciclos do servidor: buscar de novo seria repetir.
+        if (isMatchingInitial) return;
+
+        getRecurrenceCyclesAction(balanceId, filters)
+            .then((res) => {
+                if (!isCurrent()) return;
+                if (!res.success || !res.data) {
+                    setCyclesError(res.error ?? "Erro ao carregar ciclos da recorrência.");
+                    return;
+                }
                 setHorizon(res.data.horizon);
                 setCycles(res.data.cycles);
-                setCyclesError(null);
-            }
-        } catch (error) {
-            console.error(
-                `[useRecurrenceCyclesData] Erro crítico ao buscar ciclos (${balanceId}):`,
-                error
-            );
-            setCyclesError("Ocorreu um erro ao carregar os ciclos.");
-        } finally {
-            setIsLoadingCycles(false);
-        }
-    }, [balanceId, filters]);
-
-    useEffect(() => {
-        const currentKey = `${balanceId}_${filters.offset}_${filters.status}_${filters.includeProjected}_${filters.from ?? ""}_${filters.to ?? ""}_${filters.q ?? ""}`;
-
-        if (!hasMountedRef.current) {
-            hasMountedRef.current = true;
-            if (isMatchingInitial) {
-                prevFilterKeyRef.current = currentKey;
-                return;
-            }
-        }
-
-        if (prevFilterKeyRef.current !== currentKey) {
-            prevFilterKeyRef.current = currentKey;
-            void fetchCycles();
-        }
-    }, [balanceId, filters, isMatchingInitial, fetchCycles]);
+            })
+            .catch((error) => {
+                console.error(
+                    `[useRecurrenceCyclesData] Erro crítico ao buscar ciclos (${balanceId}):`,
+                    error
+                );
+                if (isCurrent()) setCyclesError("Ocorreu um erro ao carregar os ciclos.");
+            })
+            .finally(() => {
+                if (isCurrent()) setIsLoadingCycles(false);
+            });
+    }, [balanceId, filters, filterKey, isMatchingInitial]);
 
     return {
         horizon,
         cycles,
         isLoadingCycles,
         cyclesError,
-        reloadCycles: fetchCycles,
     };
 }

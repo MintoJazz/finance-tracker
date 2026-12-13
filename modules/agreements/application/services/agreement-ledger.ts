@@ -1,4 +1,4 @@
-import { toCivilString, utcDateToCivil } from "./civil-date";
+import { toCivilString, utcDateToCivil } from "@/lib/civil-date";
 
 export interface LedgerEntry {
     amount: number;
@@ -24,6 +24,24 @@ export function sumEffectiveAmount(
     return Math.max(0, sum);
 }
 
+/**
+ * Valor a exibir de um compromisso: o vigente em `at`; se nada começou ainda, o primeiro
+ * valor cadastrado. Só para leitura: deltas de ajuste usam `sumEffectiveAmount`.
+ */
+export function resolveDisplayAmount(
+    entries: LedgerEntry[],
+    at: Date = new Date()
+): number {
+    const ref = toCivilString(at);
+    if (entries.some((entry) => toCivilString(entry.effectiveAt) <= ref)) {
+        return sumEffectiveAmount(entries, at);
+    }
+    const [first] = [...entries].sort(
+        (a, b) => a.effectiveAt.getTime() - b.effectiveAt.getTime()
+    );
+    return Math.max(0, first?.amount ?? 0);
+}
+
 /** Existe alguma linha com vigência posterior ao dia informado? */
 export function hasEntriesAfter(entries: LedgerEntry[], at: Date): boolean {
     const ref = toCivilString(at);
@@ -41,7 +59,7 @@ export function toAmountDelta(
 
 /**
  * Regra de ciclo vigente no dia: a de maior `effectiveFrom` que já começou.
- * Se todas forem futuras, usa a mais antiga (mesmo fallback da recorrência).
+ * Se todas forem futuras, usa a mais antiga.
  */
 export function resolveEffectiveRule<T extends EffectiveRule>(
     rules: T[],

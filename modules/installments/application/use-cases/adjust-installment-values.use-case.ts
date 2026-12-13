@@ -2,7 +2,7 @@ import { addMonths } from "date-fns";
 import {
     civilToLocalNoon,
     toCivilString,
-} from "@/modules/agreements/application/services/civil-date";
+} from "@/lib/civil-date";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { AdjustInstallmentValuesValues } from "@/modules/installments/models/schemas/installment-values.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";

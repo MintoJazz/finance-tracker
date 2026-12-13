@@ -35,6 +35,27 @@ export const CYCLE_STATUS_THEME: Record<CycleStatus, CycleStatusTheme> = {
     SETTLED: { label: "Quitada", tone: "emerald", icon: CheckCircle2 },
 };
 
+/**
+ * Textos de quitação, passados por quem usa a lista: todos os ciclos de um contrato têm a mesma
+ * direção, então não é dado do item. A situação é a mesma; só o texto muda.
+ */
+export interface CycleSettlementLabels {
+    /** Situação quitada ("Paga"). */
+    status: string;
+    /** Valor já quitado ("Pago"). */
+    amount: string;
+}
+
+export const PAYMENT_LABELS: CycleSettlementLabels = { status: "Paga", amount: "Pago" };
+export const RECEIPT_LABELS: CycleSettlementLabels = { status: "Recebida", amount: "Recebido" };
+
+export function resolveCycleStatusLabel(
+    status: CycleStatus,
+    settlementLabels: CycleSettlementLabels = PAYMENT_LABELS
+): string {
+    return status === "PAID" ? settlementLabels.status : CYCLE_STATUS_THEME[status].label;
+}
+
 /** Selo (fundo + borda + texto) por tom. */
 export const STATUS_BADGE_CLASSES: Record<CycleStatusTone, string> = {
     destructive:
@@ -44,14 +65,6 @@ export const STATUS_BADGE_CLASSES: Record<CycleStatusTone, string> = {
     emerald:
         "bg-emerald-500/10 text-emerald-700 border-emerald-500/20 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/40",
     neutral: "bg-muted/60 text-muted-foreground border-border/60",
-};
-
-/** Texto em linha por tom (lista e tabela). */
-export const STATUS_TEXT_CLASSES: Record<CycleStatusTone, string> = {
-    destructive: "text-rose-600 dark:text-rose-400 font-medium",
-    amber: "text-amber-600 dark:text-amber-400 font-medium",
-    emerald: "text-emerald-600 dark:text-emerald-400 font-medium",
-    neutral: "",
 };
 
 /** Tom global (etiqueta da lista mobile e da gaveta) de cada tom de ciclo. */

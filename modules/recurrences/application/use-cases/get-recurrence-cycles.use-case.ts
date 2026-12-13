@@ -9,15 +9,15 @@ import { BalanceType } from "@/prisma/generated/prisma/client";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success, Result } from "@/types/result.types";
-import { civilToLocalMidnight } from "@/modules/agreements/application/services/civil-date";
+import { civilToLocalMidnight } from "@/lib/civil-date";
 import { formatDate } from "@/lib/formatters";
 import type { ICycleQueries } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
 import type { IRecurrenceCycleListQueries } from "../interfaces/recurrence-cycle-list-queries.interface";
 import { CycleHorizonCalculator } from "@/modules/cycles/application/services/cycle-horizon.calculator";
 import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
 import type { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
+import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
 import type {
-    MacroHorizonInfo,
     RecurrenceCycleFilters,
     RecurrenceCyclesResult,
 } from "../../models/schemas/recurrence-cycle-filters.schema";

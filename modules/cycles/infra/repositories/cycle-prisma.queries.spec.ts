@@ -158,7 +158,23 @@ async function setup(tx: Prisma.TransactionClient) {
         });
     };
 
-    return { context, queries, ids, entry, cycle, filtered, expectedAmount };
+    /** Contrato mensal do cartão: fecha no dia 20, vence no dia 25. */
+    const cardAgreement = () =>
+        tx.agreement.create({
+            data: {
+                balanceId: ids.card,
+                startsAt: new Date("2026-01-01T00:00:00.000Z"),
+                rules: {
+                    create: {
+                        effectiveFrom: new Date("2026-01-01T00:00:00.000Z"),
+                        closingDay: 20,
+                        dueDay: 25,
+                    },
+                },
+            },
+        });
+
+    return { context, queries, ids, entry, cycle, filtered, expectedAmount, cardAgreement };
 }
 
 describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
@@ -258,6 +274,95 @@ describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
             const fatura = await cycle(ids.card, "CREDIT");
             assert.equal(fatura.totalAmount, 50);
             assert.equal(fatura.remainingAmount, 50);
+        }));
+
+    it("ciclo transferido acompanha a fatura de destino: em aberto, parcial, quitada", () =>
+        inRollback(async (tx) => {
+            const { ids, entry, cycle, filtered, cardAgreement } = await setup(tx);
+            await cardAgreement();
+            await entry("ACCRUAL", [debit(ids.installment, 50), credit(ids.category, 50)]);
+            await entry("TRANSFER", [credit(ids.installment, 50), debit(ids.card, 50)]);
+            // outra compra na mesma fatura: pagar só o valor da parcela não a quita
+            await entry("DIRECT", [debit(ids.card, 100), credit(ids.category, 100)]);
+            const parcela = () => cycle(ids.installment, "INSTALLMENT");
+            assert.equal((await parcela()).status, "TRANSFERRED");
+
+            await entry("SETTLEMENT", [debit(ids.wallet, 50), credit(ids.card, 50)]);
+            assert.equal((await parcela()).status, "TRANSFERRED");
+
+            await entry("SETTLEMENT", [debit(ids.wallet, 100), credit(ids.card, 100)]);
+            const c = await parcela();
+            assert.equal(c.status, "PAID");
+            // os valores continuam os do ciclo: transferido não vira pago
+            assert.equal(c.paidAmount, 0);
+            assert.equal(c.transferredAmount, 50);
+
+            assert.equal((await filtered(ids.installment, "INSTALLMENT", ["PAID"])).length, 1);
+            assert.equal((await filtered(ids.installment, "INSTALLMENT", ["TRANSFERRED"])).length, 0);
+        }));
+
+    it("a fatura de destino é a da competência: quitar outra fatura não paga a parcela", () =>
+        inRollback(async (tx) => {
+            const { ids, entry, cycle, cardAgreement } = await setup(tx);
+            await cardAgreement();
+            // 25/11 está em novembro no parcelamento, mas na fatura que fecha em 20/12
+            const nov25 = new Date("2026-11-25T12:00:00.000Z");
+            await entry("ACCRUAL", [debit(ids.installment, 50), credit(ids.category, 50)], nov25);
+            await entry("TRANSFER", [credit(ids.installment, 50), debit(ids.card, 50)], nov25);
+            await entry("DIRECT", [debit(ids.card, 50), credit(ids.category, 50)]);
+            await entry("SETTLEMENT", [debit(ids.wallet, 50), credit(ids.card, 50)]);
+            assert.equal((await cycle(ids.installment, "INSTALLMENT")).status, "TRANSFERRED");
+
+            await entry("SETTLEMENT", [debit(ids.wallet, 50), credit(ids.card, 50)], nov25);
+            assert.equal((await cycle(ids.installment, "INSTALLMENT")).status, "PAID");
+        }));
+
+    it("fatura de destino vencida em aberto => OVERDUE, para qualquer compromisso", () =>
+        inRollback(async (tx) => {
+            const { context, queries, ids, entry, cardAgreement } = await setup(tx);
+            await cardAgreement();
+            const oct15 = new Date("2026-10-15T12:00:00.000Z"); // fatura vence em 25/10
+            await entry("ACCRUAL", [debit(ids.payable, 50), credit(ids.category, 50)], oct15);
+            await entry("TRANSFER", [debit(ids.card, 50), credit(ids.payable, 50)], oct15);
+
+            const list = (statuses?: CycleStatus[]) =>
+                queries.aggregateCycles({
+                    balanceId: ids.payable,
+                    contextId: context.id,
+                    balanceType: "PAYABLE",
+                    windows: [OCTOBER],
+                    today: TODAY,
+                    isOnce: false,
+                    statuses,
+                });
+            const [c] = await list();
+            assert.equal(c.status, "OVERDUE");
+            assert.equal(c.isOverdue, true);
+            assert.equal(c.remainingAmount, 0);
+            assert.equal((await list(["OVERDUE"])).length, 1);
+            assert.equal((await list(["PAID"])).length, 0);
+        }));
+
+    it("dívida repassada duas vezes acompanha o último destino", () =>
+        inRollback(async (tx) => {
+            const { ids, entry, cycle, cardAgreement } = await setup(tx);
+            await cardAgreement();
+            await tx.agreement.create({
+                data: {
+                    balanceId: ids.installment,
+                    startsAt: new Date("2026-01-01T00:00:00.000Z"),
+                    rules: {
+                        create: { effectiveFrom: new Date("2026-01-01T00:00:00.000Z"), dueDay: 28 },
+                    },
+                },
+            });
+            await entry("ACCRUAL", [debit(ids.payable, 50), credit(ids.category, 50)]);
+            await entry("TRANSFER", [credit(ids.payable, 50), debit(ids.installment, 50)]);
+            await entry("TRANSFER", [credit(ids.installment, 50), debit(ids.card, 50)]);
+            assert.equal((await cycle(ids.payable, "PAYABLE")).status, "TRANSFERRED");
+
+            await entry("SETTLEMENT", [debit(ids.wallet, 50), credit(ids.card, 50)]);
+            assert.equal((await cycle(ids.payable, "PAYABLE")).status, "PAID");
         }));
 
     it("parcelamento mês a mês: liquidação da carteira => PAID", () =>

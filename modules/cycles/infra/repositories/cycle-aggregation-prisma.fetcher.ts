@@ -1,14 +1,30 @@
 import { format } from "date-fns";
 import { Prisma, PrismaClient } from "@/prisma/generated/prisma/client";
 import { CycleStatusSqlBuilder } from "./cycle-status-sql.registry";
+import { civilToLocalMidnight } from "@/lib/civil-date";
+import { CycleWindowEngine } from "../../application/services/cycle-window.engine";
+import { CycleTransferStatusPolicy } from "../../application/services/cycle-transfer-status.policy";
 import type {
     AggregateCyclesParams,
     AggregatedCycleRow,
 } from "../../application/interfaces/cycle-queries.interface";
 
+/** Perna que recebeu a dívida transferida por um ciclo. */
+interface TransferDestinationLeg {
+    /** Início da janela do ciclo de origem ("YYYY-MM-DD"), que o identifica. */
+    originFrom: string;
+    /** `null`: conta de outro contexto. */
+    balanceId: number | null;
+    /** Competência da transferência ("YYYY-MM-DD"), que cai em um ciclo do destino. */
+    refDate: string;
+}
+
+const civilKey = (date: Date) => date.toISOString().slice(0, 10);
+
 /**
  * Mecânica comum de agregação de ciclos (`DIR-ARQ-013`): recebe as janelas já decididas
  * pela aplicação do contexto e devolve linhas cruas, com polaridade e situação resolvidas no SQL.
+ * O ciclo transferido acompanha a situação do ciclo de destino (`DIR-DOM-037`).
  * Não tem porta nem conhece contexto; cada `*Queries` de contexto o compõe e projeta com o próprio mapper.
  * Mora em `infra/repositories/` porque usa SQL cru (`DIR-ARQ-011`).
  */
@@ -16,6 +32,163 @@ export class CycleAggregationPrismaFetcher {
     constructor(private readonly prisma: PrismaClient) {}
 
     async aggregate(
+        params: AggregateCyclesParams
+    ): Promise<AggregatedCycleRow[]> {
+        return this.aggregateFollowingTransfers(params, []);
+    }
+
+    /**
+     * Agrega e, para os ciclos transferidos, troca a situação pela que o destino determina.
+     * @param path Contas já percorridas, para não entrar em laço se a dívida voltar à origem.
+     */
+    private async aggregateFollowingTransfers(
+        params: AggregateCyclesParams,
+        path: number[]
+    ): Promise<AggregatedCycleRow[]> {
+        const { statuses } = params;
+        const rows = await this.aggregateOwn({
+            ...params,
+            statuses: CycleTransferStatusPolicy.expandFilter(statuses),
+        });
+
+        const transferred = rows.filter((row) => row.status === "TRANSFERRED");
+        if (transferred.length === 0) {
+            return rows;
+        }
+
+        const destinations = await this.findDestinationCycles(params, transferred, [
+            ...path,
+            params.balanceId,
+        ]);
+        const resolved = rows.map((row) => {
+            if (row.status !== "TRANSFERRED") return row;
+            const status = CycleTransferStatusPolicy.resolve(
+                destinations.get(civilKey(row.from)) ?? []
+            );
+            return { ...row, status, isOverdue: status === "OVERDUE" };
+        });
+
+        return statuses && statuses.length > 0
+            ? resolved.filter((row) => statuses.includes(row.status))
+            : resolved;
+    }
+
+    /** Ciclos que receberam a dívida, por início do ciclo de origem; `null` quando não há ciclo resolvido. */
+    private async findDestinationCycles(
+        params: AggregateCyclesParams,
+        origins: AggregatedCycleRow[],
+        path: number[]
+    ): Promise<Map<string, (AggregatedCycleRow | null)[]>> {
+        const { contextId, today } = params;
+        const legs = await this.findDestinationLegs(params, origins);
+        const balanceIds = [...new Set(legs.map((leg) => leg.balanceId))];
+        const agreements = await this.prisma.agreement.findMany({
+            where: {
+                balanceId: { in: balanceIds.filter((id) => id !== null) },
+                balance: { contextId },
+            },
+            include: { rules: true, balance: { select: { balanceType: true } } },
+        });
+
+        const result = new Map<string, (AggregatedCycleRow | null)[]>();
+        const add = (leg: TransferDestinationLeg, cycle: AggregatedCycleRow | null) =>
+            result.set(leg.originFrom, [...(result.get(leg.originFrom) ?? []), cycle]);
+
+        for (const balanceId of balanceIds) {
+            const ownLegs = legs.filter((leg) => leg.balanceId === balanceId);
+            const agreement = agreements.find((a) => a.balanceId === balanceId);
+            if (balanceId === null || !agreement || path.includes(balanceId)) {
+                ownLegs.forEach((leg) => add(leg, null));
+                continue;
+            }
+
+            const isOnce = agreement.frequency === "ONCE";
+            const refs = ownLegs.map((leg) => leg.refDate).sort();
+            // Contrato de ciclo único: qualquer competência pertence a ele.
+            const horizon = isOnce
+                ? { from: agreement.startsAt, to: agreement.startsAt }
+                : {
+                      from: civilToLocalMidnight(refs[0]),
+                      to: civilToLocalMidnight(refs[refs.length - 1]),
+                  };
+            const holds = (from: string, to: string, ref: string) =>
+                isOnce || (ref >= from && ref <= to);
+
+            const windows = CycleWindowEngine.generateWindows({
+                agreement,
+                rules: agreement.rules,
+                window: horizon,
+                anchorMode: "OVERLAP",
+            }).filter((w) => refs.some((ref) => holds(w.range.from, w.range.to, ref)));
+
+            const cycles = await this.aggregateFollowingTransfers(
+                {
+                    balanceId,
+                    contextId,
+                    balanceType: agreement.balance.balanceType,
+                    windows,
+                    today,
+                    isOnce,
+                },
+                path
+            );
+            ownLegs.forEach((leg) =>
+                add(
+                    leg,
+                    cycles.find((c) => holds(civilKey(c.from), civilKey(c.to), leg.refDate)) ?? null
+                )
+            );
+        }
+
+        return result;
+    }
+
+    /** Contrapartidas das transferências que baixaram os ciclos de origem, no mesmo contexto. */
+    private async findDestinationLegs(
+        params: AggregateCyclesParams,
+        origins: AggregatedCycleRow[]
+    ): Promise<TransferDestinationLeg[]> {
+        const { balanceId, contextId, balanceType, isOnce } = params;
+        const polarity = balanceType === "RECEIVABLE" ? 1 : -1;
+        const refDate = Prisma.sql`COALESCE(e."competanceDate", e."dueDate")::date`;
+        const inWindow = isOnce
+            ? Prisma.sql`TRUE`
+            : Prisma.sql`${refDate} BETWEEN w.win_from AND w.win_to`;
+
+        // LEFT JOIN no destino: contrapartida em outro contexto não é lida, mas também não some
+        // (senão um ciclo com parte da dívida fora do contexto pareceria quitado).
+        return this.prisma.$queryRaw<TransferDestinationLeg[]>(Prisma.sql`
+            SELECT DISTINCT
+                to_char(w.win_from, 'YYYY-MM-DD') AS "originFrom",
+                dest.id AS "balanceId",
+                to_char(${refDate}, 'YYYY-MM-DD') AS "refDate"
+            FROM UNNEST(
+                ${origins.map((o) => civilKey(o.from))}::date[],
+                ${origins.map((o) => civilKey(o.to))}::date[]
+            ) AS w(win_from, win_to)
+            INNER JOIN "Balance" origin
+                ON origin.id = ${balanceId}
+               AND origin."contextId" = ${contextId}
+            INNER JOIN "Movement" m
+                ON m."balanceId" = origin.id
+               AND (m.amount * ${polarity}) < 0
+            INNER JOIN "Entry" e
+                ON e.id = m."entryId"
+               AND e.type IN ('TRANSFER'::"EntryType", 'CLAIM_OPENING'::"EntryType")
+               AND e."reversesEntryId" IS NULL
+               AND NOT EXISTS (SELECT 1 FROM "Entry" rev WHERE rev."reversesEntryId" = e.id)
+               AND ${inWindow}
+            INNER JOIN "Movement" dm
+                ON dm."entryId" = e.id
+               AND dm."balanceId" <> origin.id
+            LEFT JOIN "Balance" dest
+                ON dest.id = dm."balanceId"
+               AND dest."contextId" = ${contextId}
+        `);
+    }
+
+    /** Agregação do próprio ciclo, sem olhar o destino das transferências. */
+    private async aggregateOwn(
         params: AggregateCyclesParams
     ): Promise<AggregatedCycleRow[]> {
         const {

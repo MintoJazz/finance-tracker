@@ -63,6 +63,12 @@ export function getInstallmentSourceLabel(
         : INSTALLMENT_TYPE_LABELS.MONTHLY;
 }
 
+/** Tipo do parcelamento no perfil: "Em fatura • nome do cartão" ou "Mês a mês". */
+export function getInstallmentTypeLine(item: Pick<InstallmentSummary, "type" | "card">): string {
+    const type = INSTALLMENT_TYPE_LABELS[item.type];
+    return item.card ? `${type} • ${item.card.name}` : type;
+}
+
 /** Vencimento da próxima parcela, ou "Quitado" quando não há mais parcelas. */
 export function formatInstallmentNextDue(
     item: Pick<InstallmentSummary, "nextDueDate">,

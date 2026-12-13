@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 
 export const RecurrenceCycleStatusFilterSchema = z.enum([
@@ -30,19 +31,6 @@ export const RecurrenceCycleFiltersSchema = z.object({
 export type RecurrenceCycleFilters = z.infer<
     typeof RecurrenceCycleFiltersSchema
 >;
-
-export interface MacroHorizonInfo {
-    label: string; // ex: "2026", "2020 – 2029", "01/01/2026 – 31/12/2026"
-    offset: number;
-    canPrev: boolean;
-    canNext: boolean;
-    prevOffset: number;
-    nextOffset: number;
-    from?: string;
-    to?: string;
-    isCustom?: boolean;
-    hasPagination?: boolean;
-}
 
 export interface RecurrenceCyclesResult {
     horizon: MacroHorizonInfo;

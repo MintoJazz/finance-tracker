@@ -15,8 +15,8 @@ import {
 } from "date-fns";
 import { formatDate } from "@/lib/formatters";
 import type { CycleItem } from "@/modules/cycles/models/cycle-item.schema";
+import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
 import type {
-    MacroHorizonInfo,
     RecurrenceCycleFilters,
     RecurrenceCyclesResult,
 } from "../../models/schemas/recurrence-cycle-filters.schema";

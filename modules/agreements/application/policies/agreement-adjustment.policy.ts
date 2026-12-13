@@ -1,4 +1,4 @@
-import { toCivilString, utcDateToCivil } from "../services/civil-date";
+import { toCivilString, utcDateToCivil } from "@/lib/civil-date";
 
 export type AdjustmentScope = "CARD" | "RECURRENCE";
 

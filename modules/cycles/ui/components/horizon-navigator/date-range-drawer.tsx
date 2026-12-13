@@ -13,25 +13,22 @@ import {
     DrawerHeader,
     DrawerTitle,
 } from "@/components/ui/drawer";
-import { formatDate } from "@/lib/formatters";
-import type { MacroHorizonInfo } from "@/modules/recurrences/models/schemas/recurrence-cycle-filters.schema";
+import { toCivilString } from "@/lib/civil-date";
+import { formatCivilDate } from "@/lib/formatters";
+import type { HorizonPeriodControl } from "./types";
 
 export interface DateRangeDrawerProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    horizon: MacroHorizonInfo;
-    dateRange?: DateRange;
-    onSelectDateRange: (range: DateRange | undefined) => void;
-    onResetDateRange: () => void;
+    period: HorizonPeriodControl;
 }
 
 export function DateRangeDrawer({
     open,
     onOpenChange,
-    dateRange,
-    onSelectDateRange,
-    onResetDateRange,
+    period,
 }: DateRangeDrawerProps) {
+    const { range: dateRange, onSelect: onSelectDateRange, onReset: onResetDateRange } = period;
     const [tempRange, setTempRange] = useState<DateRange | undefined>(dateRange);
     const [prevOpen, setPrevOpen] = useState(open);
     const [prevDateRange, setPrevDateRange] = useState(dateRange);
@@ -66,10 +63,10 @@ export function DateRangeDrawer({
                         {tempRange?.from ? (
                             tempRange.to ? (
                                 <span className="text-foreground font-medium">
-                                    {formatDate(tempRange.from)} a {formatDate(tempRange.to)}
+                                    {formatCivilDate(toCivilString(tempRange.from))} a {formatCivilDate(toCivilString(tempRange.to))}
                                 </span>
                             ) : (
-                                <span>A partir de {formatDate(tempRange.from)} (selecione o fim)</span>
+                                <span>A partir de {formatCivilDate(toCivilString(tempRange.from))} (selecione o fim)</span>
                             )
                         ) : (
                             <span>Selecione a data inicial e final para os ciclos.</span>
@@ -112,5 +109,3 @@ export function DateRangeDrawer({
         </Drawer>
     );
 }
-
-export default DateRangeDrawer;

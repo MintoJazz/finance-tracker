@@ -7,22 +7,27 @@ import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { cn } from "@/lib/utils";
 import { DateRangeDrawer } from "./date-range-drawer";
-import type { RecurrenceCycleNavigatorMobileProps } from "./types";
+import type { HorizonNavigatorMobileProps } from "./types";
 
-export function RecurrenceCycleNavigatorMobile({
+/** Navegador do bloco de tempo exibido por uma lista de ciclos (DIR-ARQ-001). */
+export function HorizonNavigatorMobile({
     horizon,
     onPrev,
     onNext,
     isLoading = false,
-    dateRange,
-    onSelectDateRange,
-    onResetDateRange,
+    period,
     onOpenFilters,
     activeFilterCount = 0,
     className,
-}: RecurrenceCycleNavigatorMobileProps) {
+}: HorizonNavigatorMobileProps) {
     const { canPrev, canNext, label, isCustom, hasPagination = true } = horizon;
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+    const horizonLabel = isLoading ? (
+        <span className="h-4 w-28 rounded bg-muted/60 animate-pulse" />
+    ) : (
+        <span className="truncate">{label}</span>
+    );
 
     return (
         <>
@@ -48,24 +53,29 @@ export function RecurrenceCycleNavigatorMobile({
                         </Button>
                     )}
 
-                    {/* 2. Botão com o Macro-Horizonte (abre DateRangeDrawer no mobile) */}
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        disabled={isLoading}
-                        onClick={() => setIsDrawerOpen(true)}
-                        aria-label="Selecionar período do horizonte"
-                        className={cn(
-                            "h-full flex-1 min-w-0 justify-center px-2 font-semibold text-[14px] cursor-pointer select-none truncate rounded-none",
-                            isCustom && "text-primary"
-                        )}
-                    >
-                        {isLoading ? (
-                            <span className="h-4 w-28 rounded bg-muted/60 animate-pulse" />
-                        ) : (
-                            <span className="truncate">{label}</span>
-                        )}
-                    </Button>
+                    {/* 2. Macro-Horizonte: com escolha de período, abre a gaveta de datas */}
+                    {period ? (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            disabled={isLoading}
+                            onClick={() => setIsDrawerOpen(true)}
+                            aria-label="Selecionar período do horizonte"
+                            className={cn(
+                                "h-full flex-1 min-w-0 justify-center px-2 font-semibold text-[14px] cursor-pointer select-none truncate rounded-none",
+                                isCustom && "text-primary"
+                            )}
+                        >
+                            {horizonLabel}
+                        </Button>
+                    ) : (
+                        <div
+                            aria-live="polite"
+                            className="flex h-full flex-1 min-w-0 items-center justify-center px-2 font-semibold text-[14px]"
+                        >
+                            {horizonLabel}
+                        </div>
+                    )}
 
                     {/* 3. Botão para os Filtros (Mobile) */}
                     {onOpenFilters && (
@@ -107,16 +117,9 @@ export function RecurrenceCycleNavigatorMobile({
             </div>
 
             {/* Drawer de Date Range Picker padronizado */}
-            <DateRangeDrawer
-                open={isDrawerOpen}
-                onOpenChange={setIsDrawerOpen}
-                horizon={horizon}
-                dateRange={dateRange}
-                onSelectDateRange={onSelectDateRange}
-                onResetDateRange={onResetDateRange}
-            />
+            {period && (
+                <DateRangeDrawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen} period={period} />
+            )}
         </>
     );
 }
-
-export default RecurrenceCycleNavigatorMobile;

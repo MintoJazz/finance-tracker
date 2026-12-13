@@ -91,6 +91,8 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
             Prisma.sql`(c.total_amount > 0 AND c.paid_amount >= c.total_amount)`,
     },
 
+    // Situação do ciclo isolado: o `CycleAggregationPrismaFetcher` ainda a troca por Pago ou Atrasado
+    // conforme o ciclo de destino (DIR-DOM-037).
     TRANSFERRED: {
         status: "TRANSFERRED",
         priority: 3,

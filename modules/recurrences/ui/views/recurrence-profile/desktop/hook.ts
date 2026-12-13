@@ -1,10 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { recurrenceHref } from "@/lib/routes";
 import { useModalHref } from "@/hooks/use-modal-href";
-import { toast } from "@/components/ui/toast";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { restoreRecurrenceAction } from "@/modules/recurrences/ui/actions/restore-recurrence.action";
 import { archiveRecurrenceAction } from "@/modules/recurrences/ui/actions/archive-recurrence.action";
@@ -17,7 +16,6 @@ import type {
 import { useRecurrenceProfileData } from "../hooks/use-recurrence-profile-data";
 import { useRecurrenceCyclesData } from "../hooks/use-recurrence-cycles-data";
 import { useRecurrenceCycleFilters } from "@/modules/recurrences/ui/hooks/use-recurrence-cycle-filters";
-import type { RecurrenceCycleActionContext } from "@/modules/recurrences/ui/menu-actions";
 
 const ARCHIVE_MESSAGES: ConfirmActionMessages<{ id: number; name: string }> = {
     successTitle: "Recorrência arquivada",
@@ -77,28 +75,6 @@ export function useRecurrenceProfileDesktop({
         filters,
         initialData: initialCyclesData,
     });
-
-    // 4. Ações de ciclo
-    const actionContext = useMemo<RecurrenceCycleActionContext>(
-        () => ({
-            onViewCycle: (cycle) => {
-                toast.add({
-                    type: "info",
-                    title: cycle.title,
-                    description: `Período: ${cycle.from} a ${cycle.to}. O extrato detalhado do ciclo será implementado nas próximas etapas.`,
-                });
-            },
-            onSettleCycle: (cycle) => {
-                toast.add({
-                    type: "info",
-                    title: `Liquidar ${cycle.title}`,
-                    description:
-                        "O registro de quitação/baixa do ciclo estará disponível em breve.",
-                });
-            },
-        }),
-        []
-    );
 
     const router = useRouter();
     const modalHref = useModalHref();
@@ -173,7 +149,6 @@ export function useRecurrenceProfileDesktop({
         clearFilters,
         isVisible,
         setIsVisible,
-        actionContext,
         onEditRecurrence,
         onAdjustAmount,
         onAdjustDeadlines,

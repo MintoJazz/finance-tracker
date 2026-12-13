@@ -13,27 +13,26 @@ import {
     PopoverTitle,
     PopoverTrigger,
 } from "@/components/ui/popover";
-import { formatDate } from "@/lib/formatters";
+import { toCivilString } from "@/lib/civil-date";
+import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type { MacroHorizonInfo } from "@/modules/recurrences/models/schemas/recurrence-cycle-filters.schema";
+import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
+import type { HorizonPeriodControl } from "./types";
 
 export interface DateRangePopoverProps {
     horizon: MacroHorizonInfo;
-    dateRange?: DateRange;
-    onSelectDateRange: (range: DateRange | undefined) => void;
-    onResetDateRange: () => void;
+    period: HorizonPeriodControl;
     isLoading?: boolean;
     className?: string;
 }
 
 export function DateRangePopover({
     horizon,
-    dateRange,
-    onSelectDateRange,
-    onResetDateRange,
+    period,
     isLoading = false,
     className,
 }: DateRangePopoverProps) {
+    const { range: dateRange, onSelect: onSelectDateRange, onReset: onResetDateRange } = period;
     const [open, setOpen] = useState(false);
     const [tempRange, setTempRange] = useState<DateRange | undefined>(dateRange);
     const [prevDateRange, setPrevDateRange] = useState(dateRange);
@@ -104,11 +103,11 @@ export function DateRangePopover({
                         {tempRange?.from ? (
                             tempRange.to ? (
                                 <span className="font-medium">
-                                    {formatDate(tempRange.from)} até {formatDate(tempRange.to)}
+                                    {formatCivilDate(toCivilString(tempRange.from))} até {formatCivilDate(toCivilString(tempRange.to))}
                                 </span>
                             ) : (
                                 <span className="text-muted-foreground">
-                                    Início: {formatDate(tempRange.from)} (selecione o fim)
+                                    Início: {formatCivilDate(toCivilString(tempRange.from))} (selecione o fim)
                                 </span>
                             )
                         ) : (

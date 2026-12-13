@@ -2,18 +2,20 @@
 
 import React, { useState } from "react";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
-import { CycleItemActionsDrawer, CycleList } from "@/modules/cycles/ui";
+import {
+    CycleItemActionsDrawer,
+    CycleList,
+    HorizonNavigatorMobile,
+    PAYMENT_LABELS,
+    RECEIPT_LABELS,
+} from "@/modules/cycles/ui";
 import { ErrorView } from "@/components/error-view";
 import { Card, CardContent } from "@/components/ui/card";
 import { FilterBadgesCarousel } from "@/components/filter-badges-carousel";
-import { RecurrenceCycleNavigatorMobile } from "@/modules/recurrences/ui/components/recurrence-cycle-navigator";
 import { RecurrenceProfileCard } from "@/modules/recurrences/ui/components/recurrence-profile-card";
 import { RecurrenceCycleFilterDrawer } from "@/modules/recurrences/ui/components/recurrence-cycle-filter/drawer";
 import { useGlobalActions } from "@/components/global-actions";
-import {
-    RECURRENCE_CYCLE_ACTIONS,
-    RECURRENCE_PROFILE_ACTIONS,
-} from "@/modules/recurrences/ui/menu-actions";
+import { RECURRENCE_PROFILE_ACTIONS } from "@/modules/recurrences/ui/menu-actions";
 import { ArchiveRecurrenceModalViewMobile } from "../../archive-recurrence-modal";
 import { RestoreRecurrenceModalViewMobile } from "../../restore-recurrence-modal";
 import type { RecurrenceProfileMobileProps } from "../types";
@@ -39,7 +41,6 @@ export default function RecurrenceProfileViewMobile({
     clearFilters,
     isVisible,
     setIsVisible,
-    actionContext,
     isFilterDrawerOpen,
     setIsFilterDrawerOpen,
     onEditRecurrence,
@@ -50,9 +51,9 @@ export default function RecurrenceProfileViewMobile({
     archiveContext,
     onRestoreRecurrence,
     restoreContext,
-    onSelectCycle,
 }: RecurrenceProfileMobileProps) {
     const [activeCycle, setActiveCycle] = useState<CycleListItem | null>(null);
+    const settlementLabels = profile?.direction === "CREDIT" ? RECEIPT_LABELS : PAYMENT_LABELS;
 
     useGlobalActions(RECURRENCE_PROFILE_ACTIONS, {
         context: profile
@@ -101,28 +102,20 @@ export default function RecurrenceProfileViewMobile({
 
             {/* 2. Navegador de Macro-Horizonte com Botão de Filtros (Full-Bleed) */}
             <div className="w-full">
-                <RecurrenceCycleNavigatorMobile
+                <HorizonNavigatorMobile
                     horizon={horizon}
                     onPrev={() => onPrevHorizon(horizon)}
                     onNext={() => onNextHorizon(horizon)}
                     isLoading={isLoadingCycles}
-                    dateRange={dateRange}
-                    onSelectDateRange={onSelectDateRange}
-                    onResetDateRange={onResetDateRange}
+                    period={{
+                        range: dateRange,
+                        onSelect: onSelectDateRange,
+                        onReset: onResetDateRange,
+                    }}
                     onOpenFilters={() => setIsFilterDrawerOpen(true)}
                     activeFilterCount={activeFilterCount}
                 />
             </div>
-
-            {/* Erro de Ciclos (se houver) */}
-            {cyclesError && (
-                <div className="p-4">
-                    <ErrorView
-                        title="Erro ao carregar ciclos"
-                        error={cyclesError}
-                    />
-                </div>
-            )}
 
             {/* 3. Badges de Filtros Ativos (se houver) */}
             {activeFilterBadges.length > 0 && (
@@ -134,25 +127,29 @@ export default function RecurrenceProfileViewMobile({
                 </div>
             )}
 
-            {/* 4. Lista de Ciclos Full-Bleed */}
+            {/* 4. Lista de Ciclos Full-Bleed, ou o erro no lugar dela */}
             <div className="w-full">
-                <CycleList
-                    items={cycles}
-                    hasFilters={hasAnyFilter}
-                    onClearFilters={clearFilters}
-                    onSelectItem={setActiveCycle}
-                />
+                {cyclesError ? (
+                    <div className="p-4">
+                        <ErrorView title="Erro ao carregar ciclos" error={cyclesError} />
+                    </div>
+                ) : (
+                    <CycleList
+                        items={cycles}
+                        isLoading={isLoadingCycles}
+                        hasFilters={hasAnyFilter}
+                        onClearFilters={clearFilters}
+                        onSelectItem={setActiveCycle}
+                        settlementLabels={settlementLabels}
+                    />
+                )}
             </div>
 
-            {/* Gaveta do ciclo tocado: resumo completo + ações */}
+            {/* Gaveta do ciclo tocado: resumo completo */}
             <CycleItemActionsDrawer
                 item={activeCycle}
-                actions={RECURRENCE_CYCLE_ACTIONS}
                 amountLabel="Valor previsto"
-                context={{
-                    ...actionContext,
-                    onViewCycle: actionContext.onViewCycle ?? onSelectCycle,
-                }}
+                settlementLabels={settlementLabels}
                 onOpenChange={(open) => {
                     if (!open) setActiveCycle(null);
                 }}

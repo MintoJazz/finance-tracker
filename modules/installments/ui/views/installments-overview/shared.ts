@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { useQueryParams } from "@/hooks/use-query-params";
 import { useModalHref } from "@/hooks/use-modal-href";
+import { installmentHref } from "@/lib/routes";
 import { planInstallmentArchive } from "@/modules/installments/application/services/installment-archive.calculator";
 import { filterInstallments } from "@/modules/installments/infra/mock/installments.mock";
 import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
@@ -12,15 +13,6 @@ import { archiveInstallmentAction } from "@/modules/installments/ui/actions/arch
 import { useInstallmentFilters } from "@/modules/installments/ui/hooks/use-installment-filters";
 import type { InstallmentActionContext } from "../../components/installment-actions-drawer";
 import type { ArchiveInstallmentModalProps } from "../archive-installment-modal";
-
-/** Ações fora deste ciclo (ex.: visualização/perfil): apenas avisam que chegam em breve. */
-function notifyComingSoon(title: string) {
-    toast.add({
-        type: "info",
-        title,
-        description: "Esta funcionalidade estará disponível em breve.",
-    });
-}
 
 /**
  * Hook compartilhado entre as visões Desktop e Mobile para filtragem e ações da listagem.
@@ -108,8 +100,7 @@ export function useInstallmentOverviewShared(rawData: InstallmentSummary[]) {
 
     const actionsMenuContext = useMemo<InstallmentActionContext>(
         () => ({
-            onView: (installment) =>
-                notifyComingSoon(`Detalhes de ${installment.name}`),
+            onView: (installment) => router.push(installmentHref(installment.id)),
             onEdit: (installment) =>
                 router.push(modalHref(`/installments/${installment.id}/edit`)),
             onChangeCategory: (installment) =>

@@ -5,16 +5,12 @@ import { FilterBadgesCarousel } from "@/components/filter-badges-carousel";
 import { Card, CardContent } from "@/components/ui/card";
 import { ErrorView } from "@/components/error-view";
 import { RecurrenceProfileCard } from "@/modules/recurrences/ui/components/recurrence-profile-card";
-import { RecurrenceCycleNavigatorDesktop } from "@/modules/recurrences/ui/components/recurrence-cycle-navigator";
 import { RecurrenceCycleSidebarFilter } from "@/modules/recurrences/ui/components/recurrence-cycle-filter";
-import { CycleTable } from "@/modules/cycles/ui";
+import { CycleTable, HorizonNavigatorDesktop, PAYMENT_LABELS, RECEIPT_LABELS } from "@/modules/cycles/ui";
 import { ArchiveRecurrenceModalViewDesktop } from "../../archive-recurrence-modal";
 import { RestoreRecurrenceModalViewDesktop } from "../../restore-recurrence-modal";
 import { useGlobalActions } from "@/components/global-actions";
-import {
-    RECURRENCE_CYCLE_ACTIONS,
-    RECURRENCE_PROFILE_ACTIONS,
-} from "@/modules/recurrences/ui/menu-actions";
+import { RECURRENCE_PROFILE_ACTIONS } from "@/modules/recurrences/ui/menu-actions";
 import type { RecurrenceProfileDesktopProps } from "../types";
 
 export function RecurrenceProfileDesktopView({
@@ -36,7 +32,6 @@ export function RecurrenceProfileDesktopView({
     clearFilters,
     isVisible,
     setIsVisible,
-    actionContext,
     onAdjustAmount,
     onAdjustDeadlines,
     onEditRecurrence,
@@ -77,24 +72,17 @@ export function RecurrenceProfileDesktopView({
                 {/* Coluna Principal: Navegador de Macro-Horizonte e Listagem Direta de Ciclos */}
                 <main className="min-w-0 w-full flex flex-col gap-3.5">
                     {/* 1. Navegador de Macro-Horizonte */}
-                    <RecurrenceCycleNavigatorDesktop
+                    <HorizonNavigatorDesktop
                         horizon={horizon}
                         onPrev={() => onPrevHorizon(horizon)}
                         onNext={() => onNextHorizon(horizon)}
                         isLoading={isLoadingCycles}
-                        dateRange={dateRange}
-                        onSelectDateRange={onSelectDateRange}
-                        onResetDateRange={onResetDateRange}
+                        period={{
+                            range: dateRange,
+                            onSelect: onSelectDateRange,
+                            onReset: onResetDateRange,
+                        }}
                     />
-
-                    {cyclesError && (
-                        <div className="my-1">
-                            <ErrorView
-                                title="Erro ao carregar ciclos"
-                                error={cyclesError}
-                            />
-                        </div>
-                    )}
 
                     {/* 2. Listagem Direta de Ciclos */}
                     <div className="min-w-0 w-full flex flex-col gap-3 mt-1">
@@ -108,15 +96,20 @@ export function RecurrenceProfileDesktopView({
                             </div>
                         )}
 
-                        {/* Tabela de Ciclos */}
-                        <CycleTable
-                            items={cycles}
-                            rowActions={RECURRENCE_CYCLE_ACTIONS}
-                            actionContext={actionContext}
-                            onSelectItem={actionContext.onViewCycle}
-                            hasFilters={activeFilterBadges.length > 0}
-                            onClearFilters={clearFilters}
-                        />
+                        {/* Tabela de Ciclos, ou o erro no lugar dela */}
+                        {cyclesError ? (
+                            <ErrorView title="Erro ao carregar ciclos" error={cyclesError} />
+                        ) : (
+                            <CycleTable
+                                items={cycles}
+                                isLoading={isLoadingCycles}
+                                hasFilters={activeFilterBadges.length > 0}
+                                onClearFilters={clearFilters}
+                                settlementLabels={
+                                    profile?.direction === "CREDIT" ? RECEIPT_LABELS : PAYMENT_LABELS
+                                }
+                            />
+                        )}
                     </div>
                 </main>
 

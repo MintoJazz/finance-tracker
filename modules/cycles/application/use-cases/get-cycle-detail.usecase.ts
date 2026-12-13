@@ -6,7 +6,7 @@ import { failure, Result, success } from "@/types/result.types";
 import {
     civilToLocalMidnight,
     utcDateToCivil,
-} from "@/modules/agreements/application/services/civil-date";
+} from "@/lib/civil-date";
 import { toCivilDate } from "@/lib/formatters";
 import {
     CycleRange,

@@ -1,15 +1,14 @@
 import type { DateRange } from "react-day-picker";
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
 import type {
-    MacroHorizonInfo,
     RecurrenceCycleFilters,
     RecurrenceCyclesResult,
 } from "@/modules/recurrences/models/schemas/recurrence-cycle-filters.schema";
 import type { ArchiveRecurrenceModalProps } from "../archive-recurrence-modal/types";
 import type { RestoreRecurrenceModalProps } from "../restore-recurrence-modal/types";
 import type { RecurrenceDetails } from "@/modules/recurrences/models/schemas/recurrence-details.schema";
-import type { RecurrenceCycleActionContext } from "@/modules/recurrences/ui/menu-actions";
 import type { RecurrenceCycleFilterBadgeKey } from "@/modules/recurrences/ui/hooks/use-recurrence-cycle-filters";
 
 export interface RecurrenceProfileInput {
@@ -41,7 +40,6 @@ export interface RecurrenceProfileDesktopProps {
     clearFilters: () => void;
     isVisible: boolean;
     setIsVisible: (val: boolean | ((v: boolean) => boolean)) => void;
-    actionContext: RecurrenceCycleActionContext;
     onEditRecurrence?: () => void;
     onAdjustAmount?: () => void;
     onAdjustDeadlines?: () => void;
@@ -78,7 +76,6 @@ export interface RecurrenceProfileMobileProps {
     clearFilters: () => void;
     isVisible: boolean;
     setIsVisible: (val: boolean | ((v: boolean) => boolean)) => void;
-    actionContext: RecurrenceCycleActionContext;
     isFilterDrawerOpen: boolean;
     setIsFilterDrawerOpen: (open: boolean) => void;
     isRecurrenceActionsOpen: boolean;
@@ -92,5 +89,4 @@ export interface RecurrenceProfileMobileProps {
     onRestoreRecurrence?: () => void;
     restoreContext: RestoreRecurrenceModalProps;
     onOpenRecurrenceActions?: () => void;
-    onSelectCycle?: (cycle: CycleListItem) => void;
 }

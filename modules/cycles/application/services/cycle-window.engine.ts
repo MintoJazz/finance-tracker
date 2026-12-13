@@ -10,7 +10,7 @@ import {
 import {
     civilToLocalMidnight,
     utcDateToCivil,
-} from "@/modules/agreements/application/services/civil-date";
+} from "@/lib/civil-date";
 import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
 import {
     AgreementScheduleContext,

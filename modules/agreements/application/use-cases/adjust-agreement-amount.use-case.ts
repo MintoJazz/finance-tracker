@@ -12,7 +12,7 @@ import {
     type AdjustmentScope,
 } from "../policies/agreement-adjustment.policy";
 import { hasEntriesAfter, toAmountDelta } from "../services/agreement-ledger";
-import { civilToLocalNoon, toCivilString } from "../services/civil-date";
+import { civilToLocalNoon, toCivilString } from "@/lib/civil-date";
 import { resolveEffectiveDate } from "../services/effective-date.resolver";
 
 export const SCOPE_BALANCE_TYPES: Record<AdjustmentScope, AdjustableBalanceType[]> = {

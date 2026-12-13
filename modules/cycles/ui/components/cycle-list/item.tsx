@@ -7,7 +7,12 @@ import { StatusPill, STATUS_PILL_CLASSES } from "@/components/status-pill";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
-import { CYCLE_STATUS_THEME, CYCLE_TONE_TO_STATUS_TONE } from "../../themes/cycle-status";
+import {
+    CYCLE_STATUS_THEME,
+    CYCLE_TONE_TO_STATUS_TONE,
+    resolveCycleStatusLabel,
+    type CycleSettlementLabels,
+} from "../../themes/cycle-status";
 
 /** "18/09/2026" → "18/09": na lista o ano fica implícito. */
 function formatDayMonth(date: string): string {
@@ -32,13 +37,23 @@ export function CycleStatusAvatar({ item, size = "md" }: { item: CycleListItem; 
     );
 }
 
-export function CycleStatusPill({ item }: { item: CycleListItem }) {
-    const theme = CYCLE_STATUS_THEME[item.status];
-    return <StatusPill tone={CYCLE_TONE_TO_STATUS_TONE[theme.tone]}>{theme.label}</StatusPill>;
+export function CycleStatusPill({
+    item,
+    settlementLabels,
+}: {
+    item: CycleListItem;
+    settlementLabels?: CycleSettlementLabels;
+}) {
+    return (
+        <StatusPill tone={CYCLE_TONE_TO_STATUS_TONE[CYCLE_STATUS_THEME[item.status].tone]}>
+            {resolveCycleStatusLabel(item.status, settlementLabels)}
+        </StatusPill>
+    );
 }
 
 export interface CycleListRowProps {
     item: CycleListItem;
+    settlementLabels?: CycleSettlementLabels;
     onSelect?: () => void;
     className?: string;
 }
@@ -49,9 +64,10 @@ export interface CycleListRowProps {
  * - Valor: valor principal (previsto ou realizado)
  * - Legenda: situação
  * - Imagem/cor: ícone da situação no tom dela
- * - Só no painel: pago × em aberto (resumo), vigência, vencimento completo, transferido, ciclo relacionado
+ * - Só no painel: pago × em aberto (resumo), vigência, vencimento completo, transferido
+ * - Vínculo: contas ligadas ao ciclo (ex.: a fatura em que a parcela caiu)
  */
-export function CycleListRow({ item, onSelect, className }: CycleListRowProps) {
+export function CycleListRow({ item, settlementLabels, onSelect, className }: CycleListRowProps) {
     const isProjected = item.status === "PROJECTED";
 
     return (
@@ -61,7 +77,7 @@ export function CycleListRow({ item, onSelect, className }: CycleListRowProps) {
             titleHint={item.title}
             meta={item.dueDate ? `Vence ${formatDayMonth(item.dueDate)}` : "Sem vencimento"}
             value={<AmountSpan amount={item.amount} isCancelled={isProjected} />}
-            caption={<CycleStatusPill item={item} />}
+            caption={<CycleStatusPill item={item} settlementLabels={settlementLabels} />}
             onSelect={onSelect}
             className={className}
         />

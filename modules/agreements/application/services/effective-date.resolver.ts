@@ -11,7 +11,7 @@ import {
     civilToLocalMidnight,
     toCivilString,
     utcDateToCivil,
-} from "./civil-date";
+} from "@/lib/civil-date";
 
 export interface EffectiveDateAgreement {
     frequency: CycleFrequency;

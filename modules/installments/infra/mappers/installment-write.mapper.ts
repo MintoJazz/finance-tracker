@@ -7,7 +7,7 @@ import {
     civilToLocalNoon,
     civilToUtcDate,
     toCivilString,
-} from "@/modules/agreements/application/services/civil-date";
+} from "@/lib/civil-date";
 import type { AdjustInstallmentValuesTailPoint } from "../../application/interfaces/installment-repository.interface";
 import type { InstallmentScheduleItem } from "../../application/services/installment-schedule.calculator";
 

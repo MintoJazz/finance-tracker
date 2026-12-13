@@ -70,6 +70,11 @@ export const routes = defineRoutes({
     label: "Novo parcelamento",
     parent: "installments",
   },
+  installmentProfile: {
+    pattern: "/installments/[id]",
+    label: () => "",
+    parent: "installments",
+  },
   installmentEdit: {
     pattern: "/installments/[id]/edit",
     label: "Editar nome",

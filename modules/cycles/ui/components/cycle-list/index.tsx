@@ -6,13 +6,18 @@ import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 import { CycleListRow } from "./item";
 import { CycleListEmpty } from "./empty";
+import { CycleListSkeleton } from "../skeletons/cycle-list-skeleton";
+import type { CycleSettlementLabels } from "../../themes/cycle-status";
 
 export interface CycleListProps {
     items: CycleListItem[];
+    isLoading?: boolean;
     hasFilters?: boolean;
     onClearFilters?: () => void;
     /** Toque na linha. As ações por ciclo são de quem usa a lista. */
     onSelectItem?: (item: CycleListItem) => void;
+    /** Textos de quitação no vocabulário de quem usa. Padrão: "Paga" / "Pago". */
+    settlementLabels?: CycleSettlementLabels;
     className?: string;
 }
 
@@ -22,11 +27,17 @@ export interface CycleListProps {
  */
 export function CycleList({
     items,
+    isLoading = false,
     hasFilters = false,
     onClearFilters,
     onSelectItem,
+    settlementLabels,
     className,
 }: CycleListProps) {
+    if (isLoading && items.length === 0) {
+        return <CycleListSkeleton className={className} />;
+    }
+
     if (items.length === 0) {
         return (
             <div className={cn("w-full px-4", className)}>
@@ -41,6 +52,7 @@ export function CycleList({
                 <CycleListRow
                     key={`${item.from}_${item.to}`}
                     item={item}
+                    settlementLabels={settlementLabels}
                     onSelect={onSelectItem ? () => onSelectItem(item) : undefined}
                 />
             ))}

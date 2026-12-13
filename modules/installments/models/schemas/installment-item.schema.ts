@@ -10,7 +10,7 @@ export const InstallmentTypeSchema = z.enum(["INVOICE", "MONTHLY"]);
 export const InstallmentStatusSchema = z.enum(["ALL", "ACTIVE", "OVERDUE", "PAID"]);
 export const InstallmentItemStatusSchema = z.enum(["ACTIVE", "OVERDUE", "PAID"]);
 
-/** Como o parcelamento está (DIR-ARQ-015): linha da lista, gaveta e modais. Não tem página própria. */
+/** Como o parcelamento está (DIR-ARQ-015): linha da lista, gaveta, modais e perfil. */
 export const InstallmentSummarySchema = EntityOptionSchema.extend({
     type: InstallmentTypeSchema,
     /** Valor total da compra, em centavos. */

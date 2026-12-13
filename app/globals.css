@@ -142,3 +142,23 @@ body {
     @apply scroll-pb-[calc(5rem+env(safe-area-inset-bottom,0px))] font-sans md:scroll-pb-0;
     }
 }
+
+@layer base {
+  /* Chrome, Edge, Safari: barra fina, sem trilho nem setas */
+  @supports selector(::-webkit-scrollbar) {
+    *::-webkit-scrollbar { width: 6px; height: 6px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+      border-radius: 999px;
+    }
+  }
+
+  /* Firefox */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent) transparent;
+    }
+  }
+}

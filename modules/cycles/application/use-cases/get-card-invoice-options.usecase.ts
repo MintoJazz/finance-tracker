@@ -8,7 +8,7 @@ import { ICycleQueries } from "@/modules/cycles/application/interfaces/cycle-que
 import {
     civilToLocalMidnight,
     utcDateToCivil,
-} from "@/modules/agreements/application/services/civil-date";
+} from "@/lib/civil-date";
 import { CycleHorizonCalculator } from "@/modules/cycles/application/services/cycle-horizon.calculator";
 import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
 

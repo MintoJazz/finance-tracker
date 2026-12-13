@@ -1,4 +1,4 @@
-import { toCivilString } from "@/modules/agreements/application/services/civil-date";
+import { toCivilString } from "@/lib/civil-date";
 import type { AccountType, LinkPeriod } from "@/modules/movements/models/account-link.schema";
 import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
 import type { MovementStatementRow } from "../fetchers/movement-statement.fetcher";

@@ -47,52 +47,6 @@ describe("RecurrenceScheduleCalculator", () => {
         });
     });
 
-    describe("calculateCurrentAmount", () => {
-        const today = new Date("2026-11-16T10:00:00Z");
-
-        it("deve somar cumulativamente reajustes até a data de referência", () => {
-            const amountEntries = [
-                { amount: 250000, effectiveAt: new Date("2025-01-01") },
-                { amount: 30000, effectiveAt: new Date("2026-01-01") },
-                { amount: 20000, effectiveAt: new Date("2027-01-01") }, // futuro
-            ];
-            const currentAmount = RecurrenceScheduleCalculator.calculateCurrentAmount(
-                amountEntries,
-                today
-            );
-            assert.equal(currentAmount, 280000); // 250000 + 30000
-        });
-
-        it("deve retornar 0 se lista estiver vazia", () => {
-            assert.equal(RecurrenceScheduleCalculator.calculateCurrentAmount([]), 0);
-        });
-
-        it("deve usar o primeiro valor se todos forem futuros", () => {
-            const amountEntries = [
-                { amount: 50000, effectiveAt: new Date("2027-01-01") },
-            ];
-            const currentAmount = RecurrenceScheduleCalculator.calculateCurrentAmount(
-                amountEntries,
-                today
-            );
-            assert.equal(currentAmount, 50000);
-        });
-    });
-
-    describe("resolveActiveRule", () => {
-        const today = new Date("2026-11-16T10:00:00Z");
-
-        it("deve retornar a regra vigente com effectiveFrom mais recente <= today", () => {
-            const rules = [
-                { dueDay: 10, dueMonth: null, effectiveFrom: new Date("2025-01-01") },
-                { dueDay: 5, dueMonth: null, effectiveFrom: new Date("2026-05-01") },
-                { dueDay: 8, dueMonth: null, effectiveFrom: new Date("2026-12-01") }, // futuro
-            ];
-            const active = RecurrenceScheduleCalculator.resolveActiveRule(rules, today);
-            assert.equal(active.dueDay, 5);
-        });
-    });
-
     describe("calculateNextDueDate", () => {
         const today = new Date("2026-11-16T12:00:00Z"); // Uma segunda-feira (16/11/2026)
 

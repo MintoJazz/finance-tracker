@@ -15,19 +15,6 @@ import type {
     RecurrenceFrequency,
 } from "../../models/schemas/recurrence-item.schema";
 
-export interface CycleRuleData {
-    dueDay: number;
-    dueMonth: number | null;
-    closingDay?: number | null;
-    closingMonth?: number | null;
-    effectiveFrom: Date;
-}
-
-export interface AmountEntryData {
-    amount: number;
-    effectiveAt: Date;
-}
-
 export interface CalculateNextDueDateParams {
     frequency: RecurrenceFrequency;
     interval?: number;
@@ -71,55 +58,6 @@ export class RecurrenceScheduleCalculator {
         }
 
         return true;
-    }
-
-    /**
-     * Identifica a regra vigente para a data informada (ou atual).
-     */
-    static resolveActiveRule(
-        rules: CycleRuleData[],
-        today: Date = new Date()
-    ): CycleRuleData {
-        if (rules.length === 0) {
-            return {
-                dueDay: 1,
-                dueMonth: null,
-                effectiveFrom: new Date(0),
-            };
-        }
-
-        const ref = startOfDay(today);
-        const validRules = rules
-            .filter((r) => !isAfter(startOfDay(r.effectiveFrom), ref))
-            .sort((a, b) => b.effectiveFrom.getTime() - a.effectiveFrom.getTime());
-
-        return validRules[0] ?? rules[0];
-    }
-
-    /**
-     * Calcula o valor vigente somando cumulativamente as entradas de valor
-     * que entraram em vigência até a data de referência.
-     */
-    static calculateCurrentAmount(
-        amountEntries: AmountEntryData[],
-        today: Date = new Date()
-    ): number {
-        if (amountEntries.length === 0) {
-            return 0;
-        }
-
-        const ref = startOfDay(today);
-        const effectiveEntries = amountEntries.filter(
-            (e) => !isAfter(startOfDay(e.effectiveAt), ref)
-        );
-
-        if (effectiveEntries.length > 0) {
-            const sum = effectiveEntries.reduce((acc, curr) => acc + curr.amount, 0);
-            return Math.max(0, sum);
-        }
-
-        // Se todas as entradas forem futuras, usa o primeiro valor definido
-        return Math.max(0, amountEntries[0].amount);
     }
 
     /**

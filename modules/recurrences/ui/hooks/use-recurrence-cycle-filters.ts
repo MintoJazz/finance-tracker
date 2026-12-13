@@ -7,8 +7,8 @@ import { addDays, differenceInCalendarDays, format, parseISO, subDays } from "da
 import type { DateRange } from "react-day-picker";
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
 import { formatDate } from "@/lib/formatters";
+import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
 import {
-    MacroHorizonInfo,
     RecurrenceCycleFilters,
     RecurrenceCycleStatusFilter,
     RecurrenceCycleStatusFilterSchema,

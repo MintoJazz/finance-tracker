@@ -2,7 +2,7 @@ import { addMonths } from "date-fns";
 import {
     civilToLocalNoon,
     toCivilString,
-} from "@/modules/agreements/application/services/civil-date";
+} from "@/lib/civil-date";
 import { InstallmentDomainError } from "../policies/installment.policy";
 
 export interface InstallmentScheduleItem {

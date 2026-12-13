@@ -9,7 +9,7 @@ import {
     type AdjustmentScope,
     type DeadlinesInput,
 } from "../policies/agreement-adjustment.policy";
-import { civilToUtcDate } from "../services/civil-date";
+import { civilToUtcDate } from "@/lib/civil-date";
 import { resolveEffectiveDate } from "../services/effective-date.resolver";
 import { SCOPE_BALANCE_TYPES } from "./adjust-agreement-amount.use-case";
 
