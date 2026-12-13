@@ -4,18 +4,13 @@ import {
     FriendshipStatus,
 } from "../../generated/prisma/enums";
 import { FinancialContextFactory } from "./context.factory";
-import { hashPassword, type PrismaClientInstance } from "./helpers";
+import type { SeedPrisma as PrismaClientInstance } from "../types";
 
 export class SystemSeedFactory {
-    private constructor(
+    constructor(
         public readonly prisma: PrismaClientInstance,
         private readonly defaultPasswordHash: string
     ) { }
-
-    static async init(prisma: PrismaClientInstance): Promise<SystemSeedFactory> {
-        const passwordHash = await hashPassword();
-        return new SystemSeedFactory(prisma, passwordHash);
-    }
 
     async createUser(params: {
         name: string;

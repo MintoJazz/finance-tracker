@@ -6,7 +6,7 @@ import {
   EntryType,
   MovementDirection,
 } from "../../generated/prisma/enums";
-import type { PrismaClientInstance } from "./helpers";
+import type { SeedPrisma as PrismaClientInstance } from "../types";
 
 export interface WalletSeedInput {
   name: string;
