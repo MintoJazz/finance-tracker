@@ -83,7 +83,7 @@ export const anaAgreementsModule: SeedModule = {
         amount: 89300,
         startsAt: "2025-01-01",
         rules: [
-          { effectiveFrom: "2025-01-01", frequency: CycleFrequency.YEARLY, interval: 1, closingDay: null, dueDay: 20 },
+          { effectiveFrom: "2025-01-01", frequency: CycleFrequency.YEARLY, interval: 1, closingDay: null, dueDay: 20, dueMonth: 1 },
         ],
       },
       {
@@ -117,7 +117,7 @@ export const anaAgreementsModule: SeedModule = {
         balanceType: BalanceType.RECEIVABLE,
         startsAt: "2025-01-01",
         rules: [
-          { effectiveFrom: "2025-01-01", frequency: CycleFrequency.YEARLY, interval: 1, closingDay: null, dueDay: 15 },
+          { effectiveFrom: "2025-01-01", frequency: CycleFrequency.YEARLY, interval: 1, closingDay: null, dueDay: 15, dueMonth: 12 },
         ],
       },
       {
