@@ -19,7 +19,7 @@ export const anaCreditCardsModule: SeedModule = {
     // =========================================================================
     // 6. CARTÕES DE CRÉDITO (Com regras versionadas e casos de borda de virada de ano)
     // =========================================================================
-    const [cartaoUltravioleta] = await createCreditCards(prisma, space, [
+    const [cartaoUltravioleta, cartaoItau, cartaoXp, cartaoC6, cartaoInter] = await createCreditCards(prisma, space, [
       {
         name: "Nubank Ultravioleta Mastercard Black",
         limit: 3500000,
@@ -163,6 +163,12 @@ export const anaCreditCardsModule: SeedModule = {
       competanceDate: "2026-09-28T00:00:00Z",
     });
 
-    ctx.set(ANA_CREDIT_CARDS, { cartaoUltravioleta });
+    ctx.set(ANA_CREDIT_CARDS, {
+      cartaoUltravioleta,
+      cartaoItau,
+      cartaoXp,
+      cartaoC6,
+      cartaoInter,
+    });
   },
 };
