@@ -9,7 +9,9 @@ import {
 import { Loader2, Search } from "lucide-react";
 import { ConfirmDialogMobile } from "@/components/confirm-dialog/mobile";
 import { ARCHIVE_WALLET_DIALOG } from "@/domain/wallets/ui/messages";
-import { WalletList } from "@/features/wallets-overview/blocks/wallet-list";
+import { WalletMobileList } from "@/domain/wallets/ui/blocks/wallet-mobile-list";
+import { WALLET_LIST_COMMANDS } from "@/features/wallets-overview/commands/list";
+import { EmptyWalletList } from "@/features/wallets-overview/components/empty-wallet-list";
 import { WALLETS_OVERVIEW_COMMANDS } from "@/features/wallets-overview/commands/overview";
 import type { WalletsOverviewMobileProps } from "../types";
 
@@ -48,9 +50,15 @@ export default function WalletsOverviewViewMobile({
                 </div>
             </div>
 
-            <WalletList
-                data={items}
-                commandContext={listCommandContext}
+            <WalletMobileList
+                items={items}
+                actions={WALLET_LIST_COMMANDS}
+                context={listCommandContext}
+                empty={
+                    <div className="px-4">
+                        <EmptyWalletList />
+                    </div>
+                }
             />
 
             {hasMore && (

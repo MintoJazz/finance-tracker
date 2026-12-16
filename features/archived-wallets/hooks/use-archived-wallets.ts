@@ -4,6 +4,7 @@ import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { RESTORE_WALLET_MESSAGES } from "@/domain/wallets/ui/messages";
 import type { ArchivedWalletsViewProps } from "@/features/archived-wallets/view/types";
 import { restoreWalletAction } from "@/features/restore-wallet/actions/restore-wallet.action";
+import { useMemo } from "react";
 import { useConfirmAction } from "@/hooks/use-confirm-action";
 
 const restore = (wallet: WalletSummary) => restoreWalletAction({ id: wallet.id });
@@ -15,5 +16,7 @@ export function useArchivedWallets(items: WalletSummary[]): ArchivedWalletsViewP
     messages: RESTORE_WALLET_MESSAGES,
   });
 
-  return { items, onRestore, restoreContext };
+  const context = useMemo(() => ({ onRestore }), [onRestore]);
+
+  return { list: { items, context }, restoreContext };
 }
