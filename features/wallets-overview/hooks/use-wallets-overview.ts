@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { ARCHIVE_WALLET_MESSAGES } from "@/domain/wallets/ui/messages";
 import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { archiveWalletAction } from "@/features/archive-wallet/actions/archive-wallet.action";
+import type { WalletListBaseSlice } from "@/features/wallets-overview/blocks/wallet-list/types";
 import type {
   WalletListCommandContext,
   WalletsOverviewCommandContext,
@@ -41,7 +42,12 @@ export function useWalletsOverview() {
     [router, modalHref, onArchive],
   );
 
-  return { debouncedSearch, filterContext, overviewCommandContext, listCommandContext, archiveContext };
+  const list: WalletListBaseSlice = {
+    searchProps: filterContext.searchProps,
+    context: listCommandContext,
+  };
+
+  return { debouncedSearch, list, commandContext: overviewCommandContext, archiveContext };
 }
 
 export type WalletsOverviewBase = Omit<ReturnType<typeof useWalletsOverview>, "debouncedSearch">;

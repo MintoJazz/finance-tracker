@@ -9,14 +9,14 @@ import type { Page } from "@/types/pagination.types";
 import type { WalletsOverviewMobileProps } from "../types";
 
 export function useWalletsOverviewMobile(data: Page<WalletSummary>): WalletsOverviewMobileProps {
-  const base = useWalletsOverview();
+  const { debouncedSearch, ...base } = useWalletsOverview();
 
   const { items, total, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
     data,
     fetchNextPage: async (pageRequest) => {
       const result = await listWalletsAction({
         pageRequest,
-        search: base.debouncedSearch || undefined,
+        search: debouncedSearch || undefined,
       });
 
       if (!result.success) {
@@ -34,5 +34,5 @@ export function useWalletsOverviewMobile(data: Page<WalletSummary>): WalletsOver
     },
   });
 
-  return { ...base, items, total, hasMore, isLoadingMore, sentinelRef };
+  return { ...base, list: { ...base.list, items, total, hasMore, isLoadingMore, sentinelRef } };
 }

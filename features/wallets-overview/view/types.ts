@@ -1,19 +1,15 @@
-import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import type {
+  WalletListDesktopSlice,
+  WalletListMobileSlice,
+} from "@/features/wallets-overview/blocks/wallet-list/types";
 import type { WalletsOverviewBase } from "@/features/wallets-overview/hooks/use-wallets-overview";
-import type { Page } from "@/types/pagination.types";
 
-export interface WalletsOverviewDesktopProps extends WalletsOverviewBase {
-  data: Page<WalletSummary>;
-  paginationContext: {
-    setPage: (val: number) => void;
-    setPageSize: (val: number) => void;
-  };
+type OverviewSlices = Omit<WalletsOverviewBase, "list">;
+
+export interface WalletsOverviewDesktopProps extends OverviewSlices {
+  list: WalletListDesktopSlice;
 }
 
-export interface WalletsOverviewMobileProps extends WalletsOverviewBase {
-  items: WalletSummary[];
-  total: number;
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  sentinelRef: (node: HTMLDivElement | null) => void;
+export interface WalletsOverviewMobileProps extends OverviewSlices {
+  list: WalletListMobileSlice;
 }

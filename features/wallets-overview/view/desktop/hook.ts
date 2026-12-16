@@ -7,8 +7,8 @@ import type { Page } from "@/types/pagination.types";
 import type { WalletsOverviewDesktopProps } from "../types";
 
 export function useWalletsOverviewDesktop(data: Page<WalletSummary>): WalletsOverviewDesktopProps {
-  const base = useWalletsOverview();
+  const { list, commandContext, archiveContext } = useWalletsOverview();
   const { paginationContext } = usePaginationQueryParams();
 
-  return { ...base, data, paginationContext };
+  return { list: { ...list, data, paginationContext }, commandContext, archiveContext };
 }
