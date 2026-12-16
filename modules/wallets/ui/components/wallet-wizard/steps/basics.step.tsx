@@ -5,7 +5,7 @@ import type { WizardStep } from "@/components/wizard";
 import {
   CreateWalletSchema,
   type CreateWalletFormValues,
-} from "@/modules/wallets/models/wallet.schema";
+} from "@/domain/wallets/models/wallet.schema";
 
 export const walletBasicsStepSchema = z.object({
   name: CreateWalletSchema.shape.name,

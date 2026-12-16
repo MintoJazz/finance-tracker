@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { Card } from "@/components/ui/card";
 import { ListItem, ListItemActions } from "@/components/list-item";
 import { Button } from "@/components/ui/button";

@@ -7,18 +7,15 @@ import { ArchiveWalletUseCase } from "../../application/use-cases/archive-wallet
 import { RestoreWalletUseCase } from "../../application/use-cases/restore-wallet.use-case"
 import { GetWalletByIdUseCase } from "../../application/use-cases/get-wallet-by-id.use-case"
 import { GetWalletProfileUseCase } from "../../application/use-cases/get-wallet-profile.use-case"
-import { WalletPrismaQueries } from "../repositories/wallet-prisma.queries"
-import { WalletPrismaRepository } from "../repositories/wallet-prisma.repository"
+import { walletQueries, walletRepository } from "@/domain/wallets/infra/instances"
 import { IWalletQueries } from "../../application/interfaces/wallet-queries.interface"
 import { IWalletRepository } from "../../application/interfaces/wallet-repository.interface"
 import { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface"
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository"
 
 export class WalletFactory {
-  private static readonly walletQueries: IWalletQueries =
-    new WalletPrismaQueries()
-  private static readonly walletRepository: IWalletRepository =
-    new WalletPrismaRepository()
+  private static readonly walletQueries: IWalletQueries = walletQueries
+  private static readonly walletRepository: IWalletRepository = walletRepository
   private static readonly memberRepository: IContextMemberRepository =
     new PrismaContextMembersRepository()
 

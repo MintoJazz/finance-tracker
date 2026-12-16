@@ -3,7 +3,7 @@
 import { MobileList } from "@/components/mobile-list";
 import { useState } from "react";
 import { Page } from "@/types/pagination.types";
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import {
     WalletActionContext,
     WalletActionsDrawer,

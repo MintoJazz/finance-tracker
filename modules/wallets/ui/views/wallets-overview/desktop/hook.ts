@@ -1,6 +1,6 @@
 "use client";
 
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { Page } from "@/types/pagination.types";
 import { WalletOverviewProps } from "../types";
 import { useOverviewFilters } from "@/hooks/use-overview-filters";

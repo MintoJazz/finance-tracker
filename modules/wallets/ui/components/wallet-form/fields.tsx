@@ -1,6 +1,6 @@
 import { Input } from "@/components/ui/input";
 import type { FormField } from "@/types/form.types";
-import type { CreateWalletFormValues } from "@/modules/wallets/models/wallet.schema";
+import type { CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
 
 export const walletFormFields: FormField<CreateWalletFormValues>[] = [
     {

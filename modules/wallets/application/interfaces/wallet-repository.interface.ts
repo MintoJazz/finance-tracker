@@ -1,4 +1,4 @@
-import { WalletEntity } from "../../models/wallet.schema";
+import { WalletEntity } from "@/domain/wallets/models/wallet.schema";
 
 export interface CreateWalletRepositoryDTO {
     contextId: number;

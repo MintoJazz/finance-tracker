@@ -10,7 +10,7 @@ import {
     useWalletMovementsPaginated,
     type StatementItemActionContext,
 } from "@/modules/movements/ui";
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { archiveWalletAction } from "@/modules/wallets/ui/actions/archive-wallet.action";
 import { restoreWalletAction } from "@/modules/wallets/ui/actions/restore-wallet.action";

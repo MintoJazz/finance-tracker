@@ -1,8 +1,8 @@
 "use server";
 
 import { failure, Result } from "@/types/result.types";
-import { WalletDetails } from "../../models/wallet-details.schema";
-import { GetWalletProfileSchema } from "../../models/wallet-details.schema";
+import { WalletDetails } from "@/domain/wallets/models/wallet-details.schema";
+import { GetWalletProfileSchema } from "@/domain/wallets/models/wallet-details.schema";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";
 

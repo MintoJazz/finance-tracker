@@ -1,114 +1,45 @@
+import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import {
-    CreateWalletRepositoryDTO,
-    IWalletRepository,
-    UpdateWalletRepositoryDTO,
-} from "../../application/interfaces/wallet-repository.interface";
-import { WalletEntity } from "../../models/wallet.schema";
+import type { WalletEntity, WalletRef } from "../../models/wallet.schema";
 
-export class WalletPrismaRepository implements IWalletRepository {
-    async create(data: CreateWalletRepositoryDTO): Promise<{ id: number; name: string }> {
-        const wallet = await prisma.balance.create({
-            data: {
-                contextId: data.contextId,
-                name: data.name,
-                balanceType: "WALLET",
-            },
-            select: {
-                id: true,
-                name: true,
-            },
+export class WalletPrismaRepository {
+    constructor(private readonly db: DbClient = prisma) {}
+
+    create = async (data: { contextId: number; name: string }): Promise<WalletRef> => {
+        return this.db.balance.create({
+            data: { ...data, balanceType: "WALLET" },
+            select: { id: true, name: true },
         });
+    };
 
-        return wallet;
-    }
-
-    async findByIdAndContextId(id: number, contextId: number): Promise<WalletEntity | null> {
-        const wallet = await prisma.balance.findFirst({
-            where: {
-                id,
-                contextId,
-                balanceType: "WALLET",
-            },
-            select: {
-                id: true,
-                name: true,
-                contextId: true,
-                removedAt: true,
-            },
+    findByIdAndContextId = async (id: number, contextId: number): Promise<WalletEntity | null> => {
+        const wallet = await this.db.balance.findFirst({
+            where: { id, contextId, balanceType: "WALLET" },
+            select: { id: true, name: true, contextId: true, removedAt: true },
         });
-
         if (!wallet) return null;
 
-        return {
-            id: wallet.id,
-            name: wallet.name,
-            contextId: wallet.contextId,
-            isArchived: wallet.removedAt !== null,
-        };
-    }
+        const { removedAt, ...rest } = wallet;
+        return { ...rest, isArchived: removedAt !== null };
+    };
 
-    async update(id: number, contextId: number, data: UpdateWalletRepositoryDTO): Promise<{ id: number; name: string }> {
-        const updated = await prisma.balance.update({
-            where: {
-                id_contextId_balanceType: {
-                    id,
-                    contextId,
-                    balanceType: "WALLET",
-                },
-            },
-            data: {
-                name: data.name,
-            },
-            select: {
-                id: true,
-                name: true,
-            },
+    update = async (id: number, contextId: number, data: { name: string }): Promise<WalletRef> => {
+        return this.write(id, contextId, { name: data.name });
+    };
+
+    archive = async (id: number, contextId: number): Promise<WalletRef> => {
+        return this.write(id, contextId, { removedAt: new Date() });
+    };
+
+    restore = async (id: number, contextId: number): Promise<WalletRef> => {
+        return this.write(id, contextId, { removedAt: null });
+    };
+
+    private write = (id: number, contextId: number, data: { name?: string; removedAt?: Date | null }) => {
+        return this.db.balance.update({
+            where: { id_contextId_balanceType: { id, contextId, balanceType: "WALLET" } },
+            data,
+            select: { id: true, name: true },
         });
-
-        return updated;
-    }
-
-    async archive(id: number, contextId: number): Promise<{ id: number; name: string }> {
-        const archived = await prisma.balance.update({
-            where: {
-                id_contextId_balanceType: {
-                    id,
-                    contextId,
-                    balanceType: "WALLET",
-                },
-            },
-            data: {
-                removedAt: new Date(),
-            },
-            select: {
-                id: true,
-                name: true,
-            },
-        });
-
-        return archived;
-    }
-
-    async restore(id: number, contextId: number): Promise<{ id: number; name: string }> {
-        const restored = await prisma.balance.update({
-            where: {
-                id_contextId_balanceType: {
-                    id,
-                    contextId,
-                    balanceType: "WALLET",
-                },
-            },
-            data: {
-                removedAt: null,
-            },
-            select: {
-                id: true,
-                name: true,
-            },
-        });
-
-        return restored;
-    }
+    };
 }
-

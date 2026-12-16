@@ -15,7 +15,6 @@
       "modules/recurrences/infra/mock/recurrence-cycles.mock.ts",
       "modules/recurrences/ui/components/recurrence-wizard/steps/review.step.tsx",
       "modules/recurrences/ui/hooks/use-recurrence-cycle-filters.ts",
-      "modules/wallets/ui/components/wallet-table/columns.tsx",
       "modules/wallets/ui/views/wallet-profile/desktop/index.tsx",
       "modules/wallets/ui/views/wallet-profile/mobile/index.tsx"
     ]
@@ -396,6 +395,12 @@
       "modules/categories/ui/components/category-tree/category-tree.tsx",
       "modules/recurrences/ui/components/archived-recurrences-list/index.tsx",
       "modules/wallets/ui/components/archived-wallets-list/index.tsx"
+    ]
+  },
+  "DIR-ARQ-023/new-code-imports-legacy": {
+    "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
+    "refs": [
+      "domain/wallets/infra/instances.ts"
     ]
   }
 }

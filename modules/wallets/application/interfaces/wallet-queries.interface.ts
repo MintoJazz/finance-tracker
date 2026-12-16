@@ -1,7 +1,7 @@
 import { Page, PageRequest } from "@/types/pagination.types";
 import { BaseFilter } from "@/types/filters.types";
-import { WalletSummary } from "../../models/wallet.schema";
-import { WalletDetails } from "../../models/wallet-details.schema";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import { WalletDetails } from "@/domain/wallets/models/wallet-details.schema";
 
 export interface IWalletQueries {
     listWalletsByContextId(

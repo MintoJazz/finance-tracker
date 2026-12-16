@@ -1,5 +1,5 @@
 import type { UseFormReturn } from "react-hook-form";
-import type { CreateWalletFormValues } from "@/modules/wallets/models/wallet.schema";
+import type { CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
 
 export interface CreateWalletModalInput {
     defaultName?: string;

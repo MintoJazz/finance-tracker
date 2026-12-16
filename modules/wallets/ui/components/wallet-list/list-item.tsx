@@ -1,10 +1,10 @@
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { AmountSpan } from "@/components/amount-span";
 import BalanceAvatar from "@/components/balance-avatar";
 import { MobileListRow } from "@/components/mobile-list";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
 import { STATUS_TEXT_TONE_CLASSES } from "@/components/status-pill";
-import { formatRelativeInstant } from "@/lib/formatters";
+import { formatRelativeCivilDate } from "@/lib/formatters";
 
 interface Props {
     wallet: WalletSummary;
@@ -13,8 +13,8 @@ interface Props {
 }
 
 /** "Movimentada há 2 meses": mais curto e mais útil que a data, que fica na gaveta. */
-export function formatWalletActivity(lastActivityAt: Date): string {
-    return `Movimentada ${formatRelativeInstant(lastActivityAt)}`;
+export function formatWalletActivity(lastActivityAt: string): string {
+    return `Movimentada ${formatRelativeCivilDate(lastActivityAt)}`;
 }
 
 /**

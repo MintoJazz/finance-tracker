@@ -1,4 +1,4 @@
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { WALLET_COLUMNS } from "./columns";
 import { DataTable } from "@/components/data-table";
 import { Page } from "@/types/pagination.types";

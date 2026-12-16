@@ -1,6 +1,6 @@
 "use server";
 
-import { RestoreWalletSchema, RestoreWalletInput } from "@/modules/wallets/models/wallet.schema";
+import { RestoreWalletSchema, RestoreWalletInput } from "@/domain/wallets/models/wallet.schema";
 import { failure, Result } from "@/types/result.types";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";

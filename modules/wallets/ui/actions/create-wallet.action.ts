@@ -1,6 +1,6 @@
 "use server";
 
-import { CreateWalletSchema, CreateWalletFormValues } from "@/modules/wallets/models/wallet.schema";
+import { CreateWalletSchema, CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
 import { failure, Result } from "@/types/result.types";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";

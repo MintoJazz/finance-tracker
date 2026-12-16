@@ -1,5 +1,5 @@
 import { Page } from "@/types/pagination.types";
-import { WalletDetails } from "@/modules/wallets/models/wallet-details.schema";
+import { WalletDetails } from "@/domain/wallets/models/wallet-details.schema";
 import { WalletMovementFilters } from "@/modules/movements/models/wallet-movement.schema";
 import type {
     MovementListItem,

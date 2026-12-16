@@ -4,8 +4,8 @@ import * as React from "react";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
 import BalanceAvatar from "@/components/balance-avatar";
 import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/components/entity-drawer";
-import { formatInstant, formatMoney } from "@/lib/formatters";
-import type { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import {
     WALLET_LIST_ACTIONS,
     type WalletActionContext,
@@ -67,7 +67,7 @@ export function WalletActionsDrawer({
                     {/* O saldo já está no cabeçalho; na lista a atividade é relativa, aqui é a data exata. */}
                     <EntityDrawer.Details>
                         <EntityDrawer.Detail label="Última atividade">
-                            {wallet.lastActivityAt ? formatInstant(wallet.lastActivityAt) : "—"}
+                            {wallet.lastActivityAt ? formatCivilDate(wallet.lastActivityAt) : "—"}
                         </EntityDrawer.Detail>
                     </EntityDrawer.Details>
                 </>

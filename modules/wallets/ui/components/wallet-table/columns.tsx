@@ -1,6 +1,6 @@
 import { AmountSpan } from "@/components/amount-span";
-import { formatDate } from "@/lib/formatters";
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { formatCivilDate } from "@/lib/formatters";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { ColumnDef } from "@tanstack/react-table";
 import { cn } from "cn";
 import BalanceAvatar from "@/components/balance-avatar";
@@ -45,7 +45,7 @@ export const WALLET_COLUMNS: ColumnDef<WalletSummary>[] = [
 
             return (
                 <span className="text-muted-foreground text-sm">
-                    {formatDate(new Date(lastActivityAt))}
+                    {formatCivilDate(lastActivityAt)}
                 </span>
             );
         },

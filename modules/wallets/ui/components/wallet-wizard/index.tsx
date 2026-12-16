@@ -5,7 +5,7 @@ import { Wizard, WizardDrawerLayout } from "@/components/wizard";
 import { walletWizardSteps } from "./steps";
 import type { WalletWizardProps } from "./types";
 import { cn } from "@/lib/utils";
-import type { CreateWalletFormValues } from "@/modules/wallets/models/wallet.schema";
+import type { CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
 
 export function WalletWizard({
   initialData,

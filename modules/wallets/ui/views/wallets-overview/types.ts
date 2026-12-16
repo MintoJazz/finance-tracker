@@ -1,5 +1,5 @@
 import { Page } from "@/types/pagination.types";
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { ArchiveWalletModalProps } from "../archive-wallet-modal/types";
 import { WalletActionContext } from "../../components/wallet-actions-drawer";
 

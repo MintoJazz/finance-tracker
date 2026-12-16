@@ -1,4 +1,4 @@
-import { UpdateWalletInput } from "../../models/wallet.schema";
+import { UpdateWalletInput } from "@/domain/wallets/models/wallet.schema";
 import { IWalletRepository } from "../interfaces/wallet-repository.interface";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";

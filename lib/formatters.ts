@@ -1,4 +1,4 @@
-import { format, formatDistanceToNowStrict, isWithinInterval } from "date-fns";
+import { format, formatDistanceToNowStrict, formatDistanceStrict as formatDistance, isWithinInterval } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { DateRange } from "react-day-picker";
 
@@ -54,6 +54,21 @@ export function formatCivilDateLabel(date: string, today: Date = new Date()): st
 export function formatRelativeInstant(date: Date): string {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) return "";
   return formatDistanceToNowStrict(date, { locale: ptBR, addSuffix: true });
+}
+
+/**
+ * Distância de uma data civil até `today`: "hoje" no mesmo dia; nos demais, "há 2 meses".
+ */
+export function formatRelativeCivilDate(date: string, today: Date = new Date()): string {
+  const match = CIVIL_DATE_REGEX.exec(date);
+  if (!match) return "";
+
+  const [year, month, day] = [Number(match[1]), Number(match[2]) - 1, Number(match[3])];
+  const from = new Date(year, month, day);
+  const to = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  if (from.getTime() === to.getTime()) return "hoje";
+
+  return formatDistance(from, to, { locale: ptBR, addSuffix: true });
 }
 
 export interface FormatInstantOptions {

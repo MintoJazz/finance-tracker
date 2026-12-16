@@ -1,4 +1,4 @@
-import type { CreateWalletFormValues } from "@/modules/wallets/models/wallet.schema";
+import type { CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
 
 export interface WalletWizardProps {
   /** Valores iniciais para o formulário (útil para edição ou rascunhos) */

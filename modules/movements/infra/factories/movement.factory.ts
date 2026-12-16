@@ -4,7 +4,7 @@ import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get
 import { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface";
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import { WalletPrismaQueries } from "@/modules/wallets/infra/repositories/wallet-prisma.queries";
+import { walletQueries } from "@/domain/wallets/infra/instances";
 import { CardPrismaQueries } from "@/modules/cards/infra/repositories/card-prisma.queries";
 import {
     ICardLookupProvider,
@@ -30,7 +30,7 @@ export class MovementFactory {
     private static readonly spaceAccessProvider: ISpaceAccessProvider =
         new GetSpaceAccessUseCase(this.memberRepository);
     private static readonly walletLookupProvider: IWalletLookupProvider =
-        new WalletPrismaQueries();
+        walletQueries;
     private static readonly cardLookupProvider: ICardLookupProvider =
         new CardPrismaQueries();
 

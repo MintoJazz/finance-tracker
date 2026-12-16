@@ -4,7 +4,7 @@ import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CreateWalletSchema, type CreateWalletFormValues } from "@/modules/wallets/models/wallet.schema";
+import { CreateWalletSchema, type CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
 import { updateWalletAction } from "../../actions/update-wallet.action";
 import { toast } from "@/components/ui/toast";
 import type { EditWalletModalInput, EditWalletModalProps } from "./types";

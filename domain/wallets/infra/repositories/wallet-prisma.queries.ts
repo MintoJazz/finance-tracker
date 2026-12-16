@@ -1,65 +1,54 @@
+import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import { BaseFilter } from "@/types/filters.types";
-import { IWalletQueries } from "@/modules/wallets/application/interfaces/wallet-queries.interface";
-import {
-    BalanceInclude,
-    BalanceOrderByWithRelationInput,
-    BalanceWhereInput,
-} from "@/prisma/generated/prisma/models";
-import { PageRequest, Page } from "@/types/pagination.types";
-import type { IBalanceAmountQueries } from "@/modules/movements/application/interfaces/balance-amount-queries.interface";
-import { BalanceAmountPrismaQueries } from "@/modules/movements/infra/repositories/balance-amount-prisma.queries";
-import { WalletMapper, type WalletRow } from "../mappers/wallet.mapper";
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
-import { WalletDetails } from "@/modules/wallets/models/wallet-details.schema";
+import type { BaseFilter } from "@/types/filters.types";
+import type { Page, PageRequest } from "@/types/pagination.types";
+import type { WalletDetails } from "../../models/wallet-details.schema";
+import type { WalletSummary } from "../../models/wallet.schema";
+import { toWalletDetails, toWalletSummary, type WalletRow } from "../mappers/wallet.mapper";
 
-export class WalletPrismaQueries implements IWalletQueries {
+/** Soma dos lançamentos por conta, com sinal (DIR-DB-025, DIR-DB-049). Injetada por `instances.ts`. */
+export type SumByBalance = (balanceIds: number[]) => Promise<Map<number, number>>;
+
+const select = {
+    id: true,
+    name: true,
+    createdAt: true,
+    removedAt: true,
+    appearance: { select: { icon: true, color: true } },
+    movements: {
+        take: 1,
+        orderBy: { entry: { dueDate: "desc" as const } },
+        where: { entry: { reversedBy: null, reversesEntryId: null } },
+        select: { entry: { select: { dueDate: true } } },
+    },
+};
+
+const orderBy = [{ name: "asc" as const }, { id: "asc" as const }];
+
+export class WalletPrismaQueries {
     constructor(
-        private readonly amountQueries: IBalanceAmountQueries = new BalanceAmountPrismaQueries()
+        private readonly sumByBalance: SumByBalance,
+        private readonly db: DbClient = prisma,
     ) {}
 
-    private static readonly include = {
-        appearance: { select: { icon: true, color: true } },
-        movements: {
-            take: 1,
-            orderBy: { entry: { dueDate: "desc" } },
-            where: { entry: { reversedBy: null, reversesEntryId: null } },
-            include: { entry: { select: { dueDate: true } } },
-        },
-    } satisfies BalanceInclude;
-
-    private static readonly orderBy = [
-        { name: "asc" },
-        { id: "asc" },
-    ] satisfies BalanceOrderByWithRelationInput[];
-
-    async listWalletsByContextId(
+    listWalletsByContextId = async (
         contextId: number,
         pageRequest: PageRequest,
-        filter?: BaseFilter
-    ): Promise<Page<WalletSummary>> {
+        filter?: BaseFilter,
+    ): Promise<Page<WalletSummary>> => {
         const { search, archivedOnly } = filter ?? {};
-        const where: BalanceWhereInput = {
+        const where = {
             contextId,
-            balanceType: "WALLET",
+            balanceType: "WALLET" as const,
             removedAt: archivedOnly ? { not: null } : null,
-            ...(search ? { name: { contains: search, mode: "insensitive" } } : {}),
+            ...(search ? { name: { contains: search, mode: "insensitive" as const } } : {}),
         };
-
-        const rawPage = Number(pageRequest.page);
-        const rawPageSize = Number(pageRequest.pageSize);
-        const page = !Number.isNaN(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
-        const pageSize = !Number.isNaN(rawPageSize) && rawPageSize > 0 ? Math.floor(rawPageSize) : 10;
+        const page = Math.max(1, Math.floor(pageRequest.page) || 1);
+        const pageSize = Math.max(1, Math.floor(pageRequest.pageSize) || 10);
 
         const [rows, total] = await Promise.all([
-            prisma.balance.findMany({
-                where,
-                skip: (page - 1) * pageSize,
-                take: pageSize,
-                include: WalletPrismaQueries.include,
-                orderBy: WalletPrismaQueries.orderBy,
-            }),
-            prisma.balance.count({ where }),
+            this.db.balance.findMany({ where, select, orderBy, skip: (page - 1) * pageSize, take: pageSize }),
+            this.db.balance.count({ where }),
         ]);
 
         return {
@@ -69,41 +58,40 @@ export class WalletPrismaQueries implements IWalletQueries {
             pageSize,
             pageCount: Math.ceil(total / pageSize),
         };
-    }
+    };
 
-    async listActiveWallets(contextId: number): Promise<WalletSummary[]> {
-        const rows = await prisma.balance.findMany({
+    /** Todas as carteiras ativas, sem paginação, para seletores que mostram saldo. */
+    listActiveWallets = async (contextId: number): Promise<WalletSummary[]> => {
+        const rows = await this.db.balance.findMany({
             where: { contextId, balanceType: "WALLET", removedAt: null },
-            include: WalletPrismaQueries.include,
-            orderBy: WalletPrismaQueries.orderBy,
+            select,
+            orderBy,
         });
         return this.hydrate(rows);
-    }
+    };
 
-    async findWalletById(id: number, contextId: number): Promise<WalletSummary | null> {
+    /** Inclui arquivadas, com `isArchived` (DIR-ARQ-010). */
+    findWalletById = async (id: number, contextId: number): Promise<WalletSummary | null> => {
         const row = await this.findRow(id, contextId);
         if (!row) return null;
         const [summary] = await this.hydrate([row]);
         return summary;
-    }
+    };
 
-    async findWalletDetailsById(id: number, contextId: number): Promise<WalletDetails | null> {
+    findWalletDetailsById = async (id: number, contextId: number): Promise<WalletDetails | null> => {
         const row = await this.findRow(id, contextId);
         if (!row) return null;
-        const amounts = await this.amountQueries.sumByBalance([row.id]);
-        return WalletMapper.toDetails(row, amounts.get(row.id) ?? 0);
-    }
+        const amounts = await this.sumByBalance([row.id]);
+        return toWalletDetails(row, amounts.get(row.id) ?? 0);
+    };
 
-    private findRow(id: number, contextId: number): Promise<WalletRow | null> {
-        return prisma.balance.findFirst({
-            where: { id, contextId, balanceType: "WALLET" },
-            include: WalletPrismaQueries.include,
-        });
-    }
+    private findRow = (id: number, contextId: number): Promise<WalletRow | null> => {
+        return this.db.balance.findFirst({ where: { id, contextId, balanceType: "WALLET" }, select });
+    };
 
     /** Montagem única do resumo: lista, seletor e busca por ID devolvem o mesmo item (DIR-ARQ-015). */
-    private async hydrate(rows: WalletRow[]): Promise<WalletSummary[]> {
-        const amounts = await this.amountQueries.sumByBalance(rows.map((row) => row.id));
-        return rows.map((row) => WalletMapper.toSummary(row, amounts.get(row.id) ?? 0));
-    }
+    private hydrate = async (rows: WalletRow[]): Promise<WalletSummary[]> => {
+        const amounts = await this.sumByBalance(rows.map((row) => row.id));
+        return rows.map((row) => toWalletSummary(row, amounts.get(row.id) ?? 0));
+    };
 }

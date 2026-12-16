@@ -1,26 +1,29 @@
-import { Balance as PrismaBalance } from "@/prisma/generated/prisma/client";
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
-import { WalletDetails } from "@/modules/wallets/models/wallet-details.schema";
+import { toCivilString } from "@/lib/civil-date";
+import type { WalletDetails } from "../../models/wallet-details.schema";
+import type { WalletSummary } from "../../models/wallet.schema";
 
-export type WalletRow = PrismaBalance & {
+export interface WalletRow {
+    id: number;
+    name: string;
+    createdAt: Date;
+    removedAt: Date | null;
     appearance: { icon: string | null; color: string | null } | null;
     movements: { entry: { dueDate: Date } }[];
-};
+}
 
-export class WalletMapper {
-    static toSummary(wallet: WalletRow, amount: number): WalletSummary {
-        return {
-            id: wallet.id,
-            name: wallet.name,
-            icon: wallet.appearance?.icon ?? null,
-            color: wallet.appearance?.color ?? null,
-            amount,
-            lastActivityAt: wallet.movements[0]?.entry.dueDate ?? null,
-            isArchived: wallet.removedAt !== null,
-        };
-    }
+export function toWalletSummary(wallet: WalletRow, amount: number): WalletSummary {
+    const dueDate = wallet.movements[0]?.entry.dueDate;
+    return {
+        id: wallet.id,
+        name: wallet.name,
+        icon: wallet.appearance?.icon ?? null,
+        color: wallet.appearance?.color ?? null,
+        amount,
+        lastActivityAt: dueDate ? toCivilString(dueDate) : null,
+        isArchived: wallet.removedAt !== null,
+    };
+}
 
-    static toDetails(wallet: WalletRow, amount: number): WalletDetails {
-        return { ...WalletMapper.toSummary(wallet, amount), createdAt: wallet.createdAt };
-    }
+export function toWalletDetails(wallet: WalletRow, amount: number): WalletDetails {
+    return { ...toWalletSummary(wallet, amount), createdAt: wallet.createdAt };
 }

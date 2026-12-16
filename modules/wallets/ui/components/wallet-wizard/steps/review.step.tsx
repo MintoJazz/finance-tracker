@@ -9,7 +9,7 @@ import {
   type CustomStepProps,
   type WizardStep,
 } from "@/components/wizard";
-import type { CreateWalletFormValues } from "@/modules/wallets/models/wallet.schema";
+import type { CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
 
 export function WalletReviewContent({
   data,

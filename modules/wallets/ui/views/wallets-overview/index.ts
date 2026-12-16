@@ -4,7 +4,7 @@ import { useWalletOverview } from "./desktop/hook";
 import WalletsOverviewViewMobile from "./mobile";
 import { useMobileWalletOverview } from "./mobile/hook";
 import { Page } from "@/types/pagination.types";
-import { WalletSummary } from "@/modules/wallets/models/wallet.schema";
+import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 
 export const WalletsOverviewConfig: AdaptiveConfig<Page<WalletSummary>> = {
     views: {

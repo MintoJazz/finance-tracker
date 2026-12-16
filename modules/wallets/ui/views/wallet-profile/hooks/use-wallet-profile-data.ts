@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { walletHref } from "@/lib/routes";
-import { WalletDetails } from "@/modules/wallets/models/wallet-details.schema";
+import { WalletDetails } from "@/domain/wallets/models/wallet-details.schema";
 import { getWalletProfileAction } from "@/modules/wallets/ui/actions/get-wallet-profile.action";
 
 export interface UseWalletProfileDataReturn {
