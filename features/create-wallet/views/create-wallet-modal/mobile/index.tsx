@@ -6,7 +6,7 @@ import {
     DrawerTitle,
     DrawerDescription,
 } from "@/components/ui/drawer";
-import { WalletWizard } from "../../../components/wallet-wizard";
+import { WalletWizard } from "@/domain/wallets/ui/blocks/wallet-wizard";
 import type { CreateWalletModalProps } from "../types";
 
 export default function CreateWalletModalViewMobile({

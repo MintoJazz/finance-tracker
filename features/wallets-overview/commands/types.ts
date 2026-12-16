@@ -1,27 +1,17 @@
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import type { Action } from "@/types/actions.types";
 
-export interface WalletActionTarget {
-    id: number;
-    name: string;
-    isArchived: boolean;
+export interface WalletsOverviewCommandContext {
+  createHref: string;
 }
 
-export interface WalletOverviewActionContext {
-    onCreate(): void;
+export interface WalletListCommandContext {
+  onView: (wallet: WalletSummary) => void;
+  editHref: (wallet: WalletSummary) => string;
+  onArchive: (wallet: WalletSummary) => void;
 }
 
-export interface WalletActionContext {
-    onView?(wallet: WalletActionTarget): void;
-    onEdit(wallet: WalletActionTarget): void;
-    onArchive(wallet: WalletActionTarget): void;
-    onTransfer?(wallet: WalletActionTarget): void;
-}
+export type WalletListItemCommandContext = WalletListCommandContext & { item: WalletSummary };
 
-export type WalletItemActionContext<TItem extends WalletActionTarget = WalletActionTarget> = {
-    item: TItem;
-} & WalletActionContext;
-
-export type WalletOverviewAction = Action<WalletOverviewActionContext>;
-export type WalletItemAction<TItem extends WalletActionTarget = WalletActionTarget> = Action<
-    WalletItemActionContext<TItem>
->;
+export type WalletsOverviewCommand = Action<WalletsOverviewCommandContext>;
+export type WalletListCommand = Action<WalletListItemCommandContext>;

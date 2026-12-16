@@ -7,7 +7,7 @@ import {
     DialogTitle,
     DialogDescription,
 } from "@/components/ui/dialog";
-import { WalletForm } from "../../../components/wallet-form";
+import { WalletForm } from "@/domain/wallets/ui/components/wallet-form";
 import type { CreateWalletModalProps } from "../types";
 
 export default function CreateWalletModalViewDesktop({
@@ -16,7 +16,6 @@ export default function CreateWalletModalViewDesktop({
     onSubmit,
     onClose,
     onOpenChangeComplete,
-    isSubmitting,
 }: CreateWalletModalProps) {
     return (
         <Dialog
@@ -37,7 +36,6 @@ export default function CreateWalletModalViewDesktop({
                     form={form}
                     onSubmit={onSubmit}
                     onCancel={onClose}
-                    isSubmitting={isSubmitting}
                 />
             </DialogContent>
         </Dialog>

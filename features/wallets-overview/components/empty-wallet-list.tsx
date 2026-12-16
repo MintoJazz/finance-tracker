@@ -6,7 +6,7 @@ interface Props {
     className?: string;
 }
 
-export default function EmptyWalletList({ className }: Props) {
+export function EmptyWalletList({ className }: Props) {
     return (
         <Empty className={cn("rounded-lg border bg-card p-6", className)}>
             <EmptyHeader>

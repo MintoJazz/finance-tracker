@@ -5,7 +5,7 @@ import { getWallet } from "@/features/update-wallet/factory";
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { EditWalletModalConfig } from "@/modules/wallets/ui/views/edit-wallet-modal";
+import { UpdateWalletModalConfig } from "@/features/update-wallet/views/update-wallet-modal";
 
 interface Props {
     params: Promise<{ id: string }>;
@@ -30,8 +30,8 @@ export default async function EditWalletModalPage(props: Props) {
     return (
         <ViewContainer
             initialViewport={initialViewport}
-            data={{ id: result.data.id, defaultName: result.data.name }}
-            {...EditWalletModalConfig}
+            data={{ id: result.data.id, name: result.data.name }}
+            {...UpdateWalletModalConfig}
         />
     );
 }

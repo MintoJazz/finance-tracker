@@ -1,54 +1,46 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { MobileList } from "@/components/mobile-list";
-import { useState } from "react";
-import { Page } from "@/types/pagination.types";
-import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
-import {
-    WalletActionContext,
-    WalletActionsDrawer,
-} from "../wallet-actions-drawer";
-import WalletListItem from "./list-item";
-import EmptyWalletList from "./empty";
-import { cn } from "cn";
+import { WalletDrawer } from "@/domain/wallets/ui/blocks/wallet-drawer";
+import { WalletRow } from "@/domain/wallets/ui/components/wallet-row";
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import { WALLET_LIST_COMMANDS } from "@/features/wallets-overview/commands/list";
+import type { WalletListCommandContext } from "@/features/wallets-overview/commands/types";
+import { EmptyWalletList } from "@/features/wallets-overview/components/empty-wallet-list";
 
 interface Props {
-    data: Page<WalletSummary> | WalletSummary[];
-    actionContext: WalletActionContext;
-    className?: string;
+  data: WalletSummary[];
+  commandContext: WalletListCommandContext;
 }
 
-export default function WalletList({ data, actionContext, className }: Props) {
-    const items = Array.isArray(data) ? data : data.data;
-    const [activeWallet, setActiveWallet] = useState<WalletSummary | null>(null);
+export function WalletList({ data, commandContext }: Props) {
+  const [activeWallet, setActiveWallet] = useState<WalletSummary | null>(null);
+  const drawerContext = useMemo(
+    () => (activeWallet ? { ...commandContext, item: activeWallet } : undefined),
+    [activeWallet, commandContext],
+  );
 
-    if (items.length === 0) {
-        return (
-            <div className={cn("px-4", className)}>
-                <EmptyWalletList />
-            </div>
-        );
-    }
-
+  if (data.length === 0) {
     return (
-        <MobileList className={className}>
-            {items.map((wallet) => (
-                <WalletListItem
-                    key={wallet.id}
-                    wallet={wallet}
-                    onSelect={() => setActiveWallet(wallet)}
-                />
-            ))}
-
-            <WalletActionsDrawer
-                open={!!activeWallet}
-                onOpenChange={(open) => {
-                    if (!open) setActiveWallet(null);
-                }}
-                wallet={activeWallet}
-                context={actionContext}
-                trigger={null}
-            />
-        </MobileList>
+      <div className="px-4">
+        <EmptyWalletList />
+      </div>
     );
+  }
+
+  return (
+    <MobileList>
+      {data.map((wallet) => (
+        <WalletRow key={wallet.id} wallet={wallet} onSelect={() => setActiveWallet(wallet)} />
+      ))}
+
+      <WalletDrawer
+        wallet={activeWallet}
+        onClose={() => setActiveWallet(null)}
+        actions={WALLET_LIST_COMMANDS}
+        context={drawerContext}
+      />
+    </MobileList>
+  );
 }

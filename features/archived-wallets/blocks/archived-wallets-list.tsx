@@ -1,55 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import { Archive } from "lucide-react";
+import { useMemo, useState } from "react";
+import { MobileList } from "@/components/mobile-list";
 import { Card } from "@/components/ui/card";
-import { ListItem, ListItemActions } from "@/components/list-item";
-import { Button } from "@/components/ui/button";
-import { Archive, ArchiveRestore, Loader2 } from "lucide-react";
-import { restoreWalletAction } from "@/features/restore-wallet/actions/restore-wallet.action";
-import { toast } from "@/components/ui/toast";
+import { WalletDrawer } from "@/domain/wallets/ui/blocks/wallet-drawer";
+import { WalletRow } from "@/domain/wallets/ui/components/wallet-row";
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import { ARCHIVED_WALLET_COMMANDS } from "@/features/archived-wallets/commands/list";
 
-interface ArchivedWalletsListProps {
-  initialItems: WalletSummary[];
+interface Props {
+  items: WalletSummary[];
+  onRestore: (wallet: WalletSummary) => void;
 }
 
-export function ArchivedWalletsList({ initialItems }: ArchivedWalletsListProps) {
-  const router = useRouter();
-  const [items, setItems] = useState<WalletSummary[]>(initialItems);
-  const [restoringId, setRestoringId] = useState<number | null>(null);
-
-  const handleRestore = async (wallet: WalletSummary) => {
-    try {
-      setRestoringId(wallet.id);
-      const result = await restoreWalletAction({ id: wallet.id });
-      if (!result.success) {
-        toast.add({
-          type: "error",
-          title: "Erro ao recuperar",
-          description: result.error ?? "Não foi possível recuperar a carteira.",
-        });
-        return;
-      }
-
-      setItems((prev) => prev.filter((item) => item.id !== wallet.id));
-      toast.add({
-        type: "success",
-        title: "Carteira recuperada",
-        description: `A carteira "${wallet.name}" foi recuperada com sucesso.`,
-      });
-      router.refresh();
-    } catch (error) {
-      console.error("[ArchivedWalletsList] Erro ao recuperar carteira:", error);
-      toast.add({
-        type: "error",
-        title: "Erro inesperado",
-        description: "Ocorreu um erro ao tentar recuperar a carteira.",
-      });
-    } finally {
-      setRestoringId(null);
-    }
-  };
+export function ArchivedWalletsList({ items, onRestore }: Props) {
+  const [activeWallet, setActiveWallet] = useState<WalletSummary | null>(null);
+  const drawerContext = useMemo(
+    () => (activeWallet ? { item: activeWallet, onRestore } : undefined),
+    [activeWallet, onRestore],
+  );
 
   if (items.length === 0) {
     return (
@@ -64,37 +34,19 @@ export function ArchivedWalletsList({ initialItems }: ArchivedWalletsListProps) 
   }
 
   return (
-    <Card className="overflow-hidden">
-      <div className="divide-y divide-border">
+    <Card className="overflow-hidden p-0">
+      <MobileList>
         {items.map((wallet) => (
-          <ListItem
-            key={wallet.id}
-            className="flex-row items-center justify-between gap-3 py-2.5 px-3.5 hover:bg-muted/40 transition-colors"
-          >
-            <span className="text-sm font-medium text-foreground truncate">
-              {wallet.name}
-            </span>
-            <ListItemActions>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="size-7 text-muted-foreground hover:text-foreground shrink-0"
-                disabled={restoringId === wallet.id}
-                onClick={() => handleRestore(wallet)}
-                title="Recuperar carteira"
-              >
-                {restoringId === wallet.id ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <ArchiveRestore className="size-4" />
-                )}
-                <span className="sr-only">Recuperar</span>
-              </Button>
-            </ListItemActions>
-          </ListItem>
+          <WalletRow key={wallet.id} wallet={wallet} onSelect={() => setActiveWallet(wallet)} />
         ))}
-      </div>
+      </MobileList>
+
+      <WalletDrawer
+        wallet={activeWallet}
+        onClose={() => setActiveWallet(null)}
+        actions={ARCHIVED_WALLET_COMMANDS}
+        context={drawerContext}
+      />
     </Card>
   );
 }

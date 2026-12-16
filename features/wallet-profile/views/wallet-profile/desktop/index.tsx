@@ -1,18 +1,14 @@
 "use client";
 
-import { Eye, EyeOff, X, Wallet } from "lucide-react";
+import { Eye, EyeOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
 import { ErrorView } from "@/components/error-view";
-import { ProfileCard, ProfileCardBanner, ProfileCardAvatar, ProfileCardContent } from "@/components/profile-card";
-import { getHashColorStyle } from "@/lib/avatar-utils";
-import { formatDate, formatMoney } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
 import { useGlobalActions } from "@/components/global-actions";
-import { WALLET_PROFILE_ACTIONS } from "@/modules/wallets/ui/menu-actions";
-import { ProfileSkeleton } from "@/modules/wallets/ui/components/wallet-profile/skeletons/profile-skeleton";
-import { ArchiveWalletModalViewDesktop } from "../../archive-wallet-modal";
-import { RestoreWalletModalViewDesktop } from "../../restore-wallet-modal";
+import { ConfirmDialogDesktop } from "@/components/confirm-dialog/desktop";
+import { ARCHIVE_WALLET_DIALOG, RESTORE_WALLET_DIALOG } from "@/domain/wallets/ui/messages";
+import { WalletProfileCard } from "@/features/wallet-profile/blocks/wallet-profile-card";
+import { WALLET_PROFILE_COMMANDS } from "@/features/wallet-profile/commands/profile";
 import {
     MovementFilter,
     STATEMENT_ITEM_ACTIONS,
@@ -20,14 +16,10 @@ import {
     WalletMovementSearch,
 } from "@/modules/movements/ui";
 import { WalletProfileDesktopProps } from "../types";
-import { useState } from "react";
-import { ArchivedBadge } from "@/components/archived/archived-badge";
 
 export default function WalletProfileViewDesktop({
     profile,
-    isLoadingProfile,
-    profileError,
-    walletActionsContext,
+    commandContext,
     archiveContext,
     restoreContext,
     movementsData,
@@ -41,23 +33,7 @@ export default function WalletProfileViewDesktop({
     clearFilters,
     paginationContext,
 }: WalletProfileDesktopProps) {
-    const [isVisible, setIsVisible] = useState(true);
-    useGlobalActions(WALLET_PROFILE_ACTIONS, {
-        context: profile ? { ...walletActionsContext, item: profile } : undefined,
-        enabled: Boolean(profile),
-    });
-
-    if (profileError) {
-        return (
-            <ErrorView
-                title="Erro ao carregar carteira"
-                error={profileError}
-            />
-        );
-    }
-
-    const hashStyle = profile ? getHashColorStyle(profile.name || "C") : { backgroundColor: "", color: "" };
-    const isNegative = profile ? profile.amount < 0 : false;
+    useGlobalActions(WALLET_PROFILE_COMMANDS, { context: commandContext });
 
     return (
         <div className="w-full max-w-5xl lg:max-w-6xl mx-auto flex flex-col gap-5 p-4 md:p-6 lg:p-8 lg:py-2 min-w-0">
@@ -108,103 +84,44 @@ export default function WalletProfileViewDesktop({
 
                 {/* Coluna Direita: Sticky Sidebar */}
                 <aside className="w-full flex flex-col gap-5 lg:sticky lg:top-6 min-w-0">
-                    {/* Card Unificado: Perfil + Filtros */}
-                    {isLoadingProfile || !profile ? (
-                        <ProfileSkeleton />
-                    ) : (
-                        <ProfileCard isArchived={profile.isArchived}>
-                            <ProfileCardBanner style={{ backgroundColor: hashStyle.backgroundColor }}>
-                                <ProfileCardAvatar style={{ borderColor: hashStyle.color }} isArchived={profile.isArchived}>
-                                    <Wallet className="size-6 text-muted-foreground stroke-[1.75]" color={hashStyle.color} />
-                                </ProfileCardAvatar>
-                            </ProfileCardBanner>
-                            <ProfileCardContent>
-                                {/* Nome da Carteira e Subtítulo */}
-                                <div className="flex flex-col items-center justify-center text-center gap-0.5">
-                                    <div className="flex items-center justify-center gap-1.5 max-w-full">
-                                        <h2 className="text-base sm:text-lg font-semibold tracking-tight text-foreground truncate">
-                                            {profile.name}
-                                        </h2>
-                                        {profile.isArchived && (
-                                            <ArchivedBadge feminine size="sm" />
-                                        )}
-                                    </div>
-                                    <span className="text-[11px] sm:text-xs text-muted-foreground">
-                                        {profile.isArchived
-                                            ? "Carteira arquivada"
-                                            : `Criada em ${formatDate(profile.createdAt)}`}
-                                    </span>
-                                </div>
+                    <WalletProfileCard profile={profile}>
+                        <div className="border-t border-border/40 mx-4 sm:mx-4.5" />
 
-                                {/* Seção de Saldo: MEUS SALDOS + Olho + R$ ... */}
-                                <div className="flex flex-col gap-1">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-                                            Meus saldos
-                                        </span>
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsVisible((v) => !v)}
-                                            className="text-muted-foreground hover:text-foreground cursor-pointer p-0.5 rounded-full transition-colors"
-                                            aria-label={isVisible ? "Ocultar saldo" : "Mostrar saldo"}
-                                        >
-                                            {isVisible ? (
-                                                <Eye className="size-3.5 sm:size-4" />
-                                            ) : (
-                                                <EyeOff className="size-3.5 sm:size-4" />
-                                            )}
-                                        </button>
-                                    </div>
-                                    <div
-                                        className={cn(
-                                            "text-2xl sm:text-[26px] font-bold tracking-tight tabular-nums transition-colors",
-                                            isNegative ? "text-rose-600 dark:text-rose-400" : "text-foreground",
-                                            profile.isArchived && "opacity-75"
-                                        )}
+                        <div className="px-4 sm:px-4.5 pb-4 pt-3 flex flex-col gap-3">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                                    Filtros
+                                </span>
+                                {activeFilterCount > 0 && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={clearFilters}
+                                        className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground gap-1 -mr-1"
                                     >
-                                        {isVisible ? formatMoney(profile.amount) : "R$ ••••••"}
-                                    </div>
-                                </div>
-                            </ProfileCardContent>
-
-                            <div className="border-t border-border/40 mx-4 sm:mx-4.5" />
-
-                            <div className="px-4 sm:px-4.5 pb-4 pt-3 flex flex-col gap-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                        Filtros
-                                    </span>
-                                    {activeFilterCount > 0 && (
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={clearFilters}
-                                            className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground gap-1 -mr-1"
-                                        >
-                                            <X className="size-3" />
-                                            Limpar filtros
-                                        </Button>
-                                    )}
-                                </div>
-                                <MovementFilter
-                                    values={filters}
-                                    onChange={applyFilters}
-                                    onReset={clearFilters}
-                                    typeOptions={typeOptions}
-                                >
-                                    <MovementFilter.Direction />
-                                    <MovementFilter.DateRange />
-                                    <MovementFilter.Types />
-                                </MovementFilter>
+                                        <X className="size-3" />
+                                        Limpar filtros
+                                    </Button>
+                                )}
                             </div>
-                        </ProfileCard>
-                    )}
+                            <MovementFilter
+                                values={filters}
+                                onChange={applyFilters}
+                                onReset={clearFilters}
+                                typeOptions={typeOptions}
+                            >
+                                <MovementFilter.Direction />
+                                <MovementFilter.DateRange />
+                                <MovementFilter.Types />
+                            </MovementFilter>
+                        </div>
+                    </WalletProfileCard>
                 </aside>
             </div>
 
-            <ArchiveWalletModalViewDesktop {...archiveContext} />
-            <RestoreWalletModalViewDesktop {...restoreContext} />
+            <ConfirmDialogDesktop copy={ARCHIVE_WALLET_DIALOG} {...archiveContext} />
+            <ConfirmDialogDesktop copy={RESTORE_WALLET_DIALOG} {...restoreContext} />
         </div>
     );
 }

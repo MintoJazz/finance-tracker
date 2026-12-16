@@ -6,16 +6,16 @@ import {
     DrawerTitle,
     DrawerDescription,
 } from "@/components/ui/drawer";
-import { WalletWizard } from "../../../components/wallet-wizard";
-import type { EditWalletModalProps } from "../types";
+import { WalletWizard } from "@/domain/wallets/ui/blocks/wallet-wizard";
+import type { UpdateWalletModalProps } from "../types";
 
-export default function EditWalletModalViewMobile({
+export default function UpdateWalletModalViewMobile({
     isOpen,
     form,
     onSubmit,
     onClose,
     onOpenChangeComplete,
-}: EditWalletModalProps) {
+}: UpdateWalletModalProps) {
     return (
         <Drawer
             open={isOpen}

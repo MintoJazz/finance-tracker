@@ -7,24 +7,24 @@ import {
     InputGroupAddon,
     InputGroupInput,
 } from "@/components/ui/input-group";
-import WalletTable from "../../../components/wallet-table";
-import { WALLET_OVERVIEW_ACTIONS } from "../../../menu-actions";
-import { WalletOverviewProps } from "../types";
-import { ArchiveWalletModalViewDesktop } from "../../archive-wallet-modal";
+import { ConfirmDialogDesktop } from "@/components/confirm-dialog/desktop";
+import { ARCHIVE_WALLET_DIALOG } from "@/domain/wallets/ui/messages";
+import { WALLET_LIST_COMMANDS } from "@/features/wallets-overview/commands/list";
+import { WALLETS_OVERVIEW_COMMANDS } from "@/features/wallets-overview/commands/overview";
+import { WalletTable } from "@/features/wallets-overview/components/wallet-table";
+import type { WalletsOverviewDesktopProps } from "../types";
 
 export default function WalletsOverviewViewDesktop({
     data,
-    actionsMenuContext,
+    listCommandContext,
+    overviewCommandContext,
     filterContext,
-    onAddClick,
     paginationContext,
     archiveContext,
-}: WalletOverviewProps) {
+}: WalletsOverviewDesktopProps) {
     const { searchProps } = filterContext;
 
-    useGlobalActions(WALLET_OVERVIEW_ACTIONS, {
-        context: { onCreate: onAddClick },
-    });
+    useGlobalActions(WALLETS_OVERVIEW_COMMANDS, { context: overviewCommandContext });
 
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 p-4 md:p-8">
@@ -43,14 +43,15 @@ export default function WalletsOverviewViewDesktop({
             <WalletTable
                 {...paginationContext}
                 data={data}
-                actionContext={actionsMenuContext}
+                actions={WALLET_LIST_COMMANDS}
+                actionContext={listCommandContext}
             />
 
             <p className="text-xs text-muted-foreground">
                 Mostrando {data.data.length} de {data.total} carteiras
             </p>
 
-            <ArchiveWalletModalViewDesktop {...archiveContext} />
+            <ConfirmDialogDesktop copy={ARCHIVE_WALLET_DIALOG} {...archiveContext} />
         </div>
     );
 }

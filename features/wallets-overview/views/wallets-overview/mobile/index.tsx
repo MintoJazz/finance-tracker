@@ -7,10 +7,11 @@ import {
     InputGroupInput,
 } from "@/components/ui/input-group";
 import { Loader2, Search } from "lucide-react";
-import WalletList from "../../../components/wallet-list";
-import { WALLET_OVERVIEW_ACTIONS } from "../../../menu-actions";
-import { MobileWalletOverviewProps } from "../types";
-import { ArchiveWalletModalViewMobile } from "../../archive-wallet-modal";
+import { ConfirmDialogMobile } from "@/components/confirm-dialog/mobile";
+import { ARCHIVE_WALLET_DIALOG } from "@/domain/wallets/ui/messages";
+import { WalletList } from "@/features/wallets-overview/blocks/wallet-list";
+import { WALLETS_OVERVIEW_COMMANDS } from "@/features/wallets-overview/commands/overview";
+import type { WalletsOverviewMobileProps } from "../types";
 
 export default function WalletsOverviewViewMobile({
     items,
@@ -18,16 +19,14 @@ export default function WalletsOverviewViewMobile({
     hasMore,
     isLoadingMore,
     sentinelRef,
-    actionsMenuContext,
+    listCommandContext,
+    overviewCommandContext,
     filterContext,
-    onAddClick,
     archiveContext,
-}: MobileWalletOverviewProps) {
+}: WalletsOverviewMobileProps) {
     const { searchProps } = filterContext;
 
-    useGlobalActions(WALLET_OVERVIEW_ACTIONS, {
-        context: { onCreate: onAddClick },
-    });
+    useGlobalActions(WALLETS_OVERVIEW_COMMANDS, { context: overviewCommandContext });
 
     return (
         <div className="flex w-full flex-col gap-3 py-4 pb-12">
@@ -51,7 +50,7 @@ export default function WalletsOverviewViewMobile({
 
             <WalletList
                 data={items}
-                actionContext={actionsMenuContext}
+                commandContext={listCommandContext}
             />
 
             {hasMore && (
@@ -74,7 +73,7 @@ export default function WalletsOverviewViewMobile({
                 </p>
             )}
 
-            <ArchiveWalletModalViewMobile {...archiveContext} />
+            <ConfirmDialogMobile copy={ARCHIVE_WALLET_DIALOG} {...archiveContext} />
         </div>
     );
 }

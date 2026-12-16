@@ -7,17 +7,16 @@ import {
     DialogTitle,
     DialogDescription,
 } from "@/components/ui/dialog";
-import { WalletForm } from "../../../components/wallet-form";
-import type { EditWalletModalProps } from "../types";
+import { WalletForm } from "@/domain/wallets/ui/components/wallet-form";
+import type { UpdateWalletModalProps } from "../types";
 
-export default function EditWalletModalViewDesktop({
+export default function UpdateWalletModalViewDesktop({
     isOpen,
     form,
     onSubmit,
     onClose,
     onOpenChangeComplete,
-    isSubmitting,
-}: EditWalletModalProps) {
+}: UpdateWalletModalProps) {
     return (
         <Dialog
             open={isOpen}
@@ -37,7 +36,6 @@ export default function EditWalletModalViewDesktop({
                     form={form}
                     onSubmit={onSubmit}
                     onCancel={onClose}
-                    isSubmitting={isSubmitting}
                     submitText="Salvar alterações"
                     submitLoadingText="Salvando..."
                 />

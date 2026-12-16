@@ -6,7 +6,7 @@ import { WalletProfileSearchParamsSchema } from "@/features/wallet-profile/schem
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { WalletProfileAdaptiveConfig } from "@/modules/wallets/ui/views/wallet-profile";
+import { WalletProfileConfig } from "@/features/wallet-profile/views/wallet-profile";
 
 interface Props {
     params: Promise<{ id: string }>;
@@ -43,11 +43,10 @@ export default async function WalletProfilePage(props: Props) {
         <ViewContainer
             initialViewport={initialViewport}
             data={{
-                walletId,
                 profile: profile.data,
                 initialMovements: statement.success ? statement.data : null,
             }}
-            {...WalletProfileAdaptiveConfig}
+            {...WalletProfileConfig}
         />
     );
 }

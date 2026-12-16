@@ -1,35 +1,19 @@
-import { Page } from "@/types/pagination.types";
-import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
-import { ArchiveWalletModalProps } from "../archive-wallet-modal/types";
-import { WalletActionContext } from "../../components/wallet-actions-drawer";
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import type { WalletsOverviewBase } from "@/features/wallets-overview/hooks/use-wallets-overview";
+import type { Page } from "@/types/pagination.types";
 
-export interface FilterContext {
-    searchProps: { value: string; onValueChange: (val: string) => void };
-}
-
-export interface PaginationContext {
+export interface WalletsOverviewDesktopProps extends WalletsOverviewBase {
+  data: Page<WalletSummary>;
+  paginationContext: {
     setPage: (val: number) => void;
     setPageSize: (val: number) => void;
+  };
 }
 
-export interface WalletOverviewProps {
-    data: Page<WalletSummary>;
-    actionsMenuContext: WalletActionContext;
-    onAddClick: () => void;
-    filterContext: FilterContext;
-    paginationContext: PaginationContext;
-    archiveContext: ArchiveWalletModalProps;
-}
-
-export interface MobileWalletOverviewProps {
-    items: WalletSummary[];
-    total: number;
-    hasMore: boolean;
-    isLoadingMore: boolean;
-    loadMore: () => void;
-    sentinelRef: (node: HTMLDivElement | null) => void;
-    actionsMenuContext: WalletActionContext;
-    onAddClick: () => void;
-    filterContext: FilterContext;
-    archiveContext: ArchiveWalletModalProps;
+export interface WalletsOverviewMobileProps extends WalletsOverviewBase {
+  items: WalletSummary[];
+  total: number;
+  hasMore: boolean;
+  isLoadingMore: boolean;
+  sentinelRef: (node: HTMLDivElement | null) => void;
 }

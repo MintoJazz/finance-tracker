@@ -1,35 +1,38 @@
-import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, expect, it, vi } from "vitest";
 import { resolveActions } from "@/components/actions/resolve";
-import { WALLET_PROFILE_ACTIONS } from "./profile";
+import { WALLET_PROFILE_COMMANDS } from "./profile";
+import type { WalletProfileCommandContext } from "./types";
 
-const context = { onEdit: () => {}, onArchive: () => {} };
-const actionsFor = (isArchived: boolean) =>
-    resolveActions(WALLET_PROFILE_ACTIONS, {
-        ...context,
-        item: { id: 7, name: "Nubank", isArchived },
-    });
+function resolve(isArchived: boolean) {
+  const context: WalletProfileCommandContext = {
+    item: { id: 7, name: "Principal", icon: null, color: null, amount: 0, lastActivityAt: null, isArchived, createdAt: new Date() },
+    editHref: (wallet) => `/wallets/${wallet.id}/edit`,
+    onArchive: vi.fn(),
+    onRestore: vi.fn(),
+  };
+  return { context, actions: resolveActions(WALLET_PROFILE_COMMANDS, context) };
+}
 
-describe("WALLET_PROFILE_ACTIONS", () => {
-    it("ao trocar Receber e Pagar, abre a operação com a carteira escolhida", () => {
-        const overrides = actionsFor(false).filter((action) => action.globalId);
+describe("WALLET_PROFILE_COMMANDS", () => {
+  it("oferece operações, editar e arquivar para carteira ativa", () => {
+    const { actions } = resolve(false);
+    expect(actions.map((action) => action.id)).toEqual(["income", "expense", "edit", "archive"]);
+    expect(actions.find((action) => action.id === "edit")?.href).toBe("/wallets/7/edit");
+  });
 
-        assert.deepEqual(
-            overrides.map((action) => [action.globalId, action.href]),
-            [
-                ["receive", "/operations/new?nature=RECEIVE&custodyBalanceId=7&custodyType=WALLET"],
-                ["pay", "/operations/new?nature=PAY&custodyBalanceId=7&custodyType=WALLET"],
-            ]
-        );
-    });
+  it("leva a carteira já escolhida para a nova operação", () => {
+    const { actions } = resolve(false);
+    expect(actions.find((action) => action.id === "income")?.href).toContain("7");
+    expect(actions.find((action) => action.id === "expense")?.href).toContain("7");
+  });
 
-    it("carteira arquivada não lança, e transferência sem operação não aparece", () => {
-        const actions = actionsFor(true);
+  it("para carteira arquivada, oferece desarquivar e desabilita as operações", () => {
+    const { context, actions } = resolve(true);
+    expect(actions.map((action) => action.id)).toEqual(["income", "expense", "restore"]);
+    expect(actions.find((action) => action.id === "income")?.disabled).toBe(true);
+    expect(actions.find((action) => action.id === "expense")?.href).toBeUndefined();
 
-        for (const action of actions.filter((a) => a.globalId)) {
-            assert.equal(action.disabled, true);
-            assert.equal(action.href, undefined);
-        }
-        assert.ok(!actions.some((action) => action.id === "transfer"));
-    });
+    void actions.find((action) => action.id === "restore")?.onClick?.();
+    expect(context.onRestore).toHaveBeenCalledWith(context.item);
+  });
 });

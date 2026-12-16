@@ -2,8 +2,10 @@ import { redirect } from "next/navigation";
 import { ArchivedPageLayout } from "@/components/archived/archived-page-layout";
 import { ErrorView } from "@/components/error-view";
 import { listArchivedWallets } from "@/features/archived-wallets/factory";
+import { ViewContainer } from "@/components/adaptive";
+import { ArchivedWalletsConfig } from "@/features/archived-wallets/views/archived-wallets";
+import { getDeviceViewport } from "@/lib/device";
 import { getSession } from "@/lib/server/session";
-import { ArchivedWalletsList } from "@/modules/wallets/ui/components/archived-wallets-list";
 
 export default async function ArchivedWalletsPage() {
   const session = await getSession();
@@ -19,12 +21,17 @@ export default async function ArchivedWalletsPage() {
     );
   }
 
+  const initialViewport = await getDeviceViewport();
   return (
     <ArchivedPageLayout
       title="Carteiras Arquivadas"
       description="Gerencie e recupere suas carteiras arquivadas." backHref="/wallets"
     >
-      <ArchivedWalletsList initialItems={result.data.data} />
+      <ViewContainer
+        initialViewport={initialViewport}
+        data={result.data.data}
+        {...ArchivedWalletsConfig}
+      />
     </ArchivedPageLayout>
   );
 }

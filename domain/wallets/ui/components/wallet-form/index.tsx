@@ -3,6 +3,7 @@
 import { DataForm } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
+import { useFormState } from "react-hook-form";
 import { walletFormFields } from "./fields";
 import type { WalletFormProps } from "./types";
 
@@ -10,10 +11,11 @@ export function WalletForm({
     form,
     onSubmit,
     onCancel,
-    isSubmitting = false,
     submitText = "Criar carteira",
     submitLoadingText = "Criando...",
 }: WalletFormProps) {
+    const { isSubmitting } = useFormState({ control: form.control });
+
     return (
         <DataForm
             id="wallet-form"

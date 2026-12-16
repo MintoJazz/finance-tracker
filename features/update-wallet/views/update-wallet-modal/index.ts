@@ -1,21 +1,12 @@
-import { AdaptiveConfig } from "@/types/adaptive.types";
-import { EditWalletModalInput, EditWalletModalProps } from "./types";
-import { useEditWalletModal } from "./hook";
-import EditWalletModalViewDesktop from "./desktop";
-import EditWalletModalViewMobile from "./mobile";
+import { useUpdateWalletModal } from "@/features/update-wallet/hooks/use-update-wallet-modal";
+import type { AdaptiveConfig } from "@/types/adaptive.types";
+import UpdateWalletModalViewDesktop from "./desktop";
+import UpdateWalletModalViewMobile from "./mobile";
+import type { UpdateWalletModalInput, UpdateWalletModalProps } from "./types";
 
-export const EditWalletModalConfig: AdaptiveConfig<EditWalletModalInput, EditWalletModalProps> = {
-    views: {
-        mobile: {
-            hook: useEditWalletModal,
-            View: EditWalletModalViewMobile,
-        },
-        desktop: {
-            hook: useEditWalletModal,
-            View: EditWalletModalViewDesktop,
-        },
-    },
+export const UpdateWalletModalConfig: AdaptiveConfig<UpdateWalletModalInput, UpdateWalletModalProps> = {
+  views: {
+    mobile: { hook: useUpdateWalletModal, View: UpdateWalletModalViewMobile },
+    desktop: { hook: useUpdateWalletModal, View: UpdateWalletModalViewDesktop },
+  },
 };
-
-export { useEditWalletModal } from "./hook";
-export * from "./types";

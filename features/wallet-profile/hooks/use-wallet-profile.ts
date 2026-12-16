@@ -1,0 +1,64 @@
+"use client";
+
+import { useMemo } from "react";
+import { useBreadcrumbLabel } from "@/components/header";
+import type { WalletDetails } from "@/domain/wallets/models/wallet-details.schema";
+import { ARCHIVE_WALLET_MESSAGES, RESTORE_WALLET_MESSAGES } from "@/domain/wallets/ui/messages";
+import { archiveWalletAction } from "@/features/archive-wallet/actions/archive-wallet.action";
+import { restoreWalletAction } from "@/features/restore-wallet/actions/restore-wallet.action";
+import type { WalletProfileCommandContext } from "@/features/wallet-profile/commands/types";
+import { useConfirmAction } from "@/hooks/use-confirm-action";
+import { useModalHref } from "@/hooks/use-modal-href";
+import { walletHref } from "@/lib/routes";
+import { useWalletMovementFilters, type StatementItemActionContext } from "@/modules/movements/ui";
+
+const archive = (wallet: WalletDetails) => archiveWalletAction({ id: wallet.id });
+const restore = (wallet: WalletDetails) => restoreWalletAction({ id: wallet.id });
+
+const MOVEMENT_ACTION_CONTEXT: StatementItemActionContext = {
+  onViewDetails: (item) => console.log("[Ação Visual] Ver detalhes lançamento:", item.id),
+};
+
+/**
+ * O que desktop e mobile têm em comum. O perfil vem da Server Page: depois de uma
+ * escrita, o `revalidatePath` da action entrega o perfil novo por props.
+ */
+export function useWalletProfile(profile: WalletDetails) {
+  const modalHref = useModalHref();
+  useBreadcrumbLabel("walletProfile", profile.name);
+
+  const { filters, activeFilterCount, applyFilters, clearFilters } = useWalletMovementFilters();
+
+  const { context: archiveContext, open: onArchive } = useConfirmAction<WalletDetails>({
+    action: archive,
+    messages: ARCHIVE_WALLET_MESSAGES,
+  });
+  const { context: restoreContext, open: onRestore } = useConfirmAction<WalletDetails>({
+    action: restore,
+    messages: RESTORE_WALLET_MESSAGES,
+  });
+
+  const commandContext = useMemo<WalletProfileCommandContext>(
+    () => ({
+      item: profile,
+      editHref: (wallet) => modalHref(`${walletHref(wallet.id)}/edit`),
+      onArchive,
+      onRestore,
+    }),
+    [profile, modalHref, onArchive, onRestore],
+  );
+
+  return {
+    profile,
+    commandContext,
+    archiveContext,
+    restoreContext,
+    movementActionContext: MOVEMENT_ACTION_CONTEXT,
+    filters,
+    activeFilterCount,
+    applyFilters,
+    clearFilters,
+  };
+}
+
+export type WalletProfileBase = ReturnType<typeof useWalletProfile>;

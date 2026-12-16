@@ -1,31 +1,38 @@
-import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
-import { WALLET_COLUMNS } from "./columns";
 import { DataTable } from "@/components/data-table";
-import { Page } from "@/types/pagination.types";
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import type { Action } from "@/types/actions.types";
+import type { Page } from "@/types/pagination.types";
+import { WALLET_COLUMNS } from "./columns";
 import EmptyWalletTable from "./empty";
-import { WalletActionContext, WALLET_LIST_ACTIONS } from "../../menu-actions";
 
-interface Props {
-    data: Page<WalletSummary>;
-    actionContext: WalletActionContext;
-    setPage?: (val: number) => void;
-    setPageSize?: (val: number) => void;
+interface Props<TContext extends { onView: (wallet: WalletSummary) => void }> {
+  data: Page<WalletSummary>;
+  actions: Action<TContext & { item: WalletSummary }>[];
+  actionContext: TContext;
+  setPage?: (val: number) => void;
+  setPageSize?: (val: number) => void;
 }
 
-export default function WalletTable({ data, actionContext, setPage, setPageSize }: Props) {
-    if (data.data.length === 0) return <EmptyWalletTable />;
+export function WalletTable<TContext extends { onView: (wallet: WalletSummary) => void }>({
+  data,
+  actions,
+  actionContext,
+  setPage,
+  setPageSize,
+}: Props<TContext>) {
+  if (data.data.length === 0) return <EmptyWalletTable />;
 
-    return (
-        <DataTable
-            {...data}
-            columns={WALLET_COLUMNS}
-            rowActions={WALLET_LIST_ACTIONS}
-            actionContext={actionContext}
-            showHeader={false}
-            manualPagination
-            onPageChange={setPage}
-            onPageSizeChange={setPageSize}
-            onRowClick={actionContext.onView ? (row) => actionContext.onView?.(row.original) : undefined}
-        />
-    );
+  return (
+    <DataTable
+      {...data}
+      columns={WALLET_COLUMNS}
+      rowActions={actions}
+      actionContext={actionContext}
+      showHeader={false}
+      manualPagination
+      onPageChange={setPage}
+      onPageSizeChange={setPageSize}
+      onRowClick={(row) => actionContext.onView(row.original)}
+    />
+  );
 }

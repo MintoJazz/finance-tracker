@@ -3,9 +3,8 @@ import type { WalletFormValues } from "@/domain/wallets/models/wallet.schema";
 
 export interface WalletFormProps {
     form: UseFormReturn<WalletFormValues>;
-    onSubmit: (data: WalletFormValues) => void;
+    onSubmit: (data: WalletFormValues) => Promise<void>;
     onCancel: () => void;
-    isSubmitting?: boolean;
     submitText?: string;
     submitLoadingText?: string;
 }

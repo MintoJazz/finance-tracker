@@ -5,6 +5,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { cn } from "cn";
 import BalanceAvatar from "@/components/balance-avatar";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
+import { getWalletAmountSpanProps } from "@/domain/wallets/ui/themes/balance";
 
 export const WALLET_COLUMNS: ColumnDef<WalletSummary>[] = [
     {
@@ -56,14 +57,10 @@ export const WALLET_COLUMNS: ColumnDef<WalletSummary>[] = [
         accessorKey: "amount",
         cell: ({ row }) => {
             const { amount, isArchived } = row.original;
-            const isNegative = amount < 0;
-            const isPositive = amount > 0;
-
             return <AmountSpan
                 className="text-right"
                 amount={amount}
-                isNegative={isNegative}
-                isPositive={isPositive}
+                {...getWalletAmountSpanProps(amount)}
                 isCancelled={isArchived}
             />
         },
