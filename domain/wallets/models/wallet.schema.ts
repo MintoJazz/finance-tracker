@@ -37,16 +37,3 @@ export const WalletFormSchema = z.object({
 });
 
 export type WalletFormValues = z.infer<typeof WalletFormSchema>;
-
-// Schemas por operação: saem daqui para `features/*/schemas/` na etapa 4.
-export const CreateWalletSchema = WalletFormSchema;
-export type CreateWalletFormValues = z.infer<typeof CreateWalletSchema>;
-
-export const UpdateWalletSchema = WalletFormSchema.extend({ id: idSchema("ID da carteira inválido") });
-export type UpdateWalletInput = z.infer<typeof UpdateWalletSchema>;
-
-export const ArchiveWalletSchema = z.object({ id: idSchema("ID da carteira inválido") });
-export type ArchiveWalletInput = z.infer<typeof ArchiveWalletSchema>;
-
-export const RestoreWalletSchema = z.object({ id: idSchema("ID da carteira inválido") });
-export type RestoreWalletInput = z.infer<typeof RestoreWalletSchema>;

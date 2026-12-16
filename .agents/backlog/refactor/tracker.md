@@ -6,7 +6,7 @@ Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir
 
 | Ordem | Módulo | Status | 1 Seed | 2 Rede | 3 Domain | 4 Aplicação | 5 Transporte | 6 UI | 7 Fechamento | 8 Validação |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [`wallets`](modules/wallets.md) | em andamento | x | x | x | | | | | |
+| 1 | [`wallets`](modules/wallets.md) | em andamento | x | x | x | x | | | | |
 | 2 | [`cycles`](modules/cycles.md) | não iniciado | | | | | | | | |
 | 3 | [`movements`](modules/movements.md) | não iniciado | | | | | | | | |
 | — | [`cards`](modules/cards.md) | não iniciado | | | | | | | | |

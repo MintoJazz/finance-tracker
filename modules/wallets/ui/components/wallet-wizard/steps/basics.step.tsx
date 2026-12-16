@@ -1,17 +1,11 @@
 import * as React from "react";
-import z from "zod";
 import { Input } from "@/components/ui/input";
 import type { WizardStep } from "@/components/wizard";
-import {
-  CreateWalletSchema,
-  type CreateWalletFormValues,
-} from "@/domain/wallets/models/wallet.schema";
+import { WalletFormSchema, type WalletFormValues } from "@/domain/wallets/models/wallet.schema";
 
-export const walletBasicsStepSchema = z.object({
-  name: CreateWalletSchema.shape.name,
-});
+export const walletBasicsStepSchema = WalletFormSchema.pick({ name: true });
 
-export const walletBasicsStep: WizardStep<CreateWalletFormValues> = {
+export const walletBasicsStep: WizardStep<WalletFormValues> = {
   id: "basics",
   title: "Nome da Carteira",
   schema: walletBasicsStepSchema,

@@ -1,9 +1,9 @@
 "use server";
 
-import { UpdateWalletSchema, UpdateWalletInput } from "@/domain/wallets/models/wallet.schema";
+import { UpdateWalletSchema, type UpdateWalletInput } from "@/features/update-wallet/schemas/update-wallet.schema";
 import { failure, Result } from "@/types/result.types";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";
+import { updateWallet } from "@/features/update-wallet/factory";
 import { revalidatePath } from "next/cache";
 
 export interface UpdateWalletActionResult {
@@ -22,8 +22,7 @@ export async function updateWalletAction(
         return failure(parsed.error.issues[0]?.message ?? "Dados inválidos");
     }
 
-    const useCase = WalletFactory.makeUpdateWalletUseCase();
-    const result = await useCase.execute({ session, data: parsed.data });
+    const result = await updateWallet(session, parsed.data);
 
     if (result.success) {
         revalidatePath("/wallets", "layout");

@@ -1,4 +1,4 @@
-import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";
+import { listWallets } from "@/features/wallets-overview/factory";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { redirect } from "next/navigation";
 import { PageRequest } from "@/types/pagination.types";
@@ -22,8 +22,7 @@ export default async function Page(props: Props) {
     const pageRequest: PageRequest = { page, pageSize };
     const filter = BaseFilterSchema.parse({ search });
 
-    const useCase = WalletFactory.makeGetContextWalletsUseCase();
-    const { success, data, error } = await useCase.execute({ session, pageRequest, filter });
+    const { success, data, error } = await listWallets(session, { pageRequest, search: filter.search });
 
     if (!success || !data) {
         console.error("[WalletsPage] Falha ao carregar carteiras:", error);

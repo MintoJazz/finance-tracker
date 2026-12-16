@@ -1,9 +1,9 @@
 "use server";
 
-import { CreateWalletSchema, CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
+import { CreateWalletSchema, type CreateWalletInput } from "@/features/create-wallet/schemas/create-wallet.schema";
 import { failure, Result } from "@/types/result.types";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";
+import { createWallet } from "@/features/create-wallet/factory";
 import { revalidatePath } from "next/cache";
 
 export interface CreateWalletActionResult {
@@ -12,7 +12,7 @@ export interface CreateWalletActionResult {
 }
 
 export async function createWalletAction(
-    formData: CreateWalletFormValues
+    formData: CreateWalletInput
 ): Promise<Result<CreateWalletActionResult>> {
     const session = await SessionHandler.getSession();
     if (!session) return failure("Não autenticado");
@@ -22,8 +22,7 @@ export async function createWalletAction(
         return failure(parsed.error.issues[0]?.message ?? "Dados inválidos");
     }
 
-    const useCase = WalletFactory.makeCreateWalletUseCase();
-    const result = await useCase.execute({ session, data: parsed.data });
+    const result = await createWallet(session, parsed.data);
 
     if (result.success) revalidatePath("/wallets", "layout");
 

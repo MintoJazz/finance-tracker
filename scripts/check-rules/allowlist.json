@@ -59,14 +59,7 @@
       "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
       "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
       "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
-      "modules/space/application/use-cases/get-acess.use-case.ts",
-      "modules/wallets/application/use-cases/archive-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/create-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/get-context-wallets.use-case.ts",
-      "modules/wallets/application/use-cases/get-wallet-by-id.use-case.ts",
-      "modules/wallets/application/use-cases/get-wallet-profile.use-case.ts",
-      "modules/wallets/application/use-cases/restore-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/update-wallet.use-case.ts"
+      "modules/space/application/use-cases/get-acess.use-case.ts"
     ]
   },
   "DIR-ARQ-008/write-use-case-without-spec": {
@@ -158,9 +151,7 @@
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-amount/page.tsx",
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-deadlines/page.tsx",
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
-      "app/(private)/recurrences/[id]/page.tsx",
-      "app/(private)/wallets/@modal/(.)[id]/edit/page.tsx",
-      "app/(private)/wallets/@modal/(.)archived/page.tsx"
+      "app/(private)/recurrences/[id]/page.tsx"
     ]
   },
   "DIR-FE-003/page-manual-params": {
@@ -302,8 +293,7 @@
       "modules/operations/ui/components/operation-wizard/steps/base/custody-step/index.tsx",
       "modules/operations/ui/components/operation-wizard/steps/base/details-step/desktop.step.tsx",
       "modules/operations/ui/components/operation-wizard/steps/base/details-step/mobile.steps.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/index.tsx",
-      "modules/wallets/ui/components/wallet-wizard/steps/basics.step.tsx"
+      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/index.tsx"
     ]
   },
   "DIR-FE-015/router-refresh": {
@@ -400,7 +390,8 @@
   "DIR-ARQ-023/new-code-imports-legacy": {
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
-      "domain/wallets/infra/instances.ts"
+      "domain/wallets/infra/instances.ts",
+      "features/wallet-profile/factory.ts"
     ]
   }
 }

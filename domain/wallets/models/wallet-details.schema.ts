@@ -7,9 +7,3 @@ export const WalletDetailsSchema = WalletSummarySchema.extend({
 });
 
 export type WalletDetails = z.infer<typeof WalletDetailsSchema>;
-
-export const GetWalletProfileSchema = z.object({
-    id: z.number().int().positive("ID da carteira inválido"),
-});
-
-export type GetWalletProfileDTO = z.infer<typeof GetWalletProfileSchema>;

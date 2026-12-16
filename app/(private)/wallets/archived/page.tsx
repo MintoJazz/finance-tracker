@@ -1,4 +1,4 @@
-import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";
+import { listArchivedWallets } from "@/features/archived-wallets/factory";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { redirect } from "next/navigation";
 import { ArchivedPageLayout } from "@/components/archived/archived-page-layout";
@@ -9,12 +9,7 @@ export default async function ArchivedWalletsPage() {
   const session = await SessionHandler.getSession();
   if (!session) redirect("/login");
 
-  const useCase = WalletFactory.makeGetContextWalletsUseCase();
-  const { success, data, error } = await useCase.execute({
-    session,
-    pageRequest: { page: 1, pageSize: 50 },
-    filter: { archivedOnly: true },
-  });
+  const { success, data, error } = await listArchivedWallets(session, { page: 1, pageSize: 50 });
 
   if (!success || !data) {
     return (

@@ -1,9 +1,9 @@
 "use server";
 
-import { RestoreWalletSchema, RestoreWalletInput } from "@/domain/wallets/models/wallet.schema";
+import { RestoreWalletSchema, type RestoreWalletInput } from "@/features/restore-wallet/schemas/restore-wallet.schema";
 import { failure, Result } from "@/types/result.types";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";
+import { restoreWallet } from "@/features/restore-wallet/factory";
 import { revalidatePath } from "next/cache";
 
 export interface RestoreWalletActionResult {
@@ -22,8 +22,7 @@ export async function restoreWalletAction(
         return failure(parsed.error.issues[0]?.message ?? "Dados inválidos");
     }
 
-    const useCase = WalletFactory.makeRestoreWalletUseCase();
-    const result = await useCase.execute({ session, data: parsed.data });
+    const result = await restoreWallet(session, parsed.data);
 
     if (result.success) {
         revalidatePath("/wallets", "layout");

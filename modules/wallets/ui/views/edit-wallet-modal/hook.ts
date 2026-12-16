@@ -4,7 +4,7 @@ import { useState, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CreateWalletSchema, type CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
+import { UpdateWalletFormSchema, type UpdateWalletFormValues as CreateWalletFormValues } from "@/features/update-wallet/schemas/update-wallet.schema";
 import { updateWalletAction } from "../../actions/update-wallet.action";
 import { toast } from "@/components/ui/toast";
 import type { EditWalletModalInput, EditWalletModalProps } from "./types";
@@ -16,7 +16,7 @@ export function useEditWalletModal(input?: EditWalletModalInput): EditWalletModa
     const hasNavigatedRef = useRef(false);
 
     const form = useForm<CreateWalletFormValues>({
-        resolver: zodResolver(CreateWalletSchema),
+        resolver: zodResolver(UpdateWalletFormSchema),
         defaultValues: {
             name: input?.defaultName ?? "",
         },

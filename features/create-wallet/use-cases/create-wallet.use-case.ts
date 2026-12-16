@@ -1,43 +1,25 @@
-import { CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
-import { IWalletRepository } from "../interfaces/wallet-repository.interface";
-import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import { failure, success } from "@/types/result.types";
+import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
+import type { WalletRef } from "@/domain/wallets/models/wallet.schema";
+import type { Result } from "@/types/result.types";
+import { success } from "@/types/result.types";
+import type { Session } from "@/types/session.types";
+import type { CreateWalletInput } from "../schemas/create-wallet.schema";
 
-export interface CreateWalletUseCaseDTO {
-    session: SessionPayload;
-    data: CreateWalletFormValues;
-}
+export type CreateWalletDeps = {
+    findSpaceAccess: FindSpaceAccess<"canManageBalances">;
+    create: (data: { contextId: number; name: string }) => Promise<WalletRef>;
+};
 
-export class CreateWalletUseCase {
-    constructor(
-        private readonly walletRepository: IWalletRepository,
-        private readonly getSpaceAccess: ISpaceAccessProvider
-    ) { }
-
-    async execute({ session, data }: CreateWalletUseCaseDTO) {
-        try {
-            const { success: accessSuccess, data: accessData, error } = await this.getSpaceAccess.execute(session);
-            if (!accessSuccess) {
-                console.warn(`[CreateWalletUseCase] Falha de acesso ao espaço para partyId=${session.partyId}, contextId=${session.contextId}:`, error);
-                return failure(error!);
-            }
-
-            const { canManageBalances } = accessData;
-            if (!canManageBalances) {
-                console.warn(`[CreateWalletUseCase] Permissão canManageBalances negada para partyId=${session.partyId}, contextId=${session.contextId}`);
-                return failure("Sem permissão para criar carteiras neste contexto!");
-            }
-
-            const createdWallet = await this.walletRepository.create({
-                contextId: session.contextId,
-                name: data.name,
-            });
-
-            return success(createdWallet);
-        } catch (error) {
-            console.error("[CreateWalletUseCase] Falha crítica:", error);
-            return failure("Ocorreu um erro interno. Tente novamente mais tarde.");
-        }
-    }
+export function makeCreateWallet({ findSpaceAccess, create }: CreateWalletDeps) {
+    return (session: Session, data: CreateWalletInput): Promise<Result<WalletRef>> =>
+        runWithSpaceAccess(
+            session,
+            {
+                useCase: "CreateWallet",
+                permission: "canManageBalances",
+                deniedMessage: "Sem permissão para criar carteiras neste contexto!",
+            },
+            findSpaceAccess,
+            async () => success(await create({ contextId: session.contextId, name: data.name })),
+        );
 }

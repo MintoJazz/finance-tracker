@@ -1,49 +1,31 @@
-import { ArchiveWalletInput } from "@/domain/wallets/models/wallet.schema";
-import { IWalletRepository } from "../interfaces/wallet-repository.interface";
-import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import { failure, success } from "@/types/result.types";
+import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
+import type { WalletEntity, WalletRef } from "@/domain/wallets/models/wallet.schema";
+import { failure, success, type Result } from "@/types/result.types";
+import type { Session } from "@/types/session.types";
+import type { ArchiveWalletInput } from "../schemas/archive-wallet.schema";
 
-export interface ArchiveWalletUseCaseDTO {
-    session: SessionPayload;
-    data: ArchiveWalletInput;
-}
+export type ArchiveWalletDeps = {
+    findSpaceAccess: FindSpaceAccess<"canManageBalances">;
+    findByIdAndContextId: (id: number, contextId: number) => Promise<WalletEntity | null>;
+    archive: (id: number, contextId: number) => Promise<WalletRef>;
+};
 
-export class ArchiveWalletUseCase {
-    constructor(
-        private readonly walletRepository: IWalletRepository,
-        private readonly getSpaceAccess: ISpaceAccessProvider
-    ) { }
+export function makeArchiveWallet({ findSpaceAccess, findByIdAndContextId, archive }: ArchiveWalletDeps) {
+    return (session: Session, data: ArchiveWalletInput): Promise<Result<WalletRef>> =>
+        runWithSpaceAccess(
+            session,
+            {
+                useCase: "ArchiveWallet",
+                permission: "canManageBalances",
+                deniedMessage: "Sem permissão para gerenciar as carteiras deste contexto!",
+            },
+            findSpaceAccess,
+            async () => {
+                const wallet = await findByIdAndContextId(data.id, session.contextId);
+                if (!wallet) return failure("Carteira não encontrada.");
+                if (wallet.isArchived) return failure("Esta carteira já está arquivada.");
 
-    async execute({ session, data }: ArchiveWalletUseCaseDTO) {
-        try {
-            const { success: accessSuccess, data: accessData, error } = await this.getSpaceAccess.execute(session);
-            if (!accessSuccess) {
-                console.warn(`[ArchiveWalletUseCase] Falha de acesso ao espaço para partyId=${session.partyId}, contextId=${session.contextId}:`, error);
-                return failure(error!);
-            }
-
-            const { canManageBalances } = accessData;
-            if (!canManageBalances) {
-                console.warn(`[ArchiveWalletUseCase] Permissão canManageBalances negada para partyId=${session.partyId}, contextId=${session.contextId}`);
-                return failure("Sem permissão para gerenciar as carteiras deste contexto!");
-            }
-
-            const existingWallet = await this.walletRepository.findByIdAndContextId(data.id, session.contextId);
-            if (!existingWallet) {
-                return failure("Carteira não encontrada.");
-            }
-
-            if (existingWallet.isArchived) {
-                return failure("Esta carteira já está arquivada.");
-            }
-
-            const archivedWallet = await this.walletRepository.archive(data.id, session.contextId);
-
-            return success(archivedWallet);
-        } catch (error) {
-            console.error("[ArchiveWalletUseCase] Falha crítica:", error);
-            return failure("Ocorreu um erro interno. Tente novamente mais tarde.");
-        }
-    }
+                return success(await archive(data.id, session.contextId));
+            },
+        );
 }

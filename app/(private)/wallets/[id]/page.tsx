@@ -3,8 +3,7 @@ import { ErrorView } from "@/components/error-view";
 import { WalletProfileAdaptiveConfig } from "@/modules/wallets/ui/views/wallet-profile";
 import { getDeviceViewport } from "@/lib/device";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";
-import { MovementFactory } from "@/modules/movements/infra/factories/movement.factory";
+import { getWalletDetails, getWalletStatement } from "@/features/wallet-profile/factory";
 import {
     MovementEntryType,
     MovementEntryTypeSchema,
@@ -46,11 +45,7 @@ export default async function WalletProfilePage(props: WalletProfilePageProps) {
         );
     }
 
-    const profileUseCase = WalletFactory.makeGetWalletProfileUseCase();
-    const profileResult = await profileUseCase.execute({
-        session,
-        walletId,
-    });
+    const profileResult = await getWalletDetails(session, walletId);
 
     if (!profileResult.success || !profileResult.data) {
         return (
@@ -88,9 +83,7 @@ export default async function WalletProfilePage(props: WalletProfilePageProps) {
         includeReversed: searchParams.includeReversed === "true" ? true : undefined,
     };
 
-    const movementsUseCase = MovementFactory.makeGetWalletStatementUseCase();
-    const movementsResult = await movementsUseCase.execute({
-        session,
+    const movementsResult = await getWalletStatement(session, {
         walletId,
         pageRequest: { page, pageSize },
         filter,

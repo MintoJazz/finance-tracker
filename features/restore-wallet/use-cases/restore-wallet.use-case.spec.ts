@@ -1,77 +1,76 @@
-import assert from "node:assert/strict";
-import { describe, it, mock } from "node:test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const session = { partyId: 3, contextId: 10 };
 type Access = "ok" | "no-permission" | "not-member";
 const INTERNAL = "Ocorreu um erro interno. Tente novamente mais tarde.";
 
-function accessProvider(access: Access, permission: string) {
-    return {
-        execute: async () =>
-            access === "not-member"
-                ? { success: false as const, error: "sem vínculo" }
-                : { success: true as const, data: { canViewBalances: access === "ok", canManageBalances: access === "ok", [permission]: access === "ok" } },
-    };
-}
-mock.method(console, "warn", () => {});
-mock.method(console, "error", () => {});
+const findSpaceAccess = (access: Access) => async () =>
+    access === "not-member" ? null : { canViewBalances: access === "ok", canManageBalances: access === "ok" };
 
-import { RestoreWalletUseCase } from "./restore-wallet.use-case";
+beforeEach(() => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(console, "error").mockImplementation(() => {});
+});
 
-type Stored = { id: number; name: string; contextId: number; isArchived: boolean } | null;
-const wallet = (isArchived: boolean): Stored => ({ id: 7, name: "Nubank", contextId: 10, isArchived });
+import { makeRestoreWallet } from "./restore-wallet.use-case";
 
-function setup({ access = "ok" as Access, stored = wallet(true), fails = false } = {}) {
+const wallet = (isArchived: boolean) => ({ id: 7, name: "Nubank", contextId: 10, isArchived });
+
+function setup({
+    access = "ok" as Access,
+    stored = wallet(true) as ReturnType<typeof wallet> | null,
+    fails = false,
+} = {}) {
     const reads: unknown[] = [];
     const writes: unknown[] = [];
-    const repository = {
-        findByIdAndContextId: async (...args: unknown[]) => {
+    const restoreWallet = makeRestoreWallet({
+        findSpaceAccess: findSpaceAccess(access),
+        findByIdAndContextId: async (...args) => {
             if (fails) throw new Error("conexão recusada");
             reads.push(args);
             return stored;
         },
-        restore: async (...args: unknown[]) => {
+        restore: async (...args) => {
             writes.push(args);
             return { id: 7, name: "Nubank" };
         },
-    };
-    const useCase = new RestoreWalletUseCase(repository as never, accessProvider(access, "canManageBalances") as never);
-    return { reads, writes, run: () => useCase.execute({ session, data: { id: 7 } }) };
+    });
+    return { reads, writes, run: () => restoreWallet(session, { id: 7 }) };
 }
 
 describe("restoreWallet", () => {
     it("grava na carteira do contexto da sessão", async () => {
         const { run, reads, writes } = setup();
-        assert.deepEqual(await run(), { success: true, data: { id: 7, name: "Nubank" } });
-        assert.deepEqual(reads, [[7, 10]]);
-        assert.deepEqual(writes, [[7, 10]]);
+        expect(await run()).toEqual({ success: true, data: { id: 7, name: "Nubank" } });
+        expect(reads).toEqual([[7, 10]]);
+        expect(writes).toEqual([[7, 10]]);
     });
 
     it("sem permissão não lê nem grava", async () => {
         const { run, reads, writes } = setup({ access: "no-permission" });
-        assert.deepEqual(await run(), { success: false, error: "Sem permissão para gerenciar as carteiras deste contexto!" });
-        assert.deepEqual([reads, writes], [[], []]);
+        expect(await run()).toEqual({ success: false, error: "Sem permissão para gerenciar as carteiras deste contexto!" });
+        expect([reads, writes]).toEqual([[], []]);
     });
 
     it("sem vínculo com o espaço não lê nem grava", async () => {
         const { run, reads, writes } = setup({ access: "not-member" });
-        assert.equal((await run()).success, false);
-        assert.deepEqual([reads, writes], [[], []]);
+        expect((await run()).success).toBe(false);
+        expect([reads, writes]).toEqual([[], []]);
     });
 
     it("carteira inexistente", async () => {
         const { run, writes } = setup({ stored: null });
-        assert.deepEqual(await run(), { success: false, error: "Carteira não encontrada." });
-        assert.deepEqual(writes, []);
+        expect(await run()).toEqual({ success: false, error: "Carteira não encontrada." });
+        expect(writes).toEqual([]);
     });
 
     it("carteira no estado errado não é gravada", async () => {
         const { run, writes } = setup({ stored: wallet(false) });
-        assert.deepEqual(await run(), { success: false, error: "Esta carteira não está arquivada." });
-        assert.deepEqual(writes, []);
+        expect(await run()).toEqual({ success: false, error: "Esta carteira não está arquivada." });
+        expect(writes).toEqual([]);
     });
 
     it("erro inesperado vira mensagem genérica", async () => {
-        assert.deepEqual(await setup({ fails: true }).run(), { success: false, error: INTERNAL });
+        expect(await setup({ fails: true }).run()).toEqual({ success: false, error: INTERNAL });
     });
 });

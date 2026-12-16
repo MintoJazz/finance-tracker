@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { getWalletByIdAction } from "@/modules/wallets/ui/actions/get-wallet-by-id.action";
+import { getWallet } from "@/features/update-wallet/factory";
 import { ViewContainer } from "@/components/adaptive";
 import { EditWalletModalConfig } from "@/modules/wallets/ui/views/edit-wallet-modal";
 import { getDeviceViewport } from "@/lib/device";
@@ -20,7 +20,7 @@ export default async function EditWalletModalPage(props: Props) {
         notFound();
     }
 
-    const result = await getWalletByIdAction(walletId);
+    const result = await getWallet(session, walletId);
 
     if (!result.success || !result.data || result.data.isArchived) {
         notFound();

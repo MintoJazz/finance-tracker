@@ -1,40 +1,29 @@
-import { PageRequest } from "@/types/pagination.types";
-import { IWalletQueries } from "../interfaces/wallet-queries.interface";
-import { BaseFilter } from "@/types/filters.types";
-import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import { failure, success } from "@/types/result.types";
+import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import type { BaseFilter } from "@/types/filters.types";
+import type { Page, PageRequest } from "@/types/pagination.types";
+import { success, type Result } from "@/types/result.types";
+import type { Session } from "@/types/session.types";
 
-export interface GetContextWalletsUseCaseDTO {
-    session: SessionPayload;
-    pageRequest: PageRequest;
-    filter?: BaseFilter;
-}
+export type ListWalletsDeps = {
+    findSpaceAccess: FindSpaceAccess<"canViewBalances">;
+    listWalletsByContextId: (
+        contextId: number,
+        pageRequest: PageRequest,
+        filter: BaseFilter,
+    ) => Promise<Page<WalletSummary>>;
+};
 
-export class GetContextWalletsUseCase {
-    constructor(
-        private readonly balanceQueries: IWalletQueries,
-        private readonly getSpaceAccess: ISpaceAccessProvider
-    ) { }
-
-    async execute({ session, pageRequest, filter }: GetContextWalletsUseCaseDTO) {
-        try {
-            const { success: accesSuccess, data, error } = await this.getSpaceAccess.execute(session);
-            if (!accesSuccess) {
-                console.warn(`[GetContextWalletsUseCase] Falha de acesso ao espaço para partyId=${session.partyId}, contextId=${session.contextId}:`, error);
-                return failure(error!);
-            }
-
-            const { canViewBalances } = data;
-            if (!canViewBalances) {
-                console.warn(`[GetContextWalletsUseCase] Permissão canViewBalances negada para partyId=${session.partyId}, contextId=${session.contextId}`);
-                return failure("Sem permissão para visualizar as carteiras deste contexto!");
-            }
-
-            return success(await this.balanceQueries.listWalletsByContextId(session.contextId, pageRequest, filter));
-        } catch (error) {
-            console.error("[GetContextWalletsUseCase] Falha crítica:", error);
-            return failure("Ocorreu um erro interno. Tente novamente mais tarde.");
-        }
-    }
+export function makeListWallets({ findSpaceAccess, listWalletsByContextId }: ListWalletsDeps) {
+    return (session: Session, { pageRequest, search }: { pageRequest: PageRequest; search?: string }): Promise<Result<Page<WalletSummary>>> =>
+        runWithSpaceAccess(
+            session,
+            {
+                useCase: "ListWallets",
+                permission: "canViewBalances",
+                deniedMessage: "Sem permissão para visualizar as carteiras deste contexto!",
+            },
+            findSpaceAccess,
+            async () => success(await listWalletsByContextId(session.contextId, pageRequest, { search })),
+        );
 }

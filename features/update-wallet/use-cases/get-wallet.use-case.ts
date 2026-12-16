@@ -1,42 +1,24 @@
-import { IWalletQueries } from "../interfaces/wallet-queries.interface";
-import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import { failure, success } from "@/types/result.types";
+import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import { success, type Result } from "@/types/result.types";
+import type { Session } from "@/types/session.types";
 
-export interface GetWalletByIdUseCaseDTO {
-    session: SessionPayload;
-    walletId: number;
-}
+export type GetWalletDeps = {
+    findSpaceAccess: FindSpaceAccess<"canViewBalances">;
+    findWalletById: (id: number, contextId: number) => Promise<WalletSummary | null>;
+};
 
-export class GetWalletByIdUseCase {
-    constructor(
-        private readonly walletQueries: IWalletQueries,
-        private readonly getSpaceAccess: ISpaceAccessProvider
-    ) { }
-
-    async execute({ session, walletId }: GetWalletByIdUseCaseDTO) {
-        try {
-            const { success: accessSuccess, data: accessData, error } = await this.getSpaceAccess.execute(session);
-            if (!accessSuccess) {
-                console.warn(`[GetWalletByIdUseCase] Falha de acesso ao espaço para partyId=${session.partyId}, contextId=${session.contextId}:`, error);
-                return failure(error!);
-            }
-
-            const { canViewBalances } = accessData;
-            if (!canViewBalances) {
-                console.warn(`[GetWalletByIdUseCase] Permissão canViewBalances negada para partyId=${session.partyId}, contextId=${session.contextId}`);
-                return failure("Sem permissão para visualizar as carteiras deste contexto!");
-            }
-
-            const wallet = await this.walletQueries.findWalletById(walletId, session.contextId);
-            if (!wallet) {
-                return failure("Carteira não encontrada.");
-            }
-
-            return success(wallet);
-        } catch (error) {
-            console.error("[GetWalletByIdUseCase] Falha crítica:", error);
-            return failure("Ocorreu um erro interno. Tente novamente mais tarde.");
-        }
-    }
+/** `success(null)` quando a carteira não existe no contexto; `failure` é recusa ou falha. */
+export function makeGetWallet({ findSpaceAccess, findWalletById }: GetWalletDeps) {
+    return (session: Session, id: number): Promise<Result<WalletSummary | null>> =>
+        runWithSpaceAccess(
+            session,
+            {
+                useCase: "GetWallet",
+                permission: "canViewBalances",
+                deniedMessage: "Sem permissão para visualizar as carteiras deste contexto!",
+            },
+            findSpaceAccess,
+            async () => success(await findWalletById(id, session.contextId)),
+        );
 }

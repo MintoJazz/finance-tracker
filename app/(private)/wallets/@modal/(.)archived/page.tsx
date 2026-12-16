@@ -1,4 +1,4 @@
-import { getWalletsAction } from "@/modules/wallets/ui/actions/get-wallets.action";
+import { listArchivedWallets } from "@/features/archived-wallets/factory";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { redirect } from "next/navigation";
 import { ArchivedSheet } from "@/components/archived/archived-sheet";
@@ -9,10 +9,7 @@ export default async function ArchivedWalletsModal() {
   const session = await SessionHandler.getSession();
   if (!session) redirect("/login");
 
-  const { success, data, error } = await getWalletsAction({
-    pageRequest: { page: 1, pageSize: 50 },
-    filter: { archivedOnly: true },
-  });
+  const { success, data, error } = await listArchivedWallets(session, { page: 1, pageSize: 50 });
 
   if (!success || !data) {
     return (

@@ -5,7 +5,7 @@ import { Wizard, WizardDrawerLayout } from "@/components/wizard";
 import { walletWizardSteps } from "./steps";
 import type { WalletWizardProps } from "./types";
 import { cn } from "@/lib/utils";
-import type { CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
+import type { WalletFormValues } from "@/domain/wallets/models/wallet.schema";
 
 export function WalletWizard({
   initialData,
@@ -23,7 +23,7 @@ export function WalletWizard({
 
   return (
     <div className={cn("w-full flex flex-col min-h-0 flex-1", className)}>
-      <Wizard<CreateWalletFormValues>
+      <Wizard<WalletFormValues>
         steps={steps}
         initialData={initialData}
         onComplete={onSubmit}

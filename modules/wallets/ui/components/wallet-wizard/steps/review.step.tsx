@@ -9,11 +9,11 @@ import {
   type CustomStepProps,
   type WizardStep,
 } from "@/components/wizard";
-import type { CreateWalletFormValues } from "@/domain/wallets/models/wallet.schema";
+import type { WalletFormValues } from "@/domain/wallets/models/wallet.schema";
 
 export function WalletReviewContent({
   data,
-}: CustomStepProps<CreateWalletFormValues>) {
+}: CustomStepProps<WalletFormValues>) {
   return (
     <div className="space-y-2.5 py-0.5">
       {/* Card Padronizado de Revisão com Divisórias sem Padding */}
@@ -41,7 +41,7 @@ export function WalletReviewContent({
   );
 }
 
-export const walletReviewStep: WizardStep<CreateWalletFormValues> = {
+export const walletReviewStep: WizardStep<WalletFormValues> = {
   id: "review",
   title: "Revisão Final",
   submitText: "Confirmar e Salvar",
