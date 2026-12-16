@@ -2,7 +2,7 @@
 
 import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { RESTORE_WALLET_MESSAGES } from "@/domain/wallets/ui/messages";
-import type { ArchivedWalletsViewProps } from "@/features/archived-wallets/views/archived-wallets/types";
+import type { ArchivedWalletsViewProps } from "@/features/archived-wallets/view/types";
 import { restoreWalletAction } from "@/features/restore-wallet/actions/restore-wallet.action";
 import { useConfirmAction } from "@/hooks/use-confirm-action";
 

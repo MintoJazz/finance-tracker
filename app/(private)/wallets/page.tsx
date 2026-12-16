@@ -5,7 +5,7 @@ import { listWallets } from "@/features/wallets-overview/factory";
 import { WalletsSearchParamsSchema } from "@/features/wallets-overview/schemas/list-wallets.schema";
 import { getDeviceViewport } from "@/lib/device";
 import { getSession } from "@/lib/server/session";
-import { WalletsOverviewConfig } from "@/features/wallets-overview/views/wallets-overview";
+import { WalletsOverviewConfig } from "@/features/wallets-overview/view";
 
 interface Props {
     searchParams: Promise<Record<string, string | string[] | undefined>>;

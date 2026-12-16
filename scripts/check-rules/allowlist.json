@@ -378,11 +378,11 @@
       "features/wallet-profile/factory.ts",
       "features/wallet-profile/hooks/use-wallet-profile.ts",
       "features/wallet-profile/schemas/wallet-profile-search-params.schema.ts",
-      "features/wallet-profile/views/wallet-profile/desktop/hook.ts",
-      "features/wallet-profile/views/wallet-profile/desktop/index.tsx",
-      "features/wallet-profile/views/wallet-profile/mobile/hook.ts",
-      "features/wallet-profile/views/wallet-profile/mobile/index.tsx",
-      "features/wallet-profile/views/wallet-profile/types.ts"
+      "features/wallet-profile/view/desktop/hook.ts",
+      "features/wallet-profile/view/desktop/index.tsx",
+      "features/wallet-profile/view/mobile/hook.ts",
+      "features/wallet-profile/view/mobile/index.tsx",
+      "features/wallet-profile/view/types.ts"
     ]
   }
 }

@@ -6,7 +6,7 @@ import { WalletProfileSearchParamsSchema } from "@/features/wallet-profile/schem
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { WalletProfileConfig } from "@/features/wallet-profile/views/wallet-profile";
+import { WalletProfileConfig } from "@/features/wallet-profile/view";
 
 interface Props {
     params: Promise<{ id: string }>;

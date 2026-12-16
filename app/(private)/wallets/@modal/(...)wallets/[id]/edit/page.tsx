@@ -5,7 +5,7 @@ import { getWallet } from "@/features/update-wallet/factory";
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { UpdateWalletModalConfig } from "@/features/update-wallet/views/update-wallet-modal";
+import { UpdateWalletModalConfig } from "@/features/update-wallet/view";
 
 interface Props {
     params: Promise<{ id: string }>;

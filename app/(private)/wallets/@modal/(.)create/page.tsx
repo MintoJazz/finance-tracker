@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
 import { getDeviceViewport } from "@/lib/device";
 import { getSession } from "@/lib/server/session";
-import { CreateWalletModalConfig } from "@/features/create-wallet/views/create-wallet-modal";
+import { CreateWalletModalConfig } from "@/features/create-wallet/view";
 
 export default async function CreateWalletModalPage() {
     const session = await getSession();

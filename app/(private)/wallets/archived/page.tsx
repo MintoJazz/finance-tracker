@@ -3,7 +3,7 @@ import { ArchivedPageLayout } from "@/components/archived/archived-page-layout";
 import { ErrorView } from "@/components/error-view";
 import { listArchivedWallets } from "@/features/archived-wallets/factory";
 import { ViewContainer } from "@/components/adaptive";
-import { ArchivedWalletsConfig } from "@/features/archived-wallets/views/archived-wallets";
+import { ArchivedWalletsConfig } from "@/features/archived-wallets/view";
 import { getDeviceViewport } from "@/lib/device";
 import { getSession } from "@/lib/server/session";
 

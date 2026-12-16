@@ -11,7 +11,7 @@ import {
 import type {
   UpdateWalletModalInput,
   UpdateWalletModalProps,
-} from "@/features/update-wallet/views/update-wallet-modal/types";
+} from "@/features/update-wallet/view/types";
 import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 
 const messages = (data: UpdateWalletFormValues) => ({
