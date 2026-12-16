@@ -12,8 +12,8 @@ import {
 } from "@/modules/movements/ui";
 import { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
-import { archiveWalletAction } from "@/modules/wallets/ui/actions/archive-wallet.action";
-import { restoreWalletAction } from "@/modules/wallets/ui/actions/restore-wallet.action";
+import { archiveWalletAction } from "@/features/archive-wallet/actions/archive-wallet.action";
+import { restoreWalletAction } from "@/features/restore-wallet/actions/restore-wallet.action";
 import { useBreadcrumbLabel } from "@/components/header";
 import { WalletActionContext } from "../../../components/wallet-actions-drawer";
 

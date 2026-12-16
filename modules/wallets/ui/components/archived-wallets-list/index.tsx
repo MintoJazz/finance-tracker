@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { ListItem, ListItemActions } from "@/components/list-item";
 import { Button } from "@/components/ui/button";
 import { Archive, ArchiveRestore, Loader2 } from "lucide-react";
-import { restoreWalletAction } from "@/modules/wallets/ui/actions/restore-wallet.action";
+import { restoreWalletAction } from "@/features/restore-wallet/actions/restore-wallet.action";
 import { toast } from "@/components/ui/toast";
 
 interface ArchivedWalletsListProps {

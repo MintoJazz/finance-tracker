@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CreateWalletSchema, type CreateWalletInput as CreateWalletFormValues } from "@/features/create-wallet/schemas/create-wallet.schema";
-import { createWalletAction } from "../../actions/create-wallet.action";
+import { createWalletAction } from "@/features/create-wallet/actions/create-wallet.action";
 import { toast } from "@/components/ui/toast";
 import type { CreateWalletModalInput, CreateWalletModalProps } from "./types";
 

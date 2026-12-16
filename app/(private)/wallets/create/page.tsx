@@ -1,10 +1,8 @@
-import WalletsPage from "../page";
 import CreateWalletModalPage from "../@modal/(.)create/page";
-import { PageRequest } from "@/types/pagination.types";
-import { BaseFilter } from "@/types/filters.types";
+import WalletsPage from "../page";
 
 interface Props {
-    searchParams: Promise<PageRequest & BaseFilter>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function CreateWalletDirectPage(props: Props) {

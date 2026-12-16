@@ -1,20 +1,18 @@
-"use server"
+"use server";
 
-import { listWallets } from "@/features/wallets-overview/factory";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { PageRequest } from "@/types/pagination.types";
-import { BaseFilter } from "@/types/filters.types";
-import { failure } from "@/types/result.types";
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
+import { getSession } from "@/lib/server/session";
+import type { Page } from "@/types/pagination.types";
+import { failure, type Result } from "@/types/result.types";
+import { listWallets } from "../factory";
+import { ListWalletsSchema, type ListWalletsInput } from "../schemas/list-wallets.schema";
 
-interface GetWalletsActionDTO {
-    pageRequest: PageRequest;
-    filter?: BaseFilter;
-}
-
-
-export async function getWalletsAction({ pageRequest, filter }: GetWalletsActionDTO) {
-    const session = await SessionHandler.getSession();
+export async function listWalletsAction(input: ListWalletsInput): Promise<Result<Page<WalletSummary>>> {
+    const session = await getSession();
     if (!session) return failure("Não autenticado");
 
-    return listWallets(session, { pageRequest, search: filter?.search });
+    const parsed = ListWalletsSchema.safeParse(input);
+    if (!parsed.success) return failure(parsed.error.issues[0]?.message ?? "Dados inválidos");
+
+    return listWallets(session, parsed.data);
 }

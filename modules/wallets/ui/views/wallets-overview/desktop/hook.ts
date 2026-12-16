@@ -7,7 +7,7 @@ import { useOverviewFilters } from "@/hooks/use-overview-filters";
 import { useCrudModals } from "@/hooks/use-crud-modals";
 import { usePaginationQueryParams } from "@/hooks/use-pagination-query-params";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
-import { archiveWalletAction } from "@/modules/wallets/ui/actions/archive-wallet.action";
+import { archiveWalletAction } from "@/features/archive-wallet/actions/archive-wallet.action";
 
 const ARCHIVE_MESSAGES: ConfirmActionMessages<WalletSummary> = {
     successTitle: "Carteira arquivada",

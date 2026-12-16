@@ -6,11 +6,11 @@ import { MobileWalletOverviewProps } from "../types";
 import { useOverviewFilters } from "@/hooks/use-overview-filters";
 import { useCrudModals } from "@/hooks/use-crud-modals";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
-import { getWalletsAction } from "@/modules/wallets/ui/actions/get-wallets.action";
+import { listWalletsAction } from "@/features/wallets-overview/actions/list-wallets.action";
 import { toast } from "@/components/ui/toast";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 
-import { archiveWalletAction } from "@/modules/wallets/ui/actions/archive-wallet.action";
+import { archiveWalletAction } from "@/features/archive-wallet/actions/archive-wallet.action";
 
 const ARCHIVE_MESSAGES: ConfirmActionMessages<WalletSummary> = {
     successTitle: "Carteira arquivada",
@@ -32,11 +32,9 @@ export function useMobileWalletOverview(data: Page<WalletSummary>): MobileWallet
     } = useInfiniteScroll({
         data,
         fetchNextPage: async (pageRequest) => {
-            const result = await getWalletsAction({
+            const result = await listWalletsAction({
                 pageRequest,
-                filter: {
-                    search: debouncedSearch || undefined,
-                },
+                search: debouncedSearch || undefined,
             });
 
             if (!result.success || !result.data) {

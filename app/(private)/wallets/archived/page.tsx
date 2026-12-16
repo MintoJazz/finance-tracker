@@ -1,20 +1,20 @@
-import { listArchivedWallets } from "@/features/archived-wallets/factory";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { redirect } from "next/navigation";
 import { ArchivedPageLayout } from "@/components/archived/archived-page-layout";
-import { ArchivedWalletsList } from "@/modules/wallets/ui/components/archived-wallets-list";
 import { ErrorView } from "@/components/error-view";
+import { listArchivedWallets } from "@/features/archived-wallets/factory";
+import { getSession } from "@/lib/server/session";
+import { ArchivedWalletsList } from "@/modules/wallets/ui/components/archived-wallets-list";
 
 export default async function ArchivedWalletsPage() {
-  const session = await SessionHandler.getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const { success, data, error } = await listArchivedWallets(session, { page: 1, pageSize: 50 });
-
-  if (!success || !data) {
+  const result = await listArchivedWallets(session, { page: 1, pageSize: 50 });
+  if (!result.success) {
+    console.error("[ArchivedWalletsPage] Falha ao carregar carteiras arquivadas:", result.error);
     return (
       <ArchivedPageLayout title="Carteiras Arquivadas" backHref="/wallets">
-        <ErrorView title="Erro ao carregar carteiras" error={error ?? "Não foi possível carregar as carteiras arquivadas."} />
+        <ErrorView title="Erro ao carregar carteiras" error={result.error} />
       </ArchivedPageLayout>
     );
   }
@@ -22,10 +22,9 @@ export default async function ArchivedWalletsPage() {
   return (
     <ArchivedPageLayout
       title="Carteiras Arquivadas"
-      description="Gerencie e recupere suas carteiras arquivadas."
-      backHref="/wallets"
+      description="Gerencie e recupere suas carteiras arquivadas." backHref="/wallets"
     >
-      <ArchivedWalletsList initialItems={data.data} />
+      <ArchivedWalletsList initialItems={result.data.data} />
     </ArchivedPageLayout>
   );
 }

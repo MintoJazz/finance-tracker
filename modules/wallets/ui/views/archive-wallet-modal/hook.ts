@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import { archiveWalletAction } from "@/modules/wallets/ui/actions/archive-wallet.action";
+import { archiveWalletAction } from "@/features/archive-wallet/actions/archive-wallet.action";
 import type { ArchiveWalletModalInput, ArchiveWalletModalProps } from "./types";
 
 export function useArchiveWalletModal(input: ArchiveWalletModalInput): ArchiveWalletModalProps {

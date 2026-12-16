@@ -17,7 +17,7 @@
 - [x] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
 - [x] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
-- [ ] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
+- [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
@@ -36,7 +36,7 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-ARQ-007 — Validação de filtros de listagem com `safeParse` na Server Action
 
-- [ ] `get-wallets.action`
+- [x] `get-wallets.action`
 
 ### DIR-ARQ-008 — Cobertura mínima de specs co-localizados (escopo enxuto)
 
@@ -48,15 +48,15 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-FE-001 — Server Pages consomem Use Case via Factory, não Server Actions
 
-- [ ] `@modal/(.)archived/page.tsx`, `@modal/(.)[id]/edit/page.tsx`
+- [x] `@modal/(.)archived/page.tsx`, `@modal/(.)[id]/edit/page.tsx`
 
 ### DIR-FE-002 — Tratamento de sessão, falhas de carga e logging em Server Pages
 
-- [ ] sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx` (perfil e movimentos); `notFound()` genérico sem log em `@modal/(.)[id]/edit/page.tsx`
+- [x] sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx` (perfil e movimentos); `notFound()` genérico sem log em `@modal/(.)[id]/edit/page.tsx`
 
 ### DIR-FE-003 — Validação de params e searchParams com Zod safeParse em Server Pages
 
-- [ ] `page.tsx` usa `.parse()` só em `search` e não valida `page`/`pageSize`; `[id]/page.tsx` valida manualmente (`Number`/`Math.floor`) e usa `ErrorView` para `id` inválido; `@modal/(.)[id]/edit/page.tsx` usa `Number(id)` manual
+- [x] `page.tsx` usa `.parse()` só em `search` e não valida `page`/`pageSize`; `[id]/page.tsx` valida manualmente (`Number`/`Math.floor`) e usa `ErrorView` para `id` inválido; `@modal/(.)[id]/edit/page.tsx` usa `Number(id)` manual
 
 ### DIR-FE-004 — Rotas de modal centralizadas na raiz do módulo e fechamento via helper global
 
@@ -68,15 +68,15 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-FE-007 — Filtros na URL e paginação/scroll infinito no servidor
 
-- [ ] `page.tsx` não valida `page`/`pageSize`; `[id]/page.tsx` valida paginação/filtros manualmente sem `safeParse`
+- [x] `page.tsx` não valida `page`/`pageSize`; `[id]/page.tsx` valida paginação/filtros manualmente sem `safeParse`
 
 ### DIR-FE-008 — Pipeline único em Server Actions, sem try/catch local
 
-- [ ] `get-wallets.action.ts` e `get-wallet-by-id.action.ts` sem `safeParse` e sem retorno explícito
+- [x] `get-wallets.action.ts` e `get-wallet-by-id.action.ts` sem `safeParse` e sem retorno explícito
 
 ### DIR-FE-009 — Escopo de revalidatePath e invalidação entre módulos
 
-- [ ] `"layout"` nas 4 escritas (`create`, `update`, `archive`, `restore`)
+- [x] `"layout"` nas 4 escritas (`create`, `update`, `archive`, `restore`)
 
 ### DIR-FE-010 — Schemas dedicados por operação e Wizards com useFormContext e sub-schema por step
 

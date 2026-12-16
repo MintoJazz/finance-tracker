@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import { restoreWalletAction } from "@/modules/wallets/ui/actions/restore-wallet.action";
+import { restoreWalletAction } from "@/features/restore-wallet/actions/restore-wallet.action";
 import type { RestoreWalletModalInput, RestoreWalletModalProps } from "./types";
 
 export function useRestoreWalletModal(input: RestoreWalletModalInput): RestoreWalletModalProps {

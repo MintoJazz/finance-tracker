@@ -1,103 +1,51 @@
+import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
 import { ErrorView } from "@/components/error-view";
-import { WalletProfileAdaptiveConfig } from "@/modules/wallets/ui/views/wallet-profile";
-import { getDeviceViewport } from "@/lib/device";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { getWalletDetails, getWalletStatement } from "@/features/wallet-profile/factory";
-import {
-    MovementEntryType,
-    MovementEntryTypeSchema,
-} from "@/modules/movements/models/movement-entry.schema";
-import { WalletMovementFilters } from "@/modules/movements/models/wallet-movement.schema";
-import { redirect } from "next/navigation";
+import { WalletProfileSearchParamsSchema } from "@/features/wallet-profile/schemas/wallet-profile-search-params.schema";
+import { getDeviceViewport } from "@/lib/device";
+import { IdParamSchema } from "@/lib/schemas/route-params.schema";
+import { getSession } from "@/lib/server/session";
+import { WalletProfileAdaptiveConfig } from "@/modules/wallets/ui/views/wallet-profile";
 
-interface WalletProfilePageProps {
+interface Props {
     params: Promise<{ id: string }>;
-    searchParams?: Promise<{
-        page?: string;
-        pageSize?: string;
-        q?: string;
-        from?: string;
-        to?: string;
-        direction?: string;
-        types?: string;
-        includeReversed?: string;
-    }>;
+    searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function WalletProfilePage(props: WalletProfilePageProps) {
-    const session = await SessionHandler.getSession();
+export default async function WalletProfilePage(props: Props) {
+    const session = await getSession();
     if (!session) redirect("/login");
 
-    const [params, rawSearchParams] = await Promise.all([
-        props.params,
-        props.searchParams,
-    ]);
-    const walletId = Number(params.id);
-    const searchParams = rawSearchParams ?? {};
+    const [rawParams, rawSearchParams] = await Promise.all([props.params, props.searchParams]);
+    const params = IdParamSchema.safeParse(rawParams);
+    if (!params.success) notFound();
+    const walletId = params.data.id;
 
-    if (Number.isNaN(walletId) || walletId <= 0) {
-        return (
-            <ErrorView
-                title="Identificador Inválido"
-                error="O identificador da carteira informado na rota é inválido."
-            />
-        );
+    const profile = await getWalletDetails(session, walletId);
+    if (!profile.success) {
+        console.error("[WalletProfilePage] Falha ao carregar carteira:", profile.error);
+        return <ErrorView title="Erro ao carregar carteira" error={profile.error} />;
     }
+    if (!profile.data) notFound();
 
-    const profileResult = await getWalletDetails(session, walletId);
-
-    if (!profileResult.success || !profileResult.data) {
-        return (
-            <ErrorView
-                title="Erro ao carregar carteira"
-                error={profileResult.error ?? "Não foi possível carregar os dados da carteira."}
-            />
-        );
-    }
-
-    const rawPage = Number(searchParams.page);
-    const rawPageSize = Number(searchParams.pageSize);
-    const page = !Number.isNaN(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
-    const pageSize = !Number.isNaN(rawPageSize) && rawPageSize > 0 ? Math.floor(rawPageSize) : 10;
-
-    const rawTypes = searchParams.types;
-    const types = rawTypes
-        ? (rawTypes
-              .split(",")
-              .map((t) => t.trim())
-              .filter((t) =>
-                  MovementEntryTypeSchema.options.includes(t as MovementEntryType)
-              ) as MovementEntryType[])
-        : undefined;
-
-    const filter: WalletMovementFilters = {
-        q: searchParams.q?.trim() || undefined,
-        from: searchParams.from || undefined,
-        to: searchParams.to || undefined,
-        direction:
-            searchParams.direction === "CREDIT" || searchParams.direction === "DEBIT"
-                ? searchParams.direction
-                : undefined,
-        types: types && types.length > 0 ? types : undefined,
-        includeReversed: searchParams.includeReversed === "true" ? true : undefined,
-    };
-
-    const movementsResult = await getWalletStatement(session, {
+    const query = WalletProfileSearchParamsSchema.safeParse(rawSearchParams ?? {});
+    const statement = await getWalletStatement(session, {
         walletId,
-        pageRequest: { page, pageSize },
-        filter,
+        ...(query.success ? query.data : { pageRequest: { page: 1, pageSize: 10 }, filter: {} }),
     });
+    if (!statement.success) {
+        console.error("[WalletProfilePage] Falha ao carregar movimentações:", statement.error);
+    }
 
     const initialViewport = await getDeviceViewport();
-
     return (
         <ViewContainer
             initialViewport={initialViewport}
             data={{
                 walletId,
-                profile: profileResult.data,
-                initialMovements: movementsResult.success && movementsResult.data ? movementsResult.data : null,
+                profile: profile.data,
+                initialMovements: statement.success ? statement.data : null,
             }}
             {...WalletProfileAdaptiveConfig}
         />
