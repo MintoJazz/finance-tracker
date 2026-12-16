@@ -94,11 +94,7 @@
       "modules/space/application/use-cases/switch-context.use-case.ts",
       "modules/storage/application/use-cases/cleanup-stale-uploads.use-case.ts",
       "modules/storage/application/use-cases/confirm-upload.use-case.ts",
-      "modules/storage/application/use-cases/request-upload.use-case.ts",
-      "modules/wallets/application/use-cases/archive-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/create-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/restore-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/update-wallet.use-case.ts"
+      "modules/storage/application/use-cases/request-upload.use-case.ts"
     ]
   },
   "DIR-ARQ-008/service-without-spec": {
