@@ -38,40 +38,57 @@ function allCycles(item: InstallmentSummary): CycleListItem[] {
 }
 
 describe("generateMockInstallmentCycles", () => {
-    it("em fatura, vence com a fatura e fica no ano desse vencimento", () => {
+    it("em fatura, vence com a fatura e agrupa 12x a partir de nextDueDate numa única página", () => {
         const { horizon, cycles } = run(sample({}));
 
-        assert.deepEqual(cycles.map((c) => c.dueDate), ["2026-12-22"]);
+        assert.equal(cycles.length, 12);
+        assert.equal(cycles[0].dueDate, "2026-12-22");
         assert.equal(cycles[0].title, "Parcela 1 de 12");
         assert.equal(cycles[0].from, "2026-11-01");
         assert.equal(cycles[0].status, "TRANSFERRED");
         assert.deepEqual([cycles[0].paid, cycles[0].transferred], [null, null]);
         assert.deepEqual(cycles[0].links[0].period, { from: "2026-11-16", to: "2026-12-15" });
-        assert.deepEqual([horizon.label, horizon.canPrev, horizon.canNext], ["2026", false, true]);
-    });
-
-    it("para no último ano com parcelas", () => {
-        const { horizon, cycles } = run(sample({}), 5);
-
-        assert.equal(cycles.length, 11);
         assert.deepEqual(
-            [horizon.label, horizon.offset, horizon.canPrev, horizon.canNext],
-            ["2027", 1, true, false]
+            [horizon.label, horizon.canPrev, horizon.canNext, horizon.hasPagination],
+            ["Dez/2026 – Nov/2027", false, false, false]
         );
     });
 
-    it("sem parcelas no ano atual, abre no ano mais próximo", () => {
+    it("para no último bloco dinâmico com parcelas", () => {
+        const item = sample({
+            totalInstallments: 18,
+            totalAmount: 180000,
+            nextDueDate: "2026-12-22",
+            endsAt: "2028-05-22",
+        });
+        const { horizon, cycles } = run(item, 5);
+
+        assert.equal(cycles.length, 6);
+        assert.deepEqual(
+            [horizon.label, horizon.offset, horizon.canPrev, horizon.canNext],
+            ["Dez/2027 – Nov/2028", 1, true, false]
+        );
+    });
+
+    it("quitado abre nos últimos 12 meses até endsAt; futuro abre em nextDueDate", () => {
         const past = run(sample({ purchaseDate: "2023-03-10", nextDueDate: null, endsAt: "2024-03-10", paidInstallments: 12, paidAmount: 120000 }));
         const future = run(sample({ totalInstallments: 2, nextDueDate: "2028-01-10", endsAt: "2028-02-10" }));
 
-        assert.equal(past.horizon.label, "2024");
+        assert.equal(past.horizon.label, "Abr/2023 – Mar/2024");
+        assert.equal(past.cycles.length, 12);
         assert.equal(future.horizon.label, "2028");
+        assert.equal(future.cycles.length, 2);
     });
 
-    it("mês a mês mostra o pago e não tem fatura", () => {
+    it("mês a mês de 12x mantém paga, atrasada e pendente juntas na mesma página", () => {
         const item = sample({ type: "MONTHLY", card: null, paidInstallments: 1, paidAmount: 10000, nextDueDate: "2026-11-30", endsAt: "2027-09-30" });
-        const [paid, overdue, pending] = run(item).cycles;
+        const { horizon, cycles } = run(item);
+        const [paid, overdue, pending] = cycles;
 
+        assert.deepEqual(
+            [horizon.label, horizon.hasPagination, cycles.length],
+            ["Out/2026 – Set/2027", false, 12]
+        );
         assert.deepEqual([paid.status, paid.paid, paid.remaining], ["PAID", 10000, 0]);
         assert.deepEqual([overdue.status, overdue.paid, overdue.remaining], ["OVERDUE", 0, 10000]);
         assert.equal(pending.status, "PENDING");
@@ -84,11 +101,11 @@ describe("generateMockInstallmentCycles", () => {
         assert.deepEqual(allCycles(item).map((c) => c.dueDate), ["2026-12-31", "2027-01-31", "2027-02-28"]);
     });
 
-    it("sem parcelas, devolve lista vazia no ano atual", () => {
+    it("sem parcelas, devolve lista vazia na janela dinâmica atual", () => {
         const { horizon, cycles } = run(sample({ totalInstallments: 0, totalAmount: 0, nextDueDate: null, endsAt: null }));
 
         assert.deepEqual(cycles, []);
-        assert.deepEqual([horizon.label, horizon.hasPagination], ["2026", false]);
+        assert.deepEqual([horizon.label, horizon.hasPagination], ["Dez/2026 – Nov/2027", false]);
     });
 
     for (const item of MOCK_INSTALLMENTS) {
