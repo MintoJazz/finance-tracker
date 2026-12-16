@@ -1,6 +1,6 @@
 # Migração: `wallets`
 
-- **Status:** piloto
+- **Status:** concluído (piloto)
 - **Ordem:** 1
 - **Depende de:** fase 0 concluída
 
@@ -20,7 +20,7 @@
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
 
@@ -279,3 +279,55 @@ A divergência `currentBalance` × `amount` citada nas notas já não existe no 
 5. **Última atividade no mesmo dia**, já como data civil. Proposta: "Movimentada hoje"; nos demais dias, o texto relativo atual.
 6. **Item `restore` em `menu-actions/list.ts` (`DIR-FE-014`).** A lista da visão geral nunca mostra arquivadas. Proposta: `restore` só em `archived-wallets/commands/list`.
 7. **`update-wallet` × `rename-wallet` (`DIR-ARQ-014`).** O único campo é o nome. Proposta: manter `update-wallet`.
+
+## Validação (etapa 8, 16/12/2026)
+
+- `typecheck`, `check:rules`, `npm test` (582 no legado + 67 em Vitest), `test:integration` (10), `build`, `db:seed:reset`, `check:seed` e `check:db` passam. `lint`: 102 erros e 39 avisos, os mesmos de antes da migração.
+- Telas conferidas no build de produção, em Chrome headless dirigido por script, com os usuários do seed: listagem, busca, vazio, criar e editar (modal interceptado e carga direta), arquivar e desarquivar com confirmação (tabela, gaveta, perfil, página e sheet de arquivados), rolagem infinita com 14 carteiras, "Movimentada hoje", 404 (id inválido, inexistente e de outro contexto) e erro de carga (cópia descartável do banco sem a tabela de movimentos).
+- Não conferido visualmente: o `loading.tsx` do perfil.
+
+## Retrospectiva
+
+### Arquivos tocados por uma mudança típica
+
+Contagem por leitura da estrutura antes e depois, sem specs e sem migração do Prisma. São estimativas, não mudanças executadas.
+
+| Mudança | Antes | Depois | Por quê |
+| --- | --- | --- | --- |
+| Alterar o texto do toast ou da confirmação de arquivar | 7 (quatro hooks com o toast repetido, um hook morto, diálogo desktop e diálogo mobile) | 1 (`domain/wallets/ui/messages.ts`) | textos num lugar, diálogo genérico |
+| Alterar o cartão de saldo do perfil | 2 (desktop e mobile, JSX idêntico) | 1 (`blocks/wallet-profile-card.tsx`) | block compartilhado |
+| Acrescentar um campo editável à carteira | ~10 | ~12 | schema por operação e por feature; a interface 1:1 sumiu, mas entram o schema e os tipos de update |
+
+O ganho está no que é transversal às telas. Uma mudança que atravessa o modelo inteiro não ficou menor.
+
+### "Onde isso mora?"
+
+| Dúvida | Como foi resolvida |
+| --- | --- |
+| Soma do saldo, usada por `wallets` e `cards` | aresta temporária em `instances.ts`; lugar definitivo em aberto |
+| Factories legadas precisando das leituras de carteira | importam `domain/wallets/infra/instances` |
+| Textos de toast e confirmação usados por três features | `domain/wallets/ui/messages.ts`, por analogia com `DIR-FE-027` |
+| Diálogo de confirmação "genérico" citado por `DEC-015`, que não existia | criado em `components/confirm-dialog/`, sem vocabulário de domínio |
+| Cor do saldo pelo sinal, em quatro lugares | sinal em `core/`, cor em `domain/wallets/ui/themes/` |
+| Schemas de id numérico e de data civil | `lib/schemas/` |
+| "Não encontrado" × falha na leitura por id | `get*` devolve `success(null)`; a page decide o `notFound()` |
+
+### Atrito, falta e sobra nas regras
+
+1. **Escopo desatualizado.** `DIR-FE-010`, `011`, `012`, `015`, `016`, `017` e `023` têm `modules/*/ui/**` no campo Escopo: lidas ao pé da letra, não valem para o código novo, e deixam de valer para qualquer coisa quando `modules/` acabar.
+2. **`DIR-ARQ-018` × consumidores legados.** A regra diz que só `features/*/factory.ts` importa `domain/*/infra`, mas durante a migração as factories legadas precisam de `instances.ts`. Falta a exceção escrita.
+3. **Infra compartilhada entre entidades não tem casa.** A soma do razão serve a `wallets`, `cards` e `movements`, e `domain/a/infra` importando `domain/b/infra` é proibido. `cards` e `movements` vão bater nisso.
+4. **Falta a convenção de "não encontrado".** `DIR-FE-002` manda dar `notFound()` só para recurso inexistente, mas nenhuma regra diz como o use case sinaliza isso.
+5. **`DIR-FE-029` não prevê hooks idênticos.** Nos dois modais e nos arquivados não há delta; o config aponta as duas versões para o hook base. A regra, lida literalmente, pediria dois `hook.ts` que só repassam.
+6. **`DIR-FE-005` pode sair de "pendente de verificação (Next 16)".** A verificação foi feita (seção acima) e conferida no build.
+7. **Sobra:** pouca. As features só de confirmação custam 4 arquivos cada, mas nenhuma decisão ficou difícil por causa delas.
+
+### Ajustes propostos (nenhum aplicado; aguardam aprovação)
+
+1. Trocar o Escopo das regras do item 1 para `features/**` e `domain/*/ui/**`, mantendo `modules/**` enquanto existir, e conferir se os globs de `check:rules` acompanham.
+2. `DIR-ARQ-018` e `DIR-ARQ-023`: permitir `modules/*/infra/factories/**` → `domain/*/infra/instances` até o módulo consumidor migrar.
+3. `DIR-ARQ-018`: decidir antes de `cycles`/`cards` o lugar da infra de razão compartilhada. Proposta: `lib/server/ledger/`, recebida pelos repositórios por injeção.
+4. `DIR-APP-003` ou `DIR-FE-002`: leitura por id devolve `success(null)` quando não existe; `failure` fica para acesso negado e falha técnica.
+5. `DIR-FE-029`: quando não há diferença entre viewports, o `AdaptiveConfig` usa o hook base nas duas versões, sem `desktop/hook.ts` nem `mobile/hook.ts`.
+6. `DIR-FE-005`: status para confirmada, citando a verificação; `DIR-FE-028`: citar `components/confirm-dialog` como primitiva.
+7. `AGENTS.md`, "Referência de estrutura": apontar `domain/wallets` e as features de carteira como referência.
