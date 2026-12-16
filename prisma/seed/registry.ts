@@ -8,6 +8,8 @@ import { anaWalletsModule } from "./modules/ana-wallets";
 import { claimsModule } from "./modules/claims";
 import { otherUsersModule } from "./modules/other-users";
 import { sharedSpacesModule } from "./modules/shared-spaces";
+import { walletEdgeCasesModule } from "./modules/wallet-edge-cases";
+import { walletFixturesModule } from "./modules/wallet-fixtures";
 import type { SeedModule, SeedProfile } from "./types";
 
 /**
@@ -25,6 +27,8 @@ export const SEED_MODULES: readonly SeedModule[] = [
   otherUsersModule,
   sharedSpacesModule,
   claimsModule,
+  walletFixturesModule,
+  walletEdgeCasesModule,
 ];
 
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
