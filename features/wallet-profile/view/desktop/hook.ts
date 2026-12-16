@@ -11,16 +11,12 @@ export function useWalletProfileDesktop({
   const base = useWalletProfile(profile);
   const { data, typeOptions, isLoading, error, paginationContext } = useWalletMovementsPaginated(
     profile.id,
-    base.filters,
+    base.statement.filters,
     initialMovements,
   );
 
   return {
     ...base,
-    movementsData: data,
-    typeOptions,
-    isLoadingMovements: isLoading,
-    movementsError: error,
-    paginationContext,
+    statement: { ...base.statement, data, typeOptions, isLoading, error, paginationContext },
   };
 }

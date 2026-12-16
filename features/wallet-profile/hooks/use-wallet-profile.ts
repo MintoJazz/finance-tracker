@@ -6,6 +6,7 @@ import type { WalletDetails } from "@/domain/wallets/models/wallet-details.schem
 import { ARCHIVE_WALLET_MESSAGES, RESTORE_WALLET_MESSAGES } from "@/domain/wallets/ui/messages";
 import { archiveWalletAction } from "@/features/archive-wallet/actions/archive-wallet.action";
 import { restoreWalletAction } from "@/features/restore-wallet/actions/restore-wallet.action";
+import type { StatementBaseSlice } from "@/features/wallet-profile/blocks/statement/types";
 import type { WalletProfileCommandContext } from "@/features/wallet-profile/commands/types";
 import { useConfirmAction } from "@/hooks/use-confirm-action";
 import { useModalHref } from "@/hooks/use-modal-href";
@@ -48,17 +49,15 @@ export function useWalletProfile(profile: WalletDetails) {
     [profile, modalHref, onArchive, onRestore],
   );
 
-  return {
-    profile,
-    commandContext,
-    archiveContext,
-    restoreContext,
-    movementActionContext: MOVEMENT_ACTION_CONTEXT,
+  const statement: StatementBaseSlice = {
     filters,
     activeFilterCount,
     applyFilters,
     clearFilters,
+    actionContext: MOVEMENT_ACTION_CONTEXT,
   };
+
+  return { profile, statement, commandContext, archiveContext, restoreContext };
 }
 
 export type WalletProfileBase = ReturnType<typeof useWalletProfile>;

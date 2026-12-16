@@ -1,0 +1,42 @@
+import type { WalletMovementFilters } from "@/modules/movements/models/wallet-movement.schema";
+import type {
+  MovementListItem,
+  MovementStatement,
+  MovementTypeOption,
+} from "@/modules/movements/models/movement-list-item.schema";
+import type { StatementItemActionContext } from "@/modules/movements/ui";
+import type { Page } from "@/types/pagination.types";
+
+/** Primeira página do extrato, carregada pela Server Page. */
+export type StatementInitialData = MovementStatement;
+
+/** O que o extrato recebe nos dois viewports: filtros e ações do item. */
+export interface StatementBaseSlice {
+  filters: WalletMovementFilters;
+  activeFilterCount: number;
+  applyFilters: (updates: Partial<WalletMovementFilters>) => void;
+  clearFilters: () => void;
+  actionContext: StatementItemActionContext;
+}
+
+interface StatementQuerySlice {
+  typeOptions: MovementTypeOption[];
+  isLoading: boolean;
+  error: string | null;
+}
+
+export interface StatementDesktopSlice extends StatementBaseSlice, StatementQuerySlice {
+  data: Page<MovementListItem> | null;
+  paginationContext: {
+    setPage: (pageIndex: number) => void;
+    setPageSize: (size: number) => void;
+  };
+}
+
+export interface StatementMobileSlice extends StatementBaseSlice, StatementQuerySlice {
+  items: MovementListItem[];
+  total: number;
+  hasMore: boolean;
+  isLoadingMore: boolean;
+  sentinelRef: (node: HTMLDivElement | null) => void;
+}
