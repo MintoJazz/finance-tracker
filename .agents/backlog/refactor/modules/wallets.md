@@ -1,6 +1,6 @@
 # Migração: `wallets`
 
-- **Status:** concluído (piloto); correção da hierarquia de UI pendente (`DEC-017`)
+- **Status:** concluído (piloto, com a correção de UI de `DEC-017`)
 - **Ordem:** 1
 - **Depende de:** fase 0 concluída
 
@@ -26,13 +26,77 @@
 
 A migração seguiu o mapa aprovado, mas o mapa não aplicou a hierarquia `view → blocks → components`. Prompt: `../wallets-ui-correction.prompt.md`.
 
-- [ ] Checagens novas em `check:rules`: `DIR-FE-025/views-folder`, `DIR-FE-025/layer-direction`, `DIR-FE-026/component-with-data`, `DIR-FE-032/state-in-view`; renomear `DIR-FE-029/views-shared-ts` para `view-shared-ts`; `DIR-FE-028` e os globs de UI com `view/`.
-- [ ] `views/<nome>/` → `view/` em `wallets-overview`, `wallet-profile`, `archived-wallets`, `create-wallet`, `update-wallet`, e as rotas em `app/` apontando para os caminhos novos.
-- [ ] Lista mobile duplicada (`wallets-overview/blocks/wallet-list.tsx` e `archived-wallets/blocks/archived-wallets-list.tsx`) vira `domain/wallets/ui/blocks/wallet-mobile-list.tsx`, parametrizada por `actions`, `context` e `empty`.
-- [ ] `wallet-profile`: extrato em `blocks/statement/{desktop,mobile,types}`; card em `blocks/profile-card/`; peças do extrato em `components/` (`statement-header`, `reversed-toggle`, `filter-button`); `activeItem` e `isFilterDrawerOpen` saem da view e do hook mobile para o block; hook devolvendo fatias (`profile`, `statement`, contextos).
-- [ ] `wallets-overview`: busca, tabela e contador deixam de ser montados inline na view desktop; mesma revisão na mobile.
-- [ ] Demais views (`archived-wallets`, `create-wallet`, `update-wallet`) conferidas pelo teste da `DIR-FE-026`.
-- [ ] Árvore final de UI de cada feature registrada abaixo, no formato da anatomia de referência.
+- [x] Checagens novas em `check:rules`: `DIR-FE-025/views-folder`, `DIR-FE-025/layer-direction`, `DIR-FE-026/component-with-data`, `DIR-FE-032/state-in-view`; renomear `DIR-FE-029/views-shared-ts` para `view-shared-ts`; `DIR-FE-028` e os globs de UI com `view/`.
+- [x] `views/<nome>/` → `view/` em `wallets-overview`, `wallet-profile`, `archived-wallets`, `create-wallet`, `update-wallet`, e as rotas em `app/` apontando para os caminhos novos.
+- [x] Lista mobile duplicada (`wallets-overview/blocks/wallet-list.tsx` e `archived-wallets/blocks/archived-wallets-list.tsx`) vira `domain/wallets/ui/blocks/wallet-mobile-list.tsx`, parametrizada por `actions`, `context` e `empty`.
+- [x] `wallet-profile`: extrato em `blocks/statement/{desktop,mobile,types}`; card em `blocks/profile-card/`; peças do extrato em `components/` (`statement-header`, `reversed-toggle`, `filter-button`); `activeItem` e `isFilterDrawerOpen` saem da view e do hook mobile para o block; hook devolvendo fatias (`profile`, `statement`, contextos).
+- [x] `wallets-overview`: busca, tabela e contador deixam de ser montados inline na view desktop; mesma revisão na mobile.
+- [x] Demais views (`archived-wallets`, `create-wallet`, `update-wallet`) conferidas pelo teste da `DIR-FE-026`.
+- [x] Árvore final de UI de cada feature registrada abaixo, no formato da anatomia de referência.
+
+### Árvore final de UI
+
+Só a UI de cada feature; servidor (`factory.ts`, `use-cases/`, `actions/`, `schemas/`) não mudou.
+
+```
+features/wallets-overview/
+├── view/
+│   ├── index.ts, types.ts
+│   ├── desktop/{hook.ts, index.tsx}         hook = base + paginação
+│   └── mobile/{hook.ts, index.tsx}          hook = base + rolagem infinita
+├── blocks/wallet-list/
+│   ├── desktop.tsx                          busca + tabela + contador
+│   ├── mobile.tsx                           busca + contador + WalletMobileList + fim da lista
+│   └── types.ts
+├── components/
+│   ├── wallet-search.tsx
+│   ├── wallet-table/
+│   ├── empty-wallet-list.tsx
+│   └── load-more-footer.tsx
+├── hooks/use-wallets-overview.ts            base: busca, comandos, confirmação de arquivar
+└── commands/{overview.ts, list.ts, types.ts}
+
+features/wallet-profile/
+├── view/
+│   ├── index.ts, types.ts
+│   ├── desktop/{hook.ts, index.tsx}         hook = base + paginação
+│   └── mobile/{hook.ts, index.tsx}          hook = base + rolagem infinita
+├── blocks/
+│   ├── profile-card/index.tsx               card do perfil (toggle de ocultar saldo)
+│   └── statement/
+│       ├── desktop.tsx                      coluna do extrato + filtros (encaixados no card)
+│       ├── mobile.tsx                       lista + gaveta do item + gaveta de filtros
+│       └── types.ts
+├── components/
+│   ├── statement-header.tsx
+│   ├── reversed-toggle.tsx
+│   ├── filter-button.tsx
+│   └── profile-skeleton.tsx
+├── hooks/use-wallet-profile.ts              base: filtros, comandos, confirmações
+└── commands/{profile.ts, types.ts}
+
+features/archived-wallets/
+├── view/{index.ts, types.ts, desktop/index.tsx, mobile/index.tsx}   sem delta: hook base direto
+├── components/empty-archived-wallets.tsx
+├── hooks/use-archived-wallets.ts
+└── commands/list.ts
+
+features/create-wallet/
+├── view/{index.ts, types.ts, desktop/index.tsx, mobile/index.tsx}   sem delta: hook base direto
+└── hooks/use-create-wallet-modal.ts
+
+features/update-wallet/
+├── view/{index.ts, types.ts, desktop/index.tsx, mobile/index.tsx}   sem delta: hook base direto
+└── hooks/use-update-wallet-modal.ts
+
+domain/wallets/ui/
+├── blocks/{wallet-mobile-list.tsx, wallet-drawer.tsx, wallet-wizard/}
+├── components/{wallet-row.tsx, wallet-form/}
+├── themes/balance.ts
+└── messages.ts
+```
+
+`create-wallet`, `update-wallet` e `archived-wallets` não têm `blocks/` próprio: as duas primeiras são só o diálogo com `WalletForm`/`WalletWizard`, e a última compõe o block `WalletMobileList` do domain.
 
 ## Dívida legada a fechar
 
