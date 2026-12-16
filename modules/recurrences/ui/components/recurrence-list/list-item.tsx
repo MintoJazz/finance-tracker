@@ -36,15 +36,7 @@ export default function RecurrenceListItem({ recurrence, className, onSelect }: 
             title={name}
             meta={
                 <>
-                    {formatRecurrenceDue(recurrence, { withPrefix: true })}
-                    {!isDefaultRecurrenceFrequency(recurrence) && (
-                        <>
-                            {" · "}
-                            <span className={STATUS_TEXT_TONE_CLASSES.warning}>
-                                {formatRecurrenceFrequency(recurrence)}
-                            </span>
-                        </>
-                    )}
+                    { category ? <span className="truncate max-w-28">{category.name}</span> : null }
                 </>
             }
             value={
@@ -55,7 +47,7 @@ export default function RecurrenceListItem({ recurrence, className, onSelect }: 
                     isCancelled={!isActive}
                 />
             }
-            caption={status ?? (category ? <span className="truncate max-w-28">{category.name}</span> : null)}
+            caption={status ?? formatRecurrenceDue(recurrence, { withPrefix: true })}
             dimmed={!isActive}
             onSelect={onSelect}
             className={className}
