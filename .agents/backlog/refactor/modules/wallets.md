@@ -13,7 +13,7 @@
 
 ## Pipeline
 
-- [ ] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
+- [x] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
 - [ ] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
 - [ ] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [ ] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
@@ -115,3 +115,159 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 - **Arestas temporárias (allowlist):** `wallet-profile` → `modules/movements` (`StatementTable`, `StatementList`, `MovementFilter`, `MovementFilterDrawer`, `StatementItemActionsDrawer`, `WalletMovementSearch`, hooks de extrato, `STATEMENT_ITEM_ACTIONS`). Somem quando `movements` migrar.
 - **Restaurar na lista de arquivados:** vai para a gaveta do item, com confirmação; a linha só abre a gaveta (`DEC-016`).
 - **Seed:** a Ana já cobre os estados de tela (carteira principal, secundária, reserva, dinheiro, vazia, arquivada com saldo negativo). Na reestruturação do seed, viram o módulo `ana-wallets`; acrescentar fixtures no perfil `test` para os specs de queries.
+
+## Mapa de destino
+
+Etapa 1, **aprovada em 16/12/2026** com as propostas das dúvidas 1 a 7. Abreviações: `W/` = `modules/wallets/`, `R/` = `app/(private)/wallets/`, `D/` = `domain/wallets/`, `F/` = `features/`.
+
+### Features
+
+| Feature | Tipo | Conteúdo | Rota |
+| --- | --- | --- | --- |
+| `wallets-overview` | tela | `list-wallets`, view adaptativa, tabela, `commands/{overview,list}` | `/wallets` |
+| `wallet-profile` | tela | `get-wallet-details`, extrato (só na factory, via `movements`), view adaptativa, `commands/profile` | `/wallets/[id]` |
+| `archived-wallets` | tela | `list-archived-wallets`, view adaptativa (só o diálogo muda), `commands/list` | `/wallets/archived` e sheet |
+| `create-wallet` | formulário (`@modal`) | `create-wallet`, view modal | `/wallets/create` |
+| `update-wallet` | formulário (`@modal`) | `get-wallet`, `update-wallet`, view modal | `/wallets/[id]/edit` |
+| `archive-wallet` | só confirmação (`DEC-015`) | use case, factory, action | — |
+| `restore-wallet` | só confirmação (`DEC-015`) | use case, factory, action | — |
+
+Nenhuma feature de capacidade (`DIR-APP-006`): as leituras repetidas são só consulta mais acesso.
+
+### Domain: models e infra
+
+| Origem | Destino |
+| --- | --- |
+| `W/models/wallet.schema.ts` | `D/models/wallet.schema.ts`: fica `WalletEntity`, `WalletSummary` e o `WalletFormSchema` base. `Create`/`Update`/`Archive`/`Restore` vão para `F/<op>/schemas/` |
+| `W/models/wallet-details.schema.ts` | `D/models/wallet-details.schema.ts`. `GetWalletProfileSchema` é apagado junto com a action que o usava |
+| `W/infra/mappers/wallet.mapper.ts` (+ spec novo) | `D/infra/mappers/` (junta tabelas e converte data, então fica) |
+| `W/infra/repositories/wallet-prisma.{repository,queries}.ts` | `D/infra/repositories/`, com class fields e `DbClient` |
+| `W/infra/repositories/wallet-prisma.queries.spec.ts` | `D/infra/repositories/`, em Vitest, com as fixtures `test` |
+| `W/infra/factories/wallet.factory.ts` | apagar (vira `F/*/factory.ts`) |
+| `W/application/interfaces/*` | apagar (`DIR-ARQ-019`) |
+| — | novo `D/infra/instances.ts` (`walletRepository`, `walletQueries`, `bindWalletRepository`) |
+| — | novo em `lib/schemas/`: ID numérico e data civil (`DIR-CORE-002`) |
+
+`Destino previsto` cita `wallet-profile.schema.ts` e `infra/mock/`: o primeiro contraria `DIR-ARQ-015` (mantém `wallet-details`) e o módulo não tem mock.
+
+### Aplicação e transporte
+
+| Origem (`W/`) | Destino |
+| --- | --- |
+| `application/use-cases/get-context-wallets` | `F/wallets-overview/use-cases/list-wallets` e `F/archived-wallets/use-cases/list-archived-wallets` |
+| `application/use-cases/get-wallet-profile` | `F/wallet-profile/use-cases/get-wallet-details` |
+| `application/use-cases/get-wallet-by-id` | `F/update-wallet/use-cases/get-wallet` |
+| `application/use-cases/{create,update,archive,restore}-wallet` | `F/<mesmo nome>/use-cases/` (+ spec) |
+| `ui/actions/{create,update,archive,restore}-wallet.action` | `F/<mesmo nome>/actions/` |
+| `ui/actions/get-wallets.action` | `F/wallets-overview/actions/list-wallets.action` (só a rolagem infinita usa) |
+| `ui/actions/get-wallet-by-id.action` | apagar (a page chama a factory, `DIR-FE-001`) |
+| `ui/actions/get-wallet-profile.action` | apagar (os dados vêm da Server Page e do `revalidatePath`, `DIR-FE-019`) |
+
+### UI promovida para `D/ui/` (`DIR-FE-027`)
+
+| Peça | Origem (`W/ui/components/`) | Usada por |
+| --- | --- | --- |
+| `components/wallet-form/` | `wallet-form/` | `create-wallet`, `update-wallet` |
+| `blocks/wallet-wizard/` | `wallet-wizard/` | `create-wallet`, `update-wallet` |
+| `components/wallet-row.tsx` (com o mapa linha × painel) | `wallet-list/list-item.tsx` | `wallets-overview`, `archived-wallets` |
+| `blocks/wallet-drawer.tsx` (ações por props, sem default) | `wallet-actions-drawer/` | `wallets-overview`, `archived-wallets` |
+| `messages.ts` (textos de confirmação e toasts) | dos hooks e modais | `wallets-overview`, `wallet-profile`, `archived-wallets` |
+
+### UI das features
+
+| Origem (`W/ui/`) | Destino |
+| --- | --- |
+| `views/wallets-overview/**` | `F/wallets-overview/views/`, com hook base em `hooks/` e deltas (paginação × rolagem) |
+| `components/wallet-table/**` | `F/wallets-overview/components/` |
+| `components/wallet-list/{index,empty}` | `F/wallets-overview/{blocks,components}/` |
+| `menu-actions/{types,overview,list}` | `F/wallets-overview/commands/` |
+| `views/wallet-profile/{index,types,desktop,mobile}` | `F/wallet-profile/views/`; hook base em `hooks/use-wallet-profile`; card do perfil em `blocks/wallet-profile-card` |
+| `views/wallet-profile/hooks/use-wallet-profile-data` | apagar (inclui o recarregamento por `pathname` terminado em `/edit`) |
+| `components/wallet-profile/skeletons/profile-skeleton` | `F/wallet-profile/components/` |
+| `menu-actions/{profile,profile.spec}` | `F/wallet-profile/commands/` (com os próprios editar, arquivar e restaurar) |
+| `menu-actions/index` | apagar (sem fachada de feature) |
+| `components/archived-wallets-list` | `F/archived-wallets/blocks/` + `commands/list` (restaurar) |
+| `views/create-wallet-modal/**` | `F/create-wallet/views/` |
+| `views/edit-wallet-modal/**` | `F/update-wallet/views/` |
+| `views/archive-wallet-modal/**`, `views/restore-wallet-modal/**` | apagar (`DEC-015`); entra o diálogo genérico |
+| — | novo `components/confirm-dialog/{desktop,mobile}`: o "diálogo genérico" de `DEC-015` ainda não existe |
+| — | novo `formatRelativeCivilDate` em `lib/formatters.ts` |
+
+### Rotas
+
+| Arquivo (`R/`) | Destino |
+| --- | --- |
+| `layout.tsx`, `@modal/default.tsx` | ficam |
+| `page.tsx`, `archived/page.tsx`, `[id]/page.tsx` | ficam; factory da feature, `safeParse`, log |
+| `create/page.tsx`, `[id]/edit/page.tsx` | ficam (compõem a tela com o modal) |
+| `@modal/(.)create`, `@modal/(.)archived`, `@modal/(.)[id]/edit` | ficam; factory e view da feature |
+| `@modal/(.)[id]/default.tsx`, `[id]/@modal/**`, `[id]/layout.tsx` | apagar (`DIR-FE-004`/`005`) |
+
+As remoções da última linha dependem de conferir `node_modules/next/dist/docs/` na etapa 6. Se o `(.)[id]/edit` da raiz não interceptar a partir do perfil, usar `(...)wallets/[id]/edit`, como `recurrences`.
+
+### Regras puras (`D/core/`)
+
+- `wallet-balance.ts`: sinal do saldo (positivo, negativo, zero), hoje repetido em 4 lugares (`DIR-FE-017`, `DIR-DOM-011`), com spec.
+- As guardas "arquivada não edita", "já arquivada" e "não está arquivada" ficam nos use cases: uma linha cada, um único uso (`DIR-ARQ-019`).
+- Nenhum use case é grande o bastante para render outro `core/`.
+
+### Arestas com outros módulos
+
+**Saindo do código novo (allowlist, `DIR-ARQ-023`):**
+
+| De | Para | Some com |
+| --- | --- | --- |
+| `D/infra/instances.ts` | `movements`: `BalanceAmountPrismaQueries` (injetada em `walletQueries`; também usada por `cards`) | `movements` |
+| `F/wallet-profile/factory.ts` | `movements`: `MovementFactory` (extrato) | `movements` |
+| `F/wallet-profile/{views,hooks,schemas}` | `movements/ui` e `movements/models` | `movements` |
+| `F/wallet-profile/commands/profile.ts` | `operations/ui`: `operationHref` | `operations` |
+
+`space` e sessão já têm destino novo (`domain/space`, `lib/server/session`), sem aresta.
+
+**Consumidores que trocam de import:**
+
+| Consumidor | Usa hoje | Passa a usar |
+| --- | --- | --- |
+| `operations/infra/factories/operation-options.factory.ts` | `WalletPrismaQueries` | `walletQueries` de `domain/wallets/infra/instances` |
+| `operations/application/services/custody-options.service.ts` (+ spec) | `IWalletQueries`, `WalletSummary` | tipo estrutural local e `domain/wallets/models` |
+| `movements/infra/factories/movement.factory.ts` | `WalletPrismaQueries` | `walletQueries` de `domain/wallets/infra/instances` |
+| `R/**` | factory, actions e views do módulo | factories e views das features |
+
+### Casos de seed
+
+| Módulo | Perfis | Cobre |
+| --- | --- | --- |
+| `ana-wallets` (existente, sem mudança) | `dev`, `demo` | principal, secundária, reserva, dinheiro, sem movimento, arquivada com saldo negativo |
+| `wallet-edge-cases` (novo, usuários próprios) | `dev` | visão sem nenhuma carteira e arquivados vazio; 12+ carteiras (paginação e rolagem); nome de 50 caracteres; ativa com saldo negativo; só com lançamento estornado |
+| `wallet-fixtures` (novo, contexto próprio, nomes fixos em `keys.ts`) | `test`, `dev` | ativa com saldo, negativa, sem atividade, estornada, arquivada, reserva, carteira de outro contexto |
+
+`wallet-fixtures` entra também em `dev` porque a integração usa o mesmo `DATABASE_URL`: um banco de desenvolvimento semeado já serve aos specs. Na etapa 2 os specs nascem em `node:test` e passam para Vitest na etapa 3.
+
+### Dívida por etapa
+
+| Etapa | Fecha |
+| --- | --- |
+| 2 Rede | specs de `DIR-ARQ-008` (ainda no padrão legado) |
+| 3 Domain | `DIR-ARQ-002` no contrato (`lastActivityAt` passa a `"YYYY-MM-DD"`, com o ajuste mínimo na UI legada no mesmo commit) |
+| 4 Aplicação | `DIR-ARQ-006`, `DIR-ARQ-008`, `DIR-ARQ-014` |
+| 5 Transporte | `DIR-ARQ-007`, `DIR-FE-001`, `002`, `003`, `007`, `008`, `009` |
+| 6 UI | `DIR-FE-004`, `005`, `010`, `011`, `012`, `014`, `015`, `017`, `023` |
+
+A divergência `currentBalance` × `amount` citada nas notas já não existe no código: as duas views leem `amount`. Fechar o item em `phase-0.md` na etapa 7.
+
+### Mudanças de comportamento previstas
+
+- Arquivados: a linha abre a gaveta, e restaurar pede confirmação (`DEC-016`, `DIR-FE-015`).
+- Perfil de carteira inexistente passa de cartão de erro para 404 (`DIR-FE-002`).
+- `pageSize` na URL fica limitado a 100 (`PaginationSearchParamsSchema`).
+- O toast de restaurar passa a dizer "desarquivada" em todas as telas.
+
+### Dúvidas (com a proposta adotada se aprovado)
+
+1. **Factories legadas de `operations` e `movements` precisam das leituras de carteira.** `DIR-ARQ-023` fala em "portas públicas" e não lista `infra/instances`. Proposta: importar `instances.ts`, como as factories novas fazem com `domain/space` (`DEC-014`). Alternativa: uma feature de capacidade só para expor as duas leituras.
+2. **Soma do saldo.** `D/infra` não poderá importar `domain/movements/infra` (`DIR-ARQ-018`). Proposta: aresta temporária em `instances.ts` agora e decidir o lugar definitivo na migração de `movements` (candidato: `lib/server/`, pois `cards` também usa).
+3. **"Não encontrado" no `Result`.** As regras não dizem como a page distingue recurso inexistente de falha técnica. Proposta: os `get*` devolvem `success(null)`, a page chama `notFound()`; `failure` vira log e `ErrorView`, inclusive no modal de edição (que hoje dá `notFound()` para tudo).
+4. **Arquivados no desktop.** `DEC-016` não separa viewport. Proposta: linha e gaveta nos dois.
+5. **Última atividade no mesmo dia**, já como data civil. Proposta: "Movimentada hoje"; nos demais dias, o texto relativo atual.
+6. **Item `restore` em `menu-actions/list.ts` (`DIR-FE-014`).** A lista da visão geral nunca mostra arquivadas. Proposta: `restore` só em `archived-wallets/commands/list`.
+7. **`update-wallet` × `rename-wallet` (`DIR-ARQ-014`).** O único campo é o nome. Proposta: manter `update-wallet`.
