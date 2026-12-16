@@ -19,7 +19,7 @@
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
@@ -112,7 +112,9 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 - **Divergência de saldo:** a view desktop do perfil lê `profile.currentBalance` e a mobile lê `profile.amount` (item da fase 0). Resolver antes de unificar as views.
 - **Desktop × mobile:** `wallet-profile/desktop/hook.ts` e `mobile/hook.ts` são ~85% iguais (mensagens, `useConfirmAction`, contextos, filtros); o card de perfil (~70 linhas) é idêntico nas duas views. Aplicar `DIR-FE-029`: hook base + delta (paginação × rolagem infinita, gaveta de filtros) e um block compartilhado para o card.
 - **Arquivar/restaurar** hoje são views (`archive-wallet-modal`, `restore-wallet-modal`) renderizadas como filhas de `wallets-overview` e `wallet-profile`. No código novo, as telas chamam as actions públicas de `archive-wallet` e `restore-wallet` com o diálogo de confirmação genérico por estado local; as duas views somem (`DIR-FE-028`, `DIR-FE-015`, `DEC-015`).
-- **Arestas temporárias (allowlist):** `wallet-profile` → `modules/movements` (`StatementTable`, `StatementList`, `MovementFilter`, `MovementFilterDrawer`, `StatementItemActionsDrawer`, `WalletMovementSearch`, hooks de extrato, `STATEMENT_ITEM_ACTIONS`). Somem quando `movements` migrar.
+- **Arestas temporárias (allowlist, `DIR-ARQ-023/new-code-imports-legacy`):**
+  - Somem quando `movements` migrar: `domain/wallets/infra/instances.ts` (soma do saldo); em `features/wallet-profile/`: `factory.ts` (extrato), `schemas/wallet-profile-search-params.schema.ts`, `hooks/use-wallet-profile.ts` e `views/wallet-profile/{types.ts,desktop/*,mobile/*}` (componentes e hooks de extrato).
+  - Some quando `operations` migrar: `features/wallet-profile/commands/profile.ts` (`operationHref`).
 - **Restaurar na lista de arquivados:** vai para a gaveta do item, com confirmação; a linha só abre a gaveta (`DEC-016`).
 - **Seed:** a Ana já cobre os estados de tela (carteira principal, secundária, reserva, dinheiro, vazia, arquivada com saldo negativo). Na reestruturação do seed, viram o módulo `ana-wallets`; acrescentar fixtures no perfil `test` para os specs de queries.
 

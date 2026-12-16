@@ -115,7 +115,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 - **Ação obrigatória (THEN):** Nomear e separar use cases de escrita pela intenção de negócio (ex.: `renameInstallment`, `adjustInstallmentDueDate`, `adjustInstallmentValues`). Restringir `*.repository.ts` ao carregamento/gravação necessários às invariantes de escrita e `*.queries.ts` às projeções de leitura. Compartilhar lógica entre escrita e leitura exclusivamente via serviços/calculadoras puras ou policies.
 - **Antipadrão (NEVER):** Criar `update*` genérico que agrupa alterações com invariantes diferentes no mesmo comando; colocar regra de negócio dentro de `*.repository.ts`; fazer `*.repository.ts` chamar `*.queries.ts` (acoplando escrita a View Model) ou `*.queries.ts` chamar `*.repository.ts`.
 - **Por quê:** Mantém comandos pequenos, testáveis e alinhados 1-para-1 às invariantes de `business/domain.md`/`database/`, e evita que mudanças de UI quebrem escrita ou que leituras carreguem agregados pesados.
-- **Legado que viola:** `wallets`, `cards`, `recurrences`, `categories` — ver a seção `DIR-ARQ-014` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `cards`, `recurrences`, `categories` — ver a seção `DIR-ARQ-014` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** revisão — Semântica de comandos e isolamento repository/queries. Estado: revisão.
 - **Status:** confirmada
 - **Origem:** Piloto de contrato (`installment-profile`) e revisão de CQRS (12/2026)

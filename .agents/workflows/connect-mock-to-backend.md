@@ -34,7 +34,7 @@ Antes de criar ou editar qualquer arquivo, apresentar o plano de implementação
 
 ## Fase 3 — Execução (após aprovação)
 
-> Se o módulo não tem UoW/policies, imite a estrutura de `modules/wallets` e use `failure` direto (`DIR-ARQ-003`).
+> Se o módulo não tem UoW/policies, use `failure` direto (`DIR-ARQ-003`).
 
 1. **Contrato (`application/interfaces/`)**: adicionar DTOs e métodos no repositório derivados dos métodos mockados na factory e dos tipos/schemas em `models/`. Os tipos de `models/` não mudam.
 2. **Use case + spec (`application/use-cases/`)**: criar use case com **a mesma assinatura do método mockado na factory** (`execute(input): Promise<Result<T>>`; UoW se envolver >1 repositório ou rollback; senão repositório direto) e `.spec.ts` isolado com fakes inline (ref.: `change-installment-card.use-case.ts`; `change-installment-category.use-case.ts` viola `DIR-ARQ-005`). Cada erro de regra (`failure("mensagem")`) e caso de borda codificado no mock vira um caso no spec com a mesma mensagem; cobrir também as garantias de backend acordadas no checkpoint.
