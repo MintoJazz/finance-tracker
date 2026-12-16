@@ -10,7 +10,7 @@ Stack: Next.js 16 (App Router), React 19, TypeScript, Prisma 7, PostgreSQL, Zod 
 ## Estrutura do código
 
 - `domain/<entidade>/`: o que a entidade é — `models/` (Zod), `core/` (regra pura), `infra/` (repositórios, queries, `instances.ts`), `ui/` (peças reutilizáveis só por props).
-- `features/<feature>/`: o que o usuário faz, uma pasta por operação, tela ou capacidade — `factory.ts` (única porta de entrada), `use-cases/` (`make*`), `actions/`, `views/`, `blocks/`, `components/`, `hooks/`, `commands/`, `schemas/`.
+- `features/<feature>/`: o que o usuário faz, uma pasta por operação, tela ou capacidade — `factory.ts` (única porta de entrada), `use-cases/` (`make*`), `actions/`, `view/` (uma por feature, só composição), `blocks/` (seções com estado de interface), `components/` (peças só por props), `hooks/`, `commands/`, `schemas/`. Anatomia de referência no fim de `.agents/rules/frontend/structure.md`.
 - `app/`: rotas; compõe features (modais de outra feature abrem por rota `@modal`).
 - `modules/`: **legado em migração**. Não crie código novo aqui.
 - `types/`, `lib/` (puro), `lib/server/` (I/O), `components/` e `hooks/` (globais, sem vocabulário de domínio).

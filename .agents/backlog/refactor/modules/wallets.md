@@ -1,6 +1,6 @@
 # Migração: `wallets`
 
-- **Status:** concluído (piloto)
+- **Status:** concluído (piloto); correção da hierarquia de UI pendente (`DEC-017`)
 - **Ordem:** 1
 - **Depende de:** fase 0 concluída
 
@@ -21,6 +21,18 @@
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [x] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+
+## Correção da UI depois do piloto (`DEC-017`)
+
+A migração seguiu o mapa aprovado, mas o mapa não aplicou a hierarquia `view → blocks → components`. Prompt: `../wallets-ui-correction.prompt.md`.
+
+- [ ] Checagens novas em `check:rules`: `DIR-FE-025/views-folder`, `DIR-FE-025/layer-direction`, `DIR-FE-026/component-with-data`, `DIR-FE-032/state-in-view`; renomear `DIR-FE-029/views-shared-ts` para `view-shared-ts`; `DIR-FE-028` e os globs de UI com `view/`.
+- [ ] `views/<nome>/` → `view/` em `wallets-overview`, `wallet-profile`, `archived-wallets`, `create-wallet`, `update-wallet`, e as rotas em `app/` apontando para os caminhos novos.
+- [ ] Lista mobile duplicada (`wallets-overview/blocks/wallet-list.tsx` e `archived-wallets/blocks/archived-wallets-list.tsx`) vira `domain/wallets/ui/blocks/wallet-mobile-list.tsx`, parametrizada por `actions`, `context` e `empty`.
+- [ ] `wallet-profile`: extrato em `blocks/statement/{desktop,mobile,types}`; card em `blocks/profile-card/`; peças do extrato em `components/` (`statement-header`, `reversed-toggle`, `filter-button`); `activeItem` e `isFilterDrawerOpen` saem da view e do hook mobile para o block; hook devolvendo fatias (`profile`, `statement`, contextos).
+- [ ] `wallets-overview`: busca, tabela e contador deixam de ser montados inline na view desktop; mesma revisão na mobile.
+- [ ] Demais views (`archived-wallets`, `create-wallet`, `update-wallet`) conferidas pelo teste da `DIR-FE-026`.
+- [ ] Árvore final de UI de cada feature registrada abaixo, no formato da anatomia de referência.
 
 ## Dívida legada a fechar
 

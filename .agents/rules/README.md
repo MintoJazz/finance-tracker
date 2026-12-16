@@ -44,7 +44,7 @@ Várias regras que continuam valendo foram escritas antes da estrutura nova e ci
 | `modules/<m>/infra/factories/` | `features/<f>/factory.ts` + `domain/<entidade>/infra/instances.ts` |
 | `modules/<m>/infra/mock/` | `domain/<entidade>/infra/mock/` |
 | `modules/<m>/ui/actions/` | `features/<f>/actions/` |
-| `modules/<m>/ui/views/` | `features/<f>/views/` |
+| `modules/<m>/ui/views/` | `features/<f>/view/` (uma por feature, `DIR-FE-025`) |
 | `modules/<m>/ui/components/` | `features/<f>/{blocks,components}/` ou `domain/<entidade>/ui/` (`DIR-FE-027`) |
 | `modules/<m>/ui/menu-actions/` | `features/<f>/commands/` |
 | `modules/<m>/ui/themes/` | `domain/<entidade>/ui/themes/` |
@@ -275,12 +275,13 @@ Várias regras que continuam valendo foram escritas antes da estrutura nova e ci
 | `DIR-FE-023` | Lista mobile com `MobileListRow`, gaveta com `EntityDrawer`/`DrawerHeader` e mapa linha × painel junto da linha | `frontend/components.md` |
 | `DIR-FE-024` | Vínculos na gaveta: `EntityDrawer.Link` só desenha, o módulo de origem monta | `frontend/components.md` |
 | `DIR-FE-025` | Camadas de UI da feature | `frontend/structure.md` |
-| `DIR-FE-026` | Critério entre component, block e view | `frontend/structure.md` |
+| `DIR-FE-026` | Critério entre view, block e component | `frontend/structure.md` |
 | `DIR-FE-027` | Peças compartilhadas em `domain/*/ui` | `frontend/structure.md` |
 | `DIR-FE-028` | Composição entre features na UI por rota | `frontend/structure.md` |
-| `DIR-FE-029` | Views adaptativas: hook base comum e delta por viewport | `frontend/structure.md` |
+| `DIR-FE-029` | View adaptativa: hook base e delta só quando há diferença real | `frontend/structure.md` |
 | `DIR-FE-030` | `commands/` por superfície, com contexto montado no hook | `frontend/structure.md` |
 | `DIR-FE-031` | Globais agnósticos de domínio | `frontend/structure.md` |
+| `DIR-FE-032` | Fluxo de dados da UI: hook → view → block | `frontend/structure.md` |
 
 ### `DIR-TEST`
 

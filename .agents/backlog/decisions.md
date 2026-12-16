@@ -153,3 +153,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** Na gaveta, com confirmação, como as ações das outras listas; a linha só abre a gaveta.
 - **Por quê:** Todas as listas ficam iguais na mão do usuário (`DIR-FE-023`) e restaurar deixa de acontecer sem confirmação (`DIR-FE-015`).
 - **Impacto:** `DIR-FE-023`; itens de `DIR-FE-023` e `DIR-FE-015` em `wallets`, `cards` e `recurrences`.
+
+### [DEC-017] Hierarquia de UI depois do piloto: uma view, estado no block, fatias por seção
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** no piloto `wallets`, as views continuaram montando seções inteiras (o extrato do perfil ficou inline, com estado próprio) e a lista mobile foi duplicada entre `wallets-overview` e `archived-wallets`. Como deixar a hierarquia `view → blocks → components` inequívoca?
+- **Decisão:** (1) Uma feature tem no máximo uma view, direto em `view/` (não `views/<nome>/`). (2) A view só compõe blocks e diálogos, sem estado. (3) Estado de interface mora no block da seção; dados e comportamento vêm do hook da view, entregues em fatias por seção. (4) Peças quase iguais em features da mesma entidade viram uma peça parametrizada em `domain/*/ui`. (5) `messages.ts` é uma categoria aceita em `domain/*/ui`. (6) Sem diferença de dados entre viewports, o `AdaptiveConfig` usa o hook base direto. Anatomia de referência registrada em `frontend/structure.md`.
+- **Por quê:** As regras diziam o que cada camada pode, mas não como os dados fluem nem onde fica o estado visual; o piloto preencheu essas lacunas do jeito mais curto (tudo na view). Com o critério e uma referência concreta, a classificação deixa de depender de interpretação.
+- **Impacto:** `DIR-FE-025`, `DIR-FE-026`, `DIR-FE-027`, `DIR-FE-029`, nova `DIR-FE-032`; checagens novas em `check:rules`; etapas 1 e 6 do prompt de migração; checklist de revisão do checkpoint em `refactor/plan.md`; correção da UI do `wallets` (`refactor/wallets-ui-correction.prompt.md`).
