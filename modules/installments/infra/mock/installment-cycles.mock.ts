@@ -4,10 +4,12 @@ import {
     civilToLocalNoon,
     toCivilString,
 } from "@/lib/civil-date";
-import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
 import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
 import { failure, success, type Result } from "@/types/result.types";
-import { splitInstallmentAmounts } from "../../application/services/installment-schedule.calculator";
+import {
+    calculateInstallmentCycleHorizon,
+    splitInstallmentAmounts,
+} from "../../application/services/installment-schedule.calculator";
 import type { GetInstallmentByIdUseCase } from "../../application/use-cases/get-installment-by-id.use-case";
 import type {
     GetInstallmentCyclesInput,
@@ -40,29 +42,24 @@ export function generateMockInstallmentCycles(
     offset: number,
     today: Date
 ): InstallmentCyclesResult {
+    const horizon = calculateInstallmentCycleHorizon({
+        totalInstallments: installment.totalInstallments,
+        nextDueDate: installment.nextDueDate,
+        endsAt: installment.endsAt,
+        offset,
+        today,
+    });
     const parcels = buildParcels(installment, toCivilString(today));
-    const offsets = parcels.map((parcel) => yearOf(parcel) - today.getFullYear());
-    const first = offsets[0] ?? 0;
-    const last = offsets.at(-1) ?? 0;
-    const current = Math.min(Math.max(offset, first), last);
-    const year = today.getFullYear() + current;
 
-    const horizon: MacroHorizonInfo = {
-        label: String(year),
-        offset: current,
-        canPrev: current > first,
-        canNext: current < last,
-        prevOffset: Math.max(current - 1, first),
-        nextOffset: Math.min(current + 1, last),
-        hasPagination: first !== last,
+    return {
+        horizon,
+        cycles: parcels.filter(
+            (parcel) => parcel.dueDate >= horizon.from && parcel.dueDate <= horizon.to
+        ),
     };
-
-    return { horizon, cycles: parcels.filter((parcel) => yearOf(parcel) === year) };
 }
 
 type Parcel = CycleListItem & { dueDate: string };
-
-const yearOf = (parcel: Parcel) => Number(parcel.dueDate.slice(0, 4));
 
 function buildParcels(installment: InstallmentSummary, today: string): Parcel[] {
     const { totalInstallments: total, paidInstallments, endsAt, card } = installment;

@@ -14,10 +14,7 @@
       "modules/recurrences/application/use-cases/get-recurrence-cycles.use-case.ts",
       "modules/recurrences/infra/mock/recurrence-cycles.mock.ts",
       "modules/recurrences/ui/components/recurrence-wizard/steps/review.step.tsx",
-      "modules/recurrences/ui/hooks/use-recurrence-cycle-filters.ts",
-      "modules/wallets/ui/components/wallet-table/columns.tsx",
-      "modules/wallets/ui/views/wallet-profile/desktop/index.tsx",
-      "modules/wallets/ui/views/wallet-profile/mobile/index.tsx"
+      "modules/recurrences/ui/hooks/use-recurrence-cycle-filters.ts"
     ]
   },
   "DIR-ARQ-005/access-denied-without-warn": {
@@ -60,14 +57,7 @@
       "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
       "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
       "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
-      "modules/space/application/use-cases/get-acess.use-case.ts",
-      "modules/wallets/application/use-cases/archive-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/create-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/get-context-wallets.use-case.ts",
-      "modules/wallets/application/use-cases/get-wallet-by-id.use-case.ts",
-      "modules/wallets/application/use-cases/get-wallet-profile.use-case.ts",
-      "modules/wallets/application/use-cases/restore-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/update-wallet.use-case.ts"
+      "modules/space/application/use-cases/get-acess.use-case.ts"
     ]
   },
   "DIR-ARQ-008/write-use-case-without-spec": {
@@ -94,11 +84,7 @@
       "modules/space/application/use-cases/switch-context.use-case.ts",
       "modules/storage/application/use-cases/cleanup-stale-uploads.use-case.ts",
       "modules/storage/application/use-cases/confirm-upload.use-case.ts",
-      "modules/storage/application/use-cases/request-upload.use-case.ts",
-      "modules/wallets/application/use-cases/archive-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/create-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/restore-wallet.use-case.ts",
-      "modules/wallets/application/use-cases/update-wallet.use-case.ts"
+      "modules/storage/application/use-cases/request-upload.use-case.ts"
     ]
   },
   "DIR-ARQ-008/service-without-spec": {
@@ -163,9 +149,7 @@
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-amount/page.tsx",
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-deadlines/page.tsx",
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
-      "app/(private)/recurrences/[id]/page.tsx",
-      "app/(private)/wallets/@modal/(.)[id]/edit/page.tsx",
-      "app/(private)/wallets/@modal/(.)archived/page.tsx"
+      "app/(private)/recurrences/[id]/page.tsx"
     ]
   },
   "DIR-FE-003/page-manual-params": {
@@ -186,10 +170,7 @@
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-amount/page.tsx",
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-deadlines/page.tsx",
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
-      "app/(private)/recurrences/[id]/page.tsx",
-      "app/(private)/wallets/@modal/(.)[id]/edit/page.tsx",
-      "app/(private)/wallets/[id]/page.tsx",
-      "app/(private)/wallets/page.tsx"
+      "app/(private)/recurrences/[id]/page.tsx"
     ]
   },
   "DIR-FE-004/settimeout-outside-route-modal": {
@@ -211,11 +192,7 @@
       "modules/installments/ui/views/edit-installment-modal/hook.ts",
       "modules/operations/ui/views/operation-wizard-modal/hook.ts",
       "modules/recurrences/ui/views/create-recurrence-modal/hook.ts",
-      "modules/recurrences/ui/views/edit-recurrence-modal/hook.ts",
-      "modules/wallets/ui/views/archive-wallet-modal/hook.ts",
-      "modules/wallets/ui/views/create-wallet-modal/hook.ts",
-      "modules/wallets/ui/views/edit-wallet-modal/hook.ts",
-      "modules/wallets/ui/views/restore-wallet-modal/hook.ts"
+      "modules/recurrences/ui/views/edit-recurrence-modal/hook.ts"
     ]
   },
   "DIR-FE-004/modal-slot-in-subroute": {
@@ -224,9 +201,7 @@
       "app/(private)/cards/[id]/@modal/(.)adjust-deadlines/page.tsx",
       "app/(private)/cards/[id]/@modal/(.)adjust-limit/page.tsx",
       "app/(private)/cards/[id]/@modal/(.)edit/page.tsx",
-      "app/(private)/cards/[id]/@modal/default.tsx",
-      "app/(private)/wallets/[id]/@modal/(.)edit/page.tsx",
-      "app/(private)/wallets/[id]/@modal/default.tsx"
+      "app/(private)/cards/[id]/@modal/default.tsx"
     ]
   },
   "DIR-FE-006/views-shared-ts": {
@@ -287,11 +262,7 @@
       "modules/recurrences/ui/actions/create-recurrence.action.ts",
       "modules/recurrences/ui/actions/restore-recurrence.action.ts",
       "modules/recurrences/ui/actions/set-recurrence-active.action.ts",
-      "modules/recurrences/ui/actions/update-recurrence.action.ts",
-      "modules/wallets/ui/actions/archive-wallet.action.ts",
-      "modules/wallets/ui/actions/create-wallet.action.ts",
-      "modules/wallets/ui/actions/restore-wallet.action.ts",
-      "modules/wallets/ui/actions/update-wallet.action.ts"
+      "modules/recurrences/ui/actions/update-recurrence.action.ts"
     ]
   },
   "DIR-FE-010/schema-shape": {
@@ -307,8 +278,7 @@
       "modules/operations/ui/components/operation-wizard/steps/base/custody-step/index.tsx",
       "modules/operations/ui/components/operation-wizard/steps/base/details-step/desktop.step.tsx",
       "modules/operations/ui/components/operation-wizard/steps/base/details-step/mobile.steps.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/index.tsx",
-      "modules/wallets/ui/components/wallet-wizard/steps/basics.step.tsx"
+      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/index.tsx"
     ]
   },
   "DIR-FE-015/router-refresh": {
@@ -320,8 +290,7 @@
       "modules/operations/ui/views/operation-wizard-modal/hook.ts",
       "modules/recurrences/ui/components/archived-recurrences-list/index.tsx",
       "modules/recurrences/ui/views/recurrence-profile/desktop/hook.ts",
-      "modules/recurrences/ui/views/recurrence-profile/mobile/hook.ts",
-      "modules/wallets/ui/components/archived-wallets-list/index.tsx"
+      "modules/recurrences/ui/views/recurrence-profile/mobile/hook.ts"
     ]
   },
   "DIR-FE-015/archive-query-param": {
@@ -398,8 +367,21 @@
       "modules/cards/ui/components/archived-cards-list/index.tsx",
       "modules/categories/ui/components/category-tree/category-tree-item.tsx",
       "modules/categories/ui/components/category-tree/category-tree.tsx",
-      "modules/recurrences/ui/components/archived-recurrences-list/index.tsx",
-      "modules/wallets/ui/components/archived-wallets-list/index.tsx"
+      "modules/recurrences/ui/components/archived-recurrences-list/index.tsx"
+    ]
+  },
+  "DIR-ARQ-023/new-code-imports-legacy": {
+    "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
+    "refs": [
+      "features/wallet-profile/blocks/statement/desktop.tsx",
+      "features/wallet-profile/blocks/statement/mobile.tsx",
+      "features/wallet-profile/blocks/statement/types.ts",
+      "features/wallet-profile/commands/profile.ts",
+      "features/wallet-profile/factory.ts",
+      "features/wallet-profile/hooks/use-wallet-profile.ts",
+      "features/wallet-profile/schemas/wallet-profile-search-params.schema.ts",
+      "features/wallet-profile/view/desktop/hook.ts",
+      "features/wallet-profile/view/mobile/hook.ts"
     ]
   }
 }

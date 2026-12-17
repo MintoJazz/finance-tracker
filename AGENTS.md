@@ -10,12 +10,12 @@ Stack: Next.js 16 (App Router), React 19, TypeScript, Prisma 7, PostgreSQL, Zod 
 ## Estrutura do código
 
 - `domain/<entidade>/`: o que a entidade é — `models/` (Zod), `core/` (regra pura), `infra/` (repositórios, queries, `instances.ts`), `ui/` (peças reutilizáveis só por props).
-- `features/<feature>/`: o que o usuário faz, uma pasta por operação, tela ou capacidade — `factory.ts` (única porta de entrada), `use-cases/` (`make*`), `actions/`, `views/`, `blocks/`, `components/`, `hooks/`, `commands/`, `schemas/`.
+- `features/<feature>/`: o que o usuário faz, uma pasta por operação, tela ou capacidade — `factory.ts` (única porta de entrada), `use-cases/` (`make*`), `actions/`, `view/` (uma por feature, só composição), `blocks/` (seções com estado de interface), `components/` (peças só por props), `hooks/`, `commands/`, `schemas/`. Anatomia de referência no fim de `.agents/rules/frontend/structure.md`.
 - `app/`: rotas; compõe features (modais de outra feature abrem por rota `@modal`).
 - `modules/`: **legado em migração**. Não crie código novo aqui.
 - `types/`, `lib/` (puro), `lib/server/` (I/O), `components/` e `hooks/` (globais, sem vocabulário de domínio).
 
-Regras completas em `.agents/rules/architecture.md` (`DIR-ARQ-017` a `023`).
+Regras completas em `.agents/rules/architecture.md` (`DIR-ARQ-017` a `024`).
 
 ## Comandos
 
@@ -113,7 +113,7 @@ Regras de implementação apontam o fato que garantem com `Implementa: DIR-DOM-x
 
 ## Referência de estrutura
 
-Até o piloto (`wallets`) terminar, não existe módulo de referência na estrutura nova: siga as regras e os exemplos de `.agents/rules/backend/` e `frontend/structure.md`. Depois do piloto, `domain/wallets` e as features de carteira passam a ser a referência.
+`domain/wallets` e as features de carteira (`wallets-overview`, `wallet-profile`, `archived-wallets`, `create-wallet`, `update-wallet`, `archive-wallet`, `restore-wallet`) são a referência da estrutura nova, junto com as regras. O extrato de `wallet-profile` é o exemplo de leitura entre domínios; o saldo (`makeWalletQueries` ligado nas factories) é o exemplo da `DIR-ARQ-024`.
 Não copie a anatomia de `modules/*` para código novo: ela é legado.
 
 ## Aviso sobre legado

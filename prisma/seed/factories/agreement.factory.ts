@@ -11,7 +11,9 @@ export interface CycleRuleInput {
   frequency?: CycleFrequency;
   interval?: number;
   closingDay?: number | null;
+  closingMonth?: number | null;
   dueDay: number;
+  dueMonth?: number | null;
 }
 
 export interface AmountEntryInput {
@@ -84,7 +86,9 @@ export function buildAgreement(scope: ContextScope, input: AgreementInput) {
           create: input.rules.map((rule) => ({
             effectiveFrom: civilToUtcDate(rule.effectiveFrom),
             closingDay: rule.closingDay ?? null,
+            closingMonth: rule.closingMonth ?? null,
             dueDay: rule.dueDay,
+            dueMonth: rule.dueMonth ?? null,
           })),
         },
         amountEntries: { create: buildInitialAmounts(input) },

@@ -1,36 +1,37 @@
-import { WalletFactory } from "@/modules/wallets/infra/factories/wallet.factory";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { redirect } from "next/navigation";
 import { ArchivedPageLayout } from "@/components/archived/archived-page-layout";
-import { ArchivedWalletsList } from "@/modules/wallets/ui/components/archived-wallets-list";
 import { ErrorView } from "@/components/error-view";
+import { listArchivedWallets } from "@/features/archived-wallets/factory";
+import { ViewContainer } from "@/components/adaptive";
+import { ArchivedWalletsConfig } from "@/features/archived-wallets/view";
+import { getDeviceViewport } from "@/lib/device";
+import { getSession } from "@/lib/server/session";
 
 export default async function ArchivedWalletsPage() {
-  const session = await SessionHandler.getSession();
+  const session = await getSession();
   if (!session) redirect("/login");
 
-  const useCase = WalletFactory.makeGetContextWalletsUseCase();
-  const { success, data, error } = await useCase.execute({
-    session,
-    pageRequest: { page: 1, pageSize: 50 },
-    filter: { archivedOnly: true },
-  });
-
-  if (!success || !data) {
+  const result = await listArchivedWallets(session, { page: 1, pageSize: 50 });
+  if (!result.success) {
+    console.error("[ArchivedWalletsPage] Falha ao carregar carteiras arquivadas:", result.error);
     return (
       <ArchivedPageLayout title="Carteiras Arquivadas" backHref="/wallets">
-        <ErrorView title="Erro ao carregar carteiras" error={error ?? "Não foi possível carregar as carteiras arquivadas."} />
+        <ErrorView title="Erro ao carregar carteiras" error={result.error} />
       </ArchivedPageLayout>
     );
   }
 
+  const initialViewport = await getDeviceViewport();
   return (
     <ArchivedPageLayout
       title="Carteiras Arquivadas"
-      description="Gerencie e recupere suas carteiras arquivadas."
-      backHref="/wallets"
+      description="Gerencie e recupere suas carteiras arquivadas." backHref="/wallets"
     >
-      <ArchivedWalletsList initialItems={data.data} />
+      <ViewContainer
+        initialViewport={initialViewport}
+        data={result.data.data}
+        {...ArchivedWalletsConfig}
+      />
     </ArchivedPageLayout>
   );
 }

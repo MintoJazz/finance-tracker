@@ -20,6 +20,28 @@ export function createCycleColumns(
 ): ColumnDef<CycleListItem>[] {
     return [
         {
+            id: "dueDate",
+            header: "Vencimento",
+            cell: ({ row }) => {
+                const item = row.original;
+                return (
+                    <div className="flex flex-col items-start gap-0.5 min-w-0 py-0.5">
+                        <span
+                            className={cn(
+                                "truncate tabular-nums",
+                                item.status === "OVERDUE"
+                                    ? STATUS_TEXT_TONE_CLASSES.danger
+                                    : ""
+                            )}
+                        >
+                            {item.dueDate ? `${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
+                        </span>
+                        <CycleStatusPill item={item} settlementLabels={settlementLabels} />
+                    </div>
+                );
+            },
+        },
+        {
             id: "cycle",
             header: titleHeader,
             cell: ({ row }) => {
@@ -45,28 +67,6 @@ export function createCycleColumns(
                             </span>
                             <AccountLinksInline links={item.links} />
                         </div>
-                    </div>
-                );
-            },
-        },
-        {
-            id: "status",
-            header: "Situação",
-            cell: ({ row }) => {
-                const item = row.original;
-                return (
-                    <div className="flex flex-col items-start gap-0.5 min-w-0 py-0.5">
-                        <CycleStatusPill item={item} settlementLabels={settlementLabels} />
-                        <span
-                            className={cn(
-                                "truncate text-xs tabular-nums",
-                                item.status === "OVERDUE"
-                                    ? STATUS_TEXT_TONE_CLASSES.danger
-                                    : "text-muted-foreground"
-                            )}
-                        >
-                            {item.dueDate ? `Venc. ${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
-                        </span>
                     </div>
                 );
             },

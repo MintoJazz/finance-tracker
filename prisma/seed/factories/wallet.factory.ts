@@ -7,7 +7,11 @@ import type { ContextScope } from "./types";
 export interface WalletInput {
   name: string;
   type?: BalanceType;
-  isArchived?: boolean;
+  /**
+   * Instante do arquivamento. A carteira nasce ativa, para receber o histórico; quem arquiva é o
+   * módulo `archive-balances`. Sem data, ele usa o dia seguinte ao último lançamento.
+   */
+  archivedAt?: string;
   createdAt?: string;
   initialBalance?: {
     amount: number;
@@ -22,7 +26,6 @@ export function buildWallet(scope: ContextScope, input: WalletInput) {
     name: input.name,
     balanceType: input.type ?? BalanceType.WALLET,
     createdAt: input.createdAt ? new Date(input.createdAt) : undefined,
-    removedAt: input.isArchived ? new Date() : null,
   };
 }
 
@@ -40,7 +43,7 @@ export async function createWallet(prisma: SeedPrisma, scope: ContextScope, inpu
     });
   }
 
-  return wallet;
+  return { ...wallet, archivedAt: input.archivedAt };
 }
 
 export async function createWallets(

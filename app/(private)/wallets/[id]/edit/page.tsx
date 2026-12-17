@@ -1,4 +1,4 @@
-import EditWalletModalPage from "../../@modal/(.)[id]/edit/page";
+import EditWalletModalPage from "../../@modal/(...)wallets/[id]/edit/page";
 import WalletProfilePage from "../page";
 
 interface Props {

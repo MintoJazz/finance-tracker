@@ -125,11 +125,12 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
   {
     rule: "DIR-DB-016",
     id: "months-only-yearly",
-    description: "dueMonth e closingMonth só são preenchidos em Agreement YEARLY",
+    description: "dueMonth é obrigatório em Agreement YEARLY; dueMonth e closingMonth são NULL nas demais frequências",
     sql: `
       SELECT 'cycleRule:' || r.id AS ref
       FROM "CycleRule" r JOIN "Agreement" a ON a."balanceId" = r."agreementId"
-      WHERE a.frequency <> 'YEARLY' AND (r."dueMonth" IS NOT NULL OR r."closingMonth" IS NOT NULL)`,
+      WHERE (a.frequency <> 'YEARLY' AND (r."dueMonth" IS NOT NULL OR r."closingMonth" IS NOT NULL))
+         OR (a.frequency = 'YEARLY' AND r."dueMonth" IS NULL)`,
   },
   {
     rule: "DIR-DB-019",

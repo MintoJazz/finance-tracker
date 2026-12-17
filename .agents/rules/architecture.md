@@ -17,9 +17,9 @@ Nível: **organização geral do código**: onde cada coisa mora, quem pode depe
 ## [DIR-ARQ-018] Direção de dependência entre camadas
 
 - **Escopo:** `domain/**`, `features/**`, `app/**`
-- **Invariante:** As dependências seguem um sentido só. Dentro da feature: `actions/` e Server Pages → `factory.ts` → `use-cases/` → `domain/*/core` e `domain/*/models`. Só `factory.ts` importa `domain/*/infra`. No domain: `infra` → `core` → `models`; `ui` → `models` e `core`. `domain/*` nunca importa `features/*`. `domain/A` só importa `domain/B` com `import type` de `models/`.
+- **Invariante:** As dependências seguem um sentido só. Dentro da feature: `actions/` e Server Pages → `factory.ts` → `use-cases/` → `domain/*/core` e `domain/*/models`. Só `factory.ts` importa `domain/*/infra`. No domain: `infra` → `core` → `models`; `ui` → `models` e `core`. `domain/*` nunca importa `features/*`. `domain/A` só importa `domain/B` com `import type` de `models/`. Exceção até o módulo consumidor migrar: `modules/*/infra/factories/**` pode importar `domain/*/infra/instances.ts` (e só ele).
 - **Gatilho (WHEN):** Ao adicionar um import entre arquivos de `domain/`, `features/` ou `app/`.
-- **Ação obrigatória (THEN):** Respeitar o sentido acima. Quando uma feature precisa de dados de duas entidades, juntar as instâncias na `factory.ts` da feature.
+- **Ação obrigatória (THEN):** Respeitar o sentido acima. Quando uma feature precisa de dados de duas entidades, juntar as instâncias na `factory.ts` da feature. Quando o dado de outro domínio vem dentro do resumo da entidade, ver `DIR-ARQ-024`.
 - **Antipadrão (NEVER):** Importar `domain/*/infra` em use case, action, page ou componente; importar `features/*` em `domain/*`; importar `infra/` de outro domínio dentro de um domínio.
 - **Por quê:** Mantém a regra de negócio testável sem banco nem framework, e faz da factory o único lugar onde as peças se conectam.
 - **Verificação:** lint de fronteira (`no-restricted-imports` ou `eslint-plugin-boundaries`) e `check:rules` (fase 0).
@@ -77,7 +77,7 @@ Nível: **organização geral do código**: onde cada coisa mora, quem pode depe
 ## [DIR-ARQ-023] Convivência com o legado durante a migração
 
 - **Escopo:** `modules/**`, `domain/**`, `features/**`, `scripts/check-rules/allowlist.json`
-- **Invariante:** `modules/**` segue as regras gerais desta pasta mais `legacy/modules.md`; as regras que dependem da estrutura nova (`DIR-ARQ-017` a `020`, `DIR-APP-001`, `DIR-APP-005`, `DIR-INFRA-003`, `DIR-TRP-001`, `DIR-TRP-002`, `DIR-FE-025` a `031`, `DIR-TEST-001`) não se aplicam a ele. Código legado pode importar de `domain/` e `features/` (pelas portas públicas). Código novo só importa de `modules/**` por arestas registradas na allowlist de `check:rules`, que só encolhe.
+- **Invariante:** `modules/**` segue as regras gerais desta pasta mais `legacy/modules.md`; as regras que dependem da estrutura nova (`DIR-ARQ-017` a `020`, `DIR-APP-001`, `DIR-APP-005`, `DIR-INFRA-003`, `DIR-TRP-001`, `DIR-TRP-002`, `DIR-FE-025` a `031`, `DIR-TEST-001`) não se aplicam a ele. Código legado pode importar de `domain/` e `features/` (pelas portas públicas: factory, `domain/*/models`, `domain/*/core`, `domain/*/ui` e actions; `DEC-020`). Código novo só importa de `modules/**` por arestas registradas na allowlist de `check:rules`, que só encolhe. Exceção até o módulo consumidor migrar: `modules/*/infra/factories/**` pode importar `domain/*/infra/instances.ts` (e só ele).
 - **Gatilho (WHEN):** Ao migrar um módulo ou quando código novo precisa de algo que ainda está em `modules/`.
 - **Ação obrigatória (THEN):** Registrar a aresta temporária na allowlist com o módulo de destino e removê-la quando esse módulo migrar. Ao concluir a migração de um módulo, apagar sua pasta em `modules/` e fechar seus itens em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Antipadrão (NEVER):** Copiar padrões de `modules/` para código novo; criar aresta nova de código novo para `modules/` sem registrá-la; deixar um módulo meio migrado (parte em `modules/`, parte em `domain/`/`features/`) ao fim da sua pipeline.
@@ -86,17 +86,30 @@ Nível: **organização geral do código**: onde cada coisa mora, quem pode depe
 - **Status:** confirmada
 - **Origem:** Planejamento da refatoração (12/2026), `DEC-011`
 
+## [DIR-ARQ-024] Dado derivado de outro domínio
+
+- **Escopo:** `domain/*/infra/**`, `features/*/factory.ts`, `lib/server/**`
+- **Invariante:** Um dado que um domínio calcula e outro exibe (saldo de carteira e de cartão pela soma do razão, contagem de itens, último uso) tem um dono só: o domínio que guarda os registros de onde ele sai. O consumidor declara, na própria infra, o tipo da função de que precisa (ex.: `SumByBalance`) e a recebe por injeção; o `instances.ts` dele expõe um construtor (`makeWalletQueries(sumByBalance)`) em vez de importar o outro domínio. A ligação acontece na `factory.ts` da feature, como em qualquer leitura entre domínios.
+- **Exceção:** estado derivado que precisa ser filtrado no banco. A situação do ciclo depende das somas do razão e dos valores previstos, então `domain/cycles/infra` lê essas tabelas direto, sem importar a infra de outro domínio (`DEC-019`).
+- **Gatilho (WHEN):** Ao montar um resumo ou detalhe que mostra um valor calculado a partir de tabelas de outro domínio, ou ao pensar em criar uma pasta compartilhada em `lib/server/` para uma regra de negócio.
+- **Ação obrigatória (THEN):** (1) Identificar o domínio dono pelos registros de origem. (2) Pôr a leitura na infra dele e expor pelo `instances.ts` dele. (3) No consumidor, tipar a dependência na própria infra e ligar na factory. (4) Antes de propor qualquer outro lugar, conferir no código se o valor precisa entrar na consulta do consumidor (ordenar, filtrar ou paginar por ele). Se precisar, abrir uma decisão em `decisions.md` antes de implementar.
+- **Antipadrão (NEVER):** `domain/A/infra` importando `domain/B/infra` ou `modules/B`; criar `lib/server/<conceito de negócio>/` para dividir uma leitura entre domínios; duplicar a consulta no consumidor; justificar um lugar compartilhado com uma necessidade (ordenar por saldo) que o código não tem.
+- **Por quê:** `lib/server/` é para primitivas sem dono no negócio (sessão, transação, cliente do banco). Uma regra do razão ali perde o dono, e cada consumidor passa a poder mudá-la. Com o dono no domínio e a ligação na factory, a regra fica num lugar só e a direção de dependência não muda.
+- **Verificação:** `check:rules`: `domain/*/infra/instances.ts` não importa outro `domain/*/infra` nem `modules/**`; `lib/server/**` não importa `domain/*/infra`.
+- **Status:** confirmada
+- **Origem:** retrospectiva do piloto `wallets` (12/2026), `DEC-018`
+
 ---
 
 ## [DIR-ARQ-002] Separação de datas por natureza (instantes vs. datas civis)
 
-- **Escopo:** `lib/formatters.ts`, `modules/*/models/`, `modules/*/application/`, `modules/*/infra/mappers/`, `modules/*/ui/`
+- **Escopo:** `lib/formatters.ts`, `domain/*/models/**`, `domain/*/infra/mappers/**`, `domain/*/ui/**`, `features/**`; e, enquanto existirem, `modules/*/models/`, `modules/*/application/`, `modules/*/infra/mappers/`, `modules/*/ui/`.
 - **Invariante:** Instantes reais (`createdAt`, `removedAt`) trafegam como `Date` e são formatados com `formatInstant(Date)`; datas civis (`dueDate`, `competanceDate`, `date`, `startsAt`, `endsAt`, `effectiveAt`, `effectiveFrom`, `nextDueDate`, `closingDate`, `settlementDate`, `birthDate`, `from`/`to`, `lastActivityAt` derivado de `dueDate`) trafegam como string `"YYYY-MM-DD"`, convertem para `Date` apenas na fronteira do Prisma e em calculadoras puras, e são formatadas com `formatCivilDate(string)`. _(Regime: código novo obrigatório, legado em catraca — mais de 5 módulos violam.)_
 - **Gatilho (WHEN):** Ao modelar, validar, mapear, comparar ou exibir qualquer campo de data em schemas, DTOs, mappers, use cases ou UI.
 - **Ação obrigatória (THEN):** Usar `Date` + `formatInstant` para instantes e string `"YYYY-MM-DD"` + `formatCivilDate` para datas civis, concentrando conversões Prisma/string nos helpers compartilhados da `infra`.
 - **Antipadrão (NEVER):** Trafegar datas civis como `Date` entre camadas, usar `new Date("YYYY-MM-DD")` em lógica/UI ou aplicar normalização UTC (`toCivilDate`) em instantes reais.
 - **Por quê:** Impede deslocamentos silenciosos de fuso horário (UTC vs. UTC-3) em datas financeiras e permite que o TypeScript barre a mistura entre instantes e datas de calendário.
-- **Legado que viola:** `lib`, `wallets`, `recurrences`, `auth`, `categories`, `cycles`, `installments`, `agreements` — ver a seção `DIR-ARQ-002` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `lib`, `recurrences`, `auth`, `categories`, `cycles`, `installments`, `agreements` — ver a seção `DIR-ARQ-002` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules + revisão — `DIR-ARQ-002/format-date-deprecated`; `new Date(arg)` fica em revisão (uso legítimo nas fronteiras). Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B22)

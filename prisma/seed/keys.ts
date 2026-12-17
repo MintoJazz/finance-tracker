@@ -49,7 +49,12 @@ export const ANA_AGREEMENTS = key<
     Agreement
   >
 >("ana.agreements");
-export const ANA_CREDIT_CARDS = key<{ cartaoUltravioleta: CreditCard }>("ana.creditCards");
+export const ANA_CREDIT_CARDS = key<
+  Record<
+    "cartaoUltravioleta" | "cartaoItau" | "cartaoXp" | "cartaoC6" | "cartaoInter",
+    CreditCard
+  >
+>("ana.creditCards");
 
 export const BRUNO = key<UserSeed<"inter" | "picPay">>("users.bruno");
 export const CARLA = key<UserSeed<"santander" | "c6" | "dinheiro">>("users.carla");

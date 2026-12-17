@@ -9,14 +9,14 @@ import {
 } from "@/prisma/generated/prisma/models";
 import { PageRequest, Page } from "@/types/pagination.types";
 import type { IBalanceAmountQueries } from "@/modules/movements/application/interfaces/balance-amount-queries.interface";
-import { BalanceAmountPrismaQueries } from "@/modules/movements/infra/repositories/balance-amount-prisma.queries";
+import { balanceAmountQueries } from "@/domain/movements/infra/instances";
 import { CardMapper, type CardRow } from "../mappers/card.mapper";
 import { CardSummary } from "@/modules/cards/models/card.schema";
 import { CardDetails } from "@/modules/cards/models/card-details.schema";
 
 export class CardPrismaQueries implements ICardQueries {
     constructor(
-        private readonly amountQueries: IBalanceAmountQueries = new BalanceAmountPrismaQueries()
+        private readonly amountQueries: IBalanceAmountQueries = balanceAmountQueries
     ) {}
 
     private static readonly include = {

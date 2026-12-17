@@ -4,7 +4,8 @@ import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get
 import { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface";
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import { WalletPrismaQueries } from "@/modules/wallets/infra/repositories/wallet-prisma.queries";
+import { balanceAmountQueries } from "@/domain/movements/infra/instances";
+import { makeWalletQueries } from "@/domain/wallets/infra/instances";
 import { CardPrismaQueries } from "@/modules/cards/infra/repositories/card-prisma.queries";
 import {
     ICardLookupProvider,
@@ -18,6 +19,8 @@ import { MovementStatementFetcher } from "../fetchers/movement-statement.fetcher
 import { WalletStatementPrismaQueries } from "../repositories/wallet-statement-prisma.queries";
 import { CardStatementPrismaQueries } from "../repositories/card-statement-prisma.queries";
 
+const walletQueries = makeWalletQueries(balanceAmountQueries.sumByBalance);
+
 export class MovementFactory {
     private static readonly statementFetcher = new MovementStatementFetcher();
     private static readonly periodFetcher = new CyclePeriodPrismaFetcher(prisma);
@@ -30,7 +33,7 @@ export class MovementFactory {
     private static readonly spaceAccessProvider: ISpaceAccessProvider =
         new GetSpaceAccessUseCase(this.memberRepository);
     private static readonly walletLookupProvider: IWalletLookupProvider =
-        new WalletPrismaQueries();
+        walletQueries;
     private static readonly cardLookupProvider: ICardLookupProvider =
         new CardPrismaQueries();
 

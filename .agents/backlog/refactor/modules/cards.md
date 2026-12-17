@@ -8,6 +8,10 @@
 
 - A mapear na etapa 1.
 
+## Saldo
+
+- A soma do razão já está em `domain/movements/infra` (`balanceAmountQueries`, `DEC-018`). Na migração, o saldo segue a `DIR-ARQ-024`: `domain/cards/infra` declara `SumByBalance`, expõe `makeCardQueries(sumByBalance)` e a `factory.ts` da feature liga.
+
 ## Pipeline
 
 - [ ] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
@@ -102,3 +106,12 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 ### DIR-FE-023 — Lista mobile com `MobileListRow`, gaveta com `EntityDrawer`/`DrawerHeader` e mapa linha × painel
 
 - [ ] listas de arquivados (`archived-*-list/index.tsx`) com `ListItem` e botão de restaurar na própria linha. Restaurar vai para a gaveta, com confirmação (`DEC-016`). _(item compartilhado com `cards`, `wallets`, `recurrences`)_
+
+## Recebido de `cycles`
+
+Movidos na migração de `cycles` (só o cartão usa); migram para `features/` com este módulo: `get-cycle-detail` (use case, spec e action), o make na `card.factory.ts` e `ui/views/cycle-statement/` (hooks e seção de lançamentos). O bloco visual está em `domain/cycles/ui/blocks/cycle-statement`.
+
+- [ ] `DIR-FE-007`: paginação sem `safeParse` em `use-cycle-movements-paginated.ts`
+- [ ] `DIR-FE-008`: validação manual em `get-cycle-detail.action.ts`
+- [ ] `DIR-FE-019`: nova busca ao abrir com página ou filtros na URL (a página precisa validar e repassar)
+- [ ] Seed da fatura: aberta na data atual, vencida, parcial, paga, vazia, mais de uma página, cartão arquivado, primeiro e último ciclo (datas relativas ao dia da carga)

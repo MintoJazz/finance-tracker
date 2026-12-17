@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { ViewContainer } from "@/components/adaptive";
-import { CreateWalletModalConfig } from "@/modules/wallets/ui/views/create-wallet-modal";
 import { getDeviceViewport } from "@/lib/device";
+import { getSession } from "@/lib/server/session";
+import { CreateWalletModalConfig } from "@/features/create-wallet/view";
 
 export default async function CreateWalletModalPage() {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) redirect("/login");
 
     const initialViewport = await getDeviceViewport();

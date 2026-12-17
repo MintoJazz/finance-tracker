@@ -19,7 +19,7 @@ Itens marcados **(bloqueia o piloto)** precisam estar prontos antes de começar 
 
 - [ ] **BUG-003:** `FriendshipEdge` declarado no schema sem migração (`../bugs.md`). Ao resolver, reativar as checagens `DIR-DB-033` e `DIR-DB-036` em `prisma/invariants/`.
 - [x] **BUG-004:** acesso ao espaço não confere a situação do membro (`../bugs.md`). Corrigido na regra nova de `domain/space/core` e no legado.
-- [ ] **Divergência de saldo no perfil da carteira** (pode ser resolvida na etapa 2 do piloto, já que é de `wallets`): `wallet-profile/desktop/index.tsx` lê `profile.currentBalance` e `mobile/index.tsx` lê `profile.amount`. Descobrir qual campo é o certo e alinhar.
+- [x] **Divergência de saldo no perfil da carteira**: já não existia no código quando o piloto começou (as duas views liam `profile.amount`); na migração, o saldo passou a ser desenhado por um block único, `features/wallet-profile/blocks/wallet-profile-card.tsx`.
 
 ## 3. Primitivas compartilhadas (`DIR-ARQ-021`)
 

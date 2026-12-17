@@ -56,7 +56,7 @@ Prefixo `DIR-CORE` (as regras de negócio usam `DIR-DOM`).
 
 ## [DIR-ARQ-013] Projeção de leitura por contexto no backend (View Model para componentes canônicos)
 
-- **Escopo:** `modules/*/application/use-cases/`, `modules/*/application/interfaces/*-queries.interface.ts`, `modules/*/infra/repositories/*-prisma.queries.ts`, `modules/*/infra/fetchers/`, `modules/*/infra/mappers/`
+- **Escopo:** `features/*/use-cases/**`, `domain/*/infra/{repositories,mappers,fetchers}/**` e, enquanto existirem, `modules/*/application/use-cases/`, `modules/*/application/interfaces/*-queries.interface.ts`, `modules/*/infra/repositories/*-prisma.queries.ts`, `modules/*/infra/fetchers/`, `modules/*/infra/mappers/`.
 - **Invariante:** Leituras que alimentam componentes canônicos de domínio (`DIR-FE-022`) são servidas por use case, `*Queries` (com porta própria na aplicação) e mapper de projeção próprios do contexto, devolvendo o contrato já traduzido na perspectiva da conta. O contrato é semântico, não visual: carrega o significado (natureza, rótulo no vocabulário do contexto, efeito sobre o saldo ou a dívida, se é favorável, relação com as outras contas) e nunca cor, ícone, rota ou prefixo de texto decididos para a tela (ícone e cor cadastrados pelo usuário são dado da entidade e viajam na `EntityOption`, `DIR-ARQ-015`) — nunca uma rota única delegando `scope` para a UI. A mecânica de busca comum fica num fetcher interno da `infra/`, sem porta, que não conhece contexto (recebe a busca declarada pela `*Queries`), devolve linhas cruas e nunca é chamado pela aplicação; cada `*Queries` projeta essas linhas com o mapper do seu contexto (composição, nunca herança). _(Regime: código novo obrigatório, legado em catraca.)_
 - **Propriedade da query:**
   - **Módulo transversal** (ex.: `modules/movements`): quando todos os contextos leem a mesma estrutura física de tabela/fundação de query (`MovementStatementFetcher`, compartilhado por `WalletStatementPrismaQueries` e `CardStatementPrismaQueries`), cada `*Queries` declarando a própria busca (`StatementSearch`: base de data e filtros por tipo) e o mapper com a própria tabela de tipos, internamente na `infra/`.
@@ -73,7 +73,7 @@ Prefixo `DIR-CORE` (as regras de negócio usam `DIR-DOM`).
 
 ## [DIR-ARQ-015] Leitura de entidade: identidade comum (`EntityOption`) e dois níveis (`XSummary` → `XDetails`)
 
-- **Escopo:** `types/entity.types.ts`, `modules/*/models/`, `modules/*/application/interfaces/*-queries.interface.ts`, `modules/*/infra/repositories/*-prisma.queries.ts`, `modules/*/infra/mappers/`
+- **Escopo:** `types/entity.types.ts`, `domain/*/models/**`, `domain/*/infra/repositories/*-prisma.queries.ts`, `domain/*/infra/mappers/**`; e, enquanto existirem, `modules/*/models/`, `modules/*/application/interfaces/*-queries.interface.ts`, `modules/*/infra/repositories/*-prisma.queries.ts`, `modules/*/infra/mappers/`.
 - **Invariante:** Toda entidade de domínio é lida por uma identidade comum a todas, `EntityOption`, e por no máximo dois níveis próprios, com nomes fixos. Cada formato estende o anterior: acrescenta campos, nunca renomeia nem remove. _(Regime: código novo obrigatório, legado em catraca.)_
 
   | Formato | Pergunta que responde | Conteúdo | Quem usa |
@@ -108,7 +108,7 @@ Prefixo `DIR-CORE` (as regras de negócio usam `DIR-DOM`).
 
 ## [DIR-ARQ-016] Referência a outra entidade é sempre uma `EntityOption`, dentro do item de origem
 
-- **Escopo:** `modules/*/models/`, `modules/*/infra/repositories/*-prisma.queries.ts`, `modules/*/infra/mappers/`
+- **Escopo:** `domain/*/models/**`, `domain/*/infra/repositories/*-prisma.queries.ts`, `domain/*/infra/mappers/**` e, enquanto existirem, `modules/*/models/`, `modules/*/infra/repositories/*-prisma.queries.ts`, `modules/*/infra/mappers/`.
 - **Invariante:** Quando um item aponta para outra entidade, ele carrega a `EntityOption` dela (`DIR-ARQ-015`), nunca o `XSummary` nem um formato próprio. A referência não é um nível: os níveis dizem quanto se sabe **de uma** entidade; a referência liga **duas**. Pertence ao contrato da origem, é derivada do que já está gravado e o destino não sabe que é referenciado. _(Regime: código novo obrigatório, legado em catraca.)_
 - **Duas formas:**
   - **Campo nomeado**, quando a origem é uma entidade (`XSummary`) e o tipo do destino é sempre o mesmo: campo com o nome do papel, do tipo `EntityOption` (ou `SubcategoryOption`), nulo quando não houver. O significado está no nome do campo.

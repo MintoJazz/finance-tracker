@@ -23,11 +23,24 @@ As 8 etapas estão em cada `modules/<módulo>.md`. Prompt para o agente executar
 3. **Domain:** `models/`, `core/`, `infra/` com `instances.ts`.
 4. **Aplicação:** `make*`, helper de acesso, `runInTransaction`, `factory.ts` por feature, specs em Vitest.
 5. **Transporte:** actions e pages só pela factory.
-6. **UI:** views, blocks, components, hooks, `commands/`; desktop/mobile com hook base + delta; modais por rota.
+6. **UI:** `view/` só de composição, blocks com o estado de interface das seções, components só por props, hook base com fatias por seção; peças comuns entre features no domain; modais por rota. Molde em `.agents/rules/frontend/structure.md` ("Referência: anatomia de uma feature de tela").
 7. **Fechamento:** apagar `modules/<m>`, limpar allowlists, fechar a dívida legada do módulo.
 8. **Validação:** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed`, telas em desktop e mobile.
 
 Um módulo está **pronto** quando as 8 etapas estão marcadas, a pasta em `modules/` não existe mais e a seção "Dívida legada a fechar" está toda marcada.
+
+### O que revisar no checkpoint da etapa 1
+
+O mapa é o ponto mais barato para corrigir o desenho. Antes de aprovar, confira:
+
+- **Features:** cada uma é uma tela, uma operação com formulário, uma operação só de confirmação ou uma capacidade. Nada de feature agrupando várias telas.
+- **Árvore de UI de cada tela**, no formato da anatomia de referência:
+  - a `view/` lista só blocks e diálogos; se aparecer um título de seção, uma busca ou uma lista direto na view, falta um block;
+  - cada block corresponde a uma seção que você reconhece na tela, e o estado de interface dela (gaveta, seleção, aba) está no block, não no hook;
+  - `desktop/hook.ts` e `mobile/hook.ts` só aparecem quando há diferença de dados (paginação × rolagem infinita).
+- **Comparação entre features:** peças com a mesma composição em duas features (duas listas, dois cards) estão marcadas para virar uma só no domain.
+- **Dados de outro domínio:** todo dado de outro domínio tem dono e ponto de ligação na tabela, e nenhuma pasta nova em `lib/server/` carrega regra de negócio (`DIR-ARQ-024`).
+- **Dúvidas:** cada uma tem uma proposta; aprove, corrija ou decida.
 
 Para módulos fornecedores (`cycles`, `movements`), o grosso do trabalho é a etapa 3: os use cases de leitura viram parte das features de tela que os usam, ou features de capacidade (`DIR-APP-006`).
 

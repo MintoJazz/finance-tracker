@@ -4,7 +4,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 
 ## [DIR-FE-016] Centralização de temas e rótulos de status
 
-- **Escopo:** `modules/<modulo>/ui/themes/**` e componentes que exibem badges/estados de domínio.
+- **Escopo:** `domain/*/ui/themes/**`, `features/**` e componentes que exibem badges/estados de domínio; e, enquanto existirem, `modules/<modulo>/ui/themes/**`.
 - **Invariante:** O estado genérico de arquivamento usa componente/estilo global; qualquer módulo com status próprios de domínio (ou sub-entidades, como ciclos) centraliza rótulos, classes de cor e ícones em arquivos dentro de `ui/themes/`, sem cores de status inline.
 - **Gatilho (WHEN):** Ao exibir badges, rótulos ou cores de status/estado (incluindo arquivamento ou estados de sub-entidades) em qualquer view ou componente.
 - **Ação obrigatória (THEN):** Reutilizar o componente/estilo global para estado arquivado (`ArchivedBadge`, `components/archived/archived-badge.tsx`). Para módulos com 2 ou mais status de domínio (ou sub-entidades com estados próprios), declarar os mapas de rótulos, cores e ícones em `ui/themes/` (nome de arquivo livre conforme a granularidade do módulo) e consumi-los via badge/componente dedicado.
@@ -20,14 +20,14 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 
 ## [DIR-FE-017] Formatação via helpers globais e extração de estado derivado
 
-- **Escopo:** `modules/<modulo>/ui/**` (views, componentes e helpers de formatação/estado).
+- **Escopo:** `features/**`, `domain/*/ui/**` e, enquanto existirem, `modules/<modulo>/ui/**` (views, componentes e helpers de formatação/estado).
 - **Invariante:** Dinheiro e datas usam sempre os formatadores globais (`AmountSpan`/`formatMoney`, e `formatCivilDate`/`formatInstant` conforme `DIR-ARQ-002`), nunca `Intl` ou `date-fns` diretamente em views/componentes; formatações de regra de negócio e cálculos de estado derivado vivem em funções puras dedicadas.
 - **Primitiva:** `formatCivilDate` e `formatInstant` em `lib/formatters.ts`.
 - **Gatilho (WHEN):** Ao formatar valores monetários, datas ou calcular estados derivados para exibição na UI.
 - **Ação obrigatória (THEN):** Usar `AmountSpan`/`formatMoney` para valores monetários e `formatCivilDate`/`formatInstant` de `lib/formatters.ts` alinhados a `DIR-ARQ-002`. Extrair formatações específicas de domínio (ex.: `formatRecurrenceDue`) e cálculos de estado derivado (ex.: `getRecurrenceStatus`) para funções puras fora do JSX.
 - **Antipadrão (NEVER):** Chamar `Intl.NumberFormat`/`Intl.DateTimeFormat` ou `date-fns` (`format` + `ptBR`) diretamente em views/componentes; embutir condicionais de estado derivado inline no JSX.
 - **Por quê:** Garante locale, fuso e formatação consistentes em toda a aplicação, reforça `DIR-ARQ-002` na camada de UI e facilita testar regras de estado derivado isoladamente.
-- **Legado que viola:** `wallets`, `recurrences`, `categories`, `installments`, `movements`, `cards` — ver a seção `DIR-FE-017` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `recurrences`, `categories`, `installments`, `movements`, `cards` — ver a seção `DIR-FE-017` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** check:rules + revisão — `DIR-FE-017/date-fns-in-ui`; estado derivado em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
@@ -37,7 +37,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 
 ## [DIR-FE-021] Componentes canônicos orientados a contrato de apresentação (sem `scope` nem `switch` de contexto)
 
-- **Escopo:** `modules/*/ui/components/**` e `modules/*/ui/themes/**` (componentes compartilhados entre módulos).
+- **Escopo:** `domain/*/ui/{components,themes}/**` e, enquanto existirem, `modules/*/ui/components/**` e `modules/*/ui/themes/**` (componentes compartilhados entre módulos).
 - **Invariante:** Componentes canônicos reutilizados entre contextos consomem um contrato semântico fechado (projetado no backend conforme `DIR-ARQ-013`), traduzido em aparência por mapas fixos em `ui/themes/` que leem só valores semânticos, e não recebem `scope` nem ramificam por tipo de entidade ou contexto (`if (scope === ...)` / `switch` por contexto). _(Regime: código novo obrigatório, legado em catraca.)_
 - **Gatilho (WHEN):** Ao criar, estender ou consumir um componente canônico compartilhado entre diferentes contextos de domínio (ex.: carteira, cartão, recorrência, parcelamento).
 - **Ação obrigatória (THEN):** Renderizar a partir do contrato semântico (ex.: `MovementListItem`: `kind`, `typeLabel`, `effect`, `favorable`, `links`), traduzindo-o em sinal, cor, ícone, prefixo e rota por mapas fixos sem ramo por contexto. Suportar novos contextos criando um novo mapper/produtor no backend (`DIR-ARQ-013`), sem editar o componente nem temas centrais. Quando um contexto exigir variação estrutural real, estender o componente por composição ou props opcionais agnósticas de entidade.
@@ -53,7 +53,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 
 ## [DIR-FE-022] Catálogo obrigatório de componentes canônicos de domínio
 
-- **Escopo:** `app/(private)/**/page.tsx` e `modules/*/ui/**`.
+- **Escopo:** `features/**`, `domain/*/ui/**`, `app/(private)/**/page.tsx`; e, enquanto existirem, `modules/*/ui/**`.
 - **Invariante:** Superfícies que exibem listas padronizadas de domínio reutilizam obrigatoriamente o componente canônico via fachada pública do módulo dono (`DIR-FE-020`), alimentado pelo respectivo contrato de apresentação (`DIR-ARQ-013` / `DIR-FE-021`). _(Regime: código novo obrigatório, legado em catraca.)_
 - **Catálogo atual:**
   - **Lista de movimentações / extrato:** componente canônico de `movements` (`@/modules/movements/ui`) ← contrato `MovementListItem` (`@/modules/movements/models`).
@@ -74,7 +74,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 
 ## [DIR-FE-023] Lista mobile com `MobileListRow`, gaveta com `EntityDrawer`/`DrawerHeader` e mapa linha × painel junto da linha
 
-- **Escopo:** `modules/*/ui/**` (listas mobile de domínio e a gaveta aberta pelo toque no item).
+- **Escopo:** `features/**`, `domain/*/ui/**` e, enquanto existirem, `modules/*/ui/**` (listas mobile de domínio e a gaveta aberta pelo toque no item).
 - **Invariante:** Toda lista mobile de domínio monta cada linha com `MobileListRow` dentro de `MobileList` (`@/components/mobile-list`) e abre o item com `EntityDrawer`, cujo cabeçalho é sempre o `DrawerHeader` centralizado (`@/components/entity-drawer`), montados por composição. O componente de linha de cada módulo traz, no comentário de topo, o **mapa linha × painel** da `DIR-UX-012`: o destino de cada informação do item.
 - **Primitivas:**
   - `MobileListRow`: `media` (avatar de 32px, `size-8`), `title`, `meta`, `value` (um só), `caption` (situação ou legenda), `progress` (barra de 2px na borda), `dimmed` (item fora de uso). Agrupamento: `MobileListSection` entre as linhas, com os grupos feitos no cliente por `groupAdjacent` (`lib/group-adjacent.ts`) sobre a ordem do servidor.
@@ -102,7 +102,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 - **Antipadrão (NEVER):** Linha com `ListItem`/`ListItemFooter` (`@/components/list-item`) ou layout próprio; cabeçalho de gaveta montado à mão, variante de cabeçalho por entidade, prop de alinhamento ou cabeçalho alinhado à esquerda; `ActionsDrawer` direto para item de lista (sem resumo e detalhes); `Summary` repetindo o valor do cabeçalho; linha sem o mapa linha × painel; separar ações destrutivas à mão.
 - **Por quê:** Todas as listas ficam iguais na mão do usuário, a altura da linha não cresce, e a decisão do que foi para o painel fica registrada e revisável em vez de implícita no JSX.
 - **Implementa:** `DIR-UX-011`, `DIR-UX-012`
-- **Legado que viola:** `cards`, `wallets`, `recurrences` (listas de arquivados), `categories` (árvore de categorias) — ver a seção `DIR-FE-023` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `cards`, `recurrences` (listas de arquivados), `categories` (árvore de categorias) — ver a seção `DIR-FE-023` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules — `DIR-FE-023/list-item-row` (import de `@/components/list-item` em UI de módulo) `DIR-FE-023/row-without-map` (arquivo que usa `<MobileListRow` sem o comentário `Linha × painel`) e `DIR-FE-023/actions-drawer-in-module` (`ActionsDrawer` importada em UI de módulo); a distribuição em si, em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
@@ -111,7 +111,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 
 ## [DIR-FE-024] Vínculos na gaveta: `EntityDrawer.Link` só desenha, o módulo de origem monta
 
-- **Escopo:** `modules/*/ui/**` (gavetas de item), `components/entity-drawer/`, `lib/routes.ts`.
+- **Escopo:** `features/**`, `domain/*/ui/**` (gavetas de item), `components/entity-drawer/`, `lib/routes.ts`; e, enquanto existirem, `modules/*/ui/**`.
 - **Invariante:** O bloco de vínculos é montado pela gaveta do módulo de origem, a partir das referências do item (`DIR-ARQ-016`), com `EntityDrawer.Links` e `EntityDrawer.Link`. O componente global só desenha: não conhece entidade, relação nem rota.
 - **Quem decide o quê:**
 

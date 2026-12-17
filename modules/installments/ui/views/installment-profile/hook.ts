@@ -28,7 +28,7 @@ export function useInstallmentProfile(input: InstallmentProfileInput): Installme
             onChangeCard: () => openModal("change-card"),
         },
         isLoadingCycles,
-        // O ano fica na URL e a página traz as parcelas dele (DIR-FE-007).
+        // O horizonte fica na URL e a página traz as parcelas dele (DIR-FE-007).
         onNavigateOffset: (offset) =>
             startTransition(() => router.replace(`${href}?offset=${offset}`, { scroll: false })),
         isVisible,

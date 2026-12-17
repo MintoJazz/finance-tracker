@@ -133,6 +133,7 @@ Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente vale
 | `DIR-ARQ-021` | check:rules + revisão | `DIR-ARQ-021/client-imports-server`; duplicação de primitiva em revisão | ativo |
 | `DIR-ARQ-022` | build + check:rules | `DIR-ARQ-022/domain-ui-imports-server`; `server-only` via `DIR-APP-005/factory-without-server-only` | ativo |
 | `DIR-ARQ-023` | check:rules | `DIR-ARQ-023/new-code-imports-legacy` | ativo |
+| `DIR-ARQ-024` | check:rules | `DIR-ARQ-024/instances-cross-domain`, `DIR-ARQ-024/lib-server-domain`; dono do dado e duplicação de consulta em revisão | ativo |
 | `DIR-CORE-001` | check:rules | `DIR-CORE-001/framework-in-models` | ativo |
 | `DIR-CORE-002` | revisão | Reuso das primitivas de `lib/schemas/` | pendente |
 | `DIR-CORE-003` | check:rules | `DIR-CORE-003/impure-core` | ativo |
@@ -149,13 +150,14 @@ Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente vale
 | `DIR-INFRA-004` | revisão | Mapper trivial | pendente |
 | `DIR-TRP-001` | check:rules | `DIR-TRP-001/action-imports-internals`, `/page-imports-internals` | ativo |
 | `DIR-TRP-002` | check:rules | `DIR-TRP-002/action-without-session`, `/action-try-catch`, `/action-parse`, `/action-error-message`; `DIR-FE-009/revalidate-layout` | ativo |
-| `DIR-FE-025` | revisão + lint | Sentido entre camadas de UI | pendente |
-| `DIR-FE-026` | revisão + grep | Action ou hook de dados em `components/` | pendente |
+| `DIR-FE-025` | check:rules | `DIR-FE-025/views-folder` (`views/` no plural ou subpasta em `view/`), `DIR-FE-025/layer-direction` (`components` → `blocks`/`view`, `blocks` → `view`) | ativo |
+| `DIR-FE-026` | check:rules + revisão | `DIR-FE-026/component-with-data` (action ou hook de feature em `components/`); seção montada inline na view em revisão | ativo |
 | `DIR-FE-027` | check:rules + revisão | `DIR-ARQ-022/domain-ui-imports-server`, `DIR-FE-028/cross-feature-import`; action em `domain/*/ui` em revisão | parcial |
-| `DIR-FE-028` | check:rules | `DIR-FE-028/cross-feature-import` (libera `factory.ts` → `factory.ts` e `{views,blocks,hooks,commands}` → `actions/`, `DEC-015`) | ativo |
-| `DIR-FE-029` | check:rules + revisão | `DIR-FE-029/views-shared-ts`; duplicação em revisão | ativo |
+| `DIR-FE-028` | check:rules | `DIR-FE-028/cross-feature-import` (libera `factory.ts` → `factory.ts` e `{view,blocks,hooks,commands}` → `actions/`, `DEC-015`) | ativo |
+| `DIR-FE-029` | check:rules + revisão | `DIR-FE-029/view-shared-ts`; duplicação e `hook.ts` de repasse em revisão | ativo |
 | `DIR-FE-030` | revisão | Organização de `commands/` | pendente |
 | `DIR-FE-031` | check:rules | `DIR-FE-031/global-imports-domain` | ativo |
+| `DIR-FE-032` | check:rules + revisão | `DIR-FE-032/state-in-view` (`useState`/`useReducer` em `view/**`); fatias em revisão | ativo |
 | `DIR-TEST-001` | teste + check:rules | Vitest; `DIR-TEST-001/infra-in-unit-spec` | ativo |
 | `DIR-TEST-002` | check:rules | `DIR-TEST-002/write-use-case-without-spec`, `/core-without-spec` | ativo |
 | `DIR-TEST-003` | teste + check:rules | `npm run test:integration`; `DIR-TEST-003/early-return-in-integration-spec` | ativo |

@@ -19,7 +19,7 @@ import {
 export { hasRawErrorMessageFailure, isWriteUseCase };
 export type { CheckContext, CodeCheck, SourceFile } from "./shared";
 
-const UI = "{modules/*/ui,domain/*/ui,features/*/{views,blocks,components,hooks,commands}}/**/*.{ts,tsx}";
+const UI = "{modules/*/ui,domain/*/ui,features/*/{view,blocks,components,hooks,commands}}/**/*.{ts,tsx}";
 /** Inclui o sufixo legado `.usecase.ts` (dois arquivos em `cycles`). */
 const USE_CASES = "modules/*/application/use-cases/*.{use-case,usecase}.ts";
 
@@ -252,7 +252,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-017",
     id: "date-fns-in-ui",
     description: "`date-fns` ou `Intl.` direto em views/components de módulo",
-    include: ["{modules/*/ui,domain/*/ui,features/*}/{views,blocks,components}/**/*.{ts,tsx}"],
+    include: ["{modules/*/ui,domain/*/ui,features/*}/{views,view,blocks,components}/**/*.{ts,tsx}"],
     violates: has(/from\s+["']date-fns|\bIntl\./),
   },
   {

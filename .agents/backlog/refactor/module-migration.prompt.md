@@ -15,8 +15,8 @@ Leia antes de começar, nesta ordem:
 1. `.agents/backlog/refactor/plan.md` (estratégia, pipeline, convivência com o legado).
 2. `.agents/backlog/refactor/modules/<módulo>.md` (destino previsto, dívida legada, notas). **Este arquivo é a sua lista de trabalho.**
 3. `.agents/rules/README.md` (índice, qual conjunto vale para cada caminho e a tabela de equivalência de caminhos).
-4. `.agents/rules/architecture.md`, `backend/`, `frontend/`, `testing.md` e `database/seeding.md`.
-5. `.agents/backlog/decisions.md` (`DEC-002` a `DEC-016`).
+4. `.agents/rules/architecture.md`, `backend/`, `frontend/`, `testing.md` e `database/seeding.md`. Em `frontend/structure.md`, leia também a seção final "Referência: anatomia de uma feature de tela": toda UI nova segue esse molde.
+5. `.agents/backlog/decisions.md` (`DEC-002` em diante).
 6. O código atual em `modules/<módulo>/`, as rotas em `app/(private)/<módulo>/` e quem importa `@/modules/<módulo>` fora dele.
 
 ## Escopo
@@ -37,9 +37,18 @@ Leia antes de começar, nesta ordem:
 Produza, e salve numa seção "Mapa de destino" em `modules/<módulo>.md`:
 - **Arquivo por arquivo** de `modules/<módulo>/` e das rotas do módulo: destino (`domain/<entidade>/...` ou `features/<feature>/...`, com a camada) ou "apagar" (com o motivo).
 - **Features**, classificadas como: tela; operação com formulário (rota `@modal`, `DIR-FE-028`); operação só de confirmação (sem UI, `DEC-015`); capacidade (`DIR-APP-006`). Nomes em kebab-case (`DIR-ARQ-017`).
+- **Árvore de UI de cada feature com tela ou formulário**, no formato da anatomia de referência (`frontend/structure.md`): o que vai em `view/`, cada block (com a seção da tela que ele cobre e o estado de interface que guarda), cada component, os hooks (base e, se houver diferença de dados entre viewports, o delta) e a fatia que cada block recebe. Classifique cada peça pelo teste da `DIR-FE-026` e diga qual pergunta decidiu.
 - **Peças de UI promovidas para `domain/<entidade>/ui/`** pelo critério de `DIR-FE-027` (usada por 2 ou mais features e só por props).
+- **Comparação entre features da mesma entidade:** liste os blocks e components de todas as features lado a lado e aponte pares com a mesma composição (mesma lista, mesmo card, mesmo formulário com outro invólucro). Cada par vira uma peça parametrizada no domain, ou fica registrado aqui o motivo para não virar.
 - **Regras puras** que vão para `domain/<entidade>/core/` (`DIR-CORE-003`) e o que, num use case grande, deveria virar `core/`.
 - **Arestas com outros módulos:** o que o módulo usa de outros (vira aresta temporária na allowlist ou dependência de domain já migrado) e quem usa o módulo (consumidores que vão trocar de import).
+- **Dados de outro domínio** (tabela obrigatória, `DIR-ARQ-024`; sem nenhum, registre "nenhum"):
+
+  | Valor exibido | Domínio dono | Onde é lido | Onde é ligado (factory) | Precisa entrar na consulta do consumidor? (prova no código) |
+  | --- | --- | --- | --- | --- |
+  | ex.: saldo da carteira | `movements` | `domain/movements/infra` | `features/wallets-overview/factory.ts` | não: a listagem pagina por nome e soma só os ids da página |
+
+  Se alguma linha tiver "sim" na última coluna, a etapa para no checkpoint com uma decisão a tomar (`decisions.md`).
 - **Casos de seed:** módulo(s) de seed do módulo, os estados de tela que cobrem (vazio, arquivado, casos de borda) e as fixtures do perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`).
 - **Dívida legada:** em qual etapa cada item será fechado.
 - **Dúvidas:** tudo que as regras não decidem.
@@ -73,8 +82,12 @@ Produza, e salve numa seção "Mapa de destino" em `modules/<módulo>.md`:
 
 ### 6. UI
 - Antes de mexer em `@modal` ou `default.tsx`, confira a documentação em `node_modules/next/dist/docs/` (`DIR-FE-005`) e registre o resultado.
-- Views, blocks, components, hooks e `commands/` nas features (`DIR-FE-025`, `DIR-FE-026`); peças compartilhadas em `domain/<entidade>/ui/` (`DIR-FE-027`).
-- Views adaptativas com hook base + delta por viewport e blocks compartilhados para o que é igual (`DIR-FE-029`).
+- Siga a árvore de UI aprovada no mapa e a anatomia de referência de `frontend/structure.md`:
+  - `view/` (singular, uma por feature) só compõe: blocks, diálogos globais e `useGlobalActions`, sem `useState` e sem montar seções inline (`DIR-FE-025`, `DIR-FE-026`);
+  - cada seção da tela com interação própria é um block, que guarda o estado de interface dela e recebe a sua fatia por props; quando o layout da seção muda por viewport, o block tem `desktop.tsx` e `mobile.tsx` (`DIR-FE-026`, `DIR-FE-032`);
+  - o hook base fica em `hooks/` e devolve as props agrupadas por seção; `desktop/hook.ts` e `mobile/hook.ts` só existem se houver diferença de dados entre viewports (`DIR-FE-029`, `DIR-FE-032`);
+  - components só por props; peças usadas por duas ou mais features, inclusive as quase iguais, sobem parametrizadas para `domain/<entidade>/ui/` (`DIR-FE-027`).
+- **Autorrevisão antes de fechar a etapa:** para cada feature, abra `view/desktop/index.tsx` e `view/mobile/index.tsx` e confirme que só há composição; abra cada block e confirme que nenhum busca dados; compare os blocks entre as features da entidade. Registre o resultado no arquivo do módulo.
 - Formulários de outra feature por rota `@modal` (`useModalHref`, `useRouteModal`/`useRouteFormModal`); confirmações chamando a action pública da feature dona com o diálogo genérico por estado local (`DIR-FE-028`, `DIR-FE-015`, `DEC-015`).
 - Listas mobile com `MobileListRow`/`EntityDrawer` e mapa linha × painel; restaurar na gaveta (`DIR-FE-023`, `DEC-016`); temas de status em `domain/<entidade>/ui/themes/` (`DIR-FE-016`).
 - Demais regras de `frontend/` (dados, formulários, componentes) para todo arquivo tocado.
@@ -90,6 +103,7 @@ Produza, e salve numa seção "Mapa de destino" em `modules/<módulo>.md`:
 - `npm run typecheck`, `npm run check:rules`, `npm test`, `npm run test:integration`, `npm run build` e `npm run lint` (sem erro novo).
 - `npm run db:seed:reset`, `npm run check:seed`, `npm run check:db`.
 - Liste as telas e rotas do módulo e confira cada uma à mão em desktop e mobile com os dados do seed: carregamento, listas, filtros, formulários, confirmações, arquivados, estados vazios e de erro.
+- Registre no arquivo do módulo a árvore final de UI de cada feature, para comparar com a árvore aprovada no mapa.
 - Atualize `.agents/backlog/refactor/tracker.md`.
 
 ## Só no piloto (`wallets`)

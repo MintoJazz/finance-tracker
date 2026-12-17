@@ -1,6 +1,5 @@
-import type { IWalletQueries } from "@/modules/wallets/application/interfaces/wallet-queries.interface"
 import type { ICardQueries } from "@/modules/cards/application/interfaces/card-queries.interface"
-import type { WalletSummary } from "@/modules/wallets/models/wallet.schema"
+import type { WalletSummary } from "@/domain/wallets/models/wallet.schema"
 import type { CardSummary } from "@/modules/cards/models/card.schema"
 import type { ICustodyOptionsProvider } from "../interfaces/operation-options-provider.interface"
 import type { CustodyOption } from "../../models/operation-options.schema"
@@ -27,7 +26,9 @@ function fromCard({ id, name, icon, color, availableLimit }: CardSummary): Custo
  */
 export class CustodyOptionsService implements ICustodyOptionsProvider {
   constructor(
-    private readonly walletQueries: Pick<IWalletQueries, "listActiveWallets">,
+    private readonly walletQueries: {
+      listActiveWallets(contextId: number): Promise<WalletSummary[]>
+    },
     private readonly cardQueries: Pick<ICardQueries, "listActiveCards">
   ) {}
 

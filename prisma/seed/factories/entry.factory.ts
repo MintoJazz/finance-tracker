@@ -44,8 +44,13 @@ export function entryDates(date?: string, competanceDate?: string) {
   return { dueDate, competanceDate: competanceDate ? new Date(competanceDate) : dueDate };
 }
 
+/**
+ * `createdAt` é o dia do lançamento (agora, se ele for futuro): o histórico semeado passa por
+ * registrado na época, e fica antes do arquivamento da conta (DIR-DB-011).
+ */
 export function buildEntry({ lines, ...entry }: EntryInput) {
-  return { ...entry, movements: { create: lines } };
+  const createdAt = new Date(Math.min(entry.dueDate.getTime(), Date.now()));
+  return { ...entry, createdAt, movements: { create: lines } };
 }
 
 export function createEntry(prisma: SeedPrisma, input: EntryInput) {

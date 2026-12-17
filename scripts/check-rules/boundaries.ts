@@ -25,6 +25,9 @@ const FEATURE_ACTIONS = /^features\/[^/]+\/actions(\/|$)/;
 const FACTORY = /^features\/([^/]+)\/factory$/;
 const PRISMA = /^(@prisma\/|prisma\/generated|lib\/server\/prisma$)/;
 const SERVER = /^lib\/server(\/|$)/;
+const UI_BLOCKS = /^(features\/[^/]+|domain\/[^/]+\/ui)\/blocks(\/|$)/;
+const UI_VIEW = /^(features\/[^/]+|domain\/[^/]+\/ui)\/views?(\/|$)/;
+const FEATURE_HOOKS = /^features\/[^/]+\/hooks(\/|$)/;
 
 const imports = (predicate: (ref: ImportRef, file: SourceFile) => boolean) => (file: SourceFile) =>
   importsOf(file).some((ref) => predicate(ref, file));
@@ -60,6 +63,24 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
       if (!other || other === file.path.split("/")[1]) return false;
       return !(typeOnly && /^domain\/[^/]+\/models(\/|$)/.test(target));
     }),
+  },
+  {
+    rule: "DIR-ARQ-024",
+    id: "instances-cross-domain",
+    description: "`instances.ts` de um domínio importa a infra de outro ou `modules/`",
+    include: ["domain/*/infra/instances.ts"],
+    violates: imports(({ target }, file) => {
+      if (/^modules\//.test(target)) return true;
+      const other = /^domain\/([^/]+)\/infra(\/|$)/.exec(target)?.[1];
+      return Boolean(other) && other !== file.path.split("/")[1];
+    }),
+  },
+  {
+    rule: "DIR-ARQ-024",
+    id: "lib-server-domain",
+    description: "`lib/server/` importa `domain/*/infra`",
+    include: ["lib/server/**/*.ts"],
+    violates: importsAny(INFRA),
   },
   {
     rule: "DIR-APP-001",
@@ -129,14 +150,14 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-028",
     id: "cross-feature-import",
     description:
-      "Feature importa outra (só `factory.ts` → `factory.ts` e `{views,blocks,hooks,commands}` → `actions/`)",
+      "Feature importa outra (só `factory.ts` → `factory.ts` e `{view,blocks,hooks,commands}` → `actions/`)",
     include: [FEATURES],
     violates: imports(({ target }, file) => {
       const other = /^features\/([^/]+)/.exec(target)?.[1];
       if (!other || other === featureOf(file.path)) return false;
       if (/^features\/[^/]+\/factory\.ts$/.test(file.path) && FACTORY.test(target)) return false;
       // DEC-015: a tela chama a Server Action pública de uma operação só de confirmação.
-      const fromScreen = /^features\/[^/]+\/(views|blocks|hooks|commands)\//.test(file.path);
+      const fromScreen = /^features\/[^/]+\/(view|blocks|hooks|commands)\//.test(file.path);
       return !(fromScreen && /^features\/[^/]+\/actions\//.test(target));
     }),
   },
@@ -236,11 +257,45 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
 
   // ---------------------------------------------------------------- UI e testes
   {
+    rule: "DIR-FE-025",
+    id: "views-folder",
+    description: "Pasta `views/` na feature, ou subpasta de `view/` que não é `desktop/` nem `mobile/`",
+    include: ["features/*/views/**", "features/*/view/**"],
+    violates: (f) => /^features\/[^/]+\/(views\/|view\/(?!(desktop|mobile)\/)[^/]+\/)/.test(f.path),
+  },
+  {
+    rule: "DIR-FE-025",
+    id: "layer-direction",
+    description: "`components/` importa `blocks/` ou `view/`, ou `blocks/` importa `view/`",
+    include: ["{features/*,domain/*/ui}/{components,blocks}/**/*.{ts,tsx}"],
+    exclude: SPECS_AND_STORIES,
+    violates: imports(({ target }, file) => {
+      const isComponent = /^(features\/[^/]+|domain\/[^/]+\/ui)\/components\//.test(file.path);
+      return UI_VIEW.test(target) || (isComponent && UI_BLOCKS.test(target));
+    }),
+  },
+  {
+    rule: "DIR-FE-026",
+    id: "component-with-data",
+    description: "`components/` importa Server Action, hook de feature ou `lib/server`",
+    include: ["{features/*,domain/*/ui}/components/**/*.{ts,tsx}"],
+    exclude: SPECS_AND_STORIES,
+    violates: importsAny(FEATURE_ACTIONS, FEATURE_HOOKS, SERVER),
+  },
+  {
     rule: "DIR-FE-029",
-    id: "views-shared-ts",
-    description: "`shared.ts` em `views/` (lógica comum vai para hooks/)",
-    include: ["features/*/views/**/shared.ts"],
+    id: "view-shared-ts",
+    description: "`shared.ts` em `view/` (lógica comum vai para hooks/)",
+    include: ["features/*/view/**/shared.ts"],
     violates: () => true,
+  },
+  {
+    rule: "DIR-FE-032",
+    id: "state-in-view",
+    description: "`useState`/`useReducer` na view (estado de interface mora no block)",
+    include: ["features/*/view/**/*.tsx"],
+    exclude: SPECS_AND_STORIES,
+    violates: has(/\b(useState|useReducer)\b/),
   },
   {
     rule: "DIR-FE-031",

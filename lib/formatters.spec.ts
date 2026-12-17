@@ -7,7 +7,26 @@ import {
   formatInstant,
   formatMoneyShort,
   formatRelativeInstant,
+  formatRelativeCivilDate,
 } from "./formatters";
+
+describe("formatRelativeCivilDate", () => {
+  const today = new Date(2026, 11, 16, 9, 30);
+
+  it("no mesmo dia diz hoje, a qualquer hora", () => {
+    assert.equal(formatRelativeCivilDate("2026-12-16", today), "hoje");
+  });
+
+  it("nos demais dias, a distância em dias civis", () => {
+    assert.equal(formatRelativeCivilDate("2026-12-15", today), "há 1 dia");
+    assert.equal(formatRelativeCivilDate("2026-10-16", today), "há 2 meses");
+    assert.equal(formatRelativeCivilDate("2026-12-19", today), "em 3 dias");
+  });
+
+  it("data malformada não vira texto", () => {
+    assert.equal(formatRelativeCivilDate("ontem", today), "");
+  });
+});
 
 describe("formatCivilDate", () => {
   it("formata YYYY-MM-DD para DD/MM/YYYY puramente por string", () => {
