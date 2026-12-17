@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { AggregatedCycleRow } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
+import type { AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
 import { RecurrenceCycleItemMapper } from "./recurrence-cycle-item.mapper";
 
 const row = (overrides: Partial<AggregatedCycleRow> = {}): AggregatedCycleRow => ({

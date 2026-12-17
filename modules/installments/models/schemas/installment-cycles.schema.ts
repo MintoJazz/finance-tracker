@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 
 export const InstallmentCycleFiltersSchema = z.object({
     /** Blocos de 12 meses a partir da janela inicial: 0 = inicial, -1 = anterior, +1 = próximo. */

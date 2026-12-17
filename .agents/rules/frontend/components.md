@@ -57,7 +57,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 - **Invariante:** Superfícies que exibem listas padronizadas de domínio reutilizam obrigatoriamente o componente canônico via fachada pública do módulo dono (`DIR-FE-020`), alimentado pelo respectivo contrato de apresentação (`DIR-ARQ-013` / `DIR-FE-021`). _(Regime: código novo obrigatório, legado em catraca.)_
 - **Catálogo atual:**
   - **Lista de movimentações / extrato:** componente canônico de `movements` (`@/modules/movements/ui`) ← contrato `MovementListItem` (`@/modules/movements/models`).
-  - **Lista de ciclos / parcelas / faturas:** componente canônico de `cycles` (`@/modules/cycles/ui`) ← contrato `CycleListItem` (`@/modules/cycles/models`). Navegação por bloco de tempo: `HorizonNavigatorDesktop`/`HorizonNavigatorMobile`, do mesmo módulo ← `MacroHorizonInfo`.
+  - **Lista de ciclos / parcelas / faturas:** componentes canônicos `CycleTable`/`CycleList` (`domain/cycles/ui/components/`) ← contrato `CycleListItem` (`domain/cycles/models`). Navegação por bloco de tempo: `HorizonNavigatorDesktop`/`HorizonNavigatorMobile` (`domain/cycles/ui/blocks/horizon-navigator/`) ← `MacroHorizonInfo`. Extrato de um ciclo: `domain/cycles/ui/blocks/cycle-statement/`.
   - **Linha de lista mobile e gaveta do item (qualquer entidade):** `MobileListRow` e `EntityDrawer` + `DrawerHeader` — ver `DIR-FE-023`.
   - _(Extensível: novos padrões de UI consolidados entram nesta tabela.)_
 - **Gatilho (WHEN):** Ao desenhar o contrato ou implementar qualquer tela que exiba extrato/movimentações ou lista de ciclos/parcelas/faturas.

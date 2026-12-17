@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/input-group"
 import { cn } from "@/lib/utils"
 import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar"
-import { STATUS_BADGE_CLASSES } from "@/modules/cycles/ui"
+import { STATUS_BADGE_CLASSES } from "@/domain/cycles/ui/themes/cycle-status";
 import type { EntityPickerProps } from "./types"
 
 /**

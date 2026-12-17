@@ -14,8 +14,8 @@ import {
     subDays,
 } from "date-fns";
 import { formatDate } from "@/lib/formatters";
-import type { CycleItem } from "@/modules/cycles/models/cycle-item.schema";
-import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
+import type { CycleItem } from "@/domain/cycles/models/cycle-item.schema";
+import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 import type {
     RecurrenceCycleFilters,
     RecurrenceCyclesResult,

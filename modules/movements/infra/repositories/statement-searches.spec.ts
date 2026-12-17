@@ -7,9 +7,9 @@ import {
     WalletStatementPrismaQueries,
 } from "./wallet-statement-prisma.queries";
 import { CARD_STATEMENT_SEARCH, CardStatementPrismaQueries } from "./card-statement-prisma.queries";
-import type { CyclePeriodPrismaFetcher } from "@/modules/cycles/infra/repositories/cycle-period-prisma.fetcher";
+import type { CyclePeriodFinder } from "../fetchers/link-periods";
 
-const NO_PERIODS = {} as CyclePeriodPrismaFetcher;
+const NO_PERIODS = {} as CyclePeriodFinder;
 
 const BALANCE_ID = 10;
 const UNUSED_FETCHER = {} as MovementStatementFetcher;

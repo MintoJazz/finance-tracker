@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { toCivilDate } from "@/lib/formatters";
-import type { AggregatedCycleRow } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 
 // Colunas `date` do Postgres chegam como meia-noite UTC; formatar no fuso local deslocaria -1 dia.
 const civil = (date: Date) => format(toCivilDate(date), "yyyy-MM-dd");

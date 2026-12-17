@@ -156,7 +156,7 @@ Significado de tipos, valores e campos, incluindo a semântica do motor de ciclo
 - **Gatilho (WHEN):** Ao computar o resumo financeiro (`remaining`, `recognized`, `paid`, `transferred`) de qualquer ciclo na aplicação ou em views.
 - **Ação obrigatória (THEN):** Calcular `remaining` sem filtro por `EntryType` e classificar cada perna combinando `EntryType` com o sinal de $m'$ conforme a polaridade do `BalanceType`.
 - **Antipadrão (NEVER):** Filtrar `EntryType` no cálculo de `remaining` ou classificar pernas de `TRANSFER`/`CLAIM_OPENING` apenas pelo `EntryType` ignorando o sentido ($m' > 0$ vs. $m' < 0$).
-- **Verificação:** teste — `installments/infra/repositories/installment-summary.cycle-parity.spec.ts`, `cycles/infra/repositories/cycle-prisma.queries.spec.ts`. Estado: parcial (mapa em `.agents/rules/verification.md`).
+- **Verificação:** teste — `installments/infra/repositories/installment-summary.cycle-parity.spec.ts`, `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts`. Estado: parcial (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
 - **Implementa:** `DIR-DOM-036`

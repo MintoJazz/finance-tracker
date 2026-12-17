@@ -7,6 +7,8 @@ import type {
   ICustodyOptionsProvider,
   ISubcategoryOptionsProvider,
 } from "../../application/interfaces/operation-options-provider.interface"
+import { cycleQueries } from "@/domain/cycles/infra/instances"
+import { GetCardInvoiceOptionsUseCase } from "../../application/use-cases/get-card-invoice-options.usecase"
 import { balanceAmountQueries } from "@/domain/movements/infra/instances"
 import { makeWalletQueries } from "@/domain/wallets/infra/instances"
 import { CardPrismaQueries } from "@/modules/cards/infra/repositories/card-prisma.queries"
@@ -48,6 +50,9 @@ export class OperationOptionsFactory {
   public static makeOperationPlanExecutor(): IOperationPlanExecutor {
     return this.planExecutor
   }
+
+  public static readonly makeGetCardInvoiceOptionsUseCase = () =>
+    new GetCardInvoiceOptionsUseCase(cycleQueries, this.spaceAccessProvider)
 
   public static readonly makeGetCustodyOptionsUseCase = () =>
     new GetCustodyOptionsUseCase(

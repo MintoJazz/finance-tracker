@@ -109,7 +109,7 @@ Nível: **organização geral do código**: onde cada coisa mora, quem pode depe
 - **Ação obrigatória (THEN):** Usar `Date` + `formatInstant` para instantes e string `"YYYY-MM-DD"` + `formatCivilDate` para datas civis, concentrando conversões Prisma/string nos helpers compartilhados da `infra`.
 - **Antipadrão (NEVER):** Trafegar datas civis como `Date` entre camadas, usar `new Date("YYYY-MM-DD")` em lógica/UI ou aplicar normalização UTC (`toCivilDate`) em instantes reais.
 - **Por quê:** Impede deslocamentos silenciosos de fuso horário (UTC vs. UTC-3) em datas financeiras e permite que o TypeScript barre a mistura entre instantes e datas de calendário.
-- **Legado que viola:** `lib`, `recurrences`, `auth`, `categories`, `cycles`, `installments`, `agreements` — ver a seção `DIR-ARQ-002` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `lib`, `recurrences`, `auth`, `categories`, `installments`, `agreements` — ver a seção `DIR-ARQ-002` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules + revisão — `DIR-ARQ-002/format-date-deprecated`; `new Date(arg)` fica em revisão (uso legítimo nas fronteiras). Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B22)

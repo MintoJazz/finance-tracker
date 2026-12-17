@@ -3,12 +3,9 @@
 import * as React from "react"
 import { formatDate, formatMoney } from "@/lib/formatters"
 import { cn } from "@/lib/utils"
-import type { CycleOption } from "@/modules/cycles/models/cycle-option.schema"
-import {
-  CYCLE_STATUS_THEME,
-  STATUS_BADGE_CLASSES,
-  getCardInvoiceOptionsAction,
-} from "@/modules/cycles/ui"
+import type { CycleOption } from "@/domain/cycles/models/cycle-option.schema"
+import { CYCLE_STATUS_THEME, STATUS_BADGE_CLASSES } from "@/domain/cycles/ui/themes/cycle-status";
+import { getCardInvoiceOptionsAction } from "@/modules/operations/ui/actions/get-card-invoice-options.action"
 import type { ChooseCardInvoiceIntentSlice } from "@/modules/operations/models/intents/choose-card-invoice.schema"
 import {
   EntityPicker,

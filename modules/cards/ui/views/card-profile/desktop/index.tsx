@@ -20,7 +20,7 @@ import { CardProfileSkeleton } from "@/modules/cards/ui/components/card-profile/
 import { ArchiveCardModalViewDesktop } from "../../archive-card-modal";
 import { RestoreCardModalViewDesktop } from "../../restore-card-modal";
 import { MovementFilter } from "@/modules/movements/ui";
-import { CycleStatementDesktopView } from "@/modules/cycles/ui";
+import { CycleStatementDesktopView } from "@/modules/cards/ui/views/cycle-statement/desktop";
 import { CardProfileDesktopProps } from "../types";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
 

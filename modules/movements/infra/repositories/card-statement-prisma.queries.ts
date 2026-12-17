@@ -6,7 +6,7 @@ import type {
 } from "@/modules/movements/models/movement-list-item.schema";
 import type { ICardStatementQueries } from "../../application/interfaces/card-statement-queries.interface";
 import type { MovementStatementFetcher } from "../fetchers/movement-statement.fetcher";
-import type { CyclePeriodPrismaFetcher } from "@/modules/cycles/infra/repositories/cycle-period-prisma.fetcher";
+import type { CyclePeriodFinder } from "../fetchers/link-periods";
 import { resolveLinkPeriods } from "../fetchers/link-periods";
 import { searchableTypes, type StatementSearch } from "../fetchers/statement-search";
 import { buildTypeOptions } from "../mappers/statement-item.helpers";
@@ -71,7 +71,7 @@ export const CARD_STATEMENT_SEARCH: StatementSearch = {
 export class CardStatementPrismaQueries implements ICardStatementQueries {
     constructor(
         private readonly fetcher: MovementStatementFetcher,
-        private readonly periodFetcher: CyclePeriodPrismaFetcher
+        private readonly periodFetcher: CyclePeriodFinder
     ) {}
 
     async list(

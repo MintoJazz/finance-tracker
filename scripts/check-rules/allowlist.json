@@ -3,8 +3,6 @@
     "reason": "legado conhecido",
     "refs": [
       "components/form/date-picker/date-range.tsx",
-      "modules/cycles/ui/views/cycle-statement/desktop/index.tsx",
-      "modules/cycles/ui/views/cycle-statement/mobile/index.tsx",
       "modules/installments/ui/components/installment-deadlines-form/monthly-fields.tsx",
       "modules/installments/ui/components/installment-wizard/steps/review.step.tsx",
       "modules/installments/ui/themes/installment.themes.ts",
@@ -89,13 +87,7 @@
   },
   "DIR-ARQ-008/service-without-spec": {
     "reason": "legado conhecido",
-    "refs": [
-      "modules/cycles/application/services/cycle-detail.validator.ts",
-      "modules/cycles/application/services/cycle-engine.registry.ts",
-      "modules/cycles/application/services/cycle-horizon.calculator.ts",
-      "modules/cycles/application/services/cycle-summary.policy.ts",
-      "modules/cycles/application/services/paginate.ts"
-    ]
+    "refs": []
   },
   "DIR-ARQ-009/early-return-in-queries-spec": {
     "reason": "legado conhecido",
@@ -312,8 +304,6 @@
       "modules/categories/ui/components/category-detail-header/index.tsx",
       "modules/categories/ui/views/categories-master/hooks/use-categories-master-list.ts",
       "modules/categories/ui/views/category-detail/index.tsx",
-      "modules/cycles/ui/components/horizon-navigator/date-range-drawer.tsx",
-      "modules/cycles/ui/components/horizon-navigator/date-range-popover.tsx",
       "modules/installments/ui/components/installment-values-form/preview-card.tsx",
       "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx",
       "modules/movements/ui/components/movement-filter/index.tsx",
@@ -373,6 +363,9 @@
   "DIR-ARQ-023/new-code-imports-legacy": {
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
+      "domain/cycles/models/cycle-list-item.schema.ts",
+      "domain/cycles/ui/blocks/cycle-item-drawer/index.tsx",
+      "domain/cycles/ui/components/cycle-table/columns.tsx",
       "features/wallet-profile/blocks/statement/desktop.tsx",
       "features/wallet-profile/blocks/statement/mobile.tsx",
       "features/wallet-profile/blocks/statement/types.ts",
@@ -382,6 +375,12 @@
       "features/wallet-profile/schemas/wallet-profile-search-params.schema.ts",
       "features/wallet-profile/view/desktop/hook.ts",
       "features/wallet-profile/view/mobile/hook.ts"
+    ]
+  },
+  "DIR-TRP-001/page-imports-internals": {
+    "reason": "page legada do cartão converte o detalhe do ciclo com o mapper de domain/cycles/core; some quando `cards` migrar",
+    "refs": [
+      "app/(private)/cards/[id]/page.tsx"
     ]
   }
 }

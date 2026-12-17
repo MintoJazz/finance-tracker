@@ -1,27 +1,27 @@
 # Migração: `cycles`
 
-- **Status:** em andamento
+- **Status:** concluído
 - **Ordem:** 2
 - **Depende de:** `wallets` (piloto); `space-access` da fase 0
 
 ## Pipeline
 
 - [x] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
-- [ ] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
-- [ ] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
-- [ ] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
-- [ ] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
-- [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
+- [x] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
+- [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
+- [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
+- [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
+- [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [x] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
 
 Ao fechar um item, remova a entrada de `scripts/check-rules/allowlist.json`. Arquivo movido leva a entrada junto (muda o caminho, a lista não cresce).
 
-- [ ] `DIR-ARQ-002`: datas aceitando `Date` nos contratos (etapa 3); `formatDate` no bloco `cycle-statement` (etapa 6)
-- [ ] `DIR-ARQ-008`: specs de motor, horizonte, validador, conversão do detalhe e mapper (etapas 2 e 3)
-- [ ] `DIR-FE-017`: `date-fns` nos seletores de intervalo do `horizon-navigator` (etapa 6)
+- [x] `DIR-ARQ-002`: datas aceitando `Date` nos contratos (etapa 3); `formatDate` no bloco `cycle-statement` (etapa 6)
+- [x] `DIR-ARQ-008`: specs de motor, horizonte, validador, conversão do detalhe e mapper (etapas 2 e 3)
+- [x] `DIR-FE-017`: `date-fns` nos seletores de intervalo do `horizon-navigator` (etapa 6)
 
 Passaram para `cards.md`: `DIR-FE-007`, `DIR-FE-008` (detalhe) e `DIR-FE-019`. Para `operations.md`: `DIR-FE-008` (opções de fatura).
 
@@ -113,6 +113,30 @@ Arestas de `domain/cycles` na allowlist, até `movements` migrar: `AccountLinkSc
 ### Casos de seed
 
 `cycle-fixtures` (novo, perfil `test`): contratos `MONTHLY`, `ONCE` e `WEEKLY`; regra trocada na vigência (ciclo ponte); contrato encerrado; ciclo vazio; estorno; dívida transferida para fatura; conta de outro contexto. Os casos da tela de fatura estão em `cards.md`.
+
+## Árvore final de UI
+
+```
+domain/cycles/ui/
+├── components/  cycle-list/, cycle-table/, skeletons/, cycle-navigator/, cycle-summary/
+├── blocks/      cycle-item-drawer/, horizon-navigator/, cycle-statement/{desktop,mobile,types}
+└── themes/      cycle-status(+spec)
+modules/cards/ui/views/cycle-statement/   hooks de dados, tipos e seção de lançamentos
+```
+
+## Validação (etapa 8)
+
+Feito: `typecheck`, `check:rules`, `npm test`, `test:integration`, `build`, `db:seed:reset`, `check:seed`, `check:db`; `lint` sem erro novo; páginas de cartão, recorrência e parcelamento respondem sem erro (renderização no servidor, com os dados do seed).
+
+Telas conferidas no navegador pelo usuário: perfil do cartão, seletor de fatura e perfis de recorrência e parcelamento.
+
+### Desvios do mapa
+
+- A página do cartão importa o conversor de `domain/cycles/core`: entrada nova na allowlist (`DIR-TRP-001`), some quando `cards` migrar.
+- `check:rules` deixou de exigir spec para `domain/*/core/**/*.types.ts` (só tipos).
+- `CycleBalanceTypeSchema` novo, para o núcleo não importar o Prisma.
+- Contratos `CycleAggregator` e `CyclePeriodFinder` declarados em quem consome (`recurrences`, `movements`).
+- `CALENDAR_LOCALE` em `components/ui/calendar`, para fechar a `DIR-FE-017`.
 
 ## Tarefa seguinte: seletor de ciclos padrão
 

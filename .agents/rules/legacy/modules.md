@@ -83,7 +83,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Ação obrigatória (THEN):** Criar o arquivo `.spec.ts` irmão na mesma pasta usando `node:test` e `node:assert/strict`.
 - **Antipadrão (NEVER):** Entregar mutação nova, calculadora pura ou mapper com regra de data/valor sem spec co-localizado.
 - **Por quê:** Concentra o esforço de teste automatizado onde bugs causam corrupção de estado financeiro, sem travar a entrega com specs triviais.
-- **Legado que viola:** `recurrences`, `agreements`, `auth`, `cards`, `categories`, `cycles`, `installments`, `movements`, `operations`, `space`, `storage` — ver a seção `DIR-ARQ-008` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `recurrences`, `agreements`, `auth`, `cards`, `categories`, `installments`, `movements`, `operations`, `space`, `storage` — ver a seção `DIR-ARQ-008` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules — `DIR-ARQ-008/write-use-case-without-spec`, `DIR-ARQ-008/service-without-spec`; mappers com lógica em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B23)
@@ -140,7 +140,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Antipadrão (NEVER):** Passar filtros crus para o use case confiando apenas no TypeScript; usar `.parse(...)` com `try/catch` expondo `error.message` bruto do Zod; omitir `safeParse` (quando há parâmetros) ou tipo de retorno explícito em actions de leitura; envolver a chamada do Use Case em `try/catch` na action; retornar `failure(error.message)` (viola `DIR-ARQ-004`); chamar Factory de outro módulo de domínio sem contrato transversal.
 - **Atenção (sessão):** o `proxy.ts` (`AuthMiddlewareGuard`) deixa passar todo `POST`, então nenhuma Server Action é protegida por ele; `getSession` na própria action é a única barreira de autenticação.
 - **Por quê:** Elimina assimetria entre leitura e escrita, evita vazamento de mensagens técnicas (`DIR-ARQ-004`) e impede acoplamento silencioso entre módulos na camada de UI.
-- **Legado que viola:** `recurrences`, `auth`, `cards`, `categories`, `cycles`, `installments`, `operations`, `storage` — ver a seção `DIR-FE-008` em `.agents/backlog/refactor/modules/<módulo>.md` e a seção `DIR-ARQ-007` (validação de filtros, absorvida).
+- **Legado que viola:** `recurrences`, `auth`, `cards`, `categories`, `installments`, `operations`, `storage` — ver a seção `DIR-FE-008` em `.agents/backlog/refactor/modules/<módulo>.md` e a seção `DIR-ARQ-007` (validação de filtros, absorvida).
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-008/action-without-session`, `DIR-FE-008/action-try-catch`, `DIR-FE-008/action-parse`, `DIR-FE-008/action-error-message`. Estado: catraca (mapa em `.agents/rules/verification.md`).

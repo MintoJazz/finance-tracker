@@ -2,7 +2,8 @@
 
 import { ErrorView } from "@/components/error-view";
 import { useGlobalActions } from "@/components/global-actions";
-import { CycleTable, HorizonNavigatorDesktop } from "@/modules/cycles/ui";
+import { CycleTable } from "@/domain/cycles/ui/components/cycle-table";
+import { HorizonNavigatorDesktop } from "@/domain/cycles/ui/blocks/horizon-navigator/desktop";
 import { InstallmentProfileCard } from "../../../components/installment-profile-card";
 import { INSTALLMENT_PROFILE_ACTIONS } from "../../../menu-actions";
 import type { InstallmentProfileProps } from "../types";
