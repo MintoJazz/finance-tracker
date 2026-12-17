@@ -22,6 +22,11 @@ describe("WalletProfileSearchParamsSchema", () => {
         });
     });
 
+    it("ignora período que não é data civil", () => {
+        expect(schema.parse({ from: "abc", to: "2026-02-30" }).filter).toEqual({});
+        expect(schema.parse({ from: "2026-02-01" }).filter).toEqual({ from: "2026-02-01" });
+    });
+
     it("mantém só os tipos de lançamento conhecidos", () => {
         expect(schema.parse({ types: "INCOME, NADA,TRANSFER" }).filter.types).toEqual(["INCOME", "TRANSFER"]);
     });

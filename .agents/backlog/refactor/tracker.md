@@ -8,7 +8,7 @@ Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | [`wallets`](modules/wallets.md) | concluído e fechado (retrospectiva aplicada) | x | x | x | x | x | x | x | x |
 | 2 | [`cycles`](modules/cycles.md) | concluído | x | x | x | x | x | x | x | x |
-| 3 | [`movements`](modules/movements.md) | em andamento | x | x | x | x | x | x | | |
+| 3 | [`movements`](modules/movements.md) | falta conferência visual | x | x | x | x | x | x | x | |
 | — | [`cards`](modules/cards.md) | não iniciado | | | | | | | | |
 | — | [`categories`](modules/categories.md) | não iniciado | | | | | | | | |
 | — | [`agreements`](modules/agreements.md) | não iniciado | | | | | | | | |

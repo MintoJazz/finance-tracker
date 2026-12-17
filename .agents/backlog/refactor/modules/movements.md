@@ -248,6 +248,23 @@ Specs de queries (`D/infra/repositories/*.integration.spec.ts`) usam `statement-
 - Desktop da carteira: a página vem da Server Page e a navegação (`useTransition`) cobre a espera. Mobile: a primeira página vem da Server Page e só as seguintes são buscadas.
 - Mudança visível: os botões de filtro e de estornadas e o erro do extrato no cartão ficam iguais aos da carteira.
 
+### Validação da etapa 8
+
+Árvore final: a "Árvore nova" acima, sem desvios de caminho.
+
+- [x] `typecheck`, `check:rules`, `npm test` (524 legados, 141 Vitest), `test:integration` (59), `build`, `db:seed:reset`, `check:seed`, `check:db`
+- [x] `lint`: os mesmos 101 erros de antes da migração, nenhum novo
+- [x] Respostas do servidor com os usuários de seed: `/wallets/[id]` desktop (lista, `page=3`, busca sem resultado, estornadas, período inválido) e mobile (primeira página); `/cards/[id]` desktop (fatura com lançamentos e vazia) e mobile (fatura vazia); `/installments` e `/recurrences` abrem
+- [x] Correção achada aqui: `from`/`to` que não é data agora é ignorado (antes mostrava erro no extrato)
+
+**Conferência visual pendente** (interações no navegador, desktop e mobile):
+
+- [ ] Carteira: trocar de página e de tamanho; aplicar e limpar filtros e busca (aparece "Atualizando extrato..."); estornadas
+- [ ] Carteira mobile (`extratos@teste.com`, "Muitos lançamentos"): rolagem até o fim, gaveta de filtros, gaveta do item
+- [ ] Cartão (`fixture-extratos@teste.com`): busca, filtros, estornadas, troca de fatura, gaveta de filtros no mobile
+- [ ] Carteira arquivada e erro de carga
+- [ ] Busca de parcelamentos e de recorrências
+
 ## Saldo
 
 - A soma do razão (`sumByBalance`) já está em `domain/movements/infra` (`balanceAmountQueries`, `DEC-018`). Na migração, o saldo segue a `DIR-ARQ-024`: quem exibe declara o tipo na própria infra e a `factory.ts` da feature liga.
