@@ -61,26 +61,6 @@ describe("GetRecurrenceCyclesUseCase", () => {
         effectiveFrom: new Date("2026-01-01"),
     };
 
-    const mockAggregatedRow: AggregatedCycleRow = {
-        from: new Date("2026-01-01"),
-        to: new Date("2026-01-31"),
-        dueDate: new Date("2026-01-12"),
-        closingDate: null,
-        label: "Janeiro 2026",
-        ruleId: 1,
-        movementsCount: 1,
-        isConsolidated: true,
-        recognizedAmount: 12990,
-        paidAmount: 12990,
-        transferredAmount: 0,
-        remainingAmount: 0,
-        totalAmount: 12990,
-        settlementDate: new Date("2026-01-10"),
-        hasReceipt: true,
-        isOverdue: false,
-        status: "PAID",
-    };
-
     const createMockQueries = (overrides?: Partial<CycleRulesReader>): CycleRulesReader => ({
         findCycleRulesInWindow: async () => [mockRule],
         ...overrides,
