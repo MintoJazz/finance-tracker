@@ -1,6 +1,6 @@
 # Migração: `cycles`
 
-- **Status:** em andamento
+- **Status:** em validação (falta conferir as telas no navegador)
 - **Ordem:** 2
 - **Depende de:** `wallets` (piloto); `space-access` da fase 0
 
@@ -113,6 +113,30 @@ Arestas de `domain/cycles` na allowlist, até `movements` migrar: `AccountLinkSc
 ### Casos de seed
 
 `cycle-fixtures` (novo, perfil `test`): contratos `MONTHLY`, `ONCE` e `WEEKLY`; regra trocada na vigência (ciclo ponte); contrato encerrado; ciclo vazio; estorno; dívida transferida para fatura; conta de outro contexto. Os casos da tela de fatura estão em `cards.md`.
+
+## Árvore final de UI
+
+```
+domain/cycles/ui/
+├── components/  cycle-list/, cycle-table/, skeletons/, cycle-navigator/, cycle-summary/
+├── blocks/      cycle-item-drawer/, horizon-navigator/, cycle-statement/{desktop,mobile,types}
+└── themes/      cycle-status(+spec)
+modules/cards/ui/views/cycle-statement/   hooks de dados, tipos e seção de lançamentos
+```
+
+## Validação (etapa 8)
+
+Feito: `typecheck`, `check:rules`, `npm test`, `test:integration`, `build`, `db:seed:reset`, `check:seed`, `check:db`; `lint` sem erro novo; páginas de cartão, recorrência e parcelamento respondem sem erro (renderização no servidor, com os dados do seed).
+
+Falta: conferir no navegador, em desktop e mobile, o perfil do cartão (navegar entre ciclos, filtros, seletores), o seletor de fatura em operações e os perfis de recorrência e parcelamento (lista, gaveta, intervalo de datas).
+
+### Desvios do mapa
+
+- A página do cartão importa o conversor de `domain/cycles/core`: entrada nova na allowlist (`DIR-TRP-001`), some quando `cards` migrar.
+- `check:rules` deixou de exigir spec para `domain/*/core/**/*.types.ts` (só tipos).
+- `CycleBalanceTypeSchema` novo, para o núcleo não importar o Prisma.
+- Contratos `CycleAggregator` e `CyclePeriodFinder` declarados em quem consome (`recurrences`, `movements`).
+- `CALENDAR_LOCALE` em `components/ui/calendar`, para fechar a `DIR-FE-017`.
 
 ## Tarefa seguinte: seletor de ciclos padrão
 
