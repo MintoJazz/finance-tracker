@@ -10,7 +10,7 @@ Nível: **dados na UI**: filtros na URL, paginação, revalidação, `Result` no
 - **Ação obrigatória (THEN):** Sincronizar filtros na URL e validá-los via `safeParse` (`DIR-FE-003` / `DIR-FE-008`). No desktop, paginar via parâmetros de URL recarregando a Server Page. No mobile, receber a primeira página da Server Page e carregar as páginas seguintes via Server Action de leitura. Apenas listas enquadradas na exceção de horizonte/estado derivado (`DIR-ARQ-001`) podem fatiar localmente no cliente.
 - **Antipadrão (NEVER):** Filtrar no cliente importando helpers de `infra/mock` (viola `DIR-ARQ-012`); fazer `slice` local no mobile fora da exceção da `DIR-ARQ-001`; manter filtros de lista apenas em estado local sem refletir na URL.
 - **Por quê:** Garante consistência com `DIR-ARQ-001`, evita duplicar lógica de filtro entre backend e frontend e preserva estado de busca ao recarregar ou compartilhar a URL.
-- **Legado que viola:** `recurrences`, `cards`, `installments`, `categories`, `movements` — ver a seção `DIR-FE-007` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `recurrences`, `cards`, `installments`, `categories` — ver a seção `DIR-FE-007` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** revisão — Filtros na URL e paginação no servidor. Estado: revisão (mapa em `.agents/rules/verification.md`).

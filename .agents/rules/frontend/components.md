@@ -27,7 +27,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 - **Ação obrigatória (THEN):** Usar `AmountSpan`/`formatMoney` para valores monetários e `formatCivilDate`/`formatInstant` de `lib/formatters.ts` alinhados a `DIR-ARQ-002`. Extrair formatações específicas de domínio (ex.: `formatRecurrenceDue`) e cálculos de estado derivado (ex.: `getRecurrenceStatus`) para funções puras fora do JSX.
 - **Antipadrão (NEVER):** Chamar `Intl.NumberFormat`/`Intl.DateTimeFormat` ou `date-fns` (`format` + `ptBR`) diretamente em views/componentes; embutir condicionais de estado derivado inline no JSX.
 - **Por quê:** Garante locale, fuso e formatação consistentes em toda a aplicação, reforça `DIR-ARQ-002` na camada de UI e facilita testar regras de estado derivado isoladamente.
-- **Legado que viola:** `recurrences`, `categories`, `installments`, `movements`, `cards` — ver a seção `DIR-FE-017` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `recurrences`, `categories`, `installments`, `cards` — ver a seção `DIR-FE-017` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** check:rules + revisão — `DIR-FE-017/date-fns-in-ui`; estado derivado em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
@@ -56,12 +56,12 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 - **Escopo:** `features/**`, `domain/*/ui/**`, `app/(private)/**/page.tsx`; e, enquanto existirem, `modules/*/ui/**`.
 - **Invariante:** Superfícies que exibem listas padronizadas de domínio reutilizam obrigatoriamente o componente canônico via fachada pública do módulo dono (`DIR-FE-020`), alimentado pelo respectivo contrato de apresentação (`DIR-ARQ-013` / `DIR-FE-021`). _(Regime: código novo obrigatório, legado em catraca.)_
 - **Catálogo atual:**
-  - **Lista de movimentações / extrato:** componente canônico de `movements` (`@/modules/movements/ui`) ← contrato `MovementListItem` (`@/modules/movements/models`).
+  - **Lista de movimentações / extrato:** componentes canônicos `StatementTable`/`StatementList` (`domain/movements/ui/components/`) ← contrato `MovementListItem` (`domain/movements/models`). Seção completa (busca, filtros, estornadas e lista): `domain/movements/ui/blocks/statement-section/`.
   - **Lista de ciclos / parcelas / faturas:** componentes canônicos `CycleTable`/`CycleList` (`domain/cycles/ui/components/`) ← contrato `CycleListItem` (`domain/cycles/models`). Navegação por bloco de tempo: `HorizonNavigatorDesktop`/`HorizonNavigatorMobile` (`domain/cycles/ui/blocks/horizon-navigator/`) ← `MacroHorizonInfo`. Extrato de um ciclo: `domain/cycles/ui/blocks/cycle-statement/`.
   - **Linha de lista mobile e gaveta do item (qualquer entidade):** `MobileListRow` e `EntityDrawer` + `DrawerHeader` — ver `DIR-FE-023`.
   - _(Extensível: novos padrões de UI consolidados entram nesta tabela.)_
 - **Gatilho (WHEN):** Ao desenhar o contrato ou implementar qualquer tela que exiba extrato/movimentações ou lista de ciclos/parcelas/faturas.
-- **Ação obrigatória (THEN):** Projetar a consulta do backend para o contrato canônico correspondente (`DIR-ARQ-013`) e renderizar o componente canônico via fachada pública (`DIR-FE-020`). No mobile, a linha canônica é enxuta e o toque abre a gaveta canônica do item (`DIR-UX-011`; ex.: `CycleItemActionsDrawer`, `StatementItemActionsDrawer`); quem consome passa as ações, nunca monta outro cabeçalho. A linha e a gaveta seguem `DIR-FE-023`.
+- **Ação obrigatória (THEN):** Projetar a consulta do backend para o contrato canônico correspondente (`DIR-ARQ-013`) e renderizar o componente canônico via fachada pública (`DIR-FE-020`). No mobile, a linha canônica é enxuta e o toque abre a gaveta canônica do item (`DIR-UX-011`; ex.: `CycleItemActionsDrawer`, `StatementItemDrawer`); quem consome passa as ações, nunca monta outro cabeçalho. A linha e a gaveta seguem `DIR-FE-023`.
 - **Antipadrão (NEVER):** Criar uma lista paralela específica do módulo para movimentações ou ciclos (ex.: `recurrence-cycle-list`) duplicando anatomia, estados e formatação.
 - **Por quê:** Garante consistência visual e comportamental em todo o produto e evita que cada tela reimplemente listas de domínio do zero.
 - **Implementa:** `DIR-UX-011`

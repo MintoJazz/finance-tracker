@@ -57,7 +57,7 @@ Nível: **App Router**: rotas de modal, slots paralelos, detecção de viewport 
 - **Ação obrigatória (THEN):** Carregar os dados iniciais na Server Page (via Factory, conforme `DIR-FE-001`) e passar por prop para a view.
 - **Antipadrão (NEVER):** Buscar os dados iniciais dentro de `useEffect` no mount de Client Components.
 - **Por quê:** Preserva SSR, elimina waterfalls de rede no cliente e evita estados de loading desnecessários na primeira renderização.
-- **Legado que viola:** `categories`, `movements`, `cards`, `operations` — ver a seção `DIR-FE-019` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `categories`, `cards`, `operations` — ver a seção `DIR-FE-019` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** revisão — Fetch no mount; heurística textual daria muito falso positivo. Estado: revisão (mapa em `.agents/rules/verification.md`).

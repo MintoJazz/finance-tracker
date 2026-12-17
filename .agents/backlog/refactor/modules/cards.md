@@ -115,3 +115,11 @@ Movidos na migração de `cycles` (só o cartão usa); migram para `features/` c
 - [ ] `DIR-FE-008`: validação manual em `get-cycle-detail.action.ts`
 - [ ] `DIR-FE-019`: nova busca ao abrir com página ou filtros na URL (a página precisa validar e repassar)
 - [ ] Seed da fatura: aberta na data atual, vencida, parcial, paga, vazia, mais de uma página, cartão arquivado, primeiro e último ciclo (datas relativas ao dia da carga)
+
+## Recebido de `movements`
+
+Movidos na migração de `movements` (só o cartão usa); migram para `features/` com este módulo: `get-card-statement` (use case, spec e interface `card-statement-queries`), `makeGetCardStatementUseCase` na `card.factory.ts`, `get-cycle-movement-entries.action` e o hook `use-movement-entry-filters`. A seção de lançamentos está em `domain/movements/ui/blocks/statement-section`.
+
+- [ ] `DIR-FE-007`: filtros sem `safeParse` em `use-movement-entry-filters.ts`
+- [ ] `DIR-FE-019`: o extrato do cartão busca de novo ao abrir com página ou filtros na URL
+- [ ] `DIR-UX-011`: a lista mobile do cartão não abre a gaveta do item (passar `itemDrawer` ao `StatementSectionMobile`)
