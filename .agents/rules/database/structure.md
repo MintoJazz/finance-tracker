@@ -71,7 +71,7 @@ Entidades e relações do schema.
 - **Gatilho (WHEN):** Ao modelar persistência ou consultas de faturas de cartão.
 - **Ação obrigatória (THEN):** Computar faturas a partir de `Movements`, `Entry.competanceDate` e `CycleRule`.
 - **Antipadrão (NEVER):** Criar tabela física rígida para armazenar linhas/totais de fatura.
-- **Verificação:** schema — Não existe tabela de fatura no schema; leitura em `cycles/infra/repositories/cycle-prisma.queries.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Verificação:** schema — Não existe tabela de fatura no schema; leitura em `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4
 - **Implementa:** `DIR-DOM-019`

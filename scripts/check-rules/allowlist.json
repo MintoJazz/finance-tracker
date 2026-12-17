@@ -304,8 +304,6 @@
       "modules/categories/ui/components/category-detail-header/index.tsx",
       "modules/categories/ui/views/categories-master/hooks/use-categories-master-list.ts",
       "modules/categories/ui/views/category-detail/index.tsx",
-      "domain/cycles/ui/blocks/horizon-navigator/date-range-drawer.tsx",
-      "domain/cycles/ui/blocks/horizon-navigator/date-range-popover.tsx",
       "modules/installments/ui/components/installment-values-form/preview-card.tsx",
       "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx",
       "modules/movements/ui/components/movement-filter/index.tsx",

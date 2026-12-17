@@ -11,7 +11,7 @@ Ciclos, obrigações, faturas e status calculados a partir de outros registros.
 - **Gatilho (WHEN):** Ao apurar ou projetar o primeiro ciclo e os ciclos subsequentes de um `Agreement` conforme a `CycleRule` vigente.
 - **Ação obrigatória (THEN):** Iniciar o 1º ciclo em `startsAt`, projetar o primeiro fechamento para o mês seguinte se `startsAt` ultrapassar o `closingDay` do mês corrente, vincular `firstDueDate` a esse fechamento e encadear ciclos contíguos a partir de `closingDate_{i-1} + 1 dia`.
 - **Antipadrão (NEVER):** Retroagir a competência do 1º ciclo para antes de `Agreement.startsAt` ou gerar lacunas/sobreposições entre ciclos subsequentes.
-- **Verificação:** teste — `cycles/application/services/cycle-window.engine.spec.ts`, `recurrences/application/services/recurrence-schedule.calculator.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Verificação:** teste — `domain/cycles/core/cycle-window.engine.spec.ts`, `recurrences/application/services/recurrence-schedule.calculator.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 6, Alinhamento arquitetural (item 4)
 - **Implementa:** `DIR-DOM-015`
@@ -72,11 +72,11 @@ Ciclos, obrigações, faturas e status calculados a partir de outros registros.
   - `TRANSFERRED`: quando a baixa ocorre por transferência da obrigação para outra conta ou cobrança (`transferred`, via `TRANSFER` de `INSTALLMENT` para `CREDIT` conforme `DIR-DB-022`/`DIR-DB-026`, ou via `CLAIM_OPENING`), satisfazendo `transferred_amount > 0 AND remaining_amount = 0 AND paid_amount < total_amount`, enquanto a dívida estiver em aberto no destino;
   - `OVERDUE`: além do caso próprio (restante > 0 e vencido), quando o ciclo é `TRANSFERRED` e algum ciclo de destino está `OVERDUE`.
     O ciclo de destino é a janela da conta que recebeu a perna da mesma `Entry`, no mesmo `contextId`, pela competência. Destino sem janela resolvida (sem `Agreement`, ou em outro contexto) mantém `TRANSFERRED`. `paid_amount` e `transferred_amount` nunca mudam por causa do destino.
-    Para os demais status do ciclo (`PROJECTED`, `OVERDUE`, `PARTIAL`, `PENDING`, `OPEN`, `SETTLED`, `UNRECORDED`) e sua ordem de precedência, ver `modules/cycles/infra/repositories/cycle-status-sql.registry.ts`.
+    Para os demais status do ciclo (`PROJECTED`, `OVERDUE`, `PARTIAL`, `PENDING`, `OPEN`, `SETTLED`, `UNRECORDED`) e sua ordem de precedência, ver `domain/cycles/infra/repositories/cycle-status-sql.registry.ts`.
 - **Gatilho (WHEN):** Ao derivar o status de um ciclo nas queries, views ou camada de serviço.
-- **Ação obrigatória (THEN):** Distinguir baixas em `paid` (`PAID`) de baixas em `transferred` (`TRANSFERRED`), usando a classificação da `DIR-DB-045`, as condições canônicas de `modules/cycles/infra/repositories/cycle-status-sql.registry.ts` e, para o ciclo transferido, `CycleTransferStatusPolicy` (aplicada por `CycleAggregationPrismaFetcher`).
+- **Ação obrigatória (THEN):** Distinguir baixas em `paid` (`PAID`) de baixas em `transferred` (`TRANSFERRED`), usando a classificação da `DIR-DB-045`, as condições canônicas de `domain/cycles/infra/repositories/cycle-status-sql.registry.ts` e, para o ciclo transferido, `CycleTransferStatusPolicy` (aplicada por `CycleAggregationPrismaFetcher`).
 - **Antipadrão (NEVER):** Marcar como `PAID` um ciclo cuja dívida foi transferida e ainda não foi quitada no destino; resolver a situação do destino no mapper ou na tela de um contexto.
-- **Verificação:** teste — `cycles/infra/repositories/cycle-prisma.queries.spec.ts`, `cycles/application/services/cycle-transfer-status.policy.spec.ts`. Estado: parcial (mapa em `.agents/rules/verification.md`).
+- **Verificação:** teste — `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts`, `domain/cycles/core/cycle-transfer-status.policy.spec.ts`. Estado: parcial (mapa em `.agents/rules/verification.md`).
 - **Status:** pendente de confirmação
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`), `db.md` (Fora do escopo — Bloco 5)
 - **Implementa:** `DIR-DOM-037` (correspondência: Projetado=`PROJECTED`, Pago=`PAID`, Transferido=`TRANSFERRED`, Atrasado=`OVERDUE`, Parcial=`PARTIAL`, Pendente=`PENDING`, Aberto=`OPEN`, Quitado=`SETTLED`, Não registrado=`UNRECORDED`)

@@ -1,10 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { ptBR } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, CALENDAR_LOCALE } from "@/components/ui/calendar";
 import {
     Drawer,
     DrawerContent,
@@ -82,7 +81,7 @@ export function DateRangeDrawer({
                         onSelect={setTempRange}
                         numberOfMonths={1}
                         captionLayout="dropdown"
-                        locale={ptBR}
+                        locale={CALENDAR_LOCALE}
                         className="bg-transparent p-0 [--cell-size:--spacing(9)]"
                     />
                 </div>

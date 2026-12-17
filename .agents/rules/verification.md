@@ -62,12 +62,12 @@ Estados:
 | `DIR-DB-012` | revisão | Sem regra operacional definida | revisão |
 | `DIR-DB-013` | revisão | Semântica de `endsAt` × `isActive` | revisão |
 | `DIR-DB-014` | check:db | `DIR-DB-014/once-has-interval-1` | ativo |
-| `DIR-DB-015` | teste | `cycles/application/services/cycle-window.engine.spec.ts`, `recurrences/application/services/recurrence-schedule.calculator.spec.ts` | ativo |
+| `DIR-DB-015` | teste | `domain/cycles/core/cycle-window.engine.spec.ts`, `recurrences/application/services/recurrence-schedule.calculator.spec.ts` | ativo |
 | `DIR-DB-016` | check:db | `DIR-DB-016/months-only-yearly` | ativo |
 | `DIR-DB-017` | revisão | Regra em aberto (`?` sobre obrigatoriedade em `CREDIT`) | revisão |
 | `DIR-DB-018` | teste | Specs de ajuste de prazos: `installments/.../adjust-installment-deadlines.use-case.spec.ts`, `installment-prisma.repository.spec.ts`, `agreements/.../adjust-agreement.use-cases.spec.ts` | parcial |
 | `DIR-DB-019` | check:db + teste | `DIR-DB-019/amount-entry-positive`; soma por data em `agreements/application/services/agreement-ledger.spec.ts` | ativo |
-| `DIR-DB-020` | schema | Não existe tabela de fatura no schema; leitura em `cycles/infra/repositories/cycle-prisma.queries.spec.ts` | ativo |
+| `DIR-DB-020` | schema | Não existe tabela de fatura no schema; leitura em `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts` | ativo |
 | `DIR-DB-021` | revisão | Estrutura de recorrências e obrigações | revisão |
 | `DIR-DB-022` | check:db + teste | `DIR-DB-022/installment-under-subcategory`; escrita em `installment-prisma.repository.spec.ts` | ativo |
 | `DIR-DB-023` | schema + check:db | `Movement.amount` é `Int`; sinal coerente via `DIR-DB-025/direction-matches-sign` | ativo |
@@ -92,8 +92,8 @@ Estados:
 | `DIR-DB-042` | teste | `recurrences/infra/repositories/recurrence-prisma.queries.spec.ts` (exclusão de `ONCE`); falta spec do motor gerando 1 ciclo | parcial |
 | `DIR-DB-043` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-044` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
-| `DIR-DB-045` | teste | `installments/infra/repositories/installment-summary.cycle-parity.spec.ts`, `cycles/infra/repositories/cycle-prisma.queries.spec.ts` | parcial |
-| `DIR-DB-046` | teste | `cycles/infra/repositories/cycle-prisma.queries.spec.ts`, `cycles/application/services/cycle-transfer-status.policy.spec.ts` | parcial |
+| `DIR-DB-045` | teste | `installments/infra/repositories/installment-summary.cycle-parity.spec.ts`, `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts` | parcial |
+| `DIR-DB-046` | teste | `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts`, `domain/cycles/core/cycle-transfer-status.policy.spec.ts` | parcial |
 | `DIR-DB-047` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-048` | teste | `installment-prisma.repository.spec.ts` e `change-installment-category.use-case.spec.ts` | ativo |
 | `DIR-DB-049` | teste | `installment-summary.view.spec.ts`, `balance-amount-prisma.queries.spec.ts`, `statement-item.mappers.spec.ts` | ativo |
@@ -164,4 +164,4 @@ Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente vale
 
 ## Notas de auditoria removidas das regras
 - **`DIR-DB-040`**: não há tabela física de parcelas/obrigações em `prisma/schema/*.prisma` (`vw_installment_summary` é `view`). A obrigatoriedade de `Agreement` para `PAYABLE`/`RECEIVABLE`/`INSTALLMENT` não possui constraint de banco (`Balance.agreement` é opcional em `prisma/schema/account.prisma`), sendo garantida apenas na camada de aplicação/seed.
-- **`DIR-DB-041`**: confirmada na leitura/views (`modules/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/factories/agreement.factory.ts`, `prisma/seed/modules/ana-transactions.ts`); escrita de `SETTLEMENT` em produção ainda não implementada em `modules/`.
+- **`DIR-DB-041`**: confirmada na leitura/views (`domain/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/factories/agreement.factory.ts`, `prisma/seed/modules/ana-transactions.ts`); escrita de `SETTLEMENT` em produção ainda não implementada em `modules/`.

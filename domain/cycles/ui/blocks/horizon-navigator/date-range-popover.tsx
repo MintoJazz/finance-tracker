@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { ptBR } from "date-fns/locale";
 import { Calendar as CalendarIcon, ChevronDown } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, CALENDAR_LOCALE } from "@/components/ui/calendar";
 import {
     Popover,
     PopoverContent,
@@ -125,7 +124,7 @@ export function DateRangePopover({
                     onSelect={setTempRange}
                     numberOfMonths={2}
                     captionLayout="dropdown"
-                    locale={ptBR}
+                    locale={CALENDAR_LOCALE}
                 />
 
                 <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2 px-1">

@@ -8,9 +8,13 @@ import {
   type DayButton,
   type Locale,
 } from "react-day-picker"
+import { ptBR } from "date-fns/locale"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDownIcon } from "lucide-react"
+
+/** Idioma do calendário, para as telas não importarem o `date-fns` (DIR-FE-017). */
+export const CALENDAR_LOCALE = ptBR
 
 function Calendar({
   className,

@@ -12,16 +12,16 @@
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
 
 Ao fechar um item, remova a entrada de `scripts/check-rules/allowlist.json`. Arquivo movido leva a entrada junto (muda o caminho, a lista não cresce).
 
-- [ ] `DIR-ARQ-002`: datas aceitando `Date` nos contratos (etapa 3); `formatDate` no bloco `cycle-statement` (etapa 6)
-- [ ] `DIR-ARQ-008`: specs de motor, horizonte, validador, conversão do detalhe e mapper (etapas 2 e 3)
-- [ ] `DIR-FE-017`: `date-fns` nos seletores de intervalo do `horizon-navigator` (etapa 6)
+- [x] `DIR-ARQ-002`: datas aceitando `Date` nos contratos (etapa 3); `formatDate` no bloco `cycle-statement` (etapa 6)
+- [x] `DIR-ARQ-008`: specs de motor, horizonte, validador, conversão do detalhe e mapper (etapas 2 e 3)
+- [x] `DIR-FE-017`: `date-fns` nos seletores de intervalo do `horizon-navigator` (etapa 6)
 
 Passaram para `cards.md`: `DIR-FE-007`, `DIR-FE-008` (detalhe) e `DIR-FE-019`. Para `operations.md`: `DIR-FE-008` (opções de fatura).
 

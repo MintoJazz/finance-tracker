@@ -449,7 +449,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Antipadrão (NEVER):** Mostrar como Pago um ciclo cuja dívida transferida ainda não foi quitada no destino; mostrar como Atrasado um ciclo vencido em que nada foi registrado; criar situação nova na tela sem regra aqui.
 - **Implementada por:** `DIR-DB-046`
 - **Status:** pendente de confirmação (extraída do código)
-- **Origem:** `DIR-DB-046`; `modules/cycles/infra/repositories/cycle-status-sql.registry.ts`; "Não registrado" como situação de ciclo vencido sem lançamento decidido em 11/12/2026 (não há projeção no passado); situação do ciclo transferido acompanha o destino, decidido em 12/12/2026
+- **Origem:** `DIR-DB-046`; `domain/cycles/infra/repositories/cycle-status-sql.registry.ts`; "Não registrado" como situação de ciclo vencido sem lançamento decidido em 11/12/2026 (não há projeção no passado); situação do ciclo transferido acompanha o destino, decidido em 12/12/2026
 
 ## Escopo e exceções
 
