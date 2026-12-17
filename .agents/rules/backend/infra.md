@@ -54,7 +54,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 
 ## [DIR-ARQ-001] Paginação no servidor com exceção para séries temporais
 
-- **Escopo:** `modules/*/application/interfaces/*-queries.interface.ts`, `modules/*/infra/repositories/*-prisma.queries.ts`
+- **Escopo:** `domain/*/infra/repositories/*-prisma.queries.ts`, `features/*/use-cases/**` e, enquanto existirem, `modules/*/application/interfaces/*-queries.interface.ts`, `modules/*/infra/repositories/*-prisma.queries.ts`.
 - **Invariante:** Toda listagem de domínio é paginada no servidor retornando `Page<T>`, exceto séries temporais paginadas por horizonte (`offset` / `from` / `to`). _(Regime: código novo obrigatório, legado em catraca.)_
 - **Gatilho (WHEN):** Ao criar ou estender uma consulta de listagem (`list*`) ou filtro dependente de estado derivado.
 - **Ação obrigatória (THEN):** Aplicar `skip/take/count` na `infra` retornando `Page<T>` e resolver filtros de estado derivado na persistência via predicados locais do módulo ou views SQL.
@@ -67,7 +67,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 
 ## [DIR-ARQ-010] Leitura de registros arquivados por ID (`removedAt`)
 
-- **Escopo:** `modules/*/infra/repositories/*-prisma.queries.ts`, `modules/*/infra/repositories/*-prisma.repository.ts`, `modules/*/application/use-cases/`
+- **Escopo:** `domain/*/infra/repositories/*-prisma.{queries,repository}.ts`, `features/*/use-cases/**` e, enquanto existirem, `modules/*/infra/repositories/*-prisma.queries.ts`, `modules/*/infra/repositories/*-prisma.repository.ts`, `modules/*/application/use-cases/`.
 - **Invariante:** Listagens (`list*`) filtram `removedAt: null` por padrão (ou `{ not: null }` quando `archivedOnly: true`); buscas por ID (`findByIdAndContextId`, `find*ProfileById`, `find*ById`) nunca filtram `removedAt` e sempre expõem `isArchived: boolean`.
 - **Gatilho (WHEN):** Ao implementar consultas de listagem ou busca por ID em módulos com soft delete (`removedAt`).
 - **Ação obrigatória (THEN):** Retornar o registro arquivado nas buscas por ID expondo `isArchived`, deixando a decisão de bloquear edição ou permitir visualização/restauração para o use case.
@@ -81,7 +81,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 
 ## [DIR-ARQ-011] Escopo de tenant em SQL cru (`$queryRaw` / `$executeRaw`)
 
-- **Escopo:** `modules/*/infra/repositories/`
+- **Escopo:** `domain/*/infra/repositories/**` e, enquanto existirem, `modules/*/infra/repositories/`.
 - **Invariante:** SQL cru (`$queryRaw` / `$executeRaw`) só existe em `infra/repositories/`, nunca confia apenas em escopo prévio do chamador, e exige `contextId` como parâmetro obrigatório filtrado no `WHERE` (diretamente ou via `INNER JOIN "Balance" b ON ... AND b."contextId" = ${contextId}`). Pode ser método público ou privado desde que cumpra essa regra.
 - **Por quê:** O SQL cru contorna os filtros do Prisma Client e das chaves compostas, então não pode depender de quem chama.
 - **Gatilho (WHEN):** Ao escrever ou revisar qualquer consulta com `$queryRaw` ou `$executeRaw`.
@@ -95,7 +95,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 
 ## [DIR-ARQ-012] Isolamento de `infra/mock`
 
-- **Escopo:** `app/`, `modules/*/ui/`, `modules/*/application/`, `modules/*/infra/` (exceto `infra/mock/`, `*.spec.ts` e `*.stories.tsx`)
+- **Escopo:** `features/**`, `domain/**`, `app/` (exceto `*.spec.ts` e `*.stories.tsx`); e, enquanto existirem, `modules/*/ui/`, `modules/*/application/`, `modules/*/infra/` (exceto `infra/mock/`).
 - **Invariante:** Nenhum código de produção importa valores, helpers ou tipos (`import type`) de `infra/mock/`; tipos de produção vivem em `models/` e helpers de UI ou domínio vivem em `ui/` ou `application/`.
 - **Gatilho (WHEN):** Ao criar ou revisar imports em rotas, actions, views, componentes, use cases ou mappers.
 - **Exceção:** `infra/factories/` pode importar de `infra/mock/` enquanto a feature está na etapa de validação de interface. Ao conectar ao backend, o import de mock sai da factory (checklist final: `grep -rn "infra/mock" modules/*/infra/factories` sem ocorrências do módulo).
@@ -109,7 +109,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 
 ## [DIR-ARQ-014] Separação semântica de CQRS (Commands de domínio × Queries × Repository)
 
-- **Escopo:** `modules/*/application/use-cases/`, `modules/*/infra/repositories/`
+- **Escopo:** `features/*/use-cases/**`, `domain/*/infra/repositories/**` e, enquanto existirem, `modules/*/application/use-cases/`, `modules/*/infra/repositories/`.
 - **Invariante:** Use cases de escrita (Commands) modelam intenções na linguagem do domínio — um comando por ação com invariante própria — e nunca um `update*` CRUD genérico que mistura regras distintas; `*.repository.ts` (persistência de escrita) e `*.queries.ts` (projeções de leitura) são caminhos paralelos até o Prisma e nunca passam um pelo outro. _(Regime: código novo obrigatório, legado em catraca.)_
 - **Gatilho (WHEN):** Ao criar ou refatorar use cases de escrita, repositórios ou queries de um módulo.
 - **Ação obrigatória (THEN):** Nomear e separar use cases de escrita pela intenção de negócio (ex.: `renameInstallment`, `adjustInstallmentDueDate`, `adjustInstallmentValues`). Restringir `*.repository.ts` ao carregamento/gravação necessários às invariantes de escrita e `*.queries.ts` às projeções de leitura. Compartilhar lógica entre escrita e leitura exclusivamente via serviços/calculadoras puras ou policies.

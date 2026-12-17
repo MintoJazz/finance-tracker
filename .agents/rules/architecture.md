@@ -17,7 +17,7 @@ Nível: **organização geral do código**: onde cada coisa mora, quem pode depe
 ## [DIR-ARQ-018] Direção de dependência entre camadas
 
 - **Escopo:** `domain/**`, `features/**`, `app/**`
-- **Invariante:** As dependências seguem um sentido só. Dentro da feature: `actions/` e Server Pages → `factory.ts` → `use-cases/` → `domain/*/core` e `domain/*/models`. Só `factory.ts` importa `domain/*/infra`. No domain: `infra` → `core` → `models`; `ui` → `models` e `core`. `domain/*` nunca importa `features/*`. `domain/A` só importa `domain/B` com `import type` de `models/`.
+- **Invariante:** As dependências seguem um sentido só. Dentro da feature: `actions/` e Server Pages → `factory.ts` → `use-cases/` → `domain/*/core` e `domain/*/models`. Só `factory.ts` importa `domain/*/infra`. No domain: `infra` → `core` → `models`; `ui` → `models` e `core`. `domain/*` nunca importa `features/*`. `domain/A` só importa `domain/B` com `import type` de `models/`. Exceção até o módulo consumidor migrar: `modules/*/infra/factories/**` pode importar `domain/*/infra/instances.ts` (e só ele).
 - **Gatilho (WHEN):** Ao adicionar um import entre arquivos de `domain/`, `features/` ou `app/`.
 - **Ação obrigatória (THEN):** Respeitar o sentido acima. Quando uma feature precisa de dados de duas entidades, juntar as instâncias na `factory.ts` da feature. Quando o dado de outro domínio vem dentro do resumo da entidade, ver `DIR-ARQ-024`.
 - **Antipadrão (NEVER):** Importar `domain/*/infra` em use case, action, page ou componente; importar `features/*` em `domain/*`; importar `infra/` de outro domínio dentro de um domínio.
@@ -77,7 +77,7 @@ Nível: **organização geral do código**: onde cada coisa mora, quem pode depe
 ## [DIR-ARQ-023] Convivência com o legado durante a migração
 
 - **Escopo:** `modules/**`, `domain/**`, `features/**`, `scripts/check-rules/allowlist.json`
-- **Invariante:** `modules/**` segue as regras gerais desta pasta mais `legacy/modules.md`; as regras que dependem da estrutura nova (`DIR-ARQ-017` a `020`, `DIR-APP-001`, `DIR-APP-005`, `DIR-INFRA-003`, `DIR-TRP-001`, `DIR-TRP-002`, `DIR-FE-025` a `031`, `DIR-TEST-001`) não se aplicam a ele. Código legado pode importar de `domain/` e `features/` (pelas portas públicas). Código novo só importa de `modules/**` por arestas registradas na allowlist de `check:rules`, que só encolhe.
+- **Invariante:** `modules/**` segue as regras gerais desta pasta mais `legacy/modules.md`; as regras que dependem da estrutura nova (`DIR-ARQ-017` a `020`, `DIR-APP-001`, `DIR-APP-005`, `DIR-INFRA-003`, `DIR-TRP-001`, `DIR-TRP-002`, `DIR-FE-025` a `031`, `DIR-TEST-001`) não se aplicam a ele. Código legado pode importar de `domain/` e `features/` (pelas portas públicas). Código novo só importa de `modules/**` por arestas registradas na allowlist de `check:rules`, que só encolhe. Exceção até o módulo consumidor migrar: `modules/*/infra/factories/**` pode importar `domain/*/infra/instances.ts` (e só ele).
 - **Gatilho (WHEN):** Ao migrar um módulo ou quando código novo precisa de algo que ainda está em `modules/`.
 - **Ação obrigatória (THEN):** Registrar a aresta temporária na allowlist com o módulo de destino e removê-la quando esse módulo migrar. Ao concluir a migração de um módulo, apagar sua pasta em `modules/` e fechar seus itens em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Antipadrão (NEVER):** Copiar padrões de `modules/` para código novo; criar aresta nova de código novo para `modules/` sem registrá-la; deixar um módulo meio migrado (parte em `modules/`, parte em `domain/`/`features/`) ao fim da sua pipeline.
@@ -102,7 +102,7 @@ Nível: **organização geral do código**: onde cada coisa mora, quem pode depe
 
 ## [DIR-ARQ-002] Separação de datas por natureza (instantes vs. datas civis)
 
-- **Escopo:** `lib/formatters.ts`, `modules/*/models/`, `modules/*/application/`, `modules/*/infra/mappers/`, `modules/*/ui/`
+- **Escopo:** `lib/formatters.ts`, `domain/*/models/**`, `domain/*/infra/mappers/**`, `domain/*/ui/**`, `features/**`; e, enquanto existirem, `modules/*/models/`, `modules/*/application/`, `modules/*/infra/mappers/`, `modules/*/ui/`.
 - **Invariante:** Instantes reais (`createdAt`, `removedAt`) trafegam como `Date` e são formatados com `formatInstant(Date)`; datas civis (`dueDate`, `competanceDate`, `date`, `startsAt`, `endsAt`, `effectiveAt`, `effectiveFrom`, `nextDueDate`, `closingDate`, `settlementDate`, `birthDate`, `from`/`to`, `lastActivityAt` derivado de `dueDate`) trafegam como string `"YYYY-MM-DD"`, convertem para `Date` apenas na fronteira do Prisma e em calculadoras puras, e são formatadas com `formatCivilDate(string)`. _(Regime: código novo obrigatório, legado em catraca — mais de 5 módulos violam.)_
 - **Gatilho (WHEN):** Ao modelar, validar, mapear, comparar ou exibir qualquer campo de data em schemas, DTOs, mappers, use cases ou UI.
 - **Ação obrigatória (THEN):** Usar `Date` + `formatInstant` para instantes e string `"YYYY-MM-DD"` + `formatCivilDate` para datas civis, concentrando conversões Prisma/string nos helpers compartilhados da `infra`.
