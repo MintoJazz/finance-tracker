@@ -7,7 +7,7 @@ import type { Action } from "@/types/actions.types";
 import { AccountLinkDetails, AccountLinks } from "@/modules/movements/ui";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { PAYMENT_LABELS, type CycleSettlementLabels } from "../../themes/cycle-status";
-import { CycleStatusAvatar, CycleStatusPill } from "../cycle-list/item";
+import { CycleStatusAvatar, CycleStatusPill } from "@/domain/cycles/ui/components/cycle-list/item";
 
 export interface CycleItemActionsDrawerProps<TContext = unknown> {
     item: CycleListItem | null;

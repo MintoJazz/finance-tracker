@@ -3,8 +3,6 @@
     "reason": "legado conhecido",
     "refs": [
       "components/form/date-picker/date-range.tsx",
-      "modules/cycles/ui/views/cycle-statement/desktop/index.tsx",
-      "modules/cycles/ui/views/cycle-statement/mobile/index.tsx",
       "modules/installments/ui/components/installment-deadlines-form/monthly-fields.tsx",
       "modules/installments/ui/components/installment-wizard/steps/review.step.tsx",
       "modules/installments/ui/themes/installment.themes.ts",
@@ -306,8 +304,8 @@
       "modules/categories/ui/components/category-detail-header/index.tsx",
       "modules/categories/ui/views/categories-master/hooks/use-categories-master-list.ts",
       "modules/categories/ui/views/category-detail/index.tsx",
-      "modules/cycles/ui/components/horizon-navigator/date-range-drawer.tsx",
-      "modules/cycles/ui/components/horizon-navigator/date-range-popover.tsx",
+      "domain/cycles/ui/blocks/horizon-navigator/date-range-drawer.tsx",
+      "domain/cycles/ui/blocks/horizon-navigator/date-range-popover.tsx",
       "modules/installments/ui/components/installment-values-form/preview-card.tsx",
       "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx",
       "modules/movements/ui/components/movement-filter/index.tsx",
@@ -368,6 +366,8 @@
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
       "domain/cycles/models/cycle-list-item.schema.ts",
+      "domain/cycles/ui/blocks/cycle-item-drawer/index.tsx",
+      "domain/cycles/ui/components/cycle-table/columns.tsx",
       "features/wallet-profile/blocks/statement/desktop.tsx",
       "features/wallet-profile/blocks/statement/mobile.tsx",
       "features/wallet-profile/blocks/statement/types.ts",

@@ -4,7 +4,6 @@ import { CardProfileAdaptiveConfig } from "@/modules/cards/ui/views/card-profile
 import { getDeviceViewport } from "@/lib/device";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { CardFactory } from "@/modules/cards/infra/factories/card.factory";
-import { CycleFactory } from "@/modules/cycles/infra/factories/cycle.factory";
 import { MovementFactory } from "@/modules/movements/infra/factories/movement.factory";
 import { mapCycleDetailOutputToCycleDetail } from "@/domain/cycles/core/to-cycle-detail";
 import { redirect } from "next/navigation";
@@ -58,7 +57,7 @@ export default async function CardProfilePage(props: CardProfilePageProps) {
     const profile = profileResult.data;
 
     // 2. Busca detalhe do ciclo (específico ou ativo na data corrente)
-    const cycleUseCase = CycleFactory.makeGetCycleDetailUseCase();
+    const cycleUseCase = CardFactory.makeGetCycleDetailUseCase();
     const cycleResult = await cycleUseCase.execute({
         session,
         balanceId: cardId,

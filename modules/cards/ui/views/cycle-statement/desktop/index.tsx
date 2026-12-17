@@ -1,15 +1,12 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Toggle } from "@/components/ui/toggle";
 import { ErrorView } from "@/components/error-view";
-import { formatDate } from "@/lib/formatters";
+import { CycleStatementBlockDesktop } from "@/domain/cycles/ui/blocks/cycle-statement/desktop";
 import { StatementTable, WalletMovementSearch } from "@/modules/movements/ui";
-import { CycleNavigatorDesktop } from "@/modules/cycles/ui/components/cycle-navigator/desktop";
-import { CycleSummaryDesktop } from "@/modules/cycles/ui/components/cycle-summary/desktop";
-import { CYCLE_STATUS_THEME } from "@/modules/cycles/ui/themes/cycle-status";
 import { CycleStatementDesktopProps } from "../types";
 
 export function CycleStatementDesktopView<TContext = unknown>({
@@ -29,58 +26,14 @@ export function CycleStatementDesktopView<TContext = unknown>({
     rowActions,
     actionContext,
 }: CycleStatementDesktopProps<TContext>) {
-    const statusInfo = useMemo(() => {
-        if (!cycleDetail) {
-            return { label: "Carregando...", tone: "neutral" as const };
-        }
-        const { label, tone } = CYCLE_STATUS_THEME[cycleDetail.status];
-        return { label, tone };
-    }, [cycleDetail]);
-
-    const formattedPeriod = useMemo(() => {
-        if (!cycleDetail) return "";
-        return `${formatDate(cycleDetail.from)} a ${formatDate(cycleDetail.to)}`;
-    }, [cycleDetail]);
-
-    const formattedDueDate = useMemo(() => {
-        if (!cycleDetail?.dueDate) return "";
-        return formatDate(cycleDetail.dueDate);
-    }, [cycleDetail]);
-
     return (
-        <div className="w-full flex flex-col gap-2 min-w-0">
-            {/* 1. Navegador de Ciclo */}
-            <CycleNavigatorDesktop
-                title={cycleDetail?.label ?? "Carregando ciclo..."}
-                status={statusInfo}
-                canPrev={Boolean(cycleDetail?.prev)}
-                canNext={Boolean(cycleDetail?.next)}
-                onPrev={() => cycleDetail?.prev && onNavigate(cycleDetail.prev)}
-                onNext={() => cycleDetail?.next && onNavigate(cycleDetail.next)}
-                isLoading={isLoadingDetail}
-            />
-
-            {/* Tratamento de Erro do Ciclo */}
-            {detailError && (
-                <div className="my-2">
-                    <ErrorView
-                        title="Erro ao carregar ciclo"
-                        error={detailError}
-                    />
-                </div>
-            )}
-
-            {/* 2. Resumo de Valores e Metadados (Solto) */}
-            <CycleSummaryDesktop
-                labels={summaryLabels}
-                total={cycleDetail?.totalAmount ?? 0}
-                paid={cycleDetail?.paidAmount ?? 0}
-                open={cycleDetail?.remainingAmount ?? 0}
-                period={formattedPeriod}
-                dueDate={formattedDueDate}
-                isLoading={isLoadingDetail}
-            />
-
+        <CycleStatementBlockDesktop
+            cycleDetail={cycleDetail}
+            isLoadingDetail={isLoadingDetail}
+            detailError={detailError}
+            summaryLabels={summaryLabels}
+            onNavigate={onNavigate}
+        >
             {/* 3. Seção Extrato de Movimentações */}
             <main className="min-w-0 w-full flex flex-col gap-3.5 mt-2">
                 <div className="flex items-center justify-between gap-3">
@@ -144,6 +97,6 @@ export function CycleStatementDesktopView<TContext = unknown>({
                     />
                 )}
             </main>
-        </div>
+        </CycleStatementBlockDesktop>
     );
 }

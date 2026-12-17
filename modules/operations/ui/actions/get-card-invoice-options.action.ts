@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { CycleFactory } from "@/modules/cycles/infra/factories/cycle.factory";
+import { OperationOptionsFactory } from "@/modules/operations/infra/factories/operation-options.factory";
 import {
     CycleOption,
     CycleOptionSchema,
@@ -40,7 +40,7 @@ export async function getCardInvoiceOptionsAction(
         }
     }
 
-    const useCase = CycleFactory.makeGetCardInvoiceOptionsUseCase();
+    const useCase = OperationOptionsFactory.makeGetCardInvoiceOptionsUseCase();
     const result = await useCase.execute({
         session,
         balanceId: dto.balanceId,

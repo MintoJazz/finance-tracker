@@ -10,7 +10,7 @@ import {
     CycleRange,
     CycleRangeSchema,
 } from "@/domain/cycles/models/cycle-primitives.schema";
-import { CycleFactory } from "@/modules/cycles/infra/factories/cycle.factory";
+import { CardFactory } from "@/modules/cards/infra/factories/card.factory";
 import { mapCycleDetailOutputToCycleDetail } from "@/domain/cycles/core/to-cycle-detail";
 
 export interface GetCycleDetailActionDTO {
@@ -35,7 +35,7 @@ export async function getCycleDetailAction(
         }
     }
 
-    const useCase = CycleFactory.makeGetCycleDetailUseCase();
+    const useCase = CardFactory.makeGetCycleDetailUseCase();
     const result = await useCase.execute({
         session,
         balanceId: dto.balanceId,

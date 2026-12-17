@@ -2,13 +2,10 @@
 
 import React, { useState } from "react";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
-import {
-    CycleItemActionsDrawer,
-    CycleList,
-    HorizonNavigatorMobile,
-    PAYMENT_LABELS,
-    RECEIPT_LABELS,
-} from "@/modules/cycles/ui";
+import { CycleItemActionsDrawer } from "@/domain/cycles/ui/blocks/cycle-item-drawer";
+import { CycleList } from "@/domain/cycles/ui/components/cycle-list";
+import { HorizonNavigatorMobile } from "@/domain/cycles/ui/blocks/horizon-navigator/mobile";
+import { PAYMENT_LABELS, RECEIPT_LABELS } from "@/domain/cycles/ui/themes/cycle-status";
 import { ErrorView } from "@/components/error-view";
 import { Card, CardContent } from "@/components/ui/card";
 import { FilterBadgesCarousel } from "@/components/filter-badges-carousel";

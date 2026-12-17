@@ -2,7 +2,7 @@ import { Page } from "@/types/pagination.types";
 import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import { CycleDetail } from "@/domain/cycles/models/cycle-detail.schema";
 import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
-import type { CycleSummaryLabels } from "@/modules/cycles/ui/components/cycle-summary/types";
+import type { CycleSummaryLabels } from "@/domain/cycles/ui/components/cycle-summary/types";
 import type {
     MovementListItem,
     MovementStatement,

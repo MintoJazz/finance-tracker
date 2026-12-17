@@ -1,3 +1,5 @@
+import { cycleQueries } from "@/domain/cycles/infra/instances"
+import { GetCycleDetailUseCase } from "../../application/use-cases/get-cycle-detail.usecase"
 import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get-acess.use-case"
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface"
 import { GetContextCardsUseCase } from "../../application/use-cases/get-context-cards.use-case"
@@ -24,6 +26,8 @@ export class CardFactory {
   private static readonly spaceAccessProvider: ISpaceAccessProvider =
     new GetSpaceAccessUseCase(this.memberRepository)
 
+  public static readonly makeGetCycleDetailUseCase = () =>
+    new GetCycleDetailUseCase(cycleQueries, this.spaceAccessProvider)
   public static readonly makeGetContextCardsUseCase = () =>
     new GetContextCardsUseCase(this.cardQueries, this.spaceAccessProvider)
   public static readonly makeCreateCardUseCase = () =>
