@@ -50,7 +50,6 @@ export const anaWalletsModule: SeedModule = {
       {
         name: "Conta Santander Antiga",
         createdAt: "2024-05-01T08:00:00Z",
-        isArchived: true,
         initialBalance: {
           amount: 4500,
           direction: MovementDirection.DEBIT,

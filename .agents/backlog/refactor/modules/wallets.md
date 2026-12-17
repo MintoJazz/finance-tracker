@@ -182,6 +182,10 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 - [x] listas de arquivados (`archived-*-list/index.tsx`) com `ListItem` e botão de restaurar na própria linha. Restaurar vai para a gaveta, com confirmação (`DEC-016`). _(item compartilhado com `cards`, `wallets`, `recurrences`)_
 
+## Dívida do seed (corrigida em 17/12/2026)
+
+- [x] A carteira arquivada nascia com `removedAt` e recebia o saldo inicial depois, violando `DIR-DB-011` (escondido pela allowlist do `check:db`). Agora `WalletInput.archivedAt` substitui `isArchived`, a carteira nasce ativa e o módulo `archive-balances`, no fim do registro, a arquiva na data informada ou no dia seguinte ao último lançamento. Os lançamentos do seed passam a gravar `createdAt` com a própria data (agora, se futura). Ver `BUG-005` em `../../bugs.md`.
+
 ## Notas
 
 - **Piloto.** Ao fim, fazer a retrospectiva prevista em `plan.md` e ajustar as regras antes do próximo módulo.
