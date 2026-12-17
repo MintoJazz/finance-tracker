@@ -9,7 +9,7 @@ import {
 } from "@/domain/movements/models/movement-entry.schema";
 import type { MovementStatement } from "@/domain/movements/models/movement-list-item.schema";
 import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
-import { MovementFactory } from "@/modules/movements/infra/factories/movement.factory";
+import { CardFactory } from "@/modules/cards/infra/factories/card.factory";
 
 export interface GetCycleMovementEntriesDTO extends GetBalanceMovementEntriesDTO {
     range?: CycleRange;
@@ -29,7 +29,7 @@ export async function getCardMovementEntriesAction(
         );
     }
 
-    const useCase = MovementFactory.makeGetCardStatementUseCase();
+    const useCase = CardFactory.makeGetCardStatementUseCase();
     return await useCase.execute({
         session,
         cardId: parsed.data.balanceId,

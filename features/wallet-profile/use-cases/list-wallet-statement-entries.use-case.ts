@@ -1,70 +1,57 @@
-import type { PageRequest } from "@/types/pagination.types";
-import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import { failure, success, type Result } from "@/types/result.types";
 import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
-import type { MovementStatement } from "@/domain/movements/models/movement-list-item.schema";
-import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { IWalletLookupProvider } from "../interfaces/balance-lookup-provider.interface";
-import type { IWalletStatementQueries } from "../interfaces/wallet-statement-queries.interface";
+import type {
+    MovementListItem,
+    MovementStatement,
+    MovementTypeOption,
+} from "@/domain/movements/models/movement-list-item.schema";
+import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
+import type { Page, PageRequest } from "@/types/pagination.types";
+import { failure, success, type Result } from "@/types/result.types";
+import type { Session } from "@/types/session.types";
 
-export interface GetWalletStatementUseCaseDTO {
-    session: SessionPayload;
+export type ListWalletStatementEntriesDeps = {
+    findSpaceAccess: FindSpaceAccess<"canViewBalances">;
+    /** Confirma que a carteira existe no contexto; arquivada também conta (DIR-ARQ-010). */
+    findWalletById: (id: number, contextId: number) => Promise<{ id: number } | null>;
+    listStatement: (
+        walletId: number,
+        pageRequest: PageRequest,
+        filter?: Partial<MovementEntryFilters>,
+    ) => Promise<Page<MovementListItem>>;
+    statementTypeOptions: () => MovementTypeOption[];
+};
+
+export type ListWalletStatementEntriesQuery = {
     walletId: number;
     pageRequest: PageRequest;
     filter?: Partial<MovementEntryFilters>;
-}
+};
 
 /** Extrato de uma carteira, projetado na perspectiva dela. */
-export class GetWalletStatementUseCase {
-    constructor(
-        private readonly statementQueries: IWalletStatementQueries,
-        private readonly spaceAccessProvider: ISpaceAccessProvider,
-        private readonly walletLookupProvider: IWalletLookupProvider
-    ) {}
+export function makeListWalletStatementEntries({
+    findSpaceAccess,
+    findWalletById,
+    listStatement,
+    statementTypeOptions,
+}: ListWalletStatementEntriesDeps) {
+    return (
+        session: Session,
+        { walletId, pageRequest, filter }: ListWalletStatementEntriesQuery,
+    ): Promise<Result<MovementStatement>> =>
+        runWithSpaceAccess(
+            session,
+            {
+                useCase: "ListWalletStatementEntries",
+                permission: "canViewBalances",
+                deniedMessage: "Sem permissão para visualizar as movimentações deste contexto!",
+            },
+            findSpaceAccess,
+            async () => {
+                const wallet = await findWalletById(walletId, session.contextId);
+                if (!wallet) return failure("Carteira não encontrada.");
 
-    async execute({
-        session,
-        walletId,
-        pageRequest,
-        filter,
-    }: GetWalletStatementUseCaseDTO): Promise<Result<MovementStatement>> {
-        try {
-            const {
-                success: accessSuccess,
-                data: accessData,
-                error,
-            } = await this.spaceAccessProvider.execute(session);
-
-            if (!accessSuccess || !accessData) {
-                console.warn(
-                    `[GetWalletStatementUseCase] Falha de acesso ao espaço para partyId=${session.partyId}, contextId=${session.contextId}:`,
-                    error
-                );
-                return failure(error ?? "Falha ao validar acesso ao contexto.");
-            }
-
-            if (!accessData.canViewBalances) {
-                console.warn(
-                    `[GetWalletStatementUseCase] Permissão canViewBalances negada para partyId=${session.partyId}, contextId=${session.contextId}`
-                );
-                return failure(
-                    "Sem permissão para visualizar as movimentações deste contexto!"
-                );
-            }
-
-            const wallet = await this.walletLookupProvider.findWalletById(
-                walletId,
-                session.contextId
-            );
-            if (!wallet) {
-                return failure("Carteira não encontrada.");
-            }
-
-            const page = await this.statementQueries.list(walletId, pageRequest, filter);
-            return success({ page, typeOptions: this.statementQueries.typeOptions() });
-        } catch (error) {
-            console.error("[GetWalletStatementUseCase] Falha crítica:", error);
-            return failure("Ocorreu um erro interno. Tente novamente mais tarde.");
-        }
-    }
+                const page = await listStatement(walletId, pageRequest, filter);
+                return success({ page, typeOptions: statementTypeOptions() });
+            },
+        );
 }

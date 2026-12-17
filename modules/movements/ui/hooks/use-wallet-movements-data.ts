@@ -4,7 +4,7 @@ import type { MovementEntryFilters } from "@/domain/movements/models/movement-en
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Page, PageRequest } from "@/types/pagination.types";
-import { getWalletMovementsAction } from "../actions/get-wallet-movements.action";
+import { listWalletStatementEntriesAction } from "@/features/wallet-profile/actions/list-wallet-statement-entries.action";
 import type {
     MovementListItem,
     MovementStatement,
@@ -51,7 +51,7 @@ export function useWalletMovementsPaginated(
 
         try {
             const pageRequest: PageRequest = { page, pageSize };
-            const result = await getWalletMovementsAction({
+            const result = await listWalletStatementEntriesAction({
                 walletId,
                 pageRequest,
                 filter: filters,
@@ -166,7 +166,7 @@ export function useWalletMovementsInfinite(
         setError(null);
 
         try {
-            const result = await getWalletMovementsAction({
+            const result = await listWalletStatementEntriesAction({
                 walletId,
                 pageRequest: { page: 1, pageSize },
                 filter: filters,
@@ -214,7 +214,7 @@ export function useWalletMovementsInfinite(
         const nextPage = pageIndex + 2; // 1-indexado
 
         try {
-            const result = await getWalletMovementsAction({
+            const result = await listWalletStatementEntriesAction({
                 walletId,
                 pageRequest: { page: nextPage, pageSize },
                 filter: filters,

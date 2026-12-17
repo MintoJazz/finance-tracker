@@ -8,13 +8,8 @@ import type {
     MovementListItem,
     MovementTypeOption,
 } from "@/domain/movements/models/movement-list-item.schema";
-import type {
-    ICardLookupProvider,
-    IWalletLookupProvider,
-} from "../interfaces/balance-lookup-provider.interface";
-import type { IWalletStatementQueries } from "../interfaces/wallet-statement-queries.interface";
+import type { ICardQueries } from "../interfaces/card-queries.interface";
 import type { ICardStatementQueries } from "../interfaces/card-statement-queries.interface";
-import { GetWalletStatementUseCase } from "./get-wallet-statement.use-case";
 import { GetCardStatementUseCase } from "./get-card-statement.use-case";
 
 const session = { contextId: 10, partyId: 1 } as unknown as SessionPayload;
@@ -38,7 +33,7 @@ interface FakeOpts {
 
 function makeDeps(opts: FakeOpts) {
     const calls: Array<{ id: number; filter: unknown }> = [];
-    const queries: IWalletStatementQueries & ICardStatementQueries = {
+    const queries: ICardStatementQueries = {
         list: async (id, _page, filter) => {
             if (opts.listThrows) throw new Error("detalhe interno do banco");
             calls.push({ id, filter });
@@ -56,31 +51,11 @@ function makeDeps(opts: FakeOpts) {
                   }),
     } as unknown as ISpaceAccessProvider;
     const found = opts.balanceExists === false ? null : { id: 7, name: "Conta" };
-    const lookup: IWalletLookupProvider & ICardLookupProvider = {
-        findWalletById: async () => found,
-        findCardById: async () => found,
-    };
+    const lookup = { findCardById: async () => found } as unknown as Pick<ICardQueries, "findCardById">;
     return { queries, access, lookup, calls };
 }
 
 const cases = [
-    {
-        name: "GetWalletStatementUseCase",
-        notFound: /carteira não encontrada/i,
-        run: (opts: FakeOpts) => {
-            const d = makeDeps(opts);
-            const useCase = new GetWalletStatementUseCase(d.queries, d.access, d.lookup);
-            return {
-                calls: d.calls,
-                result: useCase.execute({
-                    session,
-                    walletId: 7,
-                    pageRequest,
-                    filter: { q: "mercado" },
-                }),
-            };
-        },
-    },
     {
         name: "GetCardStatementUseCase",
         notFound: /cartão não encontrado/i,

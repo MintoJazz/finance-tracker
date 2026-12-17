@@ -10,7 +10,7 @@ import type {
     MovementTypeOption,
 } from "@/domain/movements/models/movement-list-item.schema";
 import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
-import { getCycleMovementEntriesAction } from "@/modules/movements/ui";
+import { getCycleMovementEntriesAction } from "@/modules/cards/ui/actions/get-cycle-movement-entries.action";
 
 export interface UseCycleMovementsPaginatedInput {
     balanceId: number;

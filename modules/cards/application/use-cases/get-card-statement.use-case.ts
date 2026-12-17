@@ -4,7 +4,7 @@ import { failure, success, type Result } from "@/types/result.types";
 import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import type { MovementStatement } from "@/domain/movements/models/movement-list-item.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { ICardLookupProvider } from "../interfaces/balance-lookup-provider.interface";
+import type { ICardQueries } from "../interfaces/card-queries.interface";
 import type { ICardStatementQueries } from "../interfaces/card-statement-queries.interface";
 
 export interface GetCardStatementUseCaseDTO {
@@ -19,7 +19,7 @@ export class GetCardStatementUseCase {
     constructor(
         private readonly statementQueries: ICardStatementQueries,
         private readonly spaceAccessProvider: ISpaceAccessProvider,
-        private readonly cardLookupProvider: ICardLookupProvider
+        private readonly cardLookupProvider: Pick<ICardQueries, "findCardById">
     ) {}
 
     async execute({

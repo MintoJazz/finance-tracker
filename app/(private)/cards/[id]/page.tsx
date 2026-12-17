@@ -4,7 +4,6 @@ import { CardProfileAdaptiveConfig } from "@/modules/cards/ui/views/card-profile
 import { getDeviceViewport } from "@/lib/device";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { CardFactory } from "@/modules/cards/infra/factories/card.factory";
-import { MovementFactory } from "@/modules/movements/infra/factories/movement.factory";
 import { mapCycleDetailOutputToCycleDetail } from "@/domain/cycles/core/to-cycle-detail";
 import { redirect } from "next/navigation";
 
@@ -74,7 +73,7 @@ export default async function CardProfilePage(props: CardProfilePageProps) {
         ? { from: initialDetail.from, to: initialDetail.to }
         : range;
 
-    const movementsUseCase = MovementFactory.makeGetCardStatementUseCase();
+    const movementsUseCase = CardFactory.makeGetCardStatementUseCase();
     const movementsResult = await movementsUseCase.execute({
         session,
         cardId,

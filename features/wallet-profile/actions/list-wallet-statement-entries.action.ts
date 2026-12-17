@@ -1,36 +1,27 @@
 "use server";
 
+import type { MovementStatement } from "@/domain/movements/models/movement-list-item.schema";
+import { listWalletStatementEntries } from "@/features/wallet-profile/factory";
 import {
     ListWalletStatementEntriesSchema,
     type ListWalletStatementEntriesInput,
 } from "@/features/wallet-profile/schemas/list-wallet-statement-entries.schema";
-import { failure, Result } from "@/types/result.types";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import type { MovementStatement } from "@/domain/movements/models/movement-list-item.schema";
-import { MovementFactory } from "@/modules/movements/infra/factories/movement.factory";
+import { getSession } from "@/lib/server/session";
+import { failure, type Result } from "@/types/result.types";
 
-export async function getWalletMovementsAction(
-    dto: ListWalletStatementEntriesInput
+export async function listWalletStatementEntriesAction(
+    input: ListWalletStatementEntriesInput
 ): Promise<Result<MovementStatement>> {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) return failure("Não autenticado");
 
-    const parsed = ListWalletStatementEntriesSchema.safeParse(dto);
-    if (!parsed.success) {
-        return failure(
-            parsed.error.issues[0]?.message ??
-                "Parâmetros de busca de movimentações inválidos"
-        );
-    }
+    const parsed = ListWalletStatementEntriesSchema.safeParse(input);
+    if (!parsed.success) return failure(parsed.error.issues[0].message);
 
-    const useCase = MovementFactory.makeGetWalletStatementUseCase();
-    return await useCase.execute({
-        session,
-        walletId: parsed.data.walletId,
-        pageRequest: {
-            page: parsed.data.pageRequest.page ?? 1,
-            pageSize: parsed.data.pageRequest.pageSize ?? 50,
-        },
-        filter: parsed.data.filter,
+    const { walletId, pageRequest, filter } = parsed.data;
+    return listWalletStatementEntries(session, {
+        walletId,
+        pageRequest: { page: pageRequest.page ?? 1, pageSize: pageRequest.pageSize ?? 50 },
+        filter,
     });
 }

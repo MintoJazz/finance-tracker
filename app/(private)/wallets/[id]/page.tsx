@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
 import { ErrorView } from "@/components/error-view";
-import { getWalletDetails, getWalletStatement } from "@/features/wallet-profile/factory";
+import { getWalletDetails, listWalletStatementEntries } from "@/features/wallet-profile/factory";
 import { WalletProfileSearchParamsSchema } from "@/features/wallet-profile/schemas/wallet-profile-search-params.schema";
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
@@ -30,7 +30,7 @@ export default async function WalletProfilePage(props: Props) {
     if (!profile.data) notFound();
 
     const query = WalletProfileSearchParamsSchema.safeParse(rawSearchParams ?? {});
-    const statement = await getWalletStatement(session, {
+    const statement = await listWalletStatementEntries(session, {
         walletId,
         ...(query.success ? query.data : { pageRequest: { page: 1, pageSize: 10 }, filter: {} }),
     });

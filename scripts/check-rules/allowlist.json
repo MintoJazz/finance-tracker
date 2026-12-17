@@ -104,7 +104,6 @@
       "app/(private)/recurrences/@modal/(.)create/page.tsx",
       "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
       "modules/installments/ui/views/installments-overview/shared.ts",
-      "modules/movements/ui/playground/statement-playground-view.tsx",
       "modules/operations/ui/playground/playground-view.tsx",
       "modules/recurrences/ui/components/recurrence-form/classification-fields.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx",
@@ -369,7 +368,6 @@
       "features/wallet-profile/blocks/statement/mobile.tsx",
       "features/wallet-profile/blocks/statement/types.ts",
       "features/wallet-profile/commands/profile.ts",
-      "features/wallet-profile/factory.ts",
       "features/wallet-profile/hooks/use-wallet-profile.ts",
       "features/wallet-profile/view/desktop/hook.ts",
       "features/wallet-profile/view/mobile/hook.ts"
