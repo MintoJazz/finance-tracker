@@ -7,7 +7,6 @@ import { success } from "@/types/result.types";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type {
     AggregateCyclesParams,
-    AggregatedCycleRow,
     FindCycleRulesInWindowParams,
 } from "@/domain/cycles/core/cycle.types";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
