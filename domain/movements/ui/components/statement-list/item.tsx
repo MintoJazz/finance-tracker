@@ -3,8 +3,8 @@ import { MobileListRow } from "@/components/mobile-list";
 import { StatusPill } from "@/components/status-pill";
 import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import { resolveLinksMeta } from "../../themes/statement-item";
-import { StatementItemAvatar } from "../statement-item/statement-item-avatar";
-import { StatementItemAmount } from "../statement-item/statement-item-amount";
+import { StatementItemAvatar } from "../statement-item-avatar";
+import { StatementItemAmount } from "../statement-item-amount";
 
 interface StatementListItemProps {
     item: MovementListItem;

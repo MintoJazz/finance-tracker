@@ -2,7 +2,7 @@ import React from "react";
 import { EntityAvatar } from "@/components/entity-avatar";
 import { cn } from "@/lib/utils";
 import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
-import { resolveAvatarAppearance } from "../../themes/statement-item";
+import { resolveAvatarAppearance } from "../themes/statement-item";
 
 interface StatementItemAvatarProps {
     item: MovementListItem;

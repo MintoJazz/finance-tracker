@@ -5,7 +5,7 @@ import { DataTable, type DataTableRowAction } from "@/components/data-table";
 import { Page } from "@/types/pagination.types";
 import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import { STATEMENT_COLUMNS } from "./columns";
-import { MovementTableSkeleton } from "../skeletons/movement-table-skeleton";
+import { MovementTableSkeleton } from "../skeletons/movement-table";
 import { Inbox } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

@@ -2,7 +2,7 @@ import React from "react";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
-import { resolveAmountAppearance } from "../../themes/statement-item";
+import { resolveAmountAppearance } from "../themes/statement-item";
 
 interface StatementItemAmountProps {
     item: Pick<MovementListItem, "amount" | "effect" | "favorable" | "isReversed">;

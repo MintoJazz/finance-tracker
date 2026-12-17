@@ -18,7 +18,6 @@ import { CARD_PROFILE_ACTIONS } from "@/modules/cards/ui/menu-actions";
 import { CardProfileSkeleton } from "@/modules/cards/ui/components/card-profile/skeletons/profile-skeleton";
 import { ArchiveCardModalViewMobile } from "../../archive-card-modal";
 import { RestoreCardModalViewMobile } from "../../restore-card-modal";
-import { MovementFilter, MovementFilterDrawer } from "@/modules/movements/ui";
 import { CycleStatementMobileView } from "@/modules/cards/ui/views/cycle-statement/mobile";
 import { CardProfileMobileProps } from "../types";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
@@ -31,11 +30,6 @@ export default function CardProfileViewMobile({
     archiveContext,
     restoreContext,
     statementProps,
-    isFilterDrawerOpen,
-    setIsFilterDrawerOpen,
-    filters,
-    applyFilters,
-    clearFilters,
 }: CardProfileMobileProps) {
     const [isVisible, setIsVisible] = useState(true);
     useGlobalActions(CARD_PROFILE_ACTIONS, {
@@ -143,26 +137,8 @@ export default function CardProfileViewMobile({
 
             {/* 2. Extrato Genérico da Fatura */}
             <div className="w-full">
-                <CycleStatementMobileView
-                    {...statementProps}
-                    onOpenFilters={() => setIsFilterDrawerOpen(true)}
-                />
+                <CycleStatementMobileView {...statementProps} />
             </div>
-
-            {/* Drawer de Filtros Mobile */}
-            <MovementFilterDrawer
-                open={isFilterDrawerOpen}
-                onOpenChange={setIsFilterDrawerOpen}
-                filters={filters}
-                onApply={applyFilters}
-                onClear={clearFilters}
-                typeOptions={statementProps.typeOptions}
-                title="Filtros da Fatura"
-                description="Filtre os lançamentos por tipo e direção."
-            >
-                <MovementFilter.Direction />
-                <MovementFilter.Types />
-            </MovementFilterDrawer>
 
             <ArchiveCardModalViewMobile {...archiveContext} />
             <RestoreCardModalViewMobile {...restoreContext} />

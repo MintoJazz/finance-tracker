@@ -7,10 +7,9 @@ import { MobileList, MobileListSection } from "@/components/mobile-list";
 import { groupAdjacent } from "@/lib/group-adjacent";
 import { formatCivilDateLabel } from "@/lib/formatters";
 import { StatementListItem } from "./item";
-import { MovementList } from "../movement-list";
-import { MovementListSkeleton } from "../skeletons/movement-list-skeleton";
+import { MovementListSkeleton } from "../skeletons/movement-list";
 import { Button } from "@/components/ui/button";
-import { Inbox } from "lucide-react";
+import { Inbox, Loader2 } from "lucide-react";
 
 export interface StatementListProps {
     items: MovementListItem[];
@@ -79,7 +78,7 @@ export function StatementList({
     }
 
     return (
-        <MovementList className={cn("w-full flex flex-col", className)}>
+        <div className={cn("w-full flex flex-col", className)}>
             {/* A data sai da linha e vira cabeçalho do dia; a ordem é a do servidor. */}
             <MobileList>
                 {groupAdjacent(items, (item) => item.date).map((group) => (
@@ -96,14 +95,21 @@ export function StatementList({
                 ))}
             </MobileList>
 
-            <MovementList.Sentinel
-                hasMore={hasMore}
-                isLoadingMore={isLoadingMore}
-                sentinelRef={sentinelRef}
-                loadingMessage="Carregando mais lançamentos..."
-                allLoadedMessage="Todos os lançamentos foram carregados"
-            />
-        </MovementList>
+            {hasMore ? (
+                <div ref={sentinelRef} className="flex w-full items-center justify-center py-4 px-4">
+                    {isLoadingMore && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <Loader2 className="size-4 animate-spin text-primary" />
+                            <span>Carregando mais lançamentos...</span>
+                        </div>
+                    )}
+                </div>
+            ) : (
+                <p className="text-center text-xs text-muted-foreground py-3 px-4">
+                    Todos os lançamentos foram carregados
+                </p>
+            )}
+        </div>
     );
 }
 

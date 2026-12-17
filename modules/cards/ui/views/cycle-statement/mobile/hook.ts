@@ -3,9 +3,9 @@
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
-import { useMovementEntryFilters } from "@/modules/movements/ui";
 import { useCycleDetailData } from "../hooks/use-cycle-detail-data";
 import { useCycleMovementsPaginated } from "../hooks/use-cycle-movements-paginated";
+import { useMovementEntryFilters } from "../hooks/use-movement-entry-filters";
 import { CycleStatementInput, CycleStatementMobileProps } from "../types";
 
 export function useCycleStatementMobile<TContext = unknown>({
@@ -15,8 +15,6 @@ export function useCycleStatementMobile<TContext = unknown>({
     initialDetail,
     initialMovements,
     onNavigateCycle,
-    onOpenFilters,
-    onSelectItem,
 }: CycleStatementInput<TContext>): CycleStatementMobileProps {
     const router = useRouter();
     const pathname = usePathname();
@@ -90,10 +88,8 @@ export function useCycleStatementMobile<TContext = unknown>({
         applyFilters,
         clearFilters,
         onNavigate,
-        onOpenFilters,
         sentinelRef,
         summaryLabels,
-        onSelectItem,
     };
 }
 

@@ -305,7 +305,6 @@
       "modules/categories/ui/views/category-detail/index.tsx",
       "modules/installments/ui/components/installment-values-form/preview-card.tsx",
       "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx",
-      "modules/movements/ui/components/movement-filter/index.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/day-month-picker.tsx"
     ]
   },
@@ -326,7 +325,6 @@
       "modules/cards/ui/views/adjust-card-limit-modal/mobile/index.tsx",
       "modules/cards/ui/views/adjust-card-limit-modal/types.ts",
       "modules/installments/ui/components/installment-card-form/index.tsx",
-      "modules/installments/ui/components/installment-filter/search-bar.tsx",
       "modules/installments/ui/components/installment-form/classification-fields.tsx",
       "modules/installments/ui/components/installment-form/fields.tsx",
       "modules/installments/ui/components/installment-wizard/steps/classification.steps.ts",
@@ -337,7 +335,6 @@
       "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/color-field.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/desktop-form.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/icon-field.tsx",
-      "modules/recurrences/ui/components/recurrence-filter/search-bar.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/category-appearance-fields.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx",
       "modules/recurrences/ui/components/recurrence-wizard/steps/new-entity.steps.tsx",
@@ -362,15 +359,7 @@
   "DIR-ARQ-023/new-code-imports-legacy": {
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
-      "domain/cycles/ui/blocks/cycle-item-drawer/index.tsx",
-      "domain/cycles/ui/components/cycle-table/columns.tsx",
-      "features/wallet-profile/blocks/statement/desktop.tsx",
-      "features/wallet-profile/blocks/statement/mobile.tsx",
-      "features/wallet-profile/blocks/statement/types.ts",
-      "features/wallet-profile/commands/profile.ts",
-      "features/wallet-profile/hooks/use-wallet-profile.ts",
-      "features/wallet-profile/view/desktop/hook.ts",
-      "features/wallet-profile/view/mobile/hook.ts"
+      "features/wallet-profile/commands/profile.ts"
     ]
   },
   "DIR-TRP-001/page-imports-internals": {

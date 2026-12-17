@@ -1,143 +1,85 @@
 "use client";
 
-import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
+import { useCallback, useMemo, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo } from "react";
+import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
+import { WalletProfileSearchParamsSchema } from "@/features/wallet-profile/schemas/wallet-profile-search-params.schema";
 
-import {
-    MovementEntryType,
-    MovementEntryTypeSchema,
-} from "@/domain/movements/models/movement-entry.schema";
+const FILTER_KEYS = ["q", "from", "to", "direction", "types", "includeReversed"] as const;
 
-export interface UseWalletMovementFiltersReturn {
-    filters: Partial<MovementEntryFilters>;
-    activeFilterCount: number;
-    applyFilters: (newFilters: Partial<Partial<MovementEntryFilters>>) => void;
-    clearFilters: () => void;
-}
+/**
+ * Filtros e paginação do extrato na URL. Cada mudança faz a Server Page ler de novo;
+ * `isPending` cobre a espera.
+ */
+export function useStatementFilters() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
 
-const VALID_TYPES = new Set<string>(MovementEntryTypeSchema.options);
+  const filters = useMemo<Partial<MovementEntryFilters>>(() => {
+    const parsed = WalletProfileSearchParamsSchema.safeParse(Object.fromEntries(searchParams));
+    return parsed.success ? parsed.data.filter : {};
+  }, [searchParams]);
 
-export function useWalletMovementFilters(): UseWalletMovementFiltersReturn {
-    const router = useRouter();
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (filters.q) count++;
+    if (filters.from) count++;
+    if (filters.to) count++;
+    if (filters.direction) count++;
+    if (filters.types) count += filters.types.length;
+    if (filters.includeReversed) count++;
+    return count;
+  }, [filters]);
 
-    const filters = useMemo<Partial<MovementEntryFilters>>(() => {
-        const q = searchParams.get("q") || undefined;
-        const from = searchParams.get("from") || undefined;
-        const to = searchParams.get("to") || undefined;
+  const navigate = useCallback(
+    (change: (params: URLSearchParams) => void) => {
+      const params = new URLSearchParams(searchParams.toString());
+      change(params);
+      const query = params.toString();
+      startTransition(() => {
+        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+      });
+    },
+    [pathname, router, searchParams],
+  );
 
-        const rawDirection = searchParams.get("direction");
-        const direction =
-            rawDirection === "CREDIT" || rawDirection === "DEBIT" ? rawDirection : undefined;
-
-        const rawTypes = searchParams.get("types");
-        const types = rawTypes
-            ? (rawTypes
-                  .split(",")
-                  .map((t) => t.trim())
-                  .filter((t) => VALID_TYPES.has(t as MovementEntryType)) as MovementEntryType[])
-            : undefined;
-
-        const rawIncludeReversed = searchParams.get("includeReversed");
-        const includeReversed = rawIncludeReversed === "true" ? true : undefined;
-
-        return {
-            q,
-            from,
-            to,
-            direction,
-            types: types && types.length > 0 ? types : undefined,
-            includeReversed,
-        };
-    }, [searchParams]);
-
-    const activeFilterCount = useMemo(() => {
-        let count = 0;
-        if (filters.q && filters.q.trim().length > 0) count++;
-        if (filters.from) count++;
-        if (filters.to) count++;
-        if (filters.direction) count++;
-        if (filters.types && filters.types.length > 0) count += filters.types.length;
-        if (filters.includeReversed) count++;
-        return count;
-    }, [filters]);
-
-    const applyFilters = useCallback(
-        (newFilters: Partial<Partial<MovementEntryFilters>>) => {
-            const params = new URLSearchParams(searchParams.toString());
-
-            // Sempre reseta para a página 1 ao alterar filtros
-            params.delete("page");
-
-            if ("q" in newFilters) {
-                if (newFilters.q && newFilters.q.trim().length > 0) {
-                    params.set("q", newFilters.q.trim());
-                } else {
-                    params.delete("q");
-                }
-            }
-
-            if ("from" in newFilters) {
-                if (newFilters.from) params.set("from", newFilters.from);
-                else params.delete("from");
-            }
-
-            if ("to" in newFilters) {
-                if (newFilters.to) params.set("to", newFilters.to);
-                else params.delete("to");
-            }
-
-            if ("direction" in newFilters) {
-                if (newFilters.direction) params.set("direction", newFilters.direction);
-                else params.delete("direction");
-            }
-
-            if ("types" in newFilters) {
-                if (newFilters.types && newFilters.types.length > 0) {
-                    params.set("types", newFilters.types.join(","));
-                } else {
-                    params.delete("types");
-                }
-            }
-
-            if ("includeReversed" in newFilters) {
-                if (newFilters.includeReversed) {
-                    params.set("includeReversed", "true");
-                } else {
-                    params.delete("includeReversed");
-                }
-            }
-
-            const queryString = params.toString();
-            router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
-                scroll: false,
-            });
-        },
-        [pathname, router, searchParams]
-    );
-
-    const clearFilters = useCallback(() => {
-        const params = new URLSearchParams(searchParams.toString());
-        params.delete("q");
-        params.delete("from");
-        params.delete("to");
-        params.delete("direction");
-        params.delete("types");
-        params.delete("includeReversed");
+  const applyFilters = useCallback(
+    (updates: Partial<MovementEntryFilters>) => {
+      navigate((params) => {
+        // Sempre volta à primeira página ao mudar filtros
         params.delete("page");
+        for (const key of FILTER_KEYS) {
+          if (!(key in updates)) continue;
+          const value = updates[key];
+          const text = Array.isArray(value) ? value.join(",") : String(value || "").trim();
+          if (text) params.set(key, text);
+          else params.delete(key);
+        }
+      });
+    },
+    [navigate],
+  );
 
-        const queryString = params.toString();
-        router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
-            scroll: false,
-        });
-    }, [pathname, router, searchParams]);
+  const clearFilters = useCallback(() => {
+    navigate((params) => {
+      for (const key of FILTER_KEYS) params.delete(key);
+      params.delete("page");
+    });
+  }, [navigate]);
 
-    return {
-        filters,
-        activeFilterCount,
-        applyFilters,
-        clearFilters,
-    };
+  const paginationContext = useMemo(
+    () => ({
+      setPage: (pageIndex: number) => navigate((params) => params.set("page", String(pageIndex + 1))),
+      setPageSize: (size: number) =>
+        navigate((params) => {
+          params.set("pageSize", String(size));
+          params.set("page", "1");
+        }),
+    }),
+    [navigate],
+  );
+
+  return { filters, activeFilterCount, applyFilters, clearFilters, paginationContext, isPending };
 }

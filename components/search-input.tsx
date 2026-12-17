@@ -15,10 +15,10 @@ interface Props {
     children?: React.ReactNode;
 }
 
-export function WalletMovementSearch({
+export function SearchInput({
     value,
     onChange,
-    placeholder = "Ex: Salário, Mercado...",
+    placeholder,
     className,
     autoDebounce = true,
     children,

@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CreditCard, Eye, EyeOff, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CreditCard, Eye, EyeOff } from "lucide-react";
 import { ErrorView } from "@/components/error-view";
 import {
     ProfileCard,
@@ -19,7 +18,7 @@ import { CARD_PROFILE_ACTIONS } from "@/modules/cards/ui/menu-actions";
 import { CardProfileSkeleton } from "@/modules/cards/ui/components/card-profile/skeletons/profile-skeleton";
 import { ArchiveCardModalViewDesktop } from "../../archive-card-modal";
 import { RestoreCardModalViewDesktop } from "../../restore-card-modal";
-import { MovementFilter } from "@/modules/movements/ui";
+import { StatementFilterPanel } from "@/domain/movements/ui/components/statement-filter-panel";
 import { CycleStatementDesktopView } from "@/modules/cards/ui/views/cycle-statement/desktop";
 import { CardProfileDesktopProps } from "../types";
 import { ArchivedBadge } from "@/components/archived/archived-badge";
@@ -142,37 +141,14 @@ export default function CardProfileViewDesktop({
                                 {/* Botões de Ação Rápida do Cartão */}
                             </ProfileCardContent>
 
-                            <div className="border-t border-border/40 mx-4 sm:mx-4.5" />
-
-                            {/* Filtros da Fatura */}
-                            <div className="px-4 sm:px-4.5 pb-4 pt-3 flex flex-col gap-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                        Filtros da fatura
-                                    </span>
-                                    {activeFilterCount > 0 && (
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={clearFilters}
-                                            className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground gap-1 -mr-1"
-                                        >
-                                            <X className="size-3" />
-                                            Limpar filtros
-                                        </Button>
-                                    )}
-                                </div>
-                                <MovementFilter
-                                    values={filters}
-                                    onChange={applyFilters}
-                                    onReset={clearFilters}
-                                    typeOptions={typeOptions}
-                                >
-                                    <MovementFilter.Direction />
-                                    <MovementFilter.Types />
-                                </MovementFilter>
-                            </div>
+                            <StatementFilterPanel
+                                title="Filtros da fatura"
+                                filters={filters}
+                                activeFilterCount={activeFilterCount}
+                                typeOptions={typeOptions}
+                                onApply={applyFilters}
+                                onClear={clearFilters}
+                            />
                         </ProfileCard>
                     )}
                 </aside>

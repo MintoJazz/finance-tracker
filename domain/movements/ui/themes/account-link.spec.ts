@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import type { AccountLink, AccountType } from "@/types/account-link.types";
 import { resolveLinkHref } from "./account-link";
 import { resolveLinksMeta } from "./statement-item";

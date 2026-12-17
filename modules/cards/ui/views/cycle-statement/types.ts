@@ -18,10 +18,8 @@ export interface CycleStatementInput<TContext = unknown> {
     initialDetail?: CycleDetail | null;
     initialMovements?: MovementStatement | null;
     onNavigateCycle?: (range: CycleRange) => void;
-    onOpenFilters?: () => void; // Disparo para a viewport pai abrir o drawer no mobile!
     rowActions?: DataTableRowAction<MovementListItem, TContext>[];
     actionContext?: TContext;
-    onSelectItem?: (item: MovementListItem) => void;
 }
 
 export interface CycleStatementDesktopProps<TContext = unknown> {
@@ -62,9 +60,7 @@ export interface CycleStatementMobileProps {
     applyFilters: (newFilters: Partial<MovementEntryFilters>) => void;
     clearFilters: () => void;
     onNavigate: (range: CycleRange) => void;
-    onOpenFilters?: () => void; // Repassado para o botão de filtros da toolbar mobile
     sentinelRef?: (node: HTMLDivElement | null) => void;
     summaryLabels: CycleSummaryLabels;
-    onSelectItem?: (item: MovementListItem) => void;
 }
 

@@ -5,17 +5,20 @@ import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/compon
 import { StatusPill } from "@/components/status-pill";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
-import { STATEMENT_ITEM_ACTIONS, type StatementItemActionContext } from "../../menu-actions";
-import { resolveAmountAppearance } from "../../themes/statement-item";
-import { AccountLinkDetails, AccountLinks } from "../account-links";
-import { StatementItemAvatar } from "./statement-item-avatar";
+import type { Action } from "@/types/actions.types";
+import { AccountLinkDetails, AccountLinks } from "../components/account-links";
+import { StatementItemAvatar } from "../components/statement-item-avatar";
+import { resolveAmountAppearance } from "../themes/statement-item";
 
-export interface StatementItemActionsDrawerProps {
+/** O que cada ação do item recebe: o contexto de quem usa a gaveta mais o próprio item. */
+export type StatementItemContext<TContext> = TContext & { item: MovementListItem };
+
+export interface StatementItemDrawerProps<TContext extends object> {
     item?: MovementListItem | null;
-    context?: StatementItemActionContext;
+    actions: Action<StatementItemContext<TContext>>[];
+    context: TContext;
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
-    trigger?: React.ReactElement | null;
 }
 
 /** Só o que é favorável à conta ganha cor (e sinal); estornado fica sem destaque. */
@@ -24,17 +27,17 @@ function statementValueTone(item: MovementListItem): DrawerHeaderValueTone {
     return item.favorable ? "success" : "neutral";
 }
 
-export function StatementItemActionsDrawer({
+export function StatementItemDrawer<TContext extends object>({
     item,
+    actions,
     context,
     open,
     onOpenChange,
-    trigger,
-}: StatementItemActionsDrawerProps) {
+}: StatementItemDrawerProps<TContext>) {
     const itemContext = React.useMemo(() => (item ? { ...context, item } : undefined), [item, context]);
 
     return (
-        <EntityDrawer open={open} onOpenChange={onOpenChange} trigger={trigger}>
+        <EntityDrawer open={open} onOpenChange={onOpenChange}>
             {item && (
                 <>
                     <DrawerHeader>
@@ -68,8 +71,8 @@ export function StatementItemActionsDrawer({
                     <AccountLinks links={item.links} />
                 </>
             )}
-            <EntityDrawer.Actions actions={STATEMENT_ITEM_ACTIONS} context={itemContext} />
-            <EntityDrawer.DangerActions actions={STATEMENT_ITEM_ACTIONS} context={itemContext} />
+            <EntityDrawer.Actions actions={actions} context={itemContext} />
+            <EntityDrawer.DangerActions actions={actions} context={itemContext} />
         </EntityDrawer>
     );
 }

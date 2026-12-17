@@ -1,20 +1,21 @@
 "use client";
 
 import React from "react";
-import { Eye, EyeOff, SlidersHorizontal } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Toggle } from "@/components/ui/toggle";
-import { InputGroupButton } from "@/components/ui/input-group";
-import { ErrorView } from "@/components/error-view";
 import { CycleStatementBlockMobile } from "@/domain/cycles/ui/blocks/cycle-statement/mobile";
-import { StatementList, WalletMovementSearch } from "@/modules/movements/ui";
+import { StatementSectionMobile } from "@/domain/movements/ui/blocks/statement-section/mobile";
 import { CycleStatementMobileProps } from "../types";
+
+const FILTER_DRAWER = {
+    title: "Filtros da Fatura",
+    description: "Filtre os lançamentos por tipo e direção.",
+};
 
 export function CycleStatementMobileView({
     cycleDetail,
     isLoadingDetail,
     detailError,
     items,
+    typeOptions,
     total,
     hasMore,
     isLoadingMovements,
@@ -25,10 +26,8 @@ export function CycleStatementMobileView({
     applyFilters,
     clearFilters,
     onNavigate,
-    onOpenFilters,
     sentinelRef,
     summaryLabels,
-    onSelectItem,
 }: CycleStatementMobileProps) {
     return (
         <CycleStatementBlockMobile
@@ -38,86 +37,22 @@ export function CycleStatementMobileView({
             summaryLabels={summaryLabels}
             onNavigate={onNavigate}
         >
-            {/* 3. Seção Extrato de Movimentações */}
-            <div className="flex flex-col gap-2.5 pt-1">
-                {/* Linha de Cabeçalho: Título, Total e Toggle Estornadas */}
-                <div className="flex items-center justify-between px-4">
-                    <div className="flex items-center gap-2">
-                        <h3 className="text-base font-semibold tracking-tight text-foreground">
-                            Extrato
-                        </h3>
-                        <Badge variant="outline" className="tabular-nums text-xs">
-                            {total}
-                        </Badge>
-                    </div>
-
-                    <Toggle
-                        size="sm"
-                        variant="outline"
-                        pressed={Boolean(filters.includeReversed)}
-                        onPressedChange={(pressed) =>
-                            applyFilters({ includeReversed: pressed })
-                        }
-                        className="text-xs h-8 px-2.5 gap-1.5 border-border/80"
-                        aria-label="Incluir movimentações estornadas"
-                    >
-                        {filters.includeReversed ? (
-                            <Eye className="size-3.5" />
-                        ) : (
-                            <EyeOff className="size-3.5 text-muted-foreground" />
-                        )}
-                        <span>Estornadas</span>
-                    </Toggle>
-                </div>
-
-                {/* Toolbar Mobile: Busca com Botão de Filtros Integrado */}
-                <div className="w-full mb-1 px-4">
-                    <WalletMovementSearch
-                        value={filters.q}
-                        onChange={(q: string | undefined) => applyFilters({ q })}
-                    >
-                        <div className="h-3.5 w-px bg-border/70" />
-                        <InputGroupButton
-                            type="button"
-                            variant="ghost"
-                            size="xs"
-                            onClick={onOpenFilters}
-                            className="h-6 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent/60 cursor-pointer"
-                            aria-label="Filtrar movimentações"
-                        >
-                            <SlidersHorizontal className="size-3.5 text-muted-foreground" />
-                            <span>Filtros</span>
-                            {activeFilterCount > 0 && (
-                                <Badge
-                                    variant="secondary"
-                                    className="h-4 min-w-4 px-1 text-[10px] font-bold"
-                                >
-                                    {activeFilterCount}
-                                </Badge>
-                            )}
-                        </InputGroupButton>
-                    </WalletMovementSearch>
-                </div>
-
-                {/* Lista de Movimentações Full-Bleed ou Erro */}
-                {movementsError ? (
-                    <ErrorView
-                        title="Erro ao carregar movimentações"
-                        error={movementsError}
-                    />
-                ) : (
-                    <StatementList
-                        items={items}
-                        isLoading={isLoadingMovements}
-                        isLoadingMore={isLoadingMore}
-                        hasMore={hasMore}
-                        hasFilters={activeFilterCount > 0}
-                        onClearFilters={clearFilters}
-                        sentinelRef={sentinelRef}
-                        onSelectItem={onSelectItem}
-                    />
-                )}
-            </div>
+            <StatementSectionMobile
+                title="Extrato"
+                items={items}
+                total={total}
+                hasMore={hasMore}
+                isLoadingMore={isLoadingMore}
+                sentinelRef={sentinelRef}
+                typeOptions={typeOptions}
+                filterDrawer={FILTER_DRAWER}
+                filters={filters}
+                activeFilterCount={activeFilterCount}
+                onApplyFilters={applyFilters}
+                onClearFilters={clearFilters}
+                isLoading={isLoadingMovements}
+                error={movementsError}
+            />
         </CycleStatementBlockMobile>
     );
 }

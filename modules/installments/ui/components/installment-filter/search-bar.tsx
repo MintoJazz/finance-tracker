@@ -4,7 +4,7 @@ import React from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { InputGroupButton } from "@/components/ui/input-group";
-import { WalletMovementSearch } from "@/modules/movements/ui/components/wallet-movement-search";
+import { SearchInput } from "@/components/search-input";
 
 export interface InstallmentSearchBarProps {
     value?: string;
@@ -25,7 +25,7 @@ export function InstallmentSearchBar({
     className,
 }: InstallmentSearchBarProps) {
     return (
-        <WalletMovementSearch
+        <SearchInput
             value={value}
             onChange={onChange}
             placeholder="Buscar por descrição, categoria ou cartão..."
@@ -49,6 +49,6 @@ export function InstallmentSearchBar({
                     </Badge>
                 )}
             </InputGroupButton>
-        </WalletMovementSearch>
+        </SearchInput>
     );
 }

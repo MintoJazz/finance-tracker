@@ -239,6 +239,15 @@ Specs de queries (`D/infra/repositories/*.integration.spec.ts`) usam `statement-
 4. `DIR-FE-007` e `DIR-FE-019` do cartão passam para `cards.md`.
 5. Os filtros do extrato passam do `Movement.direction` para o sinal de `amount`.
 
+### Autorrevisão da etapa 6
+
+- Nada em `@modal` ou `default.tsx` mudou: o módulo não tinha rota de modal.
+- As duas views de `wallet-profile` só compõem; os blocks da feature apenas ligam a fatia `statement` às peças do domain, sem buscar dados.
+- Estado de interface (item ativo, gaveta de filtros e rascunho) fica em `domain/movements/ui/blocks/`.
+- Comparação desktop × mobile: desktop varia por `header?` e `actions?`; mobile por `title`, `filterDrawer`, `withDateRange` e `itemDrawer?`. O cartão não filtra por período nem abre gaveta do item.
+- Desktop da carteira: a página vem da Server Page e a navegação (`useTransition`) cobre a espera. Mobile: a primeira página vem da Server Page e só as seguintes são buscadas.
+- Mudança visível: os botões de filtro e de estornadas e o erro do extrato no cartão ficam iguais aos da carteira.
+
 ## Saldo
 
 - A soma do razão (`sumByBalance`) já está em `domain/movements/infra` (`balanceAmountQueries`, `DEC-018`). Na migração, o saldo segue a `DIR-ARQ-024`: quem exibe declara o tipo na própria infra e a `factory.ts` da feature liga.
@@ -250,7 +259,7 @@ Specs de queries (`D/infra/repositories/*.integration.spec.ts`) usam `statement-
 - [x] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
-- [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
+- [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 

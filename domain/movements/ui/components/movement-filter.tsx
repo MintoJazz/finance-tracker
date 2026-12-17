@@ -1,9 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useMemo } from "react";
-import { format, parse } from "date-fns";
 import { DateRange } from "react-day-picker";
 import { X } from "lucide-react";
+import { civilToLocalMidnight, toCivilString } from "@/lib/civil-date";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -15,14 +15,14 @@ import {
 } from "@/components/form/carousel";
 import type { MovementEntryType } from "@/domain/movements/models/movement-entry.schema";
 import type { MovementTypeOption } from "@/domain/movements/models/movement-list-item.schema";
-import { MOVEMENT_DIRECTION_THEMES } from "@/modules/movements/ui/themes/movement-direction";
+import { MOVEMENT_DIRECTION_THEMES } from "../themes/movement-direction";
 
 export interface MovementFilterValues {
     q?: string;
     from?: string;
     to?: string;
     direction?: "CREDIT" | "DEBIT";
-    types?: MovementEntryType[] | string[];
+    types?: MovementEntryType[];
     includeReversed?: boolean;
 }
 
@@ -126,26 +126,24 @@ export function MovementFilterDirection({ className }: { className?: string }) {
     );
 }
 
+/** A URL pode trazer qualquer texto: o que não for data civil fica fora do calendário. */
+function toPickerDate(value: string | undefined): Date | undefined {
+    return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? civilToLocalMidnight(value) : undefined;
+}
+
 export function MovementFilterDateRange({ className }: { className?: string }) {
     const { values, onChange } = useMovementFilter();
 
     const handleDateRangeChange = (range: DateRange | undefined) => {
         onChange({
-            from: range?.from ? format(range.from, "yyyy-MM-dd") : undefined,
-            to: range?.to ? format(range.to, "yyyy-MM-dd") : undefined,
+            from: range?.from ? toCivilString(range.from) : undefined,
+            to: range?.to ? toCivilString(range.to) : undefined,
         });
     };
 
     const dateRange: DateRange | undefined =
         values.from || values.to
-            ? {
-                  from: values.from
-                      ? parse(values.from, "yyyy-MM-dd", new Date())
-                      : undefined,
-                  to: values.to
-                      ? parse(values.to, "yyyy-MM-dd", new Date())
-                      : undefined,
-              }
+            ? { from: toPickerDate(values.from), to: toPickerDate(values.to) }
             : undefined;
 
     return (
@@ -165,7 +163,7 @@ export function MovementFilterTypes({ className }: { className?: string }) {
         <div className={cn("flex flex-col gap-1.5", className)}>
             <BadgeCarousel<MovementEntryType>
                 options={typeOptions.map((opt) => ({ value: opt.value, label: opt.label }))}
-                value={values.types as MovementEntryType[] | undefined}
+                value={values.types}
                 onChange={(types) =>
                     onChange({ types: types && types.length > 0 ? types : undefined })
                 }

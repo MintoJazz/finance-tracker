@@ -4,7 +4,7 @@ import type {
   MovementStatement,
   MovementTypeOption,
 } from "@/domain/movements/models/movement-list-item.schema";
-import type { StatementItemActionContext } from "@/modules/movements/ui";
+import type { StatementItemActionContext } from "@/features/wallet-profile/commands/types";
 import type { Page } from "@/types/pagination.types";
 
 /** Primeira página do extrato, carregada pela Server Page. */
@@ -14,7 +14,7 @@ export type StatementInitialData = MovementStatement;
 export interface StatementBaseSlice {
   filters: Partial<MovementEntryFilters>;
   activeFilterCount: number;
-  applyFilters: (updates: Partial<Partial<MovementEntryFilters>>) => void;
+  applyFilters: (updates: Partial<MovementEntryFilters>) => void;
   clearFilters: () => void;
   actionContext: StatementItemActionContext;
 }

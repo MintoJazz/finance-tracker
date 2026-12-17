@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cardHref } from "@/lib/routes";
 import { useModalHref } from "@/hooks/use-modal-href";
@@ -37,7 +37,6 @@ export function useCardProfileMobile({
     const router = useRouter();
     const searchParams = useSearchParams();
     const modalHref = useModalHref();
-    const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState<boolean>(false);
 
     // 1. Busca isolada do perfil do cartão (hidratado via SSR)
     const {
@@ -64,7 +63,6 @@ export function useCardProfileMobile({
         summaryLabels: INVOICE_SUMMARY_LABELS,
         initialDetail,
         initialMovements,
-        onOpenFilters: () => setIsFilterDrawerOpen(true),
     });
 
     // 4. Modais de Arquivamento e Restauração
@@ -101,10 +99,5 @@ export function useCardProfileMobile({
         archiveContext,
         restoreContext,
         statementProps,
-        isFilterDrawerOpen,
-        setIsFilterDrawerOpen,
-        filters: statementProps.filters,
-        applyFilters: statementProps.applyFilters,
-        clearFilters: statementProps.clearFilters,
     };
 }

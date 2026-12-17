@@ -4,9 +4,9 @@ import React from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { formatCivilDate } from "@/lib/formatters";
 import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
-import { StatementItemAvatar } from "../statement-item/statement-item-avatar";
-import { StatementItemAmount } from "../statement-item/statement-item-amount";
-import { StatementItemTitle } from "../statement-item/statement-item-title";
+import { StatementItemAvatar } from "../statement-item-avatar";
+import { StatementItemAmount } from "../statement-item-amount";
+import { StatementItemTitle } from "../statement-item-title";
 
 /** Colunas do extrato: as mesmas para qualquer conta (DIR-FE-021). */
 export const STATEMENT_COLUMNS: ColumnDef<MovementListItem, unknown>[] = [

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
     Drawer,
@@ -11,7 +11,7 @@ import {
     DrawerTitle,
 } from "@/components/ui/drawer";
 import type { MovementTypeOption } from "@/domain/movements/models/movement-list-item.schema";
-import { MovementFilterContext, MovementFilterValues } from "./index";
+import { MovementFilterContext, MovementFilterValues } from "../components/movement-filter";
 
 export interface MovementFilterDrawerProps<T extends MovementFilterValues = MovementFilterValues> {
     open: boolean;
@@ -46,12 +46,12 @@ export function MovementFilterDrawer<T extends MovementFilterValues = MovementFi
         }
     }
 
-    const handleFieldChange = (updates: Partial<MovementFilterValues>) => {
+    const handleFieldChange = useCallback((updates: Partial<MovementFilterValues>) => {
         setDraftFilters((prev: T) => ({
             ...prev,
             ...updates,
         }));
-    };
+    }, []);
 
     const handleClearDraft = () => {
         const emptyFilters: T = {
@@ -77,7 +77,7 @@ export function MovementFilterDrawer<T extends MovementFilterValues = MovementFi
             onChange: handleFieldChange,
             typeOptions,
         }),
-        [draftFilters, typeOptions]
+        [draftFilters, handleFieldChange, typeOptions]
     );
 
     return (

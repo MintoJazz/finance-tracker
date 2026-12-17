@@ -3,9 +3,9 @@
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
-import { useMovementEntryFilters } from "@/modules/movements/ui";
 import { useCycleDetailData } from "../hooks/use-cycle-detail-data";
 import { useCycleMovementsPaginated } from "../hooks/use-cycle-movements-paginated";
+import { useMovementEntryFilters } from "../hooks/use-movement-entry-filters";
 import { CycleStatementDesktopProps, CycleStatementInput } from "../types";
 
 export function useCycleStatementDesktop<TContext = unknown>({
