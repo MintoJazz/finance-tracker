@@ -162,3 +162,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** (1) Uma feature tem no máximo uma view, direto em `view/` (não `views/<nome>/`). (2) A view só compõe blocks e diálogos, sem estado. (3) Estado de interface mora no block da seção; dados e comportamento vêm do hook da view, entregues em fatias por seção. (4) Peças quase iguais em features da mesma entidade viram uma peça parametrizada em `domain/*/ui`. (5) `messages.ts` é uma categoria aceita em `domain/*/ui`. (6) Sem diferença de dados entre viewports, o `AdaptiveConfig` usa o hook base direto. Anatomia de referência registrada em `frontend/structure.md`.
 - **Por quê:** As regras diziam o que cada camada pode, mas não como os dados fluem nem onde fica o estado visual; o piloto preencheu essas lacunas do jeito mais curto (tudo na view). Com o critério e uma referência concreta, a classificação deixa de depender de interpretação.
 - **Impacto:** `DIR-FE-025`, `DIR-FE-026`, `DIR-FE-027`, `DIR-FE-029`, nova `DIR-FE-032`; checagens novas em `check:rules`; etapas 1 e 6 do prompt de migração; checklist de revisão do checkpoint em `refactor/plan.md`; correção da UI do `wallets` (`refactor/wallets-ui-correction.prompt.md`).
+
+### [DEC-018] Dado derivado de outro domínio: dono no domínio de origem, ligação na factory
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** onde fica a soma do razão por conta (`sumByBalance`), lida dos lançamentos de `movements` e exibida por `wallets` e `cards`?
+- **Decisão:** A soma pertence a `movements`, que guarda os lançamentos. Quem exibe o saldo declara na própria infra o tipo da função de que precisa (`SumByBalance`) e a recebe por injeção; a ligação acontece na `factory.ts` da feature, como já acontece com o extrato em `wallet-profile`. Opção descartada: `lib/server/ledger/`. Ela partia da premissa de que o saldo precisava entrar no SQL da listagem para ordenar ou paginar, e essa premissa não existia no código: `WalletPrismaQueries` pagina por nome e soma depois, só para os ids da página.
+- **Por quê:** A regra do razão fica com um dono só, `lib/server/` continua reservado a primitivas sem dono no negócio e a direção de dependência não muda.
+- **Impacto:** `DIR-ARQ-018`, nova `DIR-ARQ-024`, `cards`, `movements`.

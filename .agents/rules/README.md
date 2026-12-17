@@ -209,6 +209,7 @@ Várias regras que continuam valendo foram escritas antes da estrutura nova e ci
 | `DIR-ARQ-021` | Primitivas compartilhadas em endereços fixos | `architecture.md` |
 | `DIR-ARQ-022` | Fronteira entre servidor e cliente | `architecture.md` |
 | `DIR-ARQ-023` | Convivência com o legado durante a migração | `architecture.md` |
+| `DIR-ARQ-024` | Dado derivado de outro domínio | `architecture.md` |
 
 ### `DIR-CORE`
 
