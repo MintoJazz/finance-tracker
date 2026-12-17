@@ -20,7 +20,7 @@ export const CARD_STATEMENT_SEARCH: StatementSearch = {
     dateBasis: "competence",
     typeFilters: {
         PURCHASE: (balanceId) => ({
-            direction: "DEBIT",
+            amount: { lt: 0 },
             entry: {
                 type: { in: ["DIRECT", "ACCRUAL"] },
                 movements: {
@@ -32,7 +32,7 @@ export const CARD_STATEMENT_SEARCH: StatementSearch = {
             },
         }),
         SETTLEMENT: (balanceId) => ({
-            direction: "CREDIT",
+            amount: { gte: 0 },
             entry: {
                 type: "SETTLEMENT",
                 movements: {

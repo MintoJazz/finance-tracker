@@ -34,13 +34,13 @@ export const WALLET_STATEMENT_SEARCH: StatementSearch = {
     dateBasis: "cash",
     typeFilters: {
         INCOME: () => ({
-            direction: "CREDIT",
+            amount: { gte: 0 },
             entry: {
                 type: { in: ["DIRECT", "ACCRUAL", "CLAIM_OPENING"] },
             },
         }),
         EXPENSE: (balanceId) => ({
-            direction: "DEBIT",
+            amount: { lt: 0 },
             entry: {
                 type: { in: ["DIRECT", "ACCRUAL"] },
                 movements: {

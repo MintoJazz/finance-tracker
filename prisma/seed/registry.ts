@@ -10,6 +10,8 @@ import { claimsModule } from "./modules/claims";
 import { cycleFixturesModule } from "./modules/cycle-fixtures";
 import { otherUsersModule } from "./modules/other-users";
 import { sharedSpacesModule } from "./modules/shared-spaces";
+import { statementEdgeCasesModule } from "./modules/statement-edge-cases";
+import { statementFixturesModule } from "./modules/statement-fixtures";
 import { walletEdgeCasesModule } from "./modules/wallet-edge-cases";
 import { walletFixturesModule } from "./modules/wallet-fixtures";
 import type { SeedModule, SeedProfile } from "./types";
@@ -32,6 +34,8 @@ export const SEED_MODULES: readonly SeedModule[] = [
   walletFixturesModule,
   cycleFixturesModule,
   walletEdgeCasesModule,
+  statementFixturesModule,
+  statementEdgeCasesModule,
   archiveBalancesModule,
 ];
 

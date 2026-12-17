@@ -184,7 +184,8 @@ export class MovementStatementFetcher {
         const where: MovementWhereInput = { balanceId, entry: entryWhere };
 
         if (filter?.direction) {
-            where.direction = filter.direction;
+            // O lado vem do sinal, como no mapper (DIR-DB-025)
+            where.amount = filter.direction === "CREDIT" ? { gte: 0 } : { lt: 0 };
         }
 
         if (filter?.types && filter.types.length > 0) {

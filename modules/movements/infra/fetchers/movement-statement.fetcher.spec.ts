@@ -2,18 +2,27 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { prisma } from "@/lib/server/prisma";
 import { MovementStatementFetcher } from "./movement-statement.fetcher";
+import {
+    STATEMENT_FIXTURE_USERS as USERS,
+    STATEMENT_FIXTURES as F,
+} from "@/prisma/seed/presets/statement-fixtures.preset";
 import { WALLET_STATEMENT_SEARCH } from "../repositories/wallet-statement-prisma.queries";
 
 describe("MovementStatementFetcher - cobrança entre espaços (DIR-DB-003)", () => {
     it("traz só as pernas do espaço da conta exibida", async () => {
         const receipt = await prisma.movement.findFirst({
             where: {
-                balance: { balanceType: "WALLET" },
-                entry: { type: "CLAIM_RECEIPT", reversedBy: null },
+                entry: { description: F.entries.claimReceipt.description },
+                balance: {
+                    balanceType: "WALLET",
+                    financialContext: {
+                        members: { some: { party: { auth: { email: USERS.owner.email } } } },
+                    },
+                },
             },
             select: { balanceId: true, balance: { select: { contextId: true } } },
         });
-        assert.ok(receipt, "O banco de teste precisa de uma cobrança recebida (npm run db:seed)");
+        assert.ok(receipt, "O banco de teste precisa de uma cobrança recebida (npm run db:seed:reset)");
 
         const { rows } = await new MovementStatementFetcher().fetch(
             receipt.balanceId,

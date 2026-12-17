@@ -23,14 +23,14 @@ describe("Busca do extrato da carteira", () => {
 
     it("INCOME: entrada de lançamento direto, provisão ou abertura de cobrança", () => {
         assert.deepEqual(filters.INCOME?.(BALANCE_ID), {
-            direction: "CREDIT",
+            amount: { gte: 0 },
             entry: { type: { in: ["DIRECT", "ACCRUAL", "CLAIM_OPENING"] } },
         });
     });
 
     it("EXPENSE: saída contra categoria, excluindo a própria conta", () => {
         assert.deepEqual(filters.EXPENSE?.(BALANCE_ID), {
-            direction: "DEBIT",
+            amount: { lt: 0 },
             entry: {
                 type: { in: ["DIRECT", "ACCRUAL"] },
                 movements: {
@@ -91,7 +91,7 @@ describe("Busca do extrato do cartão", () => {
 
     it("PURCHASE: débito contra categoria", () => {
         assert.deepEqual(filters.PURCHASE?.(BALANCE_ID), {
-            direction: "DEBIT",
+            amount: { lt: 0 },
             entry: {
                 type: { in: ["DIRECT", "ACCRUAL"] },
                 movements: {
@@ -106,7 +106,7 @@ describe("Busca do extrato do cartão", () => {
 
     it("SETTLEMENT: crédito pago com carteira ou reserva", () => {
         assert.deepEqual(filters.SETTLEMENT?.(BALANCE_ID), {
-            direction: "CREDIT",
+            amount: { gte: 0 },
             entry: {
                 type: "SETTLEMENT",
                 movements: {
@@ -152,8 +152,8 @@ describe("toTypeConditions", () => {
     it("monta uma condição por tipo pedido, na ordem pedida", () => {
         const conds = toTypeConditions(CARD_STATEMENT_SEARCH, BALANCE_ID, ["PURCHASE", "SETTLEMENT"]);
         assert.equal(conds.length, 2);
-        assert.equal(conds[0].direction, "DEBIT");
-        assert.equal(conds[1].direction, "CREDIT");
+        assert.deepEqual(conds[0].amount, { lt: 0 });
+        assert.deepEqual(conds[1].amount, { gte: 0 });
     });
 
     it("ignora tipos que o contexto não declara", () => {
