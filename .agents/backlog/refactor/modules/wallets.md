@@ -380,7 +380,7 @@ O ganho está no que é transversal às telas. Uma mudança que atravessa o mode
 
 | Dúvida | Como foi resolvida |
 | --- | --- |
-| Soma do saldo, usada por `wallets` e `cards` | aresta temporária em `instances.ts`; lugar definitivo em aberto |
+| Soma do saldo, usada por `wallets` e `cards` | dono em `domain/movements/infra`; ligada nas factories (`DIR-ARQ-024`) |
 | Factories legadas precisando das leituras de carteira | importam `domain/wallets/infra/instances` |
 | Textos de toast e confirmação usados por três features | `domain/wallets/ui/messages.ts`, por analogia com `DIR-FE-027` |
 | Diálogo de confirmação "genérico" citado por `DEC-015`, que não existia | criado em `components/confirm-dialog/`, sem vocabulário de domínio |
@@ -398,12 +398,12 @@ O ganho está no que é transversal às telas. Uma mudança que atravessa o mode
 6. **`DIR-FE-005` pode sair de "pendente de verificação (Next 16)".** A verificação foi feita (seção acima) e conferida no build.
 7. **Sobra:** pouca. As features só de confirmação custam 4 arquivos cada, mas nenhuma decisão ficou difícil por causa delas.
 
-### Ajustes propostos (nenhum aplicado; aguardam aprovação)
+### Ajustes propostos (1 a 7 aplicados; o 3 com outra solução, ver `DEC-018`)
 
-1. Trocar o Escopo das regras do item 1 para `features/**` e `domain/*/ui/**`, mantendo `modules/**` enquanto existir, e conferir se os globs de `check:rules` acompanham.
-2. `DIR-ARQ-018` e `DIR-ARQ-023`: permitir `modules/*/infra/factories/**` → `domain/*/infra/instances` até o módulo consumidor migrar.
-3. `DIR-ARQ-018`: decidir antes de `cycles`/`cards` o lugar da infra de razão compartilhada. Proposta: `lib/server/ledger/`, recebida pelos repositórios por injeção.
-4. `DIR-APP-003` ou `DIR-FE-002`: leitura por id devolve `success(null)` quando não existe; `failure` fica para acesso negado e falha técnica.
-5. `DIR-FE-029`: quando não há diferença entre viewports, o `AdaptiveConfig` usa o hook base nas duas versões, sem `desktop/hook.ts` nem `mobile/hook.ts`.
-6. `DIR-FE-005`: status para confirmada, citando a verificação; `DIR-FE-028`: citar `components/confirm-dialog` como primitiva.
-7. `AGENTS.md`, "Referência de estrutura": apontar `domain/wallets` e as features de carteira como referência.
+1. Trocar o Escopo das regras do item 1 para `features/**` e `domain/*/ui/**`, mantendo `modules/**` enquanto existir, e conferir se os globs de `check:rules` acompanham. **[aplicado]**
+2. `DIR-ARQ-018` e `DIR-ARQ-023`: permitir `modules/*/infra/factories/**` → `domain/*/infra/instances` até o módulo consumidor migrar. **[aplicado]**
+3. `DIR-ARQ-018`: decidir antes de `cycles`/`cards` o lugar da infra de razão compartilhada. Proposta: `lib/server/ledger/`, recebida pelos repositórios por injeção. **[aplicado via `DEC-018`/`DIR-ARQ-024`; `lib/server/ledger/` descartada]**
+4. `DIR-APP-003` ou `DIR-FE-002`: leitura por id devolve `success(null)` quando não existe; `failure` fica para acesso negado e falha técnica. **[aplicado (`DIR-APP-003`, `DIR-FE-002`)]**
+5. `DIR-FE-029`: quando não há diferença entre viewports, o `AdaptiveConfig` usa o hook base nas duas versões, sem `desktop/hook.ts` nem `mobile/hook.ts`. **[aplicado (`DEC-017`, `DIR-FE-029`)]**
+6. `DIR-FE-005`: status para confirmada, citando a verificação; `DIR-FE-028`: citar `components/confirm-dialog` como primitiva. **[aplicado]**
+7. `AGENTS.md`, "Referência de estrutura": apontar `domain/wallets` e as features de carteira como referência. **[aplicado]**
