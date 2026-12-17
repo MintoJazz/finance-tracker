@@ -373,7 +373,6 @@
   "DIR-ARQ-023/new-code-imports-legacy": {
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
-      "domain/wallets/infra/instances.ts",
       "features/wallet-profile/blocks/statement/desktop.tsx",
       "features/wallet-profile/blocks/statement/mobile.tsx",
       "features/wallet-profile/blocks/statement/types.ts",

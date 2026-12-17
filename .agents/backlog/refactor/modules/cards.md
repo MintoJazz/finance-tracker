@@ -8,6 +8,10 @@
 
 - A mapear na etapa 1.
 
+## Saldo
+
+- A soma do razão já está em `domain/movements/infra` (`balanceAmountQueries`, `DEC-018`). Na migração, o saldo segue a `DIR-ARQ-024`: `domain/cards/infra` declara `SumByBalance`, expõe `makeCardQueries(sumByBalance)` e a `factory.ts` da feature liga.
+
 ## Pipeline
 
 - [ ] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.

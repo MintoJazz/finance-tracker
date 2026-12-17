@@ -6,7 +6,7 @@ import type { WalletDetails } from "../../models/wallet-details.schema";
 import type { WalletSummary } from "../../models/wallet.schema";
 import { toWalletDetails, toWalletSummary, type WalletRow } from "../mappers/wallet.mapper";
 
-/** Soma dos lançamentos por conta, com sinal (DIR-DB-025, DIR-DB-049). Injetada por `instances.ts`. */
+/** Soma dos lançamentos por conta, com sinal (DIR-DB-025, DIR-DB-049). Ligada na factory (DIR-ARQ-024). */
 export type SumByBalance = (balanceIds: number[]) => Promise<Map<number, number>>;
 
 const select = {

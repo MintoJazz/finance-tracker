@@ -1,12 +1,9 @@
 import type { DbClient } from "@/lib/server/db-client";
-// Aresta temporária (DIR-ARQ-023): some quando `movements` migrar.
-import { BalanceAmountPrismaQueries } from "@/modules/movements/infra/repositories/balance-amount-prisma.queries";
-import { WalletPrismaQueries } from "./repositories/wallet-prisma.queries";
+import { WalletPrismaQueries, type SumByBalance } from "./repositories/wallet-prisma.queries";
 import { WalletPrismaRepository } from "./repositories/wallet-prisma.repository";
 
-const balanceAmounts = new BalanceAmountPrismaQueries();
-
-export const walletQueries = new WalletPrismaQueries((ids) => balanceAmounts.sumByBalance(ids));
+/** O saldo é de `movements`: quem liga a soma é a factory (DIR-ARQ-024). */
+export const makeWalletQueries = (sumByBalance: SumByBalance) => new WalletPrismaQueries(sumByBalance);
 export const walletRepository = new WalletPrismaRepository();
 
 export const bindWalletRepository = (client: DbClient) => new WalletPrismaRepository(client);

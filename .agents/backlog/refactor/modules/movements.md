@@ -9,6 +9,10 @@
 - `domain/movements/`: `models/`, `infra/` (fetchers `movement-statement`, `link-periods`, `statement-search`; mappers e specs; queries `wallet-statement`, `card-statement`, `balance-amount`; `registries/`), `ui/` (`statement-table`, `statement-list`, `statement-item`, `movement-filter`, `account-links`, `movement-list`, `wallet-movement-search`, skeletons, `themes/`).
 - Features: o extrato da carteira entra em `wallet-profile`; o do cartão na tela de cartão; as entradas do ciclo em `cycle-statement` (ou capacidades, se ganharem regra própria, `DIR-APP-006`).
 
+## Saldo
+
+- A soma do razão (`sumByBalance`) já está em `domain/movements/infra` (`balanceAmountQueries`, `DEC-018`). Na migração, o saldo segue a `DIR-ARQ-024`: quem exibe declara o tipo na própria infra e a `factory.ts` da feature liga.
+
 ## Pipeline
 
 - [ ] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.

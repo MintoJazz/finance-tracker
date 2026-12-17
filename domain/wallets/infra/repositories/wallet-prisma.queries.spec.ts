@@ -6,7 +6,11 @@ import {
     WALLET_FIXTURE_USERS as USERS,
     WALLET_FIXTURES as F,
 } from "@/prisma/seed/presets/wallet-fixtures.preset";
-import { walletQueries as queries } from "../instances";
+import { makeWalletQueries } from "../instances";
+
+// A soma real é de `movements` (DIR-ARQ-024) e tem spec lá; aqui um valor por conta prova a injeção.
+const fakeAmount = (balanceId: number) => -balanceId;
+const queries = makeWalletQueries(async (ids) => new Map(ids.map((id) => [id, fakeAmount(id)])));
 
 const activeNames = [F.withBalance, F.negative, F.idle, F.reversed, F.counterpart].map((f) => f.name);
 
@@ -57,18 +61,17 @@ describe("WalletPrismaQueries", () => {
         expect(page.data.map((w) => [w.name, w.isArchived])).toEqual([[F.archived.name, true]]);
     });
 
-    it("saldo com sinal e data da última atividade", async () => {
+    it("saldo vem da soma injetada e a última atividade, do lançamento", async () => {
         for (const fixture of [F.withBalance, F.negative]) {
             const wallet = await queries.findWalletById(id(fixture.name), contextId);
-            expect(wallet?.amount).toBe(fixture.amount);
+            expect(wallet?.amount).toBe(fakeAmount(id(fixture.name)));
             expect(wallet?.lastActivityAt).toBe(fixture.day);
         }
     });
 
-    it("sem lançamentos e só com lançamento estornado: saldo 0 e sem atividade", async () => {
+    it("sem lançamentos e só com lançamento estornado: sem atividade", async () => {
         for (const fixture of [F.idle, F.reversed, F.counterpart]) {
             const wallet = await queries.findWalletById(id(fixture.name), contextId);
-            expect(wallet?.amount, fixture.name).toBe(0);
             expect(wallet?.lastActivityAt, fixture.name).toBeNull();
         }
     });
@@ -88,7 +91,7 @@ describe("WalletPrismaQueries", () => {
         const details = await queries.findWalletDetailsById(id(F.archived.name), contextId);
         expect(summary?.isArchived).toBe(true);
         expect(details?.isArchived).toBe(true);
-        expect(details?.amount).toBe(F.archived.amount);
+        expect(details?.amount).toBe(fakeAmount(id(F.archived.name)));
         expect(details?.createdAt).toBeInstanceOf(Date);
     });
 
@@ -96,7 +99,7 @@ describe("WalletPrismaQueries", () => {
         const foreign = id(F.otherContext.name);
         expect(await queries.findWalletById(foreign, contextId)).toBe(null);
         expect(await queries.findWalletDetailsById(foreign, contextId)).toBe(null);
-        expect((await queries.findWalletById(foreign, otherContextId))?.amount).toBe(F.otherContext.amount);
+        expect((await queries.findWalletById(foreign, otherContextId))?.id).toBe(foreign);
     });
 
     it("reserva não é carteira (DIR-DOM-012)", async () => {
