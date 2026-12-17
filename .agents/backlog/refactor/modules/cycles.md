@@ -1,6 +1,6 @@
 # Migração: `cycles`
 
-- **Status:** em validação (falta conferir as telas no navegador)
+- **Status:** concluído
 - **Ordem:** 2
 - **Depende de:** `wallets` (piloto); `space-access` da fase 0
 
@@ -13,7 +13,7 @@
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
 
@@ -128,7 +128,7 @@ modules/cards/ui/views/cycle-statement/   hooks de dados, tipos e seção de lan
 
 Feito: `typecheck`, `check:rules`, `npm test`, `test:integration`, `build`, `db:seed:reset`, `check:seed`, `check:db`; `lint` sem erro novo; páginas de cartão, recorrência e parcelamento respondem sem erro (renderização no servidor, com os dados do seed).
 
-Falta: conferir no navegador, em desktop e mobile, o perfil do cartão (navegar entre ciclos, filtros, seletores), o seletor de fatura em operações e os perfis de recorrência e parcelamento (lista, gaveta, intervalo de datas).
+Telas conferidas no navegador pelo usuário: perfil do cartão, seletor de fatura e perfis de recorrência e parcelamento.
 
 ### Desvios do mapa
 
