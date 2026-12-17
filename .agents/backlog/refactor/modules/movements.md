@@ -314,3 +314,52 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 - `movement.factory.ts` instancia `WalletPrismaQueries` e `CardPrismaQueries` para resolver balances. No código novo, quem junta essas instâncias é a `factory.ts` de cada feature (`DIR-ARQ-018`), não o domínio de movimentos. Como `cards` ainda não terá migrado, levar junto a parte de domain de `cards` (models e queries) ou registrar a aresta na allowlist.
 - `statement-playground-view.tsx` importa mock (`DIR-ARQ-012`): remover ou mover para uma rota de desenvolvimento.
 - Ao migrar, remove as arestas temporárias de `wallet-profile` e `domain/cycles`, e promove a seção de lançamentos do extrato de ciclo para `domain/movements/ui`.
+
+## Retrospectiva
+
+Escrita antes da conferência visual, que ainda pode acrescentar itens.
+
+### Arquivos tocados por uma mudança típica
+
+Contagem por leitura do código antes (`9e6d6ad`) e depois, sem specs. São estimativas, não mudanças executadas.
+
+| Mudança | Antes | Depois | Por quê |
+| --- | --- | --- | --- |
+| Alterar o botão de estornadas ou a busca na seção de lançamentos | 4 (desktop e mobile, na carteira e no cartão) | 2 (`statement-section/{desktop,mobile}`) | a seção é uma peça só do domínio |
+| Alterar o que conta como lançamento no saldo | 1 em `movements`, mais `cycles` sem aviso | o mesmo, com comentário nos dois lados e spec de consistência | a duplicação continua, mas não diverge calada |
+
+### "Onde isso mora?"
+
+| Dúvida | Como foi resolvida |
+| --- | --- |
+| Soma do razão exibida por outros domínios | `domain/movements/infra`, ligada nas factories (`DEC-018`) |
+| Extrato do cartão, com a tela ainda legada | leitura em `modules/cards`, sem feature `card-statement` |
+| Contrato dos vínculos de conta, usado por `movements` e `cycles` | `types/account-link.types.ts` |
+| Desenho dos vínculos usado por `domain/cycles/ui` | exceção para o diretório `account-links` (`DEC-021`) |
+| Período da fatura no vínculo, que é dado de `cycles` | tipo declarado em `movements`, ligado na factory (`DIR-ARQ-024`) |
+| Busca de texto usada também por recorrências e parcelamentos | `components/search-input.tsx`, sem vocabulário de domínio |
+| Hook com acesso à rota usado só pelo cartão | no consumidor, não em `domain/*/ui` |
+| Spec que compara duas infras de domínios diferentes | `tests/integration/`, fora das árvores com fronteira |
+
+### Atrito, falta e sobra nas regras
+
+1. **Falta:** `DIR-TEST-001` e `003` só preveem spec ao lado do arquivo; um spec entre domínios não tem lugar escrito. Foi para `tests/integration/`, incluído em `vitest.integration.config.ts`.
+2. **Falta:** a definição de "lançamento que conta" também existe no legado (`installments`, `recurrences`, views), e o spec não cobre essas cópias.
+3. **Atrito:** `DIR-ARQ-018` (domínios só trocam tipos) contra `DIR-FE-024` (o vínculo tem um desenho só).
+4. **Sobra:** nenhuma notada.
+
+### As três exceções (`DEC-019`, `020`, `021`)
+
+Três em dois módulos parece muito, mas não são do mesmo tipo. O piloto `wallets` não exercitou dependência entre domínios; `cycles` e `movements` são os primeiros que exercitam.
+
+| Exceção | Avaliação |
+| --- | --- |
+| `DEC-019` (agregação lê o razão) | legítima e rara: estado derivado filtrado no banco. Manter como exceção |
+| `DEC-020` (peça no domínio antes do segundo uso) | lacuna da regra, não caso raro: peça padrão já era um critério da `DIR-FE-022`. Fechada na `DIR-FE-027` |
+| `DEC-021` (UI de vínculo entre domínios) | legítima hoje, mas é a que pode se repetir: qualquer domínio pode ser dono do desenho de uma referência. Com um segundo caso, vira regra |
+
+### Ajustes propostos (nenhum aplicado; aguardam aprovação)
+
+1. `DIR-TEST-001`/`003`: spec de consistência entre domínios mora em `tests/integration/`.
+2. `DIR-ARQ-018`: no segundo caso como o da `DEC-021`, trocar a exceção por uma regra geral ("o desenho de uma referência é do domínio dono, e `domain/*/ui` pode importá-lo").
+3. Migrações de `installments` e `recurrences`: incluir no spec de consistência (ou eliminar) as cópias da condição de estorno.
