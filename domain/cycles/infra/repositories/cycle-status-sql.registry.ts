@@ -28,6 +28,7 @@ export interface CycleStatusSqlRule {
 
 /**
  * Helper reutilizável para verificar existência rápida de movimentação ativa na vigência `w`.
+ * "Ativa" tem a mesma definição de `sumByBalance` (domain/movements, DIR-DB-025): mudou uma, mude a outra.
  */
 function existsActiveMovementSql(
     ctx: PreFilterSqlContext,

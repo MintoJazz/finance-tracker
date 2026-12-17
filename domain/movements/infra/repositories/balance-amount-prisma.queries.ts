@@ -5,6 +5,9 @@ import { prisma } from "@/lib/server/prisma";
  * Soma dos lançamentos por conta (DIR-DB-025), sem os estornados nem os estornos (DIR-DB-049).
  * Devolve o valor com sinal e não sabe o que a conta é: quem chama interpreta (carteira lê como
  * saldo; cartão, como dívida quando negativo).
+ *
+ * A mesma definição de "lançamento que conta" está em `CycleAggregationPrismaFetcher` (domain/cycles,
+ * DEC-019). Mudou aqui, mude lá; `tests/integration/ledger-consistency.integration.spec.ts` confere.
  */
 export class BalanceAmountPrismaQueries {
     constructor(private readonly db: DbClient = prisma) {}

@@ -180,6 +180,7 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** `domain/cycles/infra`, lendo essas tabelas direto. Descartadas: `movements` entregar somas para filtrar em memória (reescreve o SQL e encarece as listas) e view no banco (as janelas são geradas na aplicação).
 - **Por quê:** a situação do ciclo é estado derivado que só `cycles` calcula.
 - **Impacto:** exceção na `DIR-ARQ-024`; `cycles`, `recurrences`, `installments`.
+- **Nota:** A definição de lançamento que conta no razão está implementada em `domain/movements/infra` (`sumByBalance`) e em `domain/cycles/infra` (agregação, `DEC-019`); o spec de consistência garante que as duas concordam. Mudou uma, mude a outra.
 
 ### [DEC-020] Peças de ciclo no domínio antes do segundo uso; legado importa `core`
 
