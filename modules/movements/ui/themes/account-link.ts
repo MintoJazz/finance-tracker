@@ -1,5 +1,5 @@
 import { cardHref, categoryHref, installmentHref, recurrenceHref, walletHref } from "@/lib/routes";
-import type { AccountLink, AccountType } from "@/modules/movements/models/account-link.schema";
+import type { AccountLink, AccountType } from "@/types/account-link.types";
 
 /** Página de cada tipo de conta; `null` enquanto não existir. Reserva não é carteira (DIR-DOM-012). */
 const LINK_ROUTES: Readonly<Record<AccountType, ((link: AccountLink) => string) | null>> = {

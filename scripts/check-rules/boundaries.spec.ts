@@ -48,6 +48,8 @@ describe("fronteiras do código novo", () => {
     ["DIR-ARQ-018/cross-domain-import", "domain/w/core/a.ts", from("@/domain/c/models/c"), true],
     ["DIR-ARQ-018/cross-domain-import", "domain/w/infra/a.ts", typeFrom("../../c/infra/instances"), true],
     ["DIR-ARQ-018/cross-domain-import", "domain/w/core/a.ts", from("../models/w"), false],
+    ["DIR-ARQ-018/cross-domain-import", "domain/w/ui/a.tsx", from("@/domain/movements/ui/components/account-links"), false],
+    ["DIR-ARQ-018/cross-domain-import", "domain/w/core/a.ts", from("@/domain/movements/ui/components/account-links"), true],
     ["DIR-ARQ-024/instances-cross-domain", "domain/w/infra/instances.ts", from("@/domain/m/infra/instances"), true],
     ["DIR-ARQ-024/instances-cross-domain", "domain/w/infra/instances.ts", from("@/modules/m/infra/repositories/a"), true],
     ["DIR-ARQ-024/instances-cross-domain", "domain/w/infra/instances.ts", from("./repositories/w-prisma.queries"), false],

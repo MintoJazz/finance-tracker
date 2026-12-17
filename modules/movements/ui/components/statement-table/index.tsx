@@ -3,7 +3,7 @@
 import React from "react";
 import { DataTable, type DataTableRowAction } from "@/components/data-table";
 import { Page } from "@/types/pagination.types";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import { STATEMENT_COLUMNS } from "./columns";
 import { MovementTableSkeleton } from "../skeletons/movement-table-skeleton";
 import { Inbox } from "lucide-react";

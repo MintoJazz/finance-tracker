@@ -1,7 +1,7 @@
 import { toCivilString } from "@/lib/civil-date";
-import type { AccountType, LinkPeriod } from "@/modules/movements/models/account-link.schema";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
-import type { MovementStatementRow } from "../fetchers/movement-statement.fetcher";
+import type { AccountType, LinkPeriod } from "@/types/account-link.types";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
+import type { MovementStatementRow } from "../repositories/movement-statement-prisma.fetcher";
 import {
     COMMON_TYPE_LABELS,
     buildLinks,

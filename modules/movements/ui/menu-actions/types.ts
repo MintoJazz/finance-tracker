@@ -1,5 +1,5 @@
 import type { Action } from "@/types/actions.types";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 
 export interface StatementItemActionContext {
     onViewDetails?: (item: MovementListItem) => void;

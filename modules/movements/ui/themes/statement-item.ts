@@ -10,9 +10,9 @@ import {
     Tag,
     Wallet,
 } from "lucide-react";
-import type { MovementEntryType } from "@/modules/movements/models/movement-entry.schema";
-import type { AccountType } from "@/modules/movements/models/account-link.schema";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementEntryType } from "@/domain/movements/models/movement-entry.schema";
+import type { AccountType } from "@/types/account-link.types";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 
 /**
  * Mapas fixos de aparência do extrato (DIR-FE-021). Leem só valores semânticos que o backend

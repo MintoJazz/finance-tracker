@@ -1,5 +1,5 @@
 import type { MovementWhereInput } from "@/prisma/generated/prisma/models";
-import type { MovementEntryType } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementEntryType } from "@/domain/movements/models/movement-entry.schema";
 
 /** Condição Prisma de um tipo de lançamento, relativa à conta exibida. */
 export type StatementTypeFilter = (balanceId: number) => MovementWhereInput;

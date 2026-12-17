@@ -1,7 +1,7 @@
 import * as React from "react";
 import { EntityAvatar } from "@/components/entity-avatar";
 import { EntityDrawer } from "@/components/entity-drawer";
-import type { AccountLink } from "@/modules/movements/models/account-link.schema";
+import type { AccountLink } from "@/types/account-link.types";
 import { resolveLinkHref } from "../../themes/account-link";
 
 interface AccountLinksProps {

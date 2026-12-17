@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import type { MovementStatementFetcher } from "../fetchers/movement-statement.fetcher";
-import { searchableTypes, toTypeConditions } from "../fetchers/statement-search";
+import { describe, it } from "vitest";
+import type { MovementStatementPrismaFetcher } from "./movement-statement-prisma.fetcher";
+import { searchableTypes, toTypeConditions } from "./statement-search";
 import {
     WALLET_STATEMENT_SEARCH,
     WalletStatementPrismaQueries,
 } from "./wallet-statement-prisma.queries";
 import { CARD_STATEMENT_SEARCH, CardStatementPrismaQueries } from "./card-statement-prisma.queries";
-import type { CyclePeriodFinder } from "../fetchers/link-periods";
+import type { CyclePeriodFinder } from "./link-periods";
 
 const NO_PERIODS = {} as CyclePeriodFinder;
 
 const BALANCE_ID = 10;
-const UNUSED_FETCHER = {} as MovementStatementFetcher;
+const UNUSED_FETCHER = {} as MovementStatementPrismaFetcher;
 
 describe("Busca do extrato da carteira", () => {
     const filters = WALLET_STATEMENT_SEARCH.typeFilters;

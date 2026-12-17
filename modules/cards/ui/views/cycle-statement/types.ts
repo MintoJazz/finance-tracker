@@ -1,13 +1,13 @@
 import { Page } from "@/types/pagination.types";
 import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import { CycleDetail } from "@/domain/cycles/models/cycle-detail.schema";
-import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import type { CycleSummaryLabels } from "@/domain/cycles/ui/components/cycle-summary/types";
 import type {
     MovementListItem,
     MovementStatement,
     MovementTypeOption,
-} from "@/modules/movements/models/movement-list-item.schema";
+} from "@/domain/movements/models/movement-list-item.schema";
 import type { DataTableRowAction } from "@/components/data-table";
 
 export interface CycleStatementInput<TContext = unknown> {

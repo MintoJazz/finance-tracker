@@ -1,7 +1,7 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import { AccountLinksInline } from "../account-links/inline";
 
 /** Título do lançamento, selo de estorno e conta do outro lado: igual na lista e na tabela. */

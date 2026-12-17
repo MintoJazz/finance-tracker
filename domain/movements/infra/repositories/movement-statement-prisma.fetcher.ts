@@ -1,3 +1,4 @@
+import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
 import type {
     DateTimeFilter,
@@ -11,7 +12,7 @@ import type {
     MovementDirection as PrismaMovementDirection,
 } from "@/prisma/generated/prisma/client";
 import type { PageRequest } from "@/types/pagination.types";
-import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import { toTypeConditions, type StatementSearch } from "./statement-search";
 
 interface StatementAppearance {
@@ -64,18 +65,20 @@ const APPEARANCE_SELECT = { select: { icon: true, color: true } } as const;
  * Não tem porta e não projeta: devolve linhas cruas para as `*StatementQueries` de cada
  * contexto, que as projetam com o próprio mapper. Nunca deve ser chamado pela aplicação.
  */
-export class MovementStatementFetcher {
-    async fetch(
+export class MovementStatementPrismaFetcher {
+    constructor(private readonly db: DbClient = prisma) {}
+
+    fetch = async (
         balanceId: number,
         search: StatementSearch,
         pageRequest: PageRequest,
         filter?: Partial<MovementEntryFilters>
-    ): Promise<MovementStatementRows> {
+    ): Promise<MovementStatementRows> => {
         const where = this.buildWhere(balanceId, search, filter);
         const { page, pageSize } = this.normalizePage(pageRequest);
 
         const [rows, total] = await Promise.all([
-            prisma.movement.findMany({
+            this.db.movement.findMany({
                 where,
                 skip: (page - 1) * pageSize,
                 take: pageSize,
@@ -127,7 +130,7 @@ export class MovementStatementFetcher {
                 },
                 orderBy: [{ entry: { dueDate: "desc" } }, { id: "desc" }],
             }),
-            prisma.movement.count({ where }),
+            this.db.movement.count({ where }),
         ]);
 
         return {
@@ -137,9 +140,9 @@ export class MovementStatementFetcher {
             pageSize,
             pageCount: Math.ceil(total / pageSize) || 1,
         };
-    }
+    };
 
-    private normalizePage(pageRequest: PageRequest): { page: number; pageSize: number } {
+    private normalizePage = (pageRequest: PageRequest): { page: number; pageSize: number } => {
         const rawPage = Number(pageRequest.page);
         const rawPageSize = Number(pageRequest.pageSize);
         return {
@@ -147,13 +150,13 @@ export class MovementStatementFetcher {
             pageSize:
                 !Number.isNaN(rawPageSize) && rawPageSize > 0 ? Math.floor(rawPageSize) : 10,
         };
-    }
+    };
 
-    private buildWhere(
+    private buildWhere = (
         balanceId: number,
         search: StatementSearch,
         filter?: Partial<MovementEntryFilters>
-    ): MovementWhereInput {
+    ): MovementWhereInput => {
         const entryWhere: EntryWhereInput = {};
 
         // Por padrão omite lançamentos estornados e os próprios estornos
@@ -196,5 +199,5 @@ export class MovementStatementFetcher {
         }
 
         return where;
-    }
+    };
 }

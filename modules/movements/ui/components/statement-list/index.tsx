@@ -2,7 +2,7 @@
 
 import React from "react";
 import { cn } from "@/lib/utils";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import { MobileList, MobileListSection } from "@/components/mobile-list";
 import { groupAdjacent } from "@/lib/group-adjacent";
 import { formatCivilDateLabel } from "@/lib/formatters";

@@ -18,7 +18,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import {
     MOCK_WALLET_STATEMENT,
     MOCK_CARD_STATEMENT,

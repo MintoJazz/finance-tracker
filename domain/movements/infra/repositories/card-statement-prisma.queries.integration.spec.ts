@@ -1,23 +1,23 @@
 /** Integração contra o banco semeado com `statement-fixtures` (DIR-TEST-003). */
 import assert from "node:assert/strict";
-import { before, describe, it } from "node:test";
-import { cyclePeriodFetcher } from "@/domain/cycles/infra/instances";
+import { beforeAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import {
     STATEMENT_FIXTURE_USERS as USERS,
     STATEMENT_FIXTURES as F,
 } from "@/prisma/seed/presets/statement-fixtures.preset";
-import { MovementStatementFetcher } from "../fetchers/movement-statement.fetcher";
-import { CardStatementPrismaQueries } from "./card-statement-prisma.queries";
+import { makeCardStatementQueries } from "../instances";
 
-const queries = new CardStatementPrismaQueries(new MovementStatementFetcher(), cyclePeriodFetcher);
+// O período real é de `cycles` (DIR-ARQ-024); um fixo prova a injeção.
+const PERIOD = { from: "2026-02-21", to: "2026-03-20" };
+const queries = makeCardStatementQueries({ lookup: async () => () => PERIOD });
 const e = F.entries;
 const ALL = [e.cession, e.invoice, e.purchase].map((entry) => entry.description);
 
 describe("CardStatementPrismaQueries", () => {
     let cardId: number;
 
-    before(async () => {
+    beforeAll(async () => {
         const card = await prisma.balance.findFirst({
             where: {
                 name: F.card,

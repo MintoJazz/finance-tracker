@@ -2,7 +2,7 @@ import type {
     MovementListItem,
     MovementStatement,
     MovementTypeOption,
-} from "../../models/movement-list-item.schema";
+} from "@/domain/movements/models/movement-list-item.schema";
 
 /**
  * Extratos de exemplo para o playground, já no contrato `MovementListItem`: é o que os mappers

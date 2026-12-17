@@ -10,7 +10,7 @@ import {
     DrawerHeader,
     DrawerTitle,
 } from "@/components/ui/drawer";
-import type { MovementTypeOption } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementTypeOption } from "@/domain/movements/models/movement-list-item.schema";
 import { MovementFilterContext, MovementFilterValues } from "./index";
 
 export interface MovementFilterDrawerProps<T extends MovementFilterValues = MovementFilterValues> {

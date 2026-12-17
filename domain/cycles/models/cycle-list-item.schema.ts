@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AccountLinkSchema } from "@/modules/movements/models/account-link.schema";
+import { AccountLinkSchema } from "@/types/account-link.types";
 import { CycleStatusSchema } from "@/domain/cycles/models/cycle-primitives.schema";
 
 /**

@@ -1,12 +1,12 @@
-import type { MovementEntryType } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementEntryType } from "@/domain/movements/models/movement-entry.schema";
 import type {
     AccountLink,
     AccountType,
     LinkPeriod,
-} from "@/modules/movements/models/account-link.schema";
-import type { MovementTypeOption } from "@/modules/movements/models/movement-list-item.schema";
+} from "@/types/account-link.types";
+import type { MovementTypeOption } from "@/domain/movements/models/movement-list-item.schema";
 import type { EntryType as PrismaEntryType } from "@/prisma/generated/prisma/client";
-import type { MovementStatementRow } from "../fetchers/movement-statement.fetcher";
+import type { MovementStatementRow } from "../repositories/movement-statement-prisma.fetcher";
 
 /**
  * Funções auxiliares para os mappers de extrato. Não montam o item nem conhecem contexto:

@@ -7,7 +7,7 @@ import {
     MovementEntryFilters,
     MovementEntryType,
     MovementEntryTypeSchema,
-} from "@/modules/movements/models/movement-entry.schema";
+} from "@/domain/movements/models/movement-entry.schema";
 
 /** Só valida o valor da URL; o que a conta aceita é decidido no backend (tipos que a conta não filtra são ignorados). */
 const VALID_TYPES = new Set<string>(MovementEntryTypeSchema.options);

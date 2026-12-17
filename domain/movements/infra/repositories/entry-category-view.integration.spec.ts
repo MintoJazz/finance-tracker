@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, describe, it } from "node:test";
+import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import { MovementDirection, Prisma } from "@/prisma/generated/prisma/client";
 
@@ -85,7 +85,7 @@ async function setup(tx: Prisma.TransactionClient) {
 }
 
 describe("vw_entry_category - credit_settlement por sentido da perna", () => {
-    after(async () => {
+    afterAll(async () => {
         await prisma.$disconnect();
     });
 
@@ -108,7 +108,7 @@ describe("vw_entry_category - credit_settlement por sentido da perna", () => {
 });
 
 describe("vw_entry_category - parcelamento como obrigação", () => {
-    after(async () => {
+    afterAll(async () => {
         await prisma.$disconnect();
     });
 

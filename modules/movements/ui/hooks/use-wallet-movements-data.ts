@@ -1,15 +1,15 @@
 "use client";
 
+import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Page, PageRequest } from "@/types/pagination.types";
 import { getWalletMovementsAction } from "../actions/get-wallet-movements.action";
-import { WalletMovementFilters } from "@/modules/movements/models/wallet-movement.schema";
 import type {
     MovementListItem,
     MovementStatement,
     MovementTypeOption,
-} from "@/modules/movements/models/movement-list-item.schema";
+} from "@/domain/movements/models/movement-list-item.schema";
 
 export interface UseWalletMovementsPaginatedReturn {
     data: Page<MovementListItem> | null;
@@ -25,7 +25,7 @@ export interface UseWalletMovementsPaginatedReturn {
 
 export function useWalletMovementsPaginated(
     walletId: number,
-    filters: WalletMovementFilters,
+    filters: Partial<MovementEntryFilters>,
     initialData?: MovementStatement | null
 ): UseWalletMovementsPaginatedReturn {
     const router = useRouter();
@@ -142,7 +142,7 @@ export interface UseWalletMovementsInfiniteReturn {
 
 export function useWalletMovementsInfinite(
     walletId: number,
-    filters: WalletMovementFilters,
+    filters: Partial<MovementEntryFilters>,
     pageSize = 10,
     initialData?: MovementStatement | null
 ): UseWalletMovementsInfiniteReturn {

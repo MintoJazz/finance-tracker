@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import type {
-    BalanceType as PrismaBalanceType,
-    EntryType as PrismaEntryType,
-} from "@/prisma/generated/prisma/client";
-import type { MovementStatementRow } from "../fetchers/movement-statement.fetcher";
+import { describe, it } from "vitest";
+import type { MovementStatementRow } from "../repositories/movement-statement-prisma.fetcher";
 import { CARD_ENTRY_TYPES, CardStatementItemMapper } from "./card-statement-item.mapper";
 import { resolveKind, type LinkPeriodResolver } from "./statement-item.helpers";
 import { WALLET_ENTRY_TYPES, WalletStatementItemMapper } from "./wallet-statement-item.mapper";
+
+type PrismaEntryType = MovementStatementRow["entry"]["type"];
+type PrismaBalanceType = MovementStatementRow["entry"]["movements"][number]["balance"]["balanceType"];
 
 const OWN_BALANCE_ID = 1;
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import { resolveAmountAppearance } from "../../themes/statement-item";
 
 interface StatementItemAmountProps {

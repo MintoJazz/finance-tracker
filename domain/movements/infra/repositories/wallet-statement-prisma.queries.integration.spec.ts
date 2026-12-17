@@ -1,16 +1,16 @@
 /** Integração contra o banco semeado com `statement-fixtures` (DIR-TEST-003). */
 import assert from "node:assert/strict";
-import { before, describe, it } from "node:test";
-import { cyclePeriodFetcher } from "@/domain/cycles/infra/instances";
+import { beforeAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import {
     STATEMENT_FIXTURE_USERS as USERS,
     STATEMENT_FIXTURES as F,
 } from "@/prisma/seed/presets/statement-fixtures.preset";
-import { MovementStatementFetcher } from "../fetchers/movement-statement.fetcher";
-import { WalletStatementPrismaQueries } from "./wallet-statement-prisma.queries";
+import { makeWalletStatementQueries } from "../instances";
 
-const queries = new WalletStatementPrismaQueries(new MovementStatementFetcher(), cyclePeriodFetcher);
+// O período real é de `cycles` (DIR-ARQ-024); um fixo prova a injeção.
+const PERIOD = { from: "2026-02-21", to: "2026-03-20" };
+const queries = makeWalletStatementQueries({ lookup: async () => () => PERIOD });
 const e = F.entries;
 const ALL = [
     e.claimReceipt,
@@ -25,7 +25,7 @@ const ALL = [
 describe("WalletStatementPrismaQueries", () => {
     let walletId: number;
 
-    before(async () => {
+    beforeAll(async () => {
         const wallet = await prisma.balance.findFirst({
             where: {
                 name: F.wallet,
@@ -88,7 +88,7 @@ describe("WalletStatementPrismaQueries", () => {
         const [invoice] = data.filter((item) => item.title === e.invoice.description);
         assert.equal(invoice.links[0].target.name, F.card);
         assert.equal(invoice.links[0].label, "Fatura");
-        assert.ok(invoice.links[0].period);
+        assert.deepEqual(invoice.links[0].period, PERIOD);
         const [archived] = data.filter((item) => item.title === e.archived.description);
         assert.equal(archived.links[0].target.name, F.category.archived);
     });

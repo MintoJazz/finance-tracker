@@ -363,7 +363,6 @@
   "DIR-ARQ-023/new-code-imports-legacy": {
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
-      "domain/cycles/models/cycle-list-item.schema.ts",
       "domain/cycles/ui/blocks/cycle-item-drawer/index.tsx",
       "domain/cycles/ui/components/cycle-table/columns.tsx",
       "features/wallet-profile/blocks/statement/desktop.tsx",
@@ -372,7 +371,6 @@
       "features/wallet-profile/commands/profile.ts",
       "features/wallet-profile/factory.ts",
       "features/wallet-profile/hooks/use-wallet-profile.ts",
-      "features/wallet-profile/schemas/wallet-profile-search-params.schema.ts",
       "features/wallet-profile/view/desktop/hook.ts",
       "features/wallet-profile/view/mobile/hook.ts"
     ]

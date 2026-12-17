@@ -13,8 +13,8 @@ import {
     BadgeCarouselContent,
     BadgeCarouselControls,
 } from "@/components/form/carousel";
-import type { MovementEntryType } from "@/modules/movements/models/movement-entry.schema";
-import type { MovementTypeOption } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementEntryType } from "@/domain/movements/models/movement-entry.schema";
+import type { MovementTypeOption } from "@/domain/movements/models/movement-list-item.schema";
 import { MOVEMENT_DIRECTION_THEMES } from "@/modules/movements/ui/themes/movement-direction";
 
 export interface MovementFilterValues {

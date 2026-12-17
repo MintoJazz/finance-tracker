@@ -5,7 +5,7 @@ import { ErrorView } from "@/components/error-view";
 import { FilterButton } from "@/features/wallet-profile/components/filter-button";
 import { ReversedToggle } from "@/features/wallet-profile/components/reversed-toggle";
 import { StatementHeader } from "@/features/wallet-profile/components/statement-header";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import {
   MovementFilter,
   MovementFilterDrawer,

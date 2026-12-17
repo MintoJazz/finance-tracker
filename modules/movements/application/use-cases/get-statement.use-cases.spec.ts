@@ -7,7 +7,7 @@ import type { Page } from "@/types/pagination.types";
 import type {
     MovementListItem,
     MovementTypeOption,
-} from "@/modules/movements/models/movement-list-item.schema";
+} from "@/domain/movements/models/movement-list-item.schema";
 import type {
     ICardLookupProvider,
     IWalletLookupProvider,

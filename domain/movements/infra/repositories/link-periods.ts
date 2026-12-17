@@ -1,10 +1,13 @@
-import type { CyclePeriodLookup } from "@/domain/cycles/core/cycle.types";
+import type { LinkPeriod } from "@/types/account-link.types";
 import type { LinkPeriodResolver } from "../mappers/statement-item.helpers";
-import type { MovementStatementRow } from "./movement-statement.fetcher";
+import type { MovementStatementRow } from "./movement-statement-prisma.fetcher";
 
-/** O que o extrato usa de `cycles` para achar o ciclo de uma data (DIR-ARQ-016). */
+/**
+ * O que o extrato usa de `cycles` para achar o ciclo de uma data (DIR-ARQ-016). Declarado por
+ * quem consome e ligado na factory (DIR-ARQ-024).
+ */
 export interface CyclePeriodFinder {
-    lookup(balanceIds: number[]): Promise<CyclePeriodLookup>;
+    lookup(balanceIds: number[]): Promise<(ref: { balanceId: number; date: Date }) => LinkPeriod | null>;
 }
 
 /**

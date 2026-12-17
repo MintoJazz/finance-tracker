@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
-import { MovementStatementFetcher } from "./movement-statement.fetcher";
+import { MovementStatementPrismaFetcher } from "./movement-statement-prisma.fetcher";
 import {
     STATEMENT_FIXTURE_USERS as USERS,
     STATEMENT_FIXTURES as F,
 } from "@/prisma/seed/presets/statement-fixtures.preset";
-import { WALLET_STATEMENT_SEARCH } from "../repositories/wallet-statement-prisma.queries";
+import { WALLET_STATEMENT_SEARCH } from "./wallet-statement-prisma.queries";
 
-describe("MovementStatementFetcher - cobrança entre espaços (DIR-DB-003)", () => {
+describe("MovementStatementPrismaFetcher - cobrança entre espaços (DIR-DB-003)", () => {
     it("traz só as pernas do espaço da conta exibida", async () => {
         const receipt = await prisma.movement.findFirst({
             where: {
@@ -24,7 +24,7 @@ describe("MovementStatementFetcher - cobrança entre espaços (DIR-DB-003)", () 
         });
         assert.ok(receipt, "O banco de teste precisa de uma cobrança recebida (npm run db:seed:reset)");
 
-        const { rows } = await new MovementStatementFetcher().fetch(
+        const { rows } = await new MovementStatementPrismaFetcher().fetch(
             receipt.balanceId,
             WALLET_STATEMENT_SEARCH,
             { page: 1, pageSize: 500 }

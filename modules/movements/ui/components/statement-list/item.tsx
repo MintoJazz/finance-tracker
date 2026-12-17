@@ -1,7 +1,7 @@
 import React from "react";
 import { MobileListRow } from "@/components/mobile-list";
 import { StatusPill } from "@/components/status-pill";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import { resolveLinksMeta } from "../../themes/statement-item";
 import { StatementItemAvatar } from "../statement-item/statement-item-avatar";
 import { StatementItemAmount } from "../statement-item/statement-item-amount";

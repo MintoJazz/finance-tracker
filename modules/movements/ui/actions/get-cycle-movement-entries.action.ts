@@ -6,8 +6,8 @@ import {
     GetBalanceMovementEntriesDTO,
     GetBalanceMovementEntriesDTOSchema,
     MovementEntryFilters,
-} from "@/modules/movements/models/movement-entry.schema";
-import type { MovementStatement } from "@/modules/movements/models/movement-list-item.schema";
+} from "@/domain/movements/models/movement-entry.schema";
+import type { MovementStatement } from "@/domain/movements/models/movement-list-item.schema";
 import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import { MovementFactory } from "@/modules/movements/infra/factories/movement.factory";
 

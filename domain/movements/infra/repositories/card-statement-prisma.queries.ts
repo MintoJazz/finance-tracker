@@ -1,14 +1,13 @@
 import type { Page, PageRequest } from "@/types/pagination.types";
-import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
+import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import type {
     MovementListItem,
     MovementTypeOption,
-} from "@/modules/movements/models/movement-list-item.schema";
-import type { ICardStatementQueries } from "../../application/interfaces/card-statement-queries.interface";
-import type { MovementStatementFetcher } from "../fetchers/movement-statement.fetcher";
-import type { CyclePeriodFinder } from "../fetchers/link-periods";
-import { resolveLinkPeriods } from "../fetchers/link-periods";
-import { searchableTypes, type StatementSearch } from "../fetchers/statement-search";
+} from "@/domain/movements/models/movement-list-item.schema";
+import type { MovementStatementPrismaFetcher } from "./movement-statement-prisma.fetcher";
+import type { CyclePeriodFinder } from "./link-periods";
+import { resolveLinkPeriods } from "./link-periods";
+import { searchableTypes, type StatementSearch } from "./statement-search";
 import { buildTypeOptions } from "../mappers/statement-item.helpers";
 import {
     CARD_TYPE_LABELS,
@@ -68,17 +67,17 @@ export const CARD_STATEMENT_SEARCH: StatementSearch = {
     },
 };
 
-export class CardStatementPrismaQueries implements ICardStatementQueries {
+export class CardStatementPrismaQueries {
     constructor(
-        private readonly fetcher: MovementStatementFetcher,
+        private readonly fetcher: MovementStatementPrismaFetcher,
         private readonly periodFetcher: CyclePeriodFinder
     ) {}
 
-    async list(
+    list = async (
         cardId: number,
         pageRequest: PageRequest,
         filter?: Partial<MovementEntryFilters>
-    ): Promise<Page<MovementListItem>> {
+    ): Promise<Page<MovementListItem>> => {
         const { rows, ...page } = await this.fetcher.fetch(
             cardId,
             CARD_STATEMENT_SEARCH,
@@ -90,9 +89,9 @@ export class CardStatementPrismaQueries implements ICardStatementQueries {
             ...page,
             data: rows.map((row) => CardStatementItemMapper.toListItem(row, resolvePeriod)),
         };
-    }
+    };
 
-    typeOptions(): MovementTypeOption[] {
+    typeOptions = (): MovementTypeOption[] => {
         return buildTypeOptions(searchableTypes(CARD_STATEMENT_SEARCH), CARD_TYPE_LABELS);
-    }
+    };
 }

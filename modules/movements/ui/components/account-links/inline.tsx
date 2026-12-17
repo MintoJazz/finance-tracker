@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { AccountLink } from "@/modules/movements/models/account-link.schema";
+import type { AccountLink } from "@/types/account-link.types";
 import { resolveLinkHref, resolveLinkText } from "../../themes/account-link";
 
 interface AccountLinksInlineProps {

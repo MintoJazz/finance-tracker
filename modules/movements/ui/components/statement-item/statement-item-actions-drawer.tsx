@@ -4,7 +4,7 @@ import * as React from "react";
 import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/components/entity-drawer";
 import { StatusPill } from "@/components/status-pill";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import { STATEMENT_ITEM_ACTIONS, type StatementItemActionContext } from "../../menu-actions";
 import { resolveAmountAppearance } from "../../themes/statement-item";
 import { AccountLinkDetails, AccountLinks } from "../account-links";

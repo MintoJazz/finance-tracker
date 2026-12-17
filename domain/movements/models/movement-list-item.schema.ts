@@ -1,6 +1,5 @@
 import { z } from "zod";
-import type { Page } from "@/types/pagination.types";
-import { AccountLinkSchema } from "./account-link.schema";
+import { AccountLinkSchema } from "@/types/account-link.types";
 import { MovementEntryTypeSchema } from "./movement-entry.schema";
 
 /**
@@ -48,7 +47,15 @@ export type MovementListItem = z.infer<typeof MovementListItemSchema>;
 export type MovementTypeOption = z.infer<typeof MovementTypeOptionSchema>;
 
 /** Resultado da leitura de um extrato: a página e as opções de filtro daquela conta. */
-export interface MovementStatement {
-    page: Page<MovementListItem>;
-    typeOptions: MovementTypeOption[];
-}
+export const MovementStatementSchema = z.object({
+    page: z.object({
+        data: z.array(MovementListItemSchema),
+        total: z.number().int().nonnegative(),
+        pageIndex: z.number().int().nonnegative(),
+        pageSize: z.number().int().positive(),
+        pageCount: z.number().int().positive(),
+    }),
+    typeOptions: z.array(MovementTypeOptionSchema),
+});
+
+export type MovementStatement = z.infer<typeof MovementStatementSchema>;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { resolveLinkPeriods } from "./link-periods";
-import type { MovementStatementRow } from "./movement-statement.fetcher";
+import type { MovementStatementRow } from "./movement-statement-prisma.fetcher";
 
 const PAID_AT = new Date("2026-12-10T00:00:00.000Z");
 const COMPETENCE = new Date("2026-11-20T00:00:00.000Z");

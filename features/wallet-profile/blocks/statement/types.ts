@@ -1,9 +1,9 @@
-import type { WalletMovementFilters } from "@/modules/movements/models/wallet-movement.schema";
+import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import type {
   MovementListItem,
   MovementStatement,
   MovementTypeOption,
-} from "@/modules/movements/models/movement-list-item.schema";
+} from "@/domain/movements/models/movement-list-item.schema";
 import type { StatementItemActionContext } from "@/modules/movements/ui";
 import type { Page } from "@/types/pagination.types";
 
@@ -12,9 +12,9 @@ export type StatementInitialData = MovementStatement;
 
 /** O que o extrato recebe nos dois viewports: filtros e ações do item. */
 export interface StatementBaseSlice {
-  filters: WalletMovementFilters;
+  filters: Partial<MovementEntryFilters>;
   activeFilterCount: number;
-  applyFilters: (updates: Partial<WalletMovementFilters>) => void;
+  applyFilters: (updates: Partial<Partial<MovementEntryFilters>>) => void;
   clearFilters: () => void;
   actionContext: StatementItemActionContext;
 }

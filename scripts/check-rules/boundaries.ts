@@ -61,6 +61,8 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     violates: imports(({ target, typeOnly }, file) => {
       const other = /^domain\/([^/]+)/.exec(target)?.[1];
       if (!other || other === file.path.split("/")[1]) return false;
+      // DEC-021: o desenho dos vínculos de conta é de `movements` e outros domínios o usam
+      if (/^domain\/[^/]+\/ui\//.test(file.path) && /^domain\/movements\/ui\/components\/account-links(\/|$)/.test(target)) return false;
       return !(typeOnly && /^domain\/[^/]+\/models(\/|$)/.test(target));
     }),
   },

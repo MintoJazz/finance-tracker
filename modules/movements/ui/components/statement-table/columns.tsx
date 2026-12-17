@@ -3,7 +3,7 @@
 import React from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { formatCivilDate } from "@/lib/formatters";
-import type { MovementListItem } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import { StatementItemAvatar } from "../statement-item/statement-item-avatar";
 import { StatementItemAmount } from "../statement-item/statement-item-amount";
 import { StatementItemTitle } from "../statement-item/statement-item-title";

@@ -8,15 +8,17 @@ import {
     BalanceWhereInput,
 } from "@/prisma/generated/prisma/models";
 import { PageRequest, Page } from "@/types/pagination.types";
-import type { IBalanceAmountQueries } from "@/modules/movements/application/interfaces/balance-amount-queries.interface";
 import { balanceAmountQueries } from "@/domain/movements/infra/instances";
 import { CardMapper, type CardRow } from "../mappers/card.mapper";
 import { CardSummary } from "@/modules/cards/models/card.schema";
 import { CardDetails } from "@/modules/cards/models/card-details.schema";
 
+/** A soma do razão é de `movements`; quem exibe declara o que usa (DIR-ARQ-024). */
+type BalanceAmounts = { sumByBalance(balanceIds: number[]): Promise<Map<number, number>> };
+
 export class CardPrismaQueries implements ICardQueries {
     constructor(
-        private readonly amountQueries: IBalanceAmountQueries = balanceAmountQueries
+        private readonly amountQueries: BalanceAmounts = balanceAmountQueries
     ) {}
 
     private static readonly include = {

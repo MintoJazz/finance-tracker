@@ -1,18 +1,18 @@
 "use client";
 
+import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo } from "react";
-import { WalletMovementFilters, WalletMovementType } from "@/modules/movements/models/wallet-movement.schema";
 
 import {
     MovementEntryType,
     MovementEntryTypeSchema,
-} from "@/modules/movements/models/movement-entry.schema";
+} from "@/domain/movements/models/movement-entry.schema";
 
 export interface UseWalletMovementFiltersReturn {
-    filters: WalletMovementFilters;
+    filters: Partial<MovementEntryFilters>;
     activeFilterCount: number;
-    applyFilters: (newFilters: Partial<WalletMovementFilters>) => void;
+    applyFilters: (newFilters: Partial<Partial<MovementEntryFilters>>) => void;
     clearFilters: () => void;
 }
 
@@ -23,7 +23,7 @@ export function useWalletMovementFilters(): UseWalletMovementFiltersReturn {
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
-    const filters = useMemo<WalletMovementFilters>(() => {
+    const filters = useMemo<Partial<MovementEntryFilters>>(() => {
         const q = searchParams.get("q") || undefined;
         const from = searchParams.get("from") || undefined;
         const to = searchParams.get("to") || undefined;
@@ -37,7 +37,7 @@ export function useWalletMovementFilters(): UseWalletMovementFiltersReturn {
             ? (rawTypes
                   .split(",")
                   .map((t) => t.trim())
-                  .filter((t) => VALID_TYPES.has(t as WalletMovementType)) as WalletMovementType[])
+                  .filter((t) => VALID_TYPES.has(t as MovementEntryType)) as MovementEntryType[])
             : undefined;
 
         const rawIncludeReversed = searchParams.get("includeReversed");
@@ -65,7 +65,7 @@ export function useWalletMovementFilters(): UseWalletMovementFiltersReturn {
     }, [filters]);
 
     const applyFilters = useCallback(
-        (newFilters: Partial<WalletMovementFilters>) => {
+        (newFilters: Partial<Partial<MovementEntryFilters>>) => {
             const params = new URLSearchParams(searchParams.toString());
 
             // Sempre reseta para a página 1 ao alterar filtros

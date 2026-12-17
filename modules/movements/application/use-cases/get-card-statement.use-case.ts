@@ -1,8 +1,8 @@
 import type { PageRequest } from "@/types/pagination.types";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { failure, success, type Result } from "@/types/result.types";
-import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
-import type { MovementStatement } from "@/modules/movements/models/movement-list-item.schema";
+import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
+import type { MovementStatement } from "@/domain/movements/models/movement-list-item.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type { ICardLookupProvider } from "../interfaces/balance-lookup-provider.interface";
 import type { ICardStatementQueries } from "../interfaces/card-statement-queries.interface";

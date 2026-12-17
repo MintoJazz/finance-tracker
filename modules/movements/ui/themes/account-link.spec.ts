@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { AccountLink, AccountType } from "@/modules/movements/models/account-link.schema";
+import type { AccountLink, AccountType } from "@/types/account-link.types";
 import { resolveLinkHref } from "./account-link";
 import { resolveLinksMeta } from "./statement-item";
 
