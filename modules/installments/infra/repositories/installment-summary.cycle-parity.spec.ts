@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import { prisma } from "@/lib/server/prisma";
-import { Prisma, type PrismaClient } from "@/prisma/generated/prisma/client";
+import { Prisma } from "@/prisma/generated/prisma/client";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import { bindCycleQueries } from "@/domain/cycles/infra/instances";
 import { CategoryPrismaRepository } from "@/modules/categories/infra/repositories/category-prisma.repository";
