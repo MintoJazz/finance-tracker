@@ -3,7 +3,7 @@
 import React from "react";
 import { MobileList } from "@/components/mobile-list";
 import { cn } from "@/lib/utils";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { CycleListRow } from "./item";
 import { CycleListEmpty } from "./empty";
 import { CycleListSkeleton } from "../skeletons/cycle-list-skeleton";

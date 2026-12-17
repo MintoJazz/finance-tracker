@@ -1,5 +1,5 @@
-import { CycleDetail } from "@/modules/cycles/models/cycle-detail.schema";
-import { CycleDetailOutput } from "@/modules/cycles/application/use-cases/get-cycle-detail.usecase";
+import { CycleDetail } from "@/domain/cycles/models/cycle-detail.schema";
+import { CycleDetailOutput } from "@/domain/cycles/core/cycle.types";
 
 export class CycleDetailMapper {
     static toDetail(output: CycleDetailOutput): CycleDetail {

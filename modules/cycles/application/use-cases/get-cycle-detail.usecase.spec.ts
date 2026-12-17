@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { ICycleQueries } from "../interfaces/cycle-queries.interface";
 import { GetCycleDetailUseCase } from "./get-cycle-detail.usecase";
+import type { CycleReader } from "./get-cycle-detail.usecase";
 
 const session = { partyId: 1, contextId: 1 } as SessionPayload;
 const access = {
@@ -36,7 +36,7 @@ function makeUseCase(startsAt: string, endsAt: string | null) {
         ],
         aggregateCycles: async ({ windows }: { windows: { label: string; dueDate: Date }[] }) =>
             windows.map(({ label, dueDate }) => ({ label, dueDate, closingDate: null, settlementDate: null })),
-    } as unknown as ICycleQueries;
+    } as unknown as CycleReader;
     return new GetCycleDetailUseCase(queries, access);
 }
 

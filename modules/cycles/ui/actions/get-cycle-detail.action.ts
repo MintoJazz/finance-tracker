@@ -5,13 +5,13 @@ import { failure, Result, success } from "@/types/result.types";
 import {
     CycleDetail,
     CycleDetailSchema,
-} from "@/modules/cycles/models/cycle-detail.schema";
+} from "@/domain/cycles/models/cycle-detail.schema";
 import {
     CycleRange,
     CycleRangeSchema,
-} from "@/modules/cycles/models/cycle-primitives.schema";
+} from "@/domain/cycles/models/cycle-primitives.schema";
 import { CycleFactory } from "@/modules/cycles/infra/factories/cycle.factory";
-import { mapCycleDetailOutputToCycleDetail } from "@/modules/cycles/infra/mappers/cycle-detail.mapper";
+import { mapCycleDetailOutputToCycleDetail } from "@/domain/cycles/core/to-cycle-detail";
 
 export interface GetCycleDetailActionDTO {
     balanceId: number;

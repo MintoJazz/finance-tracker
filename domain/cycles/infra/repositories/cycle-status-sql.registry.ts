@@ -1,5 +1,5 @@
 import { Prisma } from "@/prisma/generated/prisma/client";
-import { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
+import { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 
 export interface PreFilterSqlContext {
     balanceId: number;

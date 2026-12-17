@@ -2,15 +2,19 @@ import { startOfDay } from "date-fns";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, Result, success } from "@/types/result.types";
-import { CycleOption } from "@/modules/cycles/models/cycle-option.schema";
-import { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
-import { ICycleQueries } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
+import { CycleOption } from "@/domain/cycles/models/cycle-option.schema";
+import { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
+import type {
+    CycleRuleRecord,
+    FindCycleRulesInWindowParams,
+    AggregateCyclesParams,
+} from "@/domain/cycles/core/cycle.types";
 import {
     civilToLocalMidnight,
     utcDateToCivil,
 } from "@/lib/civil-date";
-import { CycleHorizonCalculator } from "@/modules/cycles/application/services/cycle-horizon.calculator";
-import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
+import { CycleHorizonCalculator } from "@/domain/cycles/core/cycle-horizon.calculator";
+import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 
 export interface GetCardInvoiceOptionsInput {
     session: SessionPayload;
@@ -20,9 +24,14 @@ export interface GetCardInvoiceOptionsInput {
     today?: Date;
 }
 
+export interface CycleReader {
+    findCycleRulesInWindow(params: FindCycleRulesInWindowParams): Promise<CycleRuleRecord[]>;
+    aggregateCycleOptions(params: AggregateCyclesParams): Promise<CycleOption[]>;
+}
+
 export class GetCardInvoiceOptionsUseCase {
     constructor(
-        private readonly cycleQueries: ICycleQueries,
+        private readonly cycleQueries: CycleReader,
         private readonly getSpaceAccess: ISpaceAccessProvider
     ) {}
 

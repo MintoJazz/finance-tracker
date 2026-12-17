@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CycleDetail } from "@/modules/cycles/models/cycle-detail.schema";
-import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
+import { CycleDetail } from "@/domain/cycles/models/cycle-detail.schema";
+import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import { getCycleDetailAction } from "@/modules/cycles/ui/actions/get-cycle-detail.action";
 
 export interface UseCycleDetailDataInput {

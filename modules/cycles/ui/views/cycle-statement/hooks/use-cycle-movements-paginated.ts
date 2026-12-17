@@ -9,7 +9,7 @@ import type {
     MovementStatement,
     MovementTypeOption,
 } from "@/modules/movements/models/movement-list-item.schema";
-import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
+import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import { getCycleMovementEntriesAction } from "@/modules/movements/ui";
 
 export interface UseCycleMovementsPaginatedInput {

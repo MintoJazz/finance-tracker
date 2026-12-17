@@ -1,25 +1,27 @@
-import { Prisma, PrismaClient } from "@/prisma/generated/prisma/client";
-import { CycleRuleRecord } from "@/modules/cycles/application/services/cycle-engine.registry";
-import { CycleAggregationPrismaFetcher } from "./cycle-aggregation-prisma.fetcher";
-import { CycleOption } from "@/modules/cycles/models/cycle-option.schema";
-import { CycleMapper } from "../mappers/cycle-option.mapper";
-import { ICycleQueries, AgreementContextRecord, FindCycleRulesInWindowParams, AggregateCyclesParams, AggregatedCycleRow } from "../../application/interfaces/cycle-queries.interface";
+import type { CycleRuleRecord } from "@/domain/cycles/core/cycle.types";
+import type { DbClient } from "@/lib/server/db-client";
+import { prisma } from "@/lib/server/prisma";
+import { Prisma } from "@/prisma/generated/prisma/client";
+import { CycleAggregationPrismaFetcher } from "@/domain/cycles/infra/repositories/cycle-aggregation-prisma.fetcher";
+import { CycleOption } from "@/domain/cycles/models/cycle-option.schema";
+import { CycleMapper } from "@/domain/cycles/infra/mappers/cycle-option.mapper";
+import { AgreementContextRecord, FindCycleRulesInWindowParams, AggregateCyclesParams, AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
 
-export class CyclePrismaQueries implements ICycleQueries {
+export class CyclePrismaQueries {
     private readonly fetcher: CycleAggregationPrismaFetcher;
 
-    constructor(private readonly prisma: PrismaClient) {
-        this.fetcher = new CycleAggregationPrismaFetcher(prisma);
+    constructor(private readonly db: DbClient = prisma) {
+        this.fetcher = new CycleAggregationPrismaFetcher(db);
     }
 
     // ========================================================================
     // 1. BUSCA DE METADADOS (Balance + Agreement)
     // ========================================================================
-    async findAgreementContext(
+    findAgreementContext = async (
         balanceId: number,
         contextId: number
-    ): Promise<AgreementContextRecord | null> {
-        const agreement = await this.prisma.agreement.findFirst({
+    ): Promise<AgreementContextRecord | null> => {
+        const agreement = await this.db.agreement.findFirst({
             where: {
                 balanceId,
                 balance: {
@@ -61,12 +63,12 @@ export class CyclePrismaQueries implements ICycleQueries {
     // ========================================================================
     // 2. BUSCA DE REGRAS NO HORIZONTE (Com 1 de folga para cada lado em 1 query)
     // ========================================================================
-    async findCycleRulesInWindow(
+    findCycleRulesInWindow = async (
         params: FindCycleRulesInWindowParams
-    ): Promise<CycleRuleRecord[]> {
+    ): Promise<CycleRuleRecord[]> => {
         const { agreementId, contextId, from, to } = params;
 
-        const rows = await this.prisma.$queryRaw<CycleRuleRecord[]>(Prisma.sql`
+        const rows = await this.db.$queryRaw<CycleRuleRecord[]>(Prisma.sql`
             WITH boundary_rules AS (
                 (
                     -- 1. Regra Ancora: ate 2 ultimas regras com effectiveFrom <= from (regra ativa e predecessora imediata para ciclos ponte)
@@ -153,16 +155,16 @@ export class CyclePrismaQueries implements ICycleQueries {
     // ========================================================================
     // 3. AGREGAÇÃO EM LOTE / UNITÁRIA (delegada ao fetcher comum)
     // ========================================================================
-    async aggregateCycles(
+    aggregateCycles = async (
         params: AggregateCyclesParams
-    ): Promise<AggregatedCycleRow[]> {
+    ): Promise<AggregatedCycleRow[]> => {
         return this.fetcher.aggregate(params);
     }
 
     // ========================================================================
     // 4. AGREGAÇÃO PROJETADA COMO OPÇÃO DE CICLO
     // ========================================================================
-    async aggregateCycleOptions(params: AggregateCyclesParams): Promise<CycleOption[]> {
+    aggregateCycleOptions = async (params: AggregateCyclesParams): Promise<CycleOption[]> => {
         const rows = await this.aggregateCycles(params);
         return rows.map((row) => CycleMapper.toCycleOption(row, params.balanceId));
     }

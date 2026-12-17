@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 import { toCivilDate } from "@/lib/formatters";
-import { CycleOption } from "@/modules/cycles/models/cycle-option.schema";
-import { AggregatedCycleRow } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
+import { CycleOption } from "@/domain/cycles/models/cycle-option.schema";
+import { AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
 
 export class CycleMapper {
     static toCycleOption(

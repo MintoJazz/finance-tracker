@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import type { CycleDetailOutput } from "@/modules/cycles/application/use-cases/get-cycle-detail.usecase";
-import { CycleDetailSchema } from "@/modules/cycles/models/cycle-detail.schema";
-import { mapCycleDetailOutputToCycleDetail } from "./cycle-detail.mapper";
+import { describe, it } from "vitest";
+import type { CycleDetailOutput } from "@/domain/cycles/core/cycle.types";
+import { CycleDetailSchema } from "@/domain/cycles/models/cycle-detail.schema";
+import { mapCycleDetailOutputToCycleDetail } from "./to-cycle-detail";
 
 const output = (balanceType: CycleDetailOutput["balance"]["balanceType"]): CycleDetailOutput => ({
     balance: { id: 7, name: "Conta", balanceType, frequency: "MONTHLY", interval: 1 },

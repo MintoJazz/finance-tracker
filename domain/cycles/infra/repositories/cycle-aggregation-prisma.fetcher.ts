@@ -1,13 +1,15 @@
 import { format } from "date-fns";
-import { Prisma, PrismaClient } from "@/prisma/generated/prisma/client";
-import { CycleStatusSqlBuilder } from "./cycle-status-sql.registry";
+import type { DbClient } from "@/lib/server/db-client";
+import { prisma } from "@/lib/server/prisma";
+import { Prisma } from "@/prisma/generated/prisma/client";
+import { CycleStatusSqlBuilder } from "@/domain/cycles/infra/repositories/cycle-status-sql.registry";
 import { civilToLocalMidnight } from "@/lib/civil-date";
-import { CycleWindowEngine } from "../../application/services/cycle-window.engine";
-import { CycleTransferStatusPolicy } from "../../application/services/cycle-transfer-status.policy";
+import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
+import { CycleTransferStatusPolicy } from "@/domain/cycles/core/cycle-transfer-status.policy";
 import type {
     AggregateCyclesParams,
     AggregatedCycleRow,
-} from "../../application/interfaces/cycle-queries.interface";
+} from "@/domain/cycles/core/cycle.types";
 
 /** Perna que recebeu a dívida transferida por um ciclo. */
 interface TransferDestinationLeg {
@@ -29,11 +31,11 @@ const civilKey = (date: Date) => date.toISOString().slice(0, 10);
  * Mora em `infra/repositories/` porque usa SQL cru (`DIR-ARQ-011`).
  */
 export class CycleAggregationPrismaFetcher {
-    constructor(private readonly prisma: PrismaClient) {}
+    constructor(private readonly db: DbClient = prisma) {}
 
-    async aggregate(
+    aggregate = async (
         params: AggregateCyclesParams
-    ): Promise<AggregatedCycleRow[]> {
+    ): Promise<AggregatedCycleRow[]> => {
         return this.aggregateFollowingTransfers(params, []);
     }
 
@@ -41,10 +43,10 @@ export class CycleAggregationPrismaFetcher {
      * Agrega e, para os ciclos transferidos, troca a situação pela que o destino determina.
      * @param path Contas já percorridas, para não entrar em laço se a dívida voltar à origem.
      */
-    private async aggregateFollowingTransfers(
+    private aggregateFollowingTransfers = async (
         params: AggregateCyclesParams,
         path: number[]
-    ): Promise<AggregatedCycleRow[]> {
+    ): Promise<AggregatedCycleRow[]> => {
         const { statuses } = params;
         const rows = await this.aggregateOwn({
             ...params,
@@ -74,15 +76,15 @@ export class CycleAggregationPrismaFetcher {
     }
 
     /** Ciclos que receberam a dívida, por início do ciclo de origem; `null` quando não há ciclo resolvido. */
-    private async findDestinationCycles(
+    private findDestinationCycles = async (
         params: AggregateCyclesParams,
         origins: AggregatedCycleRow[],
         path: number[]
-    ): Promise<Map<string, (AggregatedCycleRow | null)[]>> {
+    ): Promise<Map<string, (AggregatedCycleRow | null)[]>> => {
         const { contextId, today } = params;
         const legs = await this.findDestinationLegs(params, origins);
         const balanceIds = [...new Set(legs.map((leg) => leg.balanceId))];
-        const agreements = await this.prisma.agreement.findMany({
+        const agreements = await this.db.agreement.findMany({
             where: {
                 balanceId: { in: balanceIds.filter((id) => id !== null) },
                 balance: { contextId },
@@ -144,10 +146,10 @@ export class CycleAggregationPrismaFetcher {
     }
 
     /** Contrapartidas das transferências que baixaram os ciclos de origem, no mesmo contexto. */
-    private async findDestinationLegs(
+    private findDestinationLegs = async (
         params: AggregateCyclesParams,
         origins: AggregatedCycleRow[]
-    ): Promise<TransferDestinationLeg[]> {
+    ): Promise<TransferDestinationLeg[]> => {
         const { balanceId, contextId, balanceType, isOnce } = params;
         const polarity = balanceType === "RECEIVABLE" ? 1 : -1;
         const refDate = Prisma.sql`COALESCE(e."competanceDate", e."dueDate")::date`;
@@ -157,7 +159,7 @@ export class CycleAggregationPrismaFetcher {
 
         // LEFT JOIN no destino: contrapartida em outro contexto não é lida, mas também não some
         // (senão um ciclo com parte da dívida fora do contexto pareceria quitado).
-        return this.prisma.$queryRaw<TransferDestinationLeg[]>(Prisma.sql`
+        return this.db.$queryRaw<TransferDestinationLeg[]>(Prisma.sql`
             SELECT DISTINCT
                 to_char(w.win_from, 'YYYY-MM-DD') AS "originFrom",
                 dest.id AS "balanceId",
@@ -188,9 +190,9 @@ export class CycleAggregationPrismaFetcher {
     }
 
     /** Agregação do próprio ciclo, sem olhar o destino das transferências. */
-    private async aggregateOwn(
+    private aggregateOwn = async (
         params: AggregateCyclesParams
-    ): Promise<AggregatedCycleRow[]> {
+    ): Promise<AggregatedCycleRow[]> => {
         const {
             balanceId,
             contextId,
@@ -243,7 +245,7 @@ export class CycleAggregationPrismaFetcher {
             ? Prisma.sql`TRUE`
             : Prisma.sql`COALESCE(e."competanceDate", e."dueDate")::date BETWEEN w.win_from AND w.win_to`;
 
-        return this.prisma.$queryRaw<AggregatedCycleRow[]>(Prisma.sql`
+        return this.db.$queryRaw<AggregatedCycleRow[]>(Prisma.sql`
             WITH input_windows AS (
                 SELECT *
                 FROM UNNEST(

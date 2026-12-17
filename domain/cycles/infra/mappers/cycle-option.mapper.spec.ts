@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import type { AggregatedCycleRow } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
+import { describe, it } from "vitest";
+import type { AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
 import { CycleMapper } from "./cycle-option.mapper";
 
 describe("CycleMapper.toCycleOption", () => {

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma, type PrismaClient } from "@/prisma/generated/prisma/client";
-import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
-import { CyclePrismaQueries } from "@/modules/cycles/infra/repositories/cycle-prisma.queries";
+import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
+import { bindCycleQueries } from "@/domain/cycles/infra/instances";
 import { CategoryPrismaRepository } from "@/modules/categories/infra/repositories/category-prisma.repository";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { success } from "@/types/result.types";
@@ -106,7 +106,7 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
 
     /** parcela -> status do ciclo do cartão que a contém, segundo o motor. */
     const engineStatuses = async () => {
-        const queries = new CyclePrismaQueries(tx as unknown as PrismaClient);
+        const queries = bindCycleQueries(tx);
         const from = new Date(2030, 8, 1);
         const to = new Date(2031, 5, 30);
         const rules = await queries.findCycleRulesInWindow({

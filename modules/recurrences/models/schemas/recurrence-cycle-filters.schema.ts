@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 
 export const RecurrenceCycleStatusFilterSchema = z.enum([
     "ALL",

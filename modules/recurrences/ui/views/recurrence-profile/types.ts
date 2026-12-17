@@ -1,7 +1,7 @@
 import type { DateRange } from "react-day-picker";
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
-import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
+import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 import type {
     RecurrenceCycleFilters,
     RecurrenceCyclesResult,

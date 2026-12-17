@@ -1,5 +1,5 @@
 import type { DateRange } from "react-day-picker";
-import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
+import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 
 /** Escolha de um período próprio, no lugar do horizonte. */
 export interface HorizonPeriodControl {

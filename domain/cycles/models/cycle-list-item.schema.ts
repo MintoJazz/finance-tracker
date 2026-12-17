@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { AccountLinkSchema } from "@/modules/movements/models/account-link.schema";
-import { CycleStatusSchema } from "./cycle-primitives.schema";
+import { CycleStatusSchema } from "@/domain/cycles/models/cycle-primitives.schema";
 
 /**
  * Contrato canônico da lista de ciclos (DIR-FE-022): o que um ciclo SIGNIFICA no contexto

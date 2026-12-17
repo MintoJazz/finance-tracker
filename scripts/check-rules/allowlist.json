@@ -89,13 +89,7 @@
   },
   "DIR-ARQ-008/service-without-spec": {
     "reason": "legado conhecido",
-    "refs": [
-      "modules/cycles/application/services/cycle-detail.validator.ts",
-      "modules/cycles/application/services/cycle-engine.registry.ts",
-      "modules/cycles/application/services/cycle-horizon.calculator.ts",
-      "modules/cycles/application/services/cycle-summary.policy.ts",
-      "modules/cycles/application/services/paginate.ts"
-    ]
+    "refs": []
   },
   "DIR-ARQ-009/early-return-in-queries-spec": {
     "reason": "legado conhecido",
@@ -373,6 +367,7 @@
   "DIR-ARQ-023/new-code-imports-legacy": {
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
+      "domain/cycles/models/cycle-list-item.schema.ts",
       "features/wallet-profile/blocks/statement/desktop.tsx",
       "features/wallet-profile/blocks/statement/mobile.tsx",
       "features/wallet-profile/blocks/statement/types.ts",
@@ -382,6 +377,12 @@
       "features/wallet-profile/schemas/wallet-profile-search-params.schema.ts",
       "features/wallet-profile/view/desktop/hook.ts",
       "features/wallet-profile/view/mobile/hook.ts"
+    ]
+  },
+  "DIR-TRP-001/page-imports-internals": {
+    "reason": "page legada do cartão converte o detalhe do ciclo com o mapper de domain/cycles/core; some quando `cards` migrar",
+    "refs": [
+      "app/(private)/cards/[id]/page.tsx"
     ]
   }
 }

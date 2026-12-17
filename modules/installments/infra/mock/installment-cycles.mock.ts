@@ -4,7 +4,7 @@ import {
     civilToLocalNoon,
     toCivilString,
 } from "@/lib/civil-date";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { failure, success, type Result } from "@/types/result.types";
 import {
     calculateInstallmentCycleHorizon,

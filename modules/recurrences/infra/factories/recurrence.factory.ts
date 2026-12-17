@@ -1,11 +1,8 @@
-import { prisma } from "@/lib/server/prisma";
 import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get-acess.use-case";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface";
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
-import { ICycleQueries } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
-import { CyclePrismaQueries } from "@/modules/cycles/infra/repositories/cycle-prisma.queries";
-import { CycleAggregationPrismaFetcher } from "@/modules/cycles/infra/repositories/cycle-aggregation-prisma.fetcher";
+import { cycleAggregationFetcher, cycleQueries } from "@/domain/cycles/infra/instances";
 import { IRecurrenceCycleListQueries } from "../../application/interfaces/recurrence-cycle-list-queries.interface";
 import { RecurrenceCycleListPrismaQueries } from "../repositories/recurrence-cycle-list-prisma.queries";
 import { IRecurrenceQueries } from "../../application/interfaces/recurrence-queries.interface";
@@ -29,10 +26,8 @@ import { RecurrencePrismaUnitOfWork } from "../uow/recurrence-prisma.uow";
 export class RecurrenceFactory {
     private static readonly recurrenceQueries: IRecurrenceQueries =
         new RecurrencePrismaQueries();
-    private static readonly cycleQueries: ICycleQueries =
-        new CyclePrismaQueries(prisma);
     private static readonly cycleListQueries: IRecurrenceCycleListQueries =
-        new RecurrenceCycleListPrismaQueries(new CycleAggregationPrismaFetcher(prisma));
+        new RecurrenceCycleListPrismaQueries(cycleAggregationFetcher);
     private static readonly categoryQueries: ICategoryQueries =
         new CategoryPrismaQueries();
     private static readonly recurrenceRepository: IRecurrenceRepository =
@@ -60,7 +55,7 @@ export class RecurrenceFactory {
     public static readonly makeGetRecurrenceCyclesUseCase = () =>
         new GetRecurrenceCyclesUseCase(
             this.makeGetRecurrenceProfileUseCase(),
-            this.cycleQueries,
+            cycleQueries,
             this.cycleListQueries,
             this.spaceAccessProvider
         );

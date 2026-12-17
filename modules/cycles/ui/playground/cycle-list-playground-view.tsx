@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { CycleList } from "../components/cycle-list";
 import { CycleTable } from "../components/cycle-table";
 import { CycleItemActionsDrawer } from "../components/cycle-item-drawer";

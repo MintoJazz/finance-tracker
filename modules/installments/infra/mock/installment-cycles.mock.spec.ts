@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { CycleListItemSchema, type CycleListItem } from "@/modules/cycles/models";
+import { CycleListItemSchema, type CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { failure } from "@/types/result.types";
 import type { InstallmentSummary } from "../../models/schemas/installment-item.schema";
 import {

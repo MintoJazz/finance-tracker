@@ -1,7 +1,7 @@
+import type { CycleWindowBoundaries } from "@/domain/cycles/core/cycle.types";
 import { isAfter, isBefore, parseISO, startOfDay } from "date-fns";
-import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
-import { AgreementScheduleContext } from "./cycle-engine.registry";
-import { CycleWindowBoundaries } from "./cycle-window.engine";
+import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
+import { AgreementScheduleContext } from "@/domain/cycles/core/cycle-engine.registry";
 
 export type CycleDetailValidationError =
     | {

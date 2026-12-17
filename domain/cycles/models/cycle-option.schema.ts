@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CycleStatusSchema } from "./cycle-primitives.schema";
+import { CycleStatusSchema } from "@/domain/cycles/models/cycle-primitives.schema";
 
 export const CycleOptionSchema = z.object({
     from: z
@@ -8,10 +8,7 @@ export const CycleOptionSchema = z.object({
     to: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/, "Data final no formato YYYY-MM-DD"),
-    dueDate: z.union([
-        z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-        z.date(),
-    ]),
+    dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     label: z.string().min(1),
     status: CycleStatusSchema,
     totalAmount: z.number().int().nonnegative(),

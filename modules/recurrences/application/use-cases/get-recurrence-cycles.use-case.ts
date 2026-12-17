@@ -11,12 +11,12 @@ import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/spa
 import { failure, success, Result } from "@/types/result.types";
 import { civilToLocalMidnight } from "@/lib/civil-date";
 import { formatDate } from "@/lib/formatters";
-import type { ICycleQueries } from "@/modules/cycles/application/interfaces/cycle-queries.interface";
+import type { CycleRuleRecord, FindCycleRulesInWindowParams } from "@/domain/cycles/core/cycle.types";
 import type { IRecurrenceCycleListQueries } from "../interfaces/recurrence-cycle-list-queries.interface";
-import { CycleHorizonCalculator } from "@/modules/cycles/application/services/cycle-horizon.calculator";
-import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
-import type { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
-import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
+import { CycleHorizonCalculator } from "@/domain/cycles/core/cycle-horizon.calculator";
+import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
+import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
+import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 import type {
     RecurrenceCycleFilters,
     RecurrenceCyclesResult,
@@ -32,10 +32,14 @@ export interface GetRecurrenceCyclesInput {
     today?: Date;
 }
 
+export interface CycleRulesReader {
+    findCycleRulesInWindow(params: FindCycleRulesInWindowParams): Promise<CycleRuleRecord[]>;
+}
+
 export class GetRecurrenceCyclesUseCase {
     constructor(
         private readonly getRecurrenceProfileUseCase: GetRecurrenceProfileUseCase,
-        private readonly cycleQueries: ICycleQueries,
+        private readonly cycleQueries: CycleRulesReader,
         private readonly cycleListQueries: IRecurrenceCycleListQueries,
         private readonly spaceAccessProvider: ISpaceAccessProvider
     ) {}

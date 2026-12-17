@@ -2,7 +2,7 @@ import React from "react";
 import { AmountSpan } from "@/components/amount-span";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { PAYMENT_LABELS, type CycleSettlementLabels } from "../../themes/cycle-status";
 
 /**

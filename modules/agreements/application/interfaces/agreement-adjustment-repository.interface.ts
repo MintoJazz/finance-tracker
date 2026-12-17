@@ -1,5 +1,5 @@
+import type { CycleRuleRecord } from "@/domain/cycles/core/cycle.types";
 import type { CycleFrequency } from "@/prisma/generated/prisma/client";
-import type { CycleRuleRecord } from "@/modules/cycles/application/services/cycle-engine.registry";
 import type { LedgerEntry } from "../services/agreement-ledger";
 
 export type AdjustableBalanceType = "CREDIT" | "PAYABLE" | "RECEIVABLE";

@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { AggregateCyclesParams, ICycleQueries } from "../interfaces/cycle-queries.interface";
+import type { AggregateCyclesParams } from "@/domain/cycles/core/cycle.types";
 import { GetCardInvoiceOptionsUseCase } from "./get-card-invoice-options.usecase";
+import type { CycleReader } from "./get-card-invoice-options.usecase";
 
 const session = { partyId: 1, contextId: 1 } as SessionPayload;
 const today = new Date(2026, 4, 15);
@@ -20,7 +21,7 @@ function make({ canViewBalances = true, rules = [rule] } = {}) {
             calls.push(params);
             return [];
         },
-    } as unknown as ICycleQueries;
+    } as unknown as CycleReader;
     const access = {
         execute: async () => ({ success: true, data: { canViewBalances } }),
     } as unknown as ISpaceAccessProvider;

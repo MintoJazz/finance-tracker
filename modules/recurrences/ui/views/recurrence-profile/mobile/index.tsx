@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import {
     CycleItemActionsDrawer,
     CycleList,

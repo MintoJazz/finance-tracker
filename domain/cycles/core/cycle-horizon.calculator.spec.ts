@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { toCivilString } from "@/lib/civil-date";
 import { CycleHorizonCalculator, type CalculateHorizonParams } from "./cycle-horizon.calculator";
 

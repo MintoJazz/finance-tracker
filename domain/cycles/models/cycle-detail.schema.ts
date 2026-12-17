@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { CycleItemSchema } from "./cycle-item.schema";
-import { CycleRangeSchema } from "./cycle-primitives.schema";
+import { CycleItemSchema } from "@/domain/cycles/models/cycle-item.schema";
+import { CycleRangeSchema } from "@/domain/cycles/models/cycle-primitives.schema";
 
 export const CycleDetailSourceSchema = z.object({
     balanceId: z.number().int().positive(),

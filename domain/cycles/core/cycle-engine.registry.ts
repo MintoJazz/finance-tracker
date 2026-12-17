@@ -1,3 +1,4 @@
+import type { CycleRuleRecord } from "@/domain/cycles/core/cycle.types";
 import {
     addDays,
     addMonths,
@@ -20,23 +21,13 @@ import {
     subYears,
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { CycleFrequency } from "@/prisma/generated/prisma/client";
+import type { CycleFrequency } from "@/domain/cycles/models/cycle-primitives.schema";
 
 export interface AgreementScheduleContext {
     frequency: CycleFrequency;
     interval: number;
     startsAt: Date;
     endsAt: Date | null;
-}
-
-export interface CycleRuleRecord {
-    id: number;
-    agreementId: number;
-    dueDay: number;
-    dueMonth: number | null;
-    closingDay: number | null;
-    closingMonth: number | null;
-    effectiveFrom: Date;
 }
 
 export interface RawCycleGeometry {

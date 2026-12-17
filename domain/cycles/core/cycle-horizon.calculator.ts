@@ -9,7 +9,7 @@ import {
     startOfQuarter,
     startOfYear,
 } from "date-fns";
-import { CycleFrequency } from "@/prisma/generated/prisma/client";
+import type { CycleFrequency } from "@/domain/cycles/models/cycle-primitives.schema";
 
 export interface CalculateHorizonParams {
     frequency: CycleFrequency;

@@ -1,6 +1,11 @@
-import type { CyclePeriodPrismaFetcher } from "@/modules/cycles/infra/repositories/cycle-period-prisma.fetcher";
+import type { CyclePeriodLookup } from "@/domain/cycles/core/cycle.types";
 import type { LinkPeriodResolver } from "../mappers/statement-item.helpers";
 import type { MovementStatementRow } from "./movement-statement.fetcher";
+
+/** O que o extrato usa de `cycles` para achar o ciclo de uma data (DIR-ARQ-016). */
+export interface CyclePeriodFinder {
+    lookup(balanceIds: number[]): Promise<CyclePeriodLookup>;
+}
 
 /**
  * Faturas dos cartões ligados aos lançamentos da página, em uma consulta só (nenhuma, se não
@@ -8,7 +13,7 @@ import type { MovementStatementRow } from "./movement-statement.fetcher";
  */
 export async function resolveLinkPeriods(
     rows: MovementStatementRow[],
-    periodFetcher: Pick<CyclePeriodPrismaFetcher, "lookup">
+    periodFetcher: CyclePeriodFinder
 ): Promise<LinkPeriodResolver> {
     const cardIds = rows.flatMap((row) =>
         row.entry.movements

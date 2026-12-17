@@ -6,11 +6,11 @@ import { CycleFactory } from "@/modules/cycles/infra/factories/cycle.factory";
 import {
     CycleOption,
     CycleOptionSchema,
-} from "@/modules/cycles/models/cycle-option.schema";
+} from "@/domain/cycles/models/cycle-option.schema";
 import {
     CycleStatus,
     CycleStatusSchema,
-} from "@/modules/cycles/models/cycle-primitives.schema";
+} from "@/domain/cycles/models/cycle-primitives.schema";
 import { failure, Result, success } from "@/types/result.types";
 
 export interface GetCardInvoiceOptionsActionDTO {

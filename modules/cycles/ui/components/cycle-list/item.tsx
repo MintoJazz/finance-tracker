@@ -6,7 +6,7 @@ import { MobileListRow } from "@/components/mobile-list";
 import { StatusPill, STATUS_PILL_CLASSES } from "@/components/status-pill";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import {
     CYCLE_STATUS_THEME,
     CYCLE_TONE_TO_STATUS_TONE,

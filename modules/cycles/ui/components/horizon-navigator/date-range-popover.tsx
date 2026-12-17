@@ -16,7 +16,7 @@ import {
 import { toCivilString } from "@/lib/civil-date";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type { MacroHorizonInfo } from "@/modules/cycles/models/cycle-horizon.schema";
+import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 import type { HorizonPeriodControl } from "./types";
 
 export interface DateRangePopoverProps {

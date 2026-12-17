@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
+import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import { useMovementEntryFilters } from "@/modules/movements/ui";
 import { useCycleDetailData } from "../hooks/use-cycle-detail-data";
 import { useCycleMovementsPaginated } from "../hooks/use-cycle-movements-paginated";

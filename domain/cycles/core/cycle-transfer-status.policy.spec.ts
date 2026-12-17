@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { CycleTransferStatusPolicy } from "./cycle-transfer-status.policy";
 
 const paid = { status: "PAID", remainingAmount: 0 } as const;

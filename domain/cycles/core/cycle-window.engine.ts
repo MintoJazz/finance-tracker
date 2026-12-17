@@ -1,3 +1,5 @@
+import type { CycleWindowBoundaries } from "@/domain/cycles/core/cycle.types";
+import type { CycleRuleRecord } from "@/domain/cycles/core/cycle.types";
 import {
     addDays,
     format,
@@ -11,12 +13,7 @@ import {
     civilToLocalMidnight,
     utcDateToCivil,
 } from "@/lib/civil-date";
-import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
-import {
-    AgreementScheduleContext,
-    CycleEngineRegistry,
-    CycleRuleRecord,
-} from "./cycle-engine.registry";
+import { AgreementScheduleContext, CycleEngineRegistry } from "@/domain/cycles/core/cycle-engine.registry";
 
 /**
  * Normaliza colunas `@db.Date` (meia-noite UTC) para meia-noite civil local sem deslocar -1 dia
@@ -34,16 +31,6 @@ function normalizeCivilDate(date: Date): Date {
     return startOfDay(date);
 }
 
-export interface CycleWindowBoundaries {
-    range: CycleRange; // { from: 'YYYY-MM-DD', to: 'YYYY-MM-DD' }
-    beginsAt: Date;
-    endsAt: Date;
-    closingDate: Date | null;
-    dueDate: Date;
-    label: string;
-    rule: CycleRuleRecord;
-    isBridgeCycle: boolean;
-}
 
 export interface GenerateWindowsParams {
     agreement: AgreementScheduleContext;

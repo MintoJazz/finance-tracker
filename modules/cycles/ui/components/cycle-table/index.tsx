@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { DataTable, type DataTableRowAction } from "@/components/data-table";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { cn } from "@/lib/utils";
 import type { CycleSettlementLabels } from "../../themes/cycle-status";
 import { CycleListEmpty } from "../cycle-list/empty";

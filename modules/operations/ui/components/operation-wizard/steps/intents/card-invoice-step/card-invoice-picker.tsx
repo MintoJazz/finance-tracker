@@ -3,7 +3,7 @@
 import * as React from "react"
 import { formatDate, formatMoney } from "@/lib/formatters"
 import { cn } from "@/lib/utils"
-import type { CycleOption } from "@/modules/cycles/models/cycle-option.schema"
+import type { CycleOption } from "@/domain/cycles/models/cycle-option.schema"
 import {
   CYCLE_STATUS_THEME,
   STATUS_BADGE_CLASSES,

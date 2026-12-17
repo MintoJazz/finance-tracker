@@ -1,4 +1,4 @@
-import type { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
+import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 
 /** O que o ciclo de destino precisa informar sobre a dívida que recebeu. */
 export interface TransferDestinationCycle {

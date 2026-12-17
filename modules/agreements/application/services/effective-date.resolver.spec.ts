@@ -1,6 +1,6 @@
+import type { CycleRuleRecord } from "@/domain/cycles/core/cycle.types";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { CycleRuleRecord } from "@/modules/cycles/application/services/cycle-engine.registry";
 import { resolveEffectiveDate } from "./effective-date.resolver";
 
 // 2026-11-17 é terça-feira

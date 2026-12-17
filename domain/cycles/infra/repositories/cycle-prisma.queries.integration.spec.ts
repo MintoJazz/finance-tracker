@@ -1,16 +1,15 @@
+import type { CycleWindowBoundaries } from "@/domain/cycles/core/cycle.types";
 import assert from "node:assert/strict";
-import { after, describe, it } from "node:test";
+import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import {
     BalanceType,
     EntryType,
     MovementDirection,
     Prisma,
-    PrismaClient,
 } from "@/prisma/generated/prisma/client";
-import type { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
-import type { CycleWindowBoundaries } from "@/modules/cycles/application/services/cycle-window.engine";
-import { CyclePrismaQueries } from "./cycle-prisma.queries";
+import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
+import { bindCycleQueries } from "../instances";
 
 /**
  * Integração do `aggregateCycles` (motor de ciclos).
@@ -112,7 +111,7 @@ async function setup(tx: Prisma.TransactionClient) {
             },
         });
 
-    const queries = new CyclePrismaQueries(tx as unknown as PrismaClient);
+    const queries = bindCycleQueries(tx);
     const filtered = (
         balanceId: number,
         balanceType: BalanceType,
@@ -178,7 +177,7 @@ async function setup(tx: Prisma.TransactionClient) {
 }
 
 describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
-    after(async () => {
+    afterAll(async () => {
         await prisma.$disconnect();
     });
 

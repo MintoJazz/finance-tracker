@@ -1,3 +1,4 @@
+import type { CycleRuleRecord } from "@/domain/cycles/core/cycle.types";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
@@ -8,14 +9,12 @@ import type {
     AggregateCyclesParams,
     AggregatedCycleRow,
     FindCycleRulesInWindowParams,
-    ICycleQueries,
-} from "@/modules/cycles/application/interfaces/cycle-queries.interface";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+} from "@/domain/cycles/core/cycle.types";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { IRecurrenceCycleListQueries } from "../interfaces/recurrence-cycle-list-queries.interface";
-import type { CycleRuleRecord } from "@/modules/cycles/application/services/cycle-engine.registry";
 import type { RecurrenceDetails } from "../../models/schemas/recurrence-details.schema";
 import { GetRecurrenceProfileUseCase } from "./get-recurrence-profile.use-case";
-import { GetRecurrenceCyclesUseCase } from "./get-recurrence-cycles.use-case";
+import { GetRecurrenceCyclesUseCase, type CycleRulesReader } from "./get-recurrence-cycles.use-case";
 
 describe("GetRecurrenceCyclesUseCase", () => {
     const mockSession: SessionPayload = {
@@ -82,11 +81,8 @@ describe("GetRecurrenceCyclesUseCase", () => {
         status: "PAID",
     };
 
-    const createMockQueries = (overrides?: Partial<ICycleQueries>): ICycleQueries => ({
-        findAgreementContext: async () => null,
+    const createMockQueries = (overrides?: Partial<CycleRulesReader>): CycleRulesReader => ({
         findCycleRulesInWindow: async () => [mockRule],
-        aggregateCycles: async () => [mockAggregatedRow],
-        aggregateCycleOptions: async () => [],
         ...overrides,
     });
 

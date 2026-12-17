@@ -324,7 +324,7 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     id: "core-without-spec",
     description: "Regra em `domain/*/core` sem `.spec.ts` irmão",
     include: ["domain/*/core/**/*.ts"],
-    exclude: ["**/*.spec.ts"],
+    exclude: ["**/*.spec.ts", "**/*.types.ts"],
     violates: (f, ctx) => !ctx.exists(f.path.replace(/\.ts$/, ".spec.ts")),
   },
   {

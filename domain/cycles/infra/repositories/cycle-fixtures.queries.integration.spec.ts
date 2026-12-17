@@ -1,13 +1,12 @@
 /** Integração contra o banco semeado com `cycle-fixtures` (DIR-TEST-003). */
 import assert from "node:assert/strict";
-import { after, before, describe, it } from "node:test";
+import { afterAll, beforeAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
-import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
+import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import { CYCLE_FIXTURE_USERS as USERS, CYCLE_FIXTURES as F } from "@/prisma/seed/presets/cycle-fixtures.preset";
-import { CyclePeriodPrismaFetcher } from "./cycle-period-prisma.fetcher";
-import { CyclePrismaQueries } from "./cycle-prisma.queries";
+import { cyclePeriodFetcher, cycleQueries } from "../instances";
 
-const queries = new CyclePrismaQueries(prisma);
+const queries = cycleQueries;
 const today = new Date(2026, 4, 15);
 let contextId: number;
 let otherContextId: number;
@@ -46,13 +45,13 @@ const month = <T extends { from: Date }>(rows: T[], iso: string) => {
 };
 
 describe("consultas de ciclo sobre as fixtures", () => {
-    before(async () => {
+    beforeAll(async () => {
         contextId = await contextOf(USERS.owner.email);
         otherContextId = await contextOf(USERS.other.email);
         const rows = await prisma.balance.findMany({ where: { contextId } });
         for (const row of rows) ids.set(row.name, row.id);
     });
-    after(() => prisma.$disconnect());
+    afterAll(() => prisma.$disconnect());
 
     it("cabeçalho do contrato só no próprio contexto", async () => {
         const found = await queries.findAgreementContext(id(F.monthly.name), contextId);
@@ -115,7 +114,7 @@ describe("consultas de ciclo sobre as fixtures", () => {
     });
 
     it("período de uma data: ciclo que a contém, ou nulo para conta sem contrato", async () => {
-        const lookup = await new CyclePeriodPrismaFetcher(prisma).lookup([id(F.card.name), id(F.wallet)]);
+        const lookup = await cyclePeriodFetcher.lookup([id(F.card.name), id(F.wallet)]);
         const date = new Date("2026-03-05T00:00:00.000Z");
         assert.deepEqual(lookup({ balanceId: id(F.card.name), date }), { from: "2026-02-21", to: "2026-03-20" });
         assert.equal(lookup({ balanceId: id(F.wallet), date }), null);

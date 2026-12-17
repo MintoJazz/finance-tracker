@@ -1,8 +1,6 @@
+import type { CycleRuleRecord } from "@/domain/cycles/core/cycle.types";
 import type { CycleFrequency } from "@/prisma/generated/prisma/client";
-import {
-    CycleEngineRegistry,
-    type CycleRuleRecord,
-} from "@/modules/cycles/application/services/cycle-engine.registry";
+import { CycleEngineRegistry } from "@/domain/cycles/core/cycle-engine.registry";
 import type { EffectiveMode } from "@/modules/agreements/models/effective-from.schema";
 import { AgreementAdjustmentDomainError } from "../policies/agreement-adjustment.policy";
 import { resolveEffectiveRule } from "./agreement-ledger";

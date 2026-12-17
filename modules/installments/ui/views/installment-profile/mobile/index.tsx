@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ErrorView } from "@/components/error-view";
 import { useGlobalActions } from "@/components/global-actions";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { CycleItemActionsDrawer, CycleList, HorizonNavigatorMobile } from "@/modules/cycles/ui";
 import { InstallmentProfileCard } from "../../../components/installment-profile-card";
 import { INSTALLMENT_PROFILE_ACTIONS } from "../../../menu-actions";

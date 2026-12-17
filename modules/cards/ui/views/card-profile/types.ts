@@ -1,6 +1,6 @@
 import { CardDetails } from "@/modules/cards/models/card-details.schema";
-import { CycleDetail } from "@/modules/cycles/models/cycle-detail.schema";
-import { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
+import { CycleDetail } from "@/domain/cycles/models/cycle-detail.schema";
+import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import type { MovementEntryFilters } from "@/modules/movements/models/movement-entry.schema";
 import type { MovementStatement } from "@/modules/movements/models/movement-list-item.schema";
 import { ArchiveCardModalProps } from "../archive-card-modal/types";

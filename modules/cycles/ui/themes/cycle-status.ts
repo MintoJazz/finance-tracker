@@ -7,7 +7,7 @@ import {
     type LucideIcon,
 } from "lucide-react";
 import type { StatusTone } from "@/components/status-pill";
-import type { CycleStatus } from "@/modules/cycles/models/cycle-primitives.schema";
+import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 
 /**
  * Vocabulário visual da situação de um ciclo: um mapa fixo por situação, sem contexto.

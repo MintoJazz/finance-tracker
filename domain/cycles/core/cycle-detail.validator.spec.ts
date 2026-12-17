@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { CycleDetailValidator } from "./cycle-detail.validator";
 import { CycleWindowEngine } from "./cycle-window.engine";
 

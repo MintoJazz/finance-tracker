@@ -28,3 +28,20 @@ export const CycleStatusSchema = z.enum([
 ]);
 
 export type CycleStatus = z.infer<typeof CycleStatusSchema>;
+
+export const CycleFrequencySchema = z.enum(["ONCE", "WEEKLY", "MONTHLY", "YEARLY"]);
+
+export type CycleFrequency = z.infer<typeof CycleFrequencySchema>;
+
+/** Tipos de conta que um ciclo pode ter, espelho do enum do banco (o núcleo não importa o Prisma). */
+export const CycleBalanceTypeSchema = z.enum([
+    "WALLET",
+    "CREDIT",
+    "RESERVE",
+    "CATEGORY",
+    "PAYABLE",
+    "RECEIVABLE",
+    "INSTALLMENT",
+]);
+
+export type CycleBalanceType = z.infer<typeof CycleBalanceTypeSchema>;

@@ -5,7 +5,7 @@ import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/compon
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { Action } from "@/types/actions.types";
 import { AccountLinkDetails, AccountLinks } from "@/modules/movements/ui";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { PAYMENT_LABELS, type CycleSettlementLabels } from "../../themes/cycle-status";
 import { CycleStatusAvatar, CycleStatusPill } from "../cycle-list/item";
 

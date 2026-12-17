@@ -6,7 +6,7 @@ import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { CardFactory } from "@/modules/cards/infra/factories/card.factory";
 import { CycleFactory } from "@/modules/cycles/infra/factories/cycle.factory";
 import { MovementFactory } from "@/modules/movements/infra/factories/movement.factory";
-import { mapCycleDetailOutputToCycleDetail } from "@/modules/cycles/infra/mappers/cycle-detail.mapper";
+import { mapCycleDetailOutputToCycleDetail } from "@/domain/cycles/core/to-cycle-detail";
 import { redirect } from "next/navigation";
 
 interface CardProfilePageProps {

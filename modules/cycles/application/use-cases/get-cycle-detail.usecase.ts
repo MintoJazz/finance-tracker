@@ -1,5 +1,4 @@
 import { addDays, format, parseISO, startOfDay, subDays } from "date-fns";
-import { BalanceType, CycleFrequency } from "@/prisma/generated/prisma/client";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, Result, success } from "@/types/result.types";
@@ -8,13 +7,17 @@ import {
     utcDateToCivil,
 } from "@/lib/civil-date";
 import { toCivilDate } from "@/lib/formatters";
-import {
-    CycleRange,
-    CycleStatus,
-} from "@/modules/cycles/models/cycle-primitives.schema";
-import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
-import { CycleDetailValidator } from "@/modules/cycles/application/services/cycle-detail.validator";
-import { ICycleQueries } from "../interfaces/cycle-queries.interface";
+import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
+import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
+import { CycleDetailValidator } from "@/domain/cycles/core/cycle-detail.validator";
+import type {
+    CycleRuleRecord,
+    FindCycleRulesInWindowParams,
+    AggregateCyclesParams,
+    AgreementContextRecord,
+    AggregatedCycleRow,
+    CycleDetailOutput,
+} from "@/domain/cycles/core/cycle.types";
 
 export interface GetCycleDetailInput {
     session: SessionPayload;
@@ -23,51 +26,15 @@ export interface GetCycleDetailInput {
     today?: Date;
 }
 
-export interface CycleDetailOutput {
-    balance: {
-        id: number;
-        name: string;
-        balanceType: BalanceType;
-        frequency: CycleFrequency;
-        interval: number;
-    };
-    cycle: {
-        range: CycleRange;
-        label: string;
-        dueDate: string;
-        closingDate: string | null;
-        settlementDate: string | null;
-        status: CycleStatus;
-        isConsolidated: boolean;
-        isOverdue: boolean;
-        isBridgeCycle: boolean;
-        hasReceipt: boolean;
-        movementsCount: number;
-        amounts: {
-            total: number;
-            recognized: number;
-            paid: number;
-            transferred: number;
-            remaining: number;
-        };
-    };
-    rule: {
-        id: number;
-        effectiveFrom: string;
-        dueDay: number;
-        dueMonth: number | null;
-        closingDay: number | null;
-        closingMonth: number | null;
-    };
-    navigation: {
-        prev: CycleRange | null;
-        next: CycleRange | null;
-    };
+export interface CycleReader {
+    findAgreementContext(balanceId: number, contextId: number): Promise<AgreementContextRecord | null>;
+    findCycleRulesInWindow(params: FindCycleRulesInWindowParams): Promise<CycleRuleRecord[]>;
+    aggregateCycles(params: AggregateCyclesParams): Promise<AggregatedCycleRow[]>;
 }
 
 export class GetCycleDetailUseCase {
     constructor(
-        private readonly cycleQueries: ICycleQueries,
+        private readonly cycleQueries: CycleReader,
         private readonly getSpaceAccess: ISpaceAccessProvider
     ) {}
 

@@ -1,8 +1,8 @@
+import type { CycleRuleRecord } from "@/domain/cycles/core/cycle.types";
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { format } from "date-fns";
 import { CycleWindowEngine } from "./cycle-window.engine";
-import type { CycleRuleRecord } from "./cycle-engine.registry";
 
 describe("CycleWindowEngine", () => {
     it("normaliza colunas @db.Date (meia-noite UTC) sem deslocar -1 dia em fuso local", () => {

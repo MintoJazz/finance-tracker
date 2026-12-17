@@ -3,7 +3,7 @@ import {
     civilToLocalNoon,
     toCivilString,
 } from "@/lib/civil-date";
-import type { MacroHorizonInfo } from "@/modules/cycles/models";
+import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 import { InstallmentDomainError } from "../policies/installment.policy";
 
 export interface InstallmentScheduleItem {

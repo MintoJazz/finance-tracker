@@ -1,14 +1,7 @@
-import type { PrismaClient } from "@/prisma/generated/prisma/client";
-import type { CycleRange } from "@/modules/cycles/models/cycle-primitives.schema";
-import { CycleWindowEngine } from "@/modules/cycles/application/services/cycle-window.engine";
-
-/** Conta com ciclo e a data de competência que cai em um deles. */
-export interface CyclePeriodRef {
-    balanceId: number;
-    date: Date;
-}
-
-export type CyclePeriodLookup = (ref: CyclePeriodRef) => CycleRange | null;
+import type { DbClient } from "@/lib/server/db-client";
+import { prisma } from "@/lib/server/prisma";
+import type { CyclePeriodLookup } from "@/domain/cycles/core/cycle.types";
+import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 
 /**
  * Descobre em qual ciclo cada data cai, para vínculos (DIR-ARQ-016). Uma consulta só, com os
@@ -17,12 +10,12 @@ export type CyclePeriodLookup = (ref: CyclePeriodRef) => CycleRange | null;
  * Mecânica de `cycles` sem porta, usada pela infra de quem projeta (DIR-ARQ-013).
  */
 export class CyclePeriodPrismaFetcher {
-    constructor(private readonly prisma: Pick<PrismaClient, "agreement">) {}
+    constructor(private readonly db: Pick<DbClient, "agreement"> = prisma) {}
 
-    async lookup(balanceIds: number[]): Promise<CyclePeriodLookup> {
+    lookup = async (balanceIds: number[]): Promise<CyclePeriodLookup> => {
         if (balanceIds.length === 0) return () => null;
 
-        const agreements = await this.prisma.agreement.findMany({
+        const agreements = await this.db.agreement.findMany({
             where: { balanceId: { in: [...new Set(balanceIds)] } },
             select: {
                 balanceId: true,

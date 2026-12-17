@@ -5,7 +5,7 @@ import { STATUS_TEXT_TONE_CLASSES } from "@/components/status-pill";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { AccountLinksInline } from "@/modules/movements/ui";
-import type { CycleListItem } from "@/modules/cycles/models/cycle-list-item.schema";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleSettlementLabels } from "../../themes/cycle-status";
 import { CycleAmounts } from "../cycle-list/amounts";
 import { CycleStatusAvatar, CycleStatusPill } from "../cycle-list/item";
