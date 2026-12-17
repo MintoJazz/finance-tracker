@@ -189,3 +189,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** (1) As peças visuais vão para `domain/cycles/ui`, porque são padrão para outras telas. (2) Código legado pode importar `domain/*/core`. (3) A rota `/playground/cycles` é apagada.
 - **Por quê:** evita que a próxima tela crie uma cópia; `core` é puro.
 - **Impacto:** exceção à `DIR-FE-027`; `DIR-ARQ-023`.
+
+### [DEC-021] Vínculos de conta: UI de `movements` usada por outros domínios
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** `domain/cycles/ui` desenha as contas ligadas com os componentes de `movements` (`DIR-FE-024`), mas a `DIR-ARQ-018` só permite `import type` de `models/` entre domínios.
+- **Decisão:** `domain/*/ui` pode importar `domain/movements/ui/components/account-links`. O contrato (`AccountLink`) vai para `types/`. Descartadas: mover para `components/` (leva vocabulário de domínio para um global, `DIR-FE-031`) e passar o desenho por props desde a feature.
+- **Por quê:** o vínculo tem um desenho só e um dono; a exceção é de um diretório, só de UI por props.
+- **Impacto:** `DIR-ARQ-018`, `movements`, `cycles`.

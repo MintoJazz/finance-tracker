@@ -1,6 +1,6 @@
 # Migração: `movements`
 
-- **Status:** não iniciado
+- **Status:** etapa 1 aprovada; em migração
 - **Ordem:** 3
 - **Depende de:** `cycles`; parte de domain de `cards` (ou aresta na allowlist)
 
@@ -9,13 +9,243 @@
 - `domain/movements/`: `models/`, `infra/` (fetchers `movement-statement`, `link-periods`, `statement-search`; mappers e specs; queries `wallet-statement`, `card-statement`, `balance-amount`; `registries/`), `ui/` (`statement-table`, `statement-list`, `statement-item`, `movement-filter`, `account-links`, `movement-list`, `wallet-movement-search`, skeletons, `themes/`).
 - Features: o extrato da carteira entra em `wallet-profile`; o do cartão na tela de cartão; as entradas do ciclo na tela de cartão (ou capacidades, se ganharem regra própria, `DIR-APP-006`).
 
+## Mapa de destino
+
+> Aprovado na etapa 1. `M/` = `modules/movements/`, `D/` = `domain/movements/`.
+>
+> Revisão na aprovação: o extrato do cartão segue o precedente de `cycles`. A leitura usada só por uma tela ainda legada vai para o módulo consumidor (`modules/cards`), sem feature `card-statement` e sem aresta nova; `DIR-FE-007` e `DIR-FE-019` do lado do cartão passam para `cards.md`. **Onde as tabelas abaixo falam em `card-statement` ou em corrigir o cartão agora, valem as árvores.**
+
+### Árvore atual
+
+```
+modules/movements/
+├── models/            account-link, entry, movement, movement-entry, movement-list-item, wallet-movement
+├── application/
+│   ├── interfaces/    balance-amount-queries, balance-lookup-provider, card-statement-queries, wallet-statement-queries
+│   └── use-cases/     get-wallet-statement, get-card-statement, get-statement.use-cases.spec
+├── infra/
+│   ├── factories/     movement.factory
+│   ├── fetchers/      movement-statement (+spec), link-periods (+spec), statement-search
+│   ├── mappers/       statement-item.helpers, wallet-statement-item, card-statement-item, statement-item.mappers.spec
+│   ├── mock/          movement-statement.mock
+│   ├── registries/    entry-category.view.spec
+│   └── repositories/  wallet-statement-prisma.queries, card-statement-prisma.queries, statement-searches.spec
+└── ui/
+    ├── index.ts
+    ├── actions/       get-wallet-movements, get-cycle-movement-entries
+    ├── components/    account-links/{index,inline}, movement-filter/{index,drawer}, movement-list,
+    │                  skeletons/{list,table}, statement-item/{actions-drawer,amount,avatar,title},
+    │                  statement-list/{index,item}, statement-table/{index,columns}, wallet-movement-search
+    ├── hooks/         use-movement-entry-filters, use-wallet-movement-filters, use-wallet-movements-data
+    ├── menu-actions/  index, types, entries
+    ├── playground/    statement-playground-view
+    └── themes/        statement-item, account-link (+spec), movement-direction
+
+domain/movements/infra/          instances.ts, repositories/balance-amount-prisma.queries (+spec)
+features/wallet-profile/         factory, use-cases/get-wallet-details, blocks/{profile-card,statement},
+                                 components/{filter-button,reversed-toggle,statement-header,profile-skeleton},
+                                 hooks/use-wallet-profile, commands/{profile,types}, schemas/, view/
+modules/cards/ui/views/          card-profile/, cycle-statement/{desktop,mobile,hooks,types}
+app/(private)/playground/statement/page.tsx
+```
+
+### Árvore nova
+
+```
+types/account-link.types.ts                      NOVO (de models/account-link)
+components/search-input.tsx                      NOVO (de wallet-movement-search)
+
+domain/movements/
+├── models/        movement-entry.schema, movement-list-item.schema
+├── infra/
+│   ├── instances.ts                             + movementStatementFetcher, makeWallet/CardStatementQueries(periodFinder)
+│   ├── mappers/   statement-item.helpers, wallet-statement-item.mapper, card-statement-item.mapper (+spec)
+│   └── repositories/
+│       ├── balance-amount-prisma.queries        (fica)
+│       ├── movement-statement-prisma.fetcher    (+integration.spec)
+│       ├── statement-search, link-periods       (+spec)
+│       ├── wallet-statement-prisma.queries      (+integration.spec)
+│       ├── card-statement-prisma.queries        (+integration.spec; statement-searches.spec ao lado)
+│       └── entry-category-view.integration.spec
+└── ui/
+    ├── blocks/
+    │   ├── statement-section/{desktop,mobile,types}   NOVO (seção comum a carteira e cartão)
+    │   ├── statement-item-drawer.tsx
+    │   └── movement-filter-drawer.tsx
+    ├── components/
+    │   ├── account-links/{index,inline}
+    │   ├── statement-table/{index,columns}, statement-list/{index,item}
+    │   ├── statement-item-{amount,avatar,title}.tsx
+    │   ├── movement-filter.tsx, statement-filter-panel.tsx
+    │   ├── statement-header, reversed-toggle, filter-button   (de wallet-profile/components)
+    │   └── skeletons/{movement-list,movement-table}
+    └── themes/    statement-item, account-link (+spec), movement-direction
+
+features/wallet-profile/
+├── factory.ts                                   liga as queries do extrato
+├── use-cases/     get-wallet-details, list-wallet-statement-entries (+spec)
+├── actions/       list-wallet-statement-entries.action
+├── schemas/       wallet-profile-search-params, list-wallet-statement-entries
+├── view/          desktop/{hook,index}, mobile/{hook,index}
+├── blocks/        profile-card/, statement/{desktop,mobile,types}
+├── components/    profile-skeleton
+├── hooks/         use-wallet-profile, use-statement-filters, use-statement-infinite
+└── commands/      profile, statement, types
+
+modules/cards/                                   (migram para features/ com `cards`)
+├── application/use-cases/       get-card-statement.use-case (+spec, node:test)        movido
+├── infra/factories/card.factory.ts     ganha makeGetCardStatementUseCase
+├── ui/actions/                  get-cycle-movement-entries.action                     movido
+└── ui/views/cycle-statement/hooks/     + use-movement-entry-filters                   movido
+
+modules/movements/                               APAGADO
+app/(private)/playground/statement/              APAGADO
+```
+
+Árvore de UI de `wallet-profile` (as views seguem só compondo):
+
+```
+view/desktop   → profile-card (com blocks/statement: painel de filtros), blocks/statement/desktop, confirmações
+view/mobile    → profile-card, blocks/statement/mobile, confirmações
+blocks/statement/desktop → domain StatementSection desktop + StatementFilterPanel (withDateRange)
+blocks/statement/mobile  → domain StatementSection mobile (title, withDateRange, itemDrawer)
+```
+
+### Features
+
+| Feature | Tipo | Conteúdo |
+| --- | --- | --- |
+| `wallet-profile` (existe) | tela | ganha `use-cases/list-wallet-statement-entries` e `actions/list-wallet-statement-entries` |
+
+Nenhuma operação com formulário, só de confirmação ou de capacidade.
+
+### Arquivo por arquivo
+
+| Origem (`M/`) | Destino |
+| --- | --- |
+| `models/account-link.schema.ts` | `types/account-link.types.ts` (usado por `movements` e `cycles`, `DIR-ARQ-021`; padrão de `entity.types.ts`) |
+| `models/movement-entry.schema.ts` | `D/models/movement-entry.schema.ts`; paginação passa a compor `lib/schemas/`; o DTO da action do cartão fica aqui até `cards` migrar |
+| `models/movement-list-item.schema.ts` | `D/models/movement-list-item.schema.ts`; `MovementStatement` vira schema (`DIR-CORE-001`) |
+| `models/wallet-movement.schema.ts` | apagar: os filtros são iguais aos de `movement-entry`; o DTO vai para `features/wallet-profile/schemas/` |
+| `models/movement.schema.ts` | apagar: a direção já existe em `movement-entry.schema.ts` |
+| `models/entry.schema.ts` | apagar: sem importador |
+| `application/interfaces/*` (4) | apagar (`DIR-ARQ-019`): viram `Deps`; `IBalanceAmountQueries` vira tipo local em `modules/cards/infra/repositories/card-prisma.queries.ts` |
+| `application/use-cases/get-wallet-statement.use-case.ts` | `features/wallet-profile/use-cases/list-wallet-statement-entries.use-case.ts` |
+| `application/use-cases/get-card-statement.use-case.ts` | `modules/cards/application/use-cases/get-card-statement.use-case.ts` |
+| `application/use-cases/get-statement.use-cases.spec.ts` | dividido em um spec Vitest por use case |
+| `infra/fetchers/movement-statement.fetcher.ts` | `D/infra/repositories/movement-statement-prisma.fetcher.ts` (class field, `DbClient`) |
+| `infra/fetchers/statement-search.ts` | `D/infra/repositories/statement-search.ts` |
+| `infra/fetchers/link-periods.ts` | `D/infra/repositories/link-periods.ts`; o tipo do localizador de ciclo passa a ser declarado aqui, sem importar `cycles` (`DIR-ARQ-024`) |
+| `infra/repositories/{wallet,card}-statement-prisma.queries.ts` | `D/infra/repositories/` |
+| `infra/mappers/*` | `D/infra/mappers/` |
+| `infra/fetchers/*.spec.ts`, `infra/repositories/statement-searches.spec.ts` | junto do alvo; o do fetcher vira `.integration.spec.ts` com fixtures |
+| `infra/registries/entry-category.view.spec.ts` | `D/infra/repositories/entry-category-view.integration.spec.ts` |
+| `infra/factories/movement.factory.ts` | apagar: `D/infra/instances.ts` ganha `movementStatementFetcher`, `makeWalletStatementQueries(periodFinder)` e `makeCardStatementQueries(periodFinder)`; as factories das features ligam |
+| `infra/mock/movement-statement.mock.ts` | apagar: só o playground usa |
+| `ui/playground/statement-playground-view.tsx` e `app/(private)/playground/statement/page.tsx` | apagar (`DIR-ARQ-012`; precedente `DEC-020`) |
+| `ui/index.ts` | apagar: consumidores importam o arquivo direto |
+| `ui/actions/get-wallet-movements.action.ts` | `features/wallet-profile/actions/list-wallet-statement-entries.action.ts` |
+| `ui/actions/get-cycle-movement-entries.action.ts` | `modules/cards/ui/actions/get-cycle-movement-entries.action.ts` |
+| `ui/menu-actions/*` | `features/wallet-profile/commands/{statement.ts,types.ts}` |
+| `ui/hooks/use-wallet-movement-filters.ts` | `features/wallet-profile/hooks/use-statement-filters.ts` |
+| `ui/hooks/use-wallet-movements-data.ts` | dividido: paginação no `view/desktop/hook.ts`, rolagem infinita em `features/wallet-profile/hooks/use-statement-infinite.ts` |
+| `ui/hooks/use-movement-entry-filters.ts` | `modules/cards/ui/views/cycle-statement/hooks/` (só o cartão usa; hook com acesso a rota não entra em `domain/*/ui`) |
+| `ui/components/statement-table/*`, `statement-list/*`, `statement-item/*-{amount,avatar,title}.tsx` | `D/ui/components/` |
+| `ui/components/statement-item/statement-item-actions-drawer.tsx` | `D/ui/blocks/statement-item-drawer.tsx`, com `actions` e `context` por props |
+| `ui/components/account-links/*` | `D/ui/components/account-links/` |
+| `ui/components/movement-filter/index.tsx` | `D/ui/components/movement-filter.tsx` (sem `date-fns`) |
+| `ui/components/movement-filter/drawer.tsx` | `D/ui/blocks/movement-filter-drawer.tsx` (guarda o rascunho) |
+| `ui/components/movement-list/index.tsx` | o `Sentinel` entra em `statement-list`; o resto não tem uso |
+| `ui/components/skeletons/*` | `D/ui/components/skeletons/` |
+| `ui/components/wallet-movement-search.tsx` | `components/search-input.tsx`: é busca genérica, usada também por `recurrences` e `installments` (`DIR-FE-031`); o placeholder passa a vir do chamador |
+| `ui/themes/*` | `D/ui/themes/` (spec em Vitest) |
+
+### Árvore de UI
+
+`wallet-profile`, com o que muda:
+
+```
+view/{desktop,mobile}/index.tsx   sem mudança de papel: profile-card, extrato, confirmações
+view/desktop/hook.ts              base + página vinda da Server Page + setPage/setPageSize
+view/mobile/hook.ts               base + use-statement-infinite
+blocks/profile-card/              sem mudança
+blocks/statement/desktop.tsx      liga a fatia `statement` ao StatementSection e ao StatementFilterPanel
+blocks/statement/mobile.tsx       liga a fatia `statement` ao StatementSection
+blocks/statement/types.ts         StatementDesktopSlice, StatementMobileSlice (inalteradas no formato)
+components/profile-skeleton.tsx   fica
+hooks/use-wallet-profile.ts       base: filtros, comandos, confirmações
+commands/{profile,statement,types}.ts
+```
+
+### Peças promovidas e comparação entre telas
+
+O cartão ainda é legado, mas as peças dele são iguais às de `wallet-profile`.
+
+| Par (carteira × cartão) | Destino | Parâmetros | Pergunta da `DIR-FE-026` |
+| --- | --- | --- | --- |
+| seção de lançamentos desktop (busca, estornadas, erro, tabela) | `D/ui/blocks/statement-section/desktop.tsx` | `header?`, `actions?` | (4) sobre (2): tem interação própria |
+| seção mobile (cabeçalho, busca, filtros, lista, gaveta do item, gaveta de filtros) | `D/ui/blocks/statement-section/mobile.tsx` | `title`, `withDateRange`, `itemDrawer?` | (4) sobre (2): guarda item ativo e gaveta aberta |
+| painel de filtros desktop | `D/ui/components/statement-filter-panel.tsx` | `withDateRange` | (3) |
+| cabeçalho, botão de estornadas, botão de filtros | `D/ui/components/` (saem de `wallet-profile/components/`) | rótulos | (3) |
+
+Diferenças mantidas: o cartão não filtra por período (o ciclo define) e a lista mobile dele não abre gaveta do item (dívida de `cards`). `CycleStatementBlock*` continua em `domain/cycles/ui` e recebe a seção por `children`, ligada na view legada do cartão.
+
+### Regras puras
+
+Nenhum `D/core/`: a lógica pura que existe (tipo, rótulo, vínculos) trabalha sobre a linha do Prisma e fica em `infra/mappers/`, já com spec. Os mapas de aparência ficam em `ui/themes/`.
+
+### Arestas e consumidores
+
+- Nenhuma aresta nova na allowlist.
+- Somem: `features/wallet-profile` → `movements` (factory, schema, blocks, hooks), `domain/cycles` → `movements` (schema e UI).
+- `features/*` → `domain/{wallets,space,cycles}/infra/instances` só nas factories.
+- Consumidores que trocam de import: `app/(private)/cards/[id]/page.tsx`; `modules/cards` (card-profile, cycle-statement, `card-prisma.queries`); `modules/{recurrences,installments}/ui/components/*-filter/search-bar.tsx`; `features/wallet-profile`; `domain/cycles/{models,ui}`.
+
+### Dados de outro domínio
+
+| Valor exibido | Domínio dono | Onde é lido | Onde é ligado | Precisa entrar na consulta do consumidor? |
+| --- | --- | --- | --- | --- |
+| período da fatura no vínculo (`period`) | `cycles` | `domain/cycles/infra` (`cyclePeriodFetcher`) | factories de `wallet-profile` e `card.factory` | não: `resolveLinkPeriods` roda depois de paginar, só para os cartões da página |
+| nome e aparência das contas ligadas | `wallets`, `cards`, `categories`, compromissos | junção no fetcher de `movements` (exceção de referência, `DIR-ARQ-015`) | — | já está na junção; só identidade |
+
+A checagem de existência usa `walletQueries.findWalletById` e `CardPrismaQueries.findCardById` e não exibe valor. Elas calculam saldo sem uso; o custo é o de hoje.
+
+### Seed
+
+| Módulo | Perfis | Cobre |
+| --- | --- | --- |
+| `statement-fixtures` (novo) | `test`, `dev` | carteira e cartão próprios com receita, despesa rateada, transferência, quitação de fatura, cessão de parcela, ajuste, lançamento estornado e seu estorno, cobrança recebida com pernas em dois espaços, vínculo para categoria arquivada |
+| `statement-edge-cases` (novo) | `dev` | carteira com mais de uma página de lançamentos (paginação e rolagem), descrição longa, cartão com fatura vazia |
+| já existentes | — | carteira sem atividade (`wallet-fixtures`), só estornada, arquivada com histórico |
+
+Specs de queries (`D/infra/repositories/*.integration.spec.ts`) usam `statement-fixtures`; o spec do fetcher deixa de depender de `claims`.
+
+### Dívida legada por etapa
+
+| Item | Etapa | Como fecha |
+| --- | --- | --- |
+| `DIR-ARQ-008` | 2 a 4 | specs de queries, mappers e use cases |
+| `DIR-ARQ-012` | 6 | playground e mock apagados |
+| `DIR-FE-007` | 5 e 6 | `statement-search-params.schema` com `safeParse`; desktop recebe a página da Server Page |
+| `DIR-FE-017` | 6 | `movement-filter` sem `date-fns` |
+| `DIR-FE-019` | 5 e 6 | sem refetch no mount, na carteira e no cartão (dúvida 4) |
+| `DIR-FE-020` | 4 | a action passa para `features/card-statement/actions/` |
+
+### Decisões da aprovação
+
+1. `DEC-021`: `domain/*/ui` importa `domain/movements/ui/components/account-links`.
+2. Extrato do cartão em `modules/cards`, como no precedente de `cycles`.
+3. A seção de lançamentos vira peça do domain e é adotada pelas telas de cartão.
+4. `DIR-FE-007` e `DIR-FE-019` do cartão passam para `cards.md`.
+5. Os filtros do extrato passam do `Movement.direction` para o sinal de `amount`.
+
 ## Saldo
 
 - A soma do razão (`sumByBalance`) já está em `domain/movements/infra` (`balanceAmountQueries`, `DEC-018`). Na migração, o saldo segue a `DIR-ARQ-024`: quem exibe declara o tipo na própria infra e a `factory.ts` da feature liga.
 
 ## Pipeline
 
-- [ ] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
+- [x] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
 - [ ] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
 - [ ] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [ ] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
