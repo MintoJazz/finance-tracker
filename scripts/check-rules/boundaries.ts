@@ -65,6 +65,24 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     }),
   },
   {
+    rule: "DIR-ARQ-024",
+    id: "instances-cross-domain",
+    description: "`instances.ts` de um domínio importa a infra de outro ou `modules/`",
+    include: ["domain/*/infra/instances.ts"],
+    violates: imports(({ target }, file) => {
+      if (/^modules\//.test(target)) return true;
+      const other = /^domain\/([^/]+)\/infra(\/|$)/.exec(target)?.[1];
+      return Boolean(other) && other !== file.path.split("/")[1];
+    }),
+  },
+  {
+    rule: "DIR-ARQ-024",
+    id: "lib-server-domain",
+    description: "`lib/server/` importa `domain/*/infra`",
+    include: ["lib/server/**/*.ts"],
+    violates: importsAny(INFRA),
+  },
+  {
     rule: "DIR-APP-001",
     id: "use-case-imports-infra",
     description: "Use case importa `domain/*/infra` (nem `import type`)",

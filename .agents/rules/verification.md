@@ -133,6 +133,7 @@ Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente vale
 | `DIR-ARQ-021` | check:rules + revisão | `DIR-ARQ-021/client-imports-server`; duplicação de primitiva em revisão | ativo |
 | `DIR-ARQ-022` | build + check:rules | `DIR-ARQ-022/domain-ui-imports-server`; `server-only` via `DIR-APP-005/factory-without-server-only` | ativo |
 | `DIR-ARQ-023` | check:rules | `DIR-ARQ-023/new-code-imports-legacy` | ativo |
+| `DIR-ARQ-024` | check:rules | `DIR-ARQ-024/instances-cross-domain`, `DIR-ARQ-024/lib-server-domain`; dono do dado e duplicação de consulta em revisão | ativo |
 | `DIR-CORE-001` | check:rules | `DIR-CORE-001/framework-in-models` | ativo |
 | `DIR-CORE-002` | revisão | Reuso das primitivas de `lib/schemas/` | pendente |
 | `DIR-CORE-003` | check:rules | `DIR-CORE-003/impure-core` | ativo |
