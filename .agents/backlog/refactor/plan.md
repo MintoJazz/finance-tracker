@@ -39,6 +39,7 @@ O mapa é o ponto mais barato para corrigir o desenho. Antes de aprovar, confira
   - cada block corresponde a uma seção que você reconhece na tela, e o estado de interface dela (gaveta, seleção, aba) está no block, não no hook;
   - `desktop/hook.ts` e `mobile/hook.ts` só aparecem quando há diferença de dados (paginação × rolagem infinita).
 - **Comparação entre features:** peças com a mesma composição em duas features (duas listas, dois cards) estão marcadas para virar uma só no domain.
+- **Dados de outro domínio:** todo dado de outro domínio tem dono e ponto de ligação na tabela, e nenhuma pasta nova em `lib/server/` carrega regra de negócio (`DIR-ARQ-024`).
 - **Dúvidas:** cada uma tem uma proposta; aprove, corrija ou decida.
 
 Para módulos fornecedores (`cycles`, `movements`), o grosso do trabalho é a etapa 3: os use cases de leitura viram parte das features de tela que os usam, ou features de capacidade (`DIR-APP-006`).

@@ -42,6 +42,13 @@ Produza, e salve numa seção "Mapa de destino" em `modules/<módulo>.md`:
 - **Comparação entre features da mesma entidade:** liste os blocks e components de todas as features lado a lado e aponte pares com a mesma composição (mesma lista, mesmo card, mesmo formulário com outro invólucro). Cada par vira uma peça parametrizada no domain, ou fica registrado aqui o motivo para não virar.
 - **Regras puras** que vão para `domain/<entidade>/core/` (`DIR-CORE-003`) e o que, num use case grande, deveria virar `core/`.
 - **Arestas com outros módulos:** o que o módulo usa de outros (vira aresta temporária na allowlist ou dependência de domain já migrado) e quem usa o módulo (consumidores que vão trocar de import).
+- **Dados de outro domínio** (tabela obrigatória, `DIR-ARQ-024`; sem nenhum, registre "nenhum"):
+
+  | Valor exibido | Domínio dono | Onde é lido | Onde é ligado (factory) | Precisa entrar na consulta do consumidor? (prova no código) |
+  | --- | --- | --- | --- | --- |
+  | ex.: saldo da carteira | `movements` | `domain/movements/infra` | `features/wallets-overview/factory.ts` | não: a listagem pagina por nome e soma só os ids da página |
+
+  Se alguma linha tiver "sim" na última coluna, a etapa para no checkpoint com uma decisão a tomar (`decisions.md`).
 - **Casos de seed:** módulo(s) de seed do módulo, os estados de tela que cobrem (vazio, arquivado, casos de borda) e as fixtures do perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`).
 - **Dívida legada:** em qual etapa cada item será fechado.
 - **Dúvidas:** tudo que as regras não decidem.
