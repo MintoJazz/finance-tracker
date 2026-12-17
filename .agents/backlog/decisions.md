@@ -171,3 +171,21 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** A soma pertence a `movements`, que guarda os lançamentos. Quem exibe o saldo declara na própria infra o tipo da função de que precisa (`SumByBalance`) e a recebe por injeção; a ligação acontece na `factory.ts` da feature, como já acontece com o extrato em `wallet-profile`. Opção descartada: `lib/server/ledger/`. Ela partia da premissa de que o saldo precisava entrar no SQL da listagem para ordenar ou paginar, e essa premissa não existia no código: `WalletPrismaQueries` pagina por nome e soma depois, só para os ids da página.
 - **Por quê:** A regra do razão fica com um dono só, `lib/server/` continua reservado a primitivas sem dono no negócio e a direção de dependência não muda.
 - **Impacto:** `DIR-ARQ-018`, nova `DIR-ARQ-024`, `cards`, `movements`.
+
+### [DEC-019] Agregação de ciclos que soma o razão
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** a agregação de ciclos lê lançamentos (de `movements`) e valores previstos (de `agreements`) e filtra pela situação dentro do SQL. Quem é o dono da consulta?
+- **Decisão:** `domain/cycles/infra`, lendo essas tabelas direto. Descartadas: `movements` entregar somas para filtrar em memória (reescreve o SQL e encarece as listas) e view no banco (as janelas são geradas na aplicação).
+- **Por quê:** a situação do ciclo é estado derivado que só `cycles` calcula.
+- **Impacto:** exceção na `DIR-ARQ-024`; `cycles`, `recurrences`, `installments`.
+
+### [DEC-020] Peças de ciclo no domínio antes do segundo uso; legado importa `core`
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** o extrato de um ciclo, o navegador e o resumo só são usados pelo cartão hoje. E o legado usa o motor de janelas, que passa a `domain/cycles/core`.
+- **Decisão:** (1) As peças visuais vão para `domain/cycles/ui`, porque são padrão para outras telas. (2) Código legado pode importar `domain/*/core`. (3) A rota `/playground/cycles` é apagada.
+- **Por quê:** evita que a próxima tela crie uma cópia; `core` é puro.
+- **Impacto:** exceção à `DIR-FE-027`; `DIR-ARQ-023`.

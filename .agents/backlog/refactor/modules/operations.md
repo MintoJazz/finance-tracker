@@ -78,3 +78,10 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 ## Notas
 
 - **Por último:** é o módulo mais transversal e o de maior risco (escreve no razão). Migrar quando o padrão estiver estável.
+
+## Recebido de `cycles`
+
+Movidos na migração de `cycles` (só o seletor de fatura usa): `get-card-invoice-options` (use case e action) e o make na `operation-options.factory.ts`.
+
+- [ ] `DIR-FE-008`: validação manual em `get-card-invoice-options.action.ts`
+- Ver a tarefa do seletor de ciclos padrão em `cycles.md`.

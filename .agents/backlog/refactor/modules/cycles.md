@@ -1,17 +1,12 @@
 # Migração: `cycles`
 
-- **Status:** não iniciado
+- **Status:** em andamento
 - **Ordem:** 2
 - **Depende de:** `wallets` (piloto); `space-access` da fase 0
 
-## Destino previsto
-
-- `domain/cycles/`: `models/`; `core/` com os serviços puros de hoje (`cycle-window.engine`, `cycle-engine.registry`, `cycle-horizon.calculator`, `cycle-summary.policy`, `cycle-transfer-status.policy`, `cycle-detail.validator`) e seus specs; `infra/` (queries, fetchers de agregação e período, `cycle-status-sql.registry`, mappers, mock); `ui/` (`cycle-list`, `cycle-table`, `cycle-navigator`, `cycle-summary`, `horizon-navigator`, `cycle-item-drawer` se for só por props, skeletons, `themes/`).
-- Features: `cycle-statement` (tela e hooks), `card-invoice-options` (capacidade usada pelo seletor de fatura de `operations`).
-
 ## Pipeline
 
-- [ ] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
+- [x] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
 - [ ] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
 - [ ] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [ ] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
@@ -22,32 +17,106 @@
 
 ## Dívida legada a fechar
 
-Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração deixa o módulo conforme, então cada item é fechado em alguma etapa da pipeline. Ao fechar, remova também a entrada correspondente de `scripts/check-rules/allowlist.json`, se houver.
+Ao fechar um item, remova a entrada de `scripts/check-rules/allowlist.json`. Arquivo movido leva a entrada junto (muda o caminho, a lista não cresce).
 
-### DIR-ARQ-002 — Separação de datas por natureza (instantes vs. datas civis)
+- [ ] `DIR-ARQ-002`: datas aceitando `Date` nos contratos (etapa 3); `formatDate` no bloco `cycle-statement` (etapa 6)
+- [ ] `DIR-ARQ-008`: specs de motor, horizonte, validador, conversão do detalhe e mapper (etapas 2 e 3)
+- [ ] `DIR-FE-017`: `date-fns` nos seletores de intervalo do `horizon-navigator` (etapa 6)
 
-- [ ] `closingDate`, `settlementDate`, `dueDate` aceitando `Date`
-
-### DIR-ARQ-008 — Cobertura mínima de specs co-localizados (escopo enxuto)
-
-- [ ] faltam specs co-localizados (use cases de escrita, serviços puros, mappers com lógica)
-
-### DIR-FE-007 — Filtros na URL e paginação/scroll infinito no servidor
-
-- [ ] validação manual de paginação/filtros sem `safeParse` em `use-cycle-movements-paginated.ts`
-
-### DIR-FE-008 — Pipeline único em Server Actions, sem try/catch local
-
-- [ ] `get-card-invoice-options.action.ts` e `get-cycle-detail.action.ts` com validação manual
-
-### DIR-FE-019 — Carga inicial sempre via Server Page (sem useEffect de fetch no mount)
-
-- [ ] refetch no mount quando há `page > 1` ou filtros na URL em `use-wallet-movements-data.ts`, `use-cycle-movements-paginated.ts` _(item compartilhado com `movements`, `cycles`)_
+Passaram para `cards.md`: `DIR-FE-007`, `DIR-FE-008` (detalhe) e `DIR-FE-019`. Para `operations.md`: `DIR-FE-008` (opções de fatura).
 
 ## Notas
 
-- Os serviços de `application/services/` não têm `async` nem `new Date()` implícito: já cabem em `core/` (`DIR-CORE-003`). Conferir `paginate.ts` (provavelmente vai para `lib/`).
-- `get-cycle-detail.usecase.ts` tem ~12 KB: extrair o cálculo para `core/` na etapa de aplicação.
-- Vem antes de `movements` porque `movement.factory.ts` importa `CyclePeriodPrismaFetcher` e `CycleRange` daqui, e o servidor de `cycles` depende só de `space`.
-- **Aresta temporária:** o hook `use-cycle-movements-paginated` usa `getCycleMovementEntriesAction` de `modules/movements` até `movements` migrar.
-- **Cobertura pendente:** spec do motor garantindo exatamente 1 ciclo para `ONCE` (`DIR-DB-042`, vinha de `tooling.md`).
+- `cycles` é só domínio: não ganha nenhuma feature. As etapas 4 e 5 ficam sem trabalho.
+- Vem antes de `movements`, que usa `CyclePeriodPrismaFetcher` e `CycleRange`.
+- Spec do motor garantindo exatamente 1 ciclo para `ONCE` (`DIR-DB-042`).
+
+## Mapa de destino
+
+> Aprovado na etapa 1.
+
+### Árvore nova
+
+```
+domain/cycles/
+├── models/          cycle-{primitives,option,item,detail,horizon,list-item}.schema.ts
+├── core/            cycle.types, cycle-window.engine(+spec), cycle-engine.registry,
+│                    cycle-horizon.calculator(+spec), cycle-transfer-status.policy(+spec),
+│                    cycle-detail.validator(+spec), to-cycle-detail(+spec)
+├── infra/
+│   ├── instances.ts
+│   ├── mappers/     cycle-option.mapper(+spec)          sai com o seletor padrão
+│   └── repositories/ cycle-prisma.queries(+integration.spec), cycle-aggregation-prisma.fetcher,
+│                     cycle-status-sql.registry, cycle-period-prisma.fetcher
+└── ui/
+    ├── components/  cycle-list/, cycle-table/, skeletons/, cycle-navigator/, cycle-summary/
+    ├── blocks/      cycle-item-drawer/, horizon-navigator/, cycle-statement/{desktop,mobile,types}
+    └── themes/      cycle-status(+spec)
+
+modules/cards/                                            (movidos; migram com `cards`)
+├── application/use-cases/       get-cycle-detail.usecase(+spec)
+├── infra/factories/card.factory.ts        ganha makeGetCycleDetailUseCase
+├── ui/actions/                  get-cycle-detail.action
+└── ui/views/cycle-statement/    hooks (dados) e a seção de lançamentos
+
+modules/operations/                                       (movidos; migram com `operations`)
+├── application/use-cases/       get-card-invoice-options.usecase(+spec)
+├── infra/factories/operation-options.factory.ts   ganha o make do use case
+└── ui/actions/                  get-card-invoice-options.action
+```
+
+### Arquivo por arquivo
+
+| Origem (`modules/cycles/`) | Destino |
+| --- | --- |
+| `models/*.schema.ts` | `domain/cycles/models/`; datas só como string; `horizon` vira schema Zod; `CycleFrequencySchema` novo |
+| `application/interfaces/cycle-queries.interface.ts` | apagar; contratos de dados em `core/cycle.types.ts`; cada use case declara o que usa |
+| `application/services/` (motor, registro, horizonte, transferência, validador) | `domain/cycles/core/` |
+| `application/services/{cycle-summary.policy,paginate}.ts` | apagar (sem consumidor) |
+| `application/use-cases/get-cycle-detail.usecase.ts` (+spec) | `modules/cards` |
+| `application/use-cases/get-card-invoice-options.usecase.ts` | `modules/operations` |
+| `infra/mappers/cycle-detail.mapper.ts` | `core/to-cycle-detail.ts`; `CycleDetailOutput` vai para `cycle.types` |
+| `infra/mappers/cycle-option.mapper.ts`, `infra/repositories/*` | `domain/cycles/infra/` |
+| `infra/factories/cycle.factory.ts` | apagar; `domain/cycles/infra/instances.ts` e factories legadas de `cards` e `operations` |
+| `infra/mock/cycle-detail.mock.ts`, `models/index.ts`, `ui/index.ts` | apagar |
+| `ui/components/`, `ui/themes/` | `domain/cycles/ui/` |
+| `ui/views/cycle-statement/{desktop,mobile}/index.tsx` | navegador e resumo em `domain/cycles/ui/blocks/cycle-statement/`; seção de lançamentos em `modules/cards` |
+| `ui/views/cycle-statement/` (hooks, `index.ts`, tipos de entrada) | `modules/cards`; `index.ts` sem consumidor, apagar |
+| `ui/actions/get-cycle-detail.action.ts` | `modules/cards` |
+| `ui/actions/get-card-invoice-options.action.ts` | `modules/operations` |
+| `ui/playground/` e `app/(private)/playground/cycles/page.tsx` | apagar |
+
+### Bloco `cycle-statement`
+
+Padrão de extrato de um ciclo, para o cartão e outras telas. Só props: detalhe do ciclo, `onNavigate`, rótulos do resumo e a seção de lançamentos como `ReactNode`. Sem estado. A seção de lançamentos fica fora porque `domain/cycles` não importa UI de `movements` (`DIR-ARQ-018`); na migração de `movements` ela sobe para `domain/movements/ui`. Quando a segunda tela precisar do detalhe, o use case vira capacidade (`DIR-APP-006`).
+
+### Consumidores
+
+| Consumidor | O que troca |
+| --- | --- |
+| `cards` (página e perfil) | factory e mapper; bloco e peças de `domain/cycles/ui` |
+| `recurrences` | `models`, `core`, `ui`; factory usa `instances.ts`; a query declara o tipo do fetcher |
+| `installments` | `models`, `core`, `ui` |
+| `movements` | `movement.factory` usa `instances.ts`; queries usam o tipo de `core` |
+| `agreements` | `CycleRuleRecord` de `core` |
+| `operations` | `models`, `themes` e os arquivos recebidos |
+
+Arestas de `domain/cycles` na allowlist, até `movements` migrar: `AccountLinkSchema` e `AccountLinks*`.
+
+### Dados de outro domínio (`DIR-ARQ-024`, `DEC-019`)
+
+| Valor | Dono dos registros | Onde é lido | Entra na consulta? |
+| --- | --- | --- | --- |
+| reconhecido, pago, transferido, restante, total, lançamentos, comprovante, situação | `movements` | `domain/cycles/infra` (agregação) | sim: a situação é filtrada no SQL |
+| valor previsto, frequência, vigência, regras, nome e tipo da conta | `agreements` | `domain/cycles/infra` | sim: definem janelas e total |
+
+### Casos de seed
+
+`cycle-fixtures` (novo, perfil `test`): contratos `MONTHLY`, `ONCE` e `WEEKLY`; regra trocada na vigência (ciclo ponte); contrato encerrado; ciclo vazio; estorno; dívida transferida para fatura; conta de outro contexto. Os casos da tela de fatura estão em `cards.md`.
+
+## Tarefa seguinte: seletor de ciclos padrão
+
+- `domain/cycles/ui/components/cycle-picker/`: escolha única (fatura) ou múltipla (vencimentos) sobre `CycleListItem[]`, com `valueField` (`amount`/`remaining`) e o `HorizonNavigator`. A seleção guarda os ciclos, para a soma valer entre anos.
+- A fatura ganha projeção própria para `CycleListItem`; `CycleOption` e o mapper dele saem.
+- Entra no catálogo da `DIR-FE-022`.
+- Em aberto: "Marcar atrasadas" no ano ou em todos; vigência fora da linha da fatura; "Atrasado" ou "Atrasada".
