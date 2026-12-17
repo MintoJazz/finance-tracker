@@ -127,3 +127,17 @@ describe("CycleWindowEngine", () => {
         assert.deepEqual(windows[1].range, { from: "2026-01-06", to: "2026-02-05" });
     });
 });
+
+describe("CycleWindowEngine - contrato pontual", () => {
+    it("ONCE gera exatamente 1 ciclo, qualquer que seja o horizonte (DIR-DB-042)", () => {
+        const date = new Date("2026-03-15T00:00:00.000Z");
+        const windows = CycleWindowEngine.generateWindows({
+            agreement: { frequency: "ONCE", interval: 1, startsAt: date, endsAt: date },
+            rules: [{ id: 1, agreementId: 1, dueDay: 15, dueMonth: null, closingDay: null, closingMonth: null, effectiveFrom: date }],
+            window: { from: new Date("2025-01-01T00:00:00.000Z"), to: new Date("2027-12-31T00:00:00.000Z") },
+            anchorMode: "OVERLAP",
+        });
+        assert.equal(windows.length, 1);
+        assert.equal(format(windows[0].dueDate, "yyyy-MM-dd"), "2026-03-15");
+    });
+});

@@ -7,6 +7,7 @@ import { anaUserModule } from "./modules/ana-user";
 import { anaWalletsModule } from "./modules/ana-wallets";
 import { archiveBalancesModule } from "./modules/archive-balances";
 import { claimsModule } from "./modules/claims";
+import { cycleFixturesModule } from "./modules/cycle-fixtures";
 import { otherUsersModule } from "./modules/other-users";
 import { sharedSpacesModule } from "./modules/shared-spaces";
 import { walletEdgeCasesModule } from "./modules/wallet-edge-cases";
@@ -29,6 +30,7 @@ export const SEED_MODULES: readonly SeedModule[] = [
   sharedSpacesModule,
   claimsModule,
   walletFixturesModule,
+  cycleFixturesModule,
   walletEdgeCasesModule,
   archiveBalancesModule,
 ];
