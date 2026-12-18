@@ -5,7 +5,7 @@ import type { WizardStep } from "@/components/wizard"
 import {
   CardFormSchema,
   type CardFormValues,
-} from "@/modules/cards/models/card.schema"
+} from "@/domain/cards/models/card.schema"
 
 export const cardCycleStepSchema = z.object({
   closingDay: CardFormSchema.shape.closingDay,

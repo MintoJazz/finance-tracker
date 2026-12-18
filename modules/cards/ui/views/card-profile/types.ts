@@ -1,4 +1,4 @@
-import { CardDetails } from "@/modules/cards/models/card-details.schema";
+import { CardDetails } from "@/domain/cards/models/card-details.schema";
 import { CycleDetail } from "@/domain/cycles/models/cycle-detail.schema";
 import { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import type { MovementStatement } from "@/domain/movements/models/movement-list-item.schema";

@@ -1,5 +1,5 @@
 import { Page } from "@/types/pagination.types";
-import { CardSummary } from "@/modules/cards/models/card.schema";
+import { CardSummary } from "@/domain/cards/models/card.schema";
 import { ArchiveCardModalProps } from "../archive-card-modal/types";
 import { CardActionContext } from "../../components/card-actions-drawer";
 

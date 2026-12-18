@@ -10,6 +10,9 @@ export const CardEntitySchema = z.object({
 
 export type CardEntity = z.infer<typeof CardEntitySchema>
 
+/** O que as escritas devolvem. */
+export type CardRef = Pick<CardEntity, "id" | "name">
+
 /** Como o cartão está (DIR-ARQ-015): lista, gaveta e seletor que mostra limite. */
 export const CardSummarySchema = EntityOptionSchema.extend({
   limit: z.number().int(), // Limite total (em centavos)

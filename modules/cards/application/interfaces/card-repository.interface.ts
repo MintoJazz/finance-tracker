@@ -1,4 +1,4 @@
-import { CardEntity } from "../../models/card.schema"
+import { CardEntity } from "@/domain/cards/models/card.schema"
 
 export interface CreateCardRepositoryDTO {
   contextId: number

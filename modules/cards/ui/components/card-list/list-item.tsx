@@ -1,4 +1,4 @@
-import { CardSummary } from "@/modules/cards/models/card.schema";
+import { CardSummary } from "@/domain/cards/models/card.schema";
 import { BalanceAvatar } from "@/components/balance-avatar";
 import { MobileListRow } from "@/components/mobile-list";
 import { ArchivedBadge } from "@/components/archived/archived-badge";

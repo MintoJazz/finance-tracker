@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type { WalletSummary } from "@/domain/wallets/models/wallet.schema"
-import type { CardSummary } from "@/modules/cards/models/card.schema"
+import type { CardSummary } from "@/domain/cards/models/card.schema"
 import { CustodyOptionSchema } from "../../models/operation-options.schema"
 import { CustodyOptionsService } from "./custody-options.service"
 

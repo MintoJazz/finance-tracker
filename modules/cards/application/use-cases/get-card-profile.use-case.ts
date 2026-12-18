@@ -1,7 +1,7 @@
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { failure, Result, success } from "@/types/result.types";
-import { CardDetails } from "../../models/card-details.schema";
+import { CardDetails } from "@/domain/cards/models/card-details.schema";
 import { ICardQueries } from "../interfaces/card-queries.interface";
 
 export interface GetCardProfileInput {

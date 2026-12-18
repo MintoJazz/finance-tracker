@@ -10,7 +10,7 @@ import {
   type CustomStepProps,
   type WizardStep,
 } from "@/components/wizard";
-import type { CardFormValues } from "@/modules/cards/models/card.schema";
+import type { CardFormValues } from "@/domain/cards/models/card.schema";
 
 export function CardReviewContent({
   data,

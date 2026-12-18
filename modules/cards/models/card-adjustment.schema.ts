@@ -7,7 +7,7 @@ import {
     EffectiveFromBaseSchema,
     refineEffectiveFrom,
 } from "@/modules/agreements/models/effective-from.schema";
-import { CardFormSchema } from "./card.schema";
+import { CardFormSchema } from "@/domain/cards/models/card.schema";
 
 /** Ajuste do limite do cartão -> novo AgreementAmountEntry. */
 export const CardLimitAdjustmentSchema = AmountAdjustmentSchema;

@@ -1,8 +1,8 @@
 import { Page, PageRequest } from "@/types/pagination.types";
 import { BaseFilter } from "@/types/filters.types";
 import type { EntityOption } from "@/types/entity.types";
-import { CardSummary } from "../../models/card.schema";
-import { CardDetails } from "../../models/card-details.schema";
+import { CardSummary } from "@/domain/cards/models/card.schema";
+import { CardDetails } from "@/domain/cards/models/card-details.schema";
 
 export interface ICardQueries {
     listCardsByContextId(

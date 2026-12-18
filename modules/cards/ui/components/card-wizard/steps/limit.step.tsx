@@ -5,7 +5,7 @@ import type { WizardStep } from "@/components/wizard";
 import {
   CardFormSchema,
   type CardFormValues,
-} from "@/modules/cards/models/card.schema";
+} from "@/domain/cards/models/card.schema";
 
 export const cardLimitStepSchema = z.object({
   limit: CardFormSchema.shape.limit,

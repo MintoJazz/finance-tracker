@@ -3,7 +3,7 @@
 import { MobileList } from "@/components/mobile-list";
 import { useState } from "react";
 import { Page } from "@/types/pagination.types";
-import { CardSummary } from "@/modules/cards/models/card.schema";
+import { CardSummary } from "@/domain/cards/models/card.schema";
 import {
     CardActionContext,
     CardActionsDrawer,

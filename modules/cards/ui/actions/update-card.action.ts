@@ -3,7 +3,7 @@
 import {
   UpdateCardSchema,
   UpdateCardInput,
-} from "@/modules/cards/models/card.schema"
+} from "@/domain/cards/models/card.schema"
 import { failure, Result } from "@/types/result.types"
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler"
 import { CardFactory } from "@/modules/cards/infra/factories/card.factory"

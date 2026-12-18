@@ -1,6 +1,6 @@
 "use client";
 
-import { CardSummary } from "@/modules/cards/models/card.schema";
+import { CardSummary } from "@/domain/cards/models/card.schema";
 import { Page } from "@/types/pagination.types";
 import { MobileCardOverviewProps } from "../types";
 import { useOverviewFilters } from "@/hooks/use-overview-filters";

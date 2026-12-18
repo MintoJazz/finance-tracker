@@ -4,7 +4,7 @@ import { failure, Result } from "@/types/result.types";
 import {
     CardDetails,
     GetCardProfileSchema,
-} from "../../models/card-details.schema";
+} from "@/domain/cards/models/card-details.schema";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { CardFactory } from "@/modules/cards/infra/factories/card.factory";
 

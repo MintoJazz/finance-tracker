@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
     CardFormSchema,
     type CardFormValues,
-} from "@/modules/cards/models/card.schema";
+} from "@/domain/cards/models/card.schema";
 import { createCardAction } from "../../actions/create-card.action";
 import { toast } from "@/components/ui/toast";
 import type { CreateCardModalInput, CreateCardModalProps } from "./types";

@@ -1,4 +1,4 @@
-import { CardSummary } from "@/modules/cards/models/card.schema";
+import { CardSummary } from "@/domain/cards/models/card.schema";
 import { CARD_COLUMNS } from "./columns";
 import { DataTable } from "@/components/data-table";
 import { Page } from "@/types/pagination.types";

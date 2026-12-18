@@ -5,7 +5,7 @@ import { Wizard, WizardDrawerLayout } from "@/components/wizard";
 import { cardWizardSteps } from "./steps";
 import type { CardWizardProps } from "./types";
 import { cn } from "@/lib/utils";
-import type { CardFormValues } from "@/modules/cards/models/card.schema";
+import type { CardFormValues } from "@/domain/cards/models/card.schema";
 
 export function CardWizard({
   initialData,

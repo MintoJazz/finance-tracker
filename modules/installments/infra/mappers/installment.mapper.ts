@@ -4,7 +4,6 @@ import type {
     BalanceAppearance as PrismaBalanceAppearance,
     InstallmentSummaryView as PrismaInstallmentSummary,
 } from "@/prisma/generated/prisma/client";
-import { CardMapper } from "@/modules/cards/infra/mappers/card.mapper";
 import { CategoryMapper } from "@/modules/categories/infra/mappers/category.mapper";
 import {
     resolveInstallmentType,
@@ -56,7 +55,14 @@ export class InstallmentMapper {
             endsAt: summary.endsAt ? toDay(summary.endsAt) : null,
             isOverdue: summary.isOverdue,
             isArchived: summary.removedAt != null,
-            card: card ? CardMapper.toOption(card) : null,
+            card: card
+                ? {
+                      id: card.id,
+                      name: card.name,
+                      icon: card.appearance?.icon ?? null,
+                      color: card.appearance?.color ?? null,
+                  }
+                : null,
             category: categoryOption,
             // Aparência efetiva: a da categoria (DIR-ARQ-015)
             icon: categoryOption?.icon ?? null,

@@ -11,17 +11,55 @@ import { ArchiveCardUseCase } from "../../application/use-cases/archive-card.use
 import { RestoreCardUseCase } from "../../application/use-cases/restore-card.use-case"
 import { GetCardByIdUseCase } from "../../application/use-cases/get-card-by-id.use-case"
 import { GetCardProfileUseCase } from "../../application/use-cases/get-card-profile.use-case"
-import { CardPrismaQueries } from "../repositories/card-prisma.queries"
-import { CardPrismaRepository } from "../repositories/card-prisma.repository"
+import { bindCardRepository, cardRepository, makeCardQueries } from "@/domain/cards/infra/instances"
+import { planCardUpdate } from "@/domain/cards/core/card-update"
+import { balanceAmountQueries } from "@/domain/movements/infra/instances"
+import {
+  hasEntriesAfter,
+  resolveEffectiveRule,
+  sumEffectiveAmount,
+} from "@/modules/agreements/application/services/agreement-ledger"
+import { toCivilString } from "@/lib/civil-date"
+import { prisma } from "@/lib/server/prisma"
 import { ICardQueries } from "../../application/interfaces/card-queries.interface"
 import { ICardRepository } from "../../application/interfaces/card-repository.interface"
 import { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface"
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository"
 
+const ledger = { sumEffectiveAmount, hasEntriesAfter, resolveEffectiveRule }
+
+/** Forma antiga do repositório, até os use cases irem para `features/` (etapa 4). */
+const legacyRepository: ICardRepository = {
+  create: (data) => cardRepository.create({ ...data, startsOn: toCivilString(new Date()) }),
+  findByIdAndContextId: cardRepository.findByIdAndContextId,
+  archive: cardRepository.archive,
+  restore: cardRepository.restore,
+  update: (id, contextId, data) =>
+    prisma.$transaction(async (tx) => {
+      const cards = bindCardRepository(tx)
+      const history = await cards.findAgreementHistory(id, contextId)
+      if (!history) throw new Error(`Agreement não encontrado para o cartão id=${id}`)
+
+      const rule = resolveEffectiveRule(history.rules)
+      const plan = planCardUpdate(
+        {
+          limit: sumEffectiveAmount(history.amountEntries),
+          closingDay: rule?.closingDay ?? null,
+          dueDay: rule?.dueDay ?? null,
+          hasScheduledLimit: hasEntriesAfter(history.amountEntries, new Date()),
+        },
+        data
+      )
+      const updated = await cards.rename(id, contextId, plan.name)
+      if (plan.limitDelta !== 0) await cards.addLimitDelta(id, plan.limitDelta)
+      if (plan.rule) await cards.saveRule(id, toCivilString(new Date()), plan.rule)
+      return updated
+    }),
+}
+
 export class CardFactory {
-  private static readonly cardQueries: ICardQueries = new CardPrismaQueries()
-  private static readonly cardRepository: ICardRepository =
-    new CardPrismaRepository()
+  private static readonly cardQueries: ICardQueries = makeCardQueries(balanceAmountQueries.sumByBalance, ledger)
+  private static readonly cardRepository: ICardRepository = legacyRepository
   private static readonly memberRepository: IContextMemberRepository =
     new PrismaContextMembersRepository()
 

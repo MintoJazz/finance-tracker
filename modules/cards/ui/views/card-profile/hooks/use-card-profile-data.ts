@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { cardHref } from "@/lib/routes";
-import { CardDetails } from "@/modules/cards/models/card-details.schema";
+import { CardDetails } from "@/domain/cards/models/card-details.schema";
 import { getCardProfileAction } from "@/modules/cards/ui/actions/get-card-profile.action";
 
 export interface UseCardProfileDataReturn {

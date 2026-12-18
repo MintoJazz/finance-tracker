@@ -1,6 +1,6 @@
 import type { ICardQueries } from "@/modules/cards/application/interfaces/card-queries.interface"
 import type { WalletSummary } from "@/domain/wallets/models/wallet.schema"
-import type { CardSummary } from "@/modules/cards/models/card.schema"
+import type { CardSummary } from "@/domain/cards/models/card.schema"
 import type { ICustodyOptionsProvider } from "../interfaces/operation-options-provider.interface"
 import type { CustodyOption } from "../../models/operation-options.schema"
 

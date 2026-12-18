@@ -1,5 +1,5 @@
 import type { WizardStep } from "@/components/wizard";
-import type { CardFormValues } from "@/modules/cards/models/card.schema";
+import type { CardFormValues } from "@/domain/cards/models/card.schema";
 import { cardBasicsStep } from "./basics.step";
 import { cardLimitStep } from "./limit.step";
 import { cardCycleStep } from "./cycle.step";

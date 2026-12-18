@@ -5,7 +5,7 @@ import { ArchivedBadge } from "@/components/archived/archived-badge";
 import BalanceAvatar from "@/components/balance-avatar";
 import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
 import { formatMoney } from "@/lib/formatters";
-import type { CardSummary } from "@/modules/cards/models/card.schema";
+import type { CardSummary } from "@/domain/cards/models/card.schema";
 import {
     CARD_LIST_ACTIONS,
     type CardActionContext,

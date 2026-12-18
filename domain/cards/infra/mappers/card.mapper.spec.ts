@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import { CardMapper, type CardRow } from "./card.mapper";
+import { describe, it } from "vitest";
+import { toCardDetails, toCardSummary, type CardRow } from "./card.mapper";
 
 const day = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
 const utc = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
@@ -14,6 +14,13 @@ const isoUtc = (n: number) => {
     return utc(
         `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
     );
+};
+
+// O cálculo de vigência é de `agreements` e tem spec lá; aqui vale o que o mapper faz com ele
+const ledger = {
+    sumEffectiveAmount: () => 100000,
+    hasEntriesAfter: () => false,
+    resolveEffectiveRule: <T>(rules: T[]) => rules[1],
 };
 
 function card(): CardRow {
@@ -41,7 +48,7 @@ function card(): CardRow {
 
 describe("CardMapper respeita a vigência", () => {
     it("limite e ciclo ignoram ajustes com vigência futura", () => {
-        const details = CardMapper.toDetails(card(), -20000);
+        const details = toCardDetails(card(), -20000, ledger);
         assert.equal(details.limit, 100000);
         assert.equal(details.usedLimit, 20000);
         assert.equal(details.availableLimit, 80000);
@@ -50,13 +57,13 @@ describe("CardMapper respeita a vigência", () => {
     });
 
     it("o resumo da listagem segue a mesma regra", () => {
-        const summary = CardMapper.toSummary(card(), 0);
+        const summary = toCardSummary(card(), 0, ledger);
         assert.equal(summary.limit, 100000);
         assert.equal(summary.closingDay, 3);
     });
 
     it("pagamento acima da dívida não vira limite extra", () => {
-        const summary = CardMapper.toSummary(card(), 5000);
+        const summary = toCardSummary(card(), 5000, ledger);
         assert.equal(summary.usedLimit, 0);
         assert.equal(summary.availableLimit, 100000);
     });

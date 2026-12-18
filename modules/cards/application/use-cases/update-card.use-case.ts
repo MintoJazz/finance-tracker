@@ -1,4 +1,4 @@
-import { UpdateCardInput } from "../../models/card.schema"
+import { UpdateCardInput } from "@/domain/cards/models/card.schema"
 import { ICardRepository } from "../interfaces/card-repository.interface"
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface"
 import type { SessionPayload } from "@/modules/auth/models/session.schema";

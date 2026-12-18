@@ -4,7 +4,7 @@ import { useCardOverview } from "./desktop/hook";
 import CardsOverviewViewMobile from "./mobile";
 import { useMobileCardOverview } from "./mobile/hook";
 import { Page } from "@/types/pagination.types";
-import { CardSummary } from "@/modules/cards/models/card.schema";
+import { CardSummary } from "@/domain/cards/models/card.schema";
 
 export const CardsOverviewConfig: AdaptiveConfig<Page<CardSummary>> = {
     views: {

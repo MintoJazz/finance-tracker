@@ -1,7 +1,7 @@
 import { MoneyInput } from "@/components/form"
 import { Input } from "@/components/ui/input"
 import type { FormField } from "@/types/form.types"
-import type { CardFormValues } from "@/modules/cards/models/card.schema"
+import type { CardFormValues } from "@/domain/cards/models/card.schema"
 
 export const cardFormFields: FormField<CardFormValues>[] = [
   {
