@@ -5,14 +5,19 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { FormField } from "@/types/form.types";
 import {
-    EFFECTIVE_MODE_OPTIONS,
     type EffectiveFromValues,
     type EffectiveMode,
 } from "@/domain/agreements/models/effective-from.schema";
 import {
     fromDateString,
     toDateString,
-} from "@/modules/agreements/ui/utils/date-string";
+} from "@/lib/civil-date";
+
+const EFFECTIVE_MODE_OPTIONS: { value: EffectiveMode; label: string }[] = [
+    { value: "NOW", label: "A partir de agora" },
+    { value: "NEXT_CYCLE", label: "A partir do próximo ciclo" },
+    { value: "DATE", label: "Em data específica" },
+];
 
 interface EffectiveModeRadioProps {
     value?: EffectiveMode | null;

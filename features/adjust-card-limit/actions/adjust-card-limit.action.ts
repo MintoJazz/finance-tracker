@@ -4,10 +4,12 @@ import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/server/session";
 import { failure, type Result } from "@/types/result.types";
 import { adjustCardLimit } from "../factory";
-import { AdjustCardLimitSchema, type AdjustCardLimitInput } from "../schemas/adjust-card-limit.schema";
+import { amountAdjustmentInputSchema, type AmountAdjustmentInput } from "@/domain/agreements/models/amount-adjustment.schema";
+
+const AdjustCardLimitSchema = amountAdjustmentInputSchema("ID do cartão inválido");
 
 export async function adjustCardLimitAction(
-    input: AdjustCardLimitInput,
+    input: AmountAdjustmentInput,
 ): Promise<Result<{ id: number; name: string; effectiveAt: string; amount: number }>> {
     const session = await getSession();
     if (!session) return failure("Não autenticado");

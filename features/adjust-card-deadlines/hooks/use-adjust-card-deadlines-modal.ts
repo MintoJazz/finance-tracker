@@ -3,12 +3,7 @@
 import { useCallback, useMemo } from "react";
 import { DEFAULT_EFFECTIVE_FROM } from "@/domain/agreements/core/effective-from.defaults";
 import { useRouteFormModal } from "@/hooks/use-route-form-modal";
-import {
-    CardDeadlinesAdjustmentSchema,
-    CardDeadlinesDetailsSchema,
-    type CardDeadlinesAdjustmentValues,
-} from "@/features/adjust-card-deadlines/schemas/adjust-card-deadlines.schema";
-import { cardDeadlinesAdjustFields } from "@/features/adjust-card-deadlines/components/fields";
+import type { CardDeadlinesAdjustmentValues } from "@/features/adjust-card-deadlines/schemas/adjust-card-deadlines.schema";
 import { adjustCardDeadlinesAction } from "@/features/adjust-card-deadlines/actions/adjust-card-deadlines.action";
 import type {
     AdjustCardDeadlinesModalInput,
@@ -43,14 +38,5 @@ export function useAdjustCardDeadlinesModal(
         [input.closingDay, input.dueDay]
     );
 
-    return {
-        ...modal,
-        title: "Ajustar prazos",
-        description: `Ajuste o fechamento e o vencimento da fatura de ${input.name}. Defina quando começa a valer.`,
-        stepTitle: "Prazos",
-        schema: CardDeadlinesAdjustmentSchema,
-        detailsSchema: CardDeadlinesDetailsSchema,
-        fields: cardDeadlinesAdjustFields,
-        initialData,
-    };
+    return { ...modal, name: input.name, initialData };
 }

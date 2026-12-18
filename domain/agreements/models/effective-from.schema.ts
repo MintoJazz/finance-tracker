@@ -41,9 +41,3 @@ export function refineEffectiveFrom(
 
 export const EffectiveFromSchema =
     EffectiveFromBaseSchema.superRefine(refineEffectiveFrom);
-
-export const EFFECTIVE_MODE_OPTIONS: { value: EffectiveMode; label: string }[] = [
-    { value: "NOW", label: "A partir de agora" },
-    { value: "NEXT_CYCLE", label: "A partir do próximo ciclo" },
-    { value: "DATE", label: "Em data específica" },
-];

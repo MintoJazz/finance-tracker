@@ -1,8 +1,9 @@
 "use client";
 
-import { AdjustFormDrawer } from "@/modules/agreements/ui/components/adjust-form";
+import { AdjustFormDrawer } from "@/domain/agreements/ui/blocks/adjust-form";
+import { cardDeadlinesContent } from "./content";
 import type { AdjustCardDeadlinesModalProps } from "./types";
 
-export default function AdjustCardDeadlinesModalViewMobile(props: AdjustCardDeadlinesModalProps) {
-  return <AdjustFormDrawer {...props} />;
+export default function AdjustCardDeadlinesModalViewMobile({ name, ...props }: AdjustCardDeadlinesModalProps) {
+  return <AdjustFormDrawer {...props} {...cardDeadlinesContent(name)} />;
 }

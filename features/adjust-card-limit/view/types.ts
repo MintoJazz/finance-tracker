@@ -1,5 +1,5 @@
-import type { CardLimitAdjustmentValues } from "@/features/adjust-card-limit/schemas/adjust-card-limit.schema";
-import type { AdjustFormProps } from "@/modules/agreements/ui/components/adjust-form";
+import type { AmountAdjustmentValues } from "@/domain/agreements/models/amount-adjustment.schema";
+import type { AdjustFormProps } from "@/domain/agreements/ui/blocks/adjust-form";
 
 export interface AdjustCardLimitModalInput {
   id: number;
@@ -8,4 +8,8 @@ export interface AdjustCardLimitModalInput {
   limit: number;
 }
 
-export type AdjustCardLimitModalProps = AdjustFormProps<CardLimitAdjustmentValues>;
+/** O que o hook entrega; o conteúdo da tela é composto em `content.ts`. */
+export type AdjustCardLimitModalProps = Omit<
+  AdjustFormProps<AmountAdjustmentValues>,
+  "title" | "description" | "stepTitle" | "schema" | "detailsSchema" | "fields"
+> & { name: string };

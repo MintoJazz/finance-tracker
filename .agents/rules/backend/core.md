@@ -31,7 +31,7 @@ Prefixo `DIR-CORE` (as regras de negócio usam `DIR-DOM`).
 ## [DIR-CORE-003] Núcleo puro e síncrono
 
 - **Escopo:** `domain/*/core/**/*.ts`
-- **Invariante:** Todo código em `core/` (regras, cálculos, políticas, motores de ciclo) é feito de funções puras e síncronas: sem I/O, sem `async`, sem efeitos colaterais e sem ler o relógio.
+- **Invariante:** Todo código em `core/` (regras, cálculos, políticas, motores de ciclo) é feito de funções puras e síncronas: sem I/O, sem `async`, sem efeitos colaterais e sem ler o relógio. O domínio não recebe parâmetro que nomeie o consumidor (`scope`, `kind`, `variant`): o que varia entra como dado ou função (`DEC-026`).
 - **Gatilho (WHEN):** Quando uma regra, cálculo ou validação puder ser expressa só com dados já carregados.
 - **Ação obrigatória (THEN):** Extrair a lógica para `domain/<entidade>/core/`, recebendo tipos de `models/` ou primitivos. Quando a data de hoje importa, recebê-la como parâmetro.
 - **Antipadrão (NEVER):** `async`, `Promise`, Prisma, `fetch`, `new Date()` sem argumento ou import de `infra/`, `features/` ou `lib/server/` dentro de `core/`.

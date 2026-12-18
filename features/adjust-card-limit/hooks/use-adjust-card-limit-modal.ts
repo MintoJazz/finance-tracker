@@ -1,14 +1,9 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { AmountAdjustmentDetailsSchema } from "@/domain/agreements/models/amount-adjustment.schema";
+import type { AmountAdjustmentValues } from "@/domain/agreements/models/amount-adjustment.schema";
 import { DEFAULT_EFFECTIVE_FROM } from "@/domain/agreements/core/effective-from.defaults";
 import { useRouteFormModal } from "@/hooks/use-route-form-modal";
-import {
-    CardLimitAdjustmentSchema,
-    type CardLimitAdjustmentValues,
-} from "@/features/adjust-card-limit/schemas/adjust-card-limit.schema";
-import { cardLimitAdjustFields } from "@/features/adjust-card-limit/components/fields";
 import { adjustCardLimitAction } from "@/features/adjust-card-limit/actions/adjust-card-limit.action";
 import type { AdjustCardLimitModalInput, AdjustCardLimitModalProps } from "@/features/adjust-card-limit/view/types";
 
@@ -21,29 +16,20 @@ export function useAdjustCardLimitModal(
     input: AdjustCardLimitModalInput
 ): AdjustCardLimitModalProps {
     const persist = useCallback(
-        (data: CardLimitAdjustmentValues) =>
+        (data: AmountAdjustmentValues) =>
             adjustCardLimitAction({ id: input.id, ...data }),
         [input.id]
     );
 
-    const modal = useRouteFormModal<CardLimitAdjustmentValues>({
+    const modal = useRouteFormModal<AmountAdjustmentValues>({
         persist,
         messages: MESSAGES,
     });
 
-    const initialData = useMemo<Partial<CardLimitAdjustmentValues>>(
+    const initialData = useMemo<Partial<AmountAdjustmentValues>>(
         () => ({ amount: input.limit, reason: null, ...DEFAULT_EFFECTIVE_FROM }),
         [input.limit]
     );
 
-    return {
-        ...modal,
-        title: "Ajustar limite",
-        description: `Ajuste o limite de ${input.name}. Defina quando começa a valer.`,
-        stepTitle: "Limite",
-        schema: CardLimitAdjustmentSchema,
-        detailsSchema: AmountAdjustmentDetailsSchema,
-        fields: cardLimitAdjustFields,
-        initialData,
-    };
+    return { ...modal, name: input.name, initialData };
 }

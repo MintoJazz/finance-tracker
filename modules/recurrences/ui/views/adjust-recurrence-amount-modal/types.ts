@@ -1,4 +1,4 @@
-import type { AdjustFormProps } from "@/modules/agreements/ui/components/adjust-form";
+import type { AdjustFormProps } from "@/domain/agreements/ui/blocks/adjust-form";
 import type { RecurrenceAmountAdjustmentValues } from "@/modules/recurrences/models/schemas/recurrence-adjustment.schema";
 
 export interface AdjustRecurrenceAmountModalInput {

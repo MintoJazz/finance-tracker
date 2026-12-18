@@ -1,6 +1,6 @@
 "use client";
 
-import { AdjustFormDialog } from "@/modules/agreements/ui/components/adjust-form";
+import { AdjustFormDialog } from "@/domain/agreements/ui/blocks/adjust-form";
 import type { AdjustRecurrenceDeadlinesModalProps } from "../types";
 
 export default function AdjustRecurrenceDeadlinesModalViewDesktop(

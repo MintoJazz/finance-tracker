@@ -14,7 +14,7 @@ import {
     type WizardStep,
 } from "@/components/wizard";
 import { EffectiveFromSchema } from "@/domain/agreements/models/effective-from.schema";
-import { effectiveFromFields } from "../effective-from-field";
+import { effectiveFromFields } from "../../components/effective-from-field";
 import type { AdjustFormProps } from "./types";
 
 export function AdjustFormDrawer<TForm extends FieldValues>({

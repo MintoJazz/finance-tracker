@@ -270,19 +270,12 @@
   "DIR-FE-020/deep-cross-module-ui": {
     "reason": "legado conhecido",
     "refs": [
-      "features/adjust-card-deadlines/view/desktop.tsx",
-      "features/adjust-card-deadlines/view/mobile.tsx",
-      "features/adjust-card-deadlines/view/types.ts",
-      "features/adjust-card-limit/view/desktop.tsx",
-      "features/adjust-card-limit/view/mobile.tsx",
-      "features/adjust-card-limit/view/types.ts",
       "modules/auth/ui/components/signup-form/steps/signup-avatar-step.tsx",
       "modules/installments/ui/components/installment-card-form/index.tsx",
       "modules/installments/ui/components/installment-form/classification-fields.tsx",
       "modules/installments/ui/components/installment-form/fields.tsx",
       "modules/installments/ui/components/installment-wizard/steps/classification.steps.ts",
       "modules/installments/ui/components/installment-wizard/steps/review.step.tsx",
-      "modules/installments/ui/utils/installment-form.utils.ts",
       "modules/installments/ui/views/change-installment-card-modal/mobile/index.tsx",
       "modules/installments/ui/views/change-installment-category-modal/mobile/index.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/color-field.tsx",
@@ -290,14 +283,7 @@
       "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/icon-field.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/category-appearance-fields.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx",
-      "modules/recurrences/ui/components/recurrence-wizard/steps/new-entity.steps.tsx",
-      "modules/recurrences/ui/utils/recurrence-form.utils.ts",
-      "modules/recurrences/ui/views/adjust-recurrence-amount-modal/desktop/index.tsx",
-      "modules/recurrences/ui/views/adjust-recurrence-amount-modal/mobile/index.tsx",
-      "modules/recurrences/ui/views/adjust-recurrence-amount-modal/types.ts",
-      "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/desktop/index.tsx",
-      "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/mobile/index.tsx",
-      "modules/recurrences/ui/views/adjust-recurrence-deadlines-modal/types.ts"
+      "modules/recurrences/ui/components/recurrence-wizard/steps/new-entity.steps.tsx"
     ]
   },
   "DIR-FE-023/list-item-row": {
@@ -311,12 +297,6 @@
   "DIR-ARQ-023/new-code-imports-legacy": {
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
-      "features/adjust-card-deadlines/view/desktop.tsx",
-      "features/adjust-card-deadlines/view/mobile.tsx",
-      "features/adjust-card-deadlines/view/types.ts",
-      "features/adjust-card-limit/view/desktop.tsx",
-      "features/adjust-card-limit/view/mobile.tsx",
-      "features/adjust-card-limit/view/types.ts",
       "features/card-profile/commands/profile.ts",
       "features/wallet-profile/commands/profile.ts"
     ]

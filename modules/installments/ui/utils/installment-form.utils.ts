@@ -2,7 +2,7 @@ import { addMonths } from "date-fns";
 import {
     fromDateString,
     toDateString,
-} from "@/modules/agreements/ui/utils/date-string";
+} from "@/lib/civil-date";
 import { splitInstallmentAmounts } from "@/modules/installments/application/services/installment-schedule.calculator";
 import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 

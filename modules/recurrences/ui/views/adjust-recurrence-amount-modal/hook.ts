@@ -8,7 +8,7 @@ import {
     RecurrenceAmountAdjustmentSchema,
     type RecurrenceAmountAdjustmentValues,
 } from "@/modules/recurrences/models/schemas/recurrence-adjustment.schema";
-import { recurrenceAmountAdjustFields } from "@/modules/recurrences/ui/components/recurrence-adjust-form/fields";
+import { amountAdjustFields } from "@/domain/agreements/ui/components/amount-fields";
 import { adjustRecurrenceAmountAction } from "@/modules/recurrences/ui/actions/adjust-recurrence-amount.action";
 import type {
     AdjustRecurrenceAmountModalInput,
@@ -19,6 +19,8 @@ const MESSAGES = {
     successTitle: "Ajuste de valor registrado",
     errorTitle: "Não foi possível registrar o ajuste de valor",
 };
+
+const AMOUNT_FIELDS = amountAdjustFields("Novo valor");
 
 export function useAdjustRecurrenceAmountModal(
     input: AdjustRecurrenceAmountModalInput
@@ -50,7 +52,7 @@ export function useAdjustRecurrenceAmountModal(
         stepTitle: "Valores",
         schema: RecurrenceAmountAdjustmentSchema,
         detailsSchema: AmountAdjustmentDetailsSchema,
-        fields: recurrenceAmountAdjustFields,
+        fields: AMOUNT_FIELDS,
         initialData,
     };
 }

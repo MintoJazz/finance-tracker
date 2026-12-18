@@ -1,4 +1,4 @@
-import type { AdjustFormProps } from "@/modules/agreements/ui/components/adjust-form";
+import type { AdjustFormProps } from "@/domain/agreements/ui/blocks/adjust-form";
 import type { RecurrenceDeadlinesAdjustmentValues } from "@/modules/recurrences/models/schemas/recurrence-adjustment.schema";
 import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { AdjustFormDrawer } from "@/modules/agreements/ui/components/adjust-form";
+import { AdjustFormDrawer } from "@/domain/agreements/ui/blocks/adjust-form";
 import type { AdjustRecurrenceAmountModalProps } from "../types";
 
 export default function AdjustRecurrenceAmountModalViewMobile(

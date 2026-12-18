@@ -18,7 +18,7 @@ import {
     useWizard,
     type WizardStep,
 } from "@/components/wizard";
-import { effectiveFromFields } from "../effective-from-field";
+import { effectiveFromFields } from "../../components/effective-from-field";
 import type { AdjustFormProps } from "./types";
 
 function AdjustDialogFooter({

@@ -7,9 +7,9 @@ import type {
 } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 import { RECURRENCE_WEEKDAY_LABELS } from "@/modules/recurrences/ui/themes/recurrence.themes";
 
-import { toDateString } from "@/modules/agreements/ui/utils/date-string";
+import { toDateString } from "@/lib/civil-date";
 
-export { toDateString, fromDateString } from "@/modules/agreements/ui/utils/date-string";
+export { toDateString, fromDateString } from "@/lib/civil-date";
 
 export function currentMonth(): number {
     return new Date().getMonth() + 1;
