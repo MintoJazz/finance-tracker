@@ -27,7 +27,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 - **Ação obrigatória (THEN):** Usar `AmountSpan`/`formatMoney` para valores monetários e `formatCivilDate`/`formatInstant` de `lib/formatters.ts` alinhados a `DIR-ARQ-002`. Extrair formatações específicas de domínio (ex.: `formatRecurrenceDue`) e cálculos de estado derivado (ex.: `getRecurrenceStatus`) para funções puras fora do JSX.
 - **Antipadrão (NEVER):** Chamar `Intl.NumberFormat`/`Intl.DateTimeFormat` ou `date-fns` (`format` + `ptBR`) diretamente em views/componentes; embutir condicionais de estado derivado inline no JSX.
 - **Por quê:** Garante locale, fuso e formatação consistentes em toda a aplicação, reforça `DIR-ARQ-002` na camada de UI e facilita testar regras de estado derivado isoladamente.
-- **Legado que viola:** `recurrences`, `categories`, `installments`, `cards` — ver a seção `DIR-FE-017` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `recurrences`, `categories`, `installments` — ver a seção `DIR-FE-017` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** check:rules + revisão — `DIR-FE-017/date-fns-in-ui`; estado derivado em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
@@ -102,7 +102,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 - **Antipadrão (NEVER):** Linha com `ListItem`/`ListItemFooter` (`@/components/list-item`) ou layout próprio; cabeçalho de gaveta montado à mão, variante de cabeçalho por entidade, prop de alinhamento ou cabeçalho alinhado à esquerda; `ActionsDrawer` direto para item de lista (sem resumo e detalhes); `Summary` repetindo o valor do cabeçalho; linha sem o mapa linha × painel; separar ações destrutivas à mão.
 - **Por quê:** Todas as listas ficam iguais na mão do usuário, a altura da linha não cresce, e a decisão do que foi para o painel fica registrada e revisável em vez de implícita no JSX.
 - **Implementa:** `DIR-UX-011`, `DIR-UX-012`
-- **Legado que viola:** `cards`, `recurrences` (listas de arquivados), `categories` (árvore de categorias) — ver a seção `DIR-FE-023` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `recurrences` (listas de arquivados), `categories` (árvore de categorias) — ver a seção `DIR-FE-023` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules — `DIR-FE-023/list-item-row` (import de `@/components/list-item` em UI de módulo) `DIR-FE-023/row-without-map` (arquivo que usa `<MobileListRow` sem o comentário `Linha × painel`) e `DIR-FE-023/actions-drawer-in-module` (`ActionsDrawer` importada em UI de módulo); a distribuição em si, em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).

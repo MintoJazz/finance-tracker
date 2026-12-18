@@ -54,21 +54,23 @@ export const cardEdgeCasesModule: SeedModule = {
         date,
       });
 
-    const pay = (cardId: number, amount: number, date: string) =>
+    // A competência diz qual fatura o pagamento quita; sem ela valeria a data do vencimento.
+    const pay = (cardId: number, amount: number, date: string, invoiceDate: string) =>
       createSettlement(prisma, {
         walletBalanceId: wallet.id,
         commitmentBalanceId: cardId,
         description: "Pagamento de fatura",
         amount,
         dueDate: date,
+        competanceDate: invoiceDate,
       });
 
     const invoices = await card(CASES.invoices);
     const at = (date: string) => `${date}T12:00:00Z`;
     await purchase(invoices.id, "Compra da fatura paga", 40000, at(inMonth(-3, day)));
-    await pay(invoices.id, 40000, at(inMonth(-3, dueDay)));
+    await pay(invoices.id, 40000, at(inMonth(-3, dueDay)), at(inMonth(-3, day)));
     await purchase(invoices.id, "Compra da fatura paga em parte", 60000, at(inMonth(-2, day)));
-    await pay(invoices.id, 20000, at(inMonth(-2, dueDay)));
+    await pay(invoices.id, 20000, at(inMonth(-2, dueDay)), at(inMonth(-2, day)));
     await purchase(invoices.id, "Compra da fatura vencida", 35000, at(inMonth(-1, day)));
     for (let index = 1; index <= CASES.openEntryCount; index++) {
       await purchase(
@@ -83,7 +85,7 @@ export const cardEdgeCasesModule: SeedModule = {
 
     const archived = await card(CASES.archived);
     await purchase(archived.id, "Última compra", 15000, at(inMonth(-4, day)));
-    await pay(archived.id, 15000, at(inMonth(-4, dueDay)));
+    await pay(archived.id, 15000, at(inMonth(-4, dueDay)), at(inMonth(-4, day)));
     await prisma.balance.update({ where: { id: archived.id }, data: { removedAt: new Date() } });
 
     const short = await card(CASES.short, {

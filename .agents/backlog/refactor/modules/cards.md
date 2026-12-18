@@ -1,6 +1,6 @@
 # Migração: `cards`
 
-- **Status:** em migração (mapa aprovado, com as três propostas das dúvidas)
+- **Status:** concluído (retrospectiva escrita) (mapa aprovado, com as três propostas das dúvidas)
 - **Ordem:** 4
 - **Depende de:** `cycles`, `movements`, `space` (migrados ou em `domain/`); `agreements` e `operations` (legados, por aresta)
 
@@ -375,8 +375,8 @@ Quem usa o módulo:
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [x] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ### Autorrevisão da UI (etapa 6)
 
@@ -389,103 +389,160 @@ Quem usa o módulo:
 - `commands/profile` não tem mais a ação `pay-invoice`: nunca foi ligada a nada e ficava sempre oculta.
 - "Editar" passa a ficar oculto no perfil de cartão arquivado (a rota já respondia 404).
 
+### Árvore de UI final
+
+```
+domain/cards
+  ui/         blocks/card-drawer, blocks/card-mobile-list, blocks/card-wizard/index, blocks/card-wizard/steps/basics.step, blocks/card-wizard/steps/cycle.step, blocks/card-wizard/steps/index, blocks/card-wizard/steps/limit.step, blocks/card-wizard/steps/review.step, blocks/card-wizard/types, components/card-form/fields, components/card-form/index, components/card-form/types, components/card-row, components/day-input, messages
+features/cards-overview
+  view/       desktop/hook, desktop/index, index, mobile/hook, mobile/index, types
+  blocks/     card-list/desktop, card-list/mobile, card-list/types
+  components/ card-search, card-table/columns, card-table/empty, card-table/index, empty-card-list, load-more-footer
+  hooks/      use-cards-overview
+  commands/   list, overview, types
+features/card-profile
+  view/       desktop/hook, desktop/index, index, mobile/hook, mobile/index, types
+  blocks/     invoice/desktop, invoice/labels, invoice/mobile, invoice/types, profile-card/index
+  components/ card-limit-progress, profile-skeleton
+  hooks/      use-card-profile, use-statement-filters, use-statement-infinite
+  commands/   profile.spec, profile, types
+features/archived-cards
+  view/       desktop/index, index, mobile/index, types
+  components/ empty-archived-cards
+  hooks/      use-archived-cards
+  commands/   list
+features/create-card
+  view/       desktop, index, mobile, types
+  hooks/      use-create-card-modal
+features/update-card
+  view/       desktop, index, mobile, types
+  hooks/      use-update-card-modal
+features/adjust-card-limit
+  view/       desktop, index, mobile, types
+  components/ fields
+  hooks/      use-adjust-card-limit-modal
+features/adjust-card-deadlines
+  view/       desktop, index, mobile, types
+  components/ fields
+  hooks/      use-adjust-card-deadlines-modal
+```
+
+`archive-card` e `restore-card` não têm UI: a confirmação é do `confirm-dialog` global com os textos de `domain/cards/ui/messages`.
+
+### Validação (etapa 8, 18/12/2026)
+
+- `typecheck`, `check:rules`, `npm test` (509 legado, 193 Vitest), `test:integration` (67), `build`, `db:seed:reset`, `check:seed` e `check:db`: verdes. `lint`: 101 erros, todos anteriores à migração.
+- Telas conferidas em Chrome headless sobre o build de produção, desktop (1280×860) e mobile (390×844): listagem, busca, vazio (Eduarda), gaveta do item, perfil, navegação entre faturas, rolagem infinita, gaveta do lançamento, filtros, arquivados (rota e modal), criar (formulário e wizard), editar, ajustar limite e prazos, arquivar, desarquivar, 404 e carga direta das rotas de modal.
+- Corrigido na conferência: o seed `card-edge-cases` não informava a competência dos pagamentos, e cada um quitava a fatura errada.
+
+### Achado fora do escopo
+
+- O cabeçalho mobile de `/cards/archived` e de `/wallets/archived` fica em esqueleto: `components/header/config.ts` não tem essas duas rotas.
+
+### Retrospectiva
+
+- O legado dependia de um cálculo de `agreements` para ler o cartão; a injeção pelas factories (`DIR-ARQ-024`) resolveu sem copiar regra, ao custo de arestas que só saem quando `agreements` migrar.
+- Filtros, paginação e ciclo pela Server Page dispensaram duas actions e três hooks de busca no cliente.
+- Os hooks de extrato e as peças de busca e rolagem de `card-profile`/`cards-overview` repetem os de carteira: promover no terceiro uso.
+- Seed com datas relativas precisa ser conferido na tela: `check:seed` e `check:db` passam com o pagamento na fatura errada.
+
 ## Dívida legada a fechar
 
 Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração deixa o módulo conforme, então cada item é fechado em alguma etapa da pipeline. Ao fechar, remova também a entrada correspondente de `scripts/check-rules/allowlist.json`, se houver.
 
 ### DIR-ARQ-006 — Retorno explícito em use cases
 
-- [ ] 6 de 7 use cases
+- [x] 6 de 7 use cases
 
 ### DIR-ARQ-007 — Validação de filtros de listagem com `safeParse` na Server Action
 
-- [ ] `get-cards.action`
+- [x] `get-cards.action`
 
 ### DIR-ARQ-008 — Cobertura mínima de specs co-localizados (escopo enxuto)
 
-- [ ] faltam specs co-localizados (use cases de escrita, serviços puros, mappers com lógica)
+- [x] faltam specs co-localizados (use cases de escrita, serviços puros, mappers com lógica)
 
 ### DIR-ARQ-014 — Separação semântica de CQRS (Commands de domínio × Queries × Repository)
 
-- [ ] possuem use cases `update-*` genéricos que agrupam alterações distintas; novos comandos devem nascer separados por intenção de domínio (refatoração dos existentes sob demanda) _(item compartilhado com `wallets`, `cards`, `recurrences`, `categories`)_
+- [x] possuem use cases `update-*` genéricos que agrupam alterações distintas; novos comandos devem nascer separados por intenção de domínio (refatoração dos existentes sob demanda) _(item compartilhado com `wallets`, `cards`, `recurrences`, `categories`)_ — **mantido:** separar muda a tela; a decisão da edição foi para `domain/cards/core/card-update`
 
 ### DIR-FE-001 — Server Pages consomem Use Case via Factory, não Server Actions
 
-- [ ] `@modal/(.)archived/page.tsx`, `@modal/(.)[id]/edit/page.tsx`, `[id]/@modal/(.)adjust-{deadlines,limit}/page.tsx`
+- [x] `@modal/(.)archived/page.tsx`, `@modal/(.)[id]/edit/page.tsx`, `[id]/@modal/(.)adjust-{deadlines,limit}/page.tsx`
 
 ### DIR-FE-002 — Tratamento de sessão, falhas de carga e logging em Server Pages
 
-- [ ] sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx`; `notFound()` genérico sem log em `@modal/(.)[id]/edit/page.tsx` e `[id]/@modal/(.)adjust-{deadlines,limit}/page.tsx`
+- [x] sem log em `archived/page.tsx`, `@modal/(.)archived/page.tsx`, `[id]/page.tsx`; `notFound()` genérico sem log em `@modal/(.)[id]/edit/page.tsx` e `[id]/@modal/(.)adjust-{deadlines,limit}/page.tsx`
 
 ### DIR-FE-003 — Validação de params e searchParams com Zod safeParse em Server Pages
 
-- [ ] `page.tsx` usa `.parse()` sem validar `page`/`pageSize`; `[id]/page.tsx` usa `Number()` + `ErrorView` e `from`/`to` sem Zod; 3 modais `[id]` usam `Number(id)` manual
+- [x] `page.tsx` usa `.parse()` sem validar `page`/`pageSize`; `[id]/page.tsx` usa `Number()` + `ErrorView` e `from`/`to` sem Zod; 3 modais `[id]` usam `Number(id)` manual
 
 ### DIR-FE-004 — Rotas de modal centralizadas na raiz do módulo e fechamento via helper global
 
-- [ ] slot `@modal` duplicado em subrota (`cards/[id]/@modal/(.)edit`, `(.)adjust-deadlines`, `(.)adjust-limit`, `default.tsx`); `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `archive`, `restore`)
+- [x] slot `@modal` duplicado em subrota (`cards/[id]/@modal/(.)edit`, `(.)adjust-deadlines`, `(.)adjust-limit`, `default.tsx`); `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `archive`, `restore`)
 
 ### DIR-FE-005 — Um default.tsx por slot paralelo declarado na raiz e sem layouts pass-through
 
-- [ ] `default.tsx` em subrotas (`@modal/(.)[id]/default.tsx`, `[id]/@modal/default.tsx`); `[id]/layout.tsx` renderiza `{children}{modal}`
+- [x] `default.tsx` em subrotas (`@modal/(.)[id]/default.tsx`, `[id]/@modal/default.tsx`); `[id]/layout.tsx` renderiza `{children}{modal}`
 
 ### DIR-FE-007 — Filtros na URL e paginação/scroll infinito no servidor
 
-- [ ] `page.tsx` não valida `page`/`pageSize`; `[id]/page.tsx` fixa `page: 1, pageSize: 10`
+- [x] `page.tsx` não valida `page`/`pageSize`; `[id]/page.tsx` fixa `page: 1, pageSize: 10`
 
 ### DIR-FE-008 — Pipeline único em Server Actions, sem try/catch local
 
-- [ ] `get-cards.action.ts` e `get-card-by-id.action.ts` sem `safeParse` e sem retorno explícito
+- [x] `get-cards.action.ts` e `get-card-by-id.action.ts` sem `safeParse` e sem retorno explícito
 
 ### DIR-FE-009 — Escopo de revalidatePath e invalidação entre módulos
 
-- [ ] `"layout"` nas 6 escritas (`create`, `update`, `archive`, `restore`, `adjust-limit`, `adjust-deadlines`)
+- [x] `"layout"` nas 6 escritas (`create`, `update`, `archive`, `restore`, `adjust-limit`, `adjust-deadlines`)
 
 ### DIR-FE-010 — Schemas dedicados por operação e Wizards com useFormContext e sub-schema por step
 
-- [ ] `create-card-modal/hook.ts` e `edit-card-modal/hook.ts` compartilham `CardFormSchema`; `.shape.*` em `card-wizard/steps/{basics,limit,cycle}.step.tsx`
+- [x] `create-card-modal/hook.ts` e `edit-card-modal/hook.ts` compartilham `CardFormSchema`; `.shape.*` em `card-wizard/steps/{basics,limit,cycle}.step.tsx`
 
 ### DIR-FE-011 — Preservação do Result Pattern no cliente e consistência de toasts
 
-- [ ] omissão de `priority: "high"` em `archived-cards-list/index.tsx`
+- [x] omissão de `priority: "high"` em `archived-cards-list/index.tsx`
 
 ### DIR-FE-012 — Estados de submitting em forms/wizards e Skeleton em carregamentos assíncronos
 
-- [ ] `isSubmitting` como prop opcional em vez de `formState.isSubmitting` em `card-form/index.tsx`
+- [x] `isSubmitting` como prop opcional em vez de `formState.isSubmitting` em `card-form/index.tsx`
 
 ### DIR-FE-014 — Organização de menu-actions por superfície e montagem de contexto em hooks
 
-- [ ] `restore` ausente em `menu-actions/list.ts` (e `onRestore` em `types.ts`)
+- [x] `restore` ausente em `menu-actions/list.ts` (e `onRestore` em `types.ts`)
 
 ### DIR-FE-015 — Fluxo de arquivar/restaurar por estado local, com confirmação e via revalidatePath
 
-- [ ] hooks mortos `archive-card-modal/hook.ts` e `restore-card-modal/hook.ts`; `archived-cards-list/index.tsx` restaura sem confirmação e chama `router.refresh()`
+- [x] hooks mortos `archive-card-modal/hook.ts` e `restore-card-modal/hook.ts`; `archived-cards-list/index.tsx` restaura sem confirmação e chama `router.refresh()`
 
 ### DIR-FE-017 — Formatação via helpers globais e extração de estado derivado
 
-- [ ] estado derivado inline (`percentage`/`isHighUsage`) em `card-limit-progress.tsx`
+- [x] estado derivado inline (`percentage`/`isHighUsage`) em `card-limit-progress.tsx`
 
 ### DIR-FE-020 — Fronteira entre módulos em ui/ via fachada pública ou composição em app/
 
-- [ ] `adjust-card-*`, `card-profile/*` ← `agreements`
+- [x] `adjust-card-*`, `card-profile/*` ← `agreements` — resta a aresta de `adjust-card-*` com `agreements`, na allowlist até ele migrar
 
 ### DIR-FE-023 — Lista mobile com `MobileListRow`, gaveta com `EntityDrawer`/`DrawerHeader` e mapa linha × painel
 
-- [ ] listas de arquivados (`archived-*-list/index.tsx`) com `ListItem` e botão de restaurar na própria linha. Restaurar vai para a gaveta, com confirmação (`DEC-016`). _(item compartilhado com `cards`, `wallets`, `recurrences`)_
+- [x] listas de arquivados (`archived-*-list/index.tsx`) com `ListItem` e botão de restaurar na própria linha. Restaurar vai para a gaveta, com confirmação (`DEC-016`). _(item compartilhado com `cards`, `wallets`, `recurrences`)_
 
 ## Recebido de `cycles`
 
 Movidos na migração de `cycles` (só o cartão usa); migram para `features/` com este módulo: `get-cycle-detail` (use case, spec e action), o make na `card.factory.ts` e `ui/views/cycle-statement/` (hooks e seção de lançamentos). O bloco visual está em `domain/cycles/ui/blocks/cycle-statement`.
 
-- [ ] `DIR-FE-007`: paginação sem `safeParse` em `use-cycle-movements-paginated.ts`
-- [ ] `DIR-FE-008`: validação manual em `get-cycle-detail.action.ts`
-- [ ] `DIR-FE-019`: nova busca ao abrir com página ou filtros na URL (a página precisa validar e repassar)
+- [x] `DIR-FE-007`: paginação sem `safeParse` em `use-cycle-movements-paginated.ts`
+- [x] `DIR-FE-008`: validação manual em `get-cycle-detail.action.ts`
+- [x] `DIR-FE-019`: nova busca ao abrir com página ou filtros na URL (a página precisa validar e repassar)
 - [x] Seed da fatura: aberta na data atual, vencida, parcial, paga, vazia, mais de uma página, cartão arquivado, primeiro e último ciclo (datas relativas ao dia da carga)
 
 ## Recebido de `movements`
 
 Movidos na migração de `movements` (só o cartão usa); migram para `features/` com este módulo: `get-card-statement` (use case, spec e interface `card-statement-queries`), `makeGetCardStatementUseCase` na `card.factory.ts`, `get-cycle-movement-entries.action` e o hook `use-movement-entry-filters`. A seção de lançamentos está em `domain/movements/ui/blocks/statement-section`.
 
-- [ ] `DIR-FE-007`: filtros sem `safeParse` em `use-movement-entry-filters.ts`
-- [ ] `DIR-FE-019`: o extrato do cartão busca de novo ao abrir com página ou filtros na URL
-- [ ] `DIR-UX-011`: a lista mobile do cartão não abre a gaveta do item (passar `itemDrawer` ao `StatementSectionMobile`)
+- [x] `DIR-FE-007`: filtros sem `safeParse` em `use-movement-entry-filters.ts`
+- [x] `DIR-FE-019`: o extrato do cartão busca de novo ao abrir com página ou filtros na URL
+- [x] `DIR-UX-011`: a lista mobile do cartão não abre a gaveta do item (passar `itemDrawer` ao `StatementSectionMobile`)
