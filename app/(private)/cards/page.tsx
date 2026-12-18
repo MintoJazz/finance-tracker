@@ -5,7 +5,7 @@ import { listCards } from "@/features/cards-overview/factory";
 import { CardsSearchParamsSchema } from "@/features/cards-overview/schemas/list-cards.schema";
 import { getDeviceViewport } from "@/lib/device";
 import { getSession } from "@/lib/server/session";
-import { CardsOverviewConfig } from "@/modules/cards/ui/views/cards-overview";
+import { CardsOverviewConfig } from "@/features/cards-overview/view";
 
 interface Props {
     searchParams: Promise<Record<string, string | string[] | undefined>>;

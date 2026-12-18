@@ -1,4 +1,4 @@
-import EditCardModalPage from "../../@modal/(.)[id]/edit/page";
+import EditCardModalPage from "../../@modal/(...)cards/[id]/edit/page";
 import CardProfilePage from "../page";
 
 interface Props {

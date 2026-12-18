@@ -146,10 +146,6 @@
     "reason": "legado conhecido",
     "refs": [
       "hooks/use-scroll-collapse.ts",
-      "modules/cards/ui/views/archive-card-modal/hook.ts",
-      "modules/cards/ui/views/create-card-modal/hook.ts",
-      "modules/cards/ui/views/edit-card-modal/hook.ts",
-      "modules/cards/ui/views/restore-card-modal/hook.ts",
       "modules/categories/ui/views/archive-category-modal/hook.ts",
       "modules/categories/ui/views/create-category-modal/hook.ts",
       "modules/categories/ui/views/edit-category-modal/hook.ts",
@@ -162,15 +158,6 @@
       "modules/operations/ui/views/operation-wizard-modal/hook.ts",
       "modules/recurrences/ui/views/create-recurrence-modal/hook.ts",
       "modules/recurrences/ui/views/edit-recurrence-modal/hook.ts"
-    ]
-  },
-  "DIR-FE-004/modal-slot-in-subroute": {
-    "reason": "legado conhecido",
-    "refs": [
-      "app/(private)/cards/[id]/@modal/(.)adjust-deadlines/page.tsx",
-      "app/(private)/cards/[id]/@modal/(.)adjust-limit/page.tsx",
-      "app/(private)/cards/[id]/@modal/(.)edit/page.tsx",
-      "app/(private)/cards/[id]/@modal/default.tsx"
     ]
   },
   "DIR-FE-006/views-shared-ts": {
@@ -231,9 +218,6 @@
   "DIR-FE-010/schema-shape": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/cards/ui/components/card-wizard/steps/basics.step.tsx",
-      "modules/cards/ui/components/card-wizard/steps/cycle.step.tsx",
-      "modules/cards/ui/components/card-wizard/steps/limit.step.tsx",
       "modules/categories/ui/components/category-wizard/steps/basics.step.tsx",
       "modules/categories/ui/components/category-wizard/steps/color.step.tsx",
       "modules/categories/ui/components/category-wizard/steps/icon.step.tsx",
@@ -247,7 +231,6 @@
   "DIR-FE-015/router-refresh": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/cards/ui/components/archived-cards-list/index.tsx",
       "modules/categories/ui/views/categories-master/desktop/hook.ts",
       "modules/categories/ui/views/categories-master/mobile/hook.ts",
       "modules/operations/ui/views/operation-wizard-modal/hook.ts",
@@ -289,13 +272,13 @@
   "DIR-FE-020/deep-cross-module-ui": {
     "reason": "legado conhecido",
     "refs": [
+      "features/adjust-card-deadlines/view/desktop.tsx",
+      "features/adjust-card-deadlines/view/mobile.tsx",
+      "features/adjust-card-deadlines/view/types.ts",
+      "features/adjust-card-limit/view/desktop.tsx",
+      "features/adjust-card-limit/view/mobile.tsx",
+      "features/adjust-card-limit/view/types.ts",
       "modules/auth/ui/components/signup-form/steps/signup-avatar-step.tsx",
-      "modules/cards/ui/views/adjust-card-deadlines-modal/desktop/index.tsx",
-      "modules/cards/ui/views/adjust-card-deadlines-modal/mobile/index.tsx",
-      "modules/cards/ui/views/adjust-card-deadlines-modal/types.ts",
-      "modules/cards/ui/views/adjust-card-limit-modal/desktop/index.tsx",
-      "modules/cards/ui/views/adjust-card-limit-modal/mobile/index.tsx",
-      "modules/cards/ui/views/adjust-card-limit-modal/types.ts",
       "modules/installments/ui/components/installment-card-form/index.tsx",
       "modules/installments/ui/components/installment-form/classification-fields.tsx",
       "modules/installments/ui/components/installment-form/fields.tsx",
@@ -322,7 +305,6 @@
   "DIR-FE-023/list-item-row": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/cards/ui/components/archived-cards-list/index.tsx",
       "modules/categories/ui/components/category-tree/category-tree-item.tsx",
       "modules/categories/ui/components/category-tree/category-tree.tsx",
       "modules/recurrences/ui/components/archived-recurrences-list/index.tsx"
@@ -332,10 +314,19 @@
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
       "features/adjust-card-deadlines/factory.ts",
+      "features/adjust-card-deadlines/hooks/use-adjust-card-deadlines-modal.ts",
       "features/adjust-card-deadlines/schemas/adjust-card-deadlines.schema.ts",
+      "features/adjust-card-deadlines/view/desktop.tsx",
+      "features/adjust-card-deadlines/view/mobile.tsx",
+      "features/adjust-card-deadlines/view/types.ts",
       "features/adjust-card-limit/factory.ts",
+      "features/adjust-card-limit/hooks/use-adjust-card-limit-modal.ts",
       "features/adjust-card-limit/schemas/adjust-card-limit.schema.ts",
+      "features/adjust-card-limit/view/desktop.tsx",
+      "features/adjust-card-limit/view/mobile.tsx",
+      "features/adjust-card-limit/view/types.ts",
       "features/archived-cards/factory.ts",
+      "features/card-profile/commands/profile.ts",
       "features/card-profile/factory.ts",
       "features/cards-overview/factory.ts",
       "features/update-card/factory.ts",

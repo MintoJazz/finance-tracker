@@ -1,4 +1,4 @@
-import AdjustCardLimitModalPage from "../@modal/(.)adjust-limit/page";
+import AdjustCardLimitModalPage from "../../@modal/(...)cards/[id]/adjust-limit/page";
 import CardProfilePage from "../page";
 
 interface Props {

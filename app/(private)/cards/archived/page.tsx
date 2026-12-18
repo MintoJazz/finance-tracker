@@ -3,7 +3,9 @@ import { ArchivedPageLayout } from "@/components/archived/archived-page-layout";
 import { ErrorView } from "@/components/error-view";
 import { listArchivedCards } from "@/features/archived-cards/factory";
 import { getSession } from "@/lib/server/session";
-import { ArchivedCardsList } from "@/modules/cards/ui/components/archived-cards-list";
+import { ViewContainer } from "@/components/adaptive";
+import { ArchivedCardsConfig } from "@/features/archived-cards/view";
+import { getDeviceViewport } from "@/lib/device";
 
 export default async function ArchivedCardsPage() {
     const session = await getSession();
@@ -19,9 +21,10 @@ export default async function ArchivedCardsPage() {
         );
     }
 
+    const initialViewport = await getDeviceViewport();
     return (
         <ArchivedPageLayout title="Cartões Arquivados" description="Gerencie e recupere seus cartões arquivados." backHref="/cards">
-            <ArchivedCardsList initialItems={result.data.data} />
+            <ViewContainer initialViewport={initialViewport} data={result.data.data} {...ArchivedCardsConfig} />
         </ArchivedPageLayout>
     );
 }

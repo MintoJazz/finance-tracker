@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { ViewContainer } from "@/components/adaptive";
-import { CreateCardModalConfig } from "@/modules/cards/ui/views/create-card-modal";
+import { CreateCardModalConfig } from "@/features/create-card/view";
 import { getDeviceViewport } from "@/lib/device";
+import { getSession } from "@/lib/server/session";
 
 export default async function CreateCardModalPage() {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) redirect("/login");
 
     const initialViewport = await getDeviceViewport();

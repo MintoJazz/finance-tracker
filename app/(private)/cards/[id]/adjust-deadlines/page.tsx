@@ -1,4 +1,4 @@
-import AdjustCardDeadlinesModalPage from "../@modal/(.)adjust-deadlines/page";
+import AdjustCardDeadlinesModalPage from "../../@modal/(...)cards/[id]/adjust-deadlines/page";
 import CardProfilePage from "../page";
 
 interface Props {

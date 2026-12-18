@@ -3,7 +3,9 @@ import { ArchivedSheet } from "@/components/archived/archived-sheet";
 import { ErrorView } from "@/components/error-view";
 import { listArchivedCards } from "@/features/archived-cards/factory";
 import { getSession } from "@/lib/server/session";
-import { ArchivedCardsList } from "@/modules/cards/ui/components/archived-cards-list";
+import { ViewContainer } from "@/components/adaptive";
+import { ArchivedCardsConfig } from "@/features/archived-cards/view";
+import { getDeviceViewport } from "@/lib/device";
 
 export default async function ArchivedCardsModal() {
     const session = await getSession();
@@ -19,9 +21,10 @@ export default async function ArchivedCardsModal() {
         );
     }
 
+    const initialViewport = await getDeviceViewport();
     return (
         <ArchivedSheet title="Cartões Arquivados" description="Gerencie e recupere seus cartões arquivados.">
-            <ArchivedCardsList initialItems={result.data.data} />
+            <ViewContainer initialViewport={initialViewport} data={result.data.data} {...ArchivedCardsConfig} />
         </ArchivedSheet>
     );
 }

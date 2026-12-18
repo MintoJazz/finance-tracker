@@ -374,9 +374,20 @@ Quem usa o módulo:
 - [x] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
-- [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
+- [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+
+### Autorrevisão da UI (etapa 6)
+
+- Views só compõem: não há marcação de domínio nem chamada a action nelas; blocks recebem a fatia pronta e não buscam dados. A busca das páginas seguintes da fatura está em `hooks/use-statement-infinite`.
+- Entre features: `card-list` e `wallet-list`, `card-search` e `wallet-search`, `load-more-footer` das duas e os hooks `use-statement-filters`/`use-statement-infinite` de `card-profile` e `wallet-profile` são quase iguais. Ficaram separados (feature não importa UI de outra; os hooks acessam rota e action). Candidatos a `components/` e `hooks/` globais quando aparecer o terceiro uso.
+- `@modal` (`DIR-FE-005`; `node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/{default,intercepting-routes}.md`): `(...)cards/[id]/…` intercepta a partir de `app/` (o grupo `(private)` não é segmento). Sem o slot em `[id]`, `[id]/layout.tsx` e os `default.tsx` de subrota saem; o `@modal/default.tsx` da raiz cobre a carga direta, que cai nas pages `[id]/edit` e `[id]/adjust-*`.
+
+### Desvios do mapa
+
+- `commands/profile` não tem mais a ação `pay-invoice`: nunca foi ligada a nada e ficava sempre oculta.
+- "Editar" passa a ficar oculto no perfil de cartão arquivado (a rota já respondia 404).
 
 ## Dívida legada a fechar
 

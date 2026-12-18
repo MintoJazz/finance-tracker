@@ -6,7 +6,7 @@ import { CardProfileSearchParamsSchema } from "@/features/card-profile/schemas/c
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { CardProfileAdaptiveConfig } from "@/modules/cards/ui/views/card-profile";
+import { CardProfileConfig } from "@/features/card-profile/view";
 
 interface Props {
     params: Promise<{ id: string }>;
@@ -56,7 +56,7 @@ export default async function CardProfilePage(props: Props) {
                 initialMovements: statement.success ? statement.data : null,
                 range,
             }}
-            {...CardProfileAdaptiveConfig}
+            {...CardProfileConfig}
         />
     );
 }
