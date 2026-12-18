@@ -1,3 +1,5 @@
+import { agreementEdgeCasesModule } from "./modules/agreement-edge-cases";
+import { agreementFixturesModule } from "./modules/agreement-fixtures";
 import { anaAgreementsModule } from "./modules/ana-agreements";
 import { anaCategoriesModule } from "./modules/ana-categories";
 import { anaCreditCardsModule } from "./modules/ana-credit-cards";
@@ -40,6 +42,8 @@ export const SEED_MODULES: readonly SeedModule[] = [
   statementEdgeCasesModule,
   cardFixturesModule,
   cardEdgeCasesModule,
+  agreementFixturesModule,
+  agreementEdgeCasesModule,
   archiveBalancesModule,
 ];
 

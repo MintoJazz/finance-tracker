@@ -10,7 +10,7 @@ Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir
 | 2 | [`cycles`](modules/cycles.md) | concluído e fechado (retrospectiva escrita) | x | x | x | x | x | x | x | x |
 | 3 | [`movements`](modules/movements.md) | concluído (retrospectiva escrita) | x | x | x | x | x | x | x | x |
 | 4 | [`cards`](modules/cards.md) | concluído (retrospectiva escrita) | x | x | x | x | x | x | x | x |
-| 5 | [`agreements`](modules/agreements.md) | em andamento (mapa aprovado) | x | | | | | | | |
+| 5 | [`agreements`](modules/agreements.md) | em andamento | x | x | | | | | | |
 | 6 | [`categories`](modules/categories.md) | não iniciado | | | | | | | | |
 | 7 | [`recurrences`](modules/recurrences.md) | não iniciado | | | | | | | | |
 | 8 | [`installments`](modules/installments.md) | não iniciado | | | | | | | | |
