@@ -12,22 +12,25 @@ beforeEach(() => {
 function setup({ canManage = true, card = { isArchived: false } as { isArchived: boolean } | null, scheduled = false } = {}) {
     const writes: unknown[][] = [];
     const tx: UpdateCardTx = {
-        findAgreementHistory: async () => ({
-            amountEntries: [],
-            rules: [{ effectiveFrom: new Date(), closingDay: 3, dueDay: 10 }],
+        findContract: async () => ({
+            balanceId: 7,
+            frequency: "MONTHLY",
+            interval: 1,
+            startsAt: "2026-01-01",
+            endsAt: null,
+            rules: [{ id: 1, dueDay: 10, dueMonth: null, closingDay: 3, closingMonth: null, effectiveFrom: "2026-01-01" }],
+            amountEntries: [
+                { amount: 100000, effectiveAt: "2026-01-01" },
+                ...(scheduled ? [{ amount: 5000, effectiveAt: "2099-01-01" }] : []),
+            ],
         }),
         rename: async (...args) => (writes.push(["rename", ...args]), ref),
-        addLimitDelta: async (...args) => void writes.push(["limit", ...args]),
-        saveRule: async (agreementId, _day, days) => void writes.push(["rule", agreementId, days]),
+        addAmountEntry: async ({ agreementId, delta }) => void writes.push(["limit", agreementId, delta]),
+        saveRule: async ({ agreementId, closingDay, dueDay }) => void writes.push(["rule", agreementId, { closingDay, dueDay }]),
     };
     const updateCard = makeUpdateCard({
         findSpaceAccess: async () => ({ canManageBalances: canManage }),
         findByIdAndContextId: async () => card && { ...ref, contextId: 10, ...card },
-        ledger: {
-            sumEffectiveAmount: () => 100000,
-            hasEntriesAfter: () => scheduled,
-            resolveEffectiveRule: (rules) => rules[0],
-        },
         runInTransaction: (work) => work(tx),
     });
     return { writes, run: (change: Partial<typeof data> = {}) => updateCard(session, { ...data, ...change }) };

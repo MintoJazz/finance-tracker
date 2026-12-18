@@ -5,7 +5,7 @@ import { CARD_FIXTURE_USERS as USERS, CARD_FIXTURES as F } from "@/prisma/seed/p
 import { CardSummarySchema } from "../../models/card.schema";
 import { makeCardQueries } from "../instances";
 
-// A soma é de `movements` e a vigência, de `agreements`: aqui entram versões diretas das duas
+// A soma é de `movements`: aqui entra uma versão direta dela
 const sumByBalance = async (balanceIds: number[]) => {
     const rows = await prisma.movement.groupBy({
         by: ["balanceId"],
@@ -14,14 +14,7 @@ const sumByBalance = async (balanceIds: number[]) => {
     });
     return new Map(rows.map((row) => [row.balanceId, row._sum.amount ?? 0]));
 };
-const started = (date: Date) => date.getTime() <= Date.now();
-
-const queries = makeCardQueries(sumByBalance, {
-    sumEffectiveAmount: (entries) =>
-        entries.filter((entry) => started(entry.effectiveAt)).reduce((sum, entry) => sum + entry.amount, 0),
-    hasEntriesAfter: (entries) => entries.some((entry) => !started(entry.effectiveAt)),
-    resolveEffectiveRule: (rules) => rules.find((rule) => started(rule.effectiveFrom)),
-});
+const queries = makeCardQueries(sumByBalance);
 
 afterAll(() => prisma.$disconnect());
 

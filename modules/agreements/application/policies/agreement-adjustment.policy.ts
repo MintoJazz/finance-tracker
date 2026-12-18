@@ -1,8 +1,9 @@
 import { toCivilString, utcDateToCivil } from "@/lib/civil-date";
+import { DomainError } from "@/lib/domain-error";
 
 export type AdjustmentScope = "CARD" | "RECURRENCE";
 
-export class AgreementAdjustmentDomainError extends Error {
+export class AgreementAdjustmentDomainError extends DomainError {
     constructor(
         message: string,
         public readonly code: string

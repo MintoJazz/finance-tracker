@@ -2,7 +2,7 @@ import type { Prisma } from "@/prisma/generated/prisma/client";
 import {
     sumEffectiveAmount,
     type LedgerEntry,
-} from "@/modules/agreements/application/services/agreement-ledger";
+} from "@/domain/agreements/core/agreement-ledger";
 import {
     civilToLocalNoon,
     civilToUtcDate,
@@ -165,7 +165,7 @@ export function buildAgreementAmountAdjustmentDeltas(
         candidateDates.add(point.date);
     }
     for (const entry of existingEntries) {
-        const civil = toCivilString(entry.effectiveAt);
+        const civil = typeof entry.effectiveAt === "string" ? entry.effectiveAt : toCivilString(entry.effectiveAt);
         if (civil >= firstOpenDate) {
             candidateDates.add(civil);
         }

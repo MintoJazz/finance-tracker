@@ -314,22 +314,14 @@
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
       "features/adjust-card-deadlines/factory.ts",
-      "features/adjust-card-deadlines/hooks/use-adjust-card-deadlines-modal.ts",
-      "features/adjust-card-deadlines/schemas/adjust-card-deadlines.schema.ts",
       "features/adjust-card-deadlines/view/desktop.tsx",
       "features/adjust-card-deadlines/view/mobile.tsx",
       "features/adjust-card-deadlines/view/types.ts",
       "features/adjust-card-limit/factory.ts",
-      "features/adjust-card-limit/hooks/use-adjust-card-limit-modal.ts",
-      "features/adjust-card-limit/schemas/adjust-card-limit.schema.ts",
       "features/adjust-card-limit/view/desktop.tsx",
       "features/adjust-card-limit/view/mobile.tsx",
       "features/adjust-card-limit/view/types.ts",
-      "features/archived-cards/factory.ts",
       "features/card-profile/commands/profile.ts",
-      "features/card-profile/factory.ts",
-      "features/cards-overview/factory.ts",
-      "features/update-card/factory.ts",
       "features/wallet-profile/commands/profile.ts"
     ]
   }

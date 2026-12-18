@@ -12,7 +12,6 @@ import { GetCardInvoiceOptionsUseCase } from "../../application/use-cases/get-ca
 import { balanceAmountQueries } from "@/domain/movements/infra/instances"
 import { makeWalletQueries } from "@/domain/wallets/infra/instances"
 import { makeCardQueries } from "@/domain/cards/infra/instances"
-import { hasEntriesAfter, resolveEffectiveRule, sumEffectiveAmount } from "@/modules/agreements/application/services/agreement-ledger"
 import { CustodyOptionsService } from "../../application/services/custody-options.service"
 import { CategoryOptionsPrismaProvider } from "../providers/category-options-prisma.provider"
 import { PrismaOperationPlanExecutor } from "../executors/operation-plan-prisma.executor"
@@ -30,7 +29,7 @@ export class OperationOptionsFactory {
     new GetSpaceAccessUseCase(this.memberRepository)
 
   private static readonly custodyOptionsProvider =
-    new CustodyOptionsService(walletQueries, makeCardQueries(balanceAmountQueries.sumByBalance, { sumEffectiveAmount, hasEntriesAfter, resolveEffectiveRule }))
+    new CustodyOptionsService(walletQueries, makeCardQueries(balanceAmountQueries.sumByBalance))
   private static readonly categoryOptionsProvider =
     new CategoryOptionsPrismaProvider()
   private static readonly planExecutor: IOperationPlanExecutor =

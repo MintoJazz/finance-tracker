@@ -8,7 +8,7 @@ import {
     EFFECTIVE_MODE_OPTIONS,
     type EffectiveFromValues,
     type EffectiveMode,
-} from "@/modules/agreements/models/effective-from.schema";
+} from "@/domain/agreements/models/effective-from.schema";
 import {
     fromDateString,
     toDateString,

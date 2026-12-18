@@ -1,6 +1,8 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { EffectiveFromValues } from "@/modules/agreements/models/effective-from.schema";
+import type { EffectiveFromValues } from "@/domain/agreements/models/effective-from.schema";
+import { DomainError } from "@/lib/domain-error";
+import { legacyCycleEndOf } from "./legacy-cycle-end";
 import { failure, success, type Result } from "@/types/result.types";
 import type { IAgreementAdjustmentRepository } from "../interfaces/agreement-adjustment-repository.interface";
 import {
@@ -10,7 +12,7 @@ import {
     type DeadlinesInput,
 } from "../policies/agreement-adjustment.policy";
 import { civilToUtcDate } from "@/lib/civil-date";
-import { resolveEffectiveDate } from "../services/effective-date.resolver";
+import { resolveEffectiveDate } from "@/domain/agreements/core/effective-date";
 import { SCOPE_BALANCE_TYPES } from "./adjust-agreement-amount.use-case";
 
 export interface AdjustAgreementDeadlinesUseCaseDTO {
@@ -87,8 +89,8 @@ export class AdjustAgreementDeadlinesUseCase {
                     mode: data.effectiveMode,
                     effectiveFrom: data.effectiveFrom,
                     today,
-                    agreement,
                     rules: agreement.rules,
+                    cycleEndOf: legacyCycleEndOf(agreement),
                 });
 
                 const rule = await repo.upsertCycleRule({
@@ -106,7 +108,7 @@ export class AdjustAgreementDeadlinesUseCase {
                 effectiveFrom: result.effectiveFrom,
             });
         } catch (err) {
-            if (err instanceof AgreementAdjustmentDomainError) {
+            if (err instanceof DomainError) {
                 return failure(err.message);
             }
             console.error("[AdjustAgreementDeadlinesUseCase] Falha crítica:", err);

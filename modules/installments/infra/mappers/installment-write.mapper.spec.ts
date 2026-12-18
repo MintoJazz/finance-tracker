@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { sumEffectiveAmount } from "@/modules/agreements/application/services/agreement-ledger";
+import { sumEffectiveAmount } from "@/domain/agreements/core/agreement-ledger";
 import { civilToLocalNoon } from "@/lib/civil-date";
 import { buildInstallmentSchedule } from "../../application/services/installment-schedule.calculator";
 import {

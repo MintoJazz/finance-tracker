@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { afterAll, describe, it } from "vitest";
 import { cycleAggregationFetcher } from "@/domain/cycles/infra/instances";
-import { sumEffectiveAmount } from "@/modules/agreements/application/services/agreement-ledger";
+import { sumEffectiveAmount } from "@/domain/agreements/core/agreement-ledger";
 import { civilToLocalMidnight } from "@/lib/civil-date";
 import { prisma } from "@/lib/server/prisma";
 import { AGREEMENT_FIXTURE_USERS as USERS, AGREEMENT_FIXTURES as F } from "@/prisma/seed/presets/agreement-fixtures.preset";

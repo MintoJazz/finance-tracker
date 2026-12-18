@@ -1,0 +1,77 @@
+import { civilToUtcDate, toCivilString, utcDateToCivil } from "@/lib/civil-date";
+import type { DbClient } from "@/lib/server/db-client";
+import { prisma } from "@/lib/server/prisma";
+import type { AgreementContract } from "../../models/agreement.schema";
+
+export interface NewAmountEntry {
+    agreementId: number;
+    /** Variação (delta) em centavos; o valor vigente é a soma das linhas. */
+    delta: number;
+    effectiveAt: Date;
+    reason: string;
+}
+
+export interface NewRuleVersion {
+    agreementId: number;
+    /** Dia civil em que passa a valer. */
+    effectiveFrom: string;
+    dueDay: number;
+    dueMonth: number | null;
+    closingDay: number | null;
+    closingMonth: number | null;
+}
+
+/**
+ * O contrato não sabe quem o usa: quem chama já leu a conta pelo dono, no próprio contexto, e
+ * grava na mesma transação em que leu.
+ */
+export class AgreementPrismaRepository {
+    constructor(private readonly db: DbClient = prisma) {}
+
+    findContract = async (balanceId: number, contextId: number): Promise<AgreementContract | null> => {
+        const agreement = await this.db.agreement.findFirst({
+            where: { balanceId, balance: { contextId } },
+            include: {
+                rules: { orderBy: { effectiveFrom: "asc" } },
+                amountEntries: { orderBy: { effectiveAt: "asc" } },
+            },
+        });
+        if (!agreement) return null;
+
+        return {
+            balanceId,
+            frequency: agreement.frequency,
+            interval: agreement.interval,
+            startsAt: utcDateToCivil(agreement.startsAt),
+            endsAt: agreement.endsAt ? utcDateToCivil(agreement.endsAt) : null,
+            rules: agreement.rules.map((rule) => ({
+                id: rule.id,
+                dueDay: rule.dueDay,
+                dueMonth: rule.dueMonth,
+                closingDay: rule.closingDay,
+                closingMonth: rule.closingMonth,
+                effectiveFrom: utcDateToCivil(rule.effectiveFrom),
+            })),
+            amountEntries: agreement.amountEntries.map((entry) => ({
+                amount: entry.amount,
+                effectiveAt: toCivilString(entry.effectiveAt),
+            })),
+        };
+    };
+
+    addAmountEntry = async ({ agreementId, delta, effectiveAt, reason }: NewAmountEntry): Promise<void> => {
+        await this.db.agreementAmountEntry.create({
+            data: { agreementId, amount: delta, effectiveAt, reason },
+        });
+    };
+
+    /** Uma regra por (contrato, dia de vigência): no mesmo dia, atualiza (DIR-DB-018). */
+    saveRule = async ({ agreementId, effectiveFrom, ...days }: NewRuleVersion): Promise<void> => {
+        const day = civilToUtcDate(effectiveFrom);
+        await this.db.cycleRule.upsert({
+            where: { agreementId_effectiveFrom: { agreementId, effectiveFrom: day } },
+            create: { agreementId, effectiveFrom: day, ...days },
+            update: days,
+        });
+    };
+}

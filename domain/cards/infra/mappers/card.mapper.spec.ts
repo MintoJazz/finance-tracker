@@ -16,13 +16,6 @@ const isoUtc = (n: number) => {
     );
 };
 
-// O cálculo de vigência é de `agreements` e tem spec lá; aqui vale o que o mapper faz com ele
-const ledger = {
-    sumEffectiveAmount: () => 100000,
-    hasEntriesAfter: () => false,
-    resolveEffectiveRule: <T>(rules: T[]) => rules[1],
-};
-
 function card(): CardRow {
     return {
         id: 1,
@@ -48,7 +41,7 @@ function card(): CardRow {
 
 describe("CardMapper respeita a vigência", () => {
     it("limite e ciclo ignoram ajustes com vigência futura", () => {
-        const details = toCardDetails(card(), -20000, ledger);
+        const details = toCardDetails(card(), -20000);
         assert.equal(details.limit, 100000);
         assert.equal(details.usedLimit, 20000);
         assert.equal(details.availableLimit, 80000);
@@ -57,13 +50,13 @@ describe("CardMapper respeita a vigência", () => {
     });
 
     it("o resumo da listagem segue a mesma regra", () => {
-        const summary = toCardSummary(card(), 0, ledger);
+        const summary = toCardSummary(card(), 0);
         assert.equal(summary.limit, 100000);
         assert.equal(summary.closingDay, 3);
     });
 
     it("pagamento acima da dívida não vira limite extra", () => {
-        const summary = toCardSummary(card(), 5000, ledger);
+        const summary = toCardSummary(card(), 5000);
         assert.equal(summary.usedLimit, 0);
         assert.equal(summary.availableLimit, 100000);
     });

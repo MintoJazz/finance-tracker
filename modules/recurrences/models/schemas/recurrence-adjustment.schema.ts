@@ -1,11 +1,11 @@
 import {
     AmountAdjustmentBaseSchema,
     AmountAdjustmentSchema,
-} from "@/modules/agreements/models/amount-adjustment.schema";
+} from "@/domain/agreements/models/amount-adjustment.schema";
 import {
     EffectiveFromBaseSchema,
     refineEffectiveFrom,
-} from "@/modules/agreements/models/effective-from.schema";
+} from "@/domain/agreements/models/effective-from.schema";
 import {
     RecurrenceDeadlinesBaseSchema,
     RecurrenceDeadlinesSchema,
@@ -33,7 +33,7 @@ export const RecurrenceDeadlinesAdjustmentDetailsSchema = RecurrenceDeadlinesSch
 /** Ajuste do valor esperado da recorrência -> novo AgreementAmountEntry. */
 export const RecurrenceAmountAdjustmentSchema = AmountAdjustmentSchema;
 export const RecurrenceAmountAdjustmentBaseSchema = AmountAdjustmentBaseSchema;
-export type { AmountAdjustmentValues as RecurrenceAmountAdjustmentValues } from "@/modules/agreements/models/amount-adjustment.schema";
+export type { AmountAdjustmentValues as RecurrenceAmountAdjustmentValues } from "@/domain/agreements/models/amount-adjustment.schema";
 
 const RecurrenceIdSchema = z.number().int().positive("ID da recorrência inválido");
 

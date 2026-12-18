@@ -8,7 +8,7 @@ import type { EntityOption } from "@/types/entity.types";
 import { cardBalance } from "../../core/card-limit";
 import type { CardDetails } from "../../models/card-details.schema";
 import type { CardSummary } from "../../models/card.schema";
-import type { AgreementLedger } from "@/types/agreement-ledger.types";
+import { resolveEffectiveRule, sumEffectiveAmount } from "@/domain/agreements/core/agreement-ledger";
 
 export type CardRow = PrismaBalance & {
     appearance: { icon: string | null; color: string | null } | null;
@@ -31,10 +31,11 @@ export function toCardOption(raw: Pick<CardRow, "id" | "name" | "appearance">): 
 }
 
 /** @param netAmount soma dos lançamentos com sinal. */
-export function toCardSummary(card: CardRow, netAmount: number, ledger: AgreementLedger): CardSummary {
+export function toCardSummary(card: CardRow, netAmount: number): CardSummary {
     // Só o que já está em vigência hoje: ajustes futuros de limite e de prazo ainda não valem
-    const limit = ledger.sumEffectiveAmount(card.agreement?.amountEntries ?? []);
-    const currentRule = ledger.resolveEffectiveRule(card.agreement?.rules ?? []);
+    const today = new Date();
+    const limit = sumEffectiveAmount(card.agreement?.amountEntries ?? [], today);
+    const currentRule = resolveEffectiveRule(card.agreement?.rules ?? [], today);
 
     return {
         ...toCardOption(card),
@@ -47,9 +48,9 @@ export function toCardSummary(card: CardRow, netAmount: number, ledger: Agreemen
     };
 }
 
-export function toCardDetails(card: CardRow, netAmount: number, ledger: AgreementLedger): CardDetails {
+export function toCardDetails(card: CardRow, netAmount: number): CardDetails {
     return {
-        ...toCardSummary(card, netAmount, ledger),
+        ...toCardSummary(card, netAmount),
         createdAt: card.agreement?.createdAt ?? card.createdAt,
     };
 }

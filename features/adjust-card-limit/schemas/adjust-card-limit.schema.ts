@@ -2,8 +2,8 @@ import type z from "zod";
 import {
     AmountAdjustmentBaseSchema,
     AmountAdjustmentSchema,
-} from "@/modules/agreements/models/amount-adjustment.schema";
-import { refineEffectiveFrom } from "@/modules/agreements/models/effective-from.schema";
+} from "@/domain/agreements/models/amount-adjustment.schema";
+import { refineEffectiveFrom } from "@/domain/agreements/models/effective-from.schema";
 import { idSchema } from "@/lib/schemas/id.schema";
 
 /** Ajuste do limite do cartão -> novo AgreementAmountEntry. */

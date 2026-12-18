@@ -1,6 +1,8 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { EffectiveFromValues } from "@/modules/agreements/models/effective-from.schema";
+import type { EffectiveFromValues } from "@/domain/agreements/models/effective-from.schema";
+import { DomainError } from "@/lib/domain-error";
+import { legacyCycleEndOf } from "./legacy-cycle-end";
 import { failure, success, type Result } from "@/types/result.types";
 import type {
     AdjustableBalanceType,
@@ -11,9 +13,9 @@ import {
     AgreementAdjustmentPolicy,
     type AdjustmentScope,
 } from "../policies/agreement-adjustment.policy";
-import { hasEntriesAfter, toAmountDelta } from "../services/agreement-ledger";
+import { hasEntriesAfter, toAmountDelta } from "@/domain/agreements/core/agreement-ledger";
 import { civilToLocalNoon, toCivilString } from "@/lib/civil-date";
-import { resolveEffectiveDate } from "../services/effective-date.resolver";
+import { resolveEffectiveDate } from "@/domain/agreements/core/effective-date";
 
 export const SCOPE_BALANCE_TYPES: Record<AdjustmentScope, AdjustableBalanceType[]> = {
     CARD: ["CREDIT"],
@@ -98,8 +100,8 @@ export class AdjustAgreementAmountUseCase {
                     mode: data.effectiveMode,
                     effectiveFrom: data.effectiveFrom,
                     today,
-                    agreement,
                     rules: agreement.rules,
+                    cycleEndOf: legacyCycleEndOf(agreement),
                 });
 
                 // "Agora" grava o instante; datas futuras usam meio-dia local (não viram o dia)
@@ -142,7 +144,7 @@ export class AdjustAgreementAmountUseCase {
 
             return success(result);
         } catch (err) {
-            if (err instanceof AgreementAdjustmentDomainError) {
+            if (err instanceof DomainError) {
                 return failure(err.message);
             }
             console.error("[AdjustAgreementAmountUseCase] Falha crítica:", err);

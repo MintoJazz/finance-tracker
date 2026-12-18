@@ -17,7 +17,7 @@ import { CategoryMapper } from "@/modules/categories/infra/mappers/category.mapp
 import {
     resolveDisplayAmount,
     resolveEffectiveRule,
-} from "@/modules/agreements/application/services/agreement-ledger";
+} from "@/domain/agreements/core/agreement-ledger";
 import { RecurrenceScheduleCalculator } from "@/modules/recurrences/application/services/recurrence-schedule.calculator";
 
 export type PrismaRecurrenceRecord = PrismaBalance & {

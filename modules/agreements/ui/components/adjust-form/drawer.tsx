@@ -13,7 +13,7 @@ import {
     WizardDrawerLayout,
     type WizardStep,
 } from "@/components/wizard";
-import { EffectiveFromSchema } from "@/modules/agreements/models/effective-from.schema";
+import { EffectiveFromSchema } from "@/domain/agreements/models/effective-from.schema";
 import { effectiveFromFields } from "../effective-from-field";
 import type { AdjustFormProps } from "./types";
 

@@ -1,42 +1,25 @@
-import type { CycleRuleRecord } from "@/domain/cycles/core/cycle.types";
-import type { CycleFrequency } from "@/prisma/generated/prisma/client";
-import { CycleEngineRegistry } from "@/domain/cycles/core/cycle-engine.registry";
-import type { EffectiveMode } from "@/modules/agreements/models/effective-from.schema";
-import { AgreementAdjustmentDomainError } from "../policies/agreement-adjustment.policy";
-import { resolveEffectiveRule } from "./agreement-ledger";
-import {
-    addCivilDays,
-    civilToLocalMidnight,
-    toCivilString,
-    utcDateToCivil,
-} from "@/lib/civil-date";
+import { addCivilDays, toCivilString } from "@/lib/civil-date";
+import { DomainError } from "@/lib/domain-error";
+import type { EffectiveMode } from "../models/effective-from.schema";
+import { resolveEffectiveRule, type EffectiveRule } from "./agreement-ledger";
 
-export interface EffectiveDateAgreement {
-    frequency: CycleFrequency;
-    interval: number;
-    startsAt: Date;
-    endsAt: Date | null;
-}
-
-export interface ResolveEffectiveDateParams {
+export interface ResolveEffectiveDateParams<R extends EffectiveRule> {
     mode: EffectiveMode;
     /** YYYY-MM-DD; obrigatório quando `mode` é DATE. */
     effectiveFrom?: string | null;
     today: Date;
-    agreement: EffectiveDateAgreement;
-    rules: CycleRuleRecord[];
+    rules: R[];
+    /** Último dia do ciclo que contém `day`, pela regra dada. É do motor de ciclos, que o chamador liga. */
+    cycleEndOf: (rule: R, day: string) => string;
 }
-
-/** Converte coluna `@db.Date` (UTC) em meia-noite local, que é o que o motor de ciclos espera. */
-const dbDateToLocal = (date: Date) => civilToLocalMidnight(utcDateToCivil(date));
 
 /**
  * Resolve "quando começa a valer" em um dia civil concreto (YYYY-MM-DD):
  * - NOW: hoje
  * - DATE: a data informada (nunca no passado)
- * - NEXT_CYCLE: o dia seguinte ao fim do ciclo vigente (pelo motor de ciclos)
+ * - NEXT_CYCLE: o dia seguinte ao fim do ciclo vigente
  */
-export function resolveEffectiveDate(params: ResolveEffectiveDateParams): string {
+export function resolveEffectiveDate<R extends EffectiveRule>(params: ResolveEffectiveDateParams<R>): string {
     const todayCivil = toCivilString(params.today);
 
     switch (params.mode) {
@@ -45,16 +28,10 @@ export function resolveEffectiveDate(params: ResolveEffectiveDateParams): string
 
         case "DATE": {
             if (!params.effectiveFrom) {
-                throw new AgreementAdjustmentDomainError(
-                    "Informe a data em que o ajuste começa a valer.",
-                    "DATE_REQUIRED"
-                );
+                throw new DomainError("Informe a data em que o ajuste começa a valer.");
             }
             if (params.effectiveFrom < todayCivil) {
-                throw new AgreementAdjustmentDomainError(
-                    "A data de vigência não pode estar no passado.",
-                    "DATE_IN_PAST"
-                );
+                throw new DomainError("A data de vigência não pode estar no passado.");
             }
             return params.effectiveFrom;
         }
@@ -62,27 +39,9 @@ export function resolveEffectiveDate(params: ResolveEffectiveDateParams): string
         case "NEXT_CYCLE": {
             const activeRule = resolveEffectiveRule(params.rules, params.today);
             if (!activeRule) {
-                throw new AgreementAdjustmentDomainError(
-                    "Não há regra de ciclo para calcular o próximo ciclo.",
-                    "NO_CYCLE_RULE"
-                );
+                throw new DomainError("Não há regra de ciclo para calcular o próximo ciclo.");
             }
-
-            const geometry = CycleEngineRegistry.getStrategy(
-                params.agreement.frequency
-            ).resolveGeometryForDate(
-                civilToLocalMidnight(todayCivil),
-                {
-                    ...params.agreement,
-                    startsAt: dbDateToLocal(params.agreement.startsAt),
-                    endsAt: params.agreement.endsAt
-                        ? dbDateToLocal(params.agreement.endsAt)
-                        : null,
-                },
-                { ...activeRule, effectiveFrom: dbDateToLocal(activeRule.effectiveFrom) }
-            );
-
-            return addCivilDays(toCivilString(geometry.endsAt), 1);
+            return addCivilDays(params.cycleEndOf(activeRule, todayCivil), 1);
         }
     }
 }

@@ -5,7 +5,6 @@ import type { EntityOption } from "@/types/entity.types";
 import type { Page, PageRequest } from "@/types/pagination.types";
 import type { CardDetails } from "../../models/card-details.schema";
 import type { CardSummary } from "../../models/card.schema";
-import type { AgreementLedger } from "@/types/agreement-ledger.types";
 import { toCardDetails, toCardOption, toCardSummary, type CardRow } from "../mappers/card.mapper";
 
 /** Soma dos lançamentos por conta, com sinal. É de `movements`; a factory liga (DIR-ARQ-024). */
@@ -33,7 +32,6 @@ const orderBy = [{ name: "asc" as const }, { id: "asc" as const }];
 export class CardPrismaQueries {
     constructor(
         private readonly sumByBalance: SumByBalance,
-        private readonly ledger: AgreementLedger,
         private readonly db: DbClient = prisma,
     ) {}
 
@@ -98,7 +96,7 @@ export class CardPrismaQueries {
         const row = await this.findRow(id, contextId);
         if (!row) return null;
         const amounts = await this.sumByBalance([row.id]);
-        return toCardDetails(row, amounts.get(row.id) ?? 0, this.ledger);
+        return toCardDetails(row, amounts.get(row.id) ?? 0);
     };
 
     private findRow = (id: number, contextId: number): Promise<CardRow | null> => {
@@ -108,6 +106,6 @@ export class CardPrismaQueries {
     /** Montagem única do resumo: lista, seletor e busca por ID devolvem o mesmo item (DIR-ARQ-015). */
     private hydrate = async (rows: CardRow[]): Promise<CardSummary[]> => {
         const amounts = await this.sumByBalance(rows.map((row) => row.id));
-        return rows.map((row) => toCardSummary(row, amounts.get(row.id) ?? 0, this.ledger));
+        return rows.map((row) => toCardSummary(row, amounts.get(row.id) ?? 0));
     };
 }

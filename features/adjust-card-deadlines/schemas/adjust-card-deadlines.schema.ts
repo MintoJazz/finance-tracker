@@ -1,7 +1,7 @@
 import type z from "zod";
 import { CardFormSchema } from "@/domain/cards/models/card.schema";
 import { idSchema } from "@/lib/schemas/id.schema";
-import { EffectiveFromBaseSchema, refineEffectiveFrom } from "@/modules/agreements/models/effective-from.schema";
+import { EffectiveFromBaseSchema, refineEffectiveFrom } from "@/domain/agreements/models/effective-from.schema";
 
 /** Cartão é sempre mensal: fechamento e vencimento são obrigatórios (1–31). */
 export const CardDeadlinesDetailsSchema = CardFormSchema.pick({ closingDay: true, dueDay: true });

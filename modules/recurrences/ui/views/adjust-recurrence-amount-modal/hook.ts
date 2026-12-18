@@ -2,8 +2,8 @@
 
 import { useCallback, useMemo } from "react";
 import { useRouteFormModal } from "@/hooks/use-route-form-modal";
-import { AmountAdjustmentDetailsSchema } from "@/modules/agreements/models/amount-adjustment.schema";
-import { DEFAULT_EFFECTIVE_FROM } from "@/modules/agreements/models/effective-from.schema";
+import { AmountAdjustmentDetailsSchema } from "@/domain/agreements/models/amount-adjustment.schema";
+import { DEFAULT_EFFECTIVE_FROM } from "@/domain/agreements/core/effective-from.defaults";
 import {
     RecurrenceAmountAdjustmentSchema,
     type RecurrenceAmountAdjustmentValues,
