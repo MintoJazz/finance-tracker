@@ -193,9 +193,18 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 
 ### [DEC-021] Vínculos de conta: UI de `movements` usada por outros domínios
 
-- **Status:** decidida (12/2026)
+- **Status:** substituída pela `DEC-022`
 - **Responsável:** eu
 - **Pergunta:** `domain/cycles/ui` desenha as contas ligadas com os componentes de `movements` (`DIR-FE-024`), mas a `DIR-ARQ-018` só permite `import type` de `models/` entre domínios.
 - **Decisão:** `domain/*/ui` pode importar `domain/movements/ui/components/account-links`. O contrato (`AccountLink`) vai para `types/`. Descartadas: mover para `components/` (leva vocabulário de domínio para um global, `DIR-FE-031`) e passar o desenho por props desde a feature.
 - **Por quê:** o vínculo tem um desenho só e um dono; a exceção é de um diretório, só de UI por props.
 - **Impacto:** `DIR-ARQ-018`, `movements`, `cycles`.
+
+### [DEC-022] Pasta pública `ui/references/` para referências entre domínios
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** o caso da `DEC-021` pode se repetir: um domínio desenha uma referência a um conceito de outro. Abrir uma exceção por caso ou definir uma fronteira?
+- **Decisão:** cada domínio pode ter `ui/references/`, que `domain/*/ui` de outros domínios importa. Entram só peças que mostram uma referência a um conceito do dono, por props, com o contrato em `types/`. Infra e `core` seguem fechados. `account-links` passa a morar em `domain/movements/ui/references/`. Descartada: manter a lista de exceções por diretório.
+- **Por quê:** a fronteira fica visível no caminho do arquivo e a regra não muda a cada caso.
+- **Impacto:** `DIR-ARQ-018`, `DIR-FE-027`, `check:rules`, `movements`, `cycles`.

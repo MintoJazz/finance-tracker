@@ -6,7 +6,7 @@ import { StatusPill } from "@/components/status-pill";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
 import type { Action } from "@/types/actions.types";
-import { AccountLinkDetails, AccountLinks } from "../components/account-links";
+import { AccountLinkDetails, AccountLinks } from "../references/account-links";
 import { StatementItemAvatar } from "../components/statement-item-avatar";
 import { resolveAmountAppearance } from "../themes/statement-item";
 

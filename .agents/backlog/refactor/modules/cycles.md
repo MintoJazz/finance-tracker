@@ -179,5 +179,5 @@ A migração quase não reduziu arquivos tocados. O ganho está em `cycles` não
 
 ### Ajustes propostos (nenhum aplicado; aguardam aprovação)
 
-1. `DIR-FE-027`: dizer se telas legadas contam como "segundo uso".
+1. `DIR-FE-027`: dizer se telas legadas contam como "segundo uso". **[aplicado: contam]**
 2. `plan.md`: módulo só de domínio marca as etapas 4 e 5 como "não se aplica" já no mapa.

@@ -4,7 +4,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { STATUS_TEXT_TONE_CLASSES } from "@/components/status-pill";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import { AccountLinksInline } from "@/domain/movements/ui/components/account-links/inline";
+import { AccountLinksInline } from "@/domain/movements/ui/references/account-links/inline";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleSettlementLabels } from "../../themes/cycle-status";
 import { CycleAmounts } from "../cycle-list/amounts";

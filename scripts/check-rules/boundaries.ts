@@ -61,8 +61,8 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     violates: imports(({ target, typeOnly }, file) => {
       const other = /^domain\/([^/]+)/.exec(target)?.[1];
       if (!other || other === file.path.split("/")[1]) return false;
-      // DEC-021: o desenho dos vínculos de conta é de `movements` e outros domínios o usam
-      if (/^domain\/[^/]+\/ui\//.test(file.path) && /^domain\/movements\/ui\/components\/account-links(\/|$)/.test(target)) return false;
+      // DEC-022: `ui/references/` é a pasta pública de um domínio para a UI dos outros
+      if (/^domain\/[^/]+\/ui\//.test(file.path) && /^domain\/[^/]+\/ui\/references(\/|$)/.test(target)) return false;
       return !(typeOnly && /^domain\/[^/]+\/models(\/|$)/.test(target));
     }),
   },
@@ -269,10 +269,10 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-025",
     id: "layer-direction",
     description: "`components/` importa `blocks/` ou `view/`, ou `blocks/` importa `view/`",
-    include: ["{features/*,domain/*/ui}/{components,blocks}/**/*.{ts,tsx}"],
+    include: ["{features/*,domain/*/ui}/{components,blocks}/**/*.{ts,tsx}", "domain/*/ui/references/**/*.{ts,tsx}"],
     exclude: SPECS_AND_STORIES,
     violates: imports(({ target }, file) => {
-      const isComponent = /^(features\/[^/]+|domain\/[^/]+\/ui)\/components\//.test(file.path);
+      const isComponent = /^(features\/[^/]+\/components|domain\/[^/]+\/ui\/(components|references))\//.test(file.path);
       return UI_VIEW.test(target) || (isComponent && UI_BLOCKS.test(target));
     }),
   },
@@ -280,7 +280,7 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-026",
     id: "component-with-data",
     description: "`components/` importa Server Action, hook de feature ou `lib/server`",
-    include: ["{features/*,domain/*/ui}/components/**/*.{ts,tsx}"],
+    include: ["{features/*,domain/*/ui}/components/**/*.{ts,tsx}", "domain/*/ui/references/**/*.{ts,tsx}"],
     exclude: SPECS_AND_STORIES,
     violates: importsAny(FEATURE_ACTIONS, FEATURE_HOOKS, SERVER),
   },
