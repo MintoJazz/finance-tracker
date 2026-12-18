@@ -23,6 +23,7 @@ Leia antes de começar, nesta ordem:
 - **Dentro:** tudo em `modules/<módulo>/`, as rotas do módulo em `app/`, os casos de seed do módulo e os imports de outros lugares que apontam para ele (passam a apontar para as portas novas).
 - **Fora:** migrar outro módulo; mudar regra de negócio; mudar comportamento visível além do que os itens de "Dívida legada a fechar" exigem; corrigir o lint pré-existente fora dos arquivos tocados.
 - Quando o código novo precisar de algo que ainda está em outro módulo legado, registre a aresta na allowlist de `check:rules` (`DIR-ARQ-023`) e anote no arquivo do módulo. Não migre o outro módulo para resolver.
+- **`operations` está congelado** (`DEC-023`, `.agents/backlog/operations/README.md`). Em `modules/operations/**`, só ajuste mecânico exigido por esta migração (troca de import, ligação na factory legada), registrado no arquivo do módulo. Não mude o que `operations` consome (contratos, actions, queries); se for inevitável, mantenha o contrato antigo vivo. Qualquer outra necessidade que toque `operations` (passo do assistente, peça que só ele usaria, leitura de opções, regra que ele aplica) vira item em `.agents/backlog/operations/inbox.md`, no formato do `README.md` de lá, e não é implementada.
 
 ## Como trabalhar
 - **Uma etapa por vez, um ou mais commits por etapa.** Movimentos puros de arquivo (`git mv`, sem mudar conteúdo) em commits próprios, separados dos commits que mudam código, para preservar histórico e `blame`.
@@ -51,6 +52,7 @@ Produza, e salve numa seção "Mapa de destino" em `modules/<módulo>.md`:
   Se alguma linha tiver "sim" na última coluna, a etapa para no checkpoint com uma decisão a tomar (`decisions.md`).
 - **Casos de seed:** módulo(s) de seed do módulo, os estados de tela que cobrem (vazio, arquivado, casos de borda) e as fixtures do perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`).
 - **Dívida legada:** em qual etapa cada item será fechado.
+- **Preparação para `operations`:** o que `modules/operations` usa deste módulo e o ajuste mecânico que a migração exige lá; se a escrita do domínio roda dentro de uma transação aberta por outro (`bind*Repository(tx)`); quais peças de escolha e de formulário que o dono já usa ficam em `domain/<entidade>/ui`; quais regras puras uma operação vai precisar ficam em `domain/<entidade>/core`; e os itens que esta migração registra em `.agents/backlog/operations/inbox.md`.
 - **Dúvidas:** tudo que as regras não decidem.
 
 **Pare aqui e espere aprovação do mapa antes de mover qualquer arquivo.**

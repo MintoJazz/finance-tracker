@@ -1,7 +1,7 @@
 # Migração: `space`
 
 - **Status:** parcial na fase 0
-- **Ordem:** a definir (fase 0)
+- **Ordem:** 10
 - **Depende de:** fase 0 (acesso ao espaço em `domain/space`)
 
 ## Destino previsto

@@ -1,8 +1,10 @@
 # Migração: `operations`
 
-- **Status:** não iniciado
+- **Status:** fora da pipeline; trilha de redesenho em [`../../operations/`](../../operations/README.md) (`DEC-023`)
 - **Ordem:** último
 - **Depende de:** todos os módulos que ele escreve ou lê
+
+> Este arquivo guarda a dívida legada do módulo, que continua valendo como insumo do redesenho. O plano, as perguntas de desenho e a inbox estão em `.agents/backlog/operations/`. Até o redesenho, `modules/operations/**` só recebe ajuste mecânico (`operations/README.md`, "Congelamento").
 
 ## Destino previsto
 
@@ -84,4 +86,4 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 Movidos na migração de `cycles` (só o seletor de fatura usa): `get-card-invoice-options` (use case e action) e o make na `operation-options.factory.ts`.
 
 - [ ] `DIR-FE-008`: validação manual em `get-card-invoice-options.action.ts`
-- Ver a tarefa do seletor de ciclos padrão em `cycles.md`.
+- O seletor de fatura está em `../../operations/inbox.md` (`OPS-001`).

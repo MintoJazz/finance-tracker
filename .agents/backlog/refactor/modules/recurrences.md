@@ -1,8 +1,8 @@
 # Migração: `recurrences`
 
 - **Status:** não iniciado
-- **Ordem:** a definir (fase 0)
-- **Depende de:** a definir pelo grafo de imports (fase 0)
+- **Ordem:** 7
+- **Depende de:** `agreements` e `categories`; `space` e `auth` (legados, até o fim); UI: `entity-picker` de `operations`
 
 ## Destino previsto
 
@@ -18,6 +18,15 @@
 - [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+
+## Regra de baixa (`DEC-024`, `DIR-DB-050`)
+
+Depende da regra existir em `domain/agreements` (migração de `agreements`).
+
+- [ ] Cartão padrão por recorrência, declarado na regra (destino `CREDIT`), sem `TRANSFER` antecipado.
+- [ ] Ponto f da `DEC-024`: quem grava o fato de cada ciclo no cartão quando ele acontece, e com qual `EntryType`.
+- [ ] Ponto a da `DEC-024`: decidido que as recorrências futuras aparecem como previstas no cartão, calculadas na leitura e nunca gravadas (sem `EntryType` novo; a agregação da fatura não muda). Em aberto: onde a leitura é calculada, o contrato e como a tela mostra previstos e lançamentos.
+- [ ] Repasse e reembolso automáticos de recorrências compartilhadas seguem a `DIR-DB-051`; a escrita entre contextos está em `operations/inbox.md` (`OPS-006`).
 
 ## Dívida legada a fechar
 

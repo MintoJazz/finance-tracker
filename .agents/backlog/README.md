@@ -9,6 +9,7 @@ O trabalho pendente do projeto é, principalmente, a refatoração para a estrut
 - **`refactor/phase-0.md`**: checklist da fundação (regras, bugs, primitivas, capacidades transversais, ferramentas, seed, legado global).
 - **`refactor/modules/<módulo>.md`**: destino previsto, checklist da pipeline, dívida legada a fechar e notas de cada módulo.
 - **`refactor/seed-restructure.prompt.md`**: prompt para reestruturar o seed no padrão `DIR-SEED` (item da fase 0).
+- **`operations/`**: trilha de redesenho de `operations`, fora da pipeline (`DEC-023`). Premissa, regras de congelamento, plano, arquitetura atual, perguntas de desenho, cenários-guia e a inbox de tudo o que toca `operations`. Comece pelo `README.md` de lá.
 - **`decisions.md`**: decisões de arquitetura e modelagem, com opções, escolha e impacto nas regras.
 - **`bugs.md`**: bugs e vulnerabilidades. Os que bloqueiam a refatoração também aparecem na fase 0.
 

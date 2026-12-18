@@ -208,3 +208,35 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** cada domínio pode ter `ui/references/`, que `domain/*/ui` de outros domínios importa. Entram só peças que mostram uma referência a um conceito do dono, por props, com o contrato em `types/`. Infra e `core` seguem fechados. `account-links` passa a morar em `domain/movements/ui/references/`. Descartada: manter a lista de exceções por diretório.
 - **Por quê:** a fronteira fica visível no caminho do arquivo e a regra não muda a cada caso.
 - **Impacto:** `DIR-ARQ-018`, `DIR-FE-027`, `check:rules`, `movements`, `cycles`.
+
+### [DEC-023] `operations` sai da pipeline e vira trilha de redesenho, com congelamento
+
+- **Status:** decidida (12/2026)
+- **Responsável:** eu
+- **Pergunta:** `operations` pode seguir a pipeline de migração como os outros módulos? E o que fazer, até lá, com o trabalho de outros módulos que toca nele (ex.: o seletor de fatura)?
+- **Decisão:** Não segue a pipeline. Uma operação é uma ação universal, aberta de qualquer tela, cujo formato sai das intenções escolhidas e que pode tocar qualquer domínio; isso pede um redesenho (contrato de intenção, escopo do motor, escrita dos domínios na transação, operações em mais de um espaço, estrutura do hospedeiro) antes de qualquer migração. A trilha fica em `.agents/backlog/operations/`. Até o redesenho, `modules/operations/**` só recebe ajuste mecânico exigido por outras migrações, e tudo o que tocar `operations` vira item em `operations/inbox.md`, inclusive o seletor de fatura (`OPS-001`), cuja tarefa em `cycles` foi suspensa. Descartada: migrar pela pipeline e redesenhar depois (o mapa da etapa 1 congelaria a estrutura atual com outros nomes).
+- **Por quê:** Nas conversas de 18/12/2026, cada tentativa de encaixar `operations` na estrutura (feature única, intenções como pastas, declarações no domínio) recriou um módulo escondido em algum lugar. O desenho precisa de cenários-guia e decisões próprias, e não pode nascer de mudanças pontuais feitas por outros módulos.
+- **Impacto:** `refactor/plan.md` (ordem e checkpoint), `refactor/module-migration.prompt.md` (escopo e preparação), `refactor/tracker.md`, `refactor/modules/operations.md`, `refactor/modules/cycles.md` (tarefa do seletor suspensa).
+
+### [DEC-024] Regra de baixa: destino declarado da baixa de uma obrigação
+
+- **Status:** direção decidida (18/12/2026) em `DIR-DB-050` e `DIR-DB-051`. Os pontos abertos abaixo precisam de decisão antes da etapa 3 de `agreements`.
+- **Responsável:** eu
+- **Pergunta:** como declarar, na obrigação, quem extingue o ciclo (carteira, fatura de cartão, cobrança de outro contexto), em vez de reconstruir esse vínculo por lançamento?
+- **Problema de origem:**
+  1. O vínculo cartão ↔ parcelamento é gravado como N `TRANSFER` na criação (`DIR-DB-022`). O cartão e o tipo (em fatura × mês a mês) são deduzidos desses lançamentos, e o mecanismo não serve a uma recorrência com cartão padrão.
+  2. Repasse e reembolso exigem baixa manual (`CLAIM_PAYMENT`/`CLAIM_RECEIPT`), e deveria ser opcional.
+- **Decidido:**
+  1. **Forma:** tabela satélite de `Agreement` (dono `agreementId`, destino `Balance`, modo `AUTO`/`MANUAL`, versão imutável por `effectiveFrom`). Descartadas: coluna ou autorreferência em `Balance` (`parentId` já tem dois sentidos) e tabela satélite de `Balance` (aceitaria regra em carteira ou categoria). O destino é `Balance`, e não `Agreement`, porque pode ser uma carteira.
+  2. **Semântica:** a regra é intenção para os ciclos futuros; o razão é o fato de cada ciclo. Cada leitura tem uma fonte só (`DIR-DB-050`).
+  3. **Materialização:** parcelamentos mantêm os N `TRANSFER` antecipados, com a invariante "`TRANSFER` em aberto aponta para o destino vigente" e a troca de cartão atômica (regra + `TRANSFER`); recorrências não antecipam.
+  4. **`AUTO` é vínculo, não pagamento:** no mesmo contexto é derivado (`DIR-DB-046`); entre contextos é a baixa do credor gravada na mesma transação do pagamento do devedor. Nunca pela passagem do tempo (`DIR-DB-051`).
+  5. **Projeção de recorrências no cartão (ponto a, em parte):** a projeção é importante (sem ela, a fatura futura mostra parcelas e esconde assinaturas, e o total previsto sai menor do que vai ser). Ela é **calculada na leitura e nunca gravada**: nenhum `Entry` ou `Movement` de previsão e nenhum `EntryType` novo. A agregação da fatura continua só com lançamentos reais; o SQL de `cycles` (`DEC-019`) não muda por causa dela.
+- **Pontos em aberto:**
+  - **a. Como as recorrências aparecem nos cartões:** onde a leitura dos previstos é calculada, com qual contrato e como a tela combina previstos e lançamentos (seção separada, total comprometido, etc.). Hipótese levantada, não decidida: uma leitura em `domain/cycles` que pega os ciclos ainda projetados das obrigações cuja regra aponta para o cartão e os encaixa nas janelas de fatura dele, com o contrato `CycleListItem` (situação `PROJECTED`).
+  - **b. Regra entre contextos:** em qual contexto a regra mora e como o outro lado aceita (mesma lógica do `parentId = NULL` até o aceite, `DIR-DB-043`/`044`).
+  - **c. Migração de dados:** cada parcelamento em fatura existente ganha uma regra a partir dos `TRANSFER` vigentes. Parcelamentos que já trocaram de cartão viram duas versões; definir o `effectiveFrom` da segunda (proposta: a data da primeira parcela em aberto na troca).
+  - **d. Escopo:** a regra entra na migração de `agreements` como etapa extra explícita, ou vira tarefa própria logo depois? A pipeline proíbe mudar regra de negócio dentro de uma migração (`module-migration.prompt.md`, escopo).
+  - **e. Nomes:** nome final da tabela e das colunas.
+  - **f. Recorrência no cartão:** quem grava o fato de cada ciclo quando ele acontece, com quais `EntryType`, e como esse lançamento fica ligado ao ciclo da recorrência (é ele que tira o ciclo da projeção). Hipótese levantada, não decidida: o mesmo par do parcelamento (`ACCRUAL` + `TRANSFER`), um ciclo por vez, quando o ciclo acontece.
+- **Impacto:** `DIR-DB-020` (leitura complementar de previstos ao lado da fatura derivada), `DIR-DB-021`, `DIR-DB-022` (fonte do cartão e do tipo), `DIR-DB-027`, `DIR-DB-044`, `DIR-DB-046`; novas `DIR-DB-050` e `DIR-DB-051`; `refactor/modules/agreements.md`, `installments.md`, `recurrences.md`, `cycles.md` (se a = sim); `operations/inbox.md` (`OPS-006`, `DEC-023`).

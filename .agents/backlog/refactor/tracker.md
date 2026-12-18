@@ -10,11 +10,11 @@ Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir
 | 2 | [`cycles`](modules/cycles.md) | concluído e fechado (retrospectiva escrita) | x | x | x | x | x | x | x | x |
 | 3 | [`movements`](modules/movements.md) | concluído (retrospectiva escrita) | x | x | x | x | x | x | x | x |
 | 4 | [`cards`](modules/cards.md) | concluído (retrospectiva escrita) | x | x | x | x | x | x | x | x |
-| — | [`categories`](modules/categories.md) | não iniciado | | | | | | | | |
-| — | [`agreements`](modules/agreements.md) | não iniciado | | | | | | | | |
-| — | [`recurrences`](modules/recurrences.md) | não iniciado | | | | | | | | |
-| — | [`installments`](modules/installments.md) | não iniciado | | | | | | | | |
-| — | [`space`](modules/space.md) | parcial (fase 0) | | | | | | | | |
-| — | [`auth`](modules/auth.md) | parcial (fase 0) | | | | | | | | |
-| — | [`storage`](modules/storage.md) | não iniciado | | | | | | | | |
-| 12 | [`operations`](modules/operations.md) | não iniciado | | | | | | | | |
+| 5 | [`agreements`](modules/agreements.md) | não iniciado | | | | | | | | |
+| 6 | [`categories`](modules/categories.md) | não iniciado | | | | | | | | |
+| 7 | [`recurrences`](modules/recurrences.md) | não iniciado | | | | | | | | |
+| 8 | [`installments`](modules/installments.md) | não iniciado | | | | | | | | |
+| 9 | [`storage`](modules/storage.md) | não iniciado | | | | | | | | |
+| 10 | [`space`](modules/space.md) | parcial (fase 0) | | | | | | | | |
+| 11 | [`auth`](modules/auth.md) | parcial (fase 0) | | | | | | | | |
+| 12 | [`operations`](modules/operations.md) | fora da pipeline: trilha de redesenho em [`../operations/`](../operations/README.md) (`DEC-023`) | | | | | | | | |

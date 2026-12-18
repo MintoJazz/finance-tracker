@@ -138,3 +138,18 @@ Soft delete, append-only, versões imutáveis e mudanças de estado ao longo do 
 - **Status:** pendente de confirmação
 - **Origem:** Armadilha de `.agents/workflows/connect-mock-to-backend.md` (promovida a regra)
 - **Implementa:** `DIR-DOM-039`
+
+## [DIR-DB-051] Vínculo automático de baixa (modo `AUTO` da regra de baixa)
+
+- **Escopo:** regra de baixa (`DIR-DB-050`), `Entry`, `EntryType` (`TRANSFER`, `CLAIM_PAYMENT`, `CLAIM_RECEIPT`)
+- **Invariante:** `AUTO` não é um pagamento: é o vínculo "quando um lado é pago, o outro também é".
+  - **Mesmo contexto** (cartão padrão de um parcelamento ou de uma recorrência): o vínculo é derivado, sem escrita. O ciclo baixado por `TRANSFER` segue a `DIR-DB-046`: fica `TRANSFERRED` e passa a `PAID` quando o ciclo de destino zera.
+  - **Entre contextos** (repasse, reembolso): o vínculo é uma escrita disparada por evento. Quando o devedor paga (`CLAIM_PAYMENT`, com evidência de caixa), a baixa do lado credor (`CLAIM_RECEIPT`) é gravada na mesma transação, cada lado com a própria `Entry` no próprio contexto.
+  - **`MANUAL`:** nada é vinculado; o credor confirma o recebimento, como no fluxo atual (`DIR-DB-044`).
+- **Gatilho (WHEN):** Ao gravar o pagamento de um ciclo ou de uma cobrança cuja regra de baixa está em `AUTO`.
+- **Ação obrigatória (THEN):** No mesmo contexto, não gravar nada além do fato que já ocorre e deixar a derivação resolver. Entre contextos, gravar a baixa do credor na mesma transação do pagamento do devedor.
+- **Antipadrão (NEVER):** Gravar baixa pela passagem do tempo (job, agendamento ou primeira leitura depois do vencimento); gravar automaticamente o pagamento do devedor; gravar uma `Entry` com `Movements` nos dois contextos; gravar `CLAIM_RECEIPT` em `AUTO` sem um `CLAIM_PAYMENT` real na mesma transação.
+- **Por quê:** O vínculo automático só pode refletir um fato que aconteceu (um pagamento), nunca criar um. Assim o fluxo de caixa (`DIR-DB-030`) continua com evidência, e cada contexto continua dono dos próprios lançamentos.
+- **Verificação:** a implementar com a regra de baixa: teste da derivação no mesmo contexto (`domain/cycles`) e teste de escrita do pagamento entre contextos (no redesenho de `operations`, `OPS-006`). Estado: pendente (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada (não implementada); o contexto em que mora a regra entre contextos está em aberto (`DEC-024`, ponto b)
+- **Origem:** `DEC-024` (12/2026)

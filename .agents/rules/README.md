@@ -169,6 +169,8 @@ Várias regras que continuam valendo foram escritas antes da estrutura nova e ci
 | `DIR-DB-047` | Equalização orçamentária via navegação recursiva em `Balance.parentId` no `CLAIM_RECEIPT` | `database/derived-state.md` |
 | `DIR-DB-048` | Reclassificação de categoria in place restrita a pernas `CATEGORY` | `database/lifecycle.md` |
 | `DIR-DB-049` | Leituras de saldo, ciclo e fatura ignoram estornos e estornados | `database/derived-state.md` |
+| `DIR-DB-050` | Regra de baixa: destino declarado da baixa de uma obrigação | `database/structure.md` |
+| `DIR-DB-051` | Vínculo automático de baixa (modo `AUTO` da regra de baixa) | `database/lifecycle.md` |
 
 ### `DIR-SEED`
 

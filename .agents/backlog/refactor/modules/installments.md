@@ -1,8 +1,8 @@
 # Migração: `installments`
 
 - **Status:** não iniciado
-- **Ordem:** a definir (fase 0)
-- **Depende de:** a definir pelo grafo de imports (fase 0)
+- **Ordem:** 8
+- **Depende de:** `agreements`, `categories` e `recurrences`; `space` e `auth` (legados, até o fim); UI: `entity-picker` de `operations`
 
 ## Destino previsto
 
@@ -18,6 +18,16 @@
 - [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+
+## Regra de baixa (`DEC-024`, `DIR-DB-050`)
+
+Depende da regra existir em `domain/agreements` (migração de `agreements`).
+
+- [ ] O cartão e o tipo (em fatura × mês a mês) passam a vir da regra. Hoje são deduzidos dos `TRANSFER` (`ChangeInstallmentCardUseCase` usa `hasCardTransfer`; `vw_installment_summary` deduz `cardBalanceId`).
+- [ ] Criação em fatura: grava a regra (destino = cartão) e os N `TRANSFER` antecipados na mesma transação.
+- [ ] Troca de cartão: grava a versão nova da regra e refaz os `TRANSFER` das parcelas em aberto, na mesma transação. Hoje `changeCard` faz só a segunda parte.
+- [ ] `vw_installment_summary.cardBalanceId`: decidir se passa a ler a regra ou continua lendo o `TRANSFER` (com a invariante, os dois coincidem).
+- [ ] Specs a ajustar: `installment-prisma.repository.spec.ts`, `change-installment-card.use-case.spec.ts`, `installment-summary.view.spec.ts`.
 
 ## Dívida legada a fechar
 

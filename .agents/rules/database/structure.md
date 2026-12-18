@@ -99,6 +99,21 @@ Entidades e relações do schema.
 - **Status:** confirmada
 - **Origem:** Bloco 4
 - **Implementa:** `DIR-DOM-022`, `DIR-DOM-040`
+- **Alvo (`DEC-024`, `DIR-DB-050`):** o cartão de um parcelamento em fatura passa a ser declarado na regra de baixa. Os `TRANSFER` antecipados continuam e materializam o destino vigente da regra; o tipo (em fatura × mês a mês) deixa de ser deduzido da presença de `TRANSFER`. Implementação na migração de `agreements`.
+
+## [DIR-DB-050] Regra de baixa: destino declarado da baixa de uma obrigação
+
+- **Escopo:** `Agreement`, `Balance`, regra de baixa (tabela satélite de `Agreement`; nome final definido na migração de `agreements`)
+- **Invariante:** O destino padrão da baixa dos ciclos de uma obrigação (o cartão que paga um parcelamento ou uma recorrência, a conta a receber de um repasse ou de um reembolso) é declarado numa tabela satélite de `Agreement`: o dono é o `Agreement` (`agreementId`, que é o id do `Balance` da obrigação), o destino é um `Balance` (`destinationBalanceId`) e o modo é `AUTO` ou `MANUAL` (`DIR-DB-051`). A regra é versionada por `effectiveFrom` (`@@unique([agreementId, effectiveFrom])`), com versões imutáveis, como a `CycleRule` (`DIR-DB-018`).
+  - **Intenção × fato.** A regra é intenção para os ciclos a partir de `effectiveFrom`; o razão continua sendo o fato de cada ciclo. Vêm da regra: o destino padrão, o cartão exibido de uma obrigação, o tipo de um parcelamento (em fatura quando o destino é `CREDIT`) e o padrão dos formulários. Vêm do razão, nunca da regra: restante, situação, pagos, transferidos e fatura fechada (`DIR-DB-045`, `DIR-DB-046`). Regra e razão podem divergir num ciclo (uma recorrência com cartão padrão paga em dinheiro naquele mês), e os dois estão certos.
+  - **Materialização por tipo.** Parcelamento em fatura: mantém os $N$ `TRANSFER` antecipados (`DIR-DB-022`), e todo `TRANSFER` antecipado em aberto aponta para o destino vigente da regra. Recorrência: sem antecipação; o fato de cada ciclo é gravado quando o ciclo acontece.
+- **Gatilho (WHEN):** Ao criar uma obrigação com destino de baixa, trocar o cartão ou o destino de uma obrigação, ou ler qual é o cartão ou destino de uma obrigação.
+- **Ação obrigatória (THEN):** Declarar e alterar o destino só pela regra, gravando uma versão nova. Na troca de cartão de um parcelamento, gravar a versão nova da regra e refazer os `TRANSFER` das parcelas em aberto (estorno e novo `TRANSFER`, `DIR-DB-029`) na mesma transação.
+- **Antipadrão (NEVER):** Guardar o destino em coluna ou autorreferência de `Balance` (`Balance.parentId` já tem dois sentidos, `DIR-DB-010` e `DIR-DB-043`); criar a regra como satélite de `Balance` (aceitaria regra em carteira ou categoria); deduzir o cartão ou o tipo de um parcelamento dos `TRANSFER`; ler a regra para calcular estado passado ou o razão para descobrir o destino padrão; alterar a regra sem refazer os `TRANSFER` em aberto, ou o contrário; gravar previsão de ciclos futuros (`Entry` ou `Movement` de previsão, ou `EntryType` novo) para mostrá-los numa fatura: a projeção é calculada na leitura.
+- **Por quê:** Recorrências com cartão padrão, repasse e reembolso automáticos não cabem no vínculo por `TRANSFER` antecipado, que só existe nos parcelamentos. Uma regra declarada atende a todos, no padrão do projeto (regra declarativa mais derivação, `DIR-DB-018` a `DIR-DB-020`). A redundância que sobra nos parcelamentos (regra e `TRANSFER` futuros apontando para o mesmo cartão) é assumida e vigiada pela invariante e pela escrita atômica.
+- **Verificação:** a implementar na migração de `agreements`: schema (unicidade de `agreementId` + `effectiveFrom`) e `check:db` (todo `TRANSFER` antecipado em aberto de um parcelamento aponta para o destino vigente da regra). Estado: pendente (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada (não implementada)
+- **Origem:** `DEC-024` (12/2026)
 
 ## [DIR-DB-043] Unidade atômica de 6 contas e estrutura de `parentId` em cobranças
 

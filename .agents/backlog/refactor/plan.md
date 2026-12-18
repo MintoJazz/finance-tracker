@@ -41,6 +41,11 @@ O mapa é o ponto mais barato para corrigir o desenho. Antes de aprovar, confira
 - **Comparação entre features:** peças com a mesma composição em duas features (duas listas, dois cards) estão marcadas para virar uma só no domain.
 - **Dados de outro domínio:** todo dado de outro domínio tem dono e ponto de ligação na tabela, e nenhuma pasta nova em `lib/server/` carrega regra de negócio (`DIR-ARQ-024`).
 - **Dúvidas:** cada uma tem uma proposta; aprove, corrija ou decida.
+- **Preparação para `operations`** (`DEC-023`):
+  - nenhuma mudança em `modules/operations/**` além de ajuste mecânico (troca de import, ligação na factory legada); o que tocar `operations` além disso está registrado em `../operations/inbox.md`;
+  - a escrita do domínio pode rodar dentro de uma transação aberta por outro (`bind*Repository(tx)`);
+  - peças de escolha e de formulário que o dono já usa ficam em `domain/*/ui`, só com props;
+  - regras puras que uma operação vai precisar (em qual fatura cai uma data, como ratear um valor) ficam em `domain/*/core`, e não presas a uma tela.
 
 Para módulos fornecedores (`cycles`, `movements`), o grosso do trabalho é a etapa 3: os use cases de leitura viram parte das features de tela que os usam, ou features de capacidade (`DIR-APP-006`).
 
@@ -51,8 +56,63 @@ Para módulos fornecedores (`cycles`, `movements`), o grosso do trabalho é a et
 | 1 | `wallets` | Piloto: simples e já analisado. Depois dele, **retrospectiva e ajuste das regras antes de seguir**. |
 | 2 | `cycles` | Fornecedor: `movements` depende dele; o servidor depende só de `space`. |
 | 3 | `movements` | Fornecedor de leitura (extratos) usado por `wallets`, cartões e ciclos. |
-| 4 a 11 | `cards`, `categories`, `agreements`, `recurrences`, `installments`, `space`, `auth`, `storage` | Ordem a definir pelo grafo real de imports (item da fase 0). |
-| 12 | `operations` | Por último: escreve no ledger e é o mais transversal. |
+| 4 | `cards` | Concluído. |
+| 5 | `agreements` | Fornecedor de `recurrences` e `installments`; `cards` ainda depende dele. Ordem de 5 a 11 definida pelo grafo de imports (abaixo). |
+| 6 | `categories` | Fornecedor de `recurrences` e `installments`. |
+| 7 | `recurrences` | Depende de `agreements` e `categories`. |
+| 8 | `installments` | Depende de `agreements`, `categories` e `recurrences`. |
+| 9 | `storage` | Precisa vir antes de `auth`. |
+| 10 | `space` | O legado inteiro depende dele para acesso. |
+| 11 | `auth` | O legado inteiro depende dele para sessão. |
+| 12 | `operations` | **Fora da pipeline:** trilha de redesenho própria em `../operations/` (`DEC-023`). Por último: escreve no ledger, é o mais transversal e precisa de desenho antes de migrar. |
+
+### Grafo de imports e ordem de 4 a 11
+
+Levantado em 18/12/2026, com a ordem aprovada no mesmo dia: um import por declaração (`import`, `export from`, `import()`), com `import type`, sem specs e mocks. **Servidor** é o import feito por `models/`, `application/` ou `infra/`; **UI** é o feito por `ui/`, o que inclui as actions (e por isso o `SessionHandler` delas).
+
+| Módulo | Usa | Servidor (só tipo) | UI |
+| --- | --- | ---: | ---: |
+| `agreements` | `auth` | 2 (2) | 0 |
+| `agreements` | `space` | 6 (4) | 0 |
+| `auth` | `space` | 8 (1) | 1 |
+| `auth` | `storage` | 7 (0) | 1 |
+| `categories` | `auth` | 10 (10) | 12 |
+| `categories` | `space` | 14 (12) | 0 |
+| `installments` | `agreements` | 2 (0) | 1 |
+| `installments` | `auth` | 10 (10) | 9 |
+| `installments` | `categories` | 13 (2) | 0 |
+| `installments` | `operations` | 0 | 3 |
+| `installments` | `recurrences` | 1 (1) | 5 |
+| `installments` | `space` | 13 (8) | 0 |
+| `operations` | `agreements` | 1 (0) | 0 |
+| `operations` | `auth` | 4 (4) | 2 |
+| `operations` | `categories` | 9 (5) | 5 |
+| `operations` | `space` | 8 (5) | 0 |
+| `recurrences` | `agreements` | 4 (1) | 13 |
+| `recurrences` | `auth` | 9 (9) | 11 |
+| `recurrences` | `categories` | 15 (4) | 6 |
+| `recurrences` | `operations` | 0 | 1 |
+| `recurrences` | `space` | 13 (6) | 0 |
+| `space` | `auth` | 2 (2) | 1 |
+| `storage` | `auth` | 0 | 2 |
+| `storage` | `space` | 3 (0) | 0 |
+
+`cards` já migrou e não tem pasta em `modules/`. Restam arestas do código novo dele para o legado: 20 imports de `agreements` (8 em factories, 12 em hooks, schemas e views) e 1 de `operations/ui` (`features/card-profile/commands/profile.ts`).
+
+| Ordem | Módulo | Usa no servidor (fora `space` e `auth`) | Motivo da posição |
+| --- | --- | --- | --- |
+| 4 | `cards` | concluído | — |
+| 5 | `agreements` | nada | Fornecedor de `recurrences` e `installments`; tira do código de `cards` as 20 arestas para o legado. |
+| 6 | `categories` | nada | Fornecedor de `recurrences` e `installments`. |
+| 7 | `recurrences` | `agreements`, `categories` | — |
+| 8 | `installments` | `agreements`, `categories`, `recurrences` | Usa um tipo e peças do wizard de `recurrences`. |
+| 9 | `storage` | nada | Só `auth` depende dele; precisa vir antes de `auth`. |
+| 10 | `space` | nada | Usa de `auth` só o tipo da sessão. |
+| 11 | `auth` | `storage` (e `space`) | Usa `space` e `storage` no servidor. |
+
+- **Exceção ao critério:** todos usam `space` e `auth`, que ficam no fim por decisão; as arestas para eles continuam na allowlist até lá.
+- **Ciclo `space` × `auth`:** resolvido por `space` primeiro, porque a volta é só de tipo (`auth/models/session.schema`). Na etapa 3 de `space`, esse tipo precisa sair de `modules/auth`.
+- **`operations` não trava a ordem:** ninguém o usa no servidor. Há, porém, 4 imports de UI do `entity-picker` dele em `recurrences` e `installments`; a etapa 1 de `recurrences` precisa decidir o destino da peça, respeitando o congelamento (`DEC-023`).
 
 `space` (acesso ao espaço, em `domain/space`) e `auth` (leitura de sessão) têm uma parte adiantada na fase 0.
 
@@ -63,6 +123,7 @@ Regra completa em `DIR-ARQ-023`.
 - Código legado pode depender do novo, pelas portas públicas (factory, `domain/*/models`, `domain/*/ui`).
 - Código novo só depende do legado por arestas registradas na allowlist de `check:rules`. Cada aresta some quando o módulo de destino migrar, então a allowlist só encolhe.
 - `modules/**` segue as regras gerais mais `.agents/rules/legacy/modules.md`.
+- `modules/operations/**` está congelado até o redesenho: só ajuste mecânico, e o resto vai para `../operations/inbox.md` (`DEC-023`).
 
 ## Retrospectiva do piloto
 

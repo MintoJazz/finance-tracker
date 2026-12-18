@@ -1,7 +1,7 @@
 # Migração: `auth`
 
 - **Status:** parcial na fase 0
-- **Ordem:** a definir (fase 0)
+- **Ordem:** 11
 - **Depende de:** fase 0 (leitura de sessão em `lib/server/`)
 
 ## Destino previsto

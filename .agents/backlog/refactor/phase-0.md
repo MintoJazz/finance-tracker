@@ -42,10 +42,10 @@ Itens marcados **(bloqueia o piloto)** precisam estar prontos antes de começar 
 - [x] Regras de fronteira: `no-restricted-imports` ou `eslint-plugin-boundaries` para `DIR-ARQ-018`, `DIR-ARQ-020`, `DIR-ARQ-022`, `DIR-APP-001`, `DIR-TRP-001`, `DIR-FE-027`, `DIR-FE-028`, como erro nos caminhos novos. _Desvio: implementadas no `check:rules`, não no ESLint (ver "Feedback no editor")._
 - [x] Catraca de arestas de código novo para `modules/**` (`DIR-ARQ-023`), integrada à allowlist de `check:rules`.
 - [x] Vitest: configuração com os aliases do `tsconfig`; `npm test` rodando Vitest para `domain/` e `features/` e `tsx --test` para os specs legados até cada módulo migrar; script `test:integration` separado (`DIR-TEST-003`). _Vitest 4 (o 5 exige `@types/node` 22+)._
-- [ ] Grafo de imports entre módulos (script simples ou `madge`) para definir a ordem dos módulos 4 a 11 em `plan.md`.
+- [x] Grafo de imports entre módulos (script simples ou `madge`) para definir a ordem dos módulos 4 a 11 em `plan.md`. _Tabela e ordem aprovada em `plan.md`._
 - [ ] Lint pré-existente: `npm run lint` tinha 102 erros e 41 avisos, o que faz `npm run verify` falhar. Zerar ou registrar em catraca.
 - [ ] CI: não existe workflow (`.github/` ausente). Opcional, mas sem ele a catraca só roda quando alguém executa `npm run verify`.
-- [ ] `DIR-FE-005`: conferir `node_modules/next/dist/docs/` antes de criar o glob de `default.tsx` ou remover `categories/default.tsx` e os `@modal/{page,[...catchAll]/page}.tsx`.
+- [x] `DIR-FE-005`: conferir `node_modules/next/dist/docs/` antes de criar o glob de `default.tsx` ou remover `categories/default.tsx` e os `@modal/{page,[...catchAll]/page}.tsx`. _Verificado no piloto (`modules/wallets.md`) e em `parallel-routes.md`: `default.tsx` é exigido para slot nomeado e para o `children` implícito, então `categories/default.tsx` fica; `[...catchAll]` retornando `null` é o padrão documentado para fechar modal. O glob em `check:rules` não foi criado._
 
 ## 6. Seed
 

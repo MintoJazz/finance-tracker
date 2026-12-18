@@ -138,12 +138,9 @@ Telas conferidas no navegador pelo usuário: perfil do cartão, seletor de fatur
 - Contratos `CycleAggregator` e `CyclePeriodFinder` declarados em quem consome (`recurrences`, `movements`).
 - `CALENDAR_LOCALE` em `components/ui/calendar`, para fechar a `DIR-FE-017`.
 
-## Tarefa seguinte: seletor de ciclos padrão
+## Seletor de ciclos: suspenso, movido para `operations`
 
-- `domain/cycles/ui/components/cycle-picker/`: escolha única (fatura) ou múltipla (vencimentos) sobre `CycleListItem[]`, com `valueField` (`amount`/`remaining`) e o `HorizonNavigator`. A seleção guarda os ciclos, para a soma valer entre anos.
-- A fatura ganha projeção própria para `CycleListItem`; `CycleOption` e o mapper dele saem.
-- Entra no catálogo da `DIR-FE-022`.
-- Em aberto: "Marcar atrasadas" no ano ou em todos; vigência fora da linha da fatura; "Atrasado" ou "Atrasada".
+A tarefa "seletor de ciclos padrão" foi suspensa em 18/12/2026 (`DEC-023`). A seleção de fatura só existe no assistente de operações, então é trabalho do redesenho de `operations`. O plano original, a revisão (a seleção é do assistente; o navegador de anos e a linha de ciclo continuam em `domain/cycles/ui`) e as dúvidas em aberto estão em `.agents/backlog/operations/inbox.md`, item `OPS-001`. Nada de `domain/cycles` muda por causa dele até lá; `CycleOption` e o mapper continuam enquanto o assistente os usar.
 
 ## Retrospectiva
 

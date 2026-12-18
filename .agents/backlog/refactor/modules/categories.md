@@ -1,8 +1,8 @@
 # Migração: `categories`
 
 - **Status:** não iniciado
-- **Ordem:** a definir (fase 0)
-- **Depende de:** a definir pelo grafo de imports (fase 0)
+- **Ordem:** 6
+- **Depende de:** `space` e `auth` (legados, até o fim)
 
 ## Destino previsto
 
