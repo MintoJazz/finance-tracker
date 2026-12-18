@@ -1,6 +1,6 @@
 # Migração: `movements`
 
-- **Status:** migrado; falta a conferência visual das telas
+- **Status:** migrado
 - **Ordem:** 3
 - **Depende de:** `cycles`; parte de domain de `cards` (ou aresta na allowlist)
 
@@ -257,13 +257,13 @@ Specs de queries (`D/infra/repositories/*.integration.spec.ts`) usam `statement-
 - [x] Respostas do servidor com os usuários de seed: `/wallets/[id]` desktop (lista, `page=3`, busca sem resultado, estornadas, período inválido) e mobile (primeira página); `/cards/[id]` desktop (fatura com lançamentos e vazia) e mobile (fatura vazia); `/installments` e `/recurrences` abrem
 - [x] Correção achada aqui: `from`/`to` que não é data agora é ignorado (antes mostrava erro no extrato)
 
-**Conferência visual pendente** (interações no navegador, desktop e mobile):
+**Conferência visual feita** (interações no navegador, desktop e mobile):
 
-- [ ] Carteira: trocar de página e de tamanho; aplicar e limpar filtros e busca (aparece "Atualizando extrato..."); estornadas
-- [ ] Carteira mobile (`extratos@teste.com`, "Muitos lançamentos"): rolagem até o fim, gaveta de filtros, gaveta do item
-- [ ] Cartão (`fixture-extratos@teste.com`): busca, filtros, estornadas, troca de fatura, gaveta de filtros no mobile
-- [ ] Carteira arquivada e erro de carga
-- [ ] Busca de parcelamentos e de recorrências
+- [x] Carteira: trocar de página e de tamanho; aplicar e limpar filtros e busca (aparece "Atualizando extrato..."); estornadas
+- [x] Carteira mobile (`extratos@teste.com`, "Muitos lançamentos"): rolagem até o fim, gaveta de filtros, gaveta do item
+- [x] Cartão (`fixture-extratos@teste.com`): busca, filtros, estornadas, troca de fatura, gaveta de filtros no mobile
+- [x] Carteira arquivada e erro de carga
+- [x] Busca de parcelamentos e de recorrências
 
 ## Saldo
 
@@ -278,7 +278,7 @@ Specs de queries (`D/infra/repositories/*.integration.spec.ts`) usam `statement-
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
 
@@ -317,7 +317,7 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ## Retrospectiva
 
-Escrita antes da conferência visual, que ainda pode acrescentar itens.
+Escrita antes da conferência visual.
 
 ### Arquivos tocados por uma mudança típica
 

@@ -3,6 +3,7 @@ import { ICardRepository } from "../interfaces/card-repository.interface"
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface"
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import { failure, success } from "@/types/result.types"
+import { DomainError } from "@/lib/domain-error"
 
 export interface UpdateCardUseCaseDTO {
   session: SessionPayload
@@ -66,6 +67,7 @@ export class UpdateCardUseCase {
 
       return success(updatedCard)
     } catch (error) {
+      if (error instanceof DomainError) return failure(error.message)
       console.error("[UpdateCardUseCase] Falha crítica:", error)
       return failure("Ocorreu um erro interno. Tente novamente mais tarde.")
     }

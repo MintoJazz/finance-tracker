@@ -5,9 +5,11 @@ import {
   UpdateCardRepositoryDTO,
 } from "../../application/interfaces/card-repository.interface"
 import {
+  hasEntriesAfter,
   resolveEffectiveRule,
   sumEffectiveAmount,
 } from "@/modules/agreements/application/services/agreement-ledger"
+import { DomainError } from "@/lib/domain-error"
 import { CardEntity } from "../../models/card.schema"
 
 function toCivilDateUtc(d = new Date()): Date {
@@ -132,6 +134,10 @@ export class CardPrismaRepository implements ICardRepository {
       const currentLimit = sumEffectiveAmount(agreement.amountEntries)
 
       const delta = data.limit - currentLimit
+      // Linhas são deltas: uma linha agendada depois deslocaria o valor já combinado
+      if (delta !== 0 && hasEntriesAfter(agreement.amountEntries, new Date())) {
+        throw new DomainError("Já existe um ajuste agendado para depois dessa data.")
+      }
       if (delta !== 0) {
         await tx.agreementAmountEntry.create({
           data: {
