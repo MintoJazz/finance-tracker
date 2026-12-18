@@ -236,7 +236,26 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
   - **a. Como as recorrências aparecem nos cartões:** onde a leitura dos previstos é calculada, com qual contrato e como a tela combina previstos e lançamentos (seção separada, total comprometido, etc.). Hipótese levantada, não decidida: uma leitura em `domain/cycles` que pega os ciclos ainda projetados das obrigações cuja regra aponta para o cartão e os encaixa nas janelas de fatura dele, com o contrato `CycleListItem` (situação `PROJECTED`).
   - **b. Regra entre contextos:** em qual contexto a regra mora e como o outro lado aceita (mesma lógica do `parentId = NULL` até o aceite, `DIR-DB-043`/`044`).
   - **c. Migração de dados:** cada parcelamento em fatura existente ganha uma regra a partir dos `TRANSFER` vigentes. Parcelamentos que já trocaram de cartão viram duas versões; definir o `effectiveFrom` da segunda (proposta: a data da primeira parcela em aberto na troca).
-  - **d. Escopo:** a regra entra na migração de `agreements` como etapa extra explícita, ou vira tarefa própria logo depois? A pipeline proíbe mudar regra de negócio dentro de uma migração (`module-migration.prompt.md`, escopo).
+  - **d. Escopo (decidido em 18/12/2026):** vira tarefa própria, logo depois da migração de `agreements`, com os cenários de seed, a caracterização e o schema dela.
   - **e. Nomes:** nome final da tabela e das colunas.
   - **f. Recorrência no cartão:** quem grava o fato de cada ciclo quando ele acontece, com quais `EntryType`, e como esse lançamento fica ligado ao ciclo da recorrência (é ele que tira o ciclo da projeção). Hipótese levantada, não decidida: o mesmo par do parcelamento (`ACCRUAL` + `TRANSFER`), um ciclo por vez, quando o ciclo acontece.
 - **Impacto:** `DIR-DB-020` (leitura complementar de previstos ao lado da fatura derivada), `DIR-DB-021`, `DIR-DB-022` (fonte do cartão e do tipo), `DIR-DB-027`, `DIR-DB-044`, `DIR-DB-046`; novas `DIR-DB-050` e `DIR-DB-051`; `refactor/modules/agreements.md`, `installments.md`, `recurrences.md`, `cycles.md` (se a = sim); `operations/inbox.md` (`OPS-006`, `DEC-023`).
+
+### [DEC-025] `agreements` é domínio base
+
+- **Status:** decidida (18/12/2026)
+- **Responsável:** eu
+- **Pergunta:** como `cards`, `cycles`, `recurrences` e `installments` usam as funções do contrato, se um domínio só importa tipos de outro?
+- **Decisão:** qualquer domínio pode importar `domain/agreements/models` e `domain/agreements/core`; `agreements` não importa nenhum outro domínio. `infra` continua ligada só na factory. O que `agreements` precisar de outro domínio (o fim do ciclo, de `cycles`) chega por parâmetro. Descartado: manter a injeção das funções em cada factory.
+- **Por quê:** o contrato é o vocabulário comum desses domínios, e a injeção só repetia a mesma ligação em cada feature.
+- **Impacto:** `DIR-ARQ-018` e checagem no `check:rules`, na etapa 3 de `agreements`; `types/agreement-ledger.types.ts` deixa de existir.
+
+### [DEC-026] Peças compartilhadas sem variante por consumidor
+
+- **Status:** decidida (18/12/2026)
+- **Responsável:** eu
+- **Pergunta:** como cartão e recorrência dividem o ajuste de valor e de prazos sem `scope`?
+- **Decisão:** (1) peça compartilhada recebe o conteúdo por props, nunca um `variant`/`scope`/`kind` que nomeie os consumidores; (2) o domínio não recebe parâmetro que nomeie o consumidor para decidir regra, tipo aceito ou mensagem; (3) cada feature compõe na própria view. Descartado: o `AdaptiveConfig` apontar direto para o block.
+- **Por quê:** o domínio deixa de conhecer quem o usa, e uma tela que precise de algo a mais compõe na própria view.
+- **Impacto:** `DIR-FE-027` e `backend/core.md`, na migração de `agreements`; `DIR-FE-025` e `029` não mudam.
+
