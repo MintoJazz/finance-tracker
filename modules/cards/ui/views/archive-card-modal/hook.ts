@@ -4,7 +4,7 @@ import { useState, useRef, useCallback } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import type { ArchiveCardModalInput, ArchiveCardModalProps } from "./types";
-import { archiveCardAction } from "../../actions/archive-card.action";
+import { archiveCardAction } from "@/features/archive-card/actions/archive-card.action";
 
 export function useArchiveCardModal(
     input: ArchiveCardModalInput

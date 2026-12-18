@@ -1,10 +1,8 @@
 import { MoneyInput } from "@/components/form";
 import { Input } from "@/components/ui/input";
 import type { FormField } from "@/types/form.types";
-import type {
-    CardDeadlinesAdjustmentValues,
-    CardLimitAdjustmentValues,
-} from "@/modules/cards/models/card-adjustment.schema";
+import type { CardDeadlinesAdjustmentValues } from "@/features/adjust-card-deadlines/schemas/adjust-card-deadlines.schema";
+import type { CardLimitAdjustmentValues } from "@/features/adjust-card-limit/schemas/adjust-card-limit.schema";
 
 function DayInput({
     value,

@@ -7,9 +7,9 @@ import {
     CardDeadlinesAdjustmentSchema,
     CardDeadlinesDetailsSchema,
     type CardDeadlinesAdjustmentValues,
-} from "@/modules/cards/models/card-adjustment.schema";
+} from "@/features/adjust-card-deadlines/schemas/adjust-card-deadlines.schema";
 import { cardDeadlinesAdjustFields } from "@/modules/cards/ui/components/card-adjust-form/fields";
-import { adjustCardDeadlinesAction } from "@/modules/cards/ui/actions/adjust-card-deadlines.action";
+import { adjustCardDeadlinesAction } from "@/features/adjust-card-deadlines/actions/adjust-card-deadlines.action";
 import type {
     AdjustCardDeadlinesModalInput,
     AdjustCardDeadlinesModalProps,

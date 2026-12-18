@@ -12,8 +12,8 @@ import { CardSummary } from "@/domain/cards/models/card.schema";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
 import { CardActionContext } from "@/modules/cards/ui/components/card-actions-drawer";
 import { useBreadcrumbLabel } from "@/components/header";
-import { archiveCardAction } from "@/modules/cards/ui/actions/archive-card.action";
-import { restoreCardAction } from "@/modules/cards/ui/actions/restore-card.action";
+import { archiveCardAction } from "@/features/archive-card/actions/archive-card.action";
+import { restoreCardAction } from "@/features/restore-card/actions/restore-card.action";
 
 const ARCHIVE_MESSAGES: ConfirmActionMessages<CardSummary> = {
     successTitle: "Cartão arquivado",
@@ -43,7 +43,6 @@ export function useCardProfileMobile({
         profile,
         isLoadingProfile,
         profileError,
-        reloadProfile,
     } = useCardProfileData(cardId, initialProfile);
 
     useBreadcrumbLabel("cardProfile", profile?.name);
@@ -70,12 +69,10 @@ export function useCardProfileMobile({
     const { context: archiveContext, open: onArchive } = useConfirmAction<CardSummary>({
         action: (card) => archiveCardAction({ id: card.id }),
         messages: ARCHIVE_MESSAGES,
-        onSuccess: reloadProfile,
     });
     const { context: restoreContext, open: onRestore } = useConfirmAction<CardSummary>({
         action: (card) => restoreCardAction({ id: card.id }),
         messages: RESTORE_MESSAGES,
-        onSuccess: reloadProfile,
     });
 
     // 5. Contexto de ações rápidas
@@ -94,7 +91,6 @@ export function useCardProfileMobile({
         profile,
         isLoadingProfile,
         profileError,
-        reloadProfile,
         cardActionsContext,
         archiveContext,
         restoreContext,

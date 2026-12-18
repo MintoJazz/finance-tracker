@@ -4,7 +4,6 @@ import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
 import { IInstallmentQueries } from "../../application/interfaces/installment-queries.interface";
 import { CategoryPrismaQueries } from "@/modules/categories/infra/repositories/category-prisma.queries";
-import { ICardQueries } from "@/modules/cards/application/interfaces/card-queries.interface";
 import { makeCardQueries } from "@/domain/cards/infra/instances";
 import { balanceAmountQueries } from "@/domain/movements/infra/instances";
 import { hasEntriesAfter, resolveEffectiveRule, sumEffectiveAmount } from "@/modules/agreements/application/services/agreement-ledger";
@@ -22,13 +21,16 @@ import { UpdateInstallmentNameUseCase } from "../../application/use-cases/update
 import { MockGetInstallmentCyclesUseCase } from "../mock/installment-cycles.mock";
 import { InstallmentPrismaQueries } from "../repositories/installment-prisma.queries";
 import { InstallmentPrismaUnitOfWork } from "../uow/installment-prisma.uow";
+import type { EntityOption } from "@/types/entity.types";
+
+type CardOptions = { listCardOptions(contextId: number): Promise<EntityOption[]> };
 
 export class InstallmentFactory {
     private static readonly installmentQueries: IInstallmentQueries =
         new InstallmentPrismaQueries();
     private static readonly categoryQueries: ICategoryQueries =
         new CategoryPrismaQueries();
-    private static readonly cardQueries: ICardQueries =
+    private static readonly cardQueries: CardOptions =
         makeCardQueries(balanceAmountQueries.sumByBalance, { sumEffectiveAmount, hasEntriesAfter, resolveEffectiveRule });
     private static readonly installmentUow: IInstallmentUnitOfWork =
         new InstallmentPrismaUnitOfWork();

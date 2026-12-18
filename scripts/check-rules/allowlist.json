@@ -46,12 +46,6 @@
     "reason": "legado conhecido",
     "refs": [
       "modules/auth/application/use-cases/login.use-case.ts",
-      "modules/cards/application/use-cases/archive-card.use-case.ts",
-      "modules/cards/application/use-cases/create-card.use-case.ts",
-      "modules/cards/application/use-cases/get-card-by-id.use-case.ts",
-      "modules/cards/application/use-cases/get-context-cards.use-case.ts",
-      "modules/cards/application/use-cases/restore-card.use-case.ts",
-      "modules/cards/application/use-cases/update-card.use-case.ts",
       "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
       "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
       "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
@@ -66,10 +60,6 @@
       "modules/auth/application/use-cases/login.use-case.ts",
       "modules/auth/application/use-cases/singup.use-case.ts",
       "modules/auth/application/use-cases/update-avatar.use-case.ts",
-      "modules/cards/application/use-cases/archive-card.use-case.ts",
-      "modules/cards/application/use-cases/create-card.use-case.ts",
-      "modules/cards/application/use-cases/restore-card.use-case.ts",
-      "modules/cards/application/use-cases/update-card.use-case.ts",
       "modules/categories/application/use-cases/archive-category.use-case.ts",
       "modules/categories/application/use-cases/archive-subcategory.use-case.ts",
       "modules/categories/application/use-cases/create-category.use-case.ts",
@@ -84,10 +74,6 @@
       "modules/storage/application/use-cases/confirm-upload.use-case.ts",
       "modules/storage/application/use-cases/request-upload.use-case.ts"
     ]
-  },
-  "DIR-ARQ-008/service-without-spec": {
-    "reason": "legado conhecido",
-    "refs": []
   },
   "DIR-ARQ-009/early-return-in-queries-spec": {
     "reason": "legado conhecido",
@@ -123,10 +109,6 @@
   "DIR-FE-001/page-imports-action": {
     "reason": "legado conhecido",
     "refs": [
-      "app/(private)/cards/@modal/(.)[id]/edit/page.tsx",
-      "app/(private)/cards/@modal/(.)archived/page.tsx",
-      "app/(private)/cards/[id]/@modal/(.)adjust-deadlines/page.tsx",
-      "app/(private)/cards/[id]/@modal/(.)adjust-limit/page.tsx",
       "app/(private)/categories/@master/page.tsx",
       "app/(private)/categories/@modal/(.)create/page.tsx",
       "app/(private)/installments/@modal/(.)create/page.tsx",
@@ -146,11 +128,7 @@
   "DIR-FE-003/page-manual-params": {
     "reason": "legado conhecido",
     "refs": [
-      "app/(private)/cards/@modal/(.)[id]/edit/page.tsx",
-      "app/(private)/cards/[id]/@modal/(.)adjust-deadlines/page.tsx",
-      "app/(private)/cards/[id]/@modal/(.)adjust-limit/page.tsx",
       "app/(private)/cards/[id]/page.tsx",
-      "app/(private)/cards/page.tsx",
       "app/(private)/categories/@modal/(.)create/page.tsx",
       "app/(private)/categories/[id]/edit/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/adjust-deadlines/page.tsx",
@@ -228,12 +206,6 @@
   "DIR-FE-009/revalidate-layout": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/cards/ui/actions/adjust-card-deadlines.action.ts",
-      "modules/cards/ui/actions/adjust-card-limit.action.ts",
-      "modules/cards/ui/actions/archive-card.action.ts",
-      "modules/cards/ui/actions/create-card.action.ts",
-      "modules/cards/ui/actions/restore-card.action.ts",
-      "modules/cards/ui/actions/update-card.action.ts",
       "modules/categories/ui/actions/archive-category.action.ts",
       "modules/categories/ui/actions/archive-subcategory.action.ts",
       "modules/categories/ui/actions/create-category.action.ts",
@@ -360,18 +332,14 @@
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
       "features/adjust-card-deadlines/factory.ts",
+      "features/adjust-card-deadlines/schemas/adjust-card-deadlines.schema.ts",
       "features/adjust-card-limit/factory.ts",
+      "features/adjust-card-limit/schemas/adjust-card-limit.schema.ts",
       "features/archived-cards/factory.ts",
       "features/card-profile/factory.ts",
       "features/cards-overview/factory.ts",
       "features/update-card/factory.ts",
       "features/wallet-profile/commands/profile.ts"
-    ]
-  },
-  "DIR-TRP-001/page-imports-internals": {
-    "reason": "page legada do cartão converte o detalhe do ciclo com o mapper de domain/cycles/core; some quando `cards` migrar",
-    "refs": [
-      "app/(private)/cards/[id]/page.tsx"
     ]
   }
 }

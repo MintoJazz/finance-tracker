@@ -9,7 +9,7 @@ import {
   type CardFormValues,
 } from "@/domain/cards/models/card.schema"
 import { toast } from "@/components/ui/toast"
-import { updateCardAction } from "../../actions/update-card.action"
+import { updateCardAction } from "@/features/update-card/actions/update-card.action"
 import type { EditCardModalInput, EditCardModalProps } from "./types"
 
 export function useEditCardModal(

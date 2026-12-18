@@ -7,9 +7,9 @@ import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 import {
     CardLimitAdjustmentSchema,
     type CardLimitAdjustmentValues,
-} from "@/modules/cards/models/card-adjustment.schema";
+} from "@/features/adjust-card-limit/schemas/adjust-card-limit.schema";
 import { cardLimitAdjustFields } from "@/modules/cards/ui/components/card-adjust-form/fields";
-import { adjustCardLimitAction } from "@/modules/cards/ui/actions/adjust-card-limit.action";
+import { adjustCardLimitAction } from "@/features/adjust-card-limit/actions/adjust-card-limit.action";
 import type { AdjustCardLimitModalInput, AdjustCardLimitModalProps } from "./types";
 
 const MESSAGES = {

@@ -1,5 +1,5 @@
 import type { AdjustFormProps } from "@/modules/agreements/ui/components/adjust-form";
-import type { CardLimitAdjustmentValues } from "@/modules/cards/models/card-adjustment.schema";
+import type { CardLimitAdjustmentValues } from "@/features/adjust-card-limit/schemas/adjust-card-limit.schema";
 
 export interface AdjustCardLimitModalInput {
     id: number;

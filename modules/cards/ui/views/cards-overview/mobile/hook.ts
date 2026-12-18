@@ -6,10 +6,10 @@ import { MobileCardOverviewProps } from "../types";
 import { useOverviewFilters } from "@/hooks/use-overview-filters";
 import { useCrudModals } from "@/hooks/use-crud-modals";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
-import { getCardsAction } from "@/modules/cards/ui/actions/get-cards.action";
+import { listCardsAction } from "@/features/cards-overview/actions/list-cards.action";
 import { toast } from "@/components/ui/toast";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
-import { archiveCardAction } from "../../../actions/archive-card.action";
+import { archiveCardAction } from "@/features/archive-card/actions/archive-card.action";
 
 const ARCHIVE_MESSAGES: ConfirmActionMessages<CardSummary> = {
     successTitle: "Cartão arquivado",
@@ -33,11 +33,9 @@ export function useMobileCardOverview(
     } = useInfiniteScroll({
         data,
         fetchNextPage: async (pageRequest) => {
-            const result = await getCardsAction({
+            const result = await listCardsAction({
                 pageRequest,
-                filter: {
-                    search: debouncedSearch || undefined,
-                },
+                search: debouncedSearch || undefined,
             });
 
             if (!result.success || !result.data) {

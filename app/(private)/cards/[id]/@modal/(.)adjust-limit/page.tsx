@@ -1,8 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
+import { ErrorView } from "@/components/error-view";
+import { getCard } from "@/features/adjust-card-limit/factory";
 import { getDeviceViewport } from "@/lib/device";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { getCardByIdAction } from "@/modules/cards/ui/actions/get-card-by-id.action";
+import { IdParamSchema } from "@/lib/schemas/route-params.schema";
+import { getSession } from "@/lib/server/session";
 import { AdjustCardLimitModalConfig } from "@/modules/cards/ui/views/adjust-card-limit-modal";
 
 interface Props {
@@ -10,22 +12,26 @@ interface Props {
 }
 
 export default async function AdjustCardLimitModalPage(props: Props) {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) redirect("/login");
 
-    const { id } = await props.params;
-    const cardId = Number(id);
-    if (Number.isNaN(cardId) || cardId <= 0) notFound();
+    const params = IdParamSchema.safeParse(await props.params);
+    if (!params.success) notFound();
 
-    const result = await getCardByIdAction(cardId);
-    if (!result.success || !result.data || result.data.isArchived) notFound();
+    const result = await getCard(session, params.data.id);
+    if (!result.success) {
+        console.error("[AdjustCardLimitModalPage] Falha ao carregar cartão:", result.error);
+        return <ErrorView title="Erro ao carregar cartão" error={result.error} />;
+    }
+    // Cartão arquivado não se altera (DIR-DOM-010).
+    const card = result.data;
+    if (!card || card.isArchived) notFound();
 
     const initialViewport = await getDeviceViewport();
-
     return (
         <ViewContainer
             initialViewport={initialViewport}
-            data={{ id: result.data.id, name: result.data.name, limit: result.data.limit }}
+            data={{ id: card.id, name: card.name, limit: card.limit }}
             {...AdjustCardLimitModalConfig}
         />
     );

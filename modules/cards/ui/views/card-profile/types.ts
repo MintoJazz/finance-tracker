@@ -19,7 +19,6 @@ export interface CardProfileDesktopProps {
     profile: CardDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
-    reloadProfile: () => Promise<void>;
     cardActionsContext: CardActionContext;
     archiveContext: ArchiveCardModalProps;
     restoreContext: RestoreCardModalProps;
@@ -30,7 +29,6 @@ export interface CardProfileMobileProps {
     profile: CardDetails | null;
     isLoadingProfile: boolean;
     profileError: string | null;
-    reloadProfile: () => Promise<void>;
     cardActionsContext: CardActionContext;
     archiveContext: ArchiveCardModalProps;
     restoreContext: RestoreCardModalProps;

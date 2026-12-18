@@ -49,21 +49,3 @@ export const CardFormSchema = z.object({
 })
 
 export type CardFormValues = z.infer<typeof CardFormSchema>
-
-export const CreateCardSchema = CardFormSchema
-export type CreateCardFormValues = z.infer<typeof CreateCardSchema>
-
-export const ArchiveCardSchema = z.object({
-  id: z.number().int().positive("ID do cartão inválido"),
-})
-export type ArchiveCardInput = z.infer<typeof ArchiveCardSchema>
-
-export const RestoreCardSchema = z.object({
-  id: z.number().int().positive("ID do cartão inválido"),
-})
-export type RestoreCardInput = z.infer<typeof RestoreCardSchema>
-
-export const UpdateCardSchema = CardFormSchema.extend({
-  id: z.number().int().positive("ID do cartão inválido"),
-})
-export type UpdateCardInput = z.infer<typeof UpdateCardSchema>

@@ -4,7 +4,7 @@ import { useState, useRef, useCallback } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import type { RestoreCardModalInput, RestoreCardModalProps } from "./types";
-import { restoreCardAction } from "../../actions/restore-card.action";
+import { restoreCardAction } from "@/features/restore-card/actions/restore-card.action";
 
 export function useRestoreCardModal(
     input: RestoreCardModalInput
