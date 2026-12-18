@@ -4,8 +4,10 @@ import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success } from "@/types/result.types";
-import type { ICardQueries } from "@/modules/cards/application/interfaces/card-queries.interface";
 import { GetInstallmentFormOptionsUseCase } from "./get-installment-form-options.use-case";
+import type { EntityOption } from "@/types/entity.types";
+
+type CardOptions = { listCardOptions(contextId: number): Promise<EntityOption[]> };
 
 const session: SessionPayload = { contextId: 100, partyId: 5 };
 
@@ -31,7 +33,7 @@ function build(access: unknown, spy: string[] = []) {
             spy.push(`cards-${contextId}`);
             return cards;
         },
-    } as unknown as ICardQueries;
+    } as unknown as CardOptions;
     const getSpaceAccess: ISpaceAccessProvider = { execute: async () => access as never };
     return new GetInstallmentFormOptionsUseCase(categoryQueries, cardQueries, getSpaceAccess);
 }
@@ -68,7 +70,7 @@ describe("GetInstallmentFormOptionsUseCase", () => {
                 },
                 listActiveSubcategoryOptions: async () => [],
             } as unknown as ICategoryQueries,
-            { listCardOptions: async () => [] } as unknown as ICardQueries,
+            { listCardOptions: async () => [] } as unknown as CardOptions,
             { execute: async () => success({ canViewBalances: true, canManageBalances: false }) } as unknown as ISpaceAccessProvider
         );
         const result = await useCase.execute({ session });

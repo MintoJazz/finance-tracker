@@ -1,15 +1,15 @@
 import z from "zod";
 // Aresta temporária (DIR-ARQ-023): os tipos de lançamento são de `movements`.
-import { MovementEntryTypeSchema, type MovementEntryType } from "@/modules/movements/models/movement-entry.schema";
+import { MovementEntryTypeSchema, type MovementEntryType } from "@/domain/movements/models/movement-entry.schema";
 import { PaginationSearchParamsSchema } from "@/lib/schemas/route-params.schema";
 
-const optionalText = z.string().optional().catch(undefined);
+const optionalCivilDate = z.iso.date().optional().catch(undefined);
 
 /** `searchParams` de `/wallets/[id]`: cada campo inválido é ignorado. */
 export const WalletProfileSearchParamsSchema = PaginationSearchParamsSchema.extend({
     q: z.string().trim().optional().catch(undefined),
-    from: optionalText,
-    to: optionalText,
+    from: optionalCivilDate,
+    to: optionalCivilDate,
     direction: z.enum(["CREDIT", "DEBIT"]).optional().catch(undefined),
     types: z
         .string()

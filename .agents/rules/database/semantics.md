@@ -93,6 +93,7 @@ Significado de tipos, valores e campos, incluindo a semântica do motor de ciclo
 - **Invariante:** `Movement.amount` assinado é a única fonte da verdade para cálculos de saldo (`SUM(amount)`); enquanto `Movement.direction` persistir no schema (em avaliação para remoção definitiva via migration), deve ser tratada apenas como campo derivado/legado.
 - **Gatilho (WHEN):** Ao inserir `Movement` ou apurar saldos enquanto a coluna `direction` ainda existir no schema.
 - **Ação obrigatória (THEN):** Calcular saldos exclusivamente via `SUM(Movement.amount)` e preencher `direction` apenas como dado derivado/legado.
+- **Implementação:** A definição de lançamento que conta no razão está implementada em `domain/movements/infra` (`sumByBalance`) e em `domain/cycles/infra` (agregação, `DEC-019`); o spec de consistência garante que as duas concordam. Mudou uma, mude a outra.
 - **Antipadrão (NEVER):** Usar `Movement.direction` como fonte da verdade para saldo ou para inverter/contradizer o sinal gravado em `amount`.
 - **Verificação:** check:db — `DIR-DB-025/direction-matches-sign` (enquanto `direction` existir). Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada

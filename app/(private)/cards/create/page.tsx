@@ -1,10 +1,8 @@
 import CardsPage from "../page";
 import CreateCardModalPage from "../@modal/(.)create/page";
-import { PageRequest } from "@/types/pagination.types";
-import { BaseFilter } from "@/types/filters.types";
 
 interface Props {
-    searchParams: Promise<PageRequest & BaseFilter>;
+    searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function CreateCardDirectPage(props: Props) {

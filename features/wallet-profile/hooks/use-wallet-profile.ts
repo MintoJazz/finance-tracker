@@ -7,11 +7,14 @@ import { ARCHIVE_WALLET_MESSAGES, RESTORE_WALLET_MESSAGES } from "@/domain/walle
 import { archiveWalletAction } from "@/features/archive-wallet/actions/archive-wallet.action";
 import { restoreWalletAction } from "@/features/restore-wallet/actions/restore-wallet.action";
 import type { StatementBaseSlice } from "@/features/wallet-profile/blocks/statement/types";
-import type { WalletProfileCommandContext } from "@/features/wallet-profile/commands/types";
+import type {
+  StatementItemActionContext,
+  WalletProfileCommandContext,
+} from "@/features/wallet-profile/commands/types";
+import { useStatementFilters } from "@/features/wallet-profile/hooks/use-statement-filters";
 import { useConfirmAction } from "@/hooks/use-confirm-action";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { walletHref } from "@/lib/routes";
-import { useWalletMovementFilters, type StatementItemActionContext } from "@/modules/movements/ui";
 
 const archive = (wallet: WalletDetails) => archiveWalletAction({ id: wallet.id });
 const restore = (wallet: WalletDetails) => restoreWalletAction({ id: wallet.id });
@@ -28,7 +31,8 @@ export function useWalletProfile(profile: WalletDetails) {
   const modalHref = useModalHref();
   useBreadcrumbLabel("walletProfile", profile.name);
 
-  const { filters, activeFilterCount, applyFilters, clearFilters } = useWalletMovementFilters();
+  const { filters, activeFilterCount, applyFilters, clearFilters, paginationContext, isPending } =
+    useStatementFilters();
 
   const { context: archiveContext, open: onArchive } = useConfirmAction<WalletDetails>({
     action: archive,
@@ -57,7 +61,14 @@ export function useWalletProfile(profile: WalletDetails) {
     actionContext: MOVEMENT_ACTION_CONTEXT,
   };
 
-  return { profile, statement, commandContext, archiveContext, restoreContext };
+  return {
+    profile,
+    statement,
+    navigation: { paginationContext, isPending },
+    commandContext,
+    archiveContext,
+    restoreContext,
+  };
 }
 
 export type WalletProfileBase = ReturnType<typeof useWalletProfile>;

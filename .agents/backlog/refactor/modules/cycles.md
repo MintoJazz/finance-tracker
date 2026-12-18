@@ -144,3 +144,40 @@ Telas conferidas no navegador pelo usuário: perfil do cartão, seletor de fatur
 - A fatura ganha projeção própria para `CycleListItem`; `CycleOption` e o mapper dele saem.
 - Entra no catálogo da `DIR-FE-022`.
 - Em aberto: "Marcar atrasadas" no ano ou em todos; vigência fora da linha da fatura; "Atrasado" ou "Atrasada".
+
+## Retrospectiva
+
+### Arquivos tocados por uma mudança típica
+
+Contagem por leitura do código antes (`7053f70`) e depois, sem specs e sem migração do Prisma. São estimativas, não mudanças executadas.
+
+| Mudança | Antes | Depois | Por quê |
+| --- | --- | --- | --- |
+| Acrescentar uma situação de ciclo | 6 (schema, registro SQL, agregação, tema, contrato de queries, resumo sem consumidor) | 5 (schema, `cycle.types`, registro SQL, agregação, tema) | caíram a interface 1:1 e o código morto |
+| Alterar o navegador ou o resumo do extrato de um ciclo | 1 ou 2, dentro de um módulo que também buscava dados | 1 ou 2 em `domain/cycles/ui`, só props | o ganho é o isolamento, não a contagem |
+
+A migração quase não reduziu arquivos tocados. O ganho está em `cycles` não depender mais de quem o usa.
+
+### "Onde isso mora?"
+
+| Dúvida | Como foi resolvida |
+| --- | --- |
+| Use cases de detalhe e de opções de fatura, com um consumidor cada | no módulo consumidor (`cards`, `operations`); `cycles` ficou só domínio |
+| Agregação que lê lançamentos e acordos | `domain/cycles/infra` (`DEC-019`) |
+| Contratos das funções de ciclo usadas por outros domínios (`CycleAggregator`, `CyclePeriodFinder`) | declarados em quem consome |
+| Peças de extrato, navegador e resumo usadas só pelo cartão | `domain/cycles/ui` (`DEC-020`) |
+| Seção de lançamentos dentro do extrato do ciclo | ficou no consumidor, como `children`; subiu para `domain/movements/ui` depois |
+| Page do cartão precisando do conversor do detalhe | importa `domain/cycles/core`, com entrada na allowlist |
+| Motor de janelas usado pelo legado | legado pode importar `domain/*/core` (`DEC-020`) |
+
+### Atrito, falta e sobra nas regras
+
+1. **Falta:** não havia regra para entrada nova na allowlist; resolvido agora na `DIR-ARQ-023`. A entrada da page do cartão entrou como desvio do mapa, não no checkpoint.
+2. **Atrito:** `DIR-FE-027` conta features, e as telas que já usam as peças de ciclo (recorrências, parcelamentos, cartão) ainda são legado.
+3. **Sobra:** as etapas 4 e 5 da pipeline ficam vazias em módulo só de domínio. Custo baixo.
+4. **Exceções `DEC-019` e `DEC-020`:** a `019` é um caso legítimo: a situação é derivada por `cycles` e filtrada no banco; o preço é a definição de "lançamento que conta" em dois domínios, agora coberta por spec. A `020` apontava para uma lacuna da regra (catálogo de peças padrão × segundo uso), fechada na `DIR-FE-027`. A avaliação das três juntas está em `movements.md`.
+
+### Ajustes propostos (nenhum aplicado; aguardam aprovação)
+
+1. `DIR-FE-027`: dizer se telas legadas contam como "segundo uso". **[aplicado: contam]**
+2. `plan.md`: módulo só de domínio marca as etapas 4 e 5 como "não se aplica" já no mapa.

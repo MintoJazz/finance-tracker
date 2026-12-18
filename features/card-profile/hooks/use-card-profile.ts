@@ -1,0 +1,81 @@
+"use client";
+
+import { useMemo } from "react";
+import { useBreadcrumbLabel } from "@/components/header";
+import { ARCHIVE_CARD_MESSAGES, RESTORE_CARD_MESSAGES } from "@/domain/cards/ui/messages";
+import type { CardDetails } from "@/domain/cards/models/card-details.schema";
+import { archiveCardAction } from "@/features/archive-card/actions/archive-card.action";
+import type { InvoiceBaseSlice } from "@/features/card-profile/blocks/invoice/types";
+import type { CardProfileCommandContext } from "@/features/card-profile/commands/types";
+import { useStatementFilters } from "@/features/card-profile/hooks/use-statement-filters";
+import type { CardProfileInput } from "@/features/card-profile/view/types";
+import { restoreCardAction } from "@/features/restore-card/actions/restore-card.action";
+import { useConfirmAction } from "@/hooks/use-confirm-action";
+import { useModalHref } from "@/hooks/use-modal-href";
+import { cardHref } from "@/lib/routes";
+
+const archive = (card: CardDetails) => archiveCardAction({ id: card.id });
+const restore = (card: CardDetails) => restoreCardAction({ id: card.id });
+
+/**
+ * O que desktop e mobile têm em comum. Perfil, ciclo e primeira página vêm da Server Page:
+ * depois de uma escrita, o `revalidatePath` da action entrega os novos por props.
+ */
+export function useCardProfile({ profile, initialDetail }: CardProfileInput) {
+  const modalHref = useModalHref();
+  useBreadcrumbLabel("cardProfile", profile.name);
+
+  const {
+    filters,
+    activeFilterCount,
+    applyFilters,
+    clearFilters,
+    paginationContext,
+    isPending,
+    navigateCycle,
+    isLoadingCycle,
+  } = useStatementFilters();
+
+  const { context: archiveContext, open: onArchive } = useConfirmAction<CardDetails>({
+    action: archive,
+    messages: ARCHIVE_CARD_MESSAGES,
+  });
+  const { context: restoreContext, open: onRestore } = useConfirmAction<CardDetails>({
+    action: restore,
+    messages: RESTORE_CARD_MESSAGES,
+  });
+
+  const commandContext = useMemo<CardProfileCommandContext>(
+    () => ({
+      item: profile,
+      editHref: (card) => modalHref(`${cardHref(card.id)}/edit`),
+      adjustLimitHref: (card) => modalHref(`${cardHref(card.id)}/adjust-limit`),
+      adjustDeadlinesHref: (card) => modalHref(`${cardHref(card.id)}/adjust-deadlines`),
+      onArchive,
+      onRestore,
+    }),
+    [profile, modalHref, onArchive, onRestore],
+  );
+
+  const invoice: InvoiceBaseSlice = {
+    cycleDetail: initialDetail,
+    isLoadingDetail: isLoadingCycle,
+    detailError: initialDetail ? null : "Erro ao carregar detalhes do ciclo.",
+    onNavigate: navigateCycle,
+    filters,
+    activeFilterCount,
+    applyFilters,
+    clearFilters,
+  };
+
+  return {
+    profile,
+    invoice,
+    navigation: { paginationContext, isPending },
+    commandContext,
+    archiveContext,
+    restoreContext,
+  };
+}
+
+export type CardProfileBase = ReturnType<typeof useCardProfile>;

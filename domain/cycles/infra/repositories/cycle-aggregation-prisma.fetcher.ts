@@ -174,6 +174,8 @@ export class CycleAggregationPrismaFetcher {
             INNER JOIN "Movement" m
                 ON m."balanceId" = origin.id
                AND (m.amount * ${polarity}) < 0
+            -- Lançamento que conta: mesma definição de sumByBalance (domain/movements, DIR-DB-025).
+            -- Conferida por tests/integration/ledger-consistency.integration.spec.ts.
             INNER JOIN "Entry" e
                 ON e.id = m."entryId"
                AND e.type IN ('TRANSFER'::"EntryType", 'CLAIM_OPENING'::"EntryType")
@@ -339,6 +341,8 @@ export class CycleAggregationPrismaFetcher {
                     INNER JOIN "Balance" b_m
                         ON b_m.id = m."balanceId"
                        AND b_m."contextId" = ${contextId}
+                    -- Lançamento que conta: mesma definição de sumByBalance (domain/movements, DIR-DB-025).
+                    -- Conferida por tests/integration/ledger-consistency.integration.spec.ts.
                     INNER JOIN "Entry" e
                         ON e.id = m."entryId"
                        AND e."reversesEntryId" IS NULL

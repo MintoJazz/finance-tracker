@@ -1,29 +1,24 @@
 "use client";
 
+import { useStatementInfinite } from "@/features/wallet-profile/hooks/use-statement-infinite";
 import { useWalletProfile } from "@/features/wallet-profile/hooks/use-wallet-profile";
-import { useWalletMovementsInfinite } from "@/modules/movements/ui";
 import type { WalletProfileInput, WalletProfileMobileProps } from "../types";
 
 export function useWalletProfileMobile({
   profile,
   initialMovements,
 }: WalletProfileInput): WalletProfileMobileProps {
-  const base = useWalletProfile(profile);
-  const { items, typeOptions, total, hasMore, isLoading, isLoadingMore, error, sentinelRef } =
-    useWalletMovementsInfinite(profile.id, base.statement.filters, 10, initialMovements);
+  const { navigation, statement, ...base } = useWalletProfile(profile);
+  const infinite = useStatementInfinite(profile.id, statement.filters, initialMovements);
 
   return {
     ...base,
     statement: {
-      ...base.statement,
-      items,
-      typeOptions,
-      total,
-      hasMore,
-      isLoading,
-      isLoadingMore,
-      error,
-      sentinelRef,
+      ...statement,
+      ...infinite,
+      typeOptions: initialMovements?.typeOptions ?? [],
+      isLoading: navigation.isPending,
+      error: initialMovements ? null : "Erro ao carregar movimentações.",
     },
   };
 }

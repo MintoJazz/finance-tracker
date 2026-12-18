@@ -4,7 +4,7 @@ import React from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { InputGroupButton } from "@/components/ui/input-group";
-import { WalletMovementSearch } from "@/modules/movements/ui/components/wallet-movement-search";
+import { SearchInput } from "@/components/search-input";
 
 export interface RecurrenceSearchBarProps {
     value?: string;
@@ -25,7 +25,7 @@ export function RecurrenceSearchBar({
     className,
 }: RecurrenceSearchBarProps) {
     return (
-        <WalletMovementSearch
+        <SearchInput
             value={value}
             onChange={onChange}
             placeholder="Buscar por nome..."
@@ -49,7 +49,7 @@ export function RecurrenceSearchBar({
                     </Badge>
                 )}
             </InputGroupButton>
-        </WalletMovementSearch>
+        </SearchInput>
     );
 }
 

@@ -11,7 +11,7 @@ export interface WalletProfileInput {
   initialMovements: StatementInitialData | null;
 }
 
-type ProfileSlices = Omit<WalletProfileBase, "statement">;
+type ProfileSlices = Omit<WalletProfileBase, "statement" | "navigation">;
 
 export interface WalletProfileDesktopProps extends ProfileSlices {
   statement: StatementDesktopSlice;
