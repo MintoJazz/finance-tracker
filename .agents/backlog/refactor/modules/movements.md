@@ -360,6 +360,6 @@ Três em dois módulos parece muito, mas não são do mesmo tipo. O piloto `wall
 
 ### Ajustes propostos (nenhum aplicado; aguardam aprovação)
 
-1. `DIR-TEST-001`/`003`: spec de consistência entre domínios mora em `tests/integration/`.
+1. `DIR-TEST-001`/`003`: spec de consistência entre domínios mora em `tests/integration/`. **[aplicado]**
 2. `DIR-ARQ-018`: no segundo caso como o da `DEC-021`, trocar a exceção por uma regra geral ("o desenho de uma referência é do domínio dono, e `domain/*/ui` pode importá-lo").
 3. Migrações de `installments` e `recurrences`: incluir no spec de consistência (ou eliminar) as cópias da condição de estorno.
