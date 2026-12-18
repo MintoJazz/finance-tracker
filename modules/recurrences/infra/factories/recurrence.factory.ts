@@ -2,6 +2,10 @@ import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface";
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
+import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
+import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
+import { AdjustRecurrenceAmountUseCase } from "../../application/use-cases/adjust-recurrence-amount.use-case";
+import { AdjustRecurrenceDeadlinesUseCase } from "../../application/use-cases/adjust-recurrence-deadlines.use-case";
 import { cycleAggregationFetcher, cycleQueries } from "@/domain/cycles/infra/instances";
 import { IRecurrenceCycleListQueries } from "../../application/interfaces/recurrence-cycle-list-queries.interface";
 import { RecurrenceCycleListPrismaQueries } from "../repositories/recurrence-cycle-list-prisma.queries";
@@ -93,6 +97,26 @@ export class RecurrenceFactory {
     public static readonly makeSetRecurrenceActiveUseCase = () =>
         new SetRecurrenceActiveUseCase(
             this.recurrenceRepository,
+            this.spaceAccessProvider
+        );
+
+    public static readonly makeAdjustRecurrenceAmountUseCase = () =>
+        new AdjustRecurrenceAmountUseCase(
+            this.recurrenceRepository,
+            makeRunInTransaction((client) => {
+                const agreements = bindAgreementRepository(client);
+                return { findContract: agreements.findContract, addAmountEntry: agreements.addAmountEntry };
+            }),
+            this.spaceAccessProvider
+        );
+
+    public static readonly makeAdjustRecurrenceDeadlinesUseCase = () =>
+        new AdjustRecurrenceDeadlinesUseCase(
+            this.recurrenceRepository,
+            makeRunInTransaction((client) => {
+                const agreements = bindAgreementRepository(client);
+                return { findContract: agreements.findContract, saveRule: agreements.saveRule };
+            }),
             this.spaceAccessProvider
         );
 }

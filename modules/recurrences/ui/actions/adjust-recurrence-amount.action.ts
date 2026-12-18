@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { AgreementFactory } from "@/modules/agreements/infra/factories/agreement.factory";
+import { RecurrenceFactory } from "@/modules/recurrences/infra/factories/recurrence.factory";
 import {
     AdjustRecurrenceAmountInputSchema,
     type AdjustRecurrenceAmountInput,
@@ -28,10 +28,9 @@ export async function adjustRecurrenceAmountAction(
     }
 
     const { balanceId, ...data } = parsed.data;
-    const useCase = AgreementFactory.makeAdjustAgreementAmountUseCase();
+    const useCase = RecurrenceFactory.makeAdjustRecurrenceAmountUseCase();
     const result = await useCase.execute({
         session,
-        scope: "RECURRENCE",
         balanceId,
         data,
     });

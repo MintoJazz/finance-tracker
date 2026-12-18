@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { AgreementFactory } from "@/modules/agreements/infra/factories/agreement.factory";
+import { RecurrenceFactory } from "@/modules/recurrences/infra/factories/recurrence.factory";
 import {
     AdjustRecurrenceDeadlinesInputSchema,
     type AdjustRecurrenceDeadlinesInput,
@@ -29,10 +29,9 @@ export async function adjustRecurrenceDeadlinesAction(
     // A frequência do form só orienta os campos; o use case usa a do acordo.
     const { balanceId, frequency: _frequency, ...data } = parsed.data;
     void _frequency;
-    const useCase = AgreementFactory.makeAdjustAgreementDeadlinesUseCase();
+    const useCase = RecurrenceFactory.makeAdjustRecurrenceDeadlinesUseCase();
     const result = await useCase.execute({
         session,
-        scope: "RECURRENCE",
         balanceId,
         data,
     });

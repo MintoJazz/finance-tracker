@@ -15,8 +15,8 @@ export async function adjustCardLimitAction(
     const parsed = AdjustCardLimitSchema.safeParse(input);
     if (!parsed.success) return failure(parsed.error.issues[0]?.message ?? "Dados inválidos");
 
-    const { id, ...data } = parsed.data;
-    const result = await adjustCardLimit({ session, balanceId: id, data });
+    const { id } = parsed.data;
+    const result = await adjustCardLimit(session, parsed.data);
     if (result.success) {
         revalidatePath("/cards");
         revalidatePath("/cards/archived");

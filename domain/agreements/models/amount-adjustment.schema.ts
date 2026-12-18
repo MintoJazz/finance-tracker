@@ -1,4 +1,5 @@
 import z from "zod";
+import { idSchema } from "@/lib/schemas/id.schema";
 import {
     EffectiveFromBaseSchema,
     refineEffectiveFrom,
@@ -26,3 +27,9 @@ export const AmountAdjustmentSchema =
     AmountAdjustmentBaseSchema.superRefine(refineEffectiveFrom);
 
 export type AmountAdjustmentValues = z.infer<typeof AmountAdjustmentBaseSchema>;
+
+/** Entrada de quem grava o ajuste: o formulário mais o id da conta. */
+export const amountAdjustmentInputSchema = (invalidIdMessage: string) =>
+    AmountAdjustmentBaseSchema.extend({ id: idSchema(invalidIdMessage) }).superRefine(refineEffectiveFrom);
+
+export type AmountAdjustmentInput = AmountAdjustmentValues & { id: number };
