@@ -5,7 +5,7 @@ import type { EntityOption } from "@/types/entity.types";
 import type { Page, PageRequest } from "@/types/pagination.types";
 import type { CardDetails } from "../../models/card-details.schema";
 import type { CardSummary } from "../../models/card.schema";
-import type { AgreementLedger } from "../agreement-ledger.port";
+import type { AgreementLedger } from "@/types/agreement-ledger.types";
 import { toCardDetails, toCardOption, toCardSummary, type CardRow } from "../mappers/card.mapper";
 
 /** Soma dos lançamentos por conta, com sinal. É de `movements`; a factory liga (DIR-ARQ-024). */

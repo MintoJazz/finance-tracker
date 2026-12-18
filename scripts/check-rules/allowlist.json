@@ -359,6 +359,12 @@
   "DIR-ARQ-023/new-code-imports-legacy": {
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [
+      "features/adjust-card-deadlines/factory.ts",
+      "features/adjust-card-limit/factory.ts",
+      "features/archived-cards/factory.ts",
+      "features/card-profile/factory.ts",
+      "features/cards-overview/factory.ts",
+      "features/update-card/factory.ts",
       "features/wallet-profile/commands/profile.ts"
     ]
   },

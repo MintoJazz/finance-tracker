@@ -1,5 +1,5 @@
 import type { DbClient } from "@/lib/server/db-client";
-import type { AgreementLedger } from "./agreement-ledger.port";
+import type { AgreementLedger } from "@/types/agreement-ledger.types";
 import { CardPrismaQueries, type SumByBalance } from "./repositories/card-prisma.queries";
 import { CardPrismaRepository } from "./repositories/card-prisma.repository";
 

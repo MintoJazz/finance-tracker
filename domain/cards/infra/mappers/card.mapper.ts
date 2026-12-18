@@ -8,7 +8,7 @@ import type { EntityOption } from "@/types/entity.types";
 import { cardBalance } from "../../core/card-limit";
 import type { CardDetails } from "../../models/card-details.schema";
 import type { CardSummary } from "../../models/card.schema";
-import type { AgreementLedger } from "../agreement-ledger.port";
+import type { AgreementLedger } from "@/types/agreement-ledger.types";
 
 export type CardRow = PrismaBalance & {
     appearance: { icon: string | null; color: string | null } | null;
