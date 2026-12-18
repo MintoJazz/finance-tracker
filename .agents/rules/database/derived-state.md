@@ -23,7 +23,7 @@ Ciclos, obrigações, faturas e status calculados a partir de outros registros.
 - **Gatilho (WHEN):** Ao inserir `AgreementAmountEntry` ou calcular o valor esperado de um ciclo de `Agreement`.
 - **Ação obrigatória (THEN):** Gravar `amount` como magnitude positiva em centavos e somar todos os registros do `agreementId` até a data de referência do ciclo.
 - **Antipadrão (NEVER):** Gravar sinal de débito/crédito em `AgreementAmountEntry.amount` ou considerar apenas a última entrada ignorando o somatório acumulado até a data do ciclo; usar o esperado como valor de ciclo vencido sem movimentos.
-- **Verificação:** check:db + teste — `DIR-DB-019/amount-entry-positive`; soma por data em `agreements/application/services/agreement-ledger.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Verificação:** check:db + teste — `DIR-DB-019/amount-entry-positive`; soma por data em `domain/agreements/core/agreement-ledger.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4, Pergunta 10, Alinhamento arquitetural (item 4)
 - **Implementa:** `DIR-DOM-018`

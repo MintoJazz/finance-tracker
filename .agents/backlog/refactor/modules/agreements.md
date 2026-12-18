@@ -175,8 +175,34 @@ hooks/        só dados e comportamento
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+
+## Registro da execução (etapas 2 a 7)
+
+**Desvios do mapa aprovado**
+
+- Os use cases de ajuste de recorrência são código novo em `modules/recurrences` (exceção à `DIR-ARQ-017`), sem escopo, até `recurrences` migrar. Recebem `runInTransaction` nas dependências, não a UoW do módulo.
+- A regra do fechamento por consumidor ficou em `normalizeDeadlines` (`hasClosing`), e não em `assertAdjustable`.
+- Cada feature de cartão tem `view/content.ts` com o conteúdo comum às views desktop e mobile.
+- O campo de valor virou um só (`amountAdjustFields(label)`), com o estilo que a recorrência usava: no cartão o número deixa de ser seminegrito e passa a 16px no mobile.
+
+**Arestas temporárias:** nenhuma de `agreements`. As calculadoras de `domain/agreements/core` aceitam `Date | string` enquanto `recurrences` e `installments` passarem `Date`.
+
+**Docs do Next (`DIR-FE-005`):** nenhuma rota, `@modal` ou `default.tsx` foi alterada.
+
+**Autorrevisão de UI:** views só compõem; o block `adjust-form` guarda o estado do wizard; os components funcionam por props; os hooks devolvem dados e comportamento; nenhuma peça de `domain/agreements/ui` conhece cartão ou recorrência.
+
+```
+domain/agreements/ui/
+├── blocks/adjust-form/{dialog,drawer,types,index}
+└── components/{effective-from-field,amount-fields}.tsx
+
+features/adjust-card-limit/     hooks/, view/{index,types,content,desktop,mobile}
+features/adjust-card-deadlines/ hooks/, components/fields.tsx, schemas/, view/{index,types,content,desktop,mobile}
+```
+
+**Regra de baixa (`DEC-024`):** fica para tarefa própria; a seção abaixo passa a ser o ponto de partida dela.
 
 ## Modelagem a absorver: regra de baixa (`DEC-024`, `DIR-DB-050`, `DIR-DB-051`)
 

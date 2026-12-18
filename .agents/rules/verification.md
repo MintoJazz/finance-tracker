@@ -65,8 +65,8 @@ Estados:
 | `DIR-DB-015` | teste | `domain/cycles/core/cycle-window.engine.spec.ts`, `recurrences/application/services/recurrence-schedule.calculator.spec.ts` | ativo |
 | `DIR-DB-016` | check:db | `DIR-DB-016/months-only-yearly` | ativo |
 | `DIR-DB-017` | revisão | Regra em aberto (`?` sobre obrigatoriedade em `CREDIT`) | revisão |
-| `DIR-DB-018` | teste | Specs de ajuste de prazos: `installments/.../adjust-installment-deadlines.use-case.spec.ts`, `installment-prisma.repository.spec.ts`, `agreements/.../adjust-agreement.use-cases.spec.ts` | parcial |
-| `DIR-DB-019` | check:db + teste | `DIR-DB-019/amount-entry-positive`; soma por data em `agreements/application/services/agreement-ledger.spec.ts` | ativo |
+| `DIR-DB-018` | teste | Specs de ajuste de prazos: `installments/.../adjust-installment-deadlines.use-case.spec.ts`, `installment-prisma.repository.spec.ts`, `features/adjust-card-deadlines/.../adjust-card-deadlines.use-case.spec.ts`, `recurrences/.../adjust-recurrence-deadlines.use-case.spec.ts` | parcial |
+| `DIR-DB-019` | check:db + teste | `DIR-DB-019/amount-entry-positive`; soma por data em `domain/agreements/core/agreement-ledger.spec.ts` | ativo |
 | `DIR-DB-020` | schema | Não existe tabela de fatura no schema; leitura em `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts` | ativo |
 | `DIR-DB-021` | revisão | Estrutura de recorrências e obrigações | revisão |
 | `DIR-DB-022` | check:db + teste | `DIR-DB-022/installment-under-subcategory`; escrita em `installment-prisma.repository.spec.ts` | ativo |
@@ -97,7 +97,7 @@ Estados:
 | `DIR-DB-047` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-048` | teste | `installment-prisma.repository.spec.ts` e `change-installment-category.use-case.spec.ts` | ativo |
 | `DIR-DB-049` | teste | `installment-summary.view.spec.ts`, `balance-amount-prisma.queries.spec.ts`, `statement-item.mappers.spec.ts` | ativo |
-| `DIR-DB-050` | schema + check:db | Unicidade `agreementId` + `effectiveFrom`; `TRANSFER` antecipados em aberto × destino vigente da regra (a criar na migração de `agreements`) | pendente |
+| `DIR-DB-050` | schema + check:db | Unicidade `agreementId` + `effectiveFrom`; `TRANSFER` antecipados em aberto × destino vigente da regra (a criar na tarefa da regra de baixa, `DEC-024`) | pendente |
 | `DIR-DB-051` | teste | Derivação no mesmo contexto em `domain/cycles`; escrita entre contextos no redesenho de `operations` (`OPS-006`) | pendente |
 | `DIR-FE-001` | check:rules | `DIR-FE-001/page-imports-action` | catraca |
 | `DIR-FE-002` | revisão | Sessão, `notFound()` e log de falha dependem do fluxo | revisão |

@@ -35,7 +35,7 @@ Soft delete, append-only, versões imutáveis e mudanças de estado ao longo do 
 - **Gatilho (WHEN):** Ao alterar datas de vencimento ou fechamento de um `Agreement`.
 - **Ação obrigatória (THEN):** Inserir novo registro em `CycleRule` com `effectiveFrom` distinto (respeitando `@@unique([agreementId, effectiveFrom])`).
 - **Antipadrão (NEVER):** Sobrescrever `dueDay`, `dueMonth`, `closingDay` ou `closingMonth` de uma `CycleRule` histórica já vigente em ciclos passados.
-- **Verificação:** teste — Specs de ajuste de prazos: `installments/.../adjust-installment-deadlines.use-case.spec.ts`, `installment-prisma.repository.spec.ts`, `agreements/.../adjust-agreement.use-cases.spec.ts`. Estado: parcial (mapa em `.agents/rules/verification.md`).
+- **Verificação:** teste — Specs de ajuste de prazos: `installments/.../adjust-installment-deadlines.use-case.spec.ts`, `installment-prisma.repository.spec.ts`, `features/adjust-card-deadlines/.../adjust-card-deadlines.use-case.spec.ts`, `recurrences/.../adjust-recurrence-deadlines.use-case.spec.ts`. Estado: parcial (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 9
 - **Implementa:** `DIR-DOM-017`
