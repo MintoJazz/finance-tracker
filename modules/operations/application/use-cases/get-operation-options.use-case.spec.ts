@@ -14,7 +14,6 @@ import {
   OperationOptionsSchema,
   CustodyOptionSchema,
 } from "../../models/operation-options.schema"
-import { EntityOptionSchema } from "@/types/entity.types"
 import { SubcategoryOptionSchema } from "@/domain/categories/models/category.schema"
 import { CategoryOptionsPrismaProvider } from "../../infra/providers/category-options-prisma.provider"
 import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
