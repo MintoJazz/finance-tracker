@@ -91,8 +91,8 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
    * - Legenda: situação; sem situação, a categoria
    * - Imagem/cor: ícone e cor da categoria; cor do valor pela direção
    * - Só exceção: frequência diferente de mensal
-   * - Só no painel: frequência, próximo vencimento
-   * - Vínculo: categoria
+   * - Só no painel: frequência, próximo vencimento, categoria
+   * - Vínculo: nenhum (a categoria não tem página)
    */
   ```
 
@@ -124,17 +124,17 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 - **Primitivas:**
   - `EntityDrawer.Link`: `media`, `label` (relação, 11px, secundário), `name` (12.5px, peso 500, até duas linhas) e `href`; desenha a seta. A linha inteira é um `Link` do Next, com no mínimo 44px de altura e estados de hover e toque. `EntityDrawer.Links` sem filhos não desenha o bloco.
   - `EntityAvatar` (`@/components/entity-avatar`): imagem de 32px feita só com `name`, `icon` e `color`, isto é, com a `EntityOption`; sem ícone nem cor, as iniciais. O vínculo não importa o avatar do módulo de destino.
-  - `lib/routes.ts`: um arquivo só, com uma função pura de uma linha por página de entidade (`walletHref(id)`, `cardHref(id, period?)`, `recurrenceHref(id)`, `installmentHref(id)`, `categoryHref(id)`). É a lista de endereços do app: não importa nada e não diz quem se liga a quem. Fica fora das fachadas (`DIR-FE-020`) porque elas carregam os componentes junto: os módulos já importam a de `movements`, e `movements` importar as deles só pela rota fecharia um ciclo.
+  - `lib/routes.ts`: um arquivo só, com uma função pura de uma linha por página de entidade (`walletHref(id)`, `cardHref(id, period?)`, `recurrenceHref(id)`, `installmentHref(id)`). É a lista de endereços do app: não importa nada e não diz quem se liga a quem. Fica fora das fachadas (`DIR-FE-020`) porque elas carregam os componentes junto: os módulos já importam a de `movements`, e `movements` importar as deles só pela rota fecharia um ciclo.
 - **Exemplo:**
 
   ```tsx
   // campo nomeado (gaveta da recorrência)
-  {item.category && (
+  {item.card && (
     <EntityDrawer.Link
-      media={<EntityAvatar {...item.category} />}
-      label="Categoria"
-      name={item.category.name}
-      href={categoryHref(item.category.id)}
+      media={<EntityAvatar {...item.card} />}
+      label="Cartão"
+      name={item.card.name}
+      href={cardHref(item.card.id)}
     />
   )}
   ```

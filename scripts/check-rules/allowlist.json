@@ -18,16 +18,6 @@
   "DIR-ARQ-005/access-denied-without-warn": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/application/use-cases/archive-category.use-case.ts",
-      "modules/categories/application/use-cases/archive-subcategory.use-case.ts",
-      "modules/categories/application/use-cases/create-category.use-case.ts",
-      "modules/categories/application/use-cases/get-archived-categories.use-case.ts",
-      "modules/categories/application/use-cases/get-categories-tree.use-case.ts",
-      "modules/categories/application/use-cases/get-category-basic-info.use-case.ts",
-      "modules/categories/application/use-cases/get-category-children.use-case.ts",
-      "modules/categories/application/use-cases/restore-category.use-case.ts",
-      "modules/categories/application/use-cases/restore-subcategory.use-case.ts",
-      "modules/categories/application/use-cases/update-category.use-case.ts",
       "modules/installments/application/use-cases/change-installment-category.use-case.ts",
       "modules/installments/application/use-cases/get-installment-by-id.use-case.ts",
       "modules/installments/application/use-cases/get-installment-form-options.use-case.ts",
@@ -58,12 +48,6 @@
       "modules/auth/application/use-cases/login.use-case.ts",
       "modules/auth/application/use-cases/singup.use-case.ts",
       "modules/auth/application/use-cases/update-avatar.use-case.ts",
-      "modules/categories/application/use-cases/archive-category.use-case.ts",
-      "modules/categories/application/use-cases/archive-subcategory.use-case.ts",
-      "modules/categories/application/use-cases/create-category.use-case.ts",
-      "modules/categories/application/use-cases/restore-category.use-case.ts",
-      "modules/categories/application/use-cases/restore-subcategory.use-case.ts",
-      "modules/categories/application/use-cases/update-category.use-case.ts",
       "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
       "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
       "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
@@ -83,32 +67,14 @@
   "DIR-ARQ-012/mock-import": {
     "reason": "legado conhecido",
     "refs": [
-      "app/(private)/installments/@modal/(.)create/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
-      "app/(private)/recurrences/@modal/(.)create/page.tsx",
-      "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
       "modules/installments/ui/views/installments-overview/shared.ts",
       "modules/operations/ui/playground/playground-view.tsx",
-      "modules/recurrences/ui/components/recurrence-form/classification-fields.tsx",
-      "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx",
-      "modules/recurrences/ui/components/recurrence-wizard/steps/classification.step.tsx",
-      "modules/recurrences/ui/components/recurrence-wizard/steps/edit.steps.ts",
-      "modules/recurrences/ui/components/recurrence-wizard/steps/index.ts",
-      "modules/recurrences/ui/components/recurrence-wizard/steps/main.step.tsx",
-      "modules/recurrences/ui/components/recurrence-wizard/steps/new-entity.steps.tsx",
-      "modules/recurrences/ui/components/recurrence-wizard/steps/review.step.tsx",
-      "modules/recurrences/ui/components/recurrence-wizard/types.ts",
-      "modules/recurrences/ui/utils/recurrence-classification.utils.ts",
-      "modules/recurrences/ui/views/create-recurrence-modal/types.ts",
-      "modules/recurrences/ui/views/edit-recurrence-modal/types.ts",
       "modules/recurrences/ui/views/recurrences-overview/shared.ts"
     ]
   },
   "DIR-FE-001/page-imports-action": {
     "reason": "legado conhecido",
     "refs": [
-      "app/(private)/categories/@master/page.tsx",
-      "app/(private)/categories/@modal/(.)create/page.tsx",
       "app/(private)/installments/@modal/(.)create/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/adjust-deadlines/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/adjust-values/page.tsx",
@@ -127,8 +93,6 @@
     "reason": "legado conhecido",
     "refs": [
       "app/(private)/cards/[id]/page.tsx",
-      "app/(private)/categories/@modal/(.)create/page.tsx",
-      "app/(private)/categories/[id]/edit/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/adjust-deadlines/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/adjust-values/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/change-card/page.tsx",
@@ -144,9 +108,6 @@
     "reason": "legado conhecido",
     "refs": [
       "hooks/use-scroll-collapse.ts",
-      "modules/categories/ui/views/archive-category-modal/hook.ts",
-      "modules/categories/ui/views/create-category-modal/hook.ts",
-      "modules/categories/ui/views/edit-category-modal/hook.ts",
       "modules/installments/ui/views/adjust-installment-deadlines-modal/hook.ts",
       "modules/installments/ui/views/adjust-installment-values-modal/hook.ts",
       "modules/installments/ui/views/change-installment-card-modal/hook.ts",
@@ -168,8 +129,6 @@
   "DIR-FE-008/action-try-catch": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/ui/actions/create-category.action.ts",
-      "modules/categories/ui/actions/update-category.action.ts",
       "modules/operations/ui/actions/execute-operation.action.ts",
       "modules/recurrences/ui/actions/get-recurrence-cycles.action.ts"
     ]
@@ -183,20 +142,12 @@
   "DIR-FE-008/action-error-message": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/ui/actions/create-category.action.ts",
-      "modules/categories/ui/actions/update-category.action.ts",
       "modules/operations/ui/actions/execute-operation.action.ts"
     ]
   },
   "DIR-FE-009/revalidate-layout": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/ui/actions/archive-category.action.ts",
-      "modules/categories/ui/actions/archive-subcategory.action.ts",
-      "modules/categories/ui/actions/create-category.action.ts",
-      "modules/categories/ui/actions/restore-category.action.ts",
-      "modules/categories/ui/actions/restore-subcategory.action.ts",
-      "modules/categories/ui/actions/update-category.action.ts",
       "modules/installments/ui/actions/adjust-installment-deadlines.action.ts",
       "modules/installments/ui/actions/adjust-installment-values.action.ts",
       "modules/installments/ui/actions/change-installment-card.action.ts",
@@ -216,9 +167,6 @@
   "DIR-FE-010/schema-shape": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/ui/components/category-wizard/steps/basics.step.tsx",
-      "modules/categories/ui/components/category-wizard/steps/color.step.tsx",
-      "modules/categories/ui/components/category-wizard/steps/icon.step.tsx",
       "modules/operations/ui/components/operation-wizard/steps/base/amount-step/index.tsx",
       "modules/operations/ui/components/operation-wizard/steps/base/custody-step/index.tsx",
       "modules/operations/ui/components/operation-wizard/steps/base/details-step/desktop.step.tsx",
@@ -229,8 +177,6 @@
   "DIR-FE-015/router-refresh": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/ui/views/categories-master/desktop/hook.ts",
-      "modules/categories/ui/views/categories-master/mobile/hook.ts",
       "modules/operations/ui/views/operation-wizard-modal/hook.ts",
       "modules/recurrences/ui/components/archived-recurrences-list/index.tsx",
       "modules/recurrences/ui/views/recurrence-profile/desktop/hook.ts",
@@ -246,16 +192,11 @@
   "DIR-FE-016/archived-literal": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/ui/components/archived-categories-list/index.tsx"
     ]
   },
   "DIR-FE-017/date-fns-in-ui": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/ui/components/categories-master-filter/index.tsx",
-      "modules/categories/ui/components/category-detail-header/index.tsx",
-      "modules/categories/ui/views/categories-master/hooks/use-categories-master-list.ts",
-      "modules/categories/ui/views/category-detail/index.tsx",
       "modules/installments/ui/components/installment-values-form/preview-card.tsx",
       "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx",
       "modules/recurrences/ui/components/recurrence-form/controls/day-month-picker.tsx"
@@ -264,7 +205,6 @@
   "DIR-FE-018/client-viewport": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/ui/components/category-detail-header/index.tsx"
     ]
   },
   "DIR-FE-020/deep-cross-module-ui": {
@@ -289,8 +229,6 @@
   "DIR-FE-023/list-item-row": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/categories/ui/components/category-tree/category-tree-item.tsx",
-      "modules/categories/ui/components/category-tree/category-tree.tsx",
       "modules/recurrences/ui/components/archived-recurrences-list/index.tsx"
     ]
   },

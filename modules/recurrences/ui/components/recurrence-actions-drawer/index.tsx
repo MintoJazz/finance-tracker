@@ -1,10 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import { categoryHref } from "@/lib/routes";
 import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
 import {
     formatRecurrenceDue,
@@ -76,18 +74,12 @@ export function RecurrenceActionsDrawer({
                                 {formatCivilDate(recurrence.nextDueDate)}
                             </EntityDrawer.Detail>
                         )}
-                    </EntityDrawer.Details>
-
-                    <EntityDrawer.Links>
                         {recurrence.category && (
-                            <EntityDrawer.Link
-                                media={<EntityAvatar {...recurrence.category} />}
-                                label="Categoria"
-                                name={`${recurrence.category.parentName} › ${recurrence.category.name}`}
-                                href={categoryHref(recurrence.category.id)}
-                            />
+                            <EntityDrawer.Detail label="Categoria">
+                                {`${recurrence.category.parentName} › ${recurrence.category.name}`}
+                            </EntityDrawer.Detail>
                         )}
-                    </EntityDrawer.Links>
+                    </EntityDrawer.Details>
                 </>
             )}
             <EntityDrawer.Actions actions={actions} context={itemContext} />

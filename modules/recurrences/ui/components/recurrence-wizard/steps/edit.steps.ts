@@ -1,7 +1,7 @@
 import type { WizardStep } from "@/components/wizard";
 import { RecurrenceEditStepSchema } from "@/modules/recurrences/models/schemas/recurrence-edit.schema";
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/infra/mock/recurrence-category-options.mock";
+import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
 import { createNameField, nameField } from "../../recurrence-form/fields";
 import { createClassificationRow } from "../../recurrence-form/classification-fields";
 import { recurrenceEditNameStepSchema } from "./edit.schemas";

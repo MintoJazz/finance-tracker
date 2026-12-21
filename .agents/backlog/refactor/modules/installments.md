@@ -67,7 +67,7 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-FE-002 — Tratamento de sessão, falhas de carga e logging em Server Pages
 
-- [ ] fallback para mock em `@modal/(.)create/page.tsx` e `change-category/page.tsx` (`DIR-ARQ-012`); `notFound()` genérico sem log nos 5 modais `[id]` (`adjust-deadlines`, `adjust-values`, `change-card`, `change-category`, `edit`)
+- [ ] fallback para mock em `@modal/(.)create/page.tsx` e `change-category/page.tsx` (`DIR-ARQ-012`); `notFound()` genérico sem log nos 5 modais `[id]` (`adjust-deadlines`, `adjust-values`, `change-card`, `change-category`, `edit`) _(o fallback para mock das páginas de formulário saiu na migração de `categories`)_
 
 ### DIR-FE-003 — Validação de params e searchParams com Zod safeParse em Server Pages
 

@@ -30,8 +30,6 @@ export async function createInstallmentAction(
 
     if (result.success) {
         revalidatePath("/installments", "layout");
-        // Categoria/subcategoria podem ter sido criadas junto com o parcelamento
-        revalidatePath("/categories", "layout");
         // Em fatura, o limite usado e a fatura do cartão mudam
         revalidatePath("/cards", "layout");
     }

@@ -30,8 +30,6 @@ export async function createRecurrenceAction(
 
     if (result.success) {
         revalidatePath("/recurrences", "layout");
-        // Categoria/subcategoria podem ter sido criadas junto com a recorrência
-        revalidatePath("/categories", "layout");
     }
 
     return result;

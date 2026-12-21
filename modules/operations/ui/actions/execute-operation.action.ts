@@ -33,7 +33,6 @@ export async function executeOperationAction(
       revalidatePath("/operations", "layout")
       revalidatePath("/wallets", "layout")
       revalidatePath("/cards", "layout")
-      revalidatePath("/categories", "layout")
       revalidatePath("/commitments", "layout")
       revalidatePath("/contracts", "layout")
     }

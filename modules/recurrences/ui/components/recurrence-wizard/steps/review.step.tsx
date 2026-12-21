@@ -14,7 +14,7 @@ import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/
 import { RECURRENCE_FORM_FREQUENCY_LABELS } from "@/modules/recurrences/ui/themes/recurrence.themes";
 import { describeDeadlines } from "@/modules/recurrences/ui/utils/recurrence-form.utils";
 import { describeClassification } from "@/modules/recurrences/ui/utils/recurrence-classification.utils";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/infra/mock/recurrence-category-options.mock";
+import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
 
 function NewBadge() {
   return (

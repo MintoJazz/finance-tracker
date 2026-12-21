@@ -23,8 +23,7 @@ interface Props {
  * - Legenda: situação (em atraso, inativa); sem situação, a categoria
  * - Imagem/cor: ícone e cor da categoria
  * - Só exceção: frequência diferente de mensal, em cor de aviso
- * - Só no painel: frequência, vencimento, próximo vencimento
- * - Vínculo: categoria completa (pai › filha)
+ * - Só no painel: frequência, vencimento, próximo vencimento, categoria completa (pai › filha)
  */
 export default function RecurrenceListItem({ recurrence, className, onSelect }: Props) {
     const { name, direction, currentAmount, isActive, category } = recurrence;

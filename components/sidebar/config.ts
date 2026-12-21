@@ -55,7 +55,6 @@ export const sidebarConfig = {
         items: [
           { title: "Recorrências", url: "/recurrences" },
           { title: "Parcelamentos", url: "/installments" },
-          { title: "Categorias", url: "/categories" },
           // { title: "Compromissos", url: "#" }
         ],
       },

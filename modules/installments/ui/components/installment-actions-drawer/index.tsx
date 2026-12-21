@@ -4,7 +4,7 @@ import * as React from "react";
 import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import { cardHref, categoryHref } from "@/lib/routes";
+import { cardHref } from "@/lib/routes";
 import {
     isInstallmentPaid,
     type InstallmentSummary,
@@ -89,6 +89,11 @@ export function InstallmentActionsDrawer({
                                 {formatCivilDate(installment.purchaseDate)}
                             </EntityDrawer.Detail>
                         )}
+                        {installment.category && (
+                            <EntityDrawer.Detail label="Categoria">
+                                {`${installment.category.parentName} › ${installment.category.name}`}
+                            </EntityDrawer.Detail>
+                        )}
                     </EntityDrawer.Details>
 
                     <EntityDrawer.Links>
@@ -98,14 +103,6 @@ export function InstallmentActionsDrawer({
                                 label="Cartão"
                                 name={installment.card.name}
                                 href={cardHref(installment.card.id)}
-                            />
-                        )}
-                        {installment.category && (
-                            <EntityDrawer.Link
-                                media={<EntityAvatar {...installment.category} />}
-                                label="Categoria"
-                                name={`${installment.category.parentName} › ${installment.category.name}`}
-                                href={categoryHref(installment.category.id)}
                             />
                         )}
                     </EntityDrawer.Links>

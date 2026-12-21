@@ -12,5 +12,3 @@ export const cardHref = (id: number, period?: { from: string; to: string } | nul
 export const recurrenceHref = (id: number) => `/recurrences/${id}`
 
 export const installmentHref = (id: number) => `/installments/${id}`
-
-export const categoryHref = (id: number) => `/categories/${id}`

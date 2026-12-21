@@ -31,7 +31,6 @@ export async function changeInstallmentCategoryAction(
 
     if (result.success) {
         revalidatePath("/installments", "layout");
-        revalidatePath("/categories", "layout");
         revalidatePath("/cards", "layout");
     }
 

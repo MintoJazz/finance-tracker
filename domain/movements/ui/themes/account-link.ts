@@ -1,9 +1,9 @@
-import { cardHref, categoryHref, installmentHref, recurrenceHref, walletHref } from "@/lib/routes";
+import { cardHref, installmentHref, recurrenceHref, walletHref } from "@/lib/routes";
 import type { AccountLink, AccountType } from "@/types/account-link.types";
 
 /** Página de cada tipo de conta; `null` enquanto não existir. Reserva não é carteira (DIR-DOM-012). */
 const LINK_ROUTES: Readonly<Record<AccountType, ((link: AccountLink) => string) | null>> = {
-    CATEGORY: ({ target }) => categoryHref(target.id),
+    CATEGORY: null,
     WALLET: ({ target }) => walletHref(target.id),
     RESERVE: null,
     CREDIT: ({ target, period }) => cardHref(target.id, period),

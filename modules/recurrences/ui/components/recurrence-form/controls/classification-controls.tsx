@@ -7,7 +7,7 @@ import {
     SubcategoryEntityPicker,
 } from "@/modules/operations/ui/components/entity-picker";
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/infra/mock/recurrence-category-options.mock";
+import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
 import { useClassificationPatch } from "@/modules/recurrences/ui/hooks/use-classification-patch";
 import {
     clearClassificationPatch,

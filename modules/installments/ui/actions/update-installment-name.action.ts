@@ -32,7 +32,6 @@ export async function updateInstallmentNameAction(
     if (result.success) {
         revalidatePath("/installments", "layout");
         revalidatePath("/cards", "layout");
-        revalidatePath("/categories", "layout");
     }
 
     return result;

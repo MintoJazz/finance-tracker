@@ -32,8 +32,6 @@ export async function updateRecurrenceAction(
 
     if (result.success) {
         revalidatePath("/recurrences", "layout");
-        // A edição pode criar categoria/subcategoria nova
-        revalidatePath("/categories", "layout");
     }
     return result;
 }

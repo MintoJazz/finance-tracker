@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
+import { ErrorView } from "@/components/error-view";
 import { getDeviceViewport } from "@/lib/device";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { MOCK_INSTALLMENT_FORM_OPTIONS } from "@/modules/installments/infra/mock/installment-form-options.mock";
 import { getInstallmentByIdAction } from "@/modules/installments/ui/actions/get-installment-by-id.action";
 import { getInstallmentFormOptionsAction } from "@/modules/installments/ui/actions/get-installment-form-options.action";
 import { ChangeInstallmentCategoryModalConfig } from "@/modules/installments/ui/views/change-installment-category-modal";
@@ -31,9 +31,11 @@ export default async function ChangeInstallmentCategoryModalPage(props: Props) {
         notFound();
     }
 
-    const options = optionsResult.success
-        ? optionsResult.data
-        : MOCK_INSTALLMENT_FORM_OPTIONS;
+    if (!optionsResult.success) {
+        console.error("[ChangeInstallmentCategoryModalPage] Falha ao carregar as opções:", optionsResult.error);
+        return <ErrorView title="Erro ao carregar o formulário" error={optionsResult.error} />;
+    }
+    const options = optionsResult.data;
 
     const initialViewport = await getDeviceViewport();
 

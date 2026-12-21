@@ -8,7 +8,7 @@ import {
   RecurrenceCategoryDraftSchema,
   type RecurrenceFormValues,
 } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/infra/mock/recurrence-category-options.mock";
+import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
 import { CategoryColorPicker } from "@/modules/categories/ui/components/category-color-picker";
 import { CategoryIconPicker } from "@/modules/categories/ui/components/category-icon-picker";
 

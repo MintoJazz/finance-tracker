@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
+import { ErrorView } from "@/components/error-view";
 import { getDeviceViewport } from "@/lib/device";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { MOCK_INSTALLMENT_FORM_OPTIONS } from "@/modules/installments/infra/mock/installment-form-options.mock";
 import { getInstallmentFormOptionsAction } from "@/modules/installments/ui/actions/get-installment-form-options.action";
 import { CreateInstallmentModalConfig } from "@/modules/installments/ui/views/create-installment-modal";
 
@@ -13,15 +13,10 @@ export default async function CreateInstallmentModalPage() {
     const optionsResult = await getInstallmentFormOptionsAction();
 
     if (!optionsResult.success) {
-        console.error(
-            "[CreateInstallmentModalPage] Falha ao carregar opções, usando mock:",
-            optionsResult.error
-        );
+        console.error("[CreateInstallmentModalPage] Falha ao carregar as opções:", optionsResult.error);
+        return <ErrorView title="Erro ao carregar o formulário" error={optionsResult.error} />;
     }
-    // Fallback ao mock só para o modal abrir; os ids do mock não existem no banco
-    const options = optionsResult.success
-        ? optionsResult.data
-        : MOCK_INSTALLMENT_FORM_OPTIONS;
+    const options = optionsResult.data;
 
     const initialViewport = await getDeviceViewport();
 

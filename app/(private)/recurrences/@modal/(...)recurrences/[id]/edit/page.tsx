@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
+import { ErrorView } from "@/components/error-view";
 import { getDeviceViewport } from "@/lib/device";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { MOCK_RECURRENCE_CATEGORY_OPTIONS } from "@/modules/recurrences/infra/mock/recurrence-category-options.mock";
 import { getRecurrenceFormOptionsAction } from "@/modules/recurrences/ui/actions/get-recurrence-form-options.action";
 import { getRecurrenceProfileAction } from "@/modules/recurrences/ui/actions/get-recurrence-profile.action";
 import { EditRecurrenceModalConfig } from "@/modules/recurrences/ui/views/edit-recurrence-modal";
@@ -26,15 +26,10 @@ export default async function EditRecurrenceModalPage(props: Props) {
     if (!profileResult.success || !profileResult.data) notFound();
 
     if (!optionsResult.success) {
-        console.error(
-            "[EditRecurrenceModalPage] Falha ao carregar categorias, usando mock:",
-            optionsResult.error
-        );
+        console.error("[EditRecurrenceModalPage] Falha ao carregar as opções:", optionsResult.error);
+        return <ErrorView title="Erro ao carregar o formulário" error={optionsResult.error} />;
     }
-    // Fallback ao mock só para o modal abrir; os ids do mock não existem no banco
-    const options = optionsResult.success
-        ? optionsResult.data
-        : MOCK_RECURRENCE_CATEGORY_OPTIONS;
+    const options = optionsResult.data;
 
     const { name, category } = profileResult.data;
     const initialViewport = await getDeviceViewport();
