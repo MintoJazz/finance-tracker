@@ -78,3 +78,9 @@ export function formatInstallmentNextDue(
     const date = formatDate(item.nextDueDate);
     return withPrefix ? `Próx. ${date}` : date;
 }
+
+/** Cor da barra de progresso por situação; ativo usa a cor padrão. */
+export const INSTALLMENT_PROGRESS_INDICATORS: Partial<Record<InstallmentItemStatus, string>> = {
+    OVERDUE: "bg-rose-500",
+    PAID: "bg-emerald-500",
+};

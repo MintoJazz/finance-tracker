@@ -1,6 +1,6 @@
-import type { InstallmentCyclesResult } from "@/features/installment-profile/schemas/search-params.schema";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
-import type { InstallmentActionContext } from "@/modules/installments/ui/menu-actions";
+import type { InstallmentProfileBase } from "@/features/installment-profile/hooks/use-installment-profile";
+import type { InstallmentCyclesResult } from "@/features/installment-profile/schemas/search-params.schema";
 
 export interface InstallmentProfileInput {
     installment: InstallmentSummary;
@@ -8,10 +8,4 @@ export interface InstallmentProfileInput {
     cyclesError: string | null;
 }
 
-export interface InstallmentProfileProps extends InstallmentProfileInput {
-    actionContext: InstallmentActionContext;
-    isLoadingCycles: boolean;
-    onNavigateOffset: (offset: number) => void;
-    isVisible: boolean;
-    onToggleVisibility: () => void;
-}
+export type InstallmentProfileProps = InstallmentProfileBase;

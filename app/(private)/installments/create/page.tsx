@@ -4,7 +4,7 @@ import CreateInstallmentModalPage from "../@modal/(.)create/page";
 export default async function CreateInstallmentDirectPage() {
     return (
         <>
-            <InstallmentsPage />
+            <InstallmentsPage searchParams={Promise.resolve({})} />
             <CreateInstallmentModalPage />
         </>
     );

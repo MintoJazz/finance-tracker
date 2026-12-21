@@ -1,37 +1,43 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useMemo, useTransition } from "react";
 import { useBreadcrumbLabel } from "@/components/header";
+import type { InstallmentProfileCommandContext } from "@/features/installment-profile/commands/types";
+import type { InstallmentProfileInput } from "@/features/installment-profile/view/types";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { installmentHref } from "@/lib/routes";
-import type { InstallmentProfileInput, InstallmentProfileProps } from "@/features/installment-profile/view/types";
 
-export function useInstallmentProfile(input: InstallmentProfileInput): InstallmentProfileProps {
+export function useInstallmentProfile({ installment, cycles, cyclesError }: InstallmentProfileInput) {
     const router = useRouter();
     const modalHref = useModalHref();
-    const [isLoadingCycles, startTransition] = useTransition();
-    const [isVisible, setIsVisible] = useState(true);
-    const href = installmentHref(input.installment.id);
+    const [isLoading, startTransition] = useTransition();
+    const href = installmentHref(installment.id);
 
-    useBreadcrumbLabel("installmentProfile", input.installment.name);
+    useBreadcrumbLabel("installmentProfile", installment.name);
 
-    const openModal = (segment: string) => router.push(modalHref(`${href}/${segment}`));
+    const commandContext = useMemo<InstallmentProfileCommandContext>(
+        () => ({
+            item: installment,
+            editHref: modalHref(`${href}/edit`),
+            changeCategoryHref: modalHref(`${href}/change-category`),
+            adjustValuesHref: modalHref(`${href}/adjust-values`),
+            adjustDeadlinesHref: modalHref(`${href}/adjust-deadlines`),
+            changeCardHref: modalHref(`${href}/change-card`),
+        }),
+        [installment, modalHref, href],
+    );
 
-    return {
-        ...input,
-        actionContext: {
-            onEdit: () => openModal("edit"),
-            onChangeCategory: () => openModal("change-category"),
-            onAdjustValues: () => openModal("adjust-values"),
-            onAdjustDeadlines: () => openModal("adjust-deadlines"),
-            onChangeCard: () => openModal("change-card"),
-        },
-        isLoadingCycles,
+    const parcels = {
+        data: cycles,
+        error: cyclesError,
+        isLoading,
         // O horizonte fica na URL e a página traz as parcelas dele (DIR-FE-007).
-        onNavigateOffset: (offset) =>
+        onNavigateOffset: (offset: number) =>
             startTransition(() => router.replace(`${href}?offset=${offset}`, { scroll: false })),
-        isVisible,
-        onToggleVisibility: () => setIsVisible((visible) => !visible),
     };
+
+    return { profile: installment, parcels, commandContext };
 }
+
+export type InstallmentProfileBase = ReturnType<typeof useInstallmentProfile>;

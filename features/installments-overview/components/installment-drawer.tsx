@@ -11,18 +11,18 @@ import {
     formatInstallmentNextDue,
     getInstallmentSourceLabel,
 } from "@/domain/installments/ui/themes/installment";
-import {
-    INSTALLMENT_LIST_ACTIONS,
-    type InstallmentActionContext,
-    type InstallmentItemAction,
-} from "@/modules/installments/ui/menu-actions";
+import { INSTALLMENT_LIST_COMMANDS } from "@/features/installments-overview/commands/list";
+import type {
+    InstallmentListCommand,
+    InstallmentListCommandContext,
+} from "@/features/installments-overview/commands/types";
 import { InstallmentAvatar } from "@/domain/installments/ui/components/installment-avatar";
 import { InstallmentStatusPill } from "@/domain/installments/ui/components/installment-status-badge";
 
 export interface InstallmentActionsDrawerProps {
     installment?: InstallmentSummary | null;
-    context?: InstallmentActionContext;
-    actions?: InstallmentItemAction[];
+    context?: InstallmentListCommandContext;
+    actions?: InstallmentListCommand[];
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     trigger?: React.ReactElement | null;
@@ -32,7 +32,7 @@ export interface InstallmentActionsDrawerProps {
 export function InstallmentActionsDrawer({
     installment,
     context,
-    actions = INSTALLMENT_LIST_ACTIONS,
+    actions = INSTALLMENT_LIST_COMMANDS,
     open,
     onOpenChange,
     trigger = null,
@@ -113,6 +113,3 @@ export function InstallmentActionsDrawer({
         </EntityDrawer>
     );
 }
-
-export default InstallmentActionsDrawer;
-export * from "@/modules/installments/ui/menu-actions";

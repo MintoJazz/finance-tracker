@@ -1,66 +1,86 @@
 "use client";
 
-import { MobileList } from "@/components/mobile-list";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
-import type { Page } from "@/types/pagination.types";
+import { FilterBadgesCarousel } from "@/components/filter-badges-carousel";
+import { MobileList } from "@/components/mobile-list";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
-import {
-    InstallmentActionsDrawer,
-    type InstallmentActionContext,
-} from "@/features/installments-overview/components/installment-drawer";
 import EmptyInstallmentList from "@/features/installments-overview/components/empty-installment-list";
+import { InstallmentFilterDrawer } from "@/features/installments-overview/components/filter-drawer";
+import { InstallmentFilter } from "@/features/installments-overview/components/filter-fields";
+import { InstallmentActionsDrawer } from "@/features/installments-overview/components/installment-drawer";
 import InstallmentListItem from "@/features/installments-overview/components/installment-row";
+import { LoadMoreFooter } from "@/features/installments-overview/components/load-more-footer";
+import { InstallmentSearchBar } from "@/features/installments-overview/components/search-bar";
+import type { InstallmentListMobileSlice } from "./types";
 
-interface Props {
-    data: Page<InstallmentSummary> | InstallmentSummary[];
-    actionContext: InstallmentActionContext;
-    hasFilters?: boolean;
-    onClearFilters?: () => void;
-    className?: string;
-}
-
-export default function InstallmentList({
-    data,
-    actionContext,
-    hasFilters = false,
-    onClearFilters,
-    className,
-}: Props) {
-    const items = Array.isArray(data) ? data : data.data;
-    const [activeInstallment, setActiveInstallment] =
-        useState<InstallmentSummary | null>(null);
-
-    if (items.length === 0) {
-        return (
-            <div className={cn("px-4", className)}>
-                <EmptyInstallmentList
-                    hasFilters={hasFilters}
-                    onClearFilters={onClearFilters}
-                />
-            </div>
-        );
-    }
+export function InstallmentListMobile({ list }: { list: InstallmentListMobileSlice }) {
+    const { items, total, filterContext } = list;
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [activeInstallment, setActiveInstallment] = useState<InstallmentSummary | null>(null);
 
     return (
-        <MobileList className={className}>
-            {items.map((installment) => (
-                <InstallmentListItem
-                    key={installment.id}
-                    installment={installment}
-                    onSelect={() => setActiveInstallment(installment)}
+        <>
+            <div className="flex flex-col gap-3 px-4">
+                <InstallmentSearchBar
+                    value={filterContext.filters.q}
+                    onChange={(q) => filterContext.applyFilters({ q })}
+                    onOpenFilters={() => setIsFilterOpen(true)}
+                    activeFilterCount={filterContext.activeFilterCount}
                 />
-            ))}
 
-            <InstallmentActionsDrawer
-                open={Boolean(activeInstallment)}
-                onOpenChange={(open) => {
-                    if (!open) setActiveInstallment(null);
-                }}
-                installment={activeInstallment}
-                context={actionContext}
-                trigger={null}
+                <FilterBadgesCarousel
+                    items={filterContext.activeFilterBadges}
+                    onClearAll={filterContext.clearFilters}
+                    count={{ shown: items.length, total }}
+                />
+            </div>
+
+            {items.length === 0 ? (
+                <div className="px-4">
+                    <EmptyInstallmentList
+                        hasFilters={filterContext.hasAnyFilter}
+                        onClearFilters={filterContext.clearAllFilters}
+                    />
+                </div>
+            ) : (
+                <MobileList>
+                    {items.map((installment) => (
+                        <InstallmentListItem
+                            key={installment.id}
+                            installment={installment}
+                            onSelect={() => setActiveInstallment(installment)}
+                        />
+                    ))}
+
+                    <InstallmentActionsDrawer
+                        open={Boolean(activeInstallment)}
+                        onOpenChange={(open) => {
+                            if (!open) setActiveInstallment(null);
+                        }}
+                        installment={activeInstallment}
+                        context={list.context}
+                        trigger={null}
+                    />
+                </MobileList>
+            )}
+
+            <LoadMoreFooter
+                hasItems={items.length > 0}
+                hasMore={list.hasMore}
+                isLoadingMore={list.isLoadingMore}
+                sentinelRef={list.sentinelRef}
             />
-        </MobileList>
+
+            <InstallmentFilterDrawer
+                open={isFilterOpen}
+                onOpenChange={setIsFilterOpen}
+                filters={filterContext.filters}
+                onApply={filterContext.applyFilters}
+                onClear={filterContext.clearFilters}
+            >
+                <InstallmentFilter.Status />
+                <InstallmentFilter.Type />
+            </InstallmentFilterDrawer>
+        </>
     );
 }

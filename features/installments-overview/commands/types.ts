@@ -1,29 +1,21 @@
-import type { Action } from "@/types/actions.types";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
+import type { Action } from "@/types/actions.types";
 
-export interface InstallmentOverviewActionContext {
-    onCreate: () => void;
+export interface InstallmentsOverviewCommandContext {
+    createHref: string;
 }
 
-export interface InstallmentActionContext {
-    onView?: (installment: InstallmentSummary) => void;
-    /** Edição cadastral (apenas Nome). Sempre liberada, mesmo 100% consolidado. */
-    onEdit?: (installment: InstallmentSummary) => void;
-    /** Troca de categoria (com seletor de escopo: abertas ou todo o parcelamento). */
-    onChangeCategory?: (installment: InstallmentSummary) => void;
-    /** Fluxo exclusivo de Valores e Parcelas (reconciliação de valor e quantidade). */
-    onAdjustValues?: (installment: InstallmentSummary) => void;
-    /** Ajuste do dia de vencimento (exclusivo de MONTHLY; oculto completamente em INVOICE). */
-    onAdjustDeadlines?: (installment: InstallmentSummary) => void;
-    /** Troca de cartão (exclusivo de INVOICE; oculto completamente em MONTHLY). */
-    onChangeCard?: (installment: InstallmentSummary) => void;
-    /** Abre a confirmação de arquivamento irreversível. */
-    onArchive?: (installment: InstallmentSummary) => void;
+export interface InstallmentListCommandContext {
+    onView: (installment: InstallmentSummary) => void;
+    editHref: (installment: InstallmentSummary) => string;
+    changeCategoryHref: (installment: InstallmentSummary) => string;
+    adjustValuesHref: (installment: InstallmentSummary) => string;
+    adjustDeadlinesHref: (installment: InstallmentSummary) => string;
+    changeCardHref: (installment: InstallmentSummary) => string;
+    onArchive: (installment: InstallmentSummary) => void;
 }
 
-export type InstallmentItemActionContext = {
-    item: InstallmentSummary;
-} & InstallmentActionContext;
+export type InstallmentListItemCommandContext = InstallmentListCommandContext & { item: InstallmentSummary };
 
-export type InstallmentOverviewAction = Action<InstallmentOverviewActionContext>;
-export type InstallmentItemAction = Action<InstallmentItemActionContext>;
+export type InstallmentsOverviewCommand = Action<InstallmentsOverviewCommandContext>;
+export type InstallmentListCommand = Action<InstallmentListItemCommandContext>;

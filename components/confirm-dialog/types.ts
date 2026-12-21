@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { ConfirmDialogContext } from "@/hooks/use-confirm-action";
 
 export interface ConfirmDialogCopy {
@@ -6,7 +6,7 @@ export interface ConfirmDialogCopy {
   /** Texto antes do nome do item, que o diálogo destaca. */
   descriptionBefore: string;
   /** Texto depois do nome do item. */
-  descriptionAfter: string;
+  descriptionAfter: ReactNode;
   confirmLabel: string;
   submittingLabel: string;
   icon: ComponentType<{ className?: string }>;

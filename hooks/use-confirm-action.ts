@@ -8,6 +8,8 @@ import type { Result } from "@/types/result.types";
 export interface ConfirmActionMessages<T> {
   successTitle: string;
   successDescription?: (item: T) => string;
+  /** Sucesso que não grava nada (ex.: simulação) usa o toast informativo. */
+  successType?: "info";
   /** Título do toast quando a ação falha; a descrição é a mensagem do `Result`. */
   errorTitle: string;
 }
@@ -83,7 +85,7 @@ export function useConfirmAction<T extends { name?: string }>({
         }
         setIsOpen(false);
       }
-      toast.add(outcome.feedback);
+      toast.add(outcome.ok && messages.successType ? { ...outcome.feedback, type: messages.successType } : outcome.feedback);
     } finally {
       setIsSubmitting(false);
     }
