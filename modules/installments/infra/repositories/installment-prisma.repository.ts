@@ -16,7 +16,7 @@ import type {
     ChangeInstallmentCategoryRepositoryResult,
     CreateInstallmentRepositoryDTO,
     IInstallmentRepository,
-    InstallmentParcelStatusRecord,
+    InstallmentParcelRecord,
     InstallmentRecord,
     UpdateInstallmentNameRepositoryDTO,
     UpdateInstallmentNameRepositoryResult,
@@ -115,18 +115,8 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
     async listParcelsStatus(
         installmentId: number,
         contextId: number
-    ): Promise<InstallmentParcelStatusRecord[]> {
-        const rows = await this.prismaClient.$queryRaw<
-            {
-                accrualEntryId: number;
-                transferEntryId: number | null;
-                cardId: number | null;
-                refDate: string;
-                amount: number;
-                isPaid: boolean;
-                isConsolidated: boolean;
-            }[]
-        >(Prisma.sql`
+    ): Promise<InstallmentParcelRecord[]> {
+        const rows = await this.prismaClient.$queryRaw<InstallmentParcelRecord[]>(Prisma.sql`
             WITH
             inst AS NOT MATERIALIZED (
               SELECT b.id AS "balanceId"
@@ -211,7 +201,14 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
                            + (LEAST(pc."closeDay", EXTRACT(day FROM (pc."closingMonth" - INTERVAL '1 month' + INTERVAL '1 month - 1 day'))::int) - 1)
                              * INTERVAL '1 day' + INTERVAL '1 day')::date
                        ELSE pc."closingMonth"
-                     END AS "winFrom"
+                     END AS "winFrom",
+                     CASE
+                       WHEN pc."closeDay" IS NOT NULL AND pc."ruleDueDay" IS NOT NULL THEN
+                         (pc."closingMonth"
+                           + CASE WHEN pc."ruleDueDay" <= COALESCE(pc."ruleClosingDay", pc."ruleDueDay")
+                                  THEN INTERVAL '1 month' ELSE INTERVAL '0 month' END)::date
+                       ELSE pc."closingMonth"
+                     END AS "dueMonth"
               FROM part_closing pc
             ),
             inv_saldo AS NOT MATERIALIZED (
@@ -237,6 +234,24 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
                      pw.amount,
                      pw."cardId",
                      pw."winTo",
+                     pw."winFrom",
+                     CASE
+                       WHEN pw."ruleDueDay" IS NOT NULL THEN
+                         (pw."dueMonth"
+                           + (LEAST(pw."ruleDueDay", EXTRACT(day FROM (pw."dueMonth" + INTERVAL '1 month - 1 day'))::int) - 1)
+                             * INTERVAL '1 day')::date
+                       ELSE pw."dueDate"::date
+                     END AS "effectiveDue",
+                     CASE WHEN pw."cardId" IS NULL THEN COALESCE((
+                       SELECT SUM(sm.amount)
+                       FROM "Movement" sm
+                       JOIN "Entry" s ON s.id = sm."entryId" AND s.type IN ('SETTLEMENT', 'CLAIM_PAYMENT')
+                       WHERE sm."balanceId" = pw."balanceId"
+                         AND sm.amount > 0
+                         AND s."reversesEntryId" IS NULL
+                         AND NOT EXISTS (SELECT 1 FROM "Entry" r WHERE r."reversesEntryId" = s.id)
+                         AND COALESCE(s."competanceDate", s."dueDate")::date BETWEEN pw."winFrom" AND pw."winTo"), 0)
+                     ELSE 0 END AS "settled",
                      CASE
                        WHEN pw."cardId" IS NOT NULL THEN COALESCE((
                          SELECT s.saldo <= 0
@@ -260,6 +275,10 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
                    to_char(pp.ref, 'YYYY-MM-DD') AS "refDate",
                    pp.amount::int AS amount,
                    pp."isPaid" AS "isPaid",
+                   to_char(pp."effectiveDue", 'YYYY-MM-DD') AS "dueDate",
+                   to_char(pp."winFrom", 'YYYY-MM-DD') AS "windowFrom",
+                   to_char(pp."winTo", 'YYYY-MM-DD') AS "windowTo",
+                   LEAST(pp."settled", pp.amount)::int AS "settledAmount",
                    CASE
                      WHEN pp."cardId" IS NOT NULL THEN (pp."isPaid" OR pp."winTo" < CURRENT_DATE)
                      ELSE pp."isPaid"

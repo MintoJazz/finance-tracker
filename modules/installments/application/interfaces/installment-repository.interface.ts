@@ -31,6 +31,16 @@ export interface InstallmentParcelStatusRecord {
     isConsolidated: boolean;
 }
 
+/** A parcela com o que só a leitura mostra: vencimento, janela do ciclo e quanto já foi pago. */
+export interface InstallmentParcelRecord extends InstallmentParcelStatusRecord {
+    /** Vencimento efetivo (`YYYY-MM-DD`): o da fatura em que caiu, ou o da regra do mês a mês. */
+    dueDate: string;
+    windowFrom: string;
+    windowTo: string;
+    /** Valor já pago da parcela no mês a mês, em centavos (0 em fatura). */
+    settledAmount: number;
+}
+
 export interface UpdateInstallmentNameRepositoryDTO {
     id: number;
     contextId: number;

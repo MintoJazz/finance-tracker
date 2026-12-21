@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/server/prisma";
-import type { IInstallmentQueries } from "../../application/interfaces/installment-queries.interface";
+import type { IInstallmentParcelQueries, IInstallmentQueries } from "../../application/interfaces/installment-queries.interface";
 import {
     getInstallmentStatus,
     type InstallmentFilters,
@@ -9,8 +9,9 @@ import {
     InstallmentMapper,
     type InstallmentBalanceRecord,
 } from "../mappers/installment.mapper";
+import { InstallmentPrismaRepository } from "./installment-prisma.repository";
 
-export class InstallmentPrismaQueries implements IInstallmentQueries {
+export class InstallmentPrismaQueries implements IInstallmentQueries, IInstallmentParcelQueries {
     async listInstallmentsByContextId(
         contextId: number,
         filter?: InstallmentFilters
@@ -59,6 +60,26 @@ export class InstallmentPrismaQueries implements IInstallmentQueries {
 
         const [item] = await this.hydrate([summary]);
         return item ?? null;
+    }
+
+    async listInstallmentParcels(balanceId: number, contextId: number) {
+        const parcels = await new InstallmentPrismaRepository().listParcelsStatus(balanceId, contextId);
+        const cardIds = [...new Set(parcels.flatMap((parcel) => (parcel.cardId !== null ? [parcel.cardId] : [])))];
+        const cards = await prisma.balance.findMany({
+            where: { id: { in: cardIds }, contextId },
+            include: { appearance: true },
+        });
+        const byId = new Map(
+            cards.map((card) => [
+                card.id,
+                { id: card.id, name: card.name, icon: card.appearance?.icon ?? null, color: card.appearance?.color ?? null },
+            ])
+        );
+
+        return parcels.map((parcel) => ({
+            ...parcel,
+            card: parcel.cardId !== null ? (byId.get(parcel.cardId) ?? null) : null,
+        }));
     }
 
     /** Junta nome/aparência do parcelamento, cartão e categoria (uma consulta para todos). */

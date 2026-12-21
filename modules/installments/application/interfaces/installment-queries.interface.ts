@@ -1,3 +1,5 @@
+import type { EntityOption } from "@/types/entity.types";
+import type { InstallmentParcelRecord } from "./installment-repository.interface";
 import type {
     InstallmentFilters,
     InstallmentSummary,
@@ -15,4 +17,12 @@ export interface IInstallmentQueries {
         balanceId: number,
         contextId: number
     ): Promise<InstallmentSummary | null>;
+}
+
+export interface IInstallmentParcelQueries {
+    /** Parcelas em ordem de referência, com o cartão de cada uma (nulo no mês a mês). */
+    listInstallmentParcels(
+        balanceId: number,
+        contextId: number
+    ): Promise<(InstallmentParcelRecord & { card: EntityOption | null })[]>;
 }

@@ -42,12 +42,6 @@
       "modules/storage/application/use-cases/request-upload.use-case.ts"
     ]
   },
-  "DIR-ARQ-009/early-return-in-queries-spec": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/installments/infra/repositories/installment-prisma.queries.spec.ts"
-    ]
-  },
   "DIR-ARQ-012/mock-import": {
     "reason": "legado conhecido",
     "refs": [

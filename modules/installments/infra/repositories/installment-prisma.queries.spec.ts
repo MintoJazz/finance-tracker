@@ -1,48 +1,99 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 import { prisma } from "@/lib/server/prisma";
+import {
+    INSTALLMENT_FIXTURE_USERS as USERS,
+    INSTALLMENT_FIXTURES as F,
+} from "@/prisma/seed/presets/installment-fixtures.preset";
 import { InstallmentPrismaQueries } from "./installment-prisma.queries";
 
+/** Integração com as fixtures de `installment-fixtures` (`npm run db:seed:reset`). */
 describe("InstallmentPrismaQueries - Integração com Banco", () => {
     const queries = new InstallmentPrismaQueries();
+    let contextId = 0;
 
-    it("lista e mapeia os parcelamentos ativos de um contexto com parcelas", async () => {
-        const row = await prisma.installmentSummaryView.findFirst({
-            where: { removedAt: null },
+    before(async () => {
+        const context = await prisma.financialContext.findFirstOrThrow({
+            where: { name: USERS.owner.defaultContextName },
         });
-        if (!row) return;
-
-        const items = await queries.listInstallmentsByContextId(row.contextId);
-        assert.ok(items.length > 0);
-
-        const item = items.find((i) => i.id === row.balanceId);
-        assert.ok(item);
-        assert.equal(item.type, row.cardBalanceId != null ? "INVOICE" : "MONTHLY");
-        assert.equal(item.totalInstallments, row.totalInstallments);
-        assert.equal(item.paidInstallments, row.paidInstallments);
-        assert.equal(item.paidAmount, row.paidAmount);
-        assert.equal(item.consolidatedInstallments, row.consolidatedInstallments);
-        assert.equal(item.consolidatedAmount, row.consolidatedAmount);
-        assert.equal(item.isOverdue, row.isOverdue);
-        assert.equal(item.isArchived, false);
-        assert.ok(item.paidInstallments <= item.totalInstallments);
-        assert.ok(item.consolidatedInstallments <= item.totalInstallments);
+        contextId = context.id;
     });
 
-    it("filtra por tipo e devolve null para balance de outro contexto", async () => {
-        const row = await prisma.installmentSummaryView.findFirst({
-            where: { removedAt: null },
-        });
-        if (!row) return;
+    const names = async (filter?: Parameters<typeof queries.listInstallmentsByContextId>[1]) =>
+        (await queries.listInstallmentsByContextId(contextId, filter)).map((item) => item.name);
 
-        const wrongType = row.cardBalanceId != null ? "MONTHLY" : "INVOICE";
-        const filtered = await queries.listInstallmentsByContextId(row.contextId, {
-            status: "ALL",
-            type: wrongType,
-        });
-        assert.ok(!filtered.some((i) => i.id === row.balanceId));
+    const byName = async (name: string) => {
+        const balance = await prisma.balance.findFirstOrThrow({ where: { contextId, name } });
+        const item = await queries.findInstallmentById(balance.id, contextId);
+        assert.ok(item);
+        return item;
+    };
 
-        const other = await queries.findInstallmentById(row.balanceId, -1);
-        assert.equal(other, null);
+    it("lista os não arquivados do contexto, por próximo vencimento", async () => {
+        assert.deepEqual(await names(), [
+            F.overdue.name,
+            F.invoice.name,
+            F.partial.name,
+            F.cardChanged.name,
+            F.paid.name,
+        ]);
+    });
+
+    it("filtra por situação", async () => {
+        assert.deepEqual(await names({ status: "OVERDUE" }), [F.overdue.name]);
+        assert.deepEqual(await names({ status: "PAID" }), [F.paid.name]);
+        assert.deepEqual(await names({ status: "ACTIVE" }), [F.invoice.name, F.partial.name, F.cardChanged.name]);
+    });
+
+    it("filtra por tipo, cartão e busca por nome ou categoria", async () => {
+        assert.deepEqual(await names({ status: "ALL", type: "INVOICE" }), [F.invoice.name, F.cardChanged.name]);
+        assert.deepEqual(await names({ status: "ALL", type: "MONTHLY" }), [F.overdue.name, F.partial.name, F.paid.name]);
+        const card = await prisma.balance.findFirstOrThrow({ where: { contextId, name: F.card.name } });
+        // O cartão do resumo é o da primeira parcela em aberto, mesmo com troca agendada adiante.
+        assert.deepEqual(await names({ status: "ALL", cardId: card.id }), [F.invoice.name, F.cardChanged.name]);
+        assert.deepEqual(await names({ status: "ALL", q: "  QUITADO " }), [F.paid.name]);
+        assert.equal((await names({ status: "ALL", q: F.category.leaf })).length, 5);
+    });
+
+    it("mapeia tipo, somas, datas civis e referências", async () => {
+        const partial = await byName(F.partial.name);
+        assert.deepEqual(
+            [partial.type, partial.totalAmount, partial.paidAmount, partial.paidInstallments, partial.consolidatedInstallments],
+            ["MONTHLY", 6000, 2000, 1, 1]
+        );
+        assert.deepEqual([partial.purchaseDate, partial.nextDueDate, partial.endsAt], ["2099-01-20", "2099-02-20", "2099-03-20"]);
+        assert.equal(partial.card, null);
+        assert.equal(partial.category?.name, F.category.leaf);
+        assert.equal(partial.category?.parentName, F.category.root);
+
+        const changed = await byName(F.cardChanged.name);
+        assert.equal(changed.type, "INVOICE");
+        assert.equal(changed.card?.name, F.card.name);
+    });
+
+    it("por id, devolve o arquivado marcado e ignora outro contexto", async () => {
+        const archived = await byName(F.archived.name);
+        assert.equal(archived.isArchived, true);
+        assert.equal(await queries.findInstallmentById(archived.id, -1), null);
+    });
+
+    it("lista as parcelas com vencimento, pago e cartão de cada uma", async () => {
+        const partial = await byName(F.partial.name);
+        const parcels = await queries.listInstallmentParcels(partial.id, contextId);
+        assert.deepEqual(
+            parcels.map((p) => [p.dueDate, p.isPaid, p.settledAmount, p.card]),
+            [
+                ["2099-01-20", true, 2000, null],
+                ["2099-02-20", false, 0, null],
+                ["2099-03-20", false, 0, null],
+            ]
+        );
+
+        const changed = await byName(F.cardChanged.name);
+        const invoice = await queries.listInstallmentParcels(changed.id, contextId);
+        assert.deepEqual(invoice.map((p) => p.card?.name), [F.card.name, F.newCard.name]);
+        // Fecha dia 3 e vence dia 10: a compra de 15/03 cai na fatura que vence em 10/04.
+        assert.equal(invoice[0].dueDate, "2099-04-10");
+        assert.deepEqual(await queries.listInstallmentParcels(changed.id, -1), []);
     });
 });

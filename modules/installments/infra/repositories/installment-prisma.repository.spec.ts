@@ -779,6 +779,16 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             });
             assert.equal(agreement.endsAt?.toISOString().slice(0, 10), "2031-02-15");
 
+            // Livro de valores: só deltas acrescentados, a soma em cada data é o novo valor da parcela
+            const amounts = await tx.agreementAmountEntry.findMany({
+                where: { agreementId: created.data.id },
+                orderBy: [{ effectiveAt: "asc" }, { id: "asc" }],
+            });
+            assert.deepEqual(
+                amounts.map((a) => [a.effectiveAt.toISOString().slice(0, 10), a.amount]),
+                [["2030-11-15", 3333], ["2031-01-15", 1], ["2031-01-15", -1], ["2031-02-15", 1]]
+            );
+
             // Idempotência: reenviar os mesmos valores não cria novos REVERSALs
             const repeat = await adjustValuesUseCase.execute({
                 session,
@@ -918,6 +928,11 @@ describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - inte
             });
 
             const entriesBefore = await entriesOf(created.data.id);
+
+            // Regra agendada na cauda aberta: o ajuste a remove
+            await tx.cycleRule.create({
+                data: { agreementId: created.data.id, effectiveFrom: new Date("2031-03-10"), dueDay: 5 },
+            });
 
             const adjusted = await adjustDeadlinesUseCase.execute({
                 session,

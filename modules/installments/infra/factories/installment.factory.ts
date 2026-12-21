@@ -16,7 +16,7 @@ import { GetContextInstallmentsUseCase } from "../../application/use-cases/get-c
 import { GetInstallmentByIdUseCase } from "../../application/use-cases/get-installment-by-id.use-case";
 import { GetInstallmentFormOptionsUseCase } from "../../application/use-cases/get-installment-form-options.use-case";
 import { UpdateInstallmentNameUseCase } from "../../application/use-cases/update-installment-name.use-case";
-import { MockGetInstallmentCyclesUseCase } from "../mock/installment-cycles.mock";
+import { GetInstallmentCyclesUseCase } from "../../application/use-cases/get-installment-cycles.use-case";
 import { InstallmentPrismaQueries } from "../repositories/installment-prisma.queries";
 import { InstallmentPrismaUnitOfWork } from "../uow/installment-prisma.uow";
 import type { EntityOption } from "@/types/entity.types";
@@ -47,9 +47,8 @@ export class InstallmentFactory {
             this.spaceAccessProvider
         );
 
-    // Mock até o `connect-backend` (DIR-ARQ-012).
     public static readonly makeGetInstallmentCyclesUseCase = () =>
-        new MockGetInstallmentCyclesUseCase(this.makeGetInstallmentByIdUseCase());
+        new GetInstallmentCyclesUseCase(this.makeGetInstallmentByIdUseCase(), new InstallmentPrismaQueries());
 
     public static readonly makeCreateInstallmentUseCase = () =>
         new CreateInstallmentUseCase(this.installmentUow, this.spaceAccessProvider);

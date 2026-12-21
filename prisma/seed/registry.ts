@@ -13,6 +13,7 @@ import { cardFixturesModule } from "./modules/card-fixtures";
 import { categoryFixturesModule } from "./modules/category-fixtures";
 import { claimsModule } from "./modules/claims";
 import { cycleFixturesModule } from "./modules/cycle-fixtures";
+import { installmentFixturesModule } from "./modules/installment-fixtures";
 import { otherUsersModule } from "./modules/other-users";
 import { recurrenceFixturesModule } from "./modules/recurrence-fixtures";
 import { sharedSpacesModule } from "./modules/shared-spaces";
@@ -48,6 +49,7 @@ export const SEED_MODULES: readonly SeedModule[] = [
   agreementEdgeCasesModule,
   categoryFixturesModule,
   recurrenceFixturesModule,
+  installmentFixturesModule,
   archiveBalancesModule,
 ];
 

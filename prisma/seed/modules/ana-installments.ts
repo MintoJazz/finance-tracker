@@ -139,5 +139,15 @@ export const anaInstallmentsModule: SeedModule = {
         effectiveFrom: new Date("2025-06-01T00:00:00Z"),
       },
     });
+
+    // 11. Volume para a listagem passar de uma página (mês a mês, ainda por vencer)
+    for (const [index, name] of ["Bicicleta", "Poltrona", "Fone de Ouvido", "Máquina de Café"].entries()) {
+      await createInstallment(prisma, space, {
+        name,
+        categoryId: subCategories.comprasHobbies.id,
+        firstDueDate: `2027-0${index + 2}-05`,
+        amounts: [15000, 15000, 15000],
+      });
+    }
   },
 };
