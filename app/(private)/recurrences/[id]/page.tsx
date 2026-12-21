@@ -6,7 +6,7 @@ import { RecurrenceCycleFiltersSchema } from "@/features/recurrence-profile/sche
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { RecurrenceProfileAdaptiveConfig } from "@/modules/recurrences/ui/views/recurrence-profile";
+import { RecurrenceProfileAdaptiveConfig } from "@/features/recurrence-profile/view";
 
 interface Props {
     params: Promise<{ id: string }>;

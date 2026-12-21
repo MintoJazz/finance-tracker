@@ -1,1 +1,1 @@
-export * from "./fields";
+export * from "@/domain/recurrences/ui/components/recurrence-form/fields";

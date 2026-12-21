@@ -5,7 +5,7 @@ import { getRecurrence } from "@/features/adjust-recurrence-amount/factory";
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { AdjustRecurrenceAmountModalConfig } from "@/modules/recurrences/ui/views/adjust-recurrence-amount-modal";
+import { AdjustRecurrenceAmountModalConfig } from "@/features/adjust-recurrence-amount/view";
 
 interface Props {
     params: Promise<{ id: string }>;

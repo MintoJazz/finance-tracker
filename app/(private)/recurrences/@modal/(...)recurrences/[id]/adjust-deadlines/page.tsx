@@ -5,7 +5,7 @@ import { getRecurrence } from "@/features/adjust-recurrence-deadlines/factory";
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { AdjustRecurrenceDeadlinesModalConfig } from "@/modules/recurrences/ui/views/adjust-recurrence-deadlines-modal";
+import { AdjustRecurrenceDeadlinesModalConfig } from "@/features/adjust-recurrence-deadlines/view";
 
 interface Props {
     params: Promise<{ id: string }>;

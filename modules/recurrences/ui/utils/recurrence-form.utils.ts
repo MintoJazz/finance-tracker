@@ -5,7 +5,7 @@ import type {
     RecurrenceFormFrequency,
     RecurrenceFormValues,
 } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import { RECURRENCE_WEEKDAY_LABELS } from "@/modules/recurrences/ui/themes/recurrence.themes";
+import { RECURRENCE_WEEKDAY_LABELS } from "@/domain/recurrences/ui/themes/recurrence";
 
 import { toDateString } from "@/lib/civil-date";
 

@@ -5,7 +5,7 @@ import { getRecurrence, getFormOptions } from "@/features/update-recurrence/fact
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { EditRecurrenceModalConfig } from "@/modules/recurrences/ui/views/edit-recurrence-modal";
+import { EditRecurrenceModalConfig } from "@/features/update-recurrence/view";
 
 interface Props {
     params: Promise<{ id: string }>;

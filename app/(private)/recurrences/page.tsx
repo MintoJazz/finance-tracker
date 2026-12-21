@@ -4,7 +4,7 @@ import { ErrorView } from "@/components/error-view";
 import { listRecurrences } from "@/features/recurrences-overview/factory";
 import { getDeviceViewport } from "@/lib/device";
 import { getSession } from "@/lib/server/session";
-import { RecurrencesOverviewConfig } from "@/modules/recurrences/ui/views/recurrences-overview";
+import { RecurrencesOverviewConfig } from "@/features/recurrences-overview/view";
 
 export default async function RecurrencesPage() {
     const session = await getSession();

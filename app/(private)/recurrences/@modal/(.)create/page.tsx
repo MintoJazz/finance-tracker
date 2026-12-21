@@ -4,7 +4,7 @@ import { ErrorView } from "@/components/error-view";
 import { getFormOptions } from "@/features/create-recurrence/factory";
 import { getDeviceViewport } from "@/lib/device";
 import { getSession } from "@/lib/server/session";
-import { CreateRecurrenceModalConfig } from "@/modules/recurrences/ui/views/create-recurrence-modal";
+import { CreateRecurrenceModalConfig } from "@/features/create-recurrence/view";
 
 export default async function CreateRecurrenceModalPage() {
     const session = await getSession();
