@@ -218,7 +218,7 @@ A D1 vira `DEC-028` em `decisions.md` na etapa 3.
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Herdado de `agreements`
@@ -353,3 +353,8 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 - **Desvio de D2:** os pickers de categoria e subcategoria foram para `domain/categories/ui`, não ficaram em `operations`.
 - **Ajustes de prazos e valor:** datas civis seguem com `Date |` nas calculadoras de `agreements/core` até `installments` migrar.
 - **Erro achado no app rodando:** o hook do perfil estava definido em `view/index.ts` (módulo de servidor), e a page não conseguia passá-lo ao cliente. Typecheck, `check:rules` e testes não pegam esse caso; conferir abrindo a rota.
+
+## Registro da etapa 7 (fechamento)
+
+- `modules/recurrences` apagado; nenhum import restante; allowlist sem entradas do módulo; `recurrences` saiu dos campos "Legado que viola" de `.agents/rules/`.
+- A regra de baixa (`DEC-024`) fica fora desta migração (D4). A D5 foi registrada como `BUG-006`.

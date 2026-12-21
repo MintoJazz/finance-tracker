@@ -52,7 +52,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Ação obrigatória (THEN):** Registrar `console.warn` contendo `[NomeUseCase]`, `partyId` e `contextId` antes de retornar `failure(...)`.
 - **Antipadrão (NEVER):** Retornar falha de acesso ou permissão silenciosamente sem `console.warn` ou omitir `partyId`/`contextId` no log.
 - **Por quê:** Garante rastreabilidade uniforme de tentativas de acesso indevido entre contextos sem criar pontos cegos em leituras ou escritas.
-- **Legado que viola:** `recurrences`, `installments`, `operations`, `storage` — ver a seção `DIR-ARQ-005` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `installments`, `operations`, `storage` — ver a seção `DIR-ARQ-005` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules + revisão — `DIR-ARQ-005/access-denied-without-warn`; formato do log em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B08)
@@ -66,7 +66,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Ação obrigatória (THEN):** Declarar `: Promise<Result<T>>` na assinatura do método `execute`.
 - **Antipadrão (NEVER):** Deixar o retorno do `execute` inferido pelo TypeScript.
 - **Por quê:** Trava o contrato público na fronteira do use case para que quebras de tipo apareçam localmente em vez de vazar para actions e UI.
-- **Legado que viola:** `recurrences`, `auth`, `space` — ver a seção `DIR-ARQ-006` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `auth`, `space` — ver a seção `DIR-ARQ-006` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules — `DIR-ARQ-006/use-case-implicit-return`. Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B05)
@@ -83,7 +83,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Ação obrigatória (THEN):** Criar o arquivo `.spec.ts` irmão na mesma pasta usando `node:test` e `node:assert/strict`.
 - **Antipadrão (NEVER):** Entregar mutação nova, calculadora pura ou mapper com regra de data/valor sem spec co-localizado.
 - **Por quê:** Concentra o esforço de teste automatizado onde bugs causam corrupção de estado financeiro, sem travar a entrega com specs triviais.
-- **Legado que viola:** `recurrences`, `auth`, `installments`, `operations`, `space`, `storage` — ver a seção `DIR-ARQ-008` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `auth`, `installments`, `operations`, `space`, `storage` — ver a seção `DIR-ARQ-008` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules — `DIR-ARQ-008/write-use-case-without-spec`, `DIR-ARQ-008/service-without-spec`; mappers com lógica em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B23)
@@ -96,7 +96,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Ação obrigatória (THEN):** Usar fakes inline via `setup()` em testes de `application/` e mappers; em `*.queries.spec.ts`, garantir dados mínimos (fixture/seed) ou falhar explicitamente caso o ambiente não tenha os dados necessários.
 - **Antipadrão (NEVER):** Importar `@/lib/prisma` em specs de `application/` ou usar `if (!found) return;` em `*.queries.spec.ts` passando verde sem executar asserções.
 - **Por quê:** Mantém testes de domínio rápidos e determinísticos enquanto impede que testes de integração passem verde sem validar nada.
-- **Legado que viola:** `recurrences`, `installments` — ver a seção `DIR-ARQ-009` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `installments` — ver a seção `DIR-ARQ-009` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules — `DIR-ARQ-009/prisma-in-unit-spec`, `DIR-ARQ-009/early-return-in-queries-spec`. Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B24)
@@ -124,7 +124,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Ação obrigatória (THEN):** Estruturar toda pasta em `views/` com `index.ts`, `types.ts`, `desktop/`, `mobile/` e `AdaptiveConfig` (`hook.ts` na raiz quando o hook for único, ou `desktop/hook.ts` + `mobile/hook.ts` quando variar por viewport). Colocar lógica compartilhada entre viewports em `hooks/`. Mover dialogs ou componentes que apenas recebem contexto por prop (sem `AdaptiveConfig`) para `components/`.
 - **Antipadrão (NEVER):** Criar `shared.ts` dentro de `views/`; colocar em `views/` componentes sem `AdaptiveConfig` controlados apenas por props ou arquivos soltos fora de pastas de view.
 - **Por quê:** Mantém previsibilidade total ao abrir `views/`, evita que `shared.ts` vire arquivo-lixeira e separa claramente views adaptativas de componentes controlados.
-- **Legado que viola:** `recurrences`, `installments`, `auth` — ver a seção `DIR-FE-006` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `installments`, `auth` — ver a seção `DIR-FE-006` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** check:rules + revisão — `DIR-FE-006/views-shared-ts`; estrutura `desktop/`+`mobile/` em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
@@ -140,7 +140,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Antipadrão (NEVER):** Passar filtros crus para o use case confiando apenas no TypeScript; usar `.parse(...)` com `try/catch` expondo `error.message` bruto do Zod; omitir `safeParse` (quando há parâmetros) ou tipo de retorno explícito em actions de leitura; envolver a chamada do Use Case em `try/catch` na action; retornar `failure(error.message)` (viola `DIR-ARQ-004`); chamar Factory de outro módulo de domínio sem contrato transversal.
 - **Atenção (sessão):** o `proxy.ts` (`AuthMiddlewareGuard`) deixa passar todo `POST`, então nenhuma Server Action é protegida por ele; `getSession` na própria action é a única barreira de autenticação.
 - **Por quê:** Elimina assimetria entre leitura e escrita, evita vazamento de mensagens técnicas (`DIR-ARQ-004`) e impede acoplamento silencioso entre módulos na camada de UI.
-- **Legado que viola:** `recurrences`, `auth`, `installments`, `operations`, `storage` — ver a seção `DIR-FE-008` em `.agents/backlog/refactor/modules/<módulo>.md` e a seção `DIR-ARQ-007` (validação de filtros, absorvida).
+- **Legado que viola:** `auth`, `installments`, `operations`, `storage` — ver a seção `DIR-FE-008` em `.agents/backlog/refactor/modules/<módulo>.md` e a seção `DIR-ARQ-007` (validação de filtros, absorvida).
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-008/action-without-session`, `DIR-FE-008/action-try-catch`, `DIR-FE-008/action-parse`, `DIR-FE-008/action-error-message`. Estado: catraca (mapa em `.agents/rules/verification.md`).
@@ -170,7 +170,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Ação obrigatória (THEN):** Declarar cada superfície de menu em seu próprio arquivo dentro de `menu-actions/` e centralizar os tipos de contexto/callbacks em `types.ts`. Montar o contexto de ações dentro do hook da view (`DIR-FE-006`). Manter ações simétricas coerentes com o fluxo da superfície (ex.: `restore` presente quando a lista suporta restauração).
 - **Antipadrão (NEVER):** Definir listas de ações de menu inline dentro de componentes de tabela/card; montar o contexto de ações em `shared.ts` (viola `DIR-FE-006`); misturar ações de sub-entidades distintas em um único arquivo monolítico.
 - **Por quê:** Mantém descoberta previsível entre módulos, acomoda sub-entidades sem inchar `profile.ts` e evita que `shared.ts` vire ponto paralelo de lógica de view.
-- **Legado que viola:** `recurrences`, `installments` — ver a seção `DIR-FE-014` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `installments` — ver a seção `DIR-FE-014` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** baixa
 - **Verificação:** revisão — Organização de menu-actions. Estado: revisão (mapa em `.agents/rules/verification.md`).
@@ -186,7 +186,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Ação obrigatória (THEN):** Promover utilitários genéricos para global, importar apenas da fachada pública (`index.ts`) do módulo fornecedor ou compor os módulos na `app/**/page.tsx`.
 - **Antipadrão (NEVER):** Fazer imports profundos de arquivos internos de outro módulo (`@/modules/<outro>/ui/...`).
 - **Por quê:** Impede acoplamento interno entre módulos de domínio e permite evoluir a estrutura interna de um módulo sem quebrar outros.
-- **Legado que viola:** `recurrences`, `installments`, `operations`, `auth` — ver a seção `DIR-FE-020` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `installments`, `operations`, `auth` — ver a seção `DIR-FE-020` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules — `DIR-FE-020/deep-cross-module-ui`. Estado: catraca (mapa em `.agents/rules/verification.md`).

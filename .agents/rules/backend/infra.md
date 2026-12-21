@@ -60,7 +60,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 - **Ação obrigatória (THEN):** Aplicar `skip/take/count` na `infra` retornando `Page<T>` e resolver filtros de estado derivado na persistência via predicados locais do módulo ou views SQL.
 - **Antipadrão (NEVER):** Retornar listas completas sem paginação para filtrar ou paginar no cliente.
 - **Por quê:** Mantém contrato único e escalável para listagens sem vazar regras de banco para fora da `infra` nem empurrar grandes volumes para o cliente.
-- **Legado que viola:** `recurrences`, `installments` — ver a seção `DIR-ARQ-001` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `installments` — ver a seção `DIR-ARQ-001` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** revisão — Paginação no servidor; sem padrão textual confiável. Estado: revisão (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B15)
@@ -102,7 +102,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 - **Ação obrigatória (THEN):** Importar tipos de produção exclusivamente de `models/` e helpers de produção de `ui/` ou `application/`, mantendo `infra/mock/` restrito a testes, stories ou prototipação isolada.
 - **Antipadrão (NEVER):** Importar constantes, funções ou `import type` de `infra/mock/` em arquivos de produção.
 - **Por quê:** Impede vazamento de dados fictícios e acoplamento acidental de rotas e componentes de produção a artefatos de prototipação.
-- **Legado que viola:** `recurrences`, `installments`, `operations` — ver a seção `DIR-ARQ-012` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `installments`, `operations` — ver a seção `DIR-ARQ-012` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules — `DIR-ARQ-012/mock-import`. Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (X07)
@@ -115,7 +115,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 - **Ação obrigatória (THEN):** Nomear e separar use cases de escrita pela intenção de negócio (ex.: `renameInstallment`, `adjustInstallmentDueDate`, `adjustInstallmentValues`). Restringir `*.repository.ts` ao carregamento/gravação necessários às invariantes de escrita e `*.queries.ts` às projeções de leitura. Compartilhar lógica entre escrita e leitura exclusivamente via serviços/calculadoras puras ou policies.
 - **Antipadrão (NEVER):** Criar `update*` genérico que agrupa alterações com invariantes diferentes no mesmo comando; colocar regra de negócio dentro de `*.repository.ts`; fazer `*.repository.ts` chamar `*.queries.ts` (acoplando escrita a View Model) ou `*.queries.ts` chamar `*.repository.ts`.
 - **Por quê:** Mantém comandos pequenos, testáveis e alinhados 1-para-1 às invariantes de `business/domain.md`/`database/`, e evita que mudanças de UI quebrem escrita ou que leituras carreguem agregados pesados.
-- **Legado que viola:** `recurrences` — ver a seção `DIR-ARQ-014` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** nenhum.
 - **Verificação:** revisão — Semântica de comandos e isolamento repository/queries. Estado: revisão.
 - **Status:** confirmada
 - **Origem:** Piloto de contrato (`installment-profile`) e revisão de CQRS (12/2026)
