@@ -1,6 +1,6 @@
 # Migração: `categories`
 
-- **Status:** etapa 1 concluída; aguardando as decisões do checkpoint
+- **Status:** em andamento
 - **Ordem:** 6
 - **Depende de:** `space` e `auth` (legados, até o fim)
 
@@ -159,7 +159,7 @@ As três linhas do meio **não estavam** no levantamento inicial e mudam o que o
 
 ### Três decisões para o checkpoint
 
-Aguardando confirmação; o mapa segue as recomendações.
+Confirmadas em 21/12/2026, como recomendado.
 
 1. **Rota `/categories`.** Recomendo **404**: todos os links somem, e uma página "em breve" seria código a apagar depois.
 2. **Busca de ícones.** Recomendo a **proposta do módulo**: `features/icon-search/` com action pública, e o seletor recebe `searchTokens(query)` por prop. Já refletida na árvore.
@@ -167,11 +167,11 @@ Aguardando confirmação; o mapa segue as recomendações.
 
 ### Dúvidas que o mapa levanta
 
-Aguardando confirmação; o mapa segue as propostas.
+Confirmadas em 21/12/2026: A, B e D como propostas. C mudou depois da explicação: ver o item.
 
 - **A. Onde fica a resolução de classificação.** Ela é `async`, então não cabe em `core` (`DIR-CORE-003`), e o legado não pode importar `infra`. Proposta: método `resolveSubcategoryId` no repositório, usando as regras puras de `core`. Custo: os fakes dos specs legados mudam, e o spec do resolver vira integração.
 - **B. Apagar a tela primeiro.** Proposta: apagar rotas, views, actions, use cases e links logo depois da rede de segurança, antes da etapa 3, para não adaptar cerca de 60 arquivos que vão sumir. Difere da ordem da pipeline (etapa 7).
-- **C. Mock de categorias.** As páginas de recorrência e parcelamento caem em um mock derivado de `categories.mock.ts`. Proposta: copiar para o mock de `recurrences` só as opções, sem mudar comportamento. Tirar o fallback fica para a migração deles.
+- **C. Mock de categorias.** O fallback para mock nas páginas de formulário é dívida de `DIR-ARQ-012`/`DIR-FE-002` de `recurrences` e `installments`. Nas quatro páginas, a falha de leitura passa a mostrar `ErrorView` com log, e `categories.mock.ts` sai sem cópia.
 - **D. `components/master-detail`** só é usado por categorias. Proposta: apagar junto. `components/list-item` continua (usado por `recurrences`).
 
 ### Casos de seed, dados de outro domínio e `operations`
@@ -191,7 +191,7 @@ Aguardando confirmação; o mapa segue as propostas.
 ## Pipeline
 
 - [x] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
-- [ ] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
+- [x] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
 - [ ] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [ ] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [ ] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).

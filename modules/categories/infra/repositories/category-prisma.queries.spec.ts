@@ -1,30 +1,48 @@
 import assert from "node:assert/strict";
-import { after, describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import { prisma } from "@/lib/server/prisma";
+import { CATEGORY_FIXTURE_USERS as USERS, CATEGORY_FIXTURES as F } from "@/prisma/seed/presets/category-fixtures.preset";
 import { CategoryPrismaQueries } from "./category-prisma.queries";
 
-describe("CategoryPrismaQueries - leitura por ID (DIR-ARQ-010)", () => {
+describe("CategoryPrismaQueries - opções de categoria e subcategoria", () => {
   const queries = new CategoryPrismaQueries();
+  let contextId: number;
+
+  before(async () => {
+    const member = await prisma.contextMember.findFirstOrThrow({
+      where: { party: { auth: { email: USERS.owner.email } } },
+    });
+    contextId = member.contextId;
+  });
   after(() => prisma.$disconnect());
 
-  it("devolve a subcategoria arquivada, marcada como arquivada e com a categoria raiz", async () => {
-    const archived = await prisma.balance.findFirst({
-      where: { balanceType: "CATEGORY", removedAt: { not: null }, parentId: { not: null } },
-      include: { parent: true },
-    });
-    assert.ok(archived, "o seed precisa ter uma subcategoria arquivada");
+  it("categorias: só raízes ativas do contexto, por nome, com a própria aparência", async () => {
+    const options = await queries.listActiveCategoryOptions(contextId);
 
-    const found = await queries.findCategoryById(archived.contextId, archived.id);
-
-    assert.equal(found?.id, archived.id);
-    assert.equal(found?.isArchived, true);
-    assert.equal(found?.parentName, archived.parent?.name);
+    assert.deepEqual(
+      options.map(({ name, icon, color }) => ({ name, icon, color })),
+      [
+        { name: F.root.name, ...F.root.appearance },
+        { name: F.plainRoot.name, icon: null, color: null },
+      ]
+    );
   });
 
-  it("não devolve categoria de outro contexto", async () => {
-    const category = await prisma.balance.findFirst({ where: { balanceType: "CATEGORY" } });
-    assert.ok(category, "o seed precisa ter uma categoria");
+  it("subcategorias: só ativas sob raiz ativa, com o nome da raiz e a aparência herdada", async () => {
+    const options = await queries.listActiveSubcategoryOptions(contextId);
 
-    assert.equal(await queries.findCategoryById(-1, category.id), null);
+    assert.deepEqual(
+      options.map(({ name, parentName, icon, color }) => ({ name, parentName, icon, color })),
+      [
+        { name: F.inherits.name, parentName: F.root.name, ...F.root.appearance },
+        { name: F.own.name, parentName: F.root.name, ...F.own.appearance },
+        { name: F.plainSub.name, parentName: F.plainRoot.name, icon: null, color: null },
+      ]
+    );
+  });
+
+  it("contexto inválido não lê nada", async () => {
+    assert.deepEqual(await queries.listActiveCategoryOptions(0), []);
+    assert.deepEqual(await queries.listActiveSubcategoryOptions(-1), []);
   });
 });
