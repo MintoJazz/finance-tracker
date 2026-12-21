@@ -1,7 +1,7 @@
 import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
-} from "@/modules/installments/models/schemas/installment-form.schema";
+} from "@/domain/installments/models/installment-form.schema";
 import type { InstallmentType } from "@/domain/installments/models/installment.schema";
 
 export class InstallmentDomainError extends Error {

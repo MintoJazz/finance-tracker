@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { before, describe, it } from "node:test";
+import { beforeAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import {
     INSTALLMENT_FIXTURE_USERS as USERS,
@@ -12,7 +12,7 @@ describe("InstallmentPrismaQueries - Integração com Banco", () => {
     const queries = new InstallmentPrismaQueries();
     let contextId = 0;
 
-    before(async () => {
+    beforeAll(async () => {
         const context = await prisma.financialContext.findFirstOrThrow({
             where: { name: USERS.owner.defaultContextName },
         });

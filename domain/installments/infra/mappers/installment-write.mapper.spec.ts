@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { sumEffectiveAmount } from "@/domain/agreements/core/agreement-ledger";
 import { civilToLocalNoon } from "@/lib/civil-date";
 import { buildInstallmentSchedule } from "@/domain/installments/core/installment-schedule";

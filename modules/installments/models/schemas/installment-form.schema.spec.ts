@@ -4,7 +4,7 @@ import {
     InstallmentFormSchema,
     InstallmentMainStepSchema,
     type InstallmentFormValues,
-} from "./installment-form.schema";
+} from "@/domain/installments/models/installment-form.schema";
 
 const base: InstallmentFormValues = {
     type: "INVOICE",

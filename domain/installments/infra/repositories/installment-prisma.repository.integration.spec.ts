@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
-import { after, describe, it } from "node:test";
+import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma, type PrismaClient } from "@/prisma/generated/prisma/client";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { success } from "@/types/result.types";
-import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
+import type { InstallmentFormValues } from "@/domain/installments/models/installment-form.schema";
 import type { IInstallmentUnitOfWork } from "@/modules/installments/application/interfaces/installment-uow.interface";
 import { AdjustInstallmentDeadlinesUseCase } from "@/modules/installments/application/use-cases/adjust-installment-deadlines.use-case";
 import { AdjustInstallmentValuesUseCase } from "@/modules/installments/application/use-cases/adjust-installment-values.use-case";
@@ -139,7 +139,7 @@ async function setup(tx: Prisma.TransactionClient) {
 }
 
 describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração", () => {
-    after(async () => {
+    afterAll(async () => {
         await prisma.$disconnect();
     });
 
@@ -268,7 +268,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             const row = await summary(result.data.id);
             assert.equal(row.totalInstallments, 120);
             assert.equal(row.totalAmount, 1200000);
-        }));
+        }), 30_000);
 
     it("renomear com syncEntryDescriptions=true atualiza Balance + ACCRUAL/TRANSFER preservando (k/N) e sem mexer em SETTLEMENT", () =>
         inRollback(async (tx) => {

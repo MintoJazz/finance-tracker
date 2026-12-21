@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Wizard, WizardDrawerLayout } from "@/components/wizard";
 import { cn } from "@/lib/utils";
-import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
+import type { InstallmentFormValues } from "@/domain/installments/models/installment-form.schema";
 import { buildInstallmentMobileSteps } from "./steps";
 import type { InstallmentWizardProps } from "./types";
 

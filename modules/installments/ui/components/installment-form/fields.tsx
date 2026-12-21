@@ -10,7 +10,7 @@ import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
     type InstallmentFormValues,
-} from "@/modules/installments/models/schemas/installment-form.schema";
+} from "@/domain/installments/models/installment-form.schema";
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
 import {
     computeInstallmentAmount,

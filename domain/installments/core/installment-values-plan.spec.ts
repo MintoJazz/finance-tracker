@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 import { planInstallmentValuesReconciliation } from "@/domain/installments/core/installment-values-plan";
 

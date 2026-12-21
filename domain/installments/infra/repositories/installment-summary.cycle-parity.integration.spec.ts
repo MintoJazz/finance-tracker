@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
-import { after, describe, it } from "node:test";
+import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
@@ -160,7 +160,7 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
 }
 
 describe("vw_installment_summary x motor de ciclos do cartão", () => {
-    after(async () => {
+    afterAll(async () => {
         await prisma.$disconnect();
     });
 

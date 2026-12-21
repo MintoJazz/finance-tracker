@@ -6,7 +6,7 @@ import { InstallmentFactory } from "@/modules/installments/infra/factories/insta
 import {
     InstallmentFormSchema,
     type InstallmentFormValues,
-} from "@/modules/installments/models/schemas/installment-form.schema";
+} from "@/domain/installments/models/installment-form.schema";
 import { failure, type Result } from "@/types/result.types";
 
 export interface CreateInstallmentActionResult {

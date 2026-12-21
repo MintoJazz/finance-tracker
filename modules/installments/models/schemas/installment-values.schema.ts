@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_INSTALLMENTS } from "./installment-form.schema";
+import { MAX_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
 
 /** Modo de edição ativa no formulário unificado de Valores e Parcelas. */
 export const InstallmentValuesEditModeSchema = z.enum([

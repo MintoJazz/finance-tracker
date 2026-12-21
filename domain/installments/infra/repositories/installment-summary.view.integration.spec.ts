@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, describe, it } from "node:test";
+import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import { MovementDirection, Prisma } from "@/prisma/generated/prisma/client";
 
@@ -158,7 +158,7 @@ async function setup(tx: Prisma.TransactionClient) {
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
 describe("vw_installment_summary - mês a mês", () => {
-    after(async () => {
+    afterAll(async () => {
         await prisma.$disconnect();
     });
 

@@ -21,7 +21,7 @@ import {
 import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
-} from "@/modules/installments/models/schemas/installment-form.schema";
+} from "@/domain/installments/models/installment-form.schema";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     AdjustInstallmentValuesSchema,
