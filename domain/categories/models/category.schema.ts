@@ -1,3 +1,4 @@
+import type { EntityOption } from "@/types/entity.types";
 import { z } from "zod";
 import { EntityOptionSchema } from "@/types/entity.types";
 
@@ -36,3 +37,9 @@ export const CategoryEntitySchema = z.object({
 });
 
 export type CategoryEntity = z.infer<typeof CategoryEntitySchema>;
+
+/** Opções dos seletores de classificação de um formulário. */
+export interface CategoryOptions {
+    categories: EntityOption[];
+    subcategories: SubcategoryOption[];
+}

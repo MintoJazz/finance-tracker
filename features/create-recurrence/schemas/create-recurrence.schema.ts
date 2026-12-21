@@ -1,0 +1,24 @@
+import z from "zod";
+import {
+    CategoryClassificationBaseSchema,
+    looseCategoryDrafts,
+    refineClassification,
+} from "@/domain/categories/models/category-classification.schema";
+import { RecurrenceFormBaseSchema, refineDeadlines } from "@/domain/recurrences/models/recurrence-form.schema";
+
+export const CreateRecurrenceBaseSchema = RecurrenceFormBaseSchema.extend(CategoryClassificationBaseSchema.shape);
+
+export type CreateRecurrenceFormValues = z.infer<typeof CreateRecurrenceBaseSchema>;
+
+export const CreateRecurrenceSchema = CreateRecurrenceBaseSchema.superRefine((data, ctx) => {
+    refineDeadlines(data, ctx);
+    refineClassification(data, ctx);
+});
+
+/** Passo principal do desktop: tudo, exceto o nome dos rascunhos. */
+export const CreateRecurrenceMainStepSchema = CreateRecurrenceBaseSchema.extend(looseCategoryDrafts).superRefine(
+    (data, ctx) => {
+        refineDeadlines(data, ctx);
+        refineClassification(data, ctx);
+    },
+);
