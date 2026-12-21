@@ -1,22 +1,32 @@
+import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import type { IInstallmentParcelQueries, IInstallmentQueries } from "@/modules/installments/application/interfaces/installment-queries.interface";
-import {
-    getInstallmentStatus,
-    type InstallmentFilters,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { getInstallmentStatus } from "@/domain/installments/core/installment-status";
+import type { InstallmentFilters, InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     InstallmentMapper,
     type InstallmentBalanceRecord,
+    type ToSubcategoryOption,
 } from "@/domain/installments/infra/mappers/installment.mapper";
-import { InstallmentPrismaRepository } from "./installment-prisma.repository";
+import type { InstallmentParcelRecord } from "../../models/installment-records";
 
-export class InstallmentPrismaQueries implements IInstallmentQueries, IInstallmentParcelQueries {
-    async listInstallmentsByContextId(
+/** O que as consultas pedem de fora: a subcategoria é de `categories` (DIR-ARQ-024). */
+export type InstallmentQueriesDeps = {
+    toSubcategoryOption: ToSubcategoryOption;
+};
+
+type ListParcelsStatus = (installmentId: number, contextId: number) => Promise<InstallmentParcelRecord[]>;
+
+export class InstallmentPrismaQueries {
+    constructor(
+        private readonly deps: InstallmentQueriesDeps & { listParcelsStatus: ListParcelsStatus },
+        private readonly db: DbClient = prisma,
+    ) {}
+
+    listInstallmentsByContextId = async (
         contextId: number,
         filter?: InstallmentFilters
-    ): Promise<InstallmentSummary[]> {
-        const summaries = await prisma.installmentSummaryView.findMany({
+    ): Promise<InstallmentSummary[]> => {
+        const summaries = await this.db.installmentSummaryView.findMany({
             where: {
                 contextId,
                 removedAt: null,
@@ -49,11 +59,11 @@ export class InstallmentPrismaQueries implements IInstallmentQueries, IInstallme
             );
     }
 
-    async findInstallmentById(
+    findInstallmentById = async (
         balanceId: number,
         contextId: number
-    ): Promise<InstallmentSummary | null> {
-        const summary = await prisma.installmentSummaryView.findFirst({
+    ): Promise<InstallmentSummary | null> => {
+        const summary = await this.db.installmentSummaryView.findFirst({
             where: { balanceId, contextId },
         });
         if (!summary) return null;
@@ -62,10 +72,10 @@ export class InstallmentPrismaQueries implements IInstallmentQueries, IInstallme
         return item ?? null;
     }
 
-    async listInstallmentParcels(balanceId: number, contextId: number) {
-        const parcels = await new InstallmentPrismaRepository().listParcelsStatus(balanceId, contextId);
+    listInstallmentParcels = async (balanceId: number, contextId: number) => {
+        const parcels = await this.deps.listParcelsStatus(balanceId, contextId);
         const cardIds = [...new Set(parcels.flatMap((parcel) => (parcel.cardId !== null ? [parcel.cardId] : [])))];
-        const cards = await prisma.balance.findMany({
+        const cards = await this.db.balance.findMany({
             where: { id: { in: cardIds }, contextId },
             include: { appearance: true },
         });
@@ -83,11 +93,11 @@ export class InstallmentPrismaQueries implements IInstallmentQueries, IInstallme
     }
 
     /** Junta nome/aparência do parcelamento, cartão e categoria (uma consulta para todos). */
-    private async hydrate(
+    private hydrate = async (
         summaries: Awaited<
             ReturnType<typeof prisma.installmentSummaryView.findMany>
         >
-    ): Promise<InstallmentSummary[]> {
+    ): Promise<InstallmentSummary[]> => {
         if (summaries.length === 0) return [];
 
         const ids = new Set<number>();
@@ -97,7 +107,7 @@ export class InstallmentPrismaQueries implements IInstallmentQueries, IInstallme
             if (s.categoryBalanceId != null) ids.add(s.categoryBalanceId);
         }
 
-        const balances = await prisma.balance.findMany({
+        const balances = await this.db.balance.findMany({
             where: { id: { in: [...ids] } },
             include: {
                 appearance: true,
@@ -123,7 +133,7 @@ export class InstallmentPrismaQueries implements IInstallmentQueries, IInstallme
                         summary.categoryBalanceId != null
                             ? (byId.get(summary.categoryBalanceId) ?? null)
                             : null,
-                }),
+                }, this.deps.toSubcategoryOption),
             ];
         });
     }

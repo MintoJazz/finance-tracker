@@ -1,14 +1,12 @@
-import { format } from "date-fns";
 import type {
     Balance as PrismaBalance,
     BalanceAppearance as PrismaBalanceAppearance,
     InstallmentSummaryView as PrismaInstallmentSummary,
 } from "@/prisma/generated/prisma/client";
-import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
-import {
-    resolveInstallmentType,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
+import { utcDateToCivil } from "@/lib/civil-date";
+import { resolveInstallmentType } from "../../core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
 export type InstallmentBalanceRecord = PrismaBalance & {
     appearance: PrismaBalanceAppearance | null;
@@ -24,15 +22,15 @@ export interface InstallmentMapperInput {
     category: InstallmentBalanceRecord | null;
 }
 
-const toDay = (date: Date) => format(date, "yyyy-MM-dd");
+export type ToSubcategoryOption = (
+    raw: InstallmentBalanceRecord & { parentId: number }
+) => SubcategoryOption;
 
 export class InstallmentMapper {
-    static toSummary({
-        summary,
-        balance,
-        card,
-        category,
-    }: InstallmentMapperInput): InstallmentSummary {
+    static toSummary(
+        { summary, balance, card, category }: InstallmentMapperInput,
+        toSubcategoryOption: ToSubcategoryOption
+    ): InstallmentSummary {
         // Parcelamento é classificado numa subcategoria (DIR-DOM-007)
         const categoryOption =
             category?.parentId != null
@@ -50,9 +48,9 @@ export class InstallmentMapper {
             paidAmount: summary.paidAmount,
             consolidatedInstallments: summary.consolidatedInstallments,
             consolidatedAmount: summary.consolidatedAmount,
-            purchaseDate: summary.firstDueDate ? toDay(summary.firstDueDate) : null,
-            nextDueDate: summary.nextDueDate ? toDay(summary.nextDueDate) : null,
-            endsAt: summary.endsAt ? toDay(summary.endsAt) : null,
+            purchaseDate: summary.firstDueDate ? utcDateToCivil(summary.firstDueDate) : null,
+            nextDueDate: summary.nextDueDate ? utcDateToCivil(summary.nextDueDate) : null,
+            endsAt: summary.endsAt ? utcDateToCivil(summary.endsAt) : null,
             isOverdue: summary.isOverdue,
             isArchived: summary.removedAt != null,
             card: card

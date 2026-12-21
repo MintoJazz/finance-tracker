@@ -13,7 +13,7 @@ import {
     ChangeInstallmentCardSchema,
     type ChangeInstallmentCardValues,
 } from "@/modules/installments/models/schemas/installment-card.schema";
-import { getOpenInstallmentsCount } from "@/domain/installments/models/installment.schema";
+import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
 import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker/custody-entity-picker";
 import { InstallmentWizardDrawer } from "../../../components/installment-action-modal-shell";
 import type { ChangeInstallmentCardModalProps } from "../types";

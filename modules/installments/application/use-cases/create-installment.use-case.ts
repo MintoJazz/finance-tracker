@@ -1,7 +1,7 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { CategoryDomainError } from "@/domain/categories/core/category-errors";
-import type { InstallmentFormValues } from "@/domain/installments/models/installment-form.schema";
+import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 import { failure, success, type Result } from "@/types/result.types";
 import type { IInstallmentUnitOfWork } from "../interfaces/installment-uow.interface";
 import { InstallmentDomainError, InstallmentPolicy } from "@/domain/installments/core/installment-errors";

@@ -5,11 +5,12 @@ import {
     INSTALLMENT_FIXTURE_USERS as USERS,
     INSTALLMENT_FIXTURES as F,
 } from "@/prisma/seed/presets/installment-fixtures.preset";
-import { InstallmentPrismaQueries } from "./installment-prisma.queries";
+import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
+import { makeInstallmentQueries } from "@/domain/installments/infra/instances";
 
 /** Integração com as fixtures de `installment-fixtures` (`npm run db:seed:reset`). */
 describe("InstallmentPrismaQueries - Integração com Banco", () => {
-    const queries = new InstallmentPrismaQueries();
+    const queries = makeInstallmentQueries({ toSubcategoryOption });
     let contextId = 0;
 
     beforeAll(async () => {

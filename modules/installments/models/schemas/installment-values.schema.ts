@@ -1,11 +1,9 @@
 import { z } from "zod";
 import { MAX_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
-
-/** Modo de edição ativa no formulário unificado de Valores e Parcelas. */
-export const InstallmentValuesEditModeSchema = z.enum([
-    "INSTALLMENT_AMOUNT",
-    "TOTAL_AMOUNT",
-]);
+import {
+    InstallmentValuesEditModeSchema,
+    type InstallmentValuesEditMode,
+} from "@/domain/installments/models/installment-values-mode.schema";
 
 /**
  * Fluxo exclusivo de Valores e Parcelas (reconciliação de valor e quantidade total `N`).
@@ -30,9 +28,8 @@ export const AdjustInstallmentValuesSchema = z.object({
         .positive("O valor total deve ser maior que zero"),
 });
 
-export type InstallmentValuesEditMode = z.infer<
-    typeof InstallmentValuesEditModeSchema
->;
+export { InstallmentValuesEditModeSchema };
+export type { InstallmentValuesEditMode };
 export type AdjustInstallmentValuesValues = z.infer<
     typeof AdjustInstallmentValuesSchema
 >;

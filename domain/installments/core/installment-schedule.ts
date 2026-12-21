@@ -1,3 +1,5 @@
+import type { InstallmentScheduleItem } from "../models/installment-records";
+export type { InstallmentScheduleItem };
 import { addMonths } from "date-fns";
 import {
     civilToLocalNoon,
@@ -6,14 +8,6 @@ import {
 import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 
-export interface InstallmentScheduleItem {
-    /** Posição da parcela (1..N). */
-    number: number;
-    /** Data civil da parcela (YYYY-MM-DD): compra/vencimento da 1ª, depois mês a mês. */
-    date: string;
-    /** Valor da parcela, em centavos. */
-    amount: number;
-}
 
 /**
  * Divide o total em `count` parcelas inteiras: as N-1 primeiras valem `floor(total / count)`

@@ -7,7 +7,7 @@ import {
     SlidersHorizontal,
     Tag,
 } from "lucide-react";
-import { isFullyConsolidated } from "@/domain/installments/models/installment.schema";
+import { isFullyConsolidated } from "@/domain/installments/core/installment-status";
 import type { InstallmentItemAction } from "./types";
 
 export const INSTALLMENT_LIST_ACTIONS: InstallmentItemAction[] = [

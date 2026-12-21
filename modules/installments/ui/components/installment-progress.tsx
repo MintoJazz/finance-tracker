@@ -1,10 +1,8 @@
 import { CircularProgress } from "@/components/ui/circular-progress";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import {
-    getInstallmentStatus,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { getInstallmentStatus } from "@/domain/installments/core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
 export interface InstallmentProgressProps {
     item: Pick<

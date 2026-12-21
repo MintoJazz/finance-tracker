@@ -1,11 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { StatusPill } from "@/components/status-pill";
 import { cn } from "@/lib/utils";
-import {
-    getInstallmentStatus,
-    type InstallmentItemStatus,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { getInstallmentStatus } from "@/domain/installments/core/installment-status";
+import type { InstallmentItemStatus, InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { INSTALLMENT_STATUS_THEMES } from "@/modules/installments/ui/themes/installment.themes";
 
 export interface InstallmentStatusBadgeProps {

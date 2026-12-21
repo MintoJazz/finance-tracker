@@ -1,5 +1,5 @@
 import type { WizardStep } from "@/components/wizard";
-import type { InstallmentFormValues } from "@/domain/installments/models/installment-form.schema";
+import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
 import {
   installmentCategoryStep,

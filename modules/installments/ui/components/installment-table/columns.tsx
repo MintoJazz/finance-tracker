@@ -4,11 +4,8 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { AmountSpan } from "@/components/amount-span";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import {
-    getRemainingAmount,
-    isInstallmentPaid,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { getRemainingAmount, isInstallmentPaid } from "@/domain/installments/core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     formatInstallmentNextDue,
     getInstallmentSourceLabel,

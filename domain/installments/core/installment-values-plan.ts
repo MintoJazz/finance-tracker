@@ -3,7 +3,7 @@ import {
     civilToLocalNoon,
     toCivilString,
 } from "@/lib/civil-date";
-import type { InstallmentValuesEditMode } from "@/modules/installments/models/schemas/installment-values.schema";
+import type { InstallmentValuesEditMode } from "../models/installment-values-mode.schema";
 import { InstallmentPolicy } from "@/domain/installments/core/installment-errors";
 import { splitInstallmentAmounts } from "@/domain/installments/core/installment-schedule";
 

@@ -10,10 +10,8 @@ import {
     ChangeInstallmentCardSchema,
     type ChangeInstallmentCardValues,
 } from "@/modules/installments/models/schemas/installment-card.schema";
-import {
-    getOpenInstallmentsCount,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker/custody-entity-picker";
 
 export interface InstallmentCardFormProps {

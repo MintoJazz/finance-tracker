@@ -1,10 +1,6 @@
 import type { EntityOption } from "@/types/entity.types";
-import {
-    getInstallmentStatus,
-    getRemainingAmount,
-    type InstallmentFilters,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { getInstallmentStatus, getRemainingAmount } from "@/domain/installments/core/installment-status";
+import type { InstallmentFilters, InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
 export const MOCK_INSTALLMENT_CARDS: EntityOption[] = [
     { id: 1, name: "Nubank", icon: null, color: null },

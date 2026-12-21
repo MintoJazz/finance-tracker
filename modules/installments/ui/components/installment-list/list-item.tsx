@@ -1,11 +1,8 @@
 import { AmountSpan } from "@/components/amount-span";
 import { toPercent } from "@/components/entity-drawer";
 import { MobileListRow } from "@/components/mobile-list";
-import {
-    getInstallmentStatus,
-    isInstallmentPaid,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { getInstallmentStatus, isInstallmentPaid } from "@/domain/installments/core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { formatInstallmentNextDue } from "@/modules/installments/ui/themes/installment.themes";
 import { InstallmentAvatar } from "../installment-avatar";
 import { InstallmentStatusPill } from "../installment-status-badge";

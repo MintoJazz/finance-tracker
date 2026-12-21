@@ -13,10 +13,8 @@ import { Progress } from "@/components/ui/progress";
 import { getHashColorStyle } from "@/lib/avatar-utils";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import {
-    getRemainingAmount,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { getRemainingAmount } from "@/domain/installments/core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     formatInstallmentNextDue,
     getInstallmentTypeLine,

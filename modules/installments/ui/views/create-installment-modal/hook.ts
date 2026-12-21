@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import type { InstallmentFormValues } from "@/domain/installments/models/installment-form.schema";
+import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 import { createInstallmentAction } from "@/modules/installments/ui/actions/create-installment.action";
 import { getInstallmentFormDefaults } from "@/modules/installments/ui/utils/installment-form.utils";
 import type {

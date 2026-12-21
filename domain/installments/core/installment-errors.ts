@@ -1,23 +1,18 @@
+import { DomainError } from "@/lib/domain-error";
+import type { InstallmentCardRecord } from "../models/installment-records";
 import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
-} from "@/domain/installments/models/installment-form.schema";
-import type { InstallmentType } from "@/domain/installments/models/installment.schema";
+} from "../models/installment-form.schema";
+import type { InstallmentType } from "../models/installment.schema";
 
-export class InstallmentDomainError extends Error {
+export class InstallmentDomainError extends DomainError {
     constructor(
         message: string,
         public readonly code: string
     ) {
         super(message);
-        this.name = "InstallmentDomainError";
     }
-}
-
-export interface InstallmentCardRecord {
-    id: number;
-    balanceType: string;
-    isArchived: boolean;
 }
 
 export interface InstallmentValuesReconciliationValidationInput {

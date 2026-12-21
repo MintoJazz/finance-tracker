@@ -5,10 +5,8 @@ import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import { cardHref } from "@/lib/routes";
-import {
-    isInstallmentPaid,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { isInstallmentPaid } from "@/domain/installments/core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     formatInstallmentNextDue,
     getInstallmentSourceLabel,

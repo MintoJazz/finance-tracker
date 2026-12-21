@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/server/prisma";
-import type { PrismaClientLike } from "@/lib/server/prisma-client";
+import type { DbClient } from "@/lib/server/db-client";
 import {
     civilToUtcDate,
     utcDateToCivil,
@@ -15,16 +15,13 @@ import type {
     ChangeInstallmentCategoryRepositoryDTO,
     ChangeInstallmentCategoryRepositoryResult,
     CreateInstallmentRepositoryDTO,
-    IInstallmentRepository,
     InstallmentParcelRecord,
     InstallmentRecord,
     UpdateInstallmentNameRepositoryDTO,
     UpdateInstallmentNameRepositoryResult,
-} from "@/modules/installments/application/interfaces/installment-repository.interface";
-import {
-    InstallmentDomainError,
-    type InstallmentCardRecord,
-} from "@/domain/installments/core/installment-errors";
+} from "@/domain/installments/models/installment-records";
+import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
+import type { InstallmentCardRecord } from "@/domain/installments/models/installment-records";
 import {
     buildAgreementAmountAdjustmentDeltas,
     buildInstallmentAgreementCreate,
@@ -33,15 +30,15 @@ import {
     rewriteInstallmentEntryDescription,
 } from "@/domain/installments/infra/mappers/installment-write.mapper";
 
-export class InstallmentPrismaRepository implements IInstallmentRepository {
-    constructor(private readonly prismaClient: PrismaClientLike = prisma) {}
+export class InstallmentPrismaRepository {
+    constructor(private readonly db: DbClient = prisma) {}
 
-    async create(
+    create = async (
         data: CreateInstallmentRepositoryDTO
-    ): Promise<{ id: number; name: string }> {
+    ): Promise<{ id: number; name: string }> => {
         const name = data.name.trim();
 
-        const balance = await this.prismaClient.balance.create({
+        const balance = await this.db.balance.create({
             data: {
                 contextId: data.contextId,
                 name,
@@ -62,7 +59,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
 
         // Um Entry por vez (cada um com seus Movements aninhados), na ordem das parcelas.
         for (const entry of entries) {
-            await this.prismaClient.entry.create({
+            await this.db.entry.create({
                 data: {
                     description: entry.description,
                     type: entry.type,
@@ -77,11 +74,11 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         return balance;
     }
 
-    async findCardById(
+    findCardById = async (
         contextId: number,
         cardId: number
-    ): Promise<InstallmentCardRecord | null> {
-        const balance = await this.prismaClient.balance.findFirst({
+    ): Promise<InstallmentCardRecord | null> => {
+        const balance = await this.db.balance.findFirst({
             where: { id: cardId, contextId },
             select: { id: true, balanceType: true, removedAt: true },
         });
@@ -94,11 +91,11 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         };
     }
 
-    async findByIdAndContextId(
+    findByIdAndContextId = async (
         id: number,
         contextId: number
-    ): Promise<InstallmentRecord | null> {
-        const balance = await this.prismaClient.balance.findFirst({
+    ): Promise<InstallmentRecord | null> => {
+        const balance = await this.db.balance.findFirst({
             where: { id, contextId, balanceType: "INSTALLMENT" },
             select: { id: true, name: true, parentId: true, removedAt: true },
         });
@@ -112,11 +109,11 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         };
     }
 
-    async listParcelsStatus(
+    listParcelsStatus = async (
         installmentId: number,
         contextId: number
-    ): Promise<InstallmentParcelRecord[]> {
-        const rows = await this.prismaClient.$queryRaw<InstallmentParcelRecord[]>(Prisma.sql`
+    ): Promise<InstallmentParcelRecord[]> => {
+        const rows = await this.db.$queryRaw<InstallmentParcelRecord[]>(Prisma.sql`
             WITH
             inst AS NOT MATERIALIZED (
               SELECT b.id AS "balanceId"
@@ -290,12 +287,12 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         return rows;
     }
 
-    async updateName(
+    updateName = async (
         data: UpdateInstallmentNameRepositoryDTO
-    ): Promise<UpdateInstallmentNameRepositoryResult> {
+    ): Promise<UpdateInstallmentNameRepositoryResult> => {
         const newName = data.newName.trim();
 
-        const updatedBalance = await this.prismaClient.balance.update({
+        const updatedBalance = await this.db.balance.update({
             where: {
                 id_contextId_balanceType: {
                     id: data.id,
@@ -310,7 +307,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         let updatedEntriesCount = 0;
 
         if (data.syncEntryDescriptions) {
-            const entries = await this.prismaClient.entry.findMany({
+            const entries = await this.db.entry.findMany({
                 where: {
                     type: { in: ["ACCRUAL", "TRANSFER"] },
                     reversesEntryId: null,
@@ -327,7 +324,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
                     newName
                 );
                 if (nextDescription !== entry.description) {
-                    await this.prismaClient.entry.update({
+                    await this.db.entry.update({
                         where: { id: entry.id },
                         data: { description: nextDescription },
                         select: { id: true },
@@ -344,10 +341,10 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         };
     }
 
-    async changeCategory(
+    changeCategory = async (
         data: ChangeInstallmentCategoryRepositoryDTO
-    ): Promise<ChangeInstallmentCategoryRepositoryResult> {
-        await this.prismaClient.balance.update({
+    ): Promise<ChangeInstallmentCategoryRepositoryResult> => {
+        await this.db.balance.update({
             where: {
                 id_contextId_balanceType: {
                     id: data.id,
@@ -367,7 +364,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             };
         }
 
-        const result = await this.prismaClient.movement.updateMany({
+        const result = await this.db.movement.updateMany({
             where: {
                 balance: { balanceType: "CATEGORY" },
                 entry: {
@@ -390,9 +387,9 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         };
     }
 
-    async changeCard(
+    changeCard = async (
         data: ChangeInstallmentCardRepositoryDTO
-    ): Promise<ChangeInstallmentCardRepositoryResult> {
+    ): Promise<ChangeInstallmentCardRepositoryResult> => {
         if (data.transferEntryIds.length === 0) {
             return {
                 id: data.id,
@@ -401,7 +398,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             };
         }
 
-        const transferEntries = await this.prismaClient.entry.findMany({
+        const transferEntries = await this.db.entry.findMany({
             where: {
                 id: { in: data.transferEntryIds },
                 type: "TRANSFER",
@@ -442,7 +439,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             }
 
             // Estorno append-only do TRANSFER original (DIR-DB-029, DIR-DB-024, DIR-DB-025)
-            await this.prismaClient.entry.create({
+            await this.db.entry.create({
                 data: {
                     description: `Estorno: ${entry.description}`,
                     type: "REVERSAL",
@@ -464,7 +461,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             });
 
             // Novo TRANSFER apontando a perna de crédito para o novo cartão (soma = 0)
-            await this.prismaClient.entry.create({
+            await this.db.entry.create({
                 data: {
                     description: entry.description,
                     type: "TRANSFER",
@@ -491,9 +488,9 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         };
     }
 
-    async adjustValues(
+    adjustValues = async (
         data: AdjustInstallmentValuesRepositoryDTO
-    ): Promise<AdjustInstallmentValuesRepositoryResult> {
+    ): Promise<AdjustInstallmentValuesRepositoryResult> => {
         const entryIdsToLoad = new Set<number>();
         for (const item of data.updates) {
             entryIdsToLoad.add(item.accrualEntryId);
@@ -506,7 +503,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
 
         const loadedEntries =
             entryIdsToLoad.size > 0
-                ? await this.prismaClient.entry.findMany({
+                ? await this.db.entry.findMany({
                       where: {
                           id: { in: [...entryIdsToLoad] },
                           type: { in: ["ACCRUAL", "TRANSFER"] },
@@ -543,7 +540,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         const reverseEntry = async (
             entry: (typeof loadedEntries)[number]
         ): Promise<void> => {
-            await this.prismaClient.entry.create({
+            await this.db.entry.create({
                 data: {
                     description: `Estorno: ${entry.description}`,
                     type: "REVERSAL",
@@ -580,7 +577,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
 
             // Estorno append-only do ACCRUAL original + novo ACCRUAL com novo valor (DIR-DB-029, DIR-DB-024)
             await reverseEntry(accrualEntry);
-            await this.prismaClient.entry.create({
+            await this.db.entry.create({
                 data: {
                     description: item.description,
                     type: "ACCRUAL",
@@ -615,7 +612,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
                     const creditBalanceId = creditLeg?.balanceId ?? data.cardId;
                     if (creditBalanceId != null) {
                         await reverseEntry(transferEntry);
-                        await this.prismaClient.entry.create({
+                        await this.db.entry.create({
                             data: {
                                 description: item.description,
                                 type: "TRANSFER",
@@ -675,7 +672,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
                 });
 
                 for (const entry of newEntries) {
-                    await this.prismaClient.entry.create({
+                    await this.db.entry.create({
                         data: {
                             description: entry.description,
                             type: entry.type,
@@ -691,7 +688,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             }
         }
 
-        const agreement = await this.prismaClient.agreement.findUnique({
+        const agreement = await this.db.agreement.findUnique({
             where: { balanceId: data.id },
             include: { amountEntries: { orderBy: { effectiveAt: "asc" } } },
         });
@@ -701,7 +698,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
                 ? utcDateToCivil(agreement.endsAt)
                 : null;
             if (currentEndsAt !== data.newEndsAt) {
-                await this.prismaClient.agreement.update({
+                await this.db.agreement.update({
                     where: { balanceId: data.id },
                     data: { endsAt: civilToUtcDate(data.newEndsAt) },
                     select: { balanceId: true },
@@ -713,7 +710,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
                 data.openTailAmounts
             );
             if (deltas.length > 0) {
-                await this.prismaClient.agreementAmountEntry.createMany({
+                await this.db.agreementAmountEntry.createMany({
                     data: deltas.map((delta) => ({
                         agreementId: data.id,
                         amount: delta.amount,
@@ -732,10 +729,10 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         };
     }
 
-    async adjustDeadlines(
+    adjustDeadlines = async (
         data: AdjustInstallmentDeadlinesRepositoryDTO
-    ): Promise<AdjustInstallmentDeadlinesRepositoryResult> {
-        const agreement = await this.prismaClient.agreement.findFirst({
+    ): Promise<AdjustInstallmentDeadlinesRepositoryResult> => {
+        const agreement = await this.db.agreement.findFirst({
             where: {
                 balanceId: data.id,
                 balance: {
@@ -769,7 +766,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         }
 
         // Versionamento imutável de CycleRule (DIR-DB-018) sem mutar Entry.dueDate (DIR-DB-029).
-        await this.prismaClient.cycleRule.upsert({
+        await this.db.cycleRule.upsert({
             where: {
                 agreementId_effectiveFrom: {
                     agreementId: data.id,
@@ -794,7 +791,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
         });
 
         // Remove regras futuras obsoletas estritamente na cauda aberta (nunca afeta parcelas consolidadas).
-        await this.prismaClient.cycleRule.deleteMany({
+        await this.db.cycleRule.deleteMany({
             where: {
                 agreementId: data.id,
                 effectiveFrom: { gt: pruneAfterDate },
@@ -805,7 +802,7 @@ export class InstallmentPrismaRepository implements IInstallmentRepository {
             ? utcDateToCivil(agreement.endsAt)
             : null;
         if (currentEndsAt !== data.newEndsAt) {
-            await this.prismaClient.agreement.update({
+            await this.db.agreement.update({
                 where: { balanceId: data.id },
                 data: { endsAt: civilToUtcDate(data.newEndsAt) },
                 select: { balanceId: true },

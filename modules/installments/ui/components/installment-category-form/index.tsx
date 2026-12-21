@@ -18,10 +18,8 @@ import {
     type InstallmentCategoryScope,
 } from "@/modules/installments/models/schemas/installment-category.schema";
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
-import {
-    getOpenInstallmentsCount,
-    type InstallmentSummary,
-} from "@/domain/installments/models/installment.schema";
+import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import type { FormFieldRow } from "@/types/form.types";
 import { installmentClassificationRow } from "../installment-form/classification-fields";
 import {

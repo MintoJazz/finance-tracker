@@ -8,7 +8,7 @@ import {
     civilToUtcDate,
     toCivilString,
 } from "@/lib/civil-date";
-import type { AdjustInstallmentValuesTailPoint } from "@/modules/installments/application/interfaces/installment-repository.interface";
+import type { AdjustInstallmentValuesTailPoint } from "@/domain/installments/models/installment-records";
 import type { InstallmentScheduleItem } from "@/domain/installments/core/installment-schedule";
 
 export interface InstallmentWriteLeg {

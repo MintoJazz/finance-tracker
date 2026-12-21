@@ -6,13 +6,13 @@ import { CategoryDomainError } from "@/domain/categories/core/category-errors";
 import type { CategoryEntity } from "@/domain/categories/models/category.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success } from "@/types/result.types";
-import type { InstallmentFormValues } from "@/domain/installments/models/installment-form.schema";
+import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 import type {
     CreateInstallmentRepositoryDTO,
     IInstallmentRepository,
 } from "../interfaces/installment-repository.interface";
 import type { IInstallmentUnitOfWork } from "../interfaces/installment-uow.interface";
-import type { InstallmentCardRecord } from "@/domain/installments/core/installment-errors";
+import type { InstallmentCardRecord } from "@/domain/installments/models/installment-records";
 import { CreateInstallmentUseCase } from "./create-installment.use-case";
 
 const session: SessionPayload = { contextId: 100, partyId: 5 };

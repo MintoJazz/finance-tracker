@@ -6,7 +6,7 @@ import { Prisma, type PrismaClient } from "@/prisma/generated/prisma/client";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { success } from "@/types/result.types";
-import type { InstallmentFormValues } from "@/domain/installments/models/installment-form.schema";
+import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 import type { IInstallmentUnitOfWork } from "@/modules/installments/application/interfaces/installment-uow.interface";
 import { AdjustInstallmentDeadlinesUseCase } from "@/modules/installments/application/use-cases/adjust-installment-deadlines.use-case";
 import { AdjustInstallmentValuesUseCase } from "@/modules/installments/application/use-cases/adjust-installment-values.use-case";
@@ -148,7 +148,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             const { card, useCase, session, form, summary, entriesOf } = await setup(tx);
             const result = await useCase.execute({ session, data: form({}) });
             assert.equal(result.success, true);
-            if (!result.success) return;
+            assert.ok(result.success);
 
             const balance = await tx.balance.findUniqueOrThrow({
                 where: { id: result.data.id },
@@ -205,7 +205,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: form({ type: "MONTHLY", cardId: null }),
             });
             assert.equal(result.success, true);
-            if (!result.success) return;
+            assert.ok(result.success);
 
             const entries = await entriesOf(result.data.id);
             assert.equal(entries.length, 3);
@@ -262,7 +262,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: form({ totalAmount: 1200000, totalInstallments: 120 }),
             });
             assert.equal(result.success, true);
-            if (!result.success) return;
+            assert.ok(result.success);
 
             assert.equal((await entriesOf(result.data.id)).length, 240);
             const row = await summary(result.data.id);
@@ -278,7 +278,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: form({ type: "MONTHLY", cardId: null, name: "Notebook" }),
             });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const wallet = await tx.balance.create({
                 data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
@@ -306,7 +306,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: { name: "MacBook Pro", syncEntryDescriptions: true },
             });
             assert.equal(updated.success, true);
-            if (!updated.success) return;
+            assert.ok(updated.success);
 
             assert.equal(updated.data.name, "MacBook Pro");
             assert.equal(updated.data.updatedEntriesCount, 3);
@@ -333,7 +333,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: form({ name: "Notebook" }),
             });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const updated = await updateNameUseCase.execute({
                 session,
@@ -341,7 +341,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: { name: "MacBook", syncEntryDescriptions: false },
             });
             assert.equal(updated.success, true);
-            if (!updated.success) return;
+            assert.ok(updated.success);
             assert.equal(updated.data.updatedEntriesCount, 0);
 
             const balance = await tx.balance.findUniqueOrThrow({ where: { id: created.data.id } });
@@ -357,7 +357,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 await setup(tx);
             const created = await useCase.execute({ session, data: form({}) });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const result = await changeCategoryUseCase.execute({
                 session,
@@ -371,7 +371,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 },
             });
             assert.equal(result.success, true);
-            if (!result.success) return;
+            assert.ok(result.success);
 
             assert.equal(result.data.updatedEntriesCount, 3);
             const installmentId = created.data.id;
@@ -398,7 +398,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: form({ type: "MONTHLY", cardId: null }),
             });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const initialBalance = await tx.balance.findUniqueOrThrow({
                 where: { id: created.data.id },
@@ -437,7 +437,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 },
             });
             assert.equal(result.success, true);
-            if (!result.success) return;
+            assert.ok(result.success);
 
             assert.equal(result.data.updatedEntriesCount, 2);
             const newSubId = result.data.subcategoryId;
@@ -458,7 +458,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             const { useCase, session, form } = await setup(tx);
             const created = await useCase.execute({ session, data: form({}) });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const otherContext = await tx.financialContext.create({
                 data: { name: "spec-installment-other-context" },
@@ -478,7 +478,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 await setup(tx);
             const created = await useCase.execute({ session, data: form({}) });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const newCard = await tx.balance.create({
                 data: {
@@ -529,7 +529,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: { cardId: newCard.id },
             });
             assert.equal(result.success, true);
-            if (!result.success) return;
+            assert.ok(result.success);
 
             assert.equal(result.data.cardId, newCard.id);
             assert.equal(result.data.updatedEntriesCount, 2);
@@ -576,7 +576,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: { cardId: newCard.id },
             });
             assert.equal(repeat.success, true);
-            if (!repeat.success) return;
+            assert.ok(repeat.success);
             assert.equal(repeat.data.updatedEntriesCount, 0);
             assert.equal(
                 (await entriesOf(created.data.id)).filter((e) => e.type === "REVERSAL").length,
@@ -589,7 +589,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             const { card, useCase, changeCardUseCase, session, form, entriesOf } = await setup(tx);
             const created = await useCase.execute({ session, data: form({}) });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const newCard = await tx.balance.create({
                 data: {
@@ -630,7 +630,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: { cardId: newCard.id },
             });
             assert.equal(result.success, true);
-            if (!result.success) return;
+            assert.ok(result.success);
             assert.equal(result.data.updatedEntriesCount, 2);
 
             const reversed = new Set(
@@ -659,7 +659,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: form({ type: "MONTHLY", cardId: null }),
             });
             assert.equal(monthly.success, true);
-            if (!monthly.success) return;
+            assert.ok(monthly.success);
 
             const monthlyRes = await changeCardUseCase.execute({
                 session,
@@ -671,7 +671,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
 
             const invoice = await useCase.execute({ session, data: form({}) });
             assert.equal(invoice.success, true);
-            if (!invoice.success) return;
+            assert.ok(invoice.success);
 
             const otherContext = await tx.financialContext.create({
                 data: { name: "spec-change-card-foreign" },
@@ -702,7 +702,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: form({ totalAmount: 10000, totalInstallments: 3 }),
             });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const wallet = await tx.balance.create({
                 data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
@@ -736,7 +736,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 },
             });
             assert.equal(adjusted.success, true);
-            if (!adjusted.success) return;
+            assert.ok(adjusted.success);
 
             // Parcela 2 já valia 3333 (inalterada), parcela 3 mudou 3334->3333 (1 update), parcela 4 adicionada (1 add)
             assert.deepEqual(adjusted.data, {
@@ -801,7 +801,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 },
             });
             assert.equal(repeat.success, true);
-            if (!repeat.success) return;
+            assert.ok(repeat.success);
             assert.equal(repeat.data.updatedCount, 0);
             assert.equal(repeat.data.addedCount, 0);
             assert.equal(repeat.data.cancelledCount, 0);
@@ -820,7 +820,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: form({ totalAmount: 9000, totalInstallments: 3 }),
             });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const wallet = await tx.balance.create({
                 data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
@@ -853,7 +853,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 },
             });
             assert.equal(reduced.success, true);
-            if (!reduced.success) return;
+            assert.ok(reduced.success);
             assert.deepEqual(reduced.data, {
                 id: created.data.id,
                 totalInstallments: 1,
@@ -909,7 +909,7 @@ describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - inte
                 }),
             });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             // Quita a 1ª parcela (2031-01-10)
             await tx.entry.create({
@@ -940,7 +940,7 @@ describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - inte
                 data: { dueDay: 31 },
             });
             assert.equal(adjusted.success, true);
-            if (!adjusted.success) return;
+            assert.ok(adjusted.success);
 
             assert.deepEqual(adjusted.data, {
                 id: created.data.id,
@@ -991,7 +991,7 @@ describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - inte
                 data: form({ type: "INVOICE" }),
             });
             assert.equal(created.success, true);
-            if (!created.success) return;
+            assert.ok(created.success);
 
             const result = await adjustDeadlinesUseCase.execute({
                 session,

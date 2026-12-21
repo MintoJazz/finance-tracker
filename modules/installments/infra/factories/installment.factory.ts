@@ -17,15 +17,16 @@ import { GetInstallmentByIdUseCase } from "../../application/use-cases/get-insta
 import { GetInstallmentFormOptionsUseCase } from "../../application/use-cases/get-installment-form-options.use-case";
 import { UpdateInstallmentNameUseCase } from "../../application/use-cases/update-installment-name.use-case";
 import { GetInstallmentCyclesUseCase } from "../../application/use-cases/get-installment-cycles.use-case";
-import { InstallmentPrismaQueries } from "@/domain/installments/infra/repositories/installment-prisma.queries";
+import { makeInstallmentQueries } from "@/domain/installments/infra/instances";
+import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
 import { InstallmentPrismaUnitOfWork } from "../uow/installment-prisma.uow";
 import type { EntityOption } from "@/types/entity.types";
 
 type CardOptions = { listCardOptions(contextId: number): Promise<EntityOption[]> };
 
 export class InstallmentFactory {
-    private static readonly installmentQueries: IInstallmentQueries =
-        new InstallmentPrismaQueries();
+    private static readonly queries = makeInstallmentQueries({ toSubcategoryOption });
+    private static readonly installmentQueries: IInstallmentQueries = this.queries;
     private static readonly cardQueries: CardOptions =
         makeCardQueries(balanceAmountQueries.sumByBalance);
     private static readonly installmentUow: IInstallmentUnitOfWork =
@@ -48,7 +49,7 @@ export class InstallmentFactory {
         );
 
     public static readonly makeGetInstallmentCyclesUseCase = () =>
-        new GetInstallmentCyclesUseCase(this.makeGetInstallmentByIdUseCase(), new InstallmentPrismaQueries());
+        new GetInstallmentCyclesUseCase(this.makeGetInstallmentByIdUseCase(), this.queries);
 
     public static readonly makeCreateInstallmentUseCase = () =>
         new CreateInstallmentUseCase(this.installmentUow, this.spaceAccessProvider);
