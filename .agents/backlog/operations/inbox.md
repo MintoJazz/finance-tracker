@@ -65,3 +65,12 @@ Itens recebidos de outros trabalhos porque tocam `operations`. Regras e formato 
 - **Contexto:** a regra mora em `domain/agreements` (`DIR-DB-050`). Depende do ponto b da `DEC-024` (em qual contexto mora a regra entre contextos), do contrato de escrita dos domínios dentro da transação da operação e de planos com nós em mais de um espaço. No mesmo contexto (cartão padrão), não há escrita: o vínculo é derivado (`DIR-DB-046`) e não toca `operations`. Base para a discussão: `../refactor/settlement-rule-cross-context.md`.
 - **Relação com as perguntas:** Q-05, Q-06, Q-13.
 - **Status:** aguardando.
+
+## OPS-007. Criação de categoria duplicada no handler de operações
+
+- **Origem:** migração de `categories` (21/12/2026).
+- **O que é:** `CreateCategoryBalanceHandler` monta o pai, valida e grava o `Balance` por conta própria, repetindo `create` de `domain/categories/infra`.
+- **Por que toca `operations`:** é o executor da ação `CREATE_CATEGORY_BALANCE`.
+- **Contexto:** hoje só a regra é compartilhada (`domain/categories/core`). No redesenho, gravar por `bindCategoryRepository(tx).create`, ligado pela factory.
+- **Relação com as perguntas:** Q-01.
+- **Status:** aguardando.
