@@ -4,7 +4,7 @@ import {
     getRemainingAmount,
     type InstallmentFilters,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 
 export const MOCK_INSTALLMENT_CARDS: EntityOption[] = [
     { id: 1, name: "Nubank", icon: null, color: null },

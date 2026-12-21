@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { planInstallmentArchive } from "./installment-archive.calculator";
+import { planInstallmentArchive } from "@/domain/installments/core/installment-archive-plan";
 
 describe("planInstallmentArchive", () => {
     it("com 0 consolidadas: cancela todas e zera newEndsAt", () => {

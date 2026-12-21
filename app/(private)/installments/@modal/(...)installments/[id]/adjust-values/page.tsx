@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
 import { getDeviceViewport } from "@/lib/device";
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { isFullyConsolidated } from "@/modules/installments/models/schemas/installment-item.schema";
+import { isFullyConsolidated } from "@/domain/installments/models/installment.schema";
 import { getInstallmentByIdAction } from "@/modules/installments/ui/actions/get-installment-by-id.action";
 import { AdjustInstallmentValuesModalConfig } from "@/modules/installments/ui/views/adjust-installment-values-modal";
 

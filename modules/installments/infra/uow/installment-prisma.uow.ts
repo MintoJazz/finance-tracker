@@ -6,7 +6,7 @@ import type {
     IInstallmentUnitOfWork,
     InstallmentUnitOfWorkRepositories,
 } from "../../application/interfaces/installment-uow.interface";
-import { InstallmentPrismaRepository } from "../repositories/installment-prisma.repository";
+import { InstallmentPrismaRepository } from "@/domain/installments/infra/repositories/installment-prisma.repository";
 
 /** Até 120 parcelas, cada uma com até 2 lançamentos: a transação precisa de mais fôlego que o padrão (5 s). */
 const TRANSACTION_OPTIONS = { maxWait: 10_000, timeout: 30_000 } as const;

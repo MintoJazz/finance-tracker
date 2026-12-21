@@ -1,6 +1,6 @@
-import type { InstallmentType } from "../../models/schemas/installment-item.schema";
-import type { InstallmentCardRecord } from "../policies/installment.policy";
-import type { InstallmentScheduleItem } from "../services/installment-schedule.calculator";
+import type { InstallmentType } from "@/domain/installments/models/installment.schema";
+import type { InstallmentCardRecord } from "@/domain/installments/core/installment-errors";
+import type { InstallmentScheduleItem } from "@/domain/installments/core/installment-schedule";
 
 export interface CreateInstallmentRepositoryDTO {
     contextId: number;

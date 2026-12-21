@@ -5,7 +5,7 @@ import type {
     InstallmentSummary,
     InstallmentStatus,
     InstallmentType,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 
 export const INSTALLMENT_TYPE_LABELS: Record<InstallmentType, string> = {
     INVOICE: "Em fatura",

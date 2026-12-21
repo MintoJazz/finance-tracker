@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { usePaginationQueryParams } from "@/hooks/use-pagination-query-params";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import type { Page } from "@/types/pagination.types";
 import { useInstallmentOverviewShared } from "../shared";
 import type { InstallmentOverviewProps } from "../types";

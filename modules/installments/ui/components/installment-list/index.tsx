@@ -4,7 +4,7 @@ import { MobileList } from "@/components/mobile-list";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { Page } from "@/types/pagination.types";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     InstallmentActionsDrawer,
     type InstallmentActionContext,

@@ -10,7 +10,7 @@ import type { ISpaceAccessProvider } from "@/modules/space/application/interface
 import { success } from "@/types/result.types";
 import type { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
 import { CreateInstallmentUseCase } from "../../application/use-cases/create-installment.use-case";
-import { InstallmentPrismaRepository } from "./installment-prisma.repository";
+import { InstallmentPrismaRepository } from "@/domain/installments/infra/repositories/installment-prisma.repository";
 
 /**
  * Paridade entre `vw_installment_summary` (que replica a janela do cartão em SQL) e o motor de ciclos

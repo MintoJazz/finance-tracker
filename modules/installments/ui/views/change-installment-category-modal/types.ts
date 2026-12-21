@@ -1,6 +1,6 @@
 import type { ChangeInstallmentCategoryValues } from "@/modules/installments/models/schemas/installment-category.schema";
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
 export interface ChangeInstallmentCategoryModalInput {
     installment: InstallmentSummary;

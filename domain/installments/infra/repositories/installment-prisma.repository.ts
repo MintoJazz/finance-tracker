@@ -20,18 +20,18 @@ import type {
     InstallmentRecord,
     UpdateInstallmentNameRepositoryDTO,
     UpdateInstallmentNameRepositoryResult,
-} from "../../application/interfaces/installment-repository.interface";
+} from "@/modules/installments/application/interfaces/installment-repository.interface";
 import {
     InstallmentDomainError,
     type InstallmentCardRecord,
-} from "../../application/policies/installment.policy";
+} from "@/domain/installments/core/installment-errors";
 import {
     buildAgreementAmountAdjustmentDeltas,
     buildInstallmentAgreementCreate,
     buildInstallmentEntries,
     buildSingleInstallmentEntries,
     rewriteInstallmentEntryDescription,
-} from "../mappers/installment-write.mapper";
+} from "@/domain/installments/infra/mappers/installment-write.mapper";
 
 export class InstallmentPrismaRepository implements IInstallmentRepository {
     constructor(private readonly prismaClient: PrismaClientLike = prisma) {}

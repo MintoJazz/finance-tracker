@@ -2,7 +2,7 @@ import { EntityAvatar, type EntityAvatarProps } from "@/components/entity-avatar
 import {
     isInstallmentPaid,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 
 export interface InstallmentAvatarProps extends Pick<EntityAvatarProps, "size" | "className"> {
     item: Pick<

@@ -19,13 +19,13 @@ import {
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { civilToLocalNoon } from "@/lib/civil-date";
-import { InstallmentDomainError } from "@/modules/installments/application/policies/installment.policy";
-import { planInstallmentValuesReconciliation } from "@/modules/installments/application/services/installment-values-reconciliation.calculator";
+import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
+import { planInstallmentValuesReconciliation } from "@/domain/installments/core/installment-values-plan";
 import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
 } from "@/modules/installments/models/schemas/installment-form.schema";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     AdjustInstallmentValuesSchema,
     type AdjustInstallmentValuesValues,

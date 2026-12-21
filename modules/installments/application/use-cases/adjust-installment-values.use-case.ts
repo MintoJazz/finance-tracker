@@ -16,8 +16,8 @@ import type { IInstallmentUnitOfWork } from "../interfaces/installment-uow.inter
 import {
     InstallmentDomainError,
     InstallmentPolicy,
-} from "../policies/installment.policy";
-import { planInstallmentValuesReconciliation } from "../services/installment-values-reconciliation.calculator";
+} from "@/domain/installments/core/installment-errors";
+import { planInstallmentValuesReconciliation } from "@/domain/installments/core/installment-values-plan";
 
 export interface AdjustInstallmentValuesUseCaseDTO {
     session: SessionPayload;

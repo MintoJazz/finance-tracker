@@ -4,7 +4,7 @@ import {
     looseCategoryDrafts,
     refineClassification,
 } from "@/domain/categories/models/category-classification.schema";
-import { InstallmentTypeSchema } from "./installment-item.schema";
+import { InstallmentTypeSchema } from "@/domain/installments/models/installment.schema";
 
 export const MIN_INSTALLMENTS = 2;
 export const MAX_INSTALLMENTS = 120;

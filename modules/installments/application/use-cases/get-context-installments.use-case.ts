@@ -4,7 +4,7 @@ import { failure, success, Result } from "@/types/result.types";
 import type {
     InstallmentFilters,
     InstallmentSummary,
-} from "../../models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import type { IInstallmentQueries } from "../interfaces/installment-queries.interface";
 
 export interface GetContextInstallmentsUseCaseDTO {

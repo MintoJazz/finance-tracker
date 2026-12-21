@@ -3,7 +3,7 @@ import type { InstallmentParcelRecord } from "./installment-repository.interface
 import type {
     InstallmentFilters,
     InstallmentSummary,
-} from "../../models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 
 export interface IInstallmentQueries {
     /** Lista os parcelamentos de um contexto financeiro, com filtros opcionais. */

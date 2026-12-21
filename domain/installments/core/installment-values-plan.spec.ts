@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { InstallmentDomainError } from "../policies/installment.policy";
-import { planInstallmentValuesReconciliation } from "./installment-values-reconciliation.calculator";
+import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
+import { planInstallmentValuesReconciliation } from "@/domain/installments/core/installment-values-plan";
 
 describe("planInstallmentValuesReconciliation", () => {
     it("edita pelo valor total com dízima e joga a diferença na última parcela em aberto", () => {

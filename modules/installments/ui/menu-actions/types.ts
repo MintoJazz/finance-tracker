@@ -1,5 +1,5 @@
 import type { Action } from "@/types/actions.types";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
 export interface InstallmentOverviewActionContext {
     onCreate: () => void;

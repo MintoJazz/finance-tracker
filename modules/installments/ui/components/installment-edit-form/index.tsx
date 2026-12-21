@@ -11,7 +11,7 @@ import {
     type UpdateInstallmentNameInput,
     type UpdateInstallmentNameValues,
 } from "@/modules/installments/models/schemas/installment-edit.schema";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { InstallmentAvatar } from "../installment-avatar";
 
 export interface InstallmentEditFormProps {

@@ -1,5 +1,5 @@
 import type { UpdateInstallmentNameValues } from "@/modules/installments/models/schemas/installment-edit.schema";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
 export interface EditInstallmentModalInput {
     installment: InstallmentSummary;

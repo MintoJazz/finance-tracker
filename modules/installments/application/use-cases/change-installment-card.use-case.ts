@@ -6,7 +6,7 @@ import type { IInstallmentUnitOfWork } from "../interfaces/installment-uow.inter
 import {
     InstallmentDomainError,
     InstallmentPolicy,
-} from "../policies/installment.policy";
+} from "@/domain/installments/core/installment-errors";
 
 export interface ChangeInstallmentCardUseCaseDTO {
     session: SessionPayload;

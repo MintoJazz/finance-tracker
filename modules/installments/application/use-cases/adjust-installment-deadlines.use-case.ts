@@ -6,8 +6,8 @@ import type { IInstallmentUnitOfWork } from "../interfaces/installment-uow.inter
 import {
     InstallmentDomainError,
     InstallmentPolicy,
-} from "../policies/installment.policy";
-import { planMonthlyDueDayAdjustment } from "../services/installment-deadlines.calculator";
+} from "@/domain/installments/core/installment-errors";
+import { planMonthlyDueDayAdjustment } from "@/domain/installments/core/installment-deadlines-plan";
 
 export interface AdjustInstallmentDeadlinesUseCaseDTO {
     session: SessionPayload;

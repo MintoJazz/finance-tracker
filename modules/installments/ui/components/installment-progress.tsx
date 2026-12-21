@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import {
     getInstallmentStatus,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 
 export interface InstallmentProgressProps {
     item: Pick<

@@ -2,7 +2,7 @@
 
 import { DataTable } from "@/components/data-table";
 import type { Page } from "@/types/pagination.types";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     INSTALLMENT_LIST_ACTIONS,
     type InstallmentActionContext,

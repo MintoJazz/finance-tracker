@@ -8,7 +8,7 @@ import {
     InstallmentStatusSchema,
     InstallmentTypeSchema,
     type InstallmentFilters,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import {
     INSTALLMENT_STATUS_FILTER_THEMES,
     INSTALLMENT_TYPE_LABELS,

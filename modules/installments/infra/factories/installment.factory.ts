@@ -17,7 +17,7 @@ import { GetInstallmentByIdUseCase } from "../../application/use-cases/get-insta
 import { GetInstallmentFormOptionsUseCase } from "../../application/use-cases/get-installment-form-options.use-case";
 import { UpdateInstallmentNameUseCase } from "../../application/use-cases/update-installment-name.use-case";
 import { GetInstallmentCyclesUseCase } from "../../application/use-cases/get-installment-cycles.use-case";
-import { InstallmentPrismaQueries } from "../repositories/installment-prisma.queries";
+import { InstallmentPrismaQueries } from "@/domain/installments/infra/repositories/installment-prisma.queries";
 import { InstallmentPrismaUnitOfWork } from "../uow/installment-prisma.uow";
 import type { EntityOption } from "@/types/entity.types";
 

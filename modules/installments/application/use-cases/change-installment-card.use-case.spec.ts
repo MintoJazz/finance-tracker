@@ -10,7 +10,7 @@ import type {
     InstallmentRecord,
 } from "../interfaces/installment-repository.interface";
 import type { IInstallmentUnitOfWork } from "../interfaces/installment-uow.interface";
-import type { InstallmentCardRecord } from "../policies/installment.policy";
+import type { InstallmentCardRecord } from "@/domain/installments/core/installment-errors";
 import { ChangeInstallmentCardUseCase } from "./change-installment-card.use-case";
 
 const session = { contextId: 10, partyId: 7 };

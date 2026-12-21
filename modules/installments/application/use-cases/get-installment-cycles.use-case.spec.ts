@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { CycleListItemSchema } from "@/domain/cycles/models/cycle-list-item.schema";
 import { failure, success } from "@/types/result.types";
-import type { InstallmentSummary } from "../../models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import type { InstallmentParcel } from "../services/to-installment-cycle";
 import { GetInstallmentCyclesUseCase } from "./get-installment-cycles.use-case";
 

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { InstallmentDomainError } from "../policies/installment.policy";
+import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 import {
     buildInstallmentSchedule,
     calculateInstallmentCycleHorizon,
     splitInstallmentAmounts,
-} from "./installment-schedule.calculator";
+} from "@/domain/installments/core/installment-schedule";
 
 const sum = (values: number[]) => values.reduce((acc, v) => acc + v, 0);
 

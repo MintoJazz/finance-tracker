@@ -4,8 +4,8 @@ import { CategoryDomainError } from "@/domain/categories/core/category-errors";
 import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 import { failure, success, type Result } from "@/types/result.types";
 import type { IInstallmentUnitOfWork } from "../interfaces/installment-uow.interface";
-import { InstallmentDomainError, InstallmentPolicy } from "../policies/installment.policy";
-import { buildInstallmentSchedule } from "../services/installment-schedule.calculator";
+import { InstallmentDomainError, InstallmentPolicy } from "@/domain/installments/core/installment-errors";
+import { buildInstallmentSchedule } from "@/domain/installments/core/installment-schedule";
 
 export interface CreateInstallmentUseCaseDTO {
     session: SessionPayload;

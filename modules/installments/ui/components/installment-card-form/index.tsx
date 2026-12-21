@@ -13,7 +13,7 @@ import {
 import {
     getOpenInstallmentsCount,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker/custody-entity-picker";
 
 export interface InstallmentCardFormProps {

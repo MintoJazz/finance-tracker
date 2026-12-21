@@ -8,7 +8,7 @@ import { cardHref } from "@/lib/routes";
 import {
     isInstallmentPaid,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import {
     formatInstallmentNextDue,
     getInstallmentSourceLabel,

@@ -1,5 +1,5 @@
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import type { Page } from "@/types/pagination.types";
 import type { InstallmentActionContext } from "../../components/installment-actions-drawer";
 import type { InstallmentFilterValues } from "../../components/installment-filter";

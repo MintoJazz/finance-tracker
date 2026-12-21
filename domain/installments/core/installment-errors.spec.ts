@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { InstallmentDomainError, InstallmentPolicy } from "./installment.policy";
+import { InstallmentDomainError, InstallmentPolicy } from "@/domain/installments/core/installment-errors";
 
 describe("InstallmentPolicy", () => {
     it("bloqueia mutações quando o parcelamento está arquivado", () => {

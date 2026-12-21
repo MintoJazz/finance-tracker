@@ -15,7 +15,7 @@ import { ChangeInstallmentCategoryUseCase } from "../../application/use-cases/ch
 import { CreateInstallmentUseCase } from "../../application/use-cases/create-installment.use-case";
 import { UpdateInstallmentNameUseCase } from "../../application/use-cases/update-installment-name.use-case";
 import { InstallmentPrismaUnitOfWork } from "../uow/installment-prisma.uow";
-import { InstallmentPrismaRepository } from "./installment-prisma.repository";
+import { InstallmentPrismaRepository } from "@/domain/installments/infra/repositories/installment-prisma.repository";
 
 /**
  * Integração do backend de escrita com o banco: cria parcelamentos de ponta a ponta (use-case,

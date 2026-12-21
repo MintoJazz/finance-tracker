@@ -3,7 +3,7 @@ import {
     civilToLocalNoon,
     toCivilString,
 } from "@/lib/civil-date";
-import { InstallmentDomainError } from "../policies/installment.policy";
+import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 
 export interface MonthlyDueDayAdjustmentInput {
     nextDueDate: string | null;

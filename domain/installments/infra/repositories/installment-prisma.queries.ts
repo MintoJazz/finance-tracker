@@ -1,14 +1,14 @@
 import { prisma } from "@/lib/server/prisma";
-import type { IInstallmentParcelQueries, IInstallmentQueries } from "../../application/interfaces/installment-queries.interface";
+import type { IInstallmentParcelQueries, IInstallmentQueries } from "@/modules/installments/application/interfaces/installment-queries.interface";
 import {
     getInstallmentStatus,
     type InstallmentFilters,
     type InstallmentSummary,
-} from "../../models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import {
     InstallmentMapper,
     type InstallmentBalanceRecord,
-} from "../mappers/installment.mapper";
+} from "@/domain/installments/infra/mappers/installment.mapper";
 import { InstallmentPrismaRepository } from "./installment-prisma.repository";
 
 export class InstallmentPrismaQueries implements IInstallmentQueries, IInstallmentParcelQueries {

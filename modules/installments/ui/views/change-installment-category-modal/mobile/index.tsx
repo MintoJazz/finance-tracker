@@ -21,7 +21,7 @@ import type { InstallmentFormOptions } from "@/modules/installments/models/schem
 import {
     getOpenInstallmentsCount,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
 import { InstallmentWizardDrawer } from "../../../components/installment-action-modal-shell";
 import {

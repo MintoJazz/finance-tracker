@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CreditCard, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { InstallmentType } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentType } from "@/domain/installments/models/installment.schema";
 
 const OPTIONS: {
     value: InstallmentType;

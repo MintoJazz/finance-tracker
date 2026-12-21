@@ -3,7 +3,7 @@ import {
     fromDateString,
     toDateString,
 } from "@/lib/civil-date";
-import { splitInstallmentAmounts } from "@/modules/installments/application/services/installment-schedule.calculator";
+import { splitInstallmentAmounts } from "@/domain/installments/core/installment-schedule";
 import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 
 export { fromDateString, toDateString };

@@ -3,9 +3,9 @@ import {
     civilToLocalNoon,
     toCivilString,
 } from "@/lib/civil-date";
-import type { InstallmentValuesEditMode } from "../../models/schemas/installment-values.schema";
-import { InstallmentPolicy } from "../policies/installment.policy";
-import { splitInstallmentAmounts } from "./installment-schedule.calculator";
+import type { InstallmentValuesEditMode } from "@/modules/installments/models/schemas/installment-values.schema";
+import { InstallmentPolicy } from "@/domain/installments/core/installment-errors";
+import { splitInstallmentAmounts } from "@/domain/installments/core/installment-schedule";
 
 export interface InstallmentValuesReconciliationInput {
     totalInstallments: number;

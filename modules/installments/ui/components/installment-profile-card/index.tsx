@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import {
     getRemainingAmount,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import {
     formatInstallmentNextDue,
     getInstallmentTypeLine,

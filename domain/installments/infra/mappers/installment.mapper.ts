@@ -8,7 +8,7 @@ import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option
 import {
     resolveInstallmentType,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 
 export type InstallmentBalanceRecord = PrismaBalance & {
     appearance: PrismaBalanceAppearance | null;

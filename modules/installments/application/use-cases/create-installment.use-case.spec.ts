@@ -12,7 +12,7 @@ import type {
     IInstallmentRepository,
 } from "../interfaces/installment-repository.interface";
 import type { IInstallmentUnitOfWork } from "../interfaces/installment-uow.interface";
-import type { InstallmentCardRecord } from "../policies/installment.policy";
+import type { InstallmentCardRecord } from "@/domain/installments/core/installment-errors";
 import { CreateInstallmentUseCase } from "./create-installment.use-case";
 
 const session: SessionPayload = { contextId: 100, partyId: 5 };

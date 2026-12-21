@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import type { Page } from "@/types/pagination.types";
 import { useInstallmentOverviewShared } from "../shared";
 import type { MobileInstallmentOverviewProps } from "../types";

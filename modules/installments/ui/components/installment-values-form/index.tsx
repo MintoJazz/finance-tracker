@@ -13,16 +13,16 @@ import {
 } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { InstallmentDomainError } from "@/modules/installments/application/policies/installment.policy";
+import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 import {
     planInstallmentValuesReconciliation,
     type InstallmentValuesReconciliationPlan,
-} from "@/modules/installments/application/services/installment-values-reconciliation.calculator";
+} from "@/domain/installments/core/installment-values-plan";
 import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
 } from "@/modules/installments/models/schemas/installment-form.schema";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     AdjustInstallmentValuesSchema,
     type AdjustInstallmentValuesValues,

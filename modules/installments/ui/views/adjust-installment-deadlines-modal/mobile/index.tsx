@@ -11,7 +11,7 @@ import {
     type WizardStep,
 } from "@/components/wizard";
 import { formatDate } from "@/lib/formatters";
-import { planMonthlyDueDayAdjustment } from "@/modules/installments/application/services/installment-deadlines.calculator";
+import { planMonthlyDueDayAdjustment } from "@/domain/installments/core/installment-deadlines-plan";
 import {
     AdjustMonthlyDueDaySchema,
     type AdjustMonthlyDueDayValues,
@@ -19,7 +19,7 @@ import {
 import {
     getOpenInstallmentsCount,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import { InstallmentWizardDrawer } from "../../../components/installment-action-modal-shell";
 import type { AdjustInstallmentDeadlinesModalProps } from "../types";
 

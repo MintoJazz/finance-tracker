@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { InstallmentDomainError } from "../policies/installment.policy";
+import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 import {
     applyDueDayToCivilDate,
     planMonthlyDueDayAdjustment,
-} from "./installment-deadlines.calculator";
+} from "@/domain/installments/core/installment-deadlines-plan";
 
 describe("installment-deadlines.calculator", () => {
     it("aplica clamp ao último dia do mês (ex.: dia 31 em fevereiro -> 28/fev)", () => {

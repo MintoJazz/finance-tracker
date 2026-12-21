@@ -5,7 +5,7 @@ import {
     getInstallmentStatus,
     type InstallmentItemStatus,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import { INSTALLMENT_STATUS_THEMES } from "@/modules/installments/ui/themes/installment.themes";
 
 export interface InstallmentStatusBadgeProps {

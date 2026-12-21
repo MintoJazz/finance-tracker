@@ -5,7 +5,7 @@ import {
     getInstallmentStatus,
     isInstallmentPaid,
     type InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 import { formatInstallmentNextDue } from "@/modules/installments/ui/themes/installment.themes";
 import { InstallmentAvatar } from "../installment-avatar";
 import { InstallmentStatusPill } from "../installment-status-badge";

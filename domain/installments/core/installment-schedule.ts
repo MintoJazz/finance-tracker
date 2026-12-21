@@ -4,7 +4,7 @@ import {
     toCivilString,
 } from "@/lib/civil-date";
 import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
-import { InstallmentDomainError } from "../policies/installment.policy";
+import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 
 export interface InstallmentScheduleItem {
     /** Posição da parcela (1..N). */

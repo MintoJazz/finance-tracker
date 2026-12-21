@@ -2,7 +2,7 @@ import type { EntityOption } from "@/types/entity.types";
 import type { ChangeInstallmentCardValues } from "@/modules/installments/models/schemas/installment-card.schema";
 import type {
     InstallmentSummary,
-} from "@/modules/installments/models/schemas/installment-item.schema";
+} from "@/domain/installments/models/installment.schema";
 
 export interface ChangeInstallmentCardModalInput {
     installment: InstallmentSummary;

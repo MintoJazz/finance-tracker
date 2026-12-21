@@ -2,7 +2,7 @@
 
 import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { InstallmentFactory } from "@/modules/installments/infra/factories/installment.factory";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { failure, type Result } from "@/types/result.types";
 
 export async function getInstallmentByIdAction(

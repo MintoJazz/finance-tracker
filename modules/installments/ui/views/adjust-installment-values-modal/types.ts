@@ -1,4 +1,4 @@
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import type { AdjustInstallmentValuesValues } from "@/modules/installments/models/schemas/installment-values.schema";
 
 export interface AdjustInstallmentValuesModalInput {

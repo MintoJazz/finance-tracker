@@ -1,5 +1,5 @@
 import type { InstallmentCyclesResult } from "@/modules/installments/models/schemas/installment-cycles.schema";
-import type { InstallmentSummary } from "@/modules/installments/models/schemas/installment-item.schema";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import type { InstallmentActionContext } from "../../menu-actions";
 
 export interface InstallmentProfileInput {

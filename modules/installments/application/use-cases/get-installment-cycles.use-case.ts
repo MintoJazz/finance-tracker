@@ -5,7 +5,7 @@ import type {
     InstallmentCyclesResult,
 } from "../../models/schemas/installment-cycles.schema";
 import type { IInstallmentParcelQueries } from "../interfaces/installment-queries.interface";
-import { calculateInstallmentCycleHorizon } from "../services/installment-schedule.calculator";
+import { calculateInstallmentCycleHorizon } from "@/domain/installments/core/installment-schedule";
 import { toInstallmentCycle } from "../services/to-installment-cycle";
 import type { GetInstallmentByIdUseCase } from "./get-installment-by-id.use-case";
 
