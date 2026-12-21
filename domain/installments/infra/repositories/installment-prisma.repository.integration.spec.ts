@@ -6,15 +6,15 @@ import { Prisma, type PrismaClient } from "@/prisma/generated/prisma/client";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { success } from "@/types/result.types";
-import type { InstallmentFormValues } from "../../models/schemas/installment-form.schema";
-import type { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
-import { AdjustInstallmentDeadlinesUseCase } from "../../application/use-cases/adjust-installment-deadlines.use-case";
-import { AdjustInstallmentValuesUseCase } from "../../application/use-cases/adjust-installment-values.use-case";
-import { ChangeInstallmentCardUseCase } from "../../application/use-cases/change-installment-card.use-case";
-import { ChangeInstallmentCategoryUseCase } from "../../application/use-cases/change-installment-category.use-case";
-import { CreateInstallmentUseCase } from "../../application/use-cases/create-installment.use-case";
-import { UpdateInstallmentNameUseCase } from "../../application/use-cases/update-installment-name.use-case";
-import { InstallmentPrismaUnitOfWork } from "../uow/installment-prisma.uow";
+import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
+import type { IInstallmentUnitOfWork } from "@/modules/installments/application/interfaces/installment-uow.interface";
+import { AdjustInstallmentDeadlinesUseCase } from "@/modules/installments/application/use-cases/adjust-installment-deadlines.use-case";
+import { AdjustInstallmentValuesUseCase } from "@/modules/installments/application/use-cases/adjust-installment-values.use-case";
+import { ChangeInstallmentCardUseCase } from "@/modules/installments/application/use-cases/change-installment-card.use-case";
+import { ChangeInstallmentCategoryUseCase } from "@/modules/installments/application/use-cases/change-installment-category.use-case";
+import { CreateInstallmentUseCase } from "@/modules/installments/application/use-cases/create-installment.use-case";
+import { UpdateInstallmentNameUseCase } from "@/modules/installments/application/use-cases/update-installment-name.use-case";
+import { InstallmentPrismaUnitOfWork } from "@/modules/installments/infra/uow/installment-prisma.uow";
 import { InstallmentPrismaRepository } from "@/domain/installments/infra/repositories/installment-prisma.repository";
 
 /**

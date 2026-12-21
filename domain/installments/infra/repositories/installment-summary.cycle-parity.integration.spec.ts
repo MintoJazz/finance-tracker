@@ -8,8 +8,8 @@ import { bindCycleQueries } from "@/domain/cycles/infra/instances";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { success } from "@/types/result.types";
-import type { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
-import { CreateInstallmentUseCase } from "../../application/use-cases/create-installment.use-case";
+import type { IInstallmentUnitOfWork } from "@/modules/installments/application/interfaces/installment-uow.interface";
+import { CreateInstallmentUseCase } from "@/modules/installments/application/use-cases/create-installment.use-case";
 import { InstallmentPrismaRepository } from "@/domain/installments/infra/repositories/installment-prisma.repository";
 
 /**
