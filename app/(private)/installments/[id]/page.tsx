@@ -6,7 +6,7 @@ import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getInstallment, getInstallmentCycles } from "@/features/installment-profile/factory";
 import { InstallmentCycleFiltersSchema } from "@/features/installment-profile/schemas/search-params.schema";
 import { getSession } from "@/lib/server/session";
-import { InstallmentProfileConfig } from "@/modules/installments/ui/views/installment-profile";
+import { InstallmentProfileConfig } from "@/features/installment-profile/view";
 
 interface Props {
     params: Promise<{ id: string }>;

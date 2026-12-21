@@ -4,7 +4,7 @@ import { ErrorView } from "@/components/error-view";
 import { getDeviceViewport } from "@/lib/device";
 import { getFormOptions } from "@/features/create-installment/factory";
 import { getSession } from "@/lib/server/session";
-import { CreateInstallmentModalConfig } from "@/modules/installments/ui/views/create-installment-modal";
+import { CreateInstallmentModalConfig } from "@/features/create-installment/view";
 
 export default async function CreateInstallmentModalPage() {
     const session = await getSession();

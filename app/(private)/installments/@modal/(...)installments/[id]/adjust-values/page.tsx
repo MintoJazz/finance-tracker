@@ -5,7 +5,7 @@ import { getInstallment } from "@/features/adjust-installment-values/factory";
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { AdjustInstallmentValuesModalConfig } from "@/modules/installments/ui/views/adjust-installment-values-modal";
+import { AdjustInstallmentValuesModalConfig } from "@/features/adjust-installment-values/view";
 
 interface Props {
     params: Promise<{ id: string }>;

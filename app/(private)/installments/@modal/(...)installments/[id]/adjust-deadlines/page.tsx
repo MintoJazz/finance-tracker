@@ -5,7 +5,7 @@ import { getInstallment } from "@/features/adjust-installment-deadlines/factory"
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { AdjustInstallmentDeadlinesModalConfig } from "@/modules/installments/ui/views/adjust-installment-deadlines-modal";
+import { AdjustInstallmentDeadlinesModalConfig } from "@/features/adjust-installment-deadlines/view";
 
 interface Props {
     params: Promise<{ id: string }>;

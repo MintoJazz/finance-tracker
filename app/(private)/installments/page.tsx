@@ -4,7 +4,7 @@ import { ErrorView } from "@/components/error-view";
 import { getDeviceViewport } from "@/lib/device";
 import { listInstallments } from "@/features/installments-overview/factory";
 import { getSession } from "@/lib/server/session";
-import { InstallmentsOverviewConfig } from "@/modules/installments/ui/views/installments-overview";
+import { InstallmentsOverviewConfig } from "@/features/installments-overview/view";
 
 export default async function InstallmentsPage() {
     const session = await getSession();

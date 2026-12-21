@@ -5,7 +5,7 @@ import { getInstallment, getFormOptions } from "@/features/change-installment-ca
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { ChangeInstallmentCardModalConfig } from "@/modules/installments/ui/views/change-installment-card-modal";
+import { ChangeInstallmentCardModalConfig } from "@/features/change-installment-card/view";
 
 interface Props {
     params: Promise<{ id: string }>;
