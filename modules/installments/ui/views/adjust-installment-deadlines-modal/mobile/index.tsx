@@ -15,7 +15,7 @@ import { planMonthlyDueDayAdjustment } from "@/domain/installments/core/installm
 import {
     AdjustMonthlyDueDaySchema,
     type AdjustMonthlyDueDayValues,
-} from "@/modules/installments/models/schemas/installment-deadlines.schema";
+} from "@/features/adjust-installment-deadlines/schemas/adjust-installment-deadlines.schema";
 import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { InstallmentWizardDrawer } from "../../../components/installment-action-modal-shell";

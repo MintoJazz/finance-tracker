@@ -27,7 +27,7 @@ import {
     AdjustInstallmentValuesSchema,
     type AdjustInstallmentValuesValues,
     type InstallmentValuesEditMode,
-} from "@/modules/installments/models/schemas/installment-values.schema";
+} from "@/features/adjust-installment-values/schemas/adjust-installment-values.schema";
 import { InstallmentValuesPreviewCard } from "./preview-card";
 
 const MONEY_INPUT_CLASS =

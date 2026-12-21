@@ -16,8 +16,8 @@ import {
     InstallmentCategoryScopeSchema,
     type ChangeInstallmentCategoryValues,
     type InstallmentCategoryScope,
-} from "@/modules/installments/models/schemas/installment-category.schema";
-import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
+} from "@/features/change-installment-category/schemas/change-installment-category.schema";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
@@ -35,7 +35,7 @@ const ScopeStepSchema = z.object({
 
 function resolveInitialCategory(
     installment: InstallmentSummary,
-    options: InstallmentFormOptions
+    options: CategoryOptions
 ): { categoryId: number | null; subcategoryId: number | null } {
     const currentId = installment.category?.id ?? null;
     if (!currentId) return { categoryId: null, subcategoryId: null };

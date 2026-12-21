@@ -1,6 +1,7 @@
 import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import { getInstallmentStatus } from "@/domain/installments/core/installment-status";
+import { Prisma } from "@/prisma/generated/prisma/client";
+import type { Page, PageRequest } from "@/types/pagination.types";
 import type { InstallmentFilters, InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     InstallmentMapper,
@@ -22,42 +23,66 @@ export class InstallmentPrismaQueries {
         private readonly db: DbClient = prisma,
     ) {}
 
-    listInstallmentsByContextId = async (
+    /**
+     * Página de parcelamentos não arquivados; filtro, ordenação e contagem são do banco (DIR-ARQ-001).
+     * A situação compara colunas da view (pagas × total), o que o `where` do Prisma não faz.
+     */
+    listInstallments = async (
         contextId: number,
+        pageRequest: PageRequest,
         filter?: InstallmentFilters
-    ): Promise<InstallmentSummary[]> => {
-        const summaries = await this.db.installmentSummaryView.findMany({
-            where: {
-                contextId,
-                removedAt: null,
-                ...(filter?.cardId ? { cardBalanceId: filter.cardId } : {}),
-            },
+    ): Promise<Page<InstallmentSummary>> => {
+        const page = Math.max(1, Math.floor(pageRequest.page) || 1);
+        const pageSize = Math.max(1, Math.floor(pageRequest.pageSize) || 10);
+        const where = this.buildWhere(contextId, filter);
+        const from = Prisma.sql`
+            FROM "vw_installment_summary" s
+            JOIN "Balance" b ON b.id = s."balanceId" AND b."contextId" = ${contextId}
+            LEFT JOIN "Balance" c ON c.id = s."categoryBalanceId" AND c."parentId" IS NOT NULL`;
+
+        const [ids, [count]] = await Promise.all([
+            this.db.$queryRaw<{ balanceId: number }[]>(Prisma.sql`
+                SELECT s."balanceId"::int AS "balanceId" ${from} ${where}
+                ORDER BY s."nextDueDate" ASC NULLS LAST, b.name ASC, b.id ASC
+                LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`),
+            this.db.$queryRaw<{ total: number }[]>(Prisma.sql`SELECT COUNT(*)::int AS total ${from} ${where}`),
+        ]);
+
+        const order = ids.map((row) => row.balanceId);
+        const rows = await this.db.installmentSummaryView.findMany({
+            where: { contextId, balanceId: { in: order } },
         });
+        rows.sort((a, b) => order.indexOf(a.balanceId) - order.indexOf(b.balanceId));
 
-        const items = await this.hydrate(summaries);
+        return {
+            data: await this.hydrate(rows),
+            total: count.total,
+            pageIndex: page - 1,
+            pageSize,
+            pageCount: Math.ceil(count.total / pageSize),
+        };
+    };
 
-        const term = filter?.q?.trim().toLowerCase();
-        return items
-            .filter((item) => !filter?.type || item.type === filter.type)
-            .filter(
-                (item) =>
-                    !filter?.status ||
-                    filter.status === "ALL" ||
-                    getInstallmentStatus(item) === filter.status
-            )
-            .filter(
-                (item) =>
-                    !term ||
-                    item.name.toLowerCase().includes(term) ||
-                    item.category?.name.toLowerCase().includes(term)
-            )
-            .sort(
-                (a, b) =>
-                    (a.nextDueDate ?? "9999-12-31").localeCompare(
-                        b.nextDueDate ?? "9999-12-31"
-                    ) || a.name.localeCompare(b.name)
-            );
-    }
+    private buildWhere = (contextId: number, filter?: InstallmentFilters) => {
+        const paid = Prisma.sql`(s."totalInstallments" > 0 AND s."paidInstallments" >= s."totalInstallments")`;
+        const conditions = [Prisma.sql`s."contextId" = ${contextId}`, Prisma.sql`s."removedAt" IS NULL`];
+
+        if (filter?.cardId) conditions.push(Prisma.sql`s."cardBalanceId" = ${filter.cardId}`);
+        if (filter?.type === "INVOICE") conditions.push(Prisma.sql`s."cardBalanceId" IS NOT NULL`);
+        if (filter?.type === "MONTHLY") conditions.push(Prisma.sql`s."cardBalanceId" IS NULL`);
+        // Mesma precedência de `getInstallmentStatus`: atraso vence quitado.
+        if (filter?.status === "OVERDUE") conditions.push(Prisma.sql`s."isOverdue"`);
+        if (filter?.status === "PAID") conditions.push(Prisma.sql`NOT s."isOverdue" AND ${paid}`);
+        if (filter?.status === "ACTIVE") conditions.push(Prisma.sql`NOT s."isOverdue" AND NOT ${paid}`);
+
+        const term = filter?.q?.trim();
+        if (term) {
+            const like = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
+            conditions.push(Prisma.sql`(b.name ILIKE ${like} OR c.name ILIKE ${like})`);
+        }
+
+        return Prisma.sql`WHERE ${Prisma.join(conditions, " AND ")}`;
+    };
 
     findInstallmentById = async (
         balanceId: number,

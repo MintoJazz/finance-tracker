@@ -10,8 +10,8 @@ import {
   type CustomStepProps,
   type WizardStep,
 } from "@/components/wizard";
-import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
-import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
+import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
+import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
 import {
   computeInstallmentAmount,

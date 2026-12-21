@@ -1,7 +1,7 @@
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import type { WizardStep } from "@/components/wizard";
-import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
-import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
+import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import {
   createCategoryStep,
   createNewCategoryStep,
@@ -18,15 +18,15 @@ type Step = WizardStep<InstallmentFormValues>;
 const as = (s: unknown) => s as Step;
 const asList = (s: unknown) => s as Step[];
 
-export const installmentCategoryStep = (o: InstallmentFormOptions) =>
+export const installmentCategoryStep = (o: CategoryOptions) =>
   as(createCategoryStep(o));
-export const installmentSubcategoryStep = (o: InstallmentFormOptions) =>
+export const installmentSubcategoryStep = (o: CategoryOptions) =>
   as(createSubcategoryStep(o));
 export const installmentNewCategoryStep = () =>
   as(createNewCategoryStep(translateIconSearchAction));
-export const installmentNewSubcategoryStep = (o: InstallmentFormOptions) =>
+export const installmentNewSubcategoryStep = (o: CategoryOptions) =>
   as(createNewSubcategoryStep(o, translateIconSearchAction));
 export const installmentNewEntitySteps = (
   entity: "category" | "subcategory",
-  o: InstallmentFormOptions
+  o: CategoryOptions
 ) => asList(createNewEntitySteps(entity, o, translateIconSearchAction));

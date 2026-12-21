@@ -6,11 +6,8 @@ import { Prisma } from "@/prisma/generated/prisma/client";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import { bindCycleQueries } from "@/domain/cycles/infra/instances";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
-import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import { success } from "@/types/result.types";
-import type { IInstallmentUnitOfWork } from "@/modules/installments/application/interfaces/installment-uow.interface";
-import { CreateInstallmentUseCase } from "@/modules/installments/application/use-cases/create-installment.use-case";
-import { InstallmentPrismaRepository } from "@/domain/installments/infra/repositories/installment-prisma.repository";
+import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
+import { makeCreateInstallment } from "@/features/create-installment/use-cases/create-installment.use-case";
 
 /**
  * Paridade entre `vw_installment_summary` (que replica a janela do cartão em SQL) e o motor de ciclos
@@ -60,21 +57,21 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
         data: { contextId: context.id, name: "Carteira", balanceType: "WALLET" },
     });
 
-    const unitOfWork: IInstallmentUnitOfWork = {
-        run: (work) =>
+    const installments = bindInstallmentRepository(tx);
+    const create = makeCreateInstallment({
+        findSpaceAccess: async () => ({ canManageBalances: true }),
+        runInTransaction: (work) =>
             work({
-                agreementRepo: bindAgreementRepository(tx),
-                categoryRepo: bindCategoryRepository(tx),
-                installmentRepo: new InstallmentPrismaRepository(tx),
+                findCardById: installments.findCardById,
+                create: installments.create,
+                resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
+                saveSettlementRule: bindAgreementRepository(tx).saveSettlementRule,
             }),
-    };
-    const useCase = new CreateInstallmentUseCase(unitOfWork, {
-        execute: async () => success({ canViewBalances: true, canManageBalances: true }),
-    } as unknown as ISpaceAccessProvider);
+    });
 
-    const created = await useCase.execute({
-        session: { contextId: context.id, partyId: 1 },
-        data: {
+    const created = await create(
+        { contextId: context.id, partyId: 1 },
+        {
             type: "INVOICE",
             name: "Notebook",
             totalAmount: 30000,
@@ -85,8 +82,8 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
             newCategory: { name: "Eletrônicos", color: "#06B6D4", icon: "Tag" },
             subcategoryId: null,
             newSubcategory: { name: "Notebooks", color: "#06B6D4", icon: "Tag" },
-        },
-    });
+        }
+    );
     assert.equal(created.success, true);
     if (!created.success) throw new Error("falha ao criar o parcelamento");
 

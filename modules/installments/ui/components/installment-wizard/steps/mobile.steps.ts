@@ -5,8 +5,8 @@ import {
   InstallmentDateStepSchema,
   InstallmentValuesStepSchema,
   type InstallmentFormValues,
-} from "@/modules/installments/models/schemas/installment-form.schema";
-import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
+} from "@/features/create-installment/schemas/create-installment.schema";
+import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import {
   createCardPickerField,
   createNameField,

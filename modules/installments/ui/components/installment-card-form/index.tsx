@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import {
     ChangeInstallmentCardSchema,
     type ChangeInstallmentCardValues,
-} from "@/modules/installments/models/schemas/installment-card.schema";
+} from "@/features/change-installment-card/schemas/change-installment-card.schema";
 import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker/custody-entity-picker";

@@ -1,8 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
+import { ErrorView } from "@/components/error-view";
+import { getInstallment } from "@/features/update-installment/factory";
 import { getDeviceViewport } from "@/lib/device";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { getInstallmentByIdAction } from "@/modules/installments/ui/actions/get-installment-by-id.action";
+import { IdParamSchema } from "@/lib/schemas/route-params.schema";
+import { getSession } from "@/lib/server/session";
 import { EditInstallmentModalConfig } from "@/modules/installments/ui/views/edit-installment-modal";
 
 interface Props {
@@ -10,15 +12,19 @@ interface Props {
 }
 
 export default async function EditInstallmentModalPage(props: Props) {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) redirect("/login");
 
-    const { id } = await props.params;
-    const balanceId = Number(id);
-    if (!Number.isInteger(balanceId) || balanceId <= 0) notFound();
+    const params = IdParamSchema.safeParse(await props.params);
+    if (!params.success) notFound();
+    const { id } = params.data;
 
-    const result = await getInstallmentByIdAction(balanceId);
-    if (!result.success || !result.data || result.data.isArchived) notFound();
+    const result = await getInstallment(session, id);
+    if (!result.success) {
+        console.error(`[EditInstallmentModalPage] Falha ao carregar o parcelamento ${id}:`, result.error);
+        return <ErrorView title="Erro ao carregar parcelamento" error={result.error} />;
+    }
+    if (!result.data) notFound();
 
     const initialViewport = await getDeviceViewport();
 

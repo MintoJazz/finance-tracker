@@ -10,7 +10,7 @@ import {
     UpdateInstallmentNameSchema,
     type UpdateInstallmentNameInput,
     type UpdateInstallmentNameValues,
-} from "@/modules/installments/models/schemas/installment-edit.schema";
+} from "@/features/update-installment/schemas/update-installment-name.schema";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { InstallmentAvatar } from "../installment-avatar";
 

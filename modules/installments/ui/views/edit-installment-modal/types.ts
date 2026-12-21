@@ -1,4 +1,4 @@
-import type { UpdateInstallmentNameValues } from "@/modules/installments/models/schemas/installment-edit.schema";
+import type { UpdateInstallmentNameValues } from "@/features/update-installment/schemas/update-installment-name.schema";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
 export interface EditInstallmentModalInput {

@@ -3,8 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import type { ChangeInstallmentCategoryValues } from "@/modules/installments/models/schemas/installment-category.schema";
-import { changeInstallmentCategoryAction } from "@/modules/installments/ui/actions/change-installment-category.action";
+import type { ChangeInstallmentCategoryValues } from "@/features/change-installment-category/schemas/change-installment-category.schema";
+import { changeInstallmentCategoryAction } from "@/features/change-installment-category/actions/change-installment-category.action";
 import type {
     ChangeInstallmentCategoryModalInput,
     ChangeInstallmentCategoryModalProps,
@@ -38,9 +38,7 @@ export function useChangeInstallmentCategoryModal(
 
     const onSubmit = async (values: ChangeInstallmentCategoryValues) => {
         const result = await changeInstallmentCategoryAction(
-            input.installment.id,
-            values
-        );
+            { ...values, id: input.installment.id });
         if (!result.success) {
             toast.add({
                 type: "error",

@@ -2,9 +2,17 @@ import type { Prisma } from "@/prisma/generated/prisma/client";
 import type { RunInTransaction } from "@/types/transaction.types";
 import { prisma } from "./prisma";
 
+export interface TransactionOptions {
+  maxWait?: number;
+  timeout?: number;
+}
+
 /** O que o port precisa do cliente; permite trocar por um fake no teste. */
 export interface TransactionRunner {
-  $transaction: <T>(work: (client: Prisma.TransactionClient) => Promise<T>) => Promise<T>;
+  $transaction: <T>(
+    work: (client: Prisma.TransactionClient) => Promise<T>,
+    options?: TransactionOptions,
+  ) => Promise<T>;
 }
 
 /**
@@ -14,6 +22,7 @@ export interface TransactionRunner {
 export function makeRunInTransaction<TTx>(
   bind: (client: Prisma.TransactionClient) => TTx,
   db: TransactionRunner = prisma,
+  options?: TransactionOptions,
 ): RunInTransaction<TTx> {
-  return (work) => db.$transaction((client) => work(bind(client)));
+  return (work) => db.$transaction((client) => work(bind(client)), options);
 }

@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
 import { ErrorView } from "@/components/error-view";
+import { getInstallment, getFormOptions } from "@/features/change-installment-category/factory";
 import { getDeviceViewport } from "@/lib/device";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { getInstallmentByIdAction } from "@/modules/installments/ui/actions/get-installment-by-id.action";
-import { getInstallmentFormOptionsAction } from "@/modules/installments/ui/actions/get-installment-form-options.action";
+import { IdParamSchema } from "@/lib/schemas/route-params.schema";
+import { getSession } from "@/lib/server/session";
 import { ChangeInstallmentCategoryModalConfig } from "@/modules/installments/ui/views/change-installment-category-modal";
 
 interface Props {
@@ -12,37 +12,30 @@ interface Props {
 }
 
 export default async function ChangeInstallmentCategoryModalPage(props: Props) {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) redirect("/login");
 
-    const { id } = await props.params;
-    const balanceId = Number(id);
-    if (!Number.isInteger(balanceId) || balanceId <= 0) notFound();
+    const params = IdParamSchema.safeParse(await props.params);
+    if (!params.success) notFound();
+    const { id } = params.data;
 
-    const [installmentResult, optionsResult] = await Promise.all([
-        getInstallmentByIdAction(balanceId),
-        getInstallmentFormOptionsAction(),
-    ]);
-    if (
-        !installmentResult.success ||
-        !installmentResult.data ||
-        installmentResult.data.isArchived
-    ) {
-        notFound();
+    const [result, options] = await Promise.all([getInstallment(session, id), getFormOptions(session)]);
+    if (!result.success) {
+        console.error(`[ChangeInstallmentCategoryModalPage] Falha ao carregar o parcelamento ${id}:`, result.error);
+        return <ErrorView title="Erro ao carregar parcelamento" error={result.error} />;
     }
-
-    if (!optionsResult.success) {
-        console.error("[ChangeInstallmentCategoryModalPage] Falha ao carregar as opções:", optionsResult.error);
-        return <ErrorView title="Erro ao carregar o formulário" error={optionsResult.error} />;
+    if (!result.data) notFound();
+    if (!options.success) {
+        console.error("[ChangeInstallmentCategoryModalPage] Falha ao carregar as opções:", options.error);
+        return <ErrorView title="Erro ao carregar o formulário" error={options.error} />;
     }
-    const options = optionsResult.data;
 
     const initialViewport = await getDeviceViewport();
 
     return (
         <ViewContainer
             initialViewport={initialViewport}
-            data={{ installment: installmentResult.data, options }}
+            data={{ installment: result.data, options: options.data }}
             {...ChangeInstallmentCategoryModalConfig}
         />
     );

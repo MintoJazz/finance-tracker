@@ -7,11 +7,10 @@ import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/formatters";
 import type { FormFieldItem, FormFieldRow } from "@/types/form.types";
 import {
-    MAX_INSTALLMENTS,
-    MIN_INSTALLMENTS,
     type InstallmentFormValues,
-} from "@/modules/installments/models/schemas/installment-form.schema";
-import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
+} from "@/features/create-installment/schemas/create-installment.schema";
+import { MAX_INSTALLMENTS, MIN_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
+import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import {
     computeInstallmentAmount,
     fromDateString,

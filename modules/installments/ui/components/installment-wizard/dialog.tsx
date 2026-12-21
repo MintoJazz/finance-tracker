@@ -10,7 +10,7 @@ import {
   useWizard,
 } from "@/components/wizard";
 import { cn } from "@/lib/utils";
-import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
+import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import { buildInstallmentDesktopSteps } from "./steps";
 import type { InstallmentWizardProps } from "./types";
 

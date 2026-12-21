@@ -3,8 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import type { ChangeInstallmentCardValues } from "@/modules/installments/models/schemas/installment-card.schema";
-import { changeInstallmentCardAction } from "@/modules/installments/ui/actions/change-installment-card.action";
+import type { ChangeInstallmentCardValues } from "@/features/change-installment-card/schemas/change-installment-card.schema";
+import { changeInstallmentCardAction } from "@/features/change-installment-card/actions/change-installment-card.action";
 import type {
     ChangeInstallmentCardModalInput,
     ChangeInstallmentCardModalProps,
@@ -38,9 +38,7 @@ export function useChangeInstallmentCardModal(
 
     const onSubmit = async (values: ChangeInstallmentCardValues) => {
         const result = await changeInstallmentCardAction(
-            input.installment.id,
-            values
-        );
+            { ...values, id: input.installment.id });
         if (!result.success) {
             toast.add({
                 type: "error",

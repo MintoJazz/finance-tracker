@@ -9,7 +9,7 @@ import { installmentHref } from "@/lib/routes";
 import { planInstallmentArchive } from "@/domain/installments/core/installment-archive-plan";
 import { filterInstallments } from "@/modules/installments/infra/mock/installments.mock";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
-import { archiveInstallmentAction } from "@/modules/installments/ui/actions/archive-installment.action";
+import { archiveInstallmentAction } from "@/features/archive-installment/actions/archive-installment.action";
 import { useInstallmentFilters } from "@/modules/installments/ui/hooks/use-installment-filters";
 import type { InstallmentActionContext } from "../../components/installment-actions-drawer";
 import type { ArchiveInstallmentModalProps } from "../archive-installment-modal";
@@ -55,7 +55,7 @@ export function useInstallmentOverviewShared(rawData: InstallmentSummary[]) {
         if (!archiveTarget) return;
         setIsSubmittingArchive(true);
         try {
-            const result = await archiveInstallmentAction(archiveTarget.id);
+            const result = await archiveInstallmentAction({ id: archiveTarget.id });
             if (!result.success) {
                 toast.add({
                     type: "error",

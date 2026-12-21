@@ -1,5 +1,5 @@
 import type { EntityOption } from "@/types/entity.types";
-import type { ChangeInstallmentCardValues } from "@/modules/installments/models/schemas/installment-card.schema";
+import type { ChangeInstallmentCardValues } from "@/features/change-installment-card/schemas/change-installment-card.schema";
 import type {
     InstallmentSummary,
 } from "@/domain/installments/models/installment.schema";

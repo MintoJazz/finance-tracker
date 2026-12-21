@@ -2,15 +2,15 @@ import { redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
 import { ErrorView } from "@/components/error-view";
 import { getDeviceViewport } from "@/lib/device";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { getInstallmentFormOptionsAction } from "@/modules/installments/ui/actions/get-installment-form-options.action";
+import { getFormOptions } from "@/features/create-installment/factory";
+import { getSession } from "@/lib/server/session";
 import { CreateInstallmentModalConfig } from "@/modules/installments/ui/views/create-installment-modal";
 
 export default async function CreateInstallmentModalPage() {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) redirect("/login");
 
-    const optionsResult = await getInstallmentFormOptionsAction();
+    const optionsResult = await getFormOptions(session);
 
     if (!optionsResult.success) {
         console.error("[CreateInstallmentModalPage] Falha ao carregar as opções:", optionsResult.error);

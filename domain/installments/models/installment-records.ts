@@ -132,10 +132,6 @@ export interface AdjustInstallmentValuesRepositoryDTO {
     updates: AdjustInstallmentValuesUpdateItem[];
     cancellations: AdjustInstallmentValuesCancelItem[];
     additions: AdjustInstallmentValuesAddItem[];
-    /** Nova data final do `Agreement` (`YYYY-MM-DD`), correspondente à última parcela ativa. */
-    newEndsAt: string;
-    /** Valores alvo de cada parcela em aberto (em ordem), para manter `AgreementAmountEntry` sincronizado. */
-    openTailAmounts: AdjustInstallmentValuesTailPoint[];
 }
 
 export interface AdjustInstallmentValuesRepositoryResult {
@@ -145,20 +141,3 @@ export interface AdjustInstallmentValuesRepositoryResult {
     cancelledCount: number;
 }
 
-export interface AdjustInstallmentDeadlinesRepositoryDTO {
-    id: number;
-    contextId: number;
-    dueDay: number;
-    /** Data civil da 1ª parcela em aberto (`YYYY-MM-DD`), usada como `CycleRule.effectiveFrom`. */
-    effectiveFrom: string;
-    /** Nova data final do `Agreement` (`YYYY-MM-DD`), já com clamp para meses curtos. */
-    newEndsAt: string;
-    /** Remove regras futuras da cauda aberta estritamente após esta data civil (`YYYY-MM-DD`). */
-    pruneFutureRulesAfter: string;
-}
-
-export interface AdjustInstallmentDeadlinesRepositoryResult {
-    id: number;
-    dueDay: number;
-    effectiveFrom: string;
-}

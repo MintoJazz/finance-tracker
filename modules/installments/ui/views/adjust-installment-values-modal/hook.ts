@@ -4,8 +4,8 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import { formatMoney } from "@/lib/formatters";
-import type { AdjustInstallmentValuesValues } from "@/modules/installments/models/schemas/installment-values.schema";
-import { adjustInstallmentValuesAction } from "@/modules/installments/ui/actions/adjust-installment-values.action";
+import type { AdjustInstallmentValuesValues } from "@/features/adjust-installment-values/schemas/adjust-installment-values.schema";
+import { adjustInstallmentValuesAction } from "@/features/adjust-installment-values/actions/adjust-installment-values.action";
 import type {
     AdjustInstallmentValuesModalInput,
     AdjustInstallmentValuesModalProps,
@@ -39,9 +39,7 @@ export function useAdjustInstallmentValuesModal(
 
     const onSubmit = async (values: AdjustInstallmentValuesValues) => {
         const result = await adjustInstallmentValuesAction(
-            input.installment.id,
-            values
-        );
+            { ...values, id: input.installment.id });
         if (!result.success) {
             toast.add({
                 type: "error",

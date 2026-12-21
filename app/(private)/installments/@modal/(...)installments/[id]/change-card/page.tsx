@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
+import { ErrorView } from "@/components/error-view";
+import { getInstallment, getFormOptions } from "@/features/change-installment-card/factory";
 import { getDeviceViewport } from "@/lib/device";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { isFullyConsolidated } from "@/modules/installments/models/installment-guards";
-import { getInstallmentByIdAction } from "@/modules/installments/ui/actions/get-installment-by-id.action";
-import { getInstallmentFormOptionsAction } from "@/modules/installments/ui/actions/get-installment-form-options.action";
+import { IdParamSchema } from "@/lib/schemas/route-params.schema";
+import { getSession } from "@/lib/server/session";
 import { ChangeInstallmentCardModalConfig } from "@/modules/installments/ui/views/change-installment-card-modal";
 
 interface Props {
@@ -12,35 +12,30 @@ interface Props {
 }
 
 export default async function ChangeInstallmentCardModalPage(props: Props) {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) redirect("/login");
 
-    const { id } = await props.params;
-    const balanceId = Number(id);
-    if (!Number.isInteger(balanceId) || balanceId <= 0) notFound();
+    const params = IdParamSchema.safeParse(await props.params);
+    if (!params.success) notFound();
+    const { id } = params.data;
 
-    const [installmentResult, optionsResult] = await Promise.all([
-        getInstallmentByIdAction(balanceId),
-        getInstallmentFormOptionsAction(),
-    ]);
-    if (
-        !installmentResult.success ||
-        !installmentResult.data ||
-        installmentResult.data.isArchived ||
-        installmentResult.data.type !== "INVOICE" ||
-        isFullyConsolidated(installmentResult.data)
-    ) {
-        notFound();
+    const [result, options] = await Promise.all([getInstallment(session, id), getFormOptions(session)]);
+    if (!result.success) {
+        console.error(`[ChangeInstallmentCardModalPage] Falha ao carregar o parcelamento ${id}:`, result.error);
+        return <ErrorView title="Erro ao carregar parcelamento" error={result.error} />;
     }
-
-    const cards = optionsResult.success ? optionsResult.data.cards : [];
+    if (!result.data) notFound();
+    if (!options.success) {
+        console.error("[ChangeInstallmentCardModalPage] Falha ao carregar as opções:", options.error);
+        return <ErrorView title="Erro ao carregar o formulário" error={options.error} />;
+    }
 
     const initialViewport = await getDeviceViewport();
 
     return (
         <ViewContainer
             initialViewport={initialViewport}
-            data={{ installment: installmentResult.data, cards }}
+            data={{ installment: result.data, cards: options.data }}
             {...ChangeInstallmentCardModalConfig}
         />
     );

@@ -2,19 +2,17 @@ import assert from "node:assert/strict";
 import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
-import { Prisma, type PrismaClient } from "@/prisma/generated/prisma/client";
+import { Prisma } from "@/prisma/generated/prisma/client";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
-import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import { success } from "@/types/result.types";
-import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
-import type { IInstallmentUnitOfWork } from "@/modules/installments/application/interfaces/installment-uow.interface";
-import { AdjustInstallmentDeadlinesUseCase } from "@/modules/installments/application/use-cases/adjust-installment-deadlines.use-case";
-import { AdjustInstallmentValuesUseCase } from "@/modules/installments/application/use-cases/adjust-installment-values.use-case";
-import { ChangeInstallmentCardUseCase } from "@/modules/installments/application/use-cases/change-installment-card.use-case";
-import { ChangeInstallmentCategoryUseCase } from "@/modules/installments/application/use-cases/change-installment-category.use-case";
-import { CreateInstallmentUseCase } from "@/modules/installments/application/use-cases/create-installment.use-case";
-import { UpdateInstallmentNameUseCase } from "@/modules/installments/application/use-cases/update-installment-name.use-case";
-import { InstallmentPrismaUnitOfWork } from "@/modules/installments/infra/uow/installment-prisma.uow";
+import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
+import { makeAdjustInstallmentDeadlines } from "@/features/adjust-installment-deadlines/use-cases/adjust-installment-deadlines.use-case";
+import { makeAdjustInstallmentValues } from "@/features/adjust-installment-values/use-cases/adjust-installment-values.use-case";
+import { makeChangeInstallmentCard } from "@/features/change-installment-card/use-cases/change-installment-card.use-case";
+import { makeChangeInstallmentCategory } from "@/features/change-installment-category/use-cases/change-installment-category.use-case";
+import { makeCreateInstallment } from "@/features/create-installment/use-cases/create-installment.use-case";
+import { makeUpdateInstallmentName } from "@/features/update-installment/use-cases/update-installment-name.use-case";
+import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
+import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
 import { InstallmentPrismaRepository } from "@/domain/installments/infra/repositories/installment-prisma.repository";
 
 /**
@@ -62,23 +60,38 @@ async function setup(tx: Prisma.TransactionClient) {
         },
     });
 
-    const unitOfWork: IInstallmentUnitOfWork = {
-        run: (work) =>
-            work({
-                agreementRepo: bindAgreementRepository(tx),
-                categoryRepo: bindCategoryRepository(tx),
-                installmentRepo: new InstallmentPrismaRepository(tx),
-            }),
+    const agreements = bindAgreementRepository(tx);
+    const installments = bindInstallmentRepository(tx);
+    const ports = {
+        ...installments,
+        resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
+        findContract: agreements.findContract,
+        saveRule: agreements.saveRule,
+        deleteRulesAfter: agreements.deleteRulesAfter,
+        updateEndsAt: agreements.updateEndsAt,
+        addAmountEntry: agreements.addAmountEntry,
+        findSettlementRule: agreements.findSettlementRule,
+        saveSettlementRule: agreements.saveSettlementRule,
     };
-    const getSpaceAccess = {
-        execute: async () => success({ canViewBalances: true, canManageBalances: true }),
-    } as unknown as ISpaceAccessProvider;
-    const useCase = new CreateInstallmentUseCase(unitOfWork, getSpaceAccess);
-    const updateNameUseCase = new UpdateInstallmentNameUseCase(unitOfWork, getSpaceAccess);
-    const changeCategoryUseCase = new ChangeInstallmentCategoryUseCase(unitOfWork, getSpaceAccess);
-    const changeCardUseCase = new ChangeInstallmentCardUseCase(unitOfWork, getSpaceAccess);
-    const adjustValuesUseCase = new AdjustInstallmentValuesUseCase(unitOfWork, getSpaceAccess);
-    const adjustDeadlinesUseCase = new AdjustInstallmentDeadlinesUseCase(unitOfWork, getSpaceAccess);
+    const deps = {
+        findSpaceAccess: async () => ({ canViewBalances: true, canManageBalances: true }),
+        runInTransaction: <T>(work: (tx: typeof ports) => Promise<T>) => work(ports),
+    };
+    /** Os use cases recebem o id junto do formulário. */
+    const byId = <TData extends object, TResult>(run: (session: { contextId: number; partyId: number }, input: TData & { id: number }) => TResult) => ({
+        execute: ({ session, id, data }: { session: { contextId: number; partyId: number }; id: number; data: Omit<TData, "id"> }) =>
+            run(session, { ...data, id } as TData & { id: number }),
+    });
+
+    const create = makeCreateInstallment(deps);
+    const useCase = {
+        execute: ({ session, data }: { session: { contextId: number; partyId: number }; data: InstallmentFormValues }) => create(session, data),
+    };
+    const updateNameUseCase = byId(makeUpdateInstallmentName(deps));
+    const changeCategoryUseCase = byId(makeChangeInstallmentCategory(deps));
+    const changeCardUseCase = byId(makeChangeInstallmentCard(deps));
+    const adjustValuesUseCase = byId(makeAdjustInstallmentValues(deps));
+    const adjustDeadlinesUseCase = byId(makeAdjustInstallmentDeadlines(deps));
     const session = { contextId: context.id, partyId: 1 };
 
     const form = (overrides: Partial<InstallmentFormValues>): InstallmentFormValues => ({
@@ -1003,22 +1016,21 @@ describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - inte
         }));
 });
 
-describe("InstallmentPrismaUnitOfWork", () => {
-    it("a transação real é desfeita por inteiro quando o trabalho falha (opções de timeout válidas)", async () => {
-        const uow = new InstallmentPrismaUnitOfWork(bindCategoryRepository, prisma as unknown as PrismaClient);
+describe("transação da criação de parcelamento", () => {
+    it("é desfeita por inteiro quando o trabalho falha (opções de tempo válidas)", async () => {
+        const runInTransaction = makeRunInTransaction(bindInstallmentRepository, prisma, { maxWait: 10_000, timeout: 30_000 });
         const context = await prisma.financialContext.create({ data: { name: "spec-uow-rollback" } });
         try {
+            const category = await prisma.balance.create({
+                data: { contextId: context.id, name: "Cat", balanceType: "CATEGORY" },
+            });
             await assert.rejects(
-                uow.run(async ({ installmentRepo }) => {
-                    await installmentRepo.create({
+                runInTransaction(async (installments) => {
+                    await installments.create({
                         contextId: context.id,
                         name: "Será desfeito",
                         type: "MONTHLY",
-                        subcategoryId: (
-                            await prisma.balance.create({
-                                data: { contextId: context.id, name: "Cat", balanceType: "CATEGORY" },
-                            })
-                        ).id,
+                        subcategoryId: category.id,
                         cardId: null,
                         schedule: [
                             { number: 1, date: "2030-11-15", amount: 100 },
@@ -1035,6 +1047,7 @@ describe("InstallmentPrismaUnitOfWork", () => {
                 0
             );
         } finally {
+            await prisma.balance.deleteMany({ where: { contextId: context.id } });
             await prisma.financialContext.delete({ where: { id: context.id } });
         }
     });

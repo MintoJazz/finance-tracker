@@ -20,8 +20,8 @@ describe("InstallmentPrismaQueries - Integração com Banco", () => {
         contextId = context.id;
     });
 
-    const names = async (filter?: Parameters<typeof queries.listInstallmentsByContextId>[1]) =>
-        (await queries.listInstallmentsByContextId(contextId, filter)).map((item) => item.name);
+    const names = async (filter?: Parameters<typeof queries.listInstallments>[2]) =>
+        (await queries.listInstallments(contextId, { page: 1, pageSize: 100 }, filter)).data.map((item) => item.name);
 
     const byName = async (name: string) => {
         const balance = await prisma.balance.findFirstOrThrow({ where: { contextId, name } });
@@ -38,6 +38,17 @@ describe("InstallmentPrismaQueries - Integração com Banco", () => {
             F.cardChanged.name,
             F.paid.name,
         ]);
+    });
+
+    it("pagina no banco, com o total de todas as páginas", async () => {
+        const page = await queries.listInstallments(contextId, { page: 2, pageSize: 2 });
+        assert.deepEqual(page.data.map((item) => item.name), [F.partial.name, F.cardChanged.name]);
+        assert.deepEqual([page.total, page.pageIndex, page.pageSize, page.pageCount], [5, 1, 2, 3]);
+    });
+
+    it("curinga digitado na busca é texto, não filtro", async () => {
+        assert.deepEqual(await names({ status: "ALL", q: "%" }), []);
+        assert.deepEqual(await names({ status: "ALL", q: "_" }), []);
     });
 
     it("filtra por situação", async () => {

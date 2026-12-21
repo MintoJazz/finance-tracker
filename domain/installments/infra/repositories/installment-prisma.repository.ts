@@ -1,13 +1,7 @@
 import { prisma } from "@/lib/server/prisma";
 import type { DbClient } from "@/lib/server/db-client";
-import {
-    civilToUtcDate,
-    utcDateToCivil,
-} from "@/lib/civil-date";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import type {
-    AdjustInstallmentDeadlinesRepositoryDTO,
-    AdjustInstallmentDeadlinesRepositoryResult,
     AdjustInstallmentValuesRepositoryDTO,
     AdjustInstallmentValuesRepositoryResult,
     ChangeInstallmentCardRepositoryDTO,
@@ -20,7 +14,6 @@ import type {
     UpdateInstallmentNameRepositoryDTO,
     UpdateInstallmentNameRepositoryResult,
 } from "@/domain/installments/models/installment-records";
-import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 import type { InstallmentCardRecord } from "@/domain/installments/models/installment-records";
 import {
     buildInstallmentAgreementCreate,
@@ -28,7 +21,6 @@ import {
     buildSingleInstallmentEntries,
     rewriteInstallmentEntryDescription,
 } from "@/domain/installments/infra/mappers/installment-write.mapper";
-import { buildAgreementAmountAdjustmentDeltas } from "@/domain/agreements/core/amount-tail-deltas";
 
 export class InstallmentPrismaRepository {
     constructor(private readonly db: DbClient = prisma) {}
@@ -688,132 +680,11 @@ export class InstallmentPrismaRepository {
             }
         }
 
-        const agreement = await this.db.agreement.findUnique({
-            where: { balanceId: data.id },
-            include: { amountEntries: { orderBy: { effectiveAt: "asc" } } },
-        });
-
-        if (agreement) {
-            const currentEndsAt = agreement.endsAt
-                ? utcDateToCivil(agreement.endsAt)
-                : null;
-            if (currentEndsAt !== data.newEndsAt) {
-                await this.db.agreement.update({
-                    where: { balanceId: data.id },
-                    data: { endsAt: civilToUtcDate(data.newEndsAt) },
-                    select: { balanceId: true },
-                });
-            }
-
-            const deltas = buildAgreementAmountAdjustmentDeltas(
-                agreement.amountEntries,
-                data.openTailAmounts,
-                "Ajuste de valores e parcelas"
-            );
-            if (deltas.length > 0) {
-                await this.db.agreementAmountEntry.createMany({
-                    data: deltas.map((delta) => ({
-                        agreementId: data.id,
-                        amount: delta.amount,
-                        effectiveAt: delta.effectiveAt,
-                        reason: delta.reason,
-                    })),
-                });
-            }
-        }
-
         return {
             id: data.id,
             updatedCount,
             addedCount,
             cancelledCount,
-        };
-    }
-
-    adjustDeadlines = async (
-        data: AdjustInstallmentDeadlinesRepositoryDTO
-    ): Promise<AdjustInstallmentDeadlinesRepositoryResult> => {
-        const agreement = await this.db.agreement.findFirst({
-            where: {
-                balanceId: data.id,
-                balance: {
-                    contextId: data.contextId,
-                    balanceType: "INSTALLMENT",
-                },
-            },
-            include: {
-                rules: { orderBy: { effectiveFrom: "asc" } },
-            },
-        });
-
-        if (!agreement) {
-            throw new InstallmentDomainError(
-                "Acordo do parcelamento não encontrado.",
-                "AGREEMENT_NOT_FOUND"
-            );
-        }
-
-        const effectiveFromDate = civilToUtcDate(data.effectiveFrom);
-        const pruneAfterDate = civilToUtcDate(data.pruneFutureRulesAfter);
-
-        // Preserva eventual closingDay da regra vigente (null por padrão no mês a mês).
-        let closingDay: number | null = null;
-        for (const rule of agreement.rules) {
-            if (utcDateToCivil(rule.effectiveFrom) <= data.effectiveFrom) {
-                closingDay = rule.closingDay;
-            } else {
-                break;
-            }
-        }
-
-        // Versionamento imutável de CycleRule (DIR-DB-018) sem mutar Entry.dueDate (DIR-DB-029).
-        await this.db.cycleRule.upsert({
-            where: {
-                agreementId_effectiveFrom: {
-                    agreementId: data.id,
-                    effectiveFrom: effectiveFromDate,
-                },
-            },
-            create: {
-                agreementId: data.id,
-                effectiveFrom: effectiveFromDate,
-                dueDay: data.dueDay,
-                closingDay,
-                dueMonth: null,
-                closingMonth: null,
-            },
-            update: {
-                dueDay: data.dueDay,
-                closingDay,
-                dueMonth: null,
-                closingMonth: null,
-            },
-            select: { id: true },
-        });
-
-        // Remove regras futuras obsoletas estritamente na cauda aberta (nunca afeta parcelas consolidadas).
-        await this.db.cycleRule.deleteMany({
-            where: {
-                agreementId: data.id,
-                effectiveFrom: { gt: pruneAfterDate },
-            },
-        });
-
-        const currentEndsAt = agreement.endsAt
-            ? utcDateToCivil(agreement.endsAt)
-            : null;
-        if (currentEndsAt !== data.newEndsAt) {
-            await this.db.agreement.update({
-                where: { balanceId: data.id },
-                data: { endsAt: civilToUtcDate(data.newEndsAt) },
-                select: { balanceId: true },
-            });
-        }
-
-        return {
-            id: data.id,
-            dueDay: data.dueDay,
-            effectiveFrom: data.effectiveFrom,
         };
     }
 }

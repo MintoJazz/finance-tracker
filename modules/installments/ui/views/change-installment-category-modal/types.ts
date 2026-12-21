@@ -1,16 +1,16 @@
-import type { ChangeInstallmentCategoryValues } from "@/modules/installments/models/schemas/installment-category.schema";
-import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
+import type { ChangeInstallmentCategoryValues } from "@/features/change-installment-category/schemas/change-installment-category.schema";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
 export interface ChangeInstallmentCategoryModalInput {
     installment: InstallmentSummary;
-    options: InstallmentFormOptions;
+    options: CategoryOptions;
 }
 
 export interface ChangeInstallmentCategoryModalProps {
     isOpen: boolean;
     installment: InstallmentSummary;
-    options: InstallmentFormOptions;
+    options: CategoryOptions;
     onSubmit: (values: ChangeInstallmentCategoryValues) => Promise<void>;
     onClose: () => void;
     onOpenChangeComplete: (open: boolean) => void;

@@ -3,8 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import type { UpdateInstallmentNameValues } from "@/modules/installments/models/schemas/installment-edit.schema";
-import { updateInstallmentNameAction } from "@/modules/installments/ui/actions/update-installment-name.action";
+import type { UpdateInstallmentNameValues } from "@/features/update-installment/schemas/update-installment-name.schema";
+import { updateInstallmentNameAction } from "@/features/update-installment/actions/update-installment-name.action";
 import type {
     EditInstallmentModalInput,
     EditInstallmentModalProps,
@@ -38,9 +38,7 @@ export function useEditInstallmentModal(
 
     const onSubmit = async (values: UpdateInstallmentNameValues) => {
         const result = await updateInstallmentNameAction(
-            input.installment.id,
-            values
-        );
+            { ...values, id: input.installment.id });
         if (!result.success) {
             toast.add({
                 type: "error",

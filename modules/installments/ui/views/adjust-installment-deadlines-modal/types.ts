@@ -1,4 +1,4 @@
-import type { AdjustMonthlyDueDayValues } from "@/modules/installments/models/schemas/installment-deadlines.schema";
+import type { AdjustMonthlyDueDayValues } from "@/features/adjust-installment-deadlines/schemas/adjust-installment-deadlines.schema";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
 export interface AdjustInstallmentDeadlinesModalInput {

@@ -1,4 +1,4 @@
-import type { InstallmentCyclesResult } from "@/modules/installments/models/schemas/installment-cycles.schema";
+import type { InstallmentCyclesResult } from "@/features/installment-profile/schemas/search-params.schema";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import type { InstallmentActionContext } from "../../menu-actions";
 

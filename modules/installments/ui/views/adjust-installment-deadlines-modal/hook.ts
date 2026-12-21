@@ -3,8 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
-import type { AdjustMonthlyDueDayValues } from "@/modules/installments/models/schemas/installment-deadlines.schema";
-import { adjustInstallmentDeadlinesAction } from "@/modules/installments/ui/actions/adjust-installment-deadlines.action";
+import type { AdjustMonthlyDueDayValues } from "@/features/adjust-installment-deadlines/schemas/adjust-installment-deadlines.schema";
+import { adjustInstallmentDeadlinesAction } from "@/features/adjust-installment-deadlines/actions/adjust-installment-deadlines.action";
 import type {
     AdjustInstallmentDeadlinesModalInput,
     AdjustInstallmentDeadlinesModalProps,
@@ -38,9 +38,7 @@ export function useAdjustInstallmentDeadlinesModal(
 
     const onSubmit = async (values: AdjustMonthlyDueDayValues) => {
         const result = await adjustInstallmentDeadlinesAction(
-            input.installment.id,
-            { dueDay: values.dueDay }
-        );
+            { id: input.installment.id, dueDay: values.dueDay });
         if (!result.success) {
             toast.add({
                 type: "error",

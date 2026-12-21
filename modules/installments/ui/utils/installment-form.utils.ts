@@ -4,7 +4,7 @@ import {
     toDateString,
 } from "@/lib/civil-date";
 import { splitInstallmentAmounts } from "@/domain/installments/core/installment-schedule";
-import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
+import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 
 export { fromDateString, toDateString };
 
