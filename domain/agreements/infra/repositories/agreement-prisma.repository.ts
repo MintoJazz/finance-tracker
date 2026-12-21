@@ -1,7 +1,7 @@
 import { civilToUtcDate, toCivilString, utcDateToCivil } from "@/lib/civil-date";
 import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import type { AgreementContract, NewSettlementRuleVersion } from "../../models/agreement.schema";
+import type { AgreementContract, NewSettlementRuleVersion, SettlementRuleVersion } from "../../models/agreement.schema";
 
 export interface NewAmountEntry {
     agreementId: number;
@@ -73,6 +73,35 @@ export class AgreementPrismaRepository {
             create: { agreementId, effectiveFrom: day, ...days },
             update: days,
         });
+    };
+
+    /** Versões que começam depois de `after` eram intenção sobre um período refeito e saem. */
+    deleteRulesAfter = async (agreementId: number, after: string): Promise<void> => {
+        await this.db.cycleRule.deleteMany({ where: { agreementId, effectiveFrom: { gt: civilToUtcDate(after) } } });
+    };
+
+    updateEndsAt = async (agreementId: number, endsAt: string): Promise<void> => {
+        await this.db.agreement.update({
+            where: { balanceId: agreementId },
+            data: { endsAt: civilToUtcDate(endsAt) },
+            select: { balanceId: true },
+        });
+    };
+
+    /** A regra de baixa mais recente: o destino vigente do que ainda está em aberto (DIR-DB-050). */
+    findSettlementRule = async (agreementId: number, contextId: number): Promise<SettlementRuleVersion | null> => {
+        const rule = await this.db.settlementRule.findFirst({
+            where: { agreementId, agreement: { balance: { contextId } } },
+            orderBy: { effectiveFrom: "desc" },
+        });
+        if (!rule) return null;
+
+        return {
+            agreementId,
+            destinationBalanceId: rule.destinationBalanceId,
+            mode: rule.mode,
+            effectiveFrom: utcDateToCivil(rule.effectiveFrom),
+        };
     };
 
     /**

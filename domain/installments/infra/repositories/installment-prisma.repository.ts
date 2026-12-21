@@ -23,12 +23,12 @@ import type {
 import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 import type { InstallmentCardRecord } from "@/domain/installments/models/installment-records";
 import {
-    buildAgreementAmountAdjustmentDeltas,
     buildInstallmentAgreementCreate,
     buildInstallmentEntries,
     buildSingleInstallmentEntries,
     rewriteInstallmentEntryDescription,
 } from "@/domain/installments/infra/mappers/installment-write.mapper";
+import { buildAgreementAmountAdjustmentDeltas } from "@/domain/agreements/core/amount-tail-deltas";
 
 export class InstallmentPrismaRepository {
     constructor(private readonly db: DbClient = prisma) {}
@@ -707,7 +707,8 @@ export class InstallmentPrismaRepository {
 
             const deltas = buildAgreementAmountAdjustmentDeltas(
                 agreement.amountEntries,
-                data.openTailAmounts
+                data.openTailAmounts,
+                "Ajuste de valores e parcelas"
             );
             if (deltas.length > 0) {
                 await this.db.agreementAmountEntry.createMany({

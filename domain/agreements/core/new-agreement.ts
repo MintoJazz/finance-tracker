@@ -1,6 +1,12 @@
 import { civilToUtcDate } from "@/lib/civil-date";
 import type { AgreementFrequency } from "../models/agreement.schema";
 
+export interface NewAgreementAmount {
+    amount: number;
+    effectiveAt: Date;
+    reason: string;
+}
+
 export interface NewAgreement {
     /** Dia civil em que o contrato começa; a primeira regra vale a partir dele. */
     startsOn: string;
@@ -9,7 +15,9 @@ export interface NewAgreement {
     interval?: number;
     deadlines: { dueDay: number; dueMonth?: number | null; closingDay?: number | null; closingMonth?: number | null };
     /** Primeira linha do livro de valores. */
-    initialAmount: { amount: number; effectiveAt: Date; reason: string };
+    initialAmount: NewAgreementAmount;
+    /** Linhas seguintes do livro, já datadas. Informado (mesmo vazio), o livro é gravado em lista. */
+    extraAmounts?: NewAgreementAmount[];
 }
 
 /**
@@ -33,6 +41,8 @@ export function buildNewAgreement(input: NewAgreement) {
                 closingMonth: input.deadlines.closingMonth ?? null,
             },
         },
-        amountEntries: { create: input.initialAmount },
+        amountEntries: {
+            create: input.extraAmounts ? [input.initialAmount, ...input.extraAmounts] : input.initialAmount,
+        },
     };
 }

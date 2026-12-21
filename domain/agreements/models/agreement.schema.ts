@@ -43,3 +43,6 @@ export interface NewSettlementRuleVersion {
     /** Dia civil em que passa a valer. */
     effectiveFrom: string;
 }
+
+/** Versão gravada da regra de baixa. */
+export type SettlementRuleVersion = NewSettlementRuleVersion;
