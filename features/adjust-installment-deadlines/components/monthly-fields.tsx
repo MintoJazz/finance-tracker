@@ -2,16 +2,16 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Calendar } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatDate } from "@/lib/formatters";
-import { planMonthlyDueDayAdjustment } from "@/domain/installments/core/installment-deadlines-plan";
+import { getCurrentDueDay, planMonthlyDueDayAdjustment } from "@/domain/installments/core/installment-deadlines-plan";
 import {
     AdjustMonthlyDueDaySchema,
     type AdjustMonthlyDueDayValues,
 } from "@/features/adjust-installment-deadlines/schemas/adjust-installment-deadlines.schema";
+import { DateChange } from "@/features/adjust-installment-deadlines/components/date-change";
+import { DueDayInput } from "@/features/adjust-installment-deadlines/components/due-day-input";
 import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 
@@ -22,13 +22,6 @@ export interface MonthlyDeadlinesFormProps {
     onSubmittingChange?: (isSubmitting: boolean) => void;
 }
 
-function extractCurrentDueDay(installment: InstallmentSummary): number {
-    const ref = installment.nextDueDate ?? installment.purchaseDate;
-    if (!ref) return 10;
-    const day = Number(ref.slice(8, 10));
-    return Number.isInteger(day) && day >= 1 && day <= 31 ? day : 10;
-}
-
 /** Fluxo exclusivo de Prazos — Mês a Mês: altera apenas o dia de vencimento das parcelas em aberto. */
 export function MonthlyDeadlinesForm({
     formId,
@@ -36,7 +29,7 @@ export function MonthlyDeadlinesForm({
     onSubmit,
     onSubmittingChange,
 }: MonthlyDeadlinesFormProps) {
-    const initialDay = extractCurrentDueDay(installment);
+    const initialDay = getCurrentDueDay(installment);
     const openCount = getOpenInstallmentsCount(installment);
 
     const form = useForm<AdjustMonthlyDueDayValues>({
@@ -73,21 +66,7 @@ export function MonthlyDeadlinesForm({
                     control={form.control}
                     name="dueDay"
                     render={({ field }) => (
-                        <Input
-                            id="monthly-due-day"
-                            type="number"
-                            min={1}
-                            max={31}
-                            step={1}
-                            value={typeof field.value === "number" && field.value > 0 ? field.value : ""}
-                            onChange={(e) =>
-                                field.onChange(
-                                    e.target.value === "" ? 0 : Number(e.target.value)
-                                )
-                            }
-                            onBlur={field.onBlur}
-                            className="font-mono tabular-nums"
-                        />
+                        <DueDayInput id="monthly-due-day" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
                     )}
                 />
                 {form.formState.errors.dueDay ? (
@@ -113,22 +92,14 @@ export function MonthlyDeadlinesForm({
                     {preview.previousNextDueDate && preview.newNextDueDate && (
                         <div className="flex items-center justify-between gap-2 text-muted-foreground">
                             <span>Próximo vencimento</span>
-                            <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-foreground">
-                                {formatDate(preview.previousNextDueDate)}
-                                <ArrowRight className="size-3 text-muted-foreground" />
-                                <strong>{formatDate(preview.newNextDueDate)}</strong>
-                            </span>
+                            <DateChange from={preview.previousNextDueDate} to={preview.newNextDueDate} />
                         </div>
                     )}
 
                     {preview.previousEndsAt && preview.newEndsAt && (
                         <div className="flex items-center justify-between gap-2 text-muted-foreground">
                             <span>Última parcela</span>
-                            <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-foreground">
-                                {formatDate(preview.previousEndsAt)}
-                                <ArrowRight className="size-3 text-muted-foreground" />
-                                <strong>{formatDate(preview.newEndsAt)}</strong>
-                            </span>
+                            <DateChange from={preview.previousEndsAt} to={preview.newEndsAt} />
                         </div>
                     )}
                 </div>

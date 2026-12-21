@@ -30,6 +30,12 @@ export function formatDayMonth(day: number, month: number): string {
   return format(new Date(2024, month - 1, day, 12), "d 'de' MMMM", { locale: ptBR });
 }
 
+/** "03/2027" para uma data civil "YYYY-MM-DD"; "—" quando ausente ou inválida. */
+export function formatCivilMonthYear(date: string | null | undefined): string {
+  const match = date ? CIVIL_DATE_REGEX.exec(date) : null;
+  return match ? `${match[2]}/${match[1]}` : "—";
+}
+
 export function formatCivilDate(date: string): string {
   const match = CIVIL_DATE_REGEX.exec(date);
   if (!match) return "";

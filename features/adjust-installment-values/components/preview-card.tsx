@@ -1,16 +1,8 @@
 "use client";
 
-import { format } from "date-fns";
-import { ptBR } from "date-fns/locale";
 import { Separator } from "@/components/ui/separator";
-import { formatMoney } from "@/lib/formatters";
-import { civilToLocalNoon } from "@/lib/civil-date";
+import { formatCivilMonthYear, formatMoney } from "@/lib/formatters";
 import type { InstallmentValuesReconciliationPlan } from "@/domain/installments/core/installment-values-plan";
-
-function formatMonthYear(dateStr: string | null): string {
-    if (!dateStr) return "—";
-    return format(civilToLocalNoon(dateStr), "MM/yyyy", { locale: ptBR });
-}
 
 export interface InstallmentValuesPreviewCardProps {
     plan: InstallmentValuesReconciliationPlan | null;
@@ -86,7 +78,7 @@ export function InstallmentValuesPreviewCard({
                     <div className="flex items-center justify-between gap-3">
                         <dt className="text-muted-foreground">Término previsto</dt>
                         <dd className="font-mono font-medium tabular-nums text-foreground">
-                            {formatMonthYear(plan.newEndsAt)}
+                            {formatCivilMonthYear(plan.newEndsAt)}
                         </dd>
                     </div>
                 </dl>

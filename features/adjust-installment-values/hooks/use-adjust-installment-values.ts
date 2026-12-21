@@ -1,75 +1,34 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "@/components/ui/toast";
-import { formatMoney } from "@/lib/formatters";
-import type { AdjustInstallmentValuesValues } from "@/features/adjust-installment-values/schemas/adjust-installment-values.schema";
+import { useCallback } from "react";
 import { adjustInstallmentValuesAction } from "@/features/adjust-installment-values/actions/adjust-installment-values.action";
+import type {
+    AdjustInstallmentValuesResult,
+    AdjustInstallmentValuesValues,
+} from "@/features/adjust-installment-values/schemas/adjust-installment-values.schema";
 import type {
     AdjustInstallmentValuesModalInput,
     AdjustInstallmentValuesModalProps,
 } from "@/features/adjust-installment-values/view/types";
+import { useRouteFormModal } from "@/hooks/use-route-form-modal";
+import { formatMoney } from "@/lib/formatters";
 
-export function useAdjustInstallmentValuesModal(
-    input: AdjustInstallmentValuesModalInput
-): AdjustInstallmentValuesModalProps {
-    const router = useRouter();
-    const [isOpen, setIsOpen] = useState(true);
-    const hasNavigatedRef = useRef(false);
+const messages = { successTitle: "Valores e parcelas atualizados", errorTitle: "Erro ao ajustar valores e parcelas" };
 
-    const navigateBack = useCallback(() => {
-        if (!hasNavigatedRef.current) {
-            hasNavigatedRef.current = true;
-            router.back();
-        }
-    }, [router]);
+const describeSuccess = (
+    _values: AdjustInstallmentValuesValues,
+    { totalInstallments, totalAmount, updatedCount, addedCount, cancelledCount }: AdjustInstallmentValuesResult,
+) =>
+    updatedCount + addedCount + cancelledCount > 0
+        ? `${totalInstallments}x • total ${formatMoney(totalAmount)}.`
+        : "Nenhuma alteração foi necessária nas parcelas em aberto.";
 
-    const onClose = useCallback(() => {
-        setIsOpen(false);
-        setTimeout(navigateBack, 300);
-    }, [navigateBack]);
-
-    const onOpenChangeComplete = useCallback(
-        (open: boolean) => {
-            if (!open) navigateBack();
-        },
-        [navigateBack]
+export function useAdjustInstallmentValues({ installment }: AdjustInstallmentValuesModalInput): AdjustInstallmentValuesModalProps {
+    const persist = useCallback(
+        (values: AdjustInstallmentValuesValues) => adjustInstallmentValuesAction({ ...values, id: installment.id }),
+        [installment.id],
     );
+    const modal = useRouteFormModal<AdjustInstallmentValuesValues, AdjustInstallmentValuesResult>({ persist, messages, describeSuccess });
 
-    const onSubmit = async (values: AdjustInstallmentValuesValues) => {
-        const result = await adjustInstallmentValuesAction(
-            { ...values, id: input.installment.id });
-        if (!result.success) {
-            toast.add({
-                type: "error",
-                title: "Erro ao ajustar valores e parcelas",
-                description: result.error,
-                priority: "high",
-            });
-            return;
-        }
-
-        const { totalInstallments, totalAmount, updatedCount, addedCount, cancelledCount } =
-            result.data;
-        const hasChanges = updatedCount + addedCount + cancelledCount > 0;
-        const description = hasChanges
-            ? `${totalInstallments}x • total ${formatMoney(totalAmount)}.`
-            : "Nenhuma alteração foi necessária nas parcelas em aberto.";
-
-        toast.add({
-            type: "success",
-            title: "Valores e parcelas atualizados",
-            description,
-        });
-        onClose();
-    };
-
-    return {
-        isOpen,
-        installment: input.installment,
-        onSubmit,
-        onClose,
-        onOpenChangeComplete,
-    };
+    return { ...modal, installment };
 }

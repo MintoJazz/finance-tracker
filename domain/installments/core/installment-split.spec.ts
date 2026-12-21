@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import {
     computeInstallmentAmount,
     computeLastInstallmentAmount,
     computeLastInstallmentDate,
-} from "@/features/create-installment/components/form-defaults";
+} from "@/domain/installments/core/installment-split";
 
-describe("installment-form.utils", () => {
+describe("installment-split", () => {
     it("valor da parcela é o floor e a última absorve o resto", () => {
         assert.equal(computeInstallmentAmount(10000, 3), 3333);
         assert.equal(computeLastInstallmentAmount(10000, 3), 3334);

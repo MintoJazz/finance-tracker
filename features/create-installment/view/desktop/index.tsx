@@ -7,12 +7,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { InstallmentDialogWizard } from "@/features/create-installment/blocks/installment-wizard/drawer";
+import { InstallmentDialogWizard } from "@/domain/installments/ui/blocks/installment-wizard/dialog";
 import type { CreateInstallmentModalProps } from "@/features/create-installment/view/types";
 
 export default function CreateInstallmentModalViewDesktop({
     isOpen,
-    options,
+    steps,
     initialData,
     onSubmit,
     onClose,
@@ -34,10 +34,11 @@ export default function CreateInstallmentModalViewDesktop({
                     </DialogDescription>
                 </DialogHeader>
                 <InstallmentDialogWizard
-                    options={options}
+                    steps={steps}
                     initialData={initialData}
                     onSubmit={onSubmit}
                     onClose={onClose}
+                    submitText="Criar parcelamento"
                 />
             </DialogContent>
         </Dialog>

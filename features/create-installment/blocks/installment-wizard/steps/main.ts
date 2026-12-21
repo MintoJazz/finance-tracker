@@ -4,7 +4,8 @@ import {
   type InstallmentFormValues,
 } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
-import { installmentClassificationRow } from "@/features/create-installment/components/classification-fields";
+import { classificationRow } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
+import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
 import {
   compactTypeField,
   createPaymentRow,
@@ -27,7 +28,7 @@ export function createInstallmentMainStep(
       nameField,
       valuesRow,
       createPaymentRow(options),
-      installmentClassificationRow(options),
+      classificationRow<InstallmentFormValues>(options, ROW_CLASS),
     ],
   };
 }

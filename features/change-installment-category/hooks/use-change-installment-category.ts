@@ -1,72 +1,35 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "@/components/ui/toast";
-import type { ChangeInstallmentCategoryValues } from "@/features/change-installment-category/schemas/change-installment-category.schema";
+import { useCallback } from "react";
 import { changeInstallmentCategoryAction } from "@/features/change-installment-category/actions/change-installment-category.action";
+import type {
+    ChangeInstallmentCategoryResult,
+    ChangeInstallmentCategoryValues,
+} from "@/features/change-installment-category/schemas/change-installment-category.schema";
 import type {
     ChangeInstallmentCategoryModalInput,
     ChangeInstallmentCategoryModalProps,
 } from "@/features/change-installment-category/view/types";
+import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 
-export function useChangeInstallmentCategoryModal(
-    input: ChangeInstallmentCategoryModalInput
-): ChangeInstallmentCategoryModalProps {
-    const router = useRouter();
-    const [isOpen, setIsOpen] = useState(true);
-    const hasNavigatedRef = useRef(false);
+const messages = { successTitle: "Categoria atualizada", errorTitle: "Erro ao trocar categoria" };
 
-    const navigateBack = useCallback(() => {
-        if (!hasNavigatedRef.current) {
-            hasNavigatedRef.current = true;
-            router.back();
-        }
-    }, [router]);
+const describeSuccess = (_values: ChangeInstallmentCategoryValues, { scope }: ChangeInstallmentCategoryResult) =>
+    `Reclassificação aplicada em ${scope === "ALL" ? "todo o parcelamento" : "as parcelas em aberto"}.`;
 
-    const onClose = useCallback(() => {
-        setIsOpen(false);
-        setTimeout(navigateBack, 300);
-    }, [navigateBack]);
-
-    const onOpenChangeComplete = useCallback(
-        (open: boolean) => {
-            if (!open) navigateBack();
-        },
-        [navigateBack]
+export function useChangeInstallmentCategory({
+    installment,
+    options,
+}: ChangeInstallmentCategoryModalInput): ChangeInstallmentCategoryModalProps {
+    const persist = useCallback(
+        (values: ChangeInstallmentCategoryValues) => changeInstallmentCategoryAction({ ...values, id: installment.id }),
+        [installment.id],
     );
+    const modal = useRouteFormModal<ChangeInstallmentCategoryValues, ChangeInstallmentCategoryResult>({
+        persist,
+        messages,
+        describeSuccess,
+    });
 
-    const onSubmit = async (values: ChangeInstallmentCategoryValues) => {
-        const result = await changeInstallmentCategoryAction(
-            { ...values, id: input.installment.id });
-        if (!result.success) {
-            toast.add({
-                type: "error",
-                title: "Erro ao trocar categoria",
-                description: result.error,
-                priority: "high",
-            });
-            return;
-        }
-
-        const scopeLabel =
-            result.data.scope === "ALL"
-                ? "todo o parcelamento"
-                : "as parcelas em aberto";
-        toast.add({
-            type: "success",
-            title: "Categoria atualizada",
-            description: `Reclassificação aplicada em ${scopeLabel}.`,
-        });
-        onClose();
-    };
-
-    return {
-        isOpen,
-        installment: input.installment,
-        options: input.options,
-        onSubmit,
-        onClose,
-        onOpenChangeComplete,
-    };
+    return { ...modal, installment, options };
 }

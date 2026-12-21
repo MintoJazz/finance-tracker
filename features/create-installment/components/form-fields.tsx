@@ -11,12 +11,10 @@ import {
 } from "@/features/create-installment/schemas/create-installment.schema";
 import { MAX_INSTALLMENTS, MIN_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
-import {
-    computeInstallmentAmount,
-    fromDateString,
-    toDateString,
-} from "@/features/create-installment/components/form-defaults";
-import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker/custody-entity-picker";
+import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
+import { computeInstallmentAmount } from "@/domain/installments/core/installment-split";
+import { fromDateString, toDateString } from "@/features/create-installment/components/form-defaults";
+import { CardEntityPicker } from "@/domain/cards/ui/references/card-entity-picker";
 import { InstallmentCardCombobox } from "@/features/create-installment/components/card-combobox";
 import { InstallmentTypePicker } from "@/features/create-installment/components/type-picker";
 
@@ -27,8 +25,6 @@ type Type = InstallmentFormValues["type"];
 const MONEY_INPUT_CLASS =
     "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 font-mono text-base tabular-nums shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
 
-/** Grade padrão das linhas: 2 colunas de mesma largura e o mesmo gap, também no mobile. */
-export const ROW_CLASS = "grid-cols-2 gap-3";
 
 /**
  * Como `ROW_CLASS`, mas com um único campo visível ele ocupa a largura toda
@@ -184,14 +180,13 @@ export function createCardField(options: InstallmentFormOptions): Item {
     };
 }
 
-/** Mobile: seletor de cartão em lista (recicla o `CustodyEntityPicker` do fluxo de operações). */
+/** Mobile: seletor de cartão em lista (usa o `CardEntityPicker` do domínio de cartões). */
 export function createCardPickerField(options: InstallmentFormOptions): Item {
     return {
         name: "cardId",
         children: (_ctx, field) => (
-            <CustodyEntityPicker
-                custodies={options.cards}
-                defaultType="CREDIT"
+            <CardEntityPicker
+                cards={options.cards}
                 hideIcon
                 value={field.value as number | null}
                 onChange={(id) => field.onChange(id)}

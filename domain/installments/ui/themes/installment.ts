@@ -1,5 +1,5 @@
 import type { StatusTone } from "@/components/status-pill";
-import { formatDate } from "@/lib/formatters";
+import { formatCivilDate } from "@/lib/formatters";
 import type {
     InstallmentItemStatus,
     InstallmentSummary,
@@ -75,7 +75,7 @@ export function formatInstallmentNextDue(
     { withPrefix = false }: { withPrefix?: boolean } = {}
 ): string {
     if (!item.nextDueDate) return "Quitado";
-    const date = formatDate(item.nextDueDate);
+    const date = formatCivilDate(item.nextDueDate);
     return withPrefix ? `Próx. ${date}` : date;
 }
 

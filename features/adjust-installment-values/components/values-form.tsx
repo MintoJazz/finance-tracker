@@ -12,12 +12,13 @@ import {
     InputGroupInput,
 } from "@/components/ui/input-group";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
-import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
+import { tryPlanInstallmentValuesReconciliation } from "@/domain/installments/core/installment-values-plan";
 import {
-    planInstallmentValuesReconciliation,
-    type InstallmentValuesReconciliationPlan,
-} from "@/domain/installments/core/installment-values-plan";
+    syncAfterCountChange,
+    syncAfterTotalChange,
+    syncAfterUnitChange,
+    type InstallmentValuesDraft,
+} from "@/domain/installments/core/installment-values-sync";
 import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
@@ -28,6 +29,7 @@ import {
     type AdjustInstallmentValuesValues,
     type InstallmentValuesEditMode,
 } from "@/features/adjust-installment-values/schemas/adjust-installment-values.schema";
+import { EditModeToggle } from "./edit-mode-toggle";
 import { InstallmentValuesPreviewCard } from "./preview-card";
 
 const MONEY_INPUT_CLASS =
@@ -80,95 +82,68 @@ export function InstallmentValuesForm({
     const isUnitMode = editMode === "INSTALLMENT_AMOUNT";
     const currentCount = Number(totalInstallments) || 0;
 
-    const { plan, domainError } = React.useMemo<{
-        plan: InstallmentValuesReconciliationPlan | null;
-        domainError: string | null;
-    }>(() => {
-        try {
-            const targetAmount =
-                editMode === "INSTALLMENT_AMOUNT" ? installmentAmount : totalAmount;
-            const computed = planInstallmentValuesReconciliation({
+    const { plan, error: domainError } = React.useMemo(
+        () =>
+            tryPlanInstallmentValuesReconciliation({
                 totalInstallments: installment.totalInstallments,
                 consolidatedInstallments: installment.consolidatedInstallments,
                 consolidatedAmount: installment.consolidatedAmount,
                 endsAt: installment.endsAt,
                 newTotalInstallments: Number(totalInstallments),
                 editMode,
-                targetAmount: Number(targetAmount),
-            });
-            return { plan: computed, domainError: null };
-        } catch (error) {
-            if (error instanceof InstallmentDomainError) {
-                return { plan: null, domainError: error.message };
-            }
-            return { plan: null, domainError: "Verifique os valores informados." };
-        }
-    }, [
-        installment.totalInstallments,
-        installment.consolidatedInstallments,
-        installment.consolidatedAmount,
-        installment.endsAt,
-        totalInstallments,
-        editMode,
-        installmentAmount,
-        totalAmount,
-    ]);
+                targetAmount: Number(editMode === "INSTALLMENT_AMOUNT" ? installmentAmount : totalAmount),
+            }),
+        [
+            installment.totalInstallments,
+            installment.consolidatedInstallments,
+            installment.consolidatedAmount,
+            installment.endsAt,
+            totalInstallments,
+            editMode,
+            installmentAmount,
+            totalAmount,
+        ],
+    );
 
     React.useEffect(() => {
         onValidityChange?.(Boolean(plan) && !domainError);
     }, [plan, domainError, onValidityChange]);
 
+    const base = {
+        consolidatedInstallments: installment.consolidatedInstallments,
+        consolidatedAmount: installment.consolidatedAmount,
+    };
+    const draft: InstallmentValuesDraft = {
+        totalInstallments: currentCount,
+        editMode,
+        installmentAmount: installmentAmount || 0,
+        totalAmount: totalAmount || 0,
+    };
+
+    /** Grava só o que mudou em relação ao rascunho atual. */
+    const applyDraft = (next: InstallmentValuesDraft) => {
+        if (next.editMode !== draft.editMode) form.setValue("editMode", next.editMode);
+        if (next.installmentAmount !== draft.installmentAmount) {
+            form.setValue("installmentAmount", next.installmentAmount, { shouldValidate: true });
+        }
+        if (next.totalAmount !== draft.totalAmount) {
+            form.setValue("totalAmount", next.totalAmount, { shouldValidate: true });
+        }
+    };
+
     const handleInstallmentsChange = (nextCount: number) => {
         form.setValue("totalInstallments", nextCount, { shouldValidate: true });
-        const targetOpen = Math.max(0, nextCount - installment.consolidatedInstallments);
-        if (editMode === "INSTALLMENT_AMOUNT") {
-            const nextTotal =
-                installment.consolidatedAmount + targetOpen * (installmentAmount || 0);
-            form.setValue("totalAmount", Math.max(1, nextTotal), { shouldValidate: true });
-        } else if (targetOpen > 0) {
-            const remaining = Math.max(0, (totalAmount || 0) - installment.consolidatedAmount);
-            const nextUnit = Math.floor(remaining / targetOpen);
-            form.setValue("installmentAmount", Math.max(1, nextUnit), {
-                shouldValidate: true,
-            });
-        }
+        applyDraft(syncAfterCountChange(base, { ...draft, totalInstallments: nextCount }));
     };
 
     const handleStepInstallments = (delta: number) => {
-        const base = currentCount > 0 ? currentCount : minTotalInstallments;
-        const clamped = Math.max(
-            minTotalInstallments,
-            Math.min(MAX_INSTALLMENTS, base + delta)
-        );
-        handleInstallmentsChange(clamped);
+        const start = currentCount > 0 ? currentCount : minTotalInstallments;
+        handleInstallmentsChange(Math.max(minTotalInstallments, Math.min(MAX_INSTALLMENTS, start + delta)));
     };
 
-    const handleInstallmentAmountChange = (nextUnit: number) => {
-        form.setValue("editMode", "INSTALLMENT_AMOUNT");
-        form.setValue("installmentAmount", nextUnit, { shouldValidate: true });
-        const targetOpen = Math.max(
-            0,
-            Number(totalInstallments || 0) - installment.consolidatedInstallments
-        );
-        const nextTotal = installment.consolidatedAmount + targetOpen * nextUnit;
-        form.setValue("totalAmount", Math.max(1, nextTotal), { shouldValidate: true });
-    };
+    const handleInstallmentAmountChange = (nextUnit: number) => applyDraft(syncAfterUnitChange(base, draft, nextUnit));
 
-    const handleTotalAmountChange = (nextTotal: number) => {
-        form.setValue("editMode", "TOTAL_AMOUNT");
-        form.setValue("totalAmount", nextTotal, { shouldValidate: true });
-        const targetOpen = Math.max(
-            0,
-            Number(totalInstallments || 0) - installment.consolidatedInstallments
-        );
-        if (targetOpen > 0) {
-            const remaining = Math.max(0, nextTotal - installment.consolidatedAmount);
-            const nextUnit = Math.floor(remaining / targetOpen);
-            form.setValue("installmentAmount", Math.max(1, nextUnit), {
-                shouldValidate: true,
-            });
-        }
-    };
+    const handleTotalAmountChange = (nextTotal: number) => applyDraft(syncAfterTotalChange(base, draft, nextTotal));
 
     const handleEditModeChange = (nextMode: InstallmentValuesEditMode) => {
         form.setValue("editMode", nextMode, { shouldValidate: true });
@@ -249,37 +224,12 @@ export function InstallmentValuesForm({
                             {isUnitMode ? "Valor da parcela" : "Valor total"}
                         </Label>
 
-                        <div
-                            role="radiogroup"
-                            aria-label="Modo de edição do valor"
-                            className="inline-flex items-center gap-1"
-                        >
-                            {(
-                                [
-                                    { value: "INSTALLMENT_AMOUNT", label: "Parcela" },
-                                    { value: "TOTAL_AMOUNT", label: "Total" },
-                                ] as const
-                            ).map((option) => {
-                                const active = editMode === option.value;
-                                return (
-                                    <button
-                                        key={option.value}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={active}
-                                        onClick={() => handleEditModeChange(option.value)}
-                                        className={cn(
-                                            "rounded-full px-3 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
-                                            active
-                                                ? "bg-muted text-foreground"
-                                                : "bg-transparent text-muted-foreground hover:text-foreground"
-                                        )}
-                                    >
-                                        {option.label}
-                                    </button>
-                                );
-                            })}
-                        </div>
+                        <EditModeToggle
+                            value={editMode}
+                            onChange={handleEditModeChange}
+                            labels={{ unit: "Parcela", total: "Total" }}
+                            buttonClassName="px-3 py-1"
+                        />
                     </div>
 
                     {isUnitMode ? (

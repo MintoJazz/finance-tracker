@@ -1,78 +1,37 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { toast } from "@/components/ui/toast";
-import type { ChangeInstallmentCardValues } from "@/features/change-installment-card/schemas/change-installment-card.schema";
+import { useCallback } from "react";
 import { changeInstallmentCardAction } from "@/features/change-installment-card/actions/change-installment-card.action";
+import type {
+    ChangeInstallmentCardResult,
+    ChangeInstallmentCardValues,
+} from "@/features/change-installment-card/schemas/change-installment-card.schema";
 import type {
     ChangeInstallmentCardModalInput,
     ChangeInstallmentCardModalProps,
 } from "@/features/change-installment-card/view/types";
+import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 
-export function useChangeInstallmentCardModal(
-    input: ChangeInstallmentCardModalInput
-): ChangeInstallmentCardModalProps {
-    const router = useRouter();
-    const [isOpen, setIsOpen] = useState(true);
-    const hasNavigatedRef = useRef(false);
+const messages = { successTitle: "Cartão atualizado", errorTitle: "Erro ao trocar cartão" };
 
-    const navigateBack = useCallback(() => {
-        if (!hasNavigatedRef.current) {
-            hasNavigatedRef.current = true;
-            router.back();
-        }
-    }, [router]);
-
-    const onClose = useCallback(() => {
-        setIsOpen(false);
-        setTimeout(navigateBack, 300);
-    }, [navigateBack]);
-
-    const onOpenChangeComplete = useCallback(
-        (open: boolean) => {
-            if (!open) navigateBack();
-        },
-        [navigateBack]
+export function useChangeInstallmentCard({
+    installment,
+    cards,
+}: ChangeInstallmentCardModalInput): ChangeInstallmentCardModalProps {
+    const persist = useCallback(
+        (values: ChangeInstallmentCardValues) => changeInstallmentCardAction({ ...values, id: installment.id }),
+        [installment.id],
     );
+    const describeSuccess = useCallback(
+        (_values: ChangeInstallmentCardValues, { cardId, updatedEntriesCount: count }: ChangeInstallmentCardResult) => {
+            const cardName = cards.find((card) => card.id === cardId)?.name ?? "selecionado";
+            if (count === 0) return `As parcelas em aberto já estavam vinculadas ao cartão ${cardName}.`;
+            if (count === 1) return `1 parcela em fatura aberta foi transferida para o cartão ${cardName}.`;
+            return `${count} parcelas em faturas abertas foram transferidas para o cartão ${cardName}.`;
+        },
+        [cards],
+    );
+    const modal = useRouteFormModal<ChangeInstallmentCardValues, ChangeInstallmentCardResult>({ persist, messages, describeSuccess });
 
-    const onSubmit = async (values: ChangeInstallmentCardValues) => {
-        const result = await changeInstallmentCardAction(
-            { ...values, id: input.installment.id });
-        if (!result.success) {
-            toast.add({
-                type: "error",
-                title: "Erro ao trocar cartão",
-                description: result.error,
-                priority: "high",
-            });
-            return;
-        }
-
-        const cardName =
-            input.cards.find((c) => c.id === result.data.cardId)?.name ?? "selecionado";
-        const count = result.data.updatedEntriesCount;
-        const description =
-            count === 0
-                ? `As parcelas em aberto já estavam vinculadas ao cartão ${cardName}.`
-                : count === 1
-                  ? `1 parcela em fatura aberta foi transferida para o cartão ${cardName}.`
-                  : `${count} parcelas em faturas abertas foram transferidas para o cartão ${cardName}.`;
-
-        toast.add({
-            type: "success",
-            title: "Cartão atualizado",
-            description,
-        });
-        onClose();
-    };
-
-    return {
-        isOpen,
-        installment: input.installment,
-        cards: input.cards,
-        onSubmit,
-        onClose,
-        onOpenChangeComplete,
-    };
+    return { ...modal, installment, cards };
 }

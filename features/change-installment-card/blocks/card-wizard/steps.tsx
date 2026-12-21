@@ -1,0 +1,137 @@
+import { ArrowRight, CreditCard, ShieldCheck } from "lucide-react";
+import {
+    WizardReviewCard,
+    WizardReviewHint,
+    WizardReviewRow,
+    type CustomStepProps,
+    type WizardStep,
+} from "@/components/wizard";
+import { CardEntityPicker } from "@/domain/cards/ui/references/card-entity-picker";
+import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
+import {
+    ChangeInstallmentCardSchema,
+    type ChangeInstallmentCardValues,
+} from "@/features/change-installment-card/schemas/change-installment-card.schema";
+import type { EntityOption } from "@/types/entity.types";
+
+export const cardInitialData = (installment: InstallmentSummary, cards: EntityOption[]): ChangeInstallmentCardValues => ({
+    cardId: installment.card?.id ?? cards[0]?.id ?? 0,
+});
+
+/** Mobile: cartão, vigência e resumo. */
+export function buildCardMobileSteps(installment: InstallmentSummary, cards: EntityOption[]): WizardStep<ChangeInstallmentCardValues>[] {
+    const openCount = getOpenInstallmentsCount(installment);
+    const ScopeContent = () => (
+        <div className="flex flex-col gap-3 py-1">
+            <div className="flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3.5">
+                <ShieldCheck className="size-4 text-primary shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1 text-xs leading-relaxed">
+                    <span className="text-sm font-medium text-foreground">
+                        Apenas parcelas em faturas abertas
+                    </span>
+                    <p className="text-muted-foreground">
+                        <strong className="font-medium text-foreground">
+                            {openCount}{" "}
+                            {openCount === 1
+                                ? "parcela em fatura aberta será transferida"
+                                : "parcelas em faturas abertas serão transferidas"}
+                        </strong>{" "}
+                        para o novo cartão.
+                    </p>
+                    {installment.consolidatedInstallments > 0 && (
+                        <p className="text-muted-foreground">
+                            As{" "}
+                            <strong className="font-medium text-foreground">
+                                {installment.consolidatedInstallments}{" "}
+                                {installment.consolidatedInstallments === 1
+                                    ? "parcela já fechada/paga permanece"
+                                    : "parcelas já fechadas/pagas permanecem"}
+                            </strong>{" "}
+                            vinculadas ao cartão original (
+                            {installment.card?.name ?? "anterior"}).
+                        </p>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+
+    const ReviewContent = ({
+        data,
+    }: CustomStepProps<ChangeInstallmentCardValues>) => {
+        const nextCard = cards.find((c) => c.id === data.cardId);
+
+        return (
+            <div className="space-y-2.5 py-0.5">
+                <WizardReviewCard>
+                    <WizardReviewRow
+                        icon={<CreditCard className="size-4" />}
+                        label="Cartão"
+                        value={
+                            <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
+                                <span className="text-muted-foreground font-normal">
+                                    {installment.card?.name ?? "—"}
+                                </span>
+                                <ArrowRight className="size-3.5 text-muted-foreground" />
+                                <span>{nextCard?.name ?? "—"}</span>
+                            </span>
+                        }
+                        stepId="card"
+                    />
+
+                    <WizardReviewRow
+                        icon={<ShieldCheck className="size-4" />}
+                        label="Vigência do ajuste"
+                        value={`${openCount} ${
+                            openCount === 1
+                                ? "parcela em fatura aberta"
+                                : "parcelas em faturas abertas"
+                        }`}
+                        stepId="scope"
+                    />
+                </WizardReviewCard>
+
+                <WizardReviewHint>
+                    Faturas já fechadas ou pagas não sofrem alteração.
+                </WizardReviewHint>
+            </div>
+        );
+    };
+
+    return [
+        {
+            id: "card",
+            title: "Cartão",
+            schema: ChangeInstallmentCardSchema,
+            fields: [
+                {
+                    name: "cardId",
+                    children: (_ctx, field) => (
+                        <CardEntityPicker
+                            cards={cards}
+                            hideIcon
+                            hideSubtitle
+                            value={(field.value as number) || null}
+                            onChange={(id) => field.onChange(id ?? 0)}
+                            searchPlaceholder="Buscar cartão..."
+                            emptyMessage="Nenhum cartão encontrado"
+                            listClassName="max-h-[240px]"
+                        />
+                    ),
+                },
+            ],
+        },
+        {
+            id: "scope",
+            title: "Vigência do ajuste",
+            component: ScopeContent,
+        },
+        {
+            id: "review",
+            title: "Resumo",
+            submitText: "Confirmar troca",
+            component: ReviewContent,
+        },
+    ];
+}

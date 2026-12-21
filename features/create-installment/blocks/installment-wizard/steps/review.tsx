@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { CalendarClock, CreditCard, Sparkles, Tags } from "lucide-react";
-import { formatDate, formatMoney } from "@/lib/formatters";
+import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import {
   WizardReviewCard,
   WizardReviewHint,
@@ -17,7 +17,7 @@ import {
   computeInstallmentAmount,
   computeLastInstallmentAmount,
   computeLastInstallmentDate,
-} from "@/features/create-installment/components/form-defaults";
+} from "@/domain/installments/core/installment-split";
 
 function NewBadge() {
   return (
@@ -117,7 +117,7 @@ export function InstallmentReviewContent({
             />
             <WizardReviewRow
               label="Data da compra"
-              value={formatDate(data.purchaseDate) || "—"}
+              value={(data.purchaseDate && formatCivilDate(data.purchaseDate)) || "—"}
               stepId="payment"
             />
           </>
@@ -126,11 +126,11 @@ export function InstallmentReviewContent({
             <div className="grid grid-cols-2 gap-4 text-xs">
               <Stat
                 label="1ª parcela"
-                value={formatDate(data.purchaseDate) || "—"}
+                value={(data.purchaseDate && formatCivilDate(data.purchaseDate)) || "—"}
               />
               <Stat
                 label="Última parcela"
-                value={(lastDate && formatDate(lastDate)) || "—"}
+                value={(lastDate && formatCivilDate(lastDate)) || "—"}
               />
             </div>
           </WizardReviewRow>

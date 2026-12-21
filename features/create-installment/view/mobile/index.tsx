@@ -1,45 +1,27 @@
 "use client";
 
-import {
-    Drawer,
-    DrawerContent,
-    DrawerDescription,
-    DrawerTitle,
-} from "@/components/ui/drawer";
-import { InstallmentWizard } from "@/features/create-installment/blocks/installment-wizard/drawer";
+import { WizardDrawer } from "@/components/wizard";
+import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { CreateInstallmentModalProps } from "@/features/create-installment/view/types";
 
 export default function CreateInstallmentModalViewMobile({
     isOpen,
-    options,
+    steps,
     initialData,
     onSubmit,
     onClose,
     onOpenChangeComplete,
 }: CreateInstallmentModalProps) {
     return (
-        <Drawer
+        <WizardDrawer<InstallmentFormValues>
             open={isOpen}
-            onOpenChange={(open) => {
-                if (!open) onClose();
-            }}
+            title="Novo Parcelamento"
+            description="Cadastre uma compra parcelada para acompanhar as parcelas e o que ainda falta pagar."
+            steps={steps}
+            initialData={initialData}
+            onComplete={onSubmit}
+            onClose={onClose}
             onOpenChangeComplete={onOpenChangeComplete}
-            showSwipeHandle
-        >
-            <DrawerContent className="data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-calc(var(--drawer-inset,0px)*2))] max-h-[calc(100dvh-calc(var(--drawer-inset,0px)*2))]">
-                <DrawerTitle className="sr-only">Novo Parcelamento</DrawerTitle>
-                <DrawerDescription className="sr-only">
-                    Cadastre uma compra parcelada para acompanhar as parcelas e o que ainda falta pagar.
-                </DrawerDescription>
-                <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
-                    <InstallmentWizard
-                        options={options}
-                        initialData={initialData}
-                        onSubmit={onSubmit}
-                        onClose={onClose}
-                    />
-                </div>
-            </DrawerContent>
-        </Drawer>
+        />
     );
 }

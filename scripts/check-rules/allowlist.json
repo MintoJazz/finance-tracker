@@ -3,10 +3,6 @@
     "reason": "legado conhecido",
     "refs": [
       "components/form/date-picker/date-range.tsx",
-      "modules/installments/ui/components/installment-deadlines-form/monthly-fields.tsx",
-      "modules/installments/ui/components/installment-wizard/steps/review.step.tsx",
-      "modules/installments/ui/themes/installment.themes.ts",
-      "modules/installments/ui/views/adjust-installment-deadlines-modal/mobile/index.tsx",
       "modules/operations/ui/components/operation-summary/summary-value.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/card-invoice-step/card-invoice-picker.tsx"
     ]
@@ -41,7 +37,6 @@
   "DIR-ARQ-012/mock-import": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/installments/ui/views/installments-overview/shared.ts",
       "modules/operations/ui/playground/playground-view.tsx"
     ]
   },
@@ -55,19 +50,7 @@
     "reason": "legado conhecido",
     "refs": [
       "hooks/use-scroll-collapse.ts",
-      "modules/installments/ui/views/adjust-installment-deadlines-modal/hook.ts",
-      "modules/installments/ui/views/adjust-installment-values-modal/hook.ts",
-      "modules/installments/ui/views/change-installment-card-modal/hook.ts",
-      "modules/installments/ui/views/change-installment-category-modal/hook.ts",
-      "modules/installments/ui/views/create-installment-modal/hook.ts",
-      "modules/installments/ui/views/edit-installment-modal/hook.ts",
       "modules/operations/ui/views/operation-wizard-modal/hook.ts"
-    ]
-  },
-  "DIR-FE-006/views-shared-ts": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/installments/ui/views/installments-overview/shared.ts"
     ]
   },
   "DIR-FE-008/action-try-catch": {
@@ -104,22 +87,9 @@
       "modules/operations/ui/views/operation-wizard-modal/hook.ts"
     ]
   },
-  "DIR-FE-015/archive-query-param": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/installments/ui/views/installments-overview/shared.ts"
-    ]
-  },
   "DIR-FE-016/archived-literal": {
     "reason": "legado conhecido",
     "refs": []
-  },
-  "DIR-FE-017/date-fns-in-ui": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/installments/ui/components/installment-values-form/preview-card.tsx",
-      "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx"
-    ]
   },
   "DIR-FE-018/client-viewport": {
     "reason": "legado conhecido",
@@ -128,10 +98,7 @@
   "DIR-FE-020/deep-cross-module-ui": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/auth/ui/components/signup-form/steps/signup-avatar-step.tsx",
-      "modules/installments/ui/components/installment-card-form/index.tsx",
-      "modules/installments/ui/components/installment-form/fields.tsx",
-      "modules/installments/ui/views/change-installment-card-modal/mobile/index.tsx"
+      "modules/auth/ui/components/signup-form/steps/signup-avatar-step.tsx"
     ]
   },
   "DIR-ARQ-023/new-code-imports-legacy": {

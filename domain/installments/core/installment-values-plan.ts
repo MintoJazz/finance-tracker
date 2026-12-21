@@ -4,7 +4,7 @@ import {
     toCivilString,
 } from "@/lib/civil-date";
 import type { InstallmentValuesEditMode } from "../models/installment-values-mode.schema";
-import { InstallmentPolicy } from "@/domain/installments/core/installment-errors";
+import { InstallmentDomainError, InstallmentPolicy } from "@/domain/installments/core/installment-errors";
 import { splitInstallmentAmounts } from "@/domain/installments/core/installment-schedule";
 
 export interface InstallmentValuesReconciliationInput {
@@ -117,4 +117,22 @@ export function planInstallmentValuesReconciliation(
         newTotalAmount: consolidatedAmount + remainingTotalAmount,
         newEndsAt,
     };
+}
+
+export type InstallmentValuesPlanOutcome =
+    | { plan: InstallmentValuesReconciliationPlan; error: null }
+    | { plan: null; error: string };
+
+/** Como `planInstallmentValuesReconciliation`, mas devolve a recusa do domínio em vez de lançar (prévia na tela). */
+export function tryPlanInstallmentValuesReconciliation(
+    input: InstallmentValuesReconciliationInput
+): InstallmentValuesPlanOutcome {
+    try {
+        return { plan: planInstallmentValuesReconciliation(input), error: null };
+    } catch (error) {
+        return {
+            plan: null,
+            error: error instanceof InstallmentDomainError ? error.message : "Verifique os valores informados.",
+        };
+    }
 }

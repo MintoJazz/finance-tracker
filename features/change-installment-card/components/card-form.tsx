@@ -12,7 +12,7 @@ import {
 } from "@/features/change-installment-card/schemas/change-installment-card.schema";
 import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
-import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker/custody-entity-picker";
+import { CardEntityPicker } from "@/domain/cards/ui/references/card-entity-picker";
 
 export interface InstallmentCardFormProps {
     formId: string;
@@ -56,9 +56,8 @@ export function InstallmentCardForm({
                     control={form.control}
                     name="cardId"
                     render={({ field }) => (
-                        <CustodyEntityPicker
-                            custodies={cards}
-                            defaultType="CREDIT"
+                        <CardEntityPicker
+                            cards={cards}
                             hideIcon
                             hideSubtitle
                             value={field.value || null}

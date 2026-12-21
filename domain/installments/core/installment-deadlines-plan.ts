@@ -54,3 +54,11 @@ export function planMonthlyDueDayAdjustment(
             : null,
     };
 }
+
+/** Dia de vencimento atual: o da próxima parcela (ou da compra); 10 quando não há referência. */
+export function getCurrentDueDay(installment: { nextDueDate: string | null; purchaseDate: string | null }): number {
+    const ref = installment.nextDueDate ?? installment.purchaseDate;
+    if (!ref) return 10;
+    const day = Number(ref.slice(8, 10));
+    return Number.isInteger(day) && day >= 1 && day <= 31 ? day : 10;
+}
