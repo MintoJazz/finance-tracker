@@ -358,3 +358,128 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 - `modules/recurrences` apagado; nenhum import restante; allowlist sem entradas do módulo; `recurrences` saiu dos campos "Legado que viola" de `.agents/rules/`.
 - A regra de baixa (`DEC-024`) fica fora desta migração (D4). A D5 foi registrada como `BUG-006`.
+
+## Registro da etapa 8 (validação)
+
+Em 21/12/2026: `typecheck`, `check:rules`, `npm test` (397 + 382), integração (93), `build`, `check:seed` e `check:db` passam; o lint mantém os 98 erros anteriores à migração, nenhum novo. O banco foi resetado e semeado na etapa 2; o seed não mudou depois.
+
+As rotas responderam no servidor de desenvolvimento, autenticadas com `fixture-recorrencias@teste.com`, como desktop e como celular, sem erro novo no log: `/recurrences`, `/recurrences/archived`, `/recurrences/create`, `/recurrences/[id]`, `/recurrences/[id]/{edit,adjust-amount,adjust-deadlines}`.
+
+**Falta:** conferir no navegador, em desktop e mobile, cliques, modais interceptados (`@modal`), gavetas, filtros, paginação e rolagem infinita, envio dos formulários e layout. A etapa fica aberta até isso.
+
+### Árvore final da UI
+
+```
+features/adjust-recurrence-amount
+  hooks/use-adjust-recurrence-amount.ts
+  view/content.ts
+  view/desktop.tsx
+  view/index.ts
+  view/mobile.tsx
+  view/types.ts
+features/adjust-recurrence-deadlines
+  hooks/use-adjust-recurrence-deadlines.ts
+  view/content.ts
+  view/desktop.tsx
+  view/index.ts
+  view/mobile.tsx
+  view/types.ts
+features/archived-recurrences
+  commands/list.ts
+  components/empty-archived-recurrences.tsx
+  hooks/use-archived-recurrences.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/archive-recurrence
+features/create-recurrence
+  blocks/steps/basics.step.tsx
+  blocks/steps/deadlines.step.tsx
+  blocks/steps/index.ts
+  blocks/steps/main.step.tsx
+  blocks/steps/review.step.tsx
+  blocks/steps/values.step.tsx
+  components/form-defaults.ts
+  hooks/use-create-recurrence.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/recurrence-profile
+  blocks/cycles/desktop.tsx
+  blocks/cycles/mobile.tsx
+  blocks/cycles/types.ts
+  blocks/profile-card/index.tsx
+  commands/profile.ts
+  commands/types.ts
+  components/cycle-filter-drawer.tsx
+  components/cycle-filter-sidebar.tsx
+  components/profile-skeleton.tsx
+  components/recurrence-profile-card.tsx
+  hooks/use-cycle-filters.ts
+  hooks/use-recurrence-profile.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/recurrences-overview
+  blocks/recurrence-list/desktop.tsx
+  blocks/recurrence-list/mobile.tsx
+  blocks/recurrence-list/types.ts
+  commands/list.ts
+  commands/overview.ts
+  commands/types.ts
+  components/empty-recurrence-list.tsx
+  components/filter-drawer.tsx
+  components/filter-fields.tsx
+  components/filter-modal.tsx
+  components/load-more-footer.tsx
+  components/recurrence-table/columns.tsx
+  components/recurrence-table/empty.tsx
+  components/recurrence-table/index.tsx
+  components/search-bar.tsx
+  hooks/use-recurrence-filters.ts
+  hooks/use-recurrences-overview.ts
+  view/desktop/hook.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/hook.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/restore-recurrence
+features/set-recurrence-active
+features/update-recurrence
+  blocks/steps.ts
+  hooks/use-update-recurrence.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+domain/recurrences/ui
+  blocks/recurrence-drawer.tsx
+  blocks/recurrence-mobile-list.tsx
+  blocks/recurrence-wizard/dialog.tsx
+  blocks/recurrence-wizard/drawer.tsx
+  blocks/recurrence-wizard/types.ts
+  components/recurrence-avatar.tsx
+  components/recurrence-form/day-month-picker.tsx
+  components/recurrence-form/fields.tsx
+  components/recurrence-form/frequency-defaults.ts
+  components/recurrence-form/frequency-pills.tsx
+  components/recurrence-form/frequency-select.tsx
+  components/recurrence-form/nature-picker.tsx
+  components/recurrence-form/weekday-picker.tsx
+  components/recurrence-row.tsx
+  components/recurrence-status-badge.tsx
+  messages.ts
+  themes/recurrence.ts
+domain/categories/ui/blocks/category-classification
+  category-appearance-fields.tsx
+  classification-controls.tsx
+  classification-fields.tsx
+  classification-steps.tsx
+  entity-combobox.tsx
+  new-entity-steps.tsx
+  use-classification-patch.ts
+```
