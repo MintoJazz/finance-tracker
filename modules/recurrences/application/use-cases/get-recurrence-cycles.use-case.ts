@@ -94,9 +94,9 @@ export class GetRecurrenceCyclesUseCase {
             if (recurrence.endsAt) {
                 // Caso A: Contrato a termo / parcelado (sem paginação, do startsAt ao endsAt)
                 const startsAtDate = recurrence.startsAt
-                    ? startOfDay(new Date(recurrence.startsAt))
+                    ? civilToLocalMidnight(recurrence.startsAt)
                     : today;
-                const endsAtDate = endOfDay(new Date(recurrence.endsAt));
+                const endsAtDate = endOfDay(civilToLocalMidnight(recurrence.endsAt));
                 horizonFrom = startsAtDate;
                 horizonTo = endsAtDate;
                 horizon = {

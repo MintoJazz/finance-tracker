@@ -44,10 +44,22 @@ export const AGREEMENT_EDGE_CASE_USER = {
   defaultContextName: "Casos de borda de recorrências",
 } as const;
 
+/** Estado vazio das telas de recorrência. */
+export const RECURRENCE_EMPTY_USER = {
+  name: "Vera Vazia",
+  email: "sem-recorrencias@teste.com",
+  defaultContextName: "Sem recorrências",
+} as const;
+
 export const AGREEMENT_EDGE_CASES = {
   category: { root: "Despesas", leaf: "Serviços" },
   weekly: { name: "Diarista semanal", amount: 18000, startsAt: "2026-01-02", weekday: 5 },
   archived: { name: "Assinatura arquivada", amount: 3990, startsAt: "2026-01-10", dueDay: 10 },
+  /** Ciclos vencidos: um sem pagamento, um pago e um pago em parte. */
+  cycles: { name: "Condomínio com pendências", amount: 30000, partial: 10000, startsAt: "2026-01-01", dueDay: 10 },
+  ended: { name: "Curso encerrado", amount: 25000, startsAt: "2026-01-01", endsAt: "2026-03-31", dueDay: 15 },
+  /** Quantidade de assinaturas extras: o bastante para paginar. */
+  filler: { prefix: "Assinatura", count: 12, amount: 1990, startsAt: "2026-01-01" },
   /** Valor e prazo já agendados: o ajuste antes dessas datas precisa ser recusado. */
   scheduled: {
     name: "Seguro com reajuste agendado",

@@ -1,9 +1,10 @@
 /** Estados das telas de ajuste de recorrência que o cenário da Ana não cobre. */
 import { CycleFrequency } from "../../generated/prisma/enums";
-import { createAgreement } from "../factories/agreement.factory";
+import { createAccrual, createAgreement, createSettlement } from "../factories/agreement.factory";
 import { createCategory } from "../factories/category.factory";
 import { createUser } from "../factories/user.factory";
-import { AGREEMENT_EDGE_CASE_USER as USER, AGREEMENT_EDGE_CASES as CASES } from "../presets/agreement-fixtures.preset";
+import { createWallet } from "../factories/wallet.factory";
+import { AGREEMENT_EDGE_CASE_USER as USER, AGREEMENT_EDGE_CASES as CASES, RECURRENCE_EMPTY_USER } from "../presets/agreement-fixtures.preset";
 import type { SeedModule } from "../types";
 
 export const agreementEdgeCasesModule: SeedModule = {
@@ -38,5 +39,58 @@ export const agreementEdgeCasesModule: SeedModule = {
       amountEntries: [...scheduled.amounts],
       rules: [...scheduled.rules],
     });
+
+    const { cycles, ended, filler } = CASES;
+    const wallet = await createWallet(prisma, space, { name: "Conta corrente" });
+    const pending = await createAgreement(prisma, space, {
+      name: cycles.name,
+      categoryId: category.id,
+      startsAt: cycles.startsAt,
+      amount: cycles.amount,
+      rules: [{ effectiveFrom: cycles.startsAt, dueDay: cycles.dueDay }],
+    });
+    const payments = [
+      { month: "01", paid: cycles.amount },
+      { month: "02", paid: cycles.partial },
+      { month: "03", paid: 0 },
+    ];
+    for (const { month, paid } of payments) {
+      const dueDate = `2026-${month}-${cycles.dueDay}T12:00:00Z`;
+      await createAccrual(prisma, {
+        commitmentBalanceId: pending.id,
+        categoryBalanceId: category.id,
+        description: "Provisão do condomínio",
+        amount: cycles.amount,
+        dueDate,
+      });
+      if (!paid) continue;
+      await createSettlement(prisma, {
+        walletBalanceId: wallet.id,
+        commitmentBalanceId: pending.id,
+        description: "Pagamento do condomínio",
+        amount: paid,
+        dueDate,
+      });
+    }
+
+    await createAgreement(prisma, space, {
+      name: ended.name,
+      categoryId: category.id,
+      startsAt: ended.startsAt,
+      endsAt: ended.endsAt,
+      amount: ended.amount,
+      rules: [{ effectiveFrom: ended.startsAt, dueDay: ended.dueDay }],
+    });
+    for (let index = 1; index <= filler.count; index += 1) {
+      await createAgreement(prisma, space, {
+        name: `${filler.prefix} ${String(index).padStart(2, "0")}`,
+        categoryId: category.id,
+        startsAt: filler.startsAt,
+        amount: filler.amount,
+        rules: [{ effectiveFrom: filler.startsAt, dueDay: index }],
+      });
+    }
+
+    await createUser(prisma, ctx.passwordHash, RECURRENCE_EMPTY_USER);
   },
 };

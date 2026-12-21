@@ -1,183 +1,93 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 import { prisma } from "@/lib/server/prisma";
+import {
+    RECURRENCE_FIXTURE_USERS as USERS,
+    RECURRENCE_FIXTURES as F,
+} from "@/prisma/seed/presets/recurrence-fixtures.preset";
 import { RecurrencePrismaQueries } from "./recurrence-prisma.queries";
 
-describe("RecurrencePrismaQueries - Integração com Banco", () => {
+describe("RecurrencePrismaQueries - Integração com as fixtures", () => {
     const queries = new RecurrencePrismaQueries();
+    let contextId: number;
+    let otherContextId: number;
 
-    it("retorna lista de recorrências para um contexto financeiro válido", async () => {
-        // Encontra um contexto com agreements de teste (ex.: contexto da Ana)
-        const context = await prisma.financialContext.findFirst({
-            where: {
-                balances: {
-                    some: {
-                        agreement: { isNot: null },
-                    },
-                },
-            },
-            select: { id: true },
+    const contextOf = async (email: string) => {
+        const member = await prisma.contextMember.findFirst({
+            where: { party: { auth: { email } } },
+            select: { contextId: true },
         });
+        assert.ok(member, `seed sem ${email}: rode npm run db:seed:reset`);
+        return member.contextId;
+    };
 
-        if (!context) {
-            return;
-        }
+    const names = async (filter?: Parameters<typeof queries.listRecurrencesByContextId>[1]) =>
+        (await queries.listRecurrencesByContextId(contextId, filter)).map((item) => item.name);
 
-        const items = await queries.listRecurrencesByContextId(context.id);
-        assert.ok(Array.isArray(items));
-        assert.ok(items.length > 0);
+    const sorted = (...list: { name: string }[]) => list.map((i) => i.name).sort((a, b) => a.localeCompare(b));
 
-        const first = items[0];
-        assert.ok(first.id > 0);
-        assert.ok(first.name.length > 0);
-        assert.ok(typeof first.isActive === "boolean");
-        assert.ok(typeof first.isOverdue === "boolean");
-        assert.ok(typeof first.currentAmount === "number");
+    before(async () => {
+        contextId = await contextOf(USERS.owner.email);
+        otherContextId = await contextOf(USERS.other.email);
     });
 
-    it("identifica corretamente o status 'Em atraso' (OVERDUE) no contrato de Condomínio", async () => {
-        // Busca o condomínio com accrual vencido sem quitação do cenário de seed
-        const condominio = await prisma.balance.findFirst({
-            where: {
-                name: { contains: "Condomínio Edifício Solar das Flores" },
-                agreement: { isNot: null },
-            },
-            select: { id: true, contextId: true },
-        });
-
-        if (!condominio) {
-            return;
-        }
-
-        const item = await queries.findRecurrenceById(
-            condominio.id,
-            condominio.contextId
+    it("lista só recorrências ativas no contexto, sem ONCE, terminadas e arquivadas", async () => {
+        assert.deepEqual(
+            await names(),
+            sorted(F.active, F.overdue, F.paid, F.reversed, F.receivable, F.inactive, F.future, F.weekly, F.yearly)
         );
-        assert.ok(item !== null);
-        assert.equal(item.name, "Condomínio Edifício Solar das Flores");
-        assert.equal(item.isOverdue, true);
-        assert.equal(item.status, "OVERDUE");
     });
 
-    it("filtra corretamente por direção (CREDIT / DEBIT)", async () => {
-        const context = await prisma.financialContext.findFirst({
-            where: {
-                balances: {
-                    some: { agreement: { isNot: null } },
-                },
-            },
-            select: { id: true },
-        });
-
-        if (!context) return;
-
-        const creditItems = await queries.listRecurrencesByContextId(context.id, {
-            active: "ALL",
-            direction: "CREDIT",
-        });
-        for (const item of creditItems) {
-            assert.equal(item.direction, "CREDIT");
-        }
-
-        const debitItems = await queries.listRecurrencesByContextId(context.id, {
-            active: "ALL",
-            direction: "DEBIT",
-        });
-        for (const item of debitItems) {
-            assert.equal(item.direction, "DEBIT");
-        }
+    it("lista só as arquivadas", async () => {
+        assert.deepEqual(await names({ active: "ALL", archivedOnly: true }), sorted(F.archived));
     });
 
-    it("filtra corretamente por status em atraso (OVERDUE)", async () => {
-        const context = await prisma.financialContext.findFirst({
-            where: {
-                balances: {
-                    some: {
-                        name: { contains: "Condomínio Edifício Solar das Flores" },
-                    },
-                },
-            },
-            select: { id: true },
-        });
-
-        if (!context) return;
-
-        const overdueItems = await queries.listRecurrencesByContextId(context.id, {
-            active: "OVERDUE",
-        });
-
-        assert.ok(overdueItems.length > 0);
-        for (const item of overdueItems) {
-            assert.equal(item.isOverdue, true);
-            assert.equal(item.status, "OVERDUE");
-        }
+    it("marca em atraso só provisão vencida sem pagamento nem estorno", async () => {
+        assert.deepEqual(await names({ active: "OVERDUE" }), sorted(F.overdue, F.receivable));
     });
 
-    it("nunca retorna agreements com frequência pontual (ONCE)", async () => {
-        const context = await prisma.financialContext.findFirst({
-            where: {
-                balances: {
-                    some: { agreement: { isNot: null } },
-                },
-            },
-            select: { id: true },
-        });
-
-        if (!context) return;
-
-        const allItems = await queries.listRecurrencesByContextId(context.id);
-        for (const item of allItems) {
-            assert.notEqual(item.frequency as string, "ONCE");
-            assert.ok(["WEEKLY", "MONTHLY", "YEARLY"].includes(item.frequency));
-        }
+    it("ACTIVE exclui atrasadas, desativadas e futuras", async () => {
+        assert.deepEqual(await names({ active: "ACTIVE" }), sorted(F.active, F.paid, F.reversed, F.weekly, F.yearly));
     });
 
-    it("nunca retorna agreements com término fixo / parcelamentos (endsAt !== null)", async () => {
-        const context = await prisma.financialContext.findFirst({
-            where: {
-                balances: {
-                    some: { agreement: { isNot: null } },
-                },
-            },
-            select: { id: true },
-        });
-
-        if (!context) return;
-
-        const allItems = await queries.listRecurrencesByContextId(context.id);
-        for (const item of allItems) {
-            assert.equal(
-                item.endsAt ?? null,
-                null,
-                `A recorrência ${item.name} possui endsAt=${item.endsAt} e não deveria constar na listagem.`
-            );
-        }
+    it("INACTIVE traz desativadas e futuras", async () => {
+        assert.deepEqual(await names({ active: "INACTIVE" }), sorted(F.inactive, F.future));
     });
 
-    it("findOverdueBalanceIds (SQL cru) não enxerga contas de outro contexto (DIR-ARQ-011)", async () => {
-        const condominio = await prisma.balance.findFirst({
-            where: {
-                name: { contains: "Condomínio Edifício Solar das Flores" },
-                agreement: { isNot: null },
-            },
-            select: { id: true, contextId: true },
-        });
-        assert.ok(condominio, "seed sem o Condomínio Edifício Solar das Flores: rode npm run db:seed");
+    it("filtra por direção, frequência e busca (nome ou subcategoria)", async () => {
+        assert.deepEqual(await names({ active: "ALL", direction: "CREDIT" }), sorted(F.receivable));
+        assert.deepEqual(await names({ active: "ALL", frequency: "WEEKLY" }), sorted(F.weekly));
+        assert.deepEqual(await names({ active: "ALL", q: "todo ano" }), sorted(F.yearly));
+        assert.equal((await names({ active: "ALL", q: "assinaturas" })).length, 9);
+        assert.deepEqual(await names({ active: "INACTIVE", q: "futura" }), sorted(F.future));
+    });
 
-        const otherContext = await prisma.financialContext.findFirst({
-            where: { id: { not: condominio.contextId } },
-            select: { id: true },
-        });
-        assert.ok(otherContext, "seed precisa de ao menos dois contextos financeiros");
+    it("monta o resumo com valor, prazos, categoria e situação", async () => {
+        const [item] = await queries.listRecurrencesByContextId(contextId, { active: "ALL", q: F.yearly.name });
+        assert.equal(item.currentAmount, F.yearly.amount);
+        assert.equal(item.frequency, "YEARLY");
+        assert.equal(item.dueDay, F.yearly.dueDay);
+        assert.equal(item.dueMonth, F.yearly.dueMonth);
+        assert.equal(item.category?.name, F.category.leaf);
+        assert.equal(item.category?.parentName, F.category.root);
+        assert.equal(item.startsAt, "2026-01-01");
+        assert.equal(item.endsAt, null);
+        assert.equal(item.status, "ACTIVE");
+    });
 
-        // Acesso por índice para testar a consulta crua diretamente, sem o filtro prévio do Prisma.
-        const findOverdue = queries["findOverdueBalanceIds"].bind(queries);
-        const today = new Date();
+    it("busca por id traz terminada e arquivada, mas não a de outro contexto nem ONCE", async () => {
+        const idOf = async (name: string) =>
+            (await prisma.balance.findFirstOrThrow({ where: { name }, select: { id: true } })).id;
 
-        const sameContext = await findOverdue([condominio.id], condominio.contextId, today);
-        const crossContext = await findOverdue([condominio.id], otherContext.id, today);
+        assert.equal((await queries.findRecurrenceById(await idOf(F.archived.name), contextId))?.isArchived, true);
+        assert.equal((await queries.findRecurrenceById(await idOf(F.ended.name), contextId))?.endsAt, F.ended.endsAt);
+        assert.equal(await queries.findRecurrenceById(await idOf(F.once.name), contextId), null);
+        assert.equal(await queries.findRecurrenceById(await idOf(F.otherContext.name), contextId), null);
+    });
 
-        assert.equal(sameContext.has(condominio.id), true);
-        assert.equal(crossContext.size, 0);
+    it("o atraso de um contexto não vaza para outro (DIR-ARQ-011)", async () => {
+        const other = await queries.listRecurrencesByContextId(otherContextId, { active: "OVERDUE" });
+        assert.deepEqual(other.map((i) => i.name), [F.otherContext.name]);
+        assert.ok(!(await names({ active: "OVERDUE" })).includes(F.otherContext.name));
     });
 });

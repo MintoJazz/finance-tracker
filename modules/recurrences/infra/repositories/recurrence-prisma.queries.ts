@@ -1,3 +1,4 @@
+import { toCivilString } from "@/lib/civil-date";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import type { BalanceWhereInput } from "@/prisma/generated/prisma/models";
@@ -201,7 +202,7 @@ export class RecurrencePrismaQueries implements IRecurrenceQueries {
               AND NOT EXISTS (
                   SELECT 1 FROM "Entry" rev WHERE rev."reversesEntryId" = e.id
               )
-              AND e."dueDate"::date < ${today}::date
+              AND e."dueDate"::date < ${toCivilString(today)}::date
             GROUP BY m."balanceId", b."balanceType"
             HAVING SUM(m.amount * CASE WHEN b."balanceType" = 'RECEIVABLE' THEN 1 ELSE -1 END) > 0
         `;

@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { civilToLocalMidnight, utcDateToCivil } from "@/lib/civil-date";
 import {
     Agreement as PrismaAgreement,
     AgreementAmountEntry as PrismaAgreementAmountEntry,
@@ -55,11 +55,16 @@ export class RecurrenceMapper {
             agreement.amountEntries,
             today
         );
+        // Colunas `date` chegam como meia-noite UTC: convertidas pelo dia civil (DIR-ARQ-002).
+        const startsAt = utcDateToCivil(agreement.startsAt);
+        const endsAt = agreement.endsAt ? utcDateToCivil(agreement.endsAt) : null;
+        const startsAtDay = civilToLocalMidnight(startsAt);
+        const endsAtDay = endsAt ? civilToLocalMidnight(endsAt) : null;
         const isActive = RecurrenceScheduleCalculator.resolveIsActive({
             removedAt: balance.removedAt,
             isActive: agreement.isActive,
-            startsAt: agreement.startsAt,
-            endsAt: agreement.endsAt,
+            startsAt: startsAtDay,
+            endsAt: endsAtDay,
             today,
         });
 
@@ -77,8 +82,8 @@ export class RecurrenceMapper {
                   interval: agreement.interval,
                   dueDay: activeRule?.dueDay ?? 1,
                   dueMonth: activeRule?.dueMonth,
-                  startsAt: agreement.startsAt,
-                  endsAt: agreement.endsAt,
+                  startsAt: startsAtDay,
+                  endsAt: endsAtDay,
                   today,
               })
             : null;
@@ -108,12 +113,8 @@ export class RecurrenceMapper {
             // Aparência efetiva: a própria ou a da categoria (DIR-ARQ-015)
             icon: balance.appearance?.icon ?? category?.icon ?? null,
             color: balance.appearance?.color ?? category?.color ?? null,
-            startsAt: agreement.startsAt
-                ? format(agreement.startsAt, "yyyy-MM-dd")
-                : undefined,
-            endsAt: agreement.endsAt
-                ? format(agreement.endsAt, "yyyy-MM-dd")
-                : null,
+            startsAt,
+            endsAt,
         };
     }
 
