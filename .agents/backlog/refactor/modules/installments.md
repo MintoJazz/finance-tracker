@@ -16,7 +16,7 @@
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Mapa de destino
@@ -343,3 +343,192 @@ Desvios do mapa aprovado:
 - Classificação genérica (`classificationRow` e passos) ficou em `domain/categories/ui/blocks/category-classification/generic-classification`, e não em `domain/installments/ui/components`: um domínio não importa a UI de outro (`DIR-ARQ-018`) e `references/` não pode importar blocks (`DIR-FE-025`). Os blocos de categorias bastaram sem criar `classification-rows`/`classification-steps` em `installments`.
 - `profile-skeleton` não foi criado: o perfil carrega no servidor e não tem estado de carregamento no cliente (criar um mudaria o que o usuário vê).
 - `card-form` e o passo de cartão do mobile ainda divergem no texto (cada um com a sua redação); não foram unificados para não mudar o que aparece.
+
+## Validação (etapa 8)
+
+Rodado em 21/12/2026 na branch `refat/agreements`:
+
+- `npm run typecheck`, `npm run check:rules` (sem violação nova, allowlist em dia), `npm test` (legado e Vitest), `npm run test:integration` (20 arquivos, 141 testes) e `npm run build`: verdes.
+- `npm run lint`: 130 problemas (98 erros), os mesmos de antes da migração, todos fora do módulo (`modules/operations`, `types/`); nenhum arquivo tocado aqui tem erro.
+- `npm run db:seed:reset`, `check:seed` e `check:db`: verdes (duas verificações puladas por `BUG-003`, já conhecido).
+- **Telas conferidas à mão em desktop e mobile: não feito.** Esta validação não abriu o app no navegador. Ficam pendentes, com o seed (`ana-installments`, usuário sem parcelamentos): `/installments` (paginação, filtros na URL, busca, vazio, rolagem infinita no mobile, gaveta, arquivar), `/installments/[id]` (horizonte, parcelas, comandos), `/installments/create` e os modais `edit`, `change-category`, `change-card`, `adjust-values`, `adjust-deadlines`, abertos pela lista e pelo perfil (direto e interceptado), nos dois viewports. Por isso o status do tracker continua "em validação".
+
+### Árvore final da UI
+
+`domain/installments/ui`:
+
+```
+  blocks/action-form/dialog.tsx
+  blocks/action-form/drawer.tsx
+  blocks/action-form/types.ts
+  blocks/action-form/use-action-form-binding.ts
+  blocks/installment-wizard/dialog.tsx
+  components/form-grid.ts
+  components/installment-avatar.tsx
+  components/installment-status-badge.tsx
+  messages.tsx
+  themes/installment.ts
+```
+
+Features:
+
+```
+features/installments-overview
+  actions/list-installments.action.ts
+  blocks/installment-list/desktop.tsx
+  blocks/installment-list/mobile.tsx
+  blocks/installment-list/types.ts
+  commands/list.ts
+  commands/overview.ts
+  commands/types.ts
+  components/empty-installment-list.tsx
+  components/filter-drawer.tsx
+  components/filter-fields.tsx
+  components/filter-modal.tsx
+  components/installment-drawer.tsx
+  components/installment-progress.tsx
+  components/installment-row.tsx
+  components/installment-table/columns.tsx
+  components/installment-table/empty.tsx
+  components/installment-table/index.tsx
+  components/load-more-footer.tsx
+  components/search-bar.tsx
+  factory.ts
+  hooks/use-installment-filters.ts
+  hooks/use-installments-overview.ts
+  schemas/list-installments.schema.ts
+  use-cases/list-installments.use-case.ts
+  view/desktop/hook.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/hook.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/installment-profile
+  blocks/parcels/desktop.tsx
+  blocks/parcels/mobile.tsx
+  blocks/parcels/types.ts
+  blocks/profile-card/index.tsx
+  commands/profile.ts
+  commands/types.ts
+  components/installment-profile-card.tsx
+  factory.ts
+  hooks/use-installment-profile.ts
+  schemas/search-params.schema.ts
+  use-cases/get-installment-cycles.use-case.ts
+  use-cases/get-installment.use-case.ts
+  use-cases/to-installment-cycle.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/create-installment
+  actions/create-installment.action.ts
+  blocks/installment-wizard/steps/classification.ts
+  blocks/installment-wizard/steps/index.ts
+  blocks/installment-wizard/steps/main.ts
+  blocks/installment-wizard/steps/mobile.ts
+  blocks/installment-wizard/steps/review.tsx
+  components/card-combobox.tsx
+  components/form-defaults.ts
+  components/form-fields.tsx
+  components/type-picker.tsx
+  factory.ts
+  hooks/use-create-installment.ts
+  schemas/create-installment.schema.ts
+  schemas/form-options.schema.ts
+  use-cases/create-installment.use-case.ts
+  use-cases/get-form-options.use-case.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/update-installment
+  actions/update-installment-name.action.ts
+  components/edit-form.tsx
+  factory.ts
+  hooks/use-update-installment.ts
+  schemas/update-installment-name.schema.ts
+  use-cases/get-installment.use-case.ts
+  use-cases/update-installment-name.use-case.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/change-installment-category
+  actions/change-installment-category.action.ts
+  blocks/category-wizard/desktop.tsx
+  blocks/category-wizard/mobile.tsx
+  blocks/category-wizard/steps.tsx
+  blocks/category-wizard/types.ts
+  components/scope-control.tsx
+  factory.ts
+  hooks/use-change-installment-category.ts
+  schemas/change-installment-category.schema.ts
+  use-cases/change-installment-category.use-case.ts
+  use-cases/get-form-options.use-case.ts
+  use-cases/get-installment.use-case.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/change-installment-card
+  actions/change-installment-card.action.ts
+  blocks/card-wizard/mobile.tsx
+  blocks/card-wizard/steps.tsx
+  blocks/card-wizard/types.ts
+  components/card-form.tsx
+  factory.ts
+  hooks/use-change-installment-card.ts
+  schemas/change-installment-card.schema.ts
+  use-cases/change-installment-card.use-case.ts
+  use-cases/get-form-options.use-case.ts
+  use-cases/get-installment.use-case.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/adjust-installment-values
+  actions/adjust-installment-values.action.ts
+  blocks/values-wizard/mobile.tsx
+  blocks/values-wizard/steps.tsx
+  blocks/values-wizard/types.ts
+  components/amount-step-control.tsx
+  components/count-step-control.tsx
+  components/edit-mode-toggle.tsx
+  components/live-summary.ts
+  components/preview-card.tsx
+  components/values-form.tsx
+  components/values-summary-badge.tsx
+  factory.ts
+  hooks/use-adjust-installment-values.ts
+  schemas/adjust-installment-values.schema.ts
+  use-cases/adjust-installment-values.use-case.ts
+  use-cases/get-installment.use-case.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/adjust-installment-deadlines
+  actions/adjust-installment-deadlines.action.ts
+  blocks/deadlines-wizard/mobile.tsx
+  blocks/deadlines-wizard/steps.tsx
+  blocks/deadlines-wizard/types.ts
+  components/date-change.tsx
+  components/due-day-input.tsx
+  components/monthly-fields.tsx
+  factory.ts
+  hooks/use-adjust-installment-deadlines.ts
+  schemas/adjust-installment-deadlines.schema.ts
+  use-cases/adjust-installment-deadlines.use-case.ts
+  use-cases/get-installment.use-case.ts
+  view/desktop/index.tsx
+  view/index.ts
+  view/mobile/index.tsx
+  view/types.ts
+features/archive-installment
+  actions/archive-installment.action.ts
+  factory.ts
+  schemas/archive-installment.schema.ts
+  use-cases/archive-installment.use-case.ts
+```
