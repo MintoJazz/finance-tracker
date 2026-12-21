@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import type { OperationNature } from "@/modules/operations/models/operation-seed.schema"
-import { EntityPickerItem, EntityPicker } from "../../../../entity-picker"
+import { EntityPickerItem, EntityPicker } from "@/components/entity-picker"
 import { useOperationWizard } from "../../../context"
 
 const NATURE_ITEMS: readonly EntityPickerItem<OperationNature>[] = [

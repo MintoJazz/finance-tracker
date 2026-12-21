@@ -12,7 +12,7 @@ import {
   createNewCategoryField,
   createNewSubcategoryField,
   createSubcategoryPickerField,
-} from "../../recurrence-form/classification-fields";
+} from "@/domain/categories/ui/blocks/category-classification/classification-fields";
 
 type Step = WizardStep<RecurrenceFormValues>;
 

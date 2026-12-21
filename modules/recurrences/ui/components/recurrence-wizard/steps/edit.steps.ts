@@ -3,15 +3,15 @@ import { RecurrenceEditStepSchema } from "@/modules/recurrences/models/schemas/r
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
 import { createNameField, nameField } from "../../recurrence-form/fields";
-import { createClassificationRow } from "../../recurrence-form/classification-fields";
+import { createClassificationRow } from "@/domain/categories/ui/blocks/category-classification/classification-fields";
 import { recurrenceEditNameStepSchema } from "./edit.schemas";
 import {
   createRecurrenceCategoryStep,
   createRecurrenceNewCategoryStep,
   createRecurrenceNewSubcategoryStep,
   createRecurrenceSubcategoryStep,
-} from "./classification.step";
-import { createRecurrenceNewEntitySteps } from "./new-entity.steps";
+} from "@/domain/categories/ui/blocks/category-classification/classification-steps";
+import { createRecurrenceNewEntitySteps } from "@/domain/categories/ui/blocks/category-classification/new-entity-steps";
 
 type Step = WizardStep<RecurrenceFormValues>;
 

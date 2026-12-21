@@ -7,7 +7,7 @@ import {
     createNewCategoryField,
     createNewSubcategoryField,
     createSubcategoryPickerField,
-} from "@/modules/recurrences/ui/components/recurrence-form/classification-fields";
+} from "@/domain/categories/ui/blocks/category-classification/classification-fields";
 import { ROW_CLASS } from "./fields";
 
 /**

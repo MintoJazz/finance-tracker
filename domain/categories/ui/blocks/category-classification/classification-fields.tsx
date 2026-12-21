@@ -9,13 +9,13 @@ import type {
     RecurrenceFormValues,
 } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
-import { CategoryAppearanceFields } from "./controls/category-appearance-fields";
+import { CategoryAppearanceFields } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
 import {
     CategoryComboboxControl,
     CategoryPickerControl,
     SubcategoryComboboxControl,
     SubcategoryPickerControl,
-} from "./controls/classification-controls";
+} from "@/domain/categories/ui/blocks/category-classification/classification-controls";
 
 type Item = FormFieldItem<RecurrenceFormValues>;
 type Row = FormFieldRow<RecurrenceFormValues>;

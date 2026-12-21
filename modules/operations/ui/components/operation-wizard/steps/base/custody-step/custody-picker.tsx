@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker"
+import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker/custody-entity-picker"
 import { useOperationWizard } from "@/modules/operations/ui/components/operation-wizard/context"
 
 export interface CustodyPickerProps {

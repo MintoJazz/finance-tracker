@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import type { CustodyBalanceType } from "@/modules/operations/models/operation-seed.schema"
-import { EntityPicker } from "./index"
-import type { EntityPickerItem, EntityPickerSingleProps } from "./types"
+import { EntityPicker } from "@/components/entity-picker"
+import type { EntityPickerItem, EntityPickerSingleProps } from "@/components/entity-picker/types"
 
 export interface CustodyEntityOption {
   id: number

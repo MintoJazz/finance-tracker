@@ -2,13 +2,11 @@
 
 import * as React from "react";
 import { useWatch } from "react-hook-form";
-import {
-    CategoryEntityPicker,
-    SubcategoryEntityPicker,
-} from "@/modules/operations/ui/components/entity-picker";
+import { CategoryEntityPicker } from "@/domain/categories/ui/components/category-entity-picker"
+import { SubcategoryEntityPicker } from "@/domain/categories/ui/components/subcategory-entity-picker";
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
-import { useClassificationPatch } from "@/modules/recurrences/ui/hooks/use-classification-patch";
+import { useClassificationPatch } from "@/domain/categories/ui/blocks/category-classification/use-classification-patch";
 import {
     clearClassificationPatch,
     clearSubcategoryPatch,
@@ -16,8 +14,8 @@ import {
     createSubcategoryPatch,
     selectCategoryPatch,
     selectSubcategoryPatch,
-} from "@/modules/recurrences/ui/utils/recurrence-classification.utils";
-import { EntityCombobox, type EntityComboboxOption } from "./entity-combobox";
+} from "@/domain/categories/core/classification-patch";
+import { EntityCombobox, type EntityComboboxOption } from "@/domain/categories/ui/blocks/category-classification/entity-combobox";
 
 interface ControlProps {
     id?: string;

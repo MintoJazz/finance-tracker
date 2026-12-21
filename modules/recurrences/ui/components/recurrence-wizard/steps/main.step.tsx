@@ -12,7 +12,7 @@ import {
   natureField,
   startDateField,
 } from "../../recurrence-form/fields";
-import { createClassificationRow } from "../../recurrence-form/classification-fields";
+import { createClassificationRow } from "@/domain/categories/ui/blocks/category-classification/classification-fields";
 
 /** Desktop: todos os campos da recorrência numa tela só. */
 export function createRecurrenceMainStep(

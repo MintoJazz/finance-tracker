@@ -22,7 +22,7 @@ import {
 import { cn } from "@/lib/utils"
 import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar"
 import { STATUS_BADGE_CLASSES } from "@/domain/cycles/ui/themes/cycle-status";
-import type { EntityPickerProps } from "./types"
+import type { EntityPickerProps } from "@/components/entity-picker/types"
 
 /**
  * Seletor vertical de entidades baseado no compound component `<Widget />`,
@@ -292,6 +292,3 @@ export function EntityPicker<TId extends string | number = number>(
 }
 
 export * from "./types"
-export * from "./category-entity-picker"
-export * from "./subcategory-entity-picker"
-export * from "./custody-entity-picker"

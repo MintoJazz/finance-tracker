@@ -22,7 +22,7 @@ import {
     getOpenInstallmentsCount,
     type InstallmentSummary,
 } from "@/modules/installments/models/schemas/installment-item.schema";
-import { describeClassification } from "@/modules/recurrences/ui/utils/recurrence-classification.utils";
+import { describeClassification } from "@/domain/categories/core/classification-patch";
 import { InstallmentWizardDrawer } from "../../../components/installment-action-modal-shell";
 import {
     installmentCategoryStep,

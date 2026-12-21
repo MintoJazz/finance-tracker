@@ -13,7 +13,7 @@ import {
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 import { RECURRENCE_FORM_FREQUENCY_LABELS } from "@/modules/recurrences/ui/themes/recurrence.themes";
 import { describeDeadlines } from "@/modules/recurrences/ui/utils/recurrence-form.utils";
-import { describeClassification } from "@/modules/recurrences/ui/utils/recurrence-classification.utils";
+import { describeClassification } from "@/domain/categories/core/classification-patch";
 import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
 
 function NewBadge() {

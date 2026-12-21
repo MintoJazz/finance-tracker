@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useFormContext } from "react-hook-form";
 import { useWizard } from "@/components/wizard";
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { ClassificationPatch } from "@/modules/recurrences/ui/utils/recurrence-classification.utils";
+import type { ClassificationPatch } from "@/domain/categories/core/classification-patch";
 
 /**
  * Aplica um patch de classificação no form do passo atual e no Wizard ao mesmo tempo,

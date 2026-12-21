@@ -6,8 +6,8 @@ import {
   createRecurrenceNewCategoryStep,
   createRecurrenceNewSubcategoryStep,
   createRecurrenceSubcategoryStep,
-} from "@/modules/recurrences/ui/components/recurrence-wizard/steps/classification.step";
-import { createRecurrenceNewEntitySteps } from "@/modules/recurrences/ui/components/recurrence-wizard/steps/new-entity.steps";
+} from "@/domain/categories/ui/blocks/category-classification/classification-steps";
+import { createRecurrenceNewEntitySteps } from "@/domain/categories/ui/blocks/category-classification/new-entity-steps";
 
 /**
  * Passos de categoria/subcategoria (existente ou nova) reaproveitados de recorrências:

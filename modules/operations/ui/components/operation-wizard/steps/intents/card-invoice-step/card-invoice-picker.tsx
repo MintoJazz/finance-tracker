@@ -7,10 +7,7 @@ import type { CycleOption } from "@/domain/cycles/models/cycle-option.schema"
 import { CYCLE_STATUS_THEME, STATUS_BADGE_CLASSES } from "@/domain/cycles/ui/themes/cycle-status";
 import { getCardInvoiceOptionsAction } from "@/modules/operations/ui/actions/get-card-invoice-options.action"
 import type { ChooseCardInvoiceIntentSlice } from "@/modules/operations/models/intents/choose-card-invoice.schema"
-import {
-  EntityPicker,
-  type EntityPickerItem,
-} from "@/modules/operations/ui/components/entity-picker"
+import { EntityPicker, type EntityPickerItem } from "@/components/entity-picker"
 import { useOperationWizard } from "@/modules/operations/ui/components/operation-wizard/context"
 
 export interface CardInvoicePickerProps {

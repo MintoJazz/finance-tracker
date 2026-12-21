@@ -17,7 +17,7 @@ import {
     fromDateString,
     toDateString,
 } from "@/modules/installments/ui/utils/installment-form.utils";
-import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker";
+import { CustodyEntityPicker } from "@/modules/operations/ui/components/entity-picker/custody-entity-picker";
 import { InstallmentCardCombobox } from "./controls/card-combobox";
 import { InstallmentTypePicker } from "./controls/type-picker";
 

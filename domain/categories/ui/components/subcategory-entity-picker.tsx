@@ -1,12 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { EntityPicker } from "./index"
+import { EntityPicker } from "@/components/entity-picker"
 import type {
   CategoryEntityOption,
   SubcategoryEntityOption,
-} from "./category-entity-picker"
-import type { EntityPickerItem, EntityPickerSingleProps } from "./types"
+} from "@/domain/categories/ui/components/category-entity-picker"
+import type { EntityPickerItem, EntityPickerSingleProps } from "@/components/entity-picker/types"
 
 export interface SubcategoryEntityPickerProps
   extends Pick<

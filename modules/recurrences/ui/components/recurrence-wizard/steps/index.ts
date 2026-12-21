@@ -11,16 +11,16 @@ import {
   createRecurrenceNewCategoryStep,
   createRecurrenceNewSubcategoryStep,
   createRecurrenceSubcategoryStep,
-} from "./classification.step";
-import { createRecurrenceNewEntitySteps } from "./new-entity.steps";
+} from "@/domain/categories/ui/blocks/category-classification/classification-steps";
+import { createRecurrenceNewEntitySteps } from "@/domain/categories/ui/blocks/category-classification/new-entity-steps";
 
 export * from "./basics.step";
 export * from "./values.step";
 export * from "./deadlines.step";
 export * from "./review.step";
 export * from "./main.step";
-export * from "./classification.step";
-export * from "./new-entity.steps";
+export * from "@/domain/categories/ui/blocks/category-classification/classification-steps";
+export * from "@/domain/categories/ui/blocks/category-classification/new-entity-steps";
 export * from "./edit.steps";
 
 /** Mobile: um assunto por tela; criar categoria/subcategoria adiciona 3 passos cada (nome, cor, ícone). */

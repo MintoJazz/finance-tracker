@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CategoryEntityPicker } from "../../../../entity-picker"
+import { CategoryEntityPicker } from "@/domain/categories/ui/components/category-entity-picker"
 import { useOperationWizard } from "../../../context"
 
 export interface CategoryPickerProps {
