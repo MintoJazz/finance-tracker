@@ -1,12 +1,12 @@
 import { Archive, Plus } from "lucide-react";
-import type { RecurrenceOverviewAction } from "@/features/recurrences-overview/commands/types";
+import type { RecurrencesOverviewCommand } from "./types";
 
-export const RECURRENCE_OVERVIEW_ACTIONS: RecurrenceOverviewAction[] = [
+export const RECURRENCES_OVERVIEW_COMMANDS: RecurrencesOverviewCommand[] = [
     {
         id: "recurrences-new",
         label: "Nova recorrência",
         icon: Plus,
-        onClick: (ctx) => ctx.onCreate(),
+        href: (ctx) => ctx.createHref,
     },
     {
         id: "recurrences-archived",

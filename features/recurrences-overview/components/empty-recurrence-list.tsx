@@ -16,7 +16,7 @@ interface Props {
     className?: string;
 }
 
-export default function EmptyRecurrenceList({
+export function EmptyRecurrenceList({
     hasFilters = false,
     onClearFilters,
     className,

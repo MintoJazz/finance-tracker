@@ -32,7 +32,7 @@ export default async function AdjustRecurrenceDeadlinesModalPage(props: Props) {
         <ViewContainer
             initialViewport={initialViewport}
             data={{
-                balanceId: id,
+                id,
                 name: recurrence.name,
                 frequency: recurrence.frequency,
                 dueDay: recurrence.dueDay,

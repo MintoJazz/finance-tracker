@@ -3,10 +3,10 @@ import { ViewContainer } from "@/components/adaptive";
 import { ErrorView } from "@/components/error-view";
 import { getRecurrence, getRecurrenceCycles } from "@/features/recurrence-profile/factory";
 import { RecurrenceCycleFiltersSchema } from "@/features/recurrence-profile/schemas/recurrence-profile-search-params.schema";
+import { RecurrenceProfileConfig } from "@/features/recurrence-profile/view";
 import { getDeviceViewport } from "@/lib/device";
 import { IdParamSchema } from "@/lib/schemas/route-params.schema";
 import { getSession } from "@/lib/server/session";
-import { RecurrenceProfileAdaptiveConfig } from "@/features/recurrence-profile/view";
 
 interface Props {
     params: Promise<{ id: string }>;
@@ -37,8 +37,8 @@ export default async function RecurrenceProfilePage(props: Props) {
     return (
         <ViewContainer
             initialViewport={initialViewport}
-            data={{ balanceId: id, profile: result.data, initialCyclesData: cycles.success ? cycles.data : null }}
-            {...RecurrenceProfileAdaptiveConfig}
+            data={{ profile: result.data, cycles: cycles.success ? cycles.data : null }}
+            {...RecurrenceProfileConfig}
         />
     );
 }

@@ -1,40 +1,20 @@
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import type { Action } from "@/types/actions.types";
 
-export interface RecurrenceActionTarget {
-    id: number;
-    name: string;
-    isArchived: boolean;
-    isActive: boolean;
+export interface RecurrencesOverviewCommandContext {
+    createHref: string;
 }
 
-export interface RecurrenceOverviewActionContext {
-    onCreate(): void;
+export interface RecurrenceListCommandContext {
+    onView: (recurrence: RecurrenceSummary) => void;
+    editHref: (recurrence: RecurrenceSummary) => string;
+    adjustAmountHref: (recurrence: RecurrenceSummary) => string;
+    adjustDeadlinesHref: (recurrence: RecurrenceSummary) => string;
+    onSetActive: (recurrence: RecurrenceSummary, isActive: boolean) => void;
+    onArchive: (recurrence: RecurrenceSummary) => void;
 }
 
-export interface RecurrenceActionContext {
-    onView?(recurrence: RecurrenceActionTarget): void;
-    onEdit?(recurrence: RecurrenceActionTarget): void;
-    /** Registra um novo AgreementAmountEntry (valor esperado). */
-    onAdjustAmount?(recurrence: RecurrenceActionTarget): void;
-    /** Registra um novo CycleRule (vencimento/fechamento). */
-    onAdjustDeadlines?(recurrence: RecurrenceActionTarget): void;
-    /** Ativa uma recorrência desativada (Agreement.isActive = true). */
-    onActivate?(recurrence: RecurrenceActionTarget): void;
-    /** Desativa uma recorrência (Agreement.isActive = false). */
-    onDeactivate?(recurrence: RecurrenceActionTarget): void;
-    /** Abre a confirmação de arquivamento. */
-    onArchive?(recurrence: RecurrenceActionTarget): void;
-    /** Abre a confirmação de desarquivamento. */
-    onRestore?(recurrence: RecurrenceActionTarget): void;
-}
+export type RecurrenceListItemCommandContext = RecurrenceListCommandContext & { item: RecurrenceSummary };
 
-export type RecurrenceItemActionContext<
-    TItem extends RecurrenceActionTarget = RecurrenceActionTarget,
-> = {
-    item: TItem;
-} & RecurrenceActionContext;
-
-export type RecurrenceOverviewAction = Action<RecurrenceOverviewActionContext>;
-export type RecurrenceItemAction<
-    TItem extends RecurrenceActionTarget = RecurrenceActionTarget,
-> = Action<RecurrenceItemActionContext<TItem>>;
+export type RecurrencesOverviewCommand = Action<RecurrencesOverviewCommandContext>;
+export type RecurrenceListCommand = Action<RecurrenceListItemCommandContext>;

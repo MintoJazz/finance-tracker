@@ -1,8 +1,10 @@
-import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
+import type { WizardStep } from "@/components/wizard";
 import type { CategoryOptions } from "@/domain/categories/models/category.schema";
+import type { EditRecurrenceFormValues } from "@/features/update-recurrence/schemas/update-recurrence.schema";
+import type { UseRouteFormModalReturn } from "@/hooks/use-route-form-modal";
 
 export interface EditRecurrenceModalInput {
-    balanceId: number;
+    id: number;
     name: string;
     /** Categoria raiz atual (pai da subcategoria) */
     categoryId: number | null;
@@ -11,11 +13,7 @@ export interface EditRecurrenceModalInput {
     options: CategoryOptions;
 }
 
-export interface EditRecurrenceModalProps {
-    isOpen: boolean;
-    options: CategoryOptions;
-    initialData: RecurrenceFormValues;
-    onSubmit: (data: RecurrenceFormValues) => Promise<void>;
-    onClose: () => void;
-    onOpenChangeComplete?: (open: boolean) => void;
+export interface EditRecurrenceModalProps extends UseRouteFormModalReturn<EditRecurrenceFormValues> {
+    steps: WizardStep<EditRecurrenceFormValues>[];
+    initialData: EditRecurrenceFormValues;
 }

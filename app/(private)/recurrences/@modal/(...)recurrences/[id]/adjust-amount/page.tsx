@@ -32,7 +32,7 @@ export default async function AdjustRecurrenceAmountModalPage(props: Props) {
         <ViewContainer
             initialViewport={initialViewport}
             data={{
-                balanceId: id,
+                id,
                 name: recurrence.name,
                 currentAmount: recurrence.currentAmount,
             }}

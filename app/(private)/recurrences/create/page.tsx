@@ -4,7 +4,7 @@ import CreateRecurrenceModalPage from "../@modal/(.)create/page";
 export default async function CreateRecurrenceDirectPage() {
     return (
         <>
-            <RecurrencesPage />
+            <RecurrencesPage searchParams={Promise.resolve({})} />
             <CreateRecurrenceModalPage />
         </>
     );

@@ -1,26 +1,28 @@
 "use client";
 
 import { DataTable } from "@/components/data-table";
-import type { Page } from "@/types/pagination.types";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
-import {
-    RECURRENCE_LIST_ACTIONS,
-    type RecurrenceActionContext,
-} from "@/modules/recurrences/ui/menu-actions";
-import { RECURRENCE_COLUMNS } from "@/features/recurrences-overview/components/recurrence-table/columns";
-import EmptyRecurrenceTable from "@/features/recurrences-overview/components/recurrence-table/empty";
+import type {
+    RecurrenceListCommand,
+    RecurrenceListCommandContext,
+} from "@/features/recurrences-overview/commands/types";
+import type { Page } from "@/types/pagination.types";
+import { RECURRENCE_COLUMNS } from "./columns";
+import { EmptyRecurrenceTable } from "./empty";
 
 interface Props {
     data: Page<RecurrenceSummary>;
-    actionContext: RecurrenceActionContext;
+    actions: RecurrenceListCommand[];
+    actionContext: RecurrenceListCommandContext;
     hasFilters?: boolean;
     onClearFilters?: () => void;
     setPage?: (val: number) => void;
     setPageSize?: (val: number) => void;
 }
 
-export default function RecurrenceTable({
+export function RecurrenceTable({
     data,
+    actions,
     actionContext,
     hasFilters = false,
     onClearFilters,
@@ -28,19 +30,14 @@ export default function RecurrenceTable({
     setPageSize,
 }: Props) {
     if (data.data.length === 0) {
-        return (
-            <EmptyRecurrenceTable
-                hasFilters={hasFilters}
-                onClearFilters={onClearFilters}
-            />
-        );
+        return <EmptyRecurrenceTable hasFilters={hasFilters} onClearFilters={onClearFilters} />;
     }
 
     return (
         <DataTable
             data={data.data}
             columns={RECURRENCE_COLUMNS}
-            rowActions={RECURRENCE_LIST_ACTIONS}
+            rowActions={actions}
             actionContext={actionContext}
             showHeader={false}
             manualPagination
@@ -49,12 +46,7 @@ export default function RecurrenceTable({
             pageCount={data.pageCount}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
-            onRowClick={
-                actionContext.onView
-                    ? (row) => actionContext.onView?.(row.original)
-                    : undefined
-            }
+            onRowClick={(row) => actionContext.onView(row.original)}
         />
     );
 }
-

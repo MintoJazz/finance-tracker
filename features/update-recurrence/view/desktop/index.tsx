@@ -1,23 +1,10 @@
 "use client";
 
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
-import { RecurrenceDialogWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/drawer";
-import type { EditRecurrenceModalProps } from "@/features/update-recurrence/view/types";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RecurrenceDialogWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/dialog";
+import type { EditRecurrenceModalProps } from "../types";
 
-export default function EditRecurrenceModalViewDesktop({
-    isOpen,
-    options,
-    initialData,
-    onSubmit,
-    onClose,
-    onOpenChangeComplete,
-}: EditRecurrenceModalProps) {
+export default function EditRecurrenceModalViewDesktop({ isOpen, onClose, onOpenChangeComplete, ...wizard }: EditRecurrenceModalProps) {
     return (
         <Dialog
             open={isOpen}
@@ -33,14 +20,7 @@ export default function EditRecurrenceModalViewDesktop({
                         Renomeie a recorrência ou altere a categoria padrão.
                     </DialogDescription>
                 </DialogHeader>
-                <RecurrenceDialogWizard
-                    options={options}
-                    initialData={initialData}
-                    onSubmit={onSubmit}
-                    onClose={onClose}
-                    variant="edit"
-                    submitText="Salvar alterações"
-                />
+                <RecurrenceDialogWizard {...wizard} onClose={onClose} submitText="Salvar alterações" />
             </DialogContent>
         </Dialog>
     );

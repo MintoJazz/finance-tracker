@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import type {
     RecurrenceCycleFilters,
     RecurrenceCycleStatusFilter,
-} from "@/modules/recurrences/models/schemas/recurrence-cycle-filters.schema";
+} from "@/features/recurrence-profile/schemas/recurrence-profile-search-params.schema";
 
 export interface RecurrenceCycleSidebarFilterProps {
     filters: RecurrenceCycleFilters;
@@ -108,5 +108,3 @@ export function RecurrenceCycleSidebarFilter({
         </div>
     );
 }
-
-export default RecurrenceCycleSidebarFilter;

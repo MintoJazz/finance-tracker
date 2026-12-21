@@ -1,16 +1,14 @@
-import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
+import type { WizardStep } from "@/components/wizard";
 import type { CategoryOptions } from "@/domain/categories/models/category.schema";
+import type { CreateRecurrenceFormValues } from "@/features/create-recurrence/schemas/create-recurrence.schema";
+import type { UseRouteFormModalReturn } from "@/hooks/use-route-form-modal";
 
 export interface CreateRecurrenceModalInput {
     options: CategoryOptions;
-    defaultValues?: Partial<RecurrenceFormValues>;
+    defaultValues?: Partial<CreateRecurrenceFormValues>;
 }
 
-export interface CreateRecurrenceModalProps {
-    isOpen: boolean;
-    options: CategoryOptions;
-    initialData: RecurrenceFormValues;
-    onSubmit: (data: RecurrenceFormValues) => Promise<void>;
-    onClose: () => void;
-    onOpenChangeComplete?: (open: boolean) => void;
+export interface CreateRecurrenceModalProps extends UseRouteFormModalReturn<CreateRecurrenceFormValues> {
+    steps: WizardStep<CreateRecurrenceFormValues>[];
+    initialData: CreateRecurrenceFormValues;
 }

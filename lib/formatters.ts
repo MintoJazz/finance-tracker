@@ -22,6 +22,14 @@ export const formatMoneyShort = (valorCentavos: number | bigint): string => {
   }).format(reais);
 };
 
+/** Idioma dos calendários (`components/ui/calendar`). */
+export const CALENDAR_LOCALE = ptBR;
+
+/** "5 de março" para uma data que se repete todo ano; o ano bissexto é só referência, para permitir 29/02. */
+export function formatDayMonth(day: number, month: number): string {
+  return format(new Date(2024, month - 1, day, 12), "d 'de' MMMM", { locale: ptBR });
+}
+
 export function formatCivilDate(date: string): string {
   const match = CIVIL_DATE_REGEX.exec(date);
   if (!match) return "";

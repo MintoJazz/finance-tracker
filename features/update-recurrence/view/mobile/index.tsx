@@ -1,22 +1,10 @@
 "use client";
 
-import {
-    Drawer,
-    DrawerContent,
-    DrawerDescription,
-    DrawerTitle,
-} from "@/components/ui/drawer";
-import { RecurrenceWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/drawer";
-import type { EditRecurrenceModalProps } from "@/features/update-recurrence/view/types";
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { RecurrenceDrawerWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/drawer";
+import type { EditRecurrenceModalProps } from "../types";
 
-export default function EditRecurrenceModalViewMobile({
-    isOpen,
-    options,
-    initialData,
-    onSubmit,
-    onClose,
-    onOpenChangeComplete,
-}: EditRecurrenceModalProps) {
+export default function EditRecurrenceModalViewMobile({ isOpen, onClose, onOpenChangeComplete, ...wizard }: EditRecurrenceModalProps) {
     return (
         <Drawer
             open={isOpen}
@@ -32,14 +20,7 @@ export default function EditRecurrenceModalViewMobile({
                     Renomeie a recorrência ou altere a categoria padrão.
                 </DrawerDescription>
                 <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
-                    <RecurrenceWizard
-                        options={options}
-                        initialData={initialData}
-                        onSubmit={onSubmit}
-                        onClose={onClose}
-                        variant="edit"
-                        submitText="Salvar alterações"
-                    />
+                    <RecurrenceDrawerWizard {...wizard} onClose={onClose} />
                 </div>
             </DrawerContent>
         </Drawer>

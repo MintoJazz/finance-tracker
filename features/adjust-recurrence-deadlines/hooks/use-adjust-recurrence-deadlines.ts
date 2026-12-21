@@ -1,19 +1,14 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 import { DEFAULT_EFFECTIVE_FROM } from "@/domain/agreements/core/effective-from.defaults";
-import {
-    RecurrenceDeadlinesAdjustmentDetailsSchema,
-    RecurrenceDeadlinesAdjustmentSchema,
-    type RecurrenceDeadlinesAdjustmentValues,
-} from "@/modules/recurrences/models/schemas/recurrence-adjustment.schema";
-import { deadlineFields } from "@/domain/recurrences/ui/components/recurrence-form/fields";
 import { adjustRecurrenceDeadlinesAction } from "@/features/adjust-recurrence-deadlines/actions/adjust-recurrence-deadlines.action";
+import type { RecurrenceDeadlinesAdjustmentValues } from "@/features/adjust-recurrence-deadlines/schemas/adjust-recurrence-deadlines.schema";
 import type {
     AdjustRecurrenceDeadlinesModalInput,
     AdjustRecurrenceDeadlinesModalProps,
 } from "@/features/adjust-recurrence-deadlines/view/types";
+import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 
 const MESSAGES = {
     successTitle: "Ajuste de prazos registrado",
@@ -21,40 +16,26 @@ const MESSAGES = {
 };
 
 export function useAdjustRecurrenceDeadlinesModal(
-    input: AdjustRecurrenceDeadlinesModalInput
+    input: AdjustRecurrenceDeadlinesModalInput,
 ): AdjustRecurrenceDeadlinesModalProps {
+    const { id, name, frequency, dueDay, dueMonth, closingDay, closingMonth } = input;
     const persist = useCallback(
-        (data: RecurrenceDeadlinesAdjustmentValues) =>
-            adjustRecurrenceDeadlinesAction({ id: input.balanceId, ...data }),
-        [input.balanceId]
+        (data: RecurrenceDeadlinesAdjustmentValues) => adjustRecurrenceDeadlinesAction({ ...data, id }),
+        [id],
     );
-
-    const modal = useRouteFormModal<RecurrenceDeadlinesAdjustmentValues>({
-        persist,
-        messages: MESSAGES,
-    });
-
+    const modal = useRouteFormModal<RecurrenceDeadlinesAdjustmentValues>({ persist, messages: MESSAGES });
     const initialData = useMemo<Partial<RecurrenceDeadlinesAdjustmentValues>>(
         () => ({
-            frequency: input.frequency,
-            hasCustomClosingDate: input.closingDay != null,
-            dueDay: input.dueDay,
-            dueMonth: input.dueMonth,
-            closingDay: input.closingDay ?? null,
-            closingMonth: input.closingMonth ?? null,
+            frequency,
+            hasCustomClosingDate: closingDay != null,
+            dueDay,
+            dueMonth,
+            closingDay,
+            closingMonth,
             ...DEFAULT_EFFECTIVE_FROM,
         }),
-        [input]
+        [frequency, dueDay, dueMonth, closingDay, closingMonth],
     );
 
-    return {
-        ...modal,
-        title: "Ajustar prazos",
-        description: `Ajuste o vencimento e o fechamento de ${input.name}. Defina quando começa a valer.`,
-        stepTitle: "Prazos",
-        schema: RecurrenceDeadlinesAdjustmentSchema,
-        detailsSchema: RecurrenceDeadlinesAdjustmentDetailsSchema,
-        fields: deadlineFields,
-        initialData,
-    };
+    return { ...modal, name, initialData };
 }

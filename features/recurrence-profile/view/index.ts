@@ -1,23 +1,13 @@
+import { useRecurrenceProfile } from "@/features/recurrence-profile/hooks/use-recurrence-profile";
 import type { AdaptiveConfig } from "@/types/adaptive.types";
-import type { RecurrenceProfileInput } from "@/features/recurrence-profile/view/types";
-import RecurrenceProfileViewDesktop from "@/features/recurrence-profile/view/desktop";
-import { useRecurrenceProfileDesktop } from "@/features/recurrence-profile/view/desktop/hook";
-import RecurrenceProfileViewMobile from "@/features/recurrence-profile/view/mobile";
-import { useRecurrenceProfileMobile } from "@/features/recurrence-profile/view/mobile/hook";
+import RecurrenceProfileViewDesktop from "./desktop";
+import RecurrenceProfileViewMobile from "./mobile";
+import type { RecurrenceProfileInput, RecurrenceProfileProps } from "./types";
 
-export const RecurrenceProfileAdaptiveConfig: AdaptiveConfig<RecurrenceProfileInput> = {
+/** Desktop e mobile usam o mesmo hook: não há diferença de dados entre eles. */
+export const RecurrenceProfileConfig: AdaptiveConfig<RecurrenceProfileInput, RecurrenceProfileProps> = {
     views: {
-        mobile: {
-            hook: useRecurrenceProfileMobile,
-            View: RecurrenceProfileViewMobile,
-        },
-        desktop: {
-            hook: useRecurrenceProfileDesktop,
-            View: RecurrenceProfileViewDesktop,
-        },
+        mobile: { hook: useRecurrenceProfile, View: RecurrenceProfileViewMobile },
+        desktop: { hook: useRecurrenceProfile, View: RecurrenceProfileViewDesktop },
     },
 };
-
-export * from "@/features/recurrence-profile/view/types";
-export { default as RecurrenceProfileViewDesktop } from "@/features/recurrence-profile/view/desktop";
-export { default as RecurrenceProfileViewMobile } from "@/features/recurrence-profile/view/mobile";

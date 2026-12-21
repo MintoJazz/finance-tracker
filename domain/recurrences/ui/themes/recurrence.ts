@@ -1,5 +1,9 @@
 import type { StatusTone } from "@/components/status-pill";
-import type { RecurrenceFormFrequency } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
+import { formatDayMonth } from "@/lib/formatters";
+import type {
+    RecurrenceBaseValues,
+    RecurrenceFormFrequency,
+} from "@/domain/recurrences/models/recurrence-form.schema";
 import type {
     RecurrenceDirection,
     RecurrenceFrequency,
@@ -156,3 +160,33 @@ export const RECURRENCE_STATUS_THEMES: Record<
     },
 };
 
+const WEEKDAY_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+export const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0] as const;
+export const weekdayShort = (day: number) => WEEKDAY_SHORT[day] ?? "—";
+
+/** Texto legível de vencimento/fechamento conforme a frequência (usado na revisão). */
+export function describeDeadlines(data: Partial<RecurrenceBaseValues>): { due: string; closing: string | null } {
+    const custom = Boolean(data.hasCustomClosingDate);
+    const dash = "—";
+    switch (data.frequency) {
+        case "WEEKLY":
+            return {
+                due: RECURRENCE_WEEKDAY_LABELS[data.dueDay ?? -1] ?? dash,
+                closing: custom ? (RECURRENCE_WEEKDAY_LABELS[data.closingDay ?? -1] ?? dash) : null,
+            };
+        case "YEARLY":
+            return {
+                due: data.dueDay && data.dueMonth ? formatDayMonth(data.dueDay, data.dueMonth) : dash,
+                closing: custom
+                    ? data.closingDay && data.closingMonth
+                        ? formatDayMonth(data.closingDay, data.closingMonth)
+                        : dash
+                    : null,
+            };
+        default:
+            return {
+                due: data.dueDay ? `Dia ${data.dueDay}` : dash,
+                closing: custom ? (data.closingDay ? `Dia ${data.closingDay}` : dash) : null,
+            };
+    }
+}

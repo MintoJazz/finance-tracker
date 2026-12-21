@@ -10,11 +10,11 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import type {
+    RecurrenceBaseValues,
     RecurrenceFormFrequency,
-    RecurrenceFormValues,
-} from "@/modules/recurrences/models/schemas/recurrence-form.schema";
+} from "@/domain/recurrences/models/recurrence-form.schema";
 import { RECURRENCE_FORM_FREQUENCY_OPTIONS } from "@/domain/recurrences/ui/themes/recurrence";
-import { applyFrequencyDefaults } from "@/modules/recurrences/ui/utils/recurrence-form.utils";
+import { applyFrequencyDefaults } from "./frequency-defaults";
 
 interface Props extends Omit<React.ComponentProps<typeof SelectTrigger>, "onChange" | "value"> {
     value?: RecurrenceFormFrequency;
@@ -23,7 +23,7 @@ interface Props extends Omit<React.ComponentProps<typeof SelectTrigger>, "onChan
 
 /** Seleção de frequência em dropdown (form desktop). Ajusta os prazos ao trocar. */
 export function RecurrenceFrequencySelect({ value, onChange, ...props }: Props) {
-    const { setValue } = useFormContext<RecurrenceFormValues>();
+    const { setValue } = useFormContext<RecurrenceBaseValues>();
 
     return (
         <Select

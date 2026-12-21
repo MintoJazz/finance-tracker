@@ -1,27 +1,12 @@
+import { useCreateRecurrenceDesktop, useCreateRecurrenceMobile } from "@/features/create-recurrence/hooks/use-create-recurrence";
 import type { AdaptiveConfig } from "@/types/adaptive.types";
-import type {
-    CreateRecurrenceModalInput,
-    CreateRecurrenceModalProps,
-} from "@/features/create-recurrence/view/types";
-import { useCreateRecurrenceModal } from "@/features/create-recurrence/hooks/use-create-recurrence";
-import CreateRecurrenceModalViewDesktop from "@/features/create-recurrence/view/desktop";
-import CreateRecurrenceModalViewMobile from "@/features/create-recurrence/view/mobile";
+import CreateRecurrenceModalViewDesktop from "./desktop";
+import CreateRecurrenceModalViewMobile from "./mobile";
+import type { CreateRecurrenceModalInput, CreateRecurrenceModalProps } from "./types";
 
-export const CreateRecurrenceModalConfig: AdaptiveConfig<
-    CreateRecurrenceModalInput,
-    CreateRecurrenceModalProps
-> = {
+export const CreateRecurrenceModalConfig: AdaptiveConfig<CreateRecurrenceModalInput, CreateRecurrenceModalProps> = {
     views: {
-        mobile: {
-            hook: useCreateRecurrenceModal,
-            View: CreateRecurrenceModalViewMobile,
-        },
-        desktop: {
-            hook: useCreateRecurrenceModal,
-            View: CreateRecurrenceModalViewDesktop,
-        },
+        mobile: { hook: useCreateRecurrenceMobile, View: CreateRecurrenceModalViewMobile },
+        desktop: { hook: useCreateRecurrenceDesktop, View: CreateRecurrenceModalViewDesktop },
     },
 };
-
-export { useCreateRecurrenceModal } from "@/features/create-recurrence/hooks/use-create-recurrence";
-export * from "@/features/create-recurrence/view/types";

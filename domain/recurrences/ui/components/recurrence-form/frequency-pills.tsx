@@ -4,11 +4,11 @@ import * as React from "react";
 import { useFormContext } from "react-hook-form";
 import { cn } from "@/lib/utils";
 import type {
+    RecurrenceBaseValues,
     RecurrenceFormFrequency,
-    RecurrenceFormValues,
-} from "@/modules/recurrences/models/schemas/recurrence-form.schema";
+} from "@/domain/recurrences/models/recurrence-form.schema";
 import { RECURRENCE_FORM_FREQUENCY_OPTIONS } from "@/domain/recurrences/ui/themes/recurrence";
-import { applyFrequencyDefaults } from "@/modules/recurrences/ui/utils/recurrence-form.utils";
+import { applyFrequencyDefaults } from "./frequency-defaults";
 
 interface Props extends Omit<React.ComponentProps<"div">, "onChange"> {
     value?: RecurrenceFormFrequency;
@@ -22,7 +22,7 @@ export function RecurrenceFrequencyPills({
     className,
     ...props
 }: Props) {
-    const { setValue } = useFormContext<RecurrenceFormValues>();
+    const { setValue } = useFormContext<RecurrenceBaseValues>();
 
     return (
         <div

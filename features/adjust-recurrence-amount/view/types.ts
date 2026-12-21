@@ -1,12 +1,15 @@
+import type { AmountAdjustmentValues } from "@/domain/agreements/models/amount-adjustment.schema";
 import type { AdjustFormProps } from "@/domain/agreements/ui/blocks/adjust-form";
-import type { RecurrenceAmountAdjustmentValues } from "@/modules/recurrences/models/schemas/recurrence-adjustment.schema";
 
 export interface AdjustRecurrenceAmountModalInput {
-    balanceId: number;
+    id: number;
     name: string;
-    /** Valor atual em centavos */
+    /** Valor atual em centavos. */
     currentAmount: number;
 }
 
-export type AdjustRecurrenceAmountModalProps =
-    AdjustFormProps<RecurrenceAmountAdjustmentValues>;
+/** O que o hook entrega; o conteúdo da tela é composto em `content.ts`. */
+export type AdjustRecurrenceAmountModalProps = Omit<
+    AdjustFormProps<AmountAdjustmentValues>,
+    "title" | "description" | "stepTitle" | "schema" | "detailsSchema" | "fields"
+> & { name: string };

@@ -8,9 +8,7 @@
       "modules/installments/ui/themes/installment.themes.ts",
       "modules/installments/ui/views/adjust-installment-deadlines-modal/mobile/index.tsx",
       "modules/operations/ui/components/operation-summary/summary-value.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/intents/card-invoice-step/card-invoice-picker.tsx",
-      "modules/recurrences/ui/components/recurrence-wizard/steps/review.step.tsx",
-      "modules/recurrences/ui/hooks/use-recurrence-cycle-filters.ts"
+      "modules/operations/ui/components/operation-wizard/steps/intents/card-invoice-step/card-invoice-picker.tsx"
     ]
   },
   "DIR-ARQ-005/access-denied-without-warn": {
@@ -54,8 +52,7 @@
     "reason": "legado conhecido",
     "refs": [
       "modules/installments/ui/views/installments-overview/shared.ts",
-      "modules/operations/ui/playground/playground-view.tsx",
-      "modules/recurrences/ui/views/recurrences-overview/shared.ts"
+      "modules/operations/ui/playground/playground-view.tsx"
     ]
   },
   "DIR-FE-001/page-imports-action": {
@@ -90,16 +87,13 @@
       "modules/installments/ui/views/change-installment-category-modal/hook.ts",
       "modules/installments/ui/views/create-installment-modal/hook.ts",
       "modules/installments/ui/views/edit-installment-modal/hook.ts",
-      "modules/operations/ui/views/operation-wizard-modal/hook.ts",
-      "modules/recurrences/ui/views/create-recurrence-modal/hook.ts",
-      "modules/recurrences/ui/views/edit-recurrence-modal/hook.ts"
+      "modules/operations/ui/views/operation-wizard-modal/hook.ts"
     ]
   },
   "DIR-FE-006/views-shared-ts": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/installments/ui/views/installments-overview/shared.ts",
-      "modules/recurrences/ui/views/recurrences-overview/shared.ts"
+      "modules/installments/ui/views/installments-overview/shared.ts"
     ]
   },
   "DIR-FE-008/action-try-catch": {
@@ -139,10 +133,7 @@
   "DIR-FE-015/router-refresh": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/operations/ui/views/operation-wizard-modal/hook.ts",
-      "modules/recurrences/ui/components/archived-recurrences-list/index.tsx",
-      "modules/recurrences/ui/views/recurrence-profile/desktop/hook.ts",
-      "modules/recurrences/ui/views/recurrence-profile/mobile/hook.ts"
+      "modules/operations/ui/views/operation-wizard-modal/hook.ts"
     ]
   },
   "DIR-FE-015/archive-query-param": {
@@ -159,8 +150,7 @@
     "reason": "legado conhecido",
     "refs": [
       "modules/installments/ui/components/installment-values-form/preview-card.tsx",
-      "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx",
-      "modules/recurrences/ui/components/recurrence-form/controls/day-month-picker.tsx"
+      "modules/installments/ui/views/adjust-installment-values-modal/mobile/index.tsx"
     ]
   },
   "DIR-FE-018/client-viewport": {
@@ -174,12 +164,6 @@
       "modules/installments/ui/components/installment-card-form/index.tsx",
       "modules/installments/ui/components/installment-form/fields.tsx",
       "modules/installments/ui/views/change-installment-card-modal/mobile/index.tsx"
-    ]
-  },
-  "DIR-FE-023/list-item-row": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/recurrences/ui/components/archived-recurrences-list/index.tsx"
     ]
   },
   "DIR-ARQ-023/new-code-imports-legacy": {

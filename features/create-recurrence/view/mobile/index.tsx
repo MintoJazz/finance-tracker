@@ -1,22 +1,10 @@
 "use client";
 
-import {
-    Drawer,
-    DrawerContent,
-    DrawerDescription,
-    DrawerTitle,
-} from "@/components/ui/drawer";
-import { RecurrenceWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/drawer";
-import type { CreateRecurrenceModalProps } from "@/features/create-recurrence/view/types";
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { RecurrenceDrawerWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/drawer";
+import type { CreateRecurrenceModalProps } from "../types";
 
-export default function CreateRecurrenceModalViewMobile({
-    isOpen,
-    options,
-    initialData,
-    onSubmit,
-    onClose,
-    onOpenChangeComplete,
-}: CreateRecurrenceModalProps) {
+export default function CreateRecurrenceModalViewMobile({ isOpen, onClose, onOpenChangeComplete, ...wizard }: CreateRecurrenceModalProps) {
     return (
         <Drawer
             open={isOpen}
@@ -32,12 +20,7 @@ export default function CreateRecurrenceModalViewMobile({
                     Cadastre um compromisso financeiro recorrente para acompanhar pagamentos e projeções.
                 </DrawerDescription>
                 <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
-                    <RecurrenceWizard
-                        options={options}
-                        initialData={initialData}
-                        onSubmit={onSubmit}
-                        onClose={onClose}
-                    />
+                    <RecurrenceDrawerWizard {...wizard} onClose={onClose} />
                 </div>
             </DrawerContent>
         </Drawer>

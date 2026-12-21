@@ -1,9 +1,12 @@
 import type z from "zod";
 import { EffectiveFromBaseSchema, refineEffectiveFrom } from "@/domain/agreements/models/effective-from.schema";
-import { RecurrenceDeadlinesBaseSchema, refineDeadlines } from "@/domain/recurrences/models/recurrence-form.schema";
+import { RecurrenceDeadlinesBaseSchema, RecurrenceDeadlinesSchema, refineDeadlines } from "@/domain/recurrences/models/recurrence-form.schema";
 import { idSchema } from "@/lib/schemas/id.schema";
 
 const RecurrenceDeadlinesAdjustmentBaseSchema = RecurrenceDeadlinesBaseSchema.extend(EffectiveFromBaseSchema.shape);
+
+/** Passo 1 do mobile (sem vigência). */
+export const RecurrenceDeadlinesAdjustmentDetailsSchema = RecurrenceDeadlinesSchema;
 
 /** Ajuste de prazos -> novo CycleRule. A frequência só orienta os campos. */
 export const RecurrenceDeadlinesAdjustmentSchema = RecurrenceDeadlinesAdjustmentBaseSchema.superRefine((data, ctx) => {

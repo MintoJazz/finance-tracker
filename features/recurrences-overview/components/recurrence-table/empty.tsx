@@ -14,7 +14,7 @@ interface Props {
     onClearFilters?: () => void;
 }
 
-export default function EmptyRecurrenceTable({
+export function EmptyRecurrenceTable({
     hasFilters = false,
     onClearFilters,
 }: Props) {

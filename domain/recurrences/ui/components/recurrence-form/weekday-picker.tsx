@@ -2,10 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import {
-    WEEKDAY_ORDER,
-    weekdayShort,
-} from "@/modules/recurrences/ui/utils/recurrence-form.utils";
+import { WEEKDAY_ORDER, weekdayShort } from "@/domain/recurrences/ui/themes/recurrence";
 
 interface Props extends Omit<React.ComponentProps<"div">, "onChange"> {
     value?: number | null;

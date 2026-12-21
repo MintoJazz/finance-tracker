@@ -1,18 +1,18 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Calendar, CircleDashed, EyeOff } from "lucide-react";
 import { addDays, differenceInCalendarDays, format, parseISO, subDays } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
-import { formatDate } from "@/lib/formatters";
+import { formatCivilDate } from "@/lib/formatters";
 import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 import {
-    RecurrenceCycleFilters,
-    RecurrenceCycleStatusFilter,
-    RecurrenceCycleStatusFilterSchema,
-} from "@/modules/recurrences/models/schemas/recurrence-cycle-filters.schema";
+    RecurrenceCycleFiltersSchema,
+    type RecurrenceCycleFilters,
+    type RecurrenceCycleStatusFilter,
+} from "@/features/recurrence-profile/schemas/recurrence-profile-search-params.schema";
 
 export type RecurrenceCycleFilterBadgeKey = "status" | "includeProjected" | "period";
 
@@ -36,6 +36,7 @@ export interface UseRecurrenceCycleFiltersReturn {
     onPrevHorizon: (horizon: MacroHorizonInfo) => void;
     onNextHorizon: (horizon: MacroHorizonInfo) => void;
     clearFilters: () => void;
+    isPending: boolean;
 }
 
 export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
@@ -43,30 +44,20 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
     const pathname = usePathname();
     const searchParams = useSearchParams();
 
-    const filters = useMemo<RecurrenceCycleFilters>(() => {
-        const rawOffset = searchParams.get("offset");
-        const parsedOffset = rawOffset !== null ? parseInt(rawOffset, 10) : 0;
-        const offset = Number.isNaN(parsedOffset) ? 0 : parsedOffset;
+    const [isPending, startTransition] = useTransition();
+    const navigate = useCallback(
+        (params: URLSearchParams) => {
+            const qs = params.toString();
+            startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+        },
+        [pathname, router]
+    );
 
-        const parsedStatus = RecurrenceCycleStatusFilterSchema.safeParse(
-            searchParams.get("status")
-        );
-        const status = parsedStatus.success ? parsedStatus.data : "ALL";
-
-        const rawProjected = searchParams.get("includeProjected");
-        const includeProjected = rawProjected === "false" ? false : true;
-
-        const from = searchParams.get("from") || undefined;
-        const to = searchParams.get("to") || undefined;
-
-        return {
-            offset,
-            status,
-            includeProjected,
-            from,
-            to,
-        };
-    }, [searchParams]);
+    // A URL dirige o servidor; aqui só se lê o que ela diz, com a mesma validação da page.
+    const filters = useMemo<RecurrenceCycleFilters>(
+        () => RecurrenceCycleFiltersSchema.parse(Object.fromEntries(searchParams)),
+        [searchParams]
+    );
 
     const dateRange = useMemo<DateRange | undefined>(() => {
         if (!filters.from) return undefined;
@@ -135,16 +126,9 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
                     params.delete("to");
                 }
             }
-
-            // Remove q caso exista em deep links legados
-            if (params.has("q")) {
-                params.delete("q");
-            }
-
-            const qs = params.toString();
-            router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+            navigate(params);
         },
-        [pathname, router, searchParams]
+        [navigate, searchParams]
     );
 
     const onSelectDateRange = useCallback(
@@ -158,19 +142,17 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
                 params.delete("from");
                 params.delete("to");
             }
-            const qs = params.toString();
-            router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+            navigate(params);
         },
-        [pathname, router, searchParams]
+        [navigate, searchParams]
     );
 
     const onResetDateRange = useCallback(() => {
         const params = new URLSearchParams(searchParams.toString());
         params.delete("from");
         params.delete("to");
-        const qs = params.toString();
-        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    }, [pathname, router, searchParams]);
+        navigate(params);
+    }, [navigate, searchParams]);
 
     const onNavigateOffset = useCallback(
         (targetOffset: number) => {
@@ -182,10 +164,9 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
             }
             params.delete("from");
             params.delete("to");
-            const qs = params.toString();
-            router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+            navigate(params);
         },
-        [pathname, router, searchParams]
+        [navigate, searchParams]
     );
 
     const onPrevHorizon = useCallback(
@@ -200,13 +181,12 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
                 params.set("from", format(newFrom, "yyyy-MM-dd"));
                 params.set("to", format(newTo, "yyyy-MM-dd"));
                 params.delete("offset");
-                const qs = params.toString();
-                router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+                navigate(params);
             } else {
                 onNavigateOffset(horizon.prevOffset);
             }
         },
-        [filters.from, filters.to, onNavigateOffset, pathname, router, searchParams]
+        [filters.from, filters.to, onNavigateOffset, navigate, searchParams]
     );
 
     const onNextHorizon = useCallback(
@@ -221,26 +201,23 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
                 params.set("from", format(newFrom, "yyyy-MM-dd"));
                 params.set("to", format(newTo, "yyyy-MM-dd"));
                 params.delete("offset");
-                const qs = params.toString();
-                router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+                navigate(params);
             } else {
                 onNavigateOffset(horizon.nextOffset);
             }
         },
-        [filters.from, filters.to, onNavigateOffset, pathname, router, searchParams]
+        [filters.from, filters.to, onNavigateOffset, navigate, searchParams]
     );
 
     const clearFilters = useCallback(() => {
         const params = new URLSearchParams(searchParams.toString());
-        params.delete("q");
         params.delete("status");
         params.delete("includeProjected");
         params.delete("from");
         params.delete("to");
 
-        const qs = params.toString();
-        router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-    }, [pathname, router, searchParams]);
+        navigate(params);
+    }, [navigate, searchParams]);
 
     const activeFilterBadges = useMemo<
         FilterBadgeOption<RecurrenceCycleFilterBadgeKey>[]
@@ -251,7 +228,7 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
             badges.push({
                 key: "period",
                 icon: Calendar,
-                label: `${formatDate(filters.from)} – ${formatDate(filters.to)}`,
+                label: `${formatCivilDate(filters.from)} – ${formatCivilDate(filters.to)}`,
                 onRemove: onResetDateRange,
             });
         }
@@ -290,5 +267,6 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
         onPrevHorizon,
         onNextHorizon,
         clearFilters,
+        isPending,
     };
 }

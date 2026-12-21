@@ -1,51 +1,37 @@
 "use client";
 
-import * as React from "react";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/components/entity-drawer";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
-import {
-    formatRecurrenceDue,
-    formatRecurrenceFrequency,
-} from "@/domain/recurrences/ui/themes/recurrence";
-import {
-    RECURRENCE_LIST_ACTIONS,
-    type RecurrenceActionContext,
-    type RecurrenceItemAction,
-} from "@/modules/recurrences/ui/menu-actions";
 import { RecurrenceAvatar } from "@/domain/recurrences/ui/components/recurrence-avatar";
 import { RecurrenceStatusPill } from "@/domain/recurrences/ui/components/recurrence-status-badge";
+import { formatRecurrenceDue, formatRecurrenceFrequency } from "@/domain/recurrences/ui/themes/recurrence";
+import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import type { ActionInput } from "@/types/actions.types";
 
-export interface RecurrenceActionsDrawerProps {
-    recurrence?: RecurrenceSummary | null;
-    context?: RecurrenceActionContext;
-    actions?: RecurrenceItemAction[];
-    open?: boolean;
-    onOpenChange?: (open: boolean) => void;
-    trigger?: React.ReactElement | null;
+interface Props<TContext> {
+    /** `null`: gaveta fechada, sem item. */
+    recurrence: RecurrenceSummary | null;
+    onClose: () => void;
+    actions: ActionInput<TContext>;
+    context: TContext | undefined;
 }
 
-/** Receita em verde, despesa em vermelho; inativa sem destaque. */
-export function recurrenceValueTone(recurrence: RecurrenceSummary): DrawerHeaderValueTone {
-    if (!recurrence.isActive) return "muted";
-    return recurrence.direction === "CREDIT" ? "success" : "danger";
+/** Receita em verde, despesa em vermelho; inativa ou arquivada sem destaque. */
+function valueTone({ isActive, isArchived, direction }: RecurrenceSummary): DrawerHeaderValueTone {
+    if (!isActive || isArchived) return "muted";
+    return direction === "CREDIT" ? "success" : "danger";
 }
 
-export function RecurrenceActionsDrawer({
-    recurrence,
-    context,
-    actions = RECURRENCE_LIST_ACTIONS,
-    open,
-    onOpenChange,
-    trigger = null,
-}: RecurrenceActionsDrawerProps) {
-    const itemContext = React.useMemo(
-        () => (recurrence && context ? { ...context, item: recurrence } : undefined),
-        [recurrence, context]
-    );
-
+export function RecurrenceDrawer<TContext>({ recurrence, onClose, actions, context }: Props<TContext>) {
     return (
-        <EntityDrawer open={open} onOpenChange={onOpenChange} trigger={trigger}>
+        <EntityDrawer
+            open={recurrence !== null}
+            onOpenChange={(open) => {
+                if (!open) onClose();
+            }}
+            trigger={null}
+        >
             {recurrence && (
                 <>
                     <DrawerHeader>
@@ -53,7 +39,7 @@ export function RecurrenceActionsDrawer({
                             <RecurrenceAvatar item={recurrence} size="xl" />
                         </DrawerHeader.Leading>
                         <DrawerHeader.Title>{recurrence.name}</DrawerHeader.Title>
-                        <DrawerHeader.Value tone={recurrenceValueTone(recurrence)}>
+                        <DrawerHeader.Value tone={valueTone(recurrence)}>
                             {formatMoney(recurrence.currentAmount)}
                         </DrawerHeader.Value>
                         <DrawerHeader.Meta>
@@ -61,7 +47,11 @@ export function RecurrenceActionsDrawer({
                                 {formatRecurrenceFrequency(recurrence)} · {formatRecurrenceDue(recurrence)}
                             </DrawerHeader.Context>
                             <DrawerHeader.Badge>
-                                <RecurrenceStatusPill item={recurrence} />
+                                {recurrence.isArchived ? (
+                                    <ArchivedBadge feminine size="sm" />
+                                ) : (
+                                    <RecurrenceStatusPill item={recurrence} />
+                                )}
                             </DrawerHeader.Badge>
                         </DrawerHeader.Meta>
                     </DrawerHeader>
@@ -69,7 +59,7 @@ export function RecurrenceActionsDrawer({
                     <EntityDrawer.Details>
                         <EntityDrawer.Detail label="Frequência">{formatRecurrenceFrequency(recurrence)}</EntityDrawer.Detail>
                         <EntityDrawer.Detail label="Vencimento">{formatRecurrenceDue(recurrence)}</EntityDrawer.Detail>
-                        {recurrence.nextDueDate && (
+                        {recurrence.nextDueDate && !recurrence.isArchived && (
                             <EntityDrawer.Detail label="Próximo vencimento">
                                 {formatCivilDate(recurrence.nextDueDate)}
                             </EntityDrawer.Detail>
@@ -82,11 +72,8 @@ export function RecurrenceActionsDrawer({
                     </EntityDrawer.Details>
                 </>
             )}
-            <EntityDrawer.Actions actions={actions} context={itemContext} />
-            <EntityDrawer.DangerActions actions={actions} context={itemContext} />
+            <EntityDrawer.Actions actions={actions} context={context} />
+            <EntityDrawer.DangerActions actions={actions} context={context} />
         </EntityDrawer>
     );
 }
-
-export default RecurrenceActionsDrawer;
-export * from "@/modules/recurrences/ui/menu-actions";

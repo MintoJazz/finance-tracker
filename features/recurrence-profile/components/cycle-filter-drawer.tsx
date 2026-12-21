@@ -20,7 +20,7 @@ import {
 import type {
     RecurrenceCycleFilters,
     RecurrenceCycleStatusFilter,
-} from "@/modules/recurrences/models/schemas/recurrence-cycle-filters.schema";
+} from "@/features/recurrence-profile/schemas/recurrence-profile-search-params.schema";
 
 export interface RecurrenceCycleFilterDrawerProps {
     open: boolean;
@@ -154,5 +154,3 @@ export function RecurrenceCycleFilterDrawer({
         </Drawer>
     );
 }
-
-export default RecurrenceCycleFilterDrawer;

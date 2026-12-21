@@ -37,7 +37,7 @@ Itens recebidos de outros trabalhos porque tocam `operations`. Regras e formato 
 - **Por que toca `operations`:** é usado só pelo assistente hoje.
 - **Contexto:** candidato a `components/` global se for genérico de verdade. Só sai de `operations` antes do redesenho se outra tela precisar dele.
 - **Relação com as perguntas:** Q-07.
-- **Status:** aguardando.
+- **Status:** resolvido (21/12/2026, migração de `recurrences`): a base foi para `components/entity-picker`; os pickers de categoria e subcategoria, para `domain/categories/ui`; o de conta segue em `operations`, que só mudou os imports.
 
 ## OPS-004. Leituras de conta e factory legada
 

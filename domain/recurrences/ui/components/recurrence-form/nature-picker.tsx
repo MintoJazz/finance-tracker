@@ -3,9 +3,11 @@
 import * as React from "react";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
+import type {
+    RecurrenceBaseValues,
+} from "@/domain/recurrences/models/recurrence-form.schema";
 
-type Direction = RecurrenceFormValues["direction"];
+type Direction = RecurrenceBaseValues["direction"];
 
 const OPTIONS: {
     value: Direction;

@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,9 +9,7 @@ import {
   useWizard,
 } from "@/components/wizard";
 import { cn } from "@/lib/utils";
-import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import { buildRecurrenceDesktopSteps, buildRecurrenceEditDesktopSteps } from "@/features/create-recurrence/components/steps";
-import type { RecurrenceWizardProps } from "@/modules/recurrences/ui/components/recurrence-wizard/types";
+import type { RecurrenceWizardProps } from "./types";
 
 function RecurrenceDialogFooter({
   onClose,
@@ -38,40 +35,28 @@ function RecurrenceDialogFooter({
   );
 }
 
-/**
- * Wizard desktop (dentro de um Dialog): começa com um único passo e ganha
- * os passos "Nova categoria"/"Nova subcategoria" quando o usuário escolhe criar.
- */
-export function RecurrenceDialogWizard({
-  options,
-  initialData,
-  onSubmit,
-  onClose,
-  submitText = "Criar recorrência",
-  variant = "create",
-  className,
-}: RecurrenceWizardProps) {
-  const steps = React.useMemo(
-    () =>
-      variant === "edit"
-        ? buildRecurrenceEditDesktopSteps(options)
-        : buildRecurrenceDesktopSteps(options),
-    [options, variant]
-  );
-
-  return (
-    <Wizard<RecurrenceFormValues>
-      steps={steps}
-      initialData={initialData}
-      onComplete={onSubmit}
-      onClose={onClose}
-      pruneInactive={true}
-      className={cn("flex min-h-0 flex-1 flex-col", className)}
-    >
-      <WizardDialogLayout
-        hideProgressWhenSingle
-        footer={<RecurrenceDialogFooter onClose={onClose} submitText={submitText} />}
-      />
-    </Wizard>
-  );
+/** Wizard desktop (dentro de um Dialog): passos opcionais aparecem conforme o preenchimento. */
+export function RecurrenceDialogWizard<TValues extends object>({
+    steps,
+    initialData,
+    onSubmit,
+    onClose,
+    submitText,
+    className,
+}: RecurrenceWizardProps<TValues> & { submitText: string }) {
+    return (
+        <Wizard<TValues>
+            steps={steps}
+            initialData={initialData}
+            onComplete={onSubmit}
+            onClose={onClose}
+            pruneInactive={true}
+            className={cn("flex min-h-0 flex-1 flex-col", className)}
+        >
+            <WizardDialogLayout
+                hideProgressWhenSingle
+                footer={<RecurrenceDialogFooter onClose={onClose} submitText={submitText} />}
+            />
+        </Wizard>
+    );
 }

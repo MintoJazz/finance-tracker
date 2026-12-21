@@ -3,7 +3,9 @@ import { ArchivedSheet } from "@/components/archived/archived-sheet";
 import { ErrorView } from "@/components/error-view";
 import { listArchivedRecurrences } from "@/features/archived-recurrences/factory";
 import { getSession } from "@/lib/server/session";
-import { ArchivedRecurrencesList } from "@/modules/recurrences/ui/components/archived-recurrences-list";
+import { ArchivedRecurrencesConfig } from "@/features/archived-recurrences/view";
+import { ViewContainer } from "@/components/adaptive";
+import { getDeviceViewport } from "@/lib/device";
 
 export default async function ArchivedRecurrencesModal() {
     const session = await getSession();
@@ -19,12 +21,13 @@ export default async function ArchivedRecurrencesModal() {
         );
     }
 
+    const initialViewport = await getDeviceViewport();
     return (
         <ArchivedSheet
             title="Recorrências Arquivadas"
             description="Gerencie e recupere suas recorrências arquivadas."
         >
-            <ArchivedRecurrencesList initialItems={result.data} />
+            <ViewContainer initialViewport={initialViewport} data={result.data} {...ArchivedRecurrencesConfig} />
         </ArchivedSheet>
     );
 }

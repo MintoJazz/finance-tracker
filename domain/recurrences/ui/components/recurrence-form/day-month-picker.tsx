@@ -2,11 +2,10 @@
 
 import * as React from "react";
 import { CalendarIcon } from "lucide-react";
-import { ptBR } from "date-fns/locale";
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CALENDAR_LOCALE, formatDayMonth } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
 /** Ano bissexto só como referência, para permitir 29/02. Nunca é exibido nem salvo. */
@@ -49,16 +48,14 @@ export function RecurrenceDayMonthPicker({
                 }
             >
                 <span>
-                    {selected
-                        ? format(selected, "d 'de' MMMM", { locale: ptBR })
-                        : placeholder}
+                    {day && month ? formatDayMonth(day, month) : placeholder}
                 </span>
                 <CalendarIcon className="size-4 text-muted-foreground" />
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
                     mode="single"
-                    locale={ptBR}
+                    locale={CALENDAR_LOCALE}
                     selected={selected}
                     defaultMonth={selected ?? new Date(REF_YEAR, new Date().getMonth(), 1)}
                     startMonth={new Date(REF_YEAR, 0)}

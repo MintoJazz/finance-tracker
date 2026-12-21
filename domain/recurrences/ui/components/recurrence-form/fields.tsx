@@ -8,21 +8,20 @@ import type {
     FormFieldItem,
     FormFieldRow,
 } from "@/types/form.types";
-import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import {
-    fromDateString,
-    toDateString,
-} from "@/modules/recurrences/ui/utils/recurrence-form.utils";
+import type {
+    RecurrenceBaseValues,
+} from "@/domain/recurrences/models/recurrence-form.schema";
+import { fromDateString, toDateString } from "@/lib/civil-date";
 import { RecurrenceDayMonthPicker } from "@/domain/recurrences/ui/components/recurrence-form/day-month-picker";
 import { RecurrenceFrequencyPills } from "@/domain/recurrences/ui/components/recurrence-form/frequency-pills";
 import { RecurrenceFrequencySelect } from "@/domain/recurrences/ui/components/recurrence-form/frequency-select";
 import { RecurrenceNaturePicker } from "@/domain/recurrences/ui/components/recurrence-form/nature-picker";
 import { RecurrenceWeekdayPicker } from "@/domain/recurrences/ui/components/recurrence-form/weekday-picker";
 
-type Direction = RecurrenceFormValues["direction"];
-type Frequency = RecurrenceFormValues["frequency"];
-type Item = FormFieldItem<RecurrenceFormValues>;
-type Row = FormFieldRow<RecurrenceFormValues>;
+type Direction = RecurrenceBaseValues["direction"];
+type Frequency = RecurrenceBaseValues["frequency"];
+type Item = FormFieldItem<RecurrenceBaseValues>;
+type Row = FormFieldRow<RecurrenceBaseValues>;
 
 const MONEY_INPUT_CLASS =
     "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 font-mono text-base tabular-nums shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
@@ -121,10 +120,10 @@ function DayNumberInput({
 }
 
 const isFreq =
-    (...freqs: RecurrenceFormValues["frequency"][]) =>
-    (values: RecurrenceFormValues) =>
+    (...freqs: RecurrenceBaseValues["frequency"][]) =>
+    (values: RecurrenceBaseValues) =>
         !freqs.includes(values.frequency);
-const noClosing = (values: RecurrenceFormValues) =>
+const noClosing = (values: RecurrenceBaseValues) =>
     !values.hasCustomClosingDate;
 
 const customClosingField: Item = {
@@ -214,7 +213,7 @@ const yearlyRow: Row = {
     ],
 };
 
-export const deadlineFields: FormField<RecurrenceFormValues>[] = [
+export const deadlineFields: FormField<RecurrenceBaseValues>[] = [
     customClosingField,
     monthlyRow,
     ...weeklyFields,
@@ -229,7 +228,7 @@ function YearlyDueControl({
     month?: number | null;
     onChange: (v: number) => void;
 }) {
-    const { watch, setValue } = useFormContext<RecurrenceFormValues>();
+    const { watch, setValue } = useFormContext<RecurrenceBaseValues>();
     return (
         <RecurrenceDayMonthPicker
             day={watch("dueDay")}
@@ -250,7 +249,7 @@ function YearlyClosingControl({
     month?: number | null;
     onChange: (v: number) => void;
 }) {
-    const { watch, setValue } = useFormContext<RecurrenceFormValues>();
+    const { watch, setValue } = useFormContext<RecurrenceBaseValues>();
     return (
         <RecurrenceDayMonthPicker
             day={watch("closingDay")}

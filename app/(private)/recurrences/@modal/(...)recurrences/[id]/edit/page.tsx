@@ -38,7 +38,7 @@ export default async function EditRecurrenceModalPage(props: Props) {
         <ViewContainer
             initialViewport={initialViewport}
             data={{
-                balanceId: id,
+                id,
                 name: recurrence.name,
                 categoryId: recurrence.category?.parentId ?? null,
                 subcategoryId: recurrence.category?.id ?? null,
