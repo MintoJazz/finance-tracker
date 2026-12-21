@@ -1,16 +1,218 @@
 # Migração: `recurrences`
 
-- **Status:** não iniciado
+- **Status:** em andamento (etapa 1 aprovada)
 - **Ordem:** 7
 - **Depende de:** `agreements` e `categories`; `space` e `auth` (legados, até o fim); UI: `entity-picker` de `operations`
 
-## Destino previsto
+## Mapa de destino
 
-- A mapear na etapa 1.
+### Árvore atual (155 arquivos, ~12,3k linhas)
+
+```
+modules/recurrences/
+├── application/
+│   ├── interfaces/          4 (repository, queries, cycle-list-queries, uow)
+│   ├── policies/            recurrence.policy.ts
+│   ├── services/            recurrence-schedule.calculator(+spec)
+│   └── use-cases/           11 use cases + 7 specs
+├── infra/
+│   ├── factories/           recurrence.factory.ts
+│   ├── mappers/             recurrence, recurrence-write, recurrence-cycle-item (+2 specs)
+│   ├── mock/                recurrences.mock, recurrence-cycles.mock
+│   ├── repositories/        repository, queries(+spec), cycle-list queries
+│   └── uow/                 recurrence-prisma.uow.ts
+├── models/schemas/          item, details, form(+spec), edit, adjustment, status, cycle-filters, form-options
+└── ui/
+    ├── actions/             11
+    ├── components/
+    │   ├── recurrence-{table,list,filter,cycle-filter,form,wizard}/
+    │   ├── recurrence-{profile-card,actions-drawer}/, archived-recurrences-list/
+    │   └── recurrence-avatar, recurrence-status-badge
+    ├── hooks/               filters, cycle-filters, status-actions, classification-patch
+    ├── menu-actions/, themes/, utils/
+    └── views/               overview, profile, create, edit, adjust-amount, adjust-deadlines, archive, restore
+
+app/(private)/recurrences/
+├── layout.tsx, page.tsx, archived/, create/
+├── [id]/{layout,page}.tsx, [id]/{edit,adjust-amount,adjust-deadlines}/
+└── @modal/{default, (.)archived, (.)create, (...)recurrences/[id]/{edit,adjust-*}}
+```
+
+### Árvore nova
+
+```
+domain/recurrences/
+├── models/        recurrence.schema.ts (Summary, Details, Filters) · recurrence-form.schema.ts (campos base + refineDeadlines)
+├── core/          recurrence-schedule.ts · recurrence-status.ts · recurrence-errors.ts (+specs)
+├── infra/         instances.ts · mappers/{recurrence,recurrence-write}.mapper.ts
+│                  repositories/{recurrence-prisma.repository,recurrence-prisma.queries}.ts
+└── ui/
+    ├── blocks/    recurrence-mobile-list.tsx · recurrence-drawer.tsx · recurrence-wizard/ (casca dialog+drawer, recebe steps)
+    ├── components/ recurrence-avatar · recurrence-row · recurrence-status-badge
+    │              recurrence-form/ (fields + nature, frequency-pills, frequency-select, day-month, weekday)
+    ├── themes/    recurrence.ts
+    └── messages.ts
+
+domain/categories/   (somado ao que já existe)
+├── models/        CategoryOptions (ex-RecurrenceCategoryOptions)
+├── core/          describe-classification.ts
+└── ui/blocks/category-classification/  fields · controls · steps · new-entity-steps · entity-combobox ·
+                                        appearance-fields · use-classification-patch
+
+components/entity-picker/   index.tsx + types.ts (sai de operations)
+
+features/
+├── recurrences-overview/    factory · use-cases/list-recurrences · actions/list-recurrences · schemas/
+│                            view/{index,types,desktop/{hook,index},mobile/{hook,index}}
+│                            blocks/recurrence-list/{desktop,mobile,types} · components/ · hooks/ · commands/
+├── recurrence-profile/      factory · use-cases/{get-recurrence-details,get-recurrence-cycles,
+│                            resolve-cycle-horizon,to-recurrence-cycle-item} · schemas/search-params
+│                            view/{index,types,desktop,mobile} · blocks/{profile-card,cycles}/{desktop,mobile,types}
+│                            components/ · hooks/ · commands/
+├── archived-recurrences/    factory · use-cases/list-archived-recurrences
+│                            view/{index,types,desktop,mobile} · components/ · hooks/ · commands/
+├── create-recurrence/       factory · use-cases/{create-recurrence,get-form-options} · actions/ · schemas/
+│                            view/{index,types,desktop,mobile} · components/steps/ · hooks/
+├── update-recurrence/       factory · use-cases/{update-recurrence,get-recurrence,get-form-options} · actions/
+│                            schemas/ · view/ · components/steps.ts · hooks/
+├── adjust-recurrence-amount/     factory · use-cases/{adjust,get-recurrence} · actions/ · schemas/ · view/ · hooks/
+├── adjust-recurrence-deadlines/  idem + components/fields.tsx
+├── archive-recurrence/      factory · use-cases/ · actions/ · schemas/
+├── restore-recurrence/      idem
+└── set-recurrence-active/   idem
+
+app/(private)/recurrences/   mesmas rotas, chamando factories; sai só [id]/layout.tsx
+modules/recurrences/         apagado
+```
+
+### Classificação das features
+| Tipo | Features |
+| --- | --- |
+| Tela | `recurrences-overview`, `recurrence-profile`, `archived-recurrences` (página e modal, mesma view) |
+| Formulário (`@modal`) | `create-recurrence`, `update-recurrence` (rota `/edit`), `adjust-recurrence-amount`, `adjust-recurrence-deadlines` |
+| Só confirmação / sem UI (`DEC-015`) | `archive-recurrence`, `restore-recurrence`, `set-recurrence-active` |
+| Capacidade | nenhuma: as leituras repetidas são consulta + acesso (`DIR-APP-006`) |
+
+### Arquivo por arquivo
+| Origem (`modules/recurrences/…`) | Destino |
+| --- | --- |
+| `application/interfaces/*`, `infra/uow/*` | apagar (`Deps` locais, `runInTransaction` + `bind*Repository`) |
+| `application/policies/recurrence.policy` | `domain/recurrences/core/recurrence-errors` (sobre `lib/domain-error`) |
+| `application/services/…schedule.calculator` | `domain/recurrences/core/recurrence-schedule` |
+| use cases `get-context-recurrences` | `list-recurrences` + `list-archived-recurrences` |
+| use case `get-recurrence-profile` | `recurrence-profile` (e `get-recurrence` nas features de formulário) |
+| demais use cases | a feature de mesmo nome, em `make*` |
+| `infra/factories/recurrence.factory` | uma `factory.ts` por feature |
+| `infra/mappers/recurrence{,-write}.mapper`, `repositories/recurrence-prisma.*` | `domain/recurrences/infra/` |
+| `infra/mappers/recurrence-cycle-item.mapper` | `features/recurrence-profile/use-cases/to-recurrence-cycle-item` |
+| `repositories/recurrence-cycle-list-prisma.queries` | apagar (repasse; a factory injeta `cycleQueries`) |
+| `infra/mock/*` | apagar (`filterRecurrences` vira consulta no servidor) |
+| `models/item`, `details`, `status` (tipos) | `domain/recurrences/models`; schemas de ação → `features/*/schemas` |
+| `models/form` | base e prazos → domain; composição com classificação → `create-recurrence/schemas` |
+| `models/edit`, `adjustment`, `cycle-filters` | `features/{update,adjust-*,recurrence-profile}/schemas` |
+| `models/form-options` | `domain/categories/models` |
+| `ui/actions/{create,update,archive,restore,set-active,adjust-*}` | `features/<op>/actions` |
+| `ui/actions/{get-recurrences,get-profile,get-cycles,get-form-options}` | apagar (pages chamam a factory); entra `list-recurrences` para a rolagem infinita |
+| `ui/components/recurrence-table/` | `recurrences-overview/components/recurrence-table/` |
+| `ui/components/recurrence-filter/` | `recurrences-overview/components/` |
+| `recurrence-list/`, `actions-drawer/` | `domain/recurrences/ui/blocks/` e `components/recurrence-row` |
+| `archived-recurrences-list/` | apagar (usa a lista do domain) |
+| `recurrence-profile-card`, `recurrence-cycle-filter/` | `recurrence-profile/components/` |
+| `recurrence-form/` | prazos/nome/natureza → `domain/recurrences/ui`; classificação → `domain/categories/ui` |
+| `recurrence-wizard/` | casca → domain; steps de criar/editar → cada feature; classificação/nova entidade → `domain/categories/ui` |
+| `views/archive-*`, `restore-*` | apagar (`components/confirm-dialog`) |
+| `views/adjust-*` | `features/adjust-recurrence-*/view` sobre `domain/agreements/ui` |
+| `utils/classification` | `domain/categories/core` |
+| `utils/form` | prazos → `domain/recurrences/core`; defaults → feature dona |
+| `menu-actions/` | `commands/` de cada tela |
+| `hooks/` | `features/*/hooks` (classification-patch → `domain/categories/ui`) |
+
+### Árvore de UI por tela
+
+**`recurrences-overview`**
+- `view/`: compõe `RecurrenceListBlock` + `ConfirmDialog` (arquivar) + `useGlobalActions`.
+- `blocks/recurrence-list` (seção com interação): desktop = busca, badges, tabela, modal de filtros; mobile = busca, badges, `RecurrenceMobileList` (linha + gaveta), rodapé de carregamento, gaveta de filtros. Estado: filtros abertos (item aberto fica no block do domain).
+- `components/` (só props): `recurrence-table/{index,columns,empty}`, `search-bar`, `filter-fields`, `filter-modal`, `filter-drawer`, `load-more-footer`.
+- hooks: base `use-recurrences-overview` (URL, comandos, confirmação, ativar/desativar); delta desktop (paginação) e mobile (rolagem infinita). Fatias: `list`, `commandContext`, `archiveContext`.
+
+**`recurrence-profile`**
+- `view/`: desktop = grade com `CyclesBlock` e `ProfileCardBlock`; mobile = `ProfileCardBlock` + `CyclesBlock`; diálogos arquivar/restaurar + `useGlobalActions`.
+- `blocks/profile-card` (interação: ocultar valor): card; no desktop, também o filtro lateral de ciclos.
+- `blocks/cycles` (interação: horizonte, item aberto, gaveta de filtros): desktop = `HorizonNavigatorDesktop`, badges, `CycleTable`; mobile = navegador, badges, `CycleList`, `CycleItemActionsDrawer`, gaveta de filtros.
+- `components/`: `recurrence-profile-card`, `cycle-filter-sidebar`, `cycle-filter-drawer`, `profile-skeleton` (novo, `DIR-FE-012`).
+- hooks: só `use-recurrence-profile` + `use-cycle-filters` (sem delta). Fatias: `profile`, `cycles`, `commandContext`, `archiveContext`, `restoreContext`.
+- Muda o fluxo de dados: saem os dois hooks que rebuscam no cliente. A URL dirige o servidor (`useTransition`), como nas telas migradas.
+
+**`archived-recurrences`**
+- `view/`: `RecurrenceMobileList` nos dois viewports (como `archived-wallets`) + `ConfirmDialog` (restaurar). Sem block próprio.
+- `components/empty-archived-recurrences`; hook `use-archived-recurrences`. Fatias: `list`, `restoreContext`.
+
+**Formulários** (`view/` + hook em `hooks/`, sem delta)
+- `create`/`update`: `view/` põe `Dialog`/`Drawer` com `RecurrenceWizard` (domain) e os steps da feature.
+- `adjust-*`: `AdjustFormDialog`/`Drawer` de `domain/agreements/ui`, como `adjust-card-*`.
+
+### Peças promovidas e comparação entre features
+| Par | Destino |
+| --- | --- |
+| lista overview × arquivados | `domain/recurrences/ui/blocks/recurrence-mobile-list` |
+| wizard criar × editar | casca no domain, steps por feature, sem prop `variant` (`DEC-026`) |
+| prazos criar × ajustar prazos | `domain/recurrences/ui/components/recurrence-form` |
+| classificação recorrências × `installments` | `domain/categories/ui` |
+| confirmação arquivar (overview, perfil) e restaurar (perfil, arquivados) | `ui/messages.ts` + diálogo genérico |
+| comandos da lista × do perfil | ficam separados: ações e contexto diferentes |
+
+### Regras puras
+- `domain/recurrences/core`: agenda (`resolveIsActive`, próximo vencimento), situação, descrição e defaults de prazos.
+- `domain/categories/core`: `describeClassification`.
+- Do use case de ciclos (~240 linhas) sai `resolve-cycle-horizon`, puro e com spec. Fica na feature, porque usa `CycleHorizonCalculator` de `cycles` e um domínio não importa valor de outro.
+
+### Arestas
+- **Usa:** `agreements` (domain base), `categories`, `cycles`, `movements` (domain, ligados na factory); `space` por `findSpaceAccess`; `auth` legado como nas features já migradas.
+- **Consumidor:** só `modules/installments` (campos, steps e descrição de classificação, `CategoryOptions`); troca de import para `domain/categories`. `header`, `sidebar` e `account-link` usam só URLs.
+- **Aresta nova na allowlist:** nenhuma prevista.
+
+### Dados de outro domínio (`DIR-ARQ-024`)
+| Valor | Dono | Onde é lido | Onde é ligado | Entra na consulta? |
+| --- | --- | --- | --- | --- |
+| Em atraso | `movements` | `domain/movements/infra` (`findOverdueBalanceIds`, hoje SQL em recurrences) | `recurrences-overview` e `recurrence-profile` | **sim**: filtro `ACTIVE`/`OVERDUE` → decisão D1 |
+| Ciclos (previsto, pago, restante) | `cycles` | `cycleQueries` | `recurrence-profile` | não |
+| Categoria (`SubcategoryOption`) | `categories` | join do próprio resumo; `toSubcategoryOption` injetado | factories de leitura | não (busca por nome já é join) |
+| Opções de categoria | `categories` | `categoryQueries` | `create-` e `update-recurrence` | não |
+| Valor e prazo vigentes | `agreements` | relação `agreement` + `core` (domínio base) | — | não |
+
+### Seed
+- Novo `recurrence-fixtures` (`test`, `dev`): ativa, em atraso, inativa, futura, `ONCE` (excluída), arquivada, a receber, semanal/mensal/anual e outro contexto (isolamento).
+- `agreement-edge-cases` (já cobre semanal, arquivada, reajuste agendado) ganha: em atraso, ciclo parcial e pago, encerrada, mais de 10 itens (paginação) e um usuário sem recorrências (vazio).
+
+### Dívida legada por etapa
+| Etapa | Itens |
+| --- | --- |
+| 2 | `ARQ-008/009` (specs de caracterização, sem `return` precoce), isolamento entre contextos |
+| 3 | `ARQ-001`, `ARQ-002`, `ARQ-012`; `date-fns` direto (`FE-017`) no que for para o domain |
+| 4 | `ARQ-005`, `006`; herdados de `agreements` (ajustes em `make*`, datas civis) |
+| 5 | `ARQ-007`, `FE-001`, `002`, `003`, `008`, `009` |
+| 6 | `FE-004`, `005`, `006`, `007`, `011`, `012`, `014`, `015`, `017`, `020`, `023` |
+| 7 | `ARQ-014` fecha como está: `update-recurrence` é uma intenção só (renomear/reclassificar) |
+
+### Preparação para `operations` (`DEC-023`)
+- `operations` não usa `recurrences`. O único ajuste lá é o import do `EntityPicker` (D2) e é mecânico.
+- A escrita roda em transação alheia: `bindRecurrenceRepository(tx)`.
+- Escolha e formulário já ficam em `domain/*/ui` só por props; a busca de ícones entra por prop.
+- Inbox: fechar `OPS-003` se D2 for aprovada; registrar o ajuste de import.
+
+### Dúvidas (propostas aprovadas com o mapa, 21/12/2026)
+
+A D1 vira `DEC-028` em `decisions.md` na etapa 3.
+- **D1. "Em atraso" filtrado no banco.** Proposta (vira `DEC-028`): `movements` expõe os ids em atraso do contexto; a consulta de recorrências aplica `id in/notIn` antes de paginar. O dono do razão não muda e a paginação vai para o servidor. Alternativa: `domain/recurrences/infra` lê o razão direto, ampliando a exceção da `DEC-019`.
+- **D2. `EntityPicker`.** Já é usado por `operations`, `installments` e pela classificação de recorrências. Proposta: subir a base para `components/entity-picker` (trocando as classes de badge importadas de `cycles` por um mapa global). Os pickers de categoria/conta ficam em `operations`. Alternativa: aresta `domain/categories/ui` → `modules/operations` na allowlist.
+- **D3. `category: SubcategoryOption` no resumo.** O schema atual importa valor de outro domínio, o que a `DIR-ARQ-018` proíbe. Proposta: `z.custom<SubcategoryOption>()` com `import type`. Pelo mesmo motivo, a composição dos campos de classificação fica nos `schemas/` das features.
+- **D4. Seção "Regra de baixa" do backlog** (cartão padrão, projeção no cartão). Proposta: fica fora, porque é funcionalidade nova; vira tarefa própria depois.
+- **D5. Recorrência com `endsAt` some da listagem** (a consulta exige `endsAt: null`, inclusive para o filtro "Inativas"). Proposta: preservar o comportamento e registrar no backlog.
+- **D6. Arquivados mudam de visual** (exigido por `FE-023`/`DEC-016`): a linha passa a mostrar avatar e valor, e restaurar vai para a gaveta com confirmação.
 
 ## Pipeline
 
-- [ ] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
+- [x] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
 - [ ] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
 - [ ] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [ ] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
