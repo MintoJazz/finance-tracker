@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import type { AccountLink, AccountType } from "@/types/account-link.types";
-import { resolveLinkHref } from "./account-link";
+import { isLinkCard, resolveLinkHref } from "./account-link";
 import { resolveLinksMeta } from "./statement-item";
 
 const link = (type: AccountType, label = "Relação", period: AccountLink["period"] = null): AccountLink => ({
@@ -25,6 +25,14 @@ describe("resolveLinkHref", () => {
 
     it("parcelamento abre o perfil", () => {
         assert.equal(resolveLinkHref(link("INSTALLMENT")), "/installments/7");
+    });
+});
+
+describe("isLinkCard", () => {
+    it("categoria é cartão mesmo sem página; a reserva fica nos detalhes", () => {
+        assert.equal(isLinkCard(link("CATEGORY")), true);
+        assert.equal(isLinkCard(link("WALLET")), true);
+        assert.equal(isLinkCard(link("RESERVE")), false);
     });
 });
 

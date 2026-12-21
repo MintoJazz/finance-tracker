@@ -89,11 +89,6 @@ export function InstallmentActionsDrawer({
                                 {formatCivilDate(installment.purchaseDate)}
                             </EntityDrawer.Detail>
                         )}
-                        {installment.category && (
-                            <EntityDrawer.Detail label="Categoria">
-                                {`${installment.category.parentName} › ${installment.category.name}`}
-                            </EntityDrawer.Detail>
-                        )}
                     </EntityDrawer.Details>
 
                     <EntityDrawer.Links>
@@ -103,6 +98,13 @@ export function InstallmentActionsDrawer({
                                 label="Cartão"
                                 name={installment.card.name}
                                 href={cardHref(installment.card.id)}
+                            />
+                        )}
+                        {installment.category && (
+                            <EntityDrawer.Link
+                                media={<EntityAvatar {...installment.category} />}
+                                label="Categoria"
+                                name={`${installment.category.parentName} › ${installment.category.name}`}
                             />
                         )}
                     </EntityDrawer.Links>

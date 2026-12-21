@@ -123,19 +123,16 @@ interface EntityDrawerLinkProps {
   /** Relação, do ponto de vista do item aberto (ex.: "Carteira de origem"). */
   label: string
   name: string
-  href: string
+  /** Sem página para abrir, o vínculo é só o cartão: sem seta e sem toque. */
+  href?: string
 }
 
 /** Só desenha (DIR-FE-024): a gaveta de cada módulo decide o vínculo, o rótulo e o destino. */
 function EntityDrawerLink({ media, label, name, href }: EntityDrawerLinkProps) {
   const { close } = React.useContext(EntityDrawerContext)
-
-  return (
-    <Link
-      href={href}
-      onClick={close}
-      className="flex min-h-11 items-center gap-2.5 border-b border-border px-3 py-2 transition-colors outline-none last:border-b-0 hover:bg-muted/50 focus-visible:bg-muted/50 active:bg-muted"
-    >
+  const rowClassName = "flex min-h-11 items-center gap-2.5 border-b border-border px-3 py-2 last:border-b-0"
+  const content = (
+    <>
       {media}
       <span className="min-w-0 flex-1">
         <span className="block text-[11px] leading-tight text-muted-foreground">{label}</span>
@@ -143,7 +140,22 @@ function EntityDrawerLink({ media, label, name, href }: EntityDrawerLinkProps) {
           {name}
         </span>
       </span>
-      <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      {href && <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
+    </>
+  )
+
+  if (!href) return <div className={rowClassName}>{content}</div>
+
+  return (
+    <Link
+      href={href}
+      onClick={close}
+      className={cn(
+        rowClassName,
+        "transition-colors outline-none hover:bg-muted/50 focus-visible:bg-muted/50 active:bg-muted"
+      )}
+    >
+      {content}
     </Link>
   )
 }

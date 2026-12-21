@@ -23,8 +23,8 @@ interface Props {
  * - Legenda: situação (atrasado, quitado); sem situação, o andamento ("3 de 10")
  * - Barra: parcelas pagas
  * - Imagem/cor: ícone e cor da categoria
- * - Só no painel: pago × total da compra (resumo), origem no mês a mês, parcelas pagas, data da compra, categoria completa (pai › filha)
- * - Vínculo: cartão (em fatura)
+ * - Só no painel: pago × total da compra (resumo), origem no mês a mês, parcelas pagas, data da compra
+ * - Vínculo: cartão (em fatura) e categoria completa (pai › filha), esta sem destino
  */
 export default function InstallmentListItem({ installment, className, onSelect }: Props) {
     const { name, installmentAmount, paidInstallments, totalInstallments } = installment;

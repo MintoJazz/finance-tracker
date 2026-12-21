@@ -1,6 +1,7 @@
 "use client";
 
 import { ArchivedBadge } from "@/components/archived/archived-badge";
+import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/components/entity-drawer";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import { RecurrenceAvatar } from "@/domain/recurrences/ui/components/recurrence-avatar";
@@ -64,12 +65,17 @@ export function RecurrenceDrawer<TContext>({ recurrence, onClose, actions, conte
                                 {formatCivilDate(recurrence.nextDueDate)}
                             </EntityDrawer.Detail>
                         )}
-                        {recurrence.category && (
-                            <EntityDrawer.Detail label="Categoria">
-                                {`${recurrence.category.parentName} › ${recurrence.category.name}`}
-                            </EntityDrawer.Detail>
-                        )}
                     </EntityDrawer.Details>
+
+                    <EntityDrawer.Links>
+                        {recurrence.category && (
+                            <EntityDrawer.Link
+                                media={<EntityAvatar {...recurrence.category} />}
+                                label="Categoria"
+                                name={`${recurrence.category.parentName} › ${recurrence.category.name}`}
+                            />
+                        )}
+                    </EntityDrawer.Links>
                 </>
             )}
             <EntityDrawer.Actions actions={actions} context={context} />

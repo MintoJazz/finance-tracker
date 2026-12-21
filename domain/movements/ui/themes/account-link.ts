@@ -16,6 +16,11 @@ export function resolveLinkHref(link: AccountLink): string | null {
     return LINK_ROUTES[link.type]?.(link) ?? null;
 }
 
+/** Vira cartão em "Vínculos": o que tem página e a categoria, que fica sem destino até a tela nova. */
+export function isLinkCard(link: AccountLink): boolean {
+    return link.type === "CATEGORY" || resolveLinkHref(link) !== null;
+}
+
 /** Vínculo em uma linha de texto: "Fatura: Nubank". */
 export function resolveLinkText(link: AccountLink): string {
     return `${link.label}: ${link.target.name}`;
