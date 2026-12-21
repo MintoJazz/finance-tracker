@@ -1,6 +1,6 @@
 # Migração: `categories`
 
-- **Status:** em andamento
+- **Status:** concluído (tela desligada; o que outros módulos usam está em `domain/categories` e `features/icon-search`)
 - **Ordem:** 6
 - **Depende de:** `space` e `auth` (legados, até o fim)
 
@@ -197,7 +197,24 @@ Confirmadas em 21/12/2026: A, B e D como propostas. C mudou depois da explicaç�
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+
+## Árvore final de UI
+
+```
+domain/categories/ui/blocks/
+├── color-picker/index.tsx
+└── icon-picker/index.tsx      # recebe `searchTokens(query)` por prop
+features/icon-search/          # sem UI: factory, use case e action
+```
+
+Não nasceu feature de tela.
+
+### Validação (etapa 8)
+
+`typecheck`, `check:rules`, `npm test`, `test:integration`, `build`, `db:seed:reset`, `check:seed` e `check:db` passam. `lint` já falhava antes da migração (101 erros e 36 avisos em `cb599b7`) e termina com 98 erros e 36 avisos, sem item novo.
+
+Telas conferidas com Chrome headless sobre o build, com o usuário do seed: `/categories` em 404 e sem links (desktop e mobile); criar recorrência e parcelamento com categoria e subcategoria novas, cor e busca de ícone, e trocar a categoria de um parcelamento (desktop); criar categoria e subcategoria no assistente de operação e confirmar a operação (desktop); gaveta da recorrência, gaveta do extrato e seletores em carrossel na criação de recorrência (mobile).
 
 ## Dívida legada a fechar
 
