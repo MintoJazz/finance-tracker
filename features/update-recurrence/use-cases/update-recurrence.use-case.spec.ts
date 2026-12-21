@@ -4,7 +4,6 @@ import { makeUpdateRecurrence, type UpdateRecurrenceTx } from "./update-recurren
 
 const session = { partyId: 5, contextId: 100 };
 type Access = "ok" | "no-permission" | "not-member";
-const INTERNAL = "Ocorreu um erro interno. Tente novamente mais tarde.";
 
 const findSpaceAccess = (access: Access = "ok") => async () =>
     access === "not-member" ? null : { canViewBalances: access === "ok", canManageBalances: access === "ok" };

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { recurrenceHref } from "@/lib/routes";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
-import { archiveRecurrenceAction } from "@/modules/recurrences/ui/actions/archive-recurrence.action";
+import { archiveRecurrenceAction } from "@/features/archive-recurrence/actions/archive-recurrence.action";
 import { useRecurrenceStatusActions } from "@/modules/recurrences/ui/hooks/use-recurrence-status-actions";
 import { filterRecurrences } from "@/modules/recurrences/infra/mock/recurrences.mock";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";

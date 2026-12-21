@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { toast } from "@/components/ui/toast";
-import { setRecurrenceActiveAction } from "@/modules/recurrences/ui/actions/set-recurrence-active.action";
+import { setRecurrenceActiveAction } from "@/features/set-recurrence-active/actions/set-recurrence-active.action";
 
 /** Ativar/desativar uma recorrência (sem confirmação), com toast de retorno. */
 export function useRecurrenceStatusActions(onChanged?: () => void | Promise<void>) {

@@ -3,7 +3,6 @@ import type { AgreementContract } from "@/domain/agreements/models/agreement.sch
 import { makeAdjustRecurrenceDeadlines, type AdjustRecurrenceDeadlinesTx } from "./adjust-recurrence-deadlines.use-case";
 const session = { partyId: 5, contextId: 100 };
 type Access = "ok" | "no-permission" | "not-member";
-const INTERNAL = "Ocorreu um erro interno. Tente novamente mais tarde.";
 
 const findSpaceAccess = (access: Access = "ok") => async () =>
     access === "not-member" ? null : { canViewBalances: access === "ok", canManageBalances: access === "ok" };

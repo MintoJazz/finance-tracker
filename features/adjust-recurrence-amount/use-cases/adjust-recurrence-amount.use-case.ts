@@ -9,7 +9,7 @@ import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-
 import { failure, success, type Result } from "@/types/result.types";
 import type { Session } from "@/types/session.types";
 import type { RunInTransaction } from "@/types/transaction.types";
-import type { AdjustRecurrenceAmountInput } from "../schemas/adjust-recurrence-amount.schema";
+import type { AdjustRecurrenceAmountInput, AdjustRecurrenceAmountResult } from "../schemas/adjust-recurrence-amount.schema";
 
 export type AdjustRecurrenceAmountTx = {
     findContract: (balanceId: number, contextId: number) => Promise<AgreementContract | null>;
@@ -22,14 +22,6 @@ export type AdjustRecurrenceAmountDeps = {
     runInTransaction: RunInTransaction<AdjustRecurrenceAmountTx>;
     now?: () => Date;
 };
-
-export interface AdjustRecurrenceAmountResult {
-    id: number;
-    name: string;
-    effectiveAt: string;
-    amount: number;
-    delta: number;
-}
 
 export function makeAdjustRecurrenceAmount({ findSpaceAccess, findByIdAndContextId, runInTransaction, now = () => new Date() }: AdjustRecurrenceAmountDeps) {
     return (session: Session, { id, amount, reason, ...effective }: AdjustRecurrenceAmountInput): Promise<Result<AdjustRecurrenceAmountResult>> =>

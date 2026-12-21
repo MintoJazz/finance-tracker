@@ -9,3 +9,11 @@ export const AdjustRecurrenceAmountSchema = AmountAdjustmentBaseSchema.extend({
 }).superRefine(refineEffectiveFrom);
 
 export type AdjustRecurrenceAmountInput = z.infer<typeof AdjustRecurrenceAmountSchema>;
+
+export interface AdjustRecurrenceAmountResult {
+    id: number;
+    name: string;
+    effectiveAt: string;
+    amount: number;
+    delta: number;
+}

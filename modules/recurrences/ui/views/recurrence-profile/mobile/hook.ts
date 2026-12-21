@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { recurrenceHref } from "@/lib/routes";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confirm-action";
-import { restoreRecurrenceAction } from "@/modules/recurrences/ui/actions/restore-recurrence.action";
-import { archiveRecurrenceAction } from "@/modules/recurrences/ui/actions/archive-recurrence.action";
+import { restoreRecurrenceAction } from "@/features/restore-recurrence/actions/restore-recurrence.action";
+import { archiveRecurrenceAction } from "@/features/archive-recurrence/actions/archive-recurrence.action";
 import { useRecurrenceStatusActions } from "@/modules/recurrences/ui/hooks/use-recurrence-status-actions";
 import { useBreadcrumbLabel } from "@/components/header";
 import type {

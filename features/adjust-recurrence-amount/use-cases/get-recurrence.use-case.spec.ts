@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeGetRecurrence } from "./get-recurrence.use-case";
 const session = { partyId: 5, contextId: 100 };
 type Access = "ok" | "no-permission" | "not-member";
-const INTERNAL = "Ocorreu um erro interno. Tente novamente mais tarde.";
 
 const findSpaceAccess = (access: Access = "ok") => async () =>
     access === "not-member" ? null : { canViewBalances: access === "ok", canManageBalances: access === "ok" };

@@ -22,3 +22,9 @@ export const AdjustRecurrenceDeadlinesSchema = RecurrenceDeadlinesAdjustmentBase
 });
 
 export type AdjustRecurrenceDeadlinesInput = z.infer<typeof AdjustRecurrenceDeadlinesSchema>;
+
+export interface AdjustRecurrenceDeadlinesResult {
+    id: number;
+    name: string;
+    effectiveFrom: string;
+}

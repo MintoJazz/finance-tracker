@@ -1,20 +1,16 @@
 "use server";
 
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
+// Provisório até a etapa 6: a view legada do perfil rebusca no cliente.
+import { getRecurrence } from "@/features/recurrence-profile/factory";
+import type { RecurrenceDetails } from "@/domain/recurrences/models/recurrence.schema";
+import { getSession } from "@/lib/server/session";
 import { failure, type Result } from "@/types/result.types";
-import { RecurrenceFactory } from "../../infra/factories/recurrence.factory";
-import type { RecurrenceDetails } from "../../models/schemas/recurrence-details.schema";
 
-export async function getRecurrenceProfileAction(
-    balanceId: number
-): Promise<Result<RecurrenceDetails>> {
-    const session = await SessionHandler.getSession();
-    if (!session) {
-        return failure("Não autenticado");
-    }
+export async function getRecurrenceProfileAction(balanceId: number): Promise<Result<RecurrenceDetails>> {
+    const session = await getSession();
+    if (!session) return failure("Não autenticado");
 
-    return RecurrenceFactory.makeGetRecurrenceProfileUseCase().execute({
-        session,
-        balanceId,
-    });
+    const result = await getRecurrence(session, balanceId);
+    if (!result.success) return result;
+    return result.data ? { success: true, data: result.data } : failure("Recorrência não encontrada.");
 }

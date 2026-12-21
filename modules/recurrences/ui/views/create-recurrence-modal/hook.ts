@@ -4,7 +4,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import { createRecurrenceAction } from "@/modules/recurrences/ui/actions/create-recurrence.action";
+import { createRecurrenceAction } from "@/features/create-recurrence/actions/create-recurrence.action";
 import { getRecurrenceFormDefaults } from "@/modules/recurrences/ui/utils/recurrence-form.utils";
 import type {
     CreateRecurrenceModalInput,

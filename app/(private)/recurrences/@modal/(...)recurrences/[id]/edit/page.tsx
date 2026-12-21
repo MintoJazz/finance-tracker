@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
 import { ErrorView } from "@/components/error-view";
+import { getRecurrence, getFormOptions } from "@/features/update-recurrence/factory";
 import { getDeviceViewport } from "@/lib/device";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { getRecurrenceFormOptionsAction } from "@/modules/recurrences/ui/actions/get-recurrence-form-options.action";
-import { getRecurrenceProfileAction } from "@/modules/recurrences/ui/actions/get-recurrence-profile.action";
+import { IdParamSchema } from "@/lib/schemas/route-params.schema";
+import { getSession } from "@/lib/server/session";
 import { EditRecurrenceModalConfig } from "@/modules/recurrences/ui/views/edit-recurrence-modal";
 
 interface Props {
@@ -12,37 +12,37 @@ interface Props {
 }
 
 export default async function EditRecurrenceModalPage(props: Props) {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) redirect("/login");
 
-    const { id } = await props.params;
-    const balanceId = Number(id);
-    if (Number.isNaN(balanceId) || balanceId <= 0) notFound();
+    const params = IdParamSchema.safeParse(await props.params);
+    if (!params.success) notFound();
+    const { id } = params.data;
 
-    const [profileResult, optionsResult] = await Promise.all([
-        getRecurrenceProfileAction(balanceId),
-        getRecurrenceFormOptionsAction(),
-    ]);
-    if (!profileResult.success || !profileResult.data) notFound();
-
-    if (!optionsResult.success) {
-        console.error("[EditRecurrenceModalPage] Falha ao carregar as opções:", optionsResult.error);
-        return <ErrorView title="Erro ao carregar o formulário" error={optionsResult.error} />;
+    const result = await getRecurrence(session, id);
+    if (!result.success) {
+        console.error("[EditRecurrenceModalPage] Falha ao carregar a recorrência:", result.error);
+        return <ErrorView title="Erro ao carregar o formulário" error={result.error} />;
     }
-    const options = optionsResult.data;
+    const recurrence = result.data;
+    if (!recurrence || recurrence.isArchived) notFound();
 
-    const { name, category } = profileResult.data;
+    const options = await getFormOptions(session);
+    if (!options.success) {
+        console.error("[EditRecurrenceModalPage] Falha ao carregar as opções:", options.error);
+        return <ErrorView title="Erro ao carregar o formulário" error={options.error} />;
+    }
+
     const initialViewport = await getDeviceViewport();
-
     return (
         <ViewContainer
             initialViewport={initialViewport}
             data={{
-                balanceId,
-                name,
-                categoryId: category?.parentId ?? null,
-                subcategoryId: category?.id ?? null,
-                options,
+                balanceId: id,
+                name: recurrence.name,
+                categoryId: recurrence.category?.parentId ?? null,
+                subcategoryId: recurrence.category?.id ?? null,
+                options: options.data,
             }}
             {...EditRecurrenceModalConfig}
         />

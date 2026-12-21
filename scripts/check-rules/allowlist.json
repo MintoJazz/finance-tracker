@@ -9,8 +9,6 @@
       "modules/installments/ui/views/adjust-installment-deadlines-modal/mobile/index.tsx",
       "modules/operations/ui/components/operation-summary/summary-value.tsx",
       "modules/operations/ui/components/operation-wizard/steps/intents/card-invoice-step/card-invoice-picker.tsx",
-      "modules/recurrences/application/use-cases/get-recurrence-cycles.use-case.ts",
-      "modules/recurrences/infra/mock/recurrence-cycles.mock.ts",
       "modules/recurrences/ui/components/recurrence-wizard/steps/review.step.tsx",
       "modules/recurrences/ui/hooks/use-recurrence-cycle-filters.ts"
     ]
@@ -24,21 +22,13 @@
       "modules/installments/application/use-cases/update-installment-name.use-case.ts",
       "modules/operations/application/use-cases/execute-operation.use-case.ts",
       "modules/operations/application/use-cases/get-custody-options.use-case.ts",
-      "modules/operations/application/use-cases/get-operation-options.use-case.ts",
-      "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
-      "modules/recurrences/application/use-cases/get-recurrence-form-options.use-case.ts",
-      "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
-      "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
-      "modules/recurrences/application/use-cases/update-recurrence.use-case.ts"
+      "modules/operations/application/use-cases/get-operation-options.use-case.ts"
     ]
   },
   "DIR-ARQ-006/use-case-implicit-return": {
     "reason": "legado conhecido",
     "refs": [
       "modules/auth/application/use-cases/login.use-case.ts",
-      "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
-      "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
-      "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
       "modules/space/application/use-cases/get-acess.use-case.ts"
     ]
   },
@@ -48,9 +38,6 @@
       "modules/auth/application/use-cases/login.use-case.ts",
       "modules/auth/application/use-cases/singup.use-case.ts",
       "modules/auth/application/use-cases/update-avatar.use-case.ts",
-      "modules/recurrences/application/use-cases/archive-recurrence.use-case.ts",
-      "modules/recurrences/application/use-cases/restore-recurrence.use-case.ts",
-      "modules/recurrences/application/use-cases/set-recurrence-active.use-case.ts",
       "modules/space/application/use-cases/switch-context.use-case.ts",
       "modules/storage/application/use-cases/cleanup-stale-uploads.use-case.ts",
       "modules/storage/application/use-cases/confirm-upload.use-case.ts",
@@ -79,13 +66,7 @@
       "app/(private)/installments/@modal/(...)installments/[id]/adjust-values/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/change-card/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/edit/page.tsx",
-      "app/(private)/recurrences/@modal/(.)archived/page.tsx",
-      "app/(private)/recurrences/@modal/(.)create/page.tsx",
-      "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-amount/page.tsx",
-      "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-deadlines/page.tsx",
-      "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
-      "app/(private)/recurrences/[id]/page.tsx"
+      "app/(private)/installments/@modal/(...)installments/[id]/edit/page.tsx"
     ]
   },
   "DIR-FE-003/page-manual-params": {
@@ -96,11 +77,7 @@
       "app/(private)/installments/@modal/(...)installments/[id]/adjust-values/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/change-card/page.tsx",
       "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/edit/page.tsx",
-      "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-amount/page.tsx",
-      "app/(private)/recurrences/@modal/(...)recurrences/[id]/adjust-deadlines/page.tsx",
-      "app/(private)/recurrences/@modal/(...)recurrences/[id]/edit/page.tsx",
-      "app/(private)/recurrences/[id]/page.tsx"
+      "app/(private)/installments/@modal/(...)installments/[id]/edit/page.tsx"
     ]
   },
   "DIR-FE-004/settimeout-outside-route-modal": {
@@ -128,14 +105,7 @@
   "DIR-FE-008/action-try-catch": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/operations/ui/actions/execute-operation.action.ts",
-      "modules/recurrences/ui/actions/get-recurrence-cycles.action.ts"
-    ]
-  },
-  "DIR-FE-008/action-parse": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/recurrences/ui/actions/get-recurrence-cycles.action.ts"
+      "modules/operations/ui/actions/execute-operation.action.ts"
     ]
   },
   "DIR-FE-008/action-error-message": {
@@ -153,14 +123,7 @@
       "modules/installments/ui/actions/change-installment-category.action.ts",
       "modules/installments/ui/actions/create-installment.action.ts",
       "modules/installments/ui/actions/update-installment-name.action.ts",
-      "modules/operations/ui/actions/execute-operation.action.ts",
-      "modules/recurrences/ui/actions/adjust-recurrence-amount.action.ts",
-      "modules/recurrences/ui/actions/adjust-recurrence-deadlines.action.ts",
-      "modules/recurrences/ui/actions/archive-recurrence.action.ts",
-      "modules/recurrences/ui/actions/create-recurrence.action.ts",
-      "modules/recurrences/ui/actions/restore-recurrence.action.ts",
-      "modules/recurrences/ui/actions/set-recurrence-active.action.ts",
-      "modules/recurrences/ui/actions/update-recurrence.action.ts"
+      "modules/operations/ui/actions/execute-operation.action.ts"
     ]
   },
   "DIR-FE-010/schema-shape": {
@@ -190,8 +153,7 @@
   },
   "DIR-FE-016/archived-literal": {
     "reason": "legado conhecido",
-    "refs": [
-    ]
+    "refs": []
   },
   "DIR-FE-017/date-fns-in-ui": {
     "reason": "legado conhecido",
@@ -203,8 +165,7 @@
   },
   "DIR-FE-018/client-viewport": {
     "reason": "legado conhecido",
-    "refs": [
-    ]
+    "refs": []
   },
   "DIR-FE-020/deep-cross-module-ui": {
     "reason": "legado conhecido",

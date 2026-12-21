@@ -1,107 +1,44 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ViewContainer } from "@/components/adaptive";
 import { ErrorView } from "@/components/error-view";
+import { getRecurrence, getRecurrenceCycles } from "@/features/recurrence-profile/factory";
+import { RecurrenceCycleFiltersSchema } from "@/features/recurrence-profile/schemas/recurrence-profile-search-params.schema";
 import { getDeviceViewport } from "@/lib/device";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
-import { getRecurrenceProfileAction } from "@/modules/recurrences/ui/actions/get-recurrence-profile.action";
-import { getRecurrenceCyclesAction } from "@/modules/recurrences/ui/actions/get-recurrence-cycles.action";
+import { IdParamSchema } from "@/lib/schemas/route-params.schema";
+import { getSession } from "@/lib/server/session";
 import { RecurrenceProfileAdaptiveConfig } from "@/modules/recurrences/ui/views/recurrence-profile";
-import { RecurrenceCycleStatusFilterSchema } from "@/modules/recurrences/models/schemas/recurrence-cycle-filters.schema";
 
-interface RecurrenceProfilePageProps {
+interface Props {
     params: Promise<{ id: string }>;
-    searchParams?: Promise<{
-        offset?: string;
-        status?: string;
-        includeProjected?: string;
-        q?: string;
-        from?: string;
-        to?: string;
-    }>;
+    searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function RecurrenceProfilePage(
-    props: RecurrenceProfilePageProps
-) {
-    const session = await SessionHandler.getSession();
+export default async function RecurrenceProfilePage(props: Props) {
+    const session = await getSession();
     if (!session) redirect("/login");
 
-    const params = await props.params;
-    const recurrenceId = Number(params.id);
+    const params = IdParamSchema.safeParse(await props.params);
+    if (!params.success) notFound();
+    const { id } = params.data;
 
-    if (Number.isNaN(recurrenceId) || recurrenceId <= 0) {
-        return (
-            <ErrorView
-                title="Identificador Inválido"
-                error="O identificador da recorrência informado na rota é inválido."
-            />
-        );
+    const filters = RecurrenceCycleFiltersSchema.safeParse((await props.searchParams) ?? {});
+
+    const result = await getRecurrence(session, id);
+    if (!result.success) {
+        console.error("[RecurrenceProfilePage] Falha ao carregar a recorrência:", result.error);
+        return <ErrorView title="Erro ao carregar recorrência" error={result.error} />;
     }
+    if (!result.data) notFound();
 
-    const searchParams = props.searchParams
-        ? await props.searchParams
-        : undefined;
-
-    const parsedOffset = searchParams?.offset
-        ? parseInt(searchParams.offset, 10)
-        : 0;
-    const offset = Number.isNaN(parsedOffset) ? 0 : parsedOffset;
-
-    const parsedStatus = RecurrenceCycleStatusFilterSchema.safeParse(
-        searchParams?.status
-    );
-    const status = parsedStatus.success ? parsedStatus.data : "ALL";
-
-    const includeProjected =
-        searchParams?.includeProjected === "false" ? false : true;
-
-    const from = searchParams?.from?.trim() || undefined;
-    const to = searchParams?.to?.trim() || undefined;
-
-    const q = searchParams?.q?.trim() || undefined;
-
-    // 1. Busca perfil da recorrência (SSR)
-    const profileResult = await getRecurrenceProfileAction(recurrenceId);
-
-    if (!profileResult.success || !profileResult.data) {
-        return (
-            <ErrorView
-                title="Erro ao carregar recorrência"
-                error={
-                    profileResult.error ??
-                    "Não foi possível carregar os dados da recorrência."
-                }
-            />
-        );
-    }
-
-    const profile = profileResult.data;
-
-    // 2. Busca ciclos do macro-horizonte (SSR)
-    const cyclesResult = await getRecurrenceCyclesAction(recurrenceId, {
-        offset,
-        status,
-        includeProjected,
-        from,
-        to,
-        q,
-    });
-
-    const initialCyclesData =
-        cyclesResult.success && cyclesResult.data ? cyclesResult.data : null;
+    const cycles = await getRecurrenceCycles(session, id, filters.success ? filters.data : {});
+    if (!cycles.success) console.error("[RecurrenceProfilePage] Falha ao carregar os ciclos:", cycles.error);
 
     const initialViewport = await getDeviceViewport();
-
     return (
         <ViewContainer
             initialViewport={initialViewport}
-            data={{
-                balanceId: recurrenceId,
-                profile,
-                initialCyclesData,
-            }}
+            data={{ balanceId: id, profile: result.data, initialCyclesData: cycles.success ? cycles.data : null }}
             {...RecurrenceProfileAdaptiveConfig}
         />
     );
 }
-

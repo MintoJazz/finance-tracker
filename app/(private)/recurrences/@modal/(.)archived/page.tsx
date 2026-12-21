@@ -1,33 +1,30 @@
-import { getRecurrencesAction } from "@/modules/recurrences/ui/actions/get-recurrences.action";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { redirect } from "next/navigation";
 import { ArchivedSheet } from "@/components/archived/archived-sheet";
-import { ArchivedRecurrencesList } from "@/modules/recurrences/ui/components/archived-recurrences-list";
 import { ErrorView } from "@/components/error-view";
+import { listArchivedRecurrences } from "@/features/archived-recurrences/factory";
+import { getSession } from "@/lib/server/session";
+import { ArchivedRecurrencesList } from "@/modules/recurrences/ui/components/archived-recurrences-list";
 
 export default async function ArchivedRecurrencesModal() {
-  const session = await SessionHandler.getSession();
-  if (!session) redirect("/login");
+    const session = await getSession();
+    if (!session) redirect("/login");
 
-  const { success, data, error } = await getRecurrencesAction({
-    archivedOnly: true,
-    active: "ALL",
-  });
+    const result = await listArchivedRecurrences(session);
+    if (!result.success) {
+        console.error("[ArchivedRecurrencesModal] Falha ao carregar recorrências arquivadas:", result.error);
+        return (
+            <ArchivedSheet title="Recorrências Arquivadas">
+                <ErrorView title="Erro ao carregar recorrências" error={result.error} />
+            </ArchivedSheet>
+        );
+    }
 
-  if (!success || !data) {
     return (
-      <ArchivedSheet title="Recorrências Arquivadas">
-        <ErrorView title="Erro ao carregar recorrências" error={error ?? "Não foi possível carregar as recorrências arquivadas."} />
-      </ArchivedSheet>
+        <ArchivedSheet
+            title="Recorrências Arquivadas"
+            description="Gerencie e recupere suas recorrências arquivadas."
+        >
+            <ArchivedRecurrencesList initialItems={result.data} />
+        </ArchivedSheet>
     );
-  }
-
-  return (
-    <ArchivedSheet
-      title="Recorrências Arquivadas"
-      description="Gerencie e recupere suas recorrências arquivadas."
-    >
-      <ArchivedRecurrencesList initialItems={data} />
-    </ArchivedSheet>
-  );
 }

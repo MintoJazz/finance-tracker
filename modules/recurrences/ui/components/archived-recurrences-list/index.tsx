@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { ListItem, ListItemActions } from "@/components/list-item";
 import { Button } from "@/components/ui/button";
 import { Archive, ArchiveRestore, Loader2 } from "lucide-react";
-import { restoreRecurrenceAction } from "@/modules/recurrences/ui/actions/restore-recurrence.action";
+import { restoreRecurrenceAction } from "@/features/restore-recurrence/actions/restore-recurrence.action";
 import { toast } from "@/components/ui/toast";
 
 interface ArchivedRecurrencesListProps {

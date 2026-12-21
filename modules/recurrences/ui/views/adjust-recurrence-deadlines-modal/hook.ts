@@ -9,7 +9,7 @@ import {
     type RecurrenceDeadlinesAdjustmentValues,
 } from "@/modules/recurrences/models/schemas/recurrence-adjustment.schema";
 import { deadlineFields } from "@/modules/recurrences/ui/components/recurrence-form/fields";
-import { adjustRecurrenceDeadlinesAction } from "@/modules/recurrences/ui/actions/adjust-recurrence-deadlines.action";
+import { adjustRecurrenceDeadlinesAction } from "@/features/adjust-recurrence-deadlines/actions/adjust-recurrence-deadlines.action";
 import type {
     AdjustRecurrenceDeadlinesModalInput,
     AdjustRecurrenceDeadlinesModalProps,
@@ -25,7 +25,7 @@ export function useAdjustRecurrenceDeadlinesModal(
 ): AdjustRecurrenceDeadlinesModalProps {
     const persist = useCallback(
         (data: RecurrenceDeadlinesAdjustmentValues) =>
-            adjustRecurrenceDeadlinesAction({ balanceId: input.balanceId, ...data }),
+            adjustRecurrenceDeadlinesAction({ id: input.balanceId, ...data }),
         [input.balanceId]
     );
 

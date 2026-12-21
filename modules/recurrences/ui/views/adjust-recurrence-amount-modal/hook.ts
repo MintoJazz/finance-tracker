@@ -9,7 +9,7 @@ import {
     type RecurrenceAmountAdjustmentValues,
 } from "@/modules/recurrences/models/schemas/recurrence-adjustment.schema";
 import { amountAdjustFields } from "@/domain/agreements/ui/components/amount-fields";
-import { adjustRecurrenceAmountAction } from "@/modules/recurrences/ui/actions/adjust-recurrence-amount.action";
+import { adjustRecurrenceAmountAction } from "@/features/adjust-recurrence-amount/actions/adjust-recurrence-amount.action";
 import type {
     AdjustRecurrenceAmountModalInput,
     AdjustRecurrenceAmountModalProps,
@@ -27,7 +27,7 @@ export function useAdjustRecurrenceAmountModal(
 ): AdjustRecurrenceAmountModalProps {
     const persist = useCallback(
         (data: RecurrenceAmountAdjustmentValues) =>
-            adjustRecurrenceAmountAction({ balanceId: input.balanceId, ...data }),
+            adjustRecurrenceAmountAction({ id: input.balanceId, ...data }),
         [input.balanceId]
     );
 
