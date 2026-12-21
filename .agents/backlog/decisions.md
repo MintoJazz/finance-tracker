@@ -260,3 +260,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Por quê:** o domínio deixa de conhecer quem o usa, e uma tela que precise de algo a mais compõe na própria view.
 - **Impacto:** `DIR-FE-027` e `backend/core.md`, na migração de `agreements`; `DIR-FE-025` e `029` não mudam.
 
+### [DEC-027] Tela de `categories` desligada; a migração leva só o que outros módulos consomem
+
+- **Status:** decidida (19/12/2026)
+- **Responsável:** eu
+- **Pergunta:** migrar a tela de categorias, que vai ser substituída por outra, ou desligá-la e migrar só o que outros módulos usam?
+- **Decisão:** Desligar. A migração de `categories` leva para `domain/categories` só o que outros módulos consomem: modelos de categoria e de classificação, a resolução de classificação (escolher ou criar categoria e subcategoria no caminho), as consultas de opções, a criação de categoria e subcategoria, o erro de domínio e os seletores de cor e de ícone, mais a tradução da busca de ícones. Rotas `/categories/**`, views, componentes, actions e use cases usados só pela tela são apagados, junto com as entradas do cabeçalho, da navegação e os links. A tela nova nasce depois, como features sobre `domain/categories`. Descartadas: migrar a tela atual (trabalho que seria jogado fora) e mantê-la escondida no legado (impediria apagar `modules/categories`, `DIR-ARQ-023`).
+- **Por quê:** a tela vai ser refeita; migrá-la custaria a maior parte do trabalho do módulo sem sobrar nada para a tela nova, enquanto o que os outros módulos usam é pequeno e estável.
+- **Impacto:** até a tela nova, não há como editar, arquivar, restaurar ou ver o detalhe de categorias pelo app; criar categoria continua possível em recorrências, parcelamentos e no assistente de operações. Itens de dívida legada só da tela fecham por remoção. `refactor/modules/categories.md` (escopo, o que fica, o que sai, ajustes na pipeline); `operations/inbox.md` (`OPS-002`).
+

@@ -26,7 +26,7 @@ Itens recebidos de outros trabalhos porque tocam `operations`. Regras e formato 
 - **Origem:** análise de 18/12/2026 (`architecture.md`, acoplamento 4).
 - **O que é:** `category-creation-steps/` (`name-field`, `color-field`, `icon-field`, `desktop-form`) reimplementa o formulário de categoria e importa UI de `categories` por caminhos internos.
 - **Por que toca `operations`:** são passos das intenções `CREATE_CATEGORY` e `CREATE_SUBCATEGORY`.
-- **Contexto:** entradas `DIR-FE-020/deep-cross-module-ui` e `DIR-FE-010/schema-shape` na allowlist de `check:rules`. Na migração de `categories`, os campos de nome, cor e ícone devem ir para `domain/categories/ui` **porque a feature de criar categoria já os usa**. O passo do assistente passa a usá-los só no redesenho.
+- **Contexto:** entradas `DIR-FE-020/deep-cross-module-ui` e `DIR-FE-010/schema-shape` na allowlist de `check:rules`. Com a tela de categorias desligada (`DEC-027`), a migração de `categories` leva os seletores de cor e de ícone para `domain/categories/ui` porque `recurrences` e `installments` também os usam; em `operations`, só o import muda (ajuste mecânico). O formulário de categoria da tela sai com ela, então a duplicação do nome e do formulário de desktop fica para o redesenho.
 - **Relação com as perguntas:** Q-01, Q-07.
 - **Status:** aguardando.
 
