@@ -1,14 +1,14 @@
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 
 export interface CreateRecurrenceModalInput {
-    options: RecurrenceCategoryOptions;
+    options: CategoryOptions;
     defaultValues?: Partial<RecurrenceFormValues>;
 }
 
 export interface CreateRecurrenceModalProps {
     isOpen: boolean;
-    options: RecurrenceCategoryOptions;
+    options: CategoryOptions;
     initialData: RecurrenceFormValues;
     onSubmit: (data: RecurrenceFormValues) => Promise<void>;
     onClose: () => void;

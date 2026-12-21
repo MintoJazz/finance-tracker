@@ -5,23 +5,23 @@ import { useWatch } from "react-hook-form";
 import { useWizard } from "@/components/wizard";
 import type { FormFieldItem, FormFieldRow } from "@/types/form.types";
 import type {
-    RecurrenceCategoryDraft,
-    RecurrenceFormValues,
-} from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
-import { CategoryAppearanceFields } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
+    CategoryClassificationValues,
+    CategoryDraft,
+} from "@/domain/categories/models/category-classification.schema";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
+import { CategoryAppearanceFields, type SearchTokens } from "./category-appearance-fields";
 import {
     CategoryComboboxControl,
     CategoryPickerControl,
     SubcategoryComboboxControl,
     SubcategoryPickerControl,
-} from "@/domain/categories/ui/blocks/category-classification/classification-controls";
+} from "./classification-controls";
 
-type Item = FormFieldItem<RecurrenceFormValues>;
-type Row = FormFieldRow<RecurrenceFormValues>;
+type Item = FormFieldItem<CategoryClassificationValues>;
+type Row = FormFieldRow<CategoryClassificationValues>;
 
 /** Desktop: linha "Categoria | Subcategoria" com comboboxes. */
-export function createClassificationRow(options: RecurrenceCategoryOptions): Row {
+export function createClassificationRow(options: CategoryOptions): Row {
     return {
         className: "[&:has(>:nth-child(2))]:grid-cols-2",
         row: [
@@ -40,7 +40,7 @@ export function createClassificationRow(options: RecurrenceCategoryOptions): Row
 }
 
 /** Mobile: seletor de categoria (filtro / pai da nova subcategoria). */
-export function createCategoryPickerField(options: RecurrenceCategoryOptions): Item {
+export function createCategoryPickerField(options: CategoryOptions): Item {
     return {
         name: "categoryId",
         children: <CategoryPickerControl options={options} />,
@@ -48,7 +48,7 @@ export function createCategoryPickerField(options: RecurrenceCategoryOptions): I
 }
 
 /** Mobile: seletor de subcategoria filtrado pela categoria. */
-export function createSubcategoryPickerField(options: RecurrenceCategoryOptions): Item {
+export function createSubcategoryPickerField(options: CategoryOptions): Item {
     return {
         name: "subcategoryId",
         children: <SubcategoryPickerControl options={options} />,
@@ -64,11 +64,11 @@ function NewSubcategoryParent({
     options,
     children,
 }: {
-    options: RecurrenceCategoryOptions;
+    options: CategoryOptions;
     children: (parentName: string | null) => React.ReactNode;
 }) {
     const [categoryId, newCategory] = useWatch<
-        RecurrenceFormValues,
+        CategoryClassificationValues,
         ["categoryId", "newCategory"]
     >({ name: ["categoryId", "newCategory"] });
     const parentName =
@@ -83,18 +83,21 @@ function NewSubcategoryParent({
  * as trocas de cor enquanto o usuário não tiver escolhido outra.
  */
 function NewCategoryFields({
+    searchTokens,
     value,
     onChange,
     nameError,
 }: {
-    value: RecurrenceCategoryDraft | null;
-    onChange: (value: RecurrenceCategoryDraft) => void;
+    searchTokens: SearchTokens;
+    value: CategoryDraft | null;
+    onChange: (value: CategoryDraft) => void;
     nameError?: string;
 }) {
-    const { data, update } = useWizard<RecurrenceFormValues>();
+    const { data, update } = useWizard<CategoryClassificationValues>();
     return (
         <CategoryAppearanceFields
             entity="category"
+            searchTokens={searchTokens}
             value={value}
             nameError={nameError}
             onChange={(next) => {
@@ -109,12 +112,13 @@ function NewCategoryFields({
 }
 
 /** Passo de criação de categoria: nome, cor e ícone. */
-export function createNewCategoryField(): Item {
+export function createNewCategoryField(searchTokens: SearchTokens): Item {
     return {
         name: "newCategory",
         render: ({ field, fieldState }) => (
             <NewCategoryFields
-                value={field.value as RecurrenceCategoryDraft | null}
+                searchTokens={searchTokens}
+                value={field.value as CategoryDraft | null}
                 onChange={field.onChange}
                 nameError={draftNameError(fieldState.error)}
             />
@@ -124,7 +128,8 @@ export function createNewCategoryField(): Item {
 
 /** Passo de criação de subcategoria: nome, cor e ícone (pai exibido na prévia). */
 export function createNewSubcategoryField(
-    options: RecurrenceCategoryOptions
+    options: CategoryOptions,
+    searchTokens: SearchTokens
 ): Item {
     return {
         name: "newSubcategory",
@@ -133,8 +138,9 @@ export function createNewSubcategoryField(
                 {(parentName) => (
                     <CategoryAppearanceFields
                         entity="subcategory"
+                        searchTokens={searchTokens}
                         parentName={parentName}
-                        value={field.value as RecurrenceCategoryDraft | null}
+                        value={field.value as CategoryDraft | null}
                         onChange={field.onChange}
                         nameError={draftNameError(fieldState.error)}
                     />

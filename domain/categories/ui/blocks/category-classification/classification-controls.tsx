@@ -4,9 +4,9 @@ import * as React from "react";
 import { useWatch } from "react-hook-form";
 import { CategoryEntityPicker } from "@/domain/categories/ui/components/category-entity-picker"
 import { SubcategoryEntityPicker } from "@/domain/categories/ui/components/subcategory-entity-picker";
-import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
-import { useClassificationPatch } from "@/domain/categories/ui/blocks/category-classification/use-classification-patch";
+import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
+import { useClassificationPatch } from "./use-classification-patch";
 import {
     clearClassificationPatch,
     clearSubcategoryPatch,
@@ -15,23 +15,23 @@ import {
     selectCategoryPatch,
     selectSubcategoryPatch,
 } from "@/domain/categories/core/classification-patch";
-import { EntityCombobox, type EntityComboboxOption } from "@/domain/categories/ui/blocks/category-classification/entity-combobox";
+import { EntityCombobox, type EntityComboboxOption } from "./entity-combobox";
 
 interface ControlProps {
     id?: string;
     "aria-invalid"?: boolean;
-    options: RecurrenceCategoryOptions;
+    options: CategoryOptions;
 }
 
 function useClassificationValues() {
     const [categoryId, newCategory, subcategoryId, newSubcategory] = useWatch<
-        RecurrenceFormValues,
+        CategoryClassificationValues,
         ["categoryId", "newCategory", "subcategoryId", "newSubcategory"]
     >({ name: ["categoryId", "newCategory", "subcategoryId", "newSubcategory"] });
     return { categoryId, newCategory, subcategoryId, newSubcategory };
 }
 
-function useSubcategoryList(options: RecurrenceCategoryOptions) {
+function useSubcategoryList(options: CategoryOptions) {
     const { categoryId, newCategory } = useClassificationValues();
     return React.useMemo(() => {
         if (newCategory) return [];

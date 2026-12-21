@@ -1,3 +1,4 @@
+import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import type { FormFieldItem, FormFieldRow } from "@/types/form.types";
 import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
@@ -27,6 +28,6 @@ export const installmentCategoryPickerField = (o: InstallmentFormOptions) =>
 export const installmentSubcategoryPickerField = (o: InstallmentFormOptions) =>
     createSubcategoryPickerField(o) as unknown as Item;
 export const installmentNewCategoryField = () =>
-    createNewCategoryField() as unknown as Item;
+    createNewCategoryField(translateIconSearchAction) as unknown as Item;
 export const installmentNewSubcategoryField = (o: InstallmentFormOptions) =>
-    createNewSubcategoryField(o) as unknown as Item;
+    createNewSubcategoryField(o, translateIconSearchAction) as unknown as Item;

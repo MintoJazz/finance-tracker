@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { useFormContext } from "react-hook-form";
 import { useWizard } from "@/components/wizard";
-import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
+import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import type { ClassificationPatch } from "@/domain/categories/core/classification-patch";
 
 /**
@@ -11,8 +11,8 @@ import type { ClassificationPatch } from "@/domain/categories/core/classificatio
  * para que os passos condicionais (nova categoria/subcategoria) apareçam na hora.
  */
 export function useClassificationPatch() {
-    const { setValue, getValues, formState } = useFormContext<RecurrenceFormValues>();
-    const { update } = useWizard<RecurrenceFormValues>();
+    const { setValue, getValues, formState } = useFormContext<CategoryClassificationValues>();
+    const { update } = useWizard<CategoryClassificationValues>();
 
     const apply = useCallback(
         (patch: Partial<ClassificationPatch>) => {

@@ -5,15 +5,15 @@ import z from "zod";
 import { Input } from "@/components/ui/input";
 import { useWizard, type WizardStep } from "@/components/wizard";
 import {
-  RecurrenceCategoryDraftSchema,
-  type RecurrenceFormValues,
-} from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
+  CategoryDraftSchema,
+  type CategoryClassificationValues,
+} from "@/domain/categories/models/category-classification.schema";
+import type { SearchTokens } from "./category-appearance-fields";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import { CategoryColorPicker } from "@/domain/categories/ui/blocks/color-picker";
 import { CategoryIconPicker } from "@/domain/categories/ui/blocks/icon-picker";
-import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 
-type Step = WizardStep<RecurrenceFormValues>;
+type Step = WizardStep<CategoryClassificationValues>;
 type Entity = "category" | "subcategory";
 
 const SLICE = { category: "newCategory", subcategory: "newSubcategory" } as const;
@@ -43,9 +43,9 @@ function NameHint({
   options,
 }: {
   entity: Entity;
-  options: RecurrenceCategoryOptions;
+  options: CategoryOptions;
 }) {
-  const { data } = useWizard<RecurrenceFormValues>();
+  const { data } = useWizard<CategoryClassificationValues>();
   if (entity === "category") return <>{LABELS.category.hint}</>;
 
   const parent =
@@ -60,18 +60,20 @@ function NameHint({
 }
 
 function IconPickerField({
+  searchTokens,
   entity,
   value,
   onChange,
 }: {
+  searchTokens: SearchTokens;
   entity: Entity;
   value?: string | null;
   onChange: (icon: string | null) => void;
 }) {
-  const { data } = useWizard<RecurrenceFormValues>();
+  const { data } = useWizard<CategoryClassificationValues>();
   return (
     <CategoryIconPicker
-      searchTokens={translateIconSearchAction}
+      searchTokens={searchTokens}
       value={value}
       onChange={onChange}
       activeColor={data[SLICE[entity]]?.color}
@@ -84,22 +86,23 @@ function IconPickerField({
 /**
  * Mobile: criar categoria/subcategoria vira 3 etapas (nome → cor → ícone).
  */
-export function createRecurrenceNewEntitySteps(
+export function createNewEntitySteps(
   entity: Entity,
-  options: RecurrenceCategoryOptions
+  options: CategoryOptions,
+  searchTokens: SearchTokens
 ): Step[] {
   const key = SLICE[entity];
   const l = LABELS[entity];
-  const when = (data: Partial<RecurrenceFormValues>) => !!data[key];
+  const when = (data: Partial<CategoryClassificationValues>) => !!data[key];
 
   const nameSchema = z.object({
-    [key]: RecurrenceCategoryDraftSchema.pick({ name: true }),
+    [key]: CategoryDraftSchema.pick({ name: true }),
   });
   const colorSchema = z.object({
-    [key]: RecurrenceCategoryDraftSchema.pick({ color: true }),
+    [key]: CategoryDraftSchema.pick({ color: true }),
   });
   const iconSchema = z.object({
-    [key]: RecurrenceCategoryDraftSchema.pick({ icon: true }),
+    [key]: CategoryDraftSchema.pick({ icon: true }),
   });
 
   return [
@@ -160,6 +163,7 @@ export function createRecurrenceNewEntitySteps(
           description: "Opcional. Deslize para explorar ou busque pelo nome.",
           children: (_ctx, field) => (
             <IconPickerField
+              searchTokens={searchTokens}
               entity={entity}
               value={field.value as string | null}
               onChange={(icon) => field.onChange(icon)}

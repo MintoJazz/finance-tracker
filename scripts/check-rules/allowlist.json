@@ -172,13 +172,8 @@
     "refs": [
       "modules/auth/ui/components/signup-form/steps/signup-avatar-step.tsx",
       "modules/installments/ui/components/installment-card-form/index.tsx",
-      "modules/installments/ui/components/installment-form/classification-fields.tsx",
       "modules/installments/ui/components/installment-form/fields.tsx",
-      "modules/installments/ui/components/installment-wizard/steps/classification.steps.ts",
-      "modules/installments/ui/components/installment-wizard/steps/review.step.tsx",
-      "modules/installments/ui/views/change-installment-card-modal/mobile/index.tsx",
-      "modules/installments/ui/views/change-installment-category-modal/mobile/index.tsx",
-      "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx"
+      "modules/installments/ui/views/change-installment-card-modal/mobile/index.tsx"
     ]
   },
   "DIR-FE-023/list-item-row": {

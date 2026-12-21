@@ -1,5 +1,5 @@
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 
 export interface EditRecurrenceModalInput {
     balanceId: number;
@@ -8,12 +8,12 @@ export interface EditRecurrenceModalInput {
     categoryId: number | null;
     /** Subcategoria atual (categoria padrão da recorrência) */
     subcategoryId: number | null;
-    options: RecurrenceCategoryOptions;
+    options: CategoryOptions;
 }
 
 export interface EditRecurrenceModalProps {
     isOpen: boolean;
-    options: RecurrenceCategoryOptions;
+    options: CategoryOptions;
     initialData: RecurrenceFormValues;
     onSubmit: (data: RecurrenceFormValues) => Promise<void>;
     onClose: () => void;

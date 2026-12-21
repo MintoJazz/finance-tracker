@@ -1,9 +1,9 @@
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 
 export interface RecurrenceWizardProps {
   /** Opções de categoria/subcategoria */
-  options: RecurrenceCategoryOptions;
+  options: CategoryOptions;
   /** Valores iniciais para o formulário */
   initialData?: Partial<RecurrenceFormValues>;
   /** Executado ao concluir todas as etapas com dados validados */

@@ -1,64 +1,66 @@
 import type { WizardStep } from "@/components/wizard";
 import {
-  RecurrenceCategoryStepSchema,
-  RecurrenceNewCategoryStepSchema,
-  RecurrenceNewSubcategoryStepSchema,
-  RecurrenceSubcategoryStepSchema,
-  type RecurrenceFormValues,
-} from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
+  CategoryStepSchema,
+  NewCategoryStepSchema,
+  NewSubcategoryStepSchema,
+  SubcategoryStepSchema,
+  type CategoryClassificationValues,
+} from "@/domain/categories/models/category-classification.schema";
+import type { SearchTokens } from "./category-appearance-fields";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import {
   createCategoryPickerField,
   createNewCategoryField,
   createNewSubcategoryField,
   createSubcategoryPickerField,
-} from "@/domain/categories/ui/blocks/category-classification/classification-fields";
+} from "./classification-fields";
 
-type Step = WizardStep<RecurrenceFormValues>;
+type Step = WizardStep<CategoryClassificationValues>;
 
 /** Mobile: escolhe a categoria (filtro da subcategoria) ou cria uma nova. */
-export function createRecurrenceCategoryStep(options: RecurrenceCategoryOptions): Step {
+export function createCategoryStep(options: CategoryOptions): Step {
   return {
     id: "category",
     title: "Categoria",
-    schema: RecurrenceCategoryStepSchema,
+    schema: CategoryStepSchema,
     fields: [createCategoryPickerField(options)],
   };
 }
 
 /** Mobile: com categoria nova não há subcategorias existentes, então o passo é pulado. */
-export function createRecurrenceSubcategoryStep(options: RecurrenceCategoryOptions): Step {
+export function createSubcategoryStep(options: CategoryOptions): Step {
   return {
     id: "subcategory",
     title: "Subcategoria",
     when: (data) => !data.newCategory,
-    schema: RecurrenceSubcategoryStepSchema,
+    schema: SubcategoryStepSchema,
     fields: [createSubcategoryPickerField(options)],
   };
 }
 
 /** Desktop: nome, cor e ícone da categoria nova numa tela só. */
-export function createRecurrenceNewCategoryStep(): Step {
+export function createNewCategoryStep(searchTokens: SearchTokens): Step {
   return {
     id: "newCategory",
     title: "Nova categoria",
     description: "Defina o nome, a cor e o ícone da categoria.",
     when: (data) => !!data.newCategory,
-    schema: RecurrenceNewCategoryStepSchema,
-    fields: [createNewCategoryField()],
+    schema: NewCategoryStepSchema,
+    fields: [createNewCategoryField(searchTokens)],
   };
 }
 
 /** Desktop: nome, cor e ícone da subcategoria nova numa tela só. */
-export function createRecurrenceNewSubcategoryStep(
-  options: RecurrenceCategoryOptions
+export function createNewSubcategoryStep(
+  options: CategoryOptions,
+  searchTokens: SearchTokens
 ): Step {
   return {
     id: "newSubcategory",
     title: "Nova subcategoria",
     description: "Defina o nome, a cor e o ícone da subcategoria.",
     when: (data) => !!data.newSubcategory,
-    schema: RecurrenceNewSubcategoryStepSchema,
-    fields: [createNewSubcategoryField(options)],
+    schema: NewSubcategoryStepSchema,
+    fields: [createNewSubcategoryField(options, searchTokens)],
   };
 }

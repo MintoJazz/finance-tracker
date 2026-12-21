@@ -7,16 +7,19 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { CategoryColorPicker } from "@/domain/categories/ui/blocks/color-picker";
 import { CategoryIconPicker } from "@/domain/categories/ui/blocks/icon-picker";
-import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import {
     DEFAULT_CATEGORY_COLOR,
     DEFAULT_CATEGORY_ICON,
 } from "@/domain/categories/models/category.schema";
-import type { RecurrenceCategoryDraft } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
+import type { CategoryDraft } from "@/domain/categories/models/category-classification.schema";
+
+export type SearchTokens = React.ComponentProps<typeof CategoryIconPicker>["searchTokens"];
 
 interface Props {
-    value?: RecurrenceCategoryDraft | null;
-    onChange: (value: RecurrenceCategoryDraft) => void;
+    /** Tradução dos termos da busca de ícones (injetada: o domínio não importa feature). */
+    searchTokens: SearchTokens;
+    value?: CategoryDraft | null;
+    onChange: (value: CategoryDraft) => void;
     entity: "category" | "subcategory";
     /** Nome da categoria pai (subcategoria) */
     parentName?: string | null;
@@ -28,6 +31,7 @@ interface Props {
  * Layout inspirado em operations/.../category-creation-steps/desktop-form.tsx.
  */
 export function CategoryAppearanceFields({
+    searchTokens,
     value,
     onChange,
     entity,
@@ -39,7 +43,7 @@ export function CategoryAppearanceFields({
     const color = (value?.color || DEFAULT_CATEGORY_COLOR).toUpperCase();
     const icon = value?.icon || DEFAULT_CATEGORY_ICON;
 
-    const patch = (p: Partial<RecurrenceCategoryDraft>) =>
+    const patch = (p: Partial<CategoryDraft>) =>
         onChange({ name, color, icon, ...p });
 
     const preview = (
@@ -102,7 +106,7 @@ export function CategoryAppearanceFields({
             <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-medium text-foreground">Ícone</Label>
                 <CategoryIconPicker
-                    searchTokens={translateIconSearchAction}
+                    searchTokens={searchTokens}
                     value={icon}
                     onChange={(i) => patch({ icon: i ?? DEFAULT_CATEGORY_ICON })}
                     activeColor={color}

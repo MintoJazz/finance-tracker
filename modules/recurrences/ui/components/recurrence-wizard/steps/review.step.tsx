@@ -13,8 +13,8 @@ import {
 import type { RecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 import { RECURRENCE_FORM_FREQUENCY_LABELS } from "@/modules/recurrences/ui/themes/recurrence.themes";
 import { describeDeadlines } from "@/modules/recurrences/ui/utils/recurrence-form.utils";
-import { describeClassification } from "@/domain/categories/core/classification-patch";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
+import { describeClassification } from "@/domain/categories/core/describe-classification";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 
 function NewBadge() {
   return (
@@ -28,7 +28,7 @@ function NewBadge() {
 export function RecurrenceReviewContent({
   data,
   options,
-}: CustomStepProps<RecurrenceFormValues> & { options: RecurrenceCategoryOptions }) {
+}: CustomStepProps<RecurrenceFormValues> & { options: CategoryOptions }) {
   const classification = describeClassification(data, options);
   const isExpense = data.direction !== "CREDIT";
   const Icon = isExpense ? ArrowUpRight : ArrowDownLeft;
@@ -131,7 +131,7 @@ export function RecurrenceReviewContent({
 }
 
 export function createRecurrenceReviewStep(
-  options: RecurrenceCategoryOptions
+  options: CategoryOptions
 ): WizardStep<RecurrenceFormValues> {
   function Content(props: CustomStepProps<RecurrenceFormValues>) {
     return <RecurrenceReviewContent {...props} options={options} />;

@@ -1,14 +1,10 @@
 import {
     createCategoryDraft,
-    type RecurrenceFormValues,
-} from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
+    type CategoryClassificationValues,
+} from "../models/category-classification.schema";
+import type { CategoryOptions, SubcategoryOption } from "../models/category.schema";
 
-export type ClassificationPatch = Pick<
-    RecurrenceFormValues,
-    "categoryId" | "newCategory" | "subcategoryId" | "newSubcategory"
->;
+export type ClassificationPatch = Required<CategoryClassificationValues>;
 
 type Current = Partial<ClassificationPatch>;
 
@@ -56,7 +52,7 @@ export function selectSubcategoryPatch(sub: SubcategoryOption): ClassificationPa
 export function createSubcategoryPatch(
     name: string,
     current: Current,
-    options: RecurrenceCategoryOptions
+    options: CategoryOptions
 ): Partial<ClassificationPatch> {
     const parentColor =
         current.newCategory?.color ??
@@ -76,25 +72,4 @@ export function clearSubcategoryPatch(current: Current): Partial<ClassificationP
         };
     }
     return { subcategoryId: null, newSubcategory: null };
-}
-
-/** Nomes resolvidos para exibição (revisão, prévias). */
-export function describeClassification(
-    data: Partial<RecurrenceFormValues>,
-    options: RecurrenceCategoryOptions
-): { category: string | null; subcategory: string | null; isNewCategory: boolean; isNewSubcategory: boolean } {
-    const category =
-        data.newCategory?.name ||
-        options.categories.find((c) => c.id === data.categoryId)?.name ||
-        null;
-    const subcategory =
-        data.newSubcategory?.name ||
-        options.subcategories.find((s) => s.id === data.subcategoryId)?.name ||
-        null;
-    return {
-        category,
-        subcategory,
-        isNewCategory: data.newCategory != null,
-        isNewSubcategory: data.newSubcategory != null,
-    };
 }

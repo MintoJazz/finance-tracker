@@ -1,9 +1,10 @@
+import type { FormFieldRow } from "@/types/form.types";
 import type { WizardStep } from "@/components/wizard";
 import {
   RecurrenceMainStepSchema,
   type RecurrenceFormValues,
 } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
+import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import {
   amountField,
   deadlineFields,
@@ -16,7 +17,7 @@ import { createClassificationRow } from "@/domain/categories/ui/blocks/category-
 
 /** Desktop: todos os campos da recorrência numa tela só. */
 export function createRecurrenceMainStep(
-  options: RecurrenceCategoryOptions
+  options: CategoryOptions
 ): WizardStep<RecurrenceFormValues> {
   return {
     id: "main",
@@ -27,7 +28,7 @@ export function createRecurrenceMainStep(
     fields: [
       natureField,
       nameField,
-      createClassificationRow(options),
+      createClassificationRow(options) as unknown as FormFieldRow<RecurrenceFormValues>,
       amountField,
       { row: [frequencySelectField, startDateField] },
       ...deadlineFields,

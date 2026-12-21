@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/input-group"
 import { cn } from "@/lib/utils"
 import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar"
-import { STATUS_BADGE_CLASSES } from "@/domain/cycles/ui/themes/cycle-status";
+import { BADGE_TONE_CLASSES } from "@/components/badge-tones"
 import type { EntityPickerProps } from "@/components/entity-picker/types"
 
 /**
@@ -204,8 +204,7 @@ export function EntityPicker<TId extends string | number = number>(
                   <span
                     className={cn(
                       "shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium leading-none transition-colors",
-                      STATUS_BADGE_CLASSES[navigator.badge.tone ?? "neutral"] ??
-                        STATUS_BADGE_CLASSES.neutral
+                      BADGE_TONE_CLASSES[navigator.badge.tone ?? "neutral"]
                     )}
                   >
                     {navigator.badge.label}
