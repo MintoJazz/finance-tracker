@@ -3,7 +3,7 @@ import {
     CategoryClassificationBaseSchema,
     looseCategoryDrafts,
     refineClassification,
-} from "@/modules/categories/models/category-classification.schema";
+} from "@/domain/categories/models/category-classification.schema";
 import { InstallmentTypeSchema } from "./installment-item.schema";
 
 export const MIN_INSTALLMENTS = 2;

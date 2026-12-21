@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { CategoryEntity, CategorySummary } from "@/modules/categories/models/category.schema";
-import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";
+import type { CategoryEntity } from "@/domain/categories/models/category.schema";
+import { CategoryPrismaRepository } from "@/domain/categories/infra/repositories/category-prisma.repository";
 import type { EditRecurrenceInput } from "@/modules/recurrences/models/schemas/recurrence-edit.schema";
 import { success } from "@/types/result.types";
 import type {
@@ -48,16 +48,16 @@ function setup(options?: {
             ? options.existing
             : { id: 900, name: "Aluguel", isArchived: false, isActive: true };
 
-    const categoryRepo = {
-        create: async (_ctx: number, data: Parameters<ICategoryRepository["create"]>[1]) => {
+    const categoryRepo = Object.assign(new CategoryPrismaRepository(), {
+        create: async (_ctx: number, data: Parameters<CategoryPrismaRepository["create"]>[1]) => {
             calls.push(data.parentId ? "create-subcategory" : "create-category");
-            return { id: nextId++, name: data.name } as CategorySummary;
+            return { id: nextId++ };
         },
         findByIdAndContextId: async (id: number) => {
             calls.push(`find-${id}`);
             return options?.entities?.find((e) => e.id === id) ?? null;
         },
-    } as unknown as ICategoryRepository;
+    } as unknown as Partial<CategoryPrismaRepository>);
 
     const recurrenceRepo = {
         findByIdAndContextId: async () => existing ?? null,

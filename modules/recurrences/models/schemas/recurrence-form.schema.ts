@@ -11,7 +11,7 @@ import {
     looseCategoryDrafts,
     refineClassification,
     type CategoryDraft,
-} from "@/modules/categories/models/category-classification.schema";
+} from "@/domain/categories/models/category-classification.schema";
 
 export const RecurrenceFormDirectionSchema = z.enum(["DEBIT", "CREDIT"], {
     message: "Selecione a natureza da recorrência",

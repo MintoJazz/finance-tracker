@@ -8,7 +8,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { cn } from "@/lib/utils";
-import { DEFAULT_CATEGORY_COLOR } from "@/modules/categories/models/category.schema";
+import { DEFAULT_CATEGORY_COLOR } from "@/domain/categories/models/category.schema";
 
 export const CATEGORY_PRESET_COLORS: string[] = [
   "#10B981", // Emerald

@@ -12,8 +12,8 @@ import {
     type RecurrenceFrequency,
     type RecurrenceSummary,
 } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
-import type { SubcategoryOption } from "@/modules/categories/models/category.schema";
-import { CategoryMapper } from "@/modules/categories/infra/mappers/category.mapper";
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
+import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
 import {
     resolveDisplayAmount,
     resolveEffectiveRule,
@@ -124,7 +124,7 @@ export class RecurrenceMapper {
         if (parent?.balanceType !== "CATEGORY" || parent.parentId === null) {
             return null;
         }
-        return CategoryMapper.toSubcategoryOption({
+        return toSubcategoryOption({
             ...parent,
             parentId: parent.parentId,
         });

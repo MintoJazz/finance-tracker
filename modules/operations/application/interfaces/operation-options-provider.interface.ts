@@ -1,5 +1,5 @@
 import type { EntityOption } from "@/types/entity.types"
-import type { SubcategoryOption } from "@/modules/categories/models/category.schema"
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema"
 import type { CustodyOption } from "../../models/operation-options.schema"
 
 export interface ICustodyOptionsProvider {

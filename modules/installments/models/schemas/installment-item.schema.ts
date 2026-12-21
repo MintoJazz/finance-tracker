@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SubcategoryOptionSchema } from "@/modules/categories/models/category.schema";
+import { SubcategoryOptionSchema } from "@/domain/categories/models/category.schema";
 import { EntityOptionSchema } from "@/types/entity.types";
 
 const DateStringSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);

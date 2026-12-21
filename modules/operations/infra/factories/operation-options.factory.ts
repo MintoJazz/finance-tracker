@@ -8,6 +8,7 @@ import type {
   ISubcategoryOptionsProvider,
 } from "../../application/interfaces/operation-options-provider.interface"
 import { cycleQueries } from "@/domain/cycles/infra/instances"
+import { categoryQueries } from "@/domain/categories/infra/instances"
 import { GetCardInvoiceOptionsUseCase } from "../../application/use-cases/get-card-invoice-options.usecase"
 import { balanceAmountQueries } from "@/domain/movements/infra/instances"
 import { makeWalletQueries } from "@/domain/wallets/infra/instances"
@@ -31,7 +32,7 @@ export class OperationOptionsFactory {
   private static readonly custodyOptionsProvider =
     new CustodyOptionsService(walletQueries, makeCardQueries(balanceAmountQueries.sumByBalance))
   private static readonly categoryOptionsProvider =
-    new CategoryOptionsPrismaProvider()
+    new CategoryOptionsPrismaProvider(categoryQueries)
   private static readonly planExecutor: IOperationPlanExecutor =
     new PrismaOperationPlanExecutor()
 

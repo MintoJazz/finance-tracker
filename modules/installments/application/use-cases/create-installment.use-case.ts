@@ -1,7 +1,6 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import { CategoryDomainError } from "@/modules/categories/application/policies/category.policy";
-import { resolveSubcategoryId } from "@/modules/categories/application/services/category-classification.resolver";
+import { CategoryDomainError } from "@/domain/categories/core/category-errors";
 import type { InstallmentFormValues } from "@/modules/installments/models/schemas/installment-form.schema";
 import { failure, success, type Result } from "@/types/result.types";
 import type { IInstallmentUnitOfWork } from "../interfaces/installment-uow.interface";
@@ -74,9 +73,7 @@ export class CreateInstallmentUseCase {
                     }
 
                     // 2. Categoria e subcategoria (novas ou existentes)
-                    const subcategoryId = await resolveSubcategoryId(
-                        categoryRepo,
-                        contextId,
+                    const subcategoryId = await categoryRepo.resolveSubcategoryId(contextId,
                         data
                     );
 

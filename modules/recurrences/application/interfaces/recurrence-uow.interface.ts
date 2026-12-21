@@ -1,8 +1,8 @@
-import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";
+import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import type { IRecurrenceRepository } from "./recurrence-repository.interface";
 
 export interface RecurrenceUnitOfWorkRepositories {
-    categoryRepo: ICategoryRepository;
+    categoryRepo: { resolveSubcategoryId(contextId: number, data: CategoryClassificationValues): Promise<number> };
     recurrenceRepo: IRecurrenceRepository;
 }
 

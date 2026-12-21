@@ -1,12 +1,10 @@
-import type { IIconTranslator } from "../../application/interfaces/icon-translator.interface";
-
 const TIMEOUT_MS = 3000;
 
 /**
  * Tradutor pt → en pela API pública do Google Translate (`client=gtx`):
  * tradução direta (`dt=t`, em `data[0]`) e sinônimos do dicionário (`dt=bd`, em `data[1]`).
  */
-export class GoogleIconTranslator implements IIconTranslator {
+export class GoogleIconTranslator {
   async translate(term: string): Promise<string[]> {
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=en&dt=t&dt=bd&q=${encodeURIComponent(term)}`;
 

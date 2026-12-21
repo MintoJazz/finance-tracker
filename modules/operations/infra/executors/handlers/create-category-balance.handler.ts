@@ -1,5 +1,5 @@
-import { CategoryPolicy } from "@/modules/categories/application/policies/category.policy"
-import type { CategoryEntity } from "@/modules/categories/models/category.schema"
+import { validateCanCreateCategory } from "@/domain/categories/core/category-rules"
+import type { CategoryEntity } from "@/domain/categories/models/category.schema"
 import { resolveEntityRef } from "../../../application/plan/compiler"
 import type { ResolvedNodeOutput } from "../../../application/plan/types"
 import type {
@@ -51,7 +51,7 @@ export class CreateCategoryBalanceHandler
       }
     }
 
-    CategoryPolicy.validateCanCreateCategory(
+    validateCanCreateCategory(
       {
         name: action.name,
         parentId,

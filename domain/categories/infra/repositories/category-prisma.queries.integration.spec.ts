@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, describe, it } from "node:test";
+import { afterAll, beforeAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import { CATEGORY_FIXTURE_USERS as USERS, CATEGORY_FIXTURES as F } from "@/prisma/seed/presets/category-fixtures.preset";
 import { CategoryPrismaQueries } from "./category-prisma.queries";
@@ -8,13 +8,13 @@ describe("CategoryPrismaQueries - opções de categoria e subcategoria", () => {
   const queries = new CategoryPrismaQueries();
   let contextId: number;
 
-  before(async () => {
+  beforeAll(async () => {
     const member = await prisma.contextMember.findFirstOrThrow({
       where: { party: { auth: { email: USERS.owner.email } } },
     });
     contextId = member.contextId;
   });
-  after(() => prisma.$disconnect());
+  afterAll(() => prisma.$disconnect());
 
   it("categorias: só raízes ativas do contexto, por nome, com a própria aparência", async () => {
     const options = await queries.listActiveCategoryOptions(contextId);

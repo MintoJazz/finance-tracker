@@ -5,7 +5,7 @@ import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import { bindCycleQueries } from "@/domain/cycles/infra/instances";
-import { CategoryPrismaRepository } from "@/modules/categories/infra/repositories/category-prisma.repository";
+import { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { success } from "@/types/result.types";
 import type { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
@@ -64,7 +64,7 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
         run: (work) =>
             work({
                 agreementRepo: bindAgreementRepository(tx),
-                categoryRepo: new CategoryPrismaRepository(tx),
+                categoryRepo: bindCategoryRepository(tx),
                 installmentRepo: new InstallmentPrismaRepository(tx),
             }),
     };

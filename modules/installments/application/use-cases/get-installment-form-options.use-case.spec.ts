@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success } from "@/types/result.types";
 import { GetInstallmentFormOptionsUseCase } from "./get-installment-form-options.use-case";
@@ -17,6 +16,8 @@ const subcategories = [
 ];
 const cards = [{ id: 7, name: "Nubank", icon: null, color: null }];
 
+type CategoryOptionsQueries = ConstructorParameters<typeof GetInstallmentFormOptionsUseCase>[0];
+
 function build(access: unknown, spy: string[] = []) {
     const categoryQueries = {
         listActiveCategoryOptions: async (contextId: number) => {
@@ -27,7 +28,7 @@ function build(access: unknown, spy: string[] = []) {
             spy.push(`subcategories-${contextId}`);
             return subcategories;
         },
-    } as unknown as ICategoryQueries;
+    } as unknown as CategoryOptionsQueries;
     const cardQueries = {
         listCardOptions: async (contextId: number) => {
             spy.push(`cards-${contextId}`);
@@ -69,7 +70,7 @@ describe("GetInstallmentFormOptionsUseCase", () => {
                     throw new Error("db down");
                 },
                 listActiveSubcategoryOptions: async () => [],
-            } as unknown as ICategoryQueries,
+            } as unknown as CategoryOptionsQueries,
             { listCardOptions: async () => [] } as unknown as CardOptions,
             { execute: async () => success({ canViewBalances: true, canManageBalances: false }) } as unknown as ISpaceAccessProvider
         );

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";
+import { CategoryPrismaRepository } from "@/domain/categories/infra/repositories/category-prisma.repository";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { success } from "@/types/result.types";
 import type {
@@ -20,7 +20,7 @@ function makeUseCase(opts: {
     parcels?: InstallmentParcelStatusRecord[];
     onChangeCategory?: (dto: ChangeInstallmentCategoryRepositoryDTO) => void;
 }) {
-    const categoryRepo = {
+    const categoryRepo = Object.assign(new CategoryPrismaRepository(), {
         findByIdAndContextId: async (id: number) => ({
             id,
             contextId: 10,
@@ -30,7 +30,7 @@ function makeUseCase(opts: {
             isActive: true,
         }),
         create: async () => ({ id: 999, name: "Nova" }),
-    } as unknown as ICategoryRepository;
+    } as unknown as Partial<CategoryPrismaRepository>);
 
     const installmentRepo: IInstallmentRepository = {
         create: async () => ({ id: 1, name: "x" }),

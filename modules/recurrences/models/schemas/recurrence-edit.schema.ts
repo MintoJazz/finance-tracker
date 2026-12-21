@@ -4,7 +4,7 @@ import {
     RecurrenceFormBaseSchema,
     refineClassification,
 } from "./recurrence-form.schema";
-import { looseCategoryDrafts } from "@/modules/categories/models/category-classification.schema";
+import { looseCategoryDrafts } from "@/domain/categories/models/category-classification.schema";
 
 /** Edição: renomear e trocar a categoria padrão (subcategoria) da recorrência. */
 export const EditRecurrenceFormBaseSchema = RecurrenceFormBaseSchema.pick({

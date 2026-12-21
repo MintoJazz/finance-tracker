@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SubcategoryOptionSchema } from "@/modules/categories/models/category.schema";
+import { SubcategoryOptionSchema } from "@/domain/categories/models/category.schema";
 import { EntityOptionSchema } from "@/types/entity.types";
 
 export const RecurrenceFrequencySchema = z.enum(["WEEKLY", "MONTHLY", "YEARLY"]);

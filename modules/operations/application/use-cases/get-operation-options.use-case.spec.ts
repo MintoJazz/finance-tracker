@@ -15,10 +15,9 @@ import {
   CustodyOptionSchema,
 } from "../../models/operation-options.schema"
 import { EntityOptionSchema } from "@/types/entity.types"
-import { SubcategoryOptionSchema } from "@/modules/categories/models/category.schema"
+import { SubcategoryOptionSchema } from "@/domain/categories/models/category.schema"
 import { CategoryOptionsPrismaProvider } from "../../infra/providers/category-options-prisma.provider"
-import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface"
-import { CategoryMapper } from "@/modules/categories/infra/mappers/category.mapper"
+import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
 
 describe("GetOperationOptionsUseCase, GetCustodyOptionsUseCase & Category Options", () => {
   const dummySession: SessionPayload = {
@@ -170,17 +169,7 @@ describe("GetOperationOptionsUseCase, GetCustodyOptionsUseCase & Category Option
 
   it("CategoryOptionsPrismaProvider retorna vazio para contextId inválido", async () => {
     let called = false
-    const mockQueries: ICategoryQueries = {
-      listRootCategories: async () => ({
-        data: [],
-        total: 0,
-        pageIndex: 0,
-        pageSize: 6,
-        pageCount: 1,
-      }),
-      listCategoryChildren: async () => [],
-      findCategoryById: async () => null,
-      listArchivedCategories: async () => [],
+    const mockQueries = {
       listActiveCategoryOptions: async () => {
         called = true
         return []
@@ -202,8 +191,8 @@ describe("GetOperationOptionsUseCase, GetCustodyOptionsUseCase & Category Option
     assert.equal(called, false)
   })
 
-  it("CategoryMapper herda ícone e cor do pai na subcategoria quando filha não possui", () => {
-    const subWithoutAppearance = CategoryMapper.toSubcategoryOption({
+  it("toSubcategoryOption herda ícone e cor do pai na subcategoria quando filha não possui", () => {
+    const subWithoutAppearance = toSubcategoryOption({
       id: 50,
       parentId: 10,
       name: "Padaria",
@@ -227,8 +216,8 @@ describe("GetOperationOptionsUseCase, GetCustodyOptionsUseCase & Category Option
     assert.ok(validation.success)
   })
 
-  it("CategoryMapper preserva ícone e cor próprios da subcategoria quando definidos", () => {
-    const subWithAppearance = CategoryMapper.toSubcategoryOption({
+  it("toSubcategoryOption preserva ícone e cor próprios da subcategoria quando definidos", () => {
+    const subWithAppearance = toSubcategoryOption({
       id: 51,
       parentId: 10,
       name: "Cafeteria Especial",
@@ -250,25 +239,6 @@ describe("GetOperationOptionsUseCase, GetCustodyOptionsUseCase & Category Option
     assert.equal(subWithAppearance.color, "#B45309")
 
     const validation = SubcategoryOptionSchema.safeParse(subWithAppearance)
-    assert.ok(validation.success)
-  })
-
-  it("CategoryMapper mapeia categoria raiz corretamente", () => {
-    const cat = CategoryMapper.toCategoryOption({
-      id: 10,
-      name: "Moradia",
-      appearance: {
-        icon: "Home",
-        color: "#3B82F6",
-      },
-    })
-
-    assert.equal(cat.id, 10)
-    assert.equal(cat.name, "Moradia")
-    assert.equal(cat.icon, "Home")
-    assert.equal(cat.color, "#3B82F6")
-
-    const validation = EntityOptionSchema.safeParse(cat)
     assert.ok(validation.success)
   })
 })

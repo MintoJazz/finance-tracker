@@ -1,6 +1,5 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import { CategoryDomainError } from "@/modules/categories/application/policies/category.policy";
-import { resolveSubcategoryId } from "@/modules/categories/application/services/category-classification.resolver";
+import { CategoryDomainError } from "@/domain/categories/core/category-errors";
 import type {
     ChangeInstallmentCategoryValues,
     InstallmentCategoryScope,
@@ -83,9 +82,7 @@ export class ChangeInstallmentCategoryUseCase {
                         accrualEntryIds = openIds;
                     }
 
-                    const subcategoryId = await resolveSubcategoryId(
-                        categoryRepo,
-                        contextId,
+                    const subcategoryId = await categoryRepo.resolveSubcategoryId(contextId,
                         data
                     );
 

@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
 import { translateIconSearchAction } from "@/modules/categories/ui/actions/translate-icon-search.action";
-import { DEFAULT_CATEGORY_COLOR } from "@/modules/categories/models/category.schema";
+import { DEFAULT_CATEGORY_COLOR } from "@/domain/categories/models/category.schema";
 
 type IconComponentType = React.ComponentType<LucideProps>;
 

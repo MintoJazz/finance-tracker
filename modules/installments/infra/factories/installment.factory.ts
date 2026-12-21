@@ -3,10 +3,9 @@ import { IContextMemberRepository } from "@/modules/space/application/interfaces
 import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get-acess.use-case";
 import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository";
 import { IInstallmentQueries } from "../../application/interfaces/installment-queries.interface";
-import { CategoryPrismaQueries } from "@/modules/categories/infra/repositories/category-prisma.queries";
+import { bindCategoryRepository, categoryQueries } from "@/domain/categories/infra/instances";
 import { makeCardQueries } from "@/domain/cards/infra/instances";
 import { balanceAmountQueries } from "@/domain/movements/infra/instances";
-import { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
 import { IInstallmentUnitOfWork } from "../../application/interfaces/installment-uow.interface";
 import { AdjustInstallmentDeadlinesUseCase } from "../../application/use-cases/adjust-installment-deadlines.use-case";
 import { AdjustInstallmentValuesUseCase } from "../../application/use-cases/adjust-installment-values.use-case";
@@ -27,12 +26,10 @@ type CardOptions = { listCardOptions(contextId: number): Promise<EntityOption[]>
 export class InstallmentFactory {
     private static readonly installmentQueries: IInstallmentQueries =
         new InstallmentPrismaQueries();
-    private static readonly categoryQueries: ICategoryQueries =
-        new CategoryPrismaQueries();
     private static readonly cardQueries: CardOptions =
         makeCardQueries(balanceAmountQueries.sumByBalance);
     private static readonly installmentUow: IInstallmentUnitOfWork =
-        new InstallmentPrismaUnitOfWork();
+        new InstallmentPrismaUnitOfWork(bindCategoryRepository);
     private static readonly memberRepository: IContextMemberRepository =
         new PrismaContextMembersRepository();
     private static readonly spaceAccessProvider: ISpaceAccessProvider =
@@ -89,7 +86,7 @@ export class InstallmentFactory {
 
     public static readonly makeGetInstallmentFormOptionsUseCase = () =>
         new GetInstallmentFormOptionsUseCase(
-            this.categoryQueries,
+            categoryQueries,
             this.cardQueries,
             this.spaceAccessProvider
         );

@@ -3,11 +3,10 @@ import { describe, it } from "node:test";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type {
-    CategoryEntity,
-    CategorySummary,
-} from "@/modules/categories/models/category.schema";
-import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";
-import { CategoryDomainError } from "@/modules/categories/application/policies/category.policy";
+    CategoryEntity
+} from "@/domain/categories/models/category.schema";
+import { CategoryPrismaRepository } from "@/domain/categories/infra/repositories/category-prisma.repository";
+import { CategoryDomainError } from "@/domain/categories/core/category-errors";
 import type { CreateRecurrenceFormValues } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 import { failure, success } from "@/types/result.types";
 import type {
@@ -54,22 +53,22 @@ function setup(options?: {
     access?: ISpaceAccessProvider;
 }) {
     const calls: string[] = [];
-    const createdCategories: { contextId: number; data: Parameters<ICategoryRepository["create"]>[1] }[] = [];
+    const createdCategories: { contextId: number; data: Parameters<CategoryPrismaRepository["create"]>[1] }[] = [];
     const recurrences: CreateRecurrenceRepositoryDTO[] = [];
     let nextId = 500;
     let committed = false;
 
-    const categoryRepo = {
-        create: async (contextId: number, data: Parameters<ICategoryRepository["create"]>[1]) => {
+    const categoryRepo = Object.assign(new CategoryPrismaRepository(), {
+        create: async (contextId: number, data: Parameters<CategoryPrismaRepository["create"]>[1]) => {
             calls.push(data.parentId ? "create-subcategory" : "create-category");
             createdCategories.push({ contextId, data });
-            return { id: nextId++, name: data.name } as CategorySummary;
+            return { id: nextId++ };
         },
         findByIdAndContextId: async (id: number) => {
             calls.push(`find-${id}`);
             return options?.entities?.find((e) => e.id === id) ?? null;
         },
-    } as unknown as ICategoryRepository;
+    } as unknown as Partial<CategoryPrismaRepository>);
 
     const recurrenceRepo = {
         create: async (data: CreateRecurrenceRepositoryDTO) => {

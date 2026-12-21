@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/server/prisma";
 import type { PrismaClient } from "@/prisma/generated/prisma/client";
-import { CategoryPrismaRepository } from "@/modules/categories/infra/repositories/category-prisma.repository";
+import type { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import type {
     IRecurrenceUnitOfWork,
     RecurrenceUnitOfWorkRepositories,
@@ -8,14 +8,17 @@ import type {
 import { RecurrencePrismaRepository } from "../repositories/recurrence-prisma.repository";
 
 export class RecurrencePrismaUnitOfWork implements IRecurrenceUnitOfWork {
-    constructor(private readonly prismaClient: PrismaClient = prisma) {}
+    constructor(
+        private readonly bindCategories: typeof bindCategoryRepository,
+        private readonly prismaClient: PrismaClient = prisma,
+    ) {}
 
     async run<T>(
         work: (repos: RecurrenceUnitOfWorkRepositories) => Promise<T>
     ): Promise<T> {
         return this.prismaClient.$transaction(async (tx) =>
             work({
-                categoryRepo: new CategoryPrismaRepository(tx),
+                categoryRepo: this.bindCategories(tx),
                 recurrenceRepo: new RecurrencePrismaRepository(tx),
             })
         );

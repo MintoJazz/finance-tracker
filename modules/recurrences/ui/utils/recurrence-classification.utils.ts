@@ -2,7 +2,7 @@ import {
     createCategoryDraft,
     type RecurrenceFormValues,
 } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
-import type { SubcategoryOption } from "@/modules/categories/models/category.schema";
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
 import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
 
 export type ClassificationPatch = Pick<

@@ -4,7 +4,7 @@ import type {
     BalanceAppearance as PrismaBalanceAppearance,
     InstallmentSummaryView as PrismaInstallmentSummary,
 } from "@/prisma/generated/prisma/client";
-import { CategoryMapper } from "@/modules/categories/infra/mappers/category.mapper";
+import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
 import {
     resolveInstallmentType,
     type InstallmentSummary,
@@ -36,7 +36,7 @@ export class InstallmentMapper {
         // Parcelamento é classificado numa subcategoria (DIR-DOM-007)
         const categoryOption =
             category?.parentId != null
-                ? CategoryMapper.toSubcategoryOption({ ...category, parentId: category.parentId })
+                ? toSubcategoryOption({ ...category, parentId: category.parentId })
                 : null;
 
         return {

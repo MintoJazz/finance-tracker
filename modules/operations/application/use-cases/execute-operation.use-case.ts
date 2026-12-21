@@ -1,5 +1,5 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import { CategoryDomainError } from "@/modules/categories/application/policies/category.policy"
+import { CategoryDomainError } from "@/domain/categories/core/category-errors"
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface"
 import { failure, success, type Result } from "@/types/result.types"
 import {

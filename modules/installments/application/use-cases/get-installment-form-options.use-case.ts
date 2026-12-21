@@ -1,5 +1,5 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import type { InstallmentFormOptions } from "@/modules/installments/models/schemas/installment-form-options.schema";
 import { failure, success, type Result } from "@/types/result.types";
@@ -11,9 +11,14 @@ export interface GetInstallmentFormOptionsUseCaseDTO {
     session: SessionPayload;
 }
 
+type CategoryOptionsQueries = {
+    listActiveCategoryOptions(contextId: number): Promise<EntityOption[]>;
+    listActiveSubcategoryOptions(contextId: number): Promise<SubcategoryOption[]>;
+};
+
 export class GetInstallmentFormOptionsUseCase {
     constructor(
-        private readonly categoryQueries: ICategoryQueries,
+        private readonly categoryQueries: CategoryOptionsQueries,
         private readonly cardQueries: CardOptions,
         private readonly getSpaceAccess: ISpaceAccessProvider
     ) {}

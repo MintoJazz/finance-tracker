@@ -1,530 +1,102 @@
+import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import type { PrismaClientLike } from "@/lib/server/prisma-client";
-import type {
-  CategorySummary,
-  CategoryEntity,
-  ArchiveCategoryResult,
-  ArchiveSubcategoryResult,
-  RestoreCategoryResult,
-  RestoreSubcategoryResult,
-  UpdateCategoryInput,
-} from "@/modules/categories/models/category.schema";
-import type {
-  CreateCategoryRepositoryDTO,
-  ICategoryRepository,
-} from "../../application/interfaces/category-repository.interface";
+import { CategoryDomainError } from "../../core/category-errors";
 import {
-  CategoryPolicy,
-  CategoryDomainError,
-  CategoryStateConflictError,
-} from "../../application/policies/category.policy";
-import { CategoryMapper } from "../mappers/category.mapper";
+  validateCanCreateCategory,
+  validateExistingCategory,
+  validateExistingSubcategory,
+} from "../../core/category-rules";
+import type { CategoryClassificationValues } from "../../models/category-classification.schema";
+import type { CategoryEntity } from "../../models/category.schema";
 
-export class CategoryPrismaRepository implements ICategoryRepository {
-  constructor(private readonly prismaClient: PrismaClientLike = prisma) {}
+export interface NewCategory {
+  name: string;
+  parentId?: number | null;
+  icon?: string | null;
+  color?: string | null;
+}
 
-  async findByIdAndContextId(
-    id: number,
-    contextId: number
-  ): Promise<CategoryEntity | null> {
-    const balance = await this.prismaClient.balance.findFirst({
-      where: {
-        id,
+export class CategoryPrismaRepository {
+  constructor(private readonly db: DbClient = prisma) {}
+
+  findByIdAndContextId = async (id: number, contextId: number): Promise<CategoryEntity | null> => {
+    const balance = await this.db.balance.findFirst({
+      where: { id, contextId, balanceType: "CATEGORY" },
+      select: { id: true, name: true, contextId: true, parentId: true, removedAt: true },
+    });
+
+    return balance && { ...balance, isArchived: balance.removedAt !== null };
+  };
+
+  /** Nome aparado; sem ícone nem cor, a categoria fica sem aparência própria. */
+  create = async (contextId: number, data: NewCategory): Promise<{ id: number }> => {
+    const parent = data.parentId ? await this.findByIdAndContextId(data.parentId, contextId) : null;
+    validateCanCreateCategory(data, parent);
+
+    const hasAppearance = Boolean(data.icon || data.color);
+
+    return this.db.balance.create({
+      data: {
         contextId,
+        name: data.name.trim(),
         balanceType: "CATEGORY",
+        parentId: data.parentId ?? null,
+        appearance: hasAppearance
+          ? { create: { icon: data.icon ?? null, color: data.color ?? null } }
+          : undefined,
       },
-      select: {
-        id: true,
-        name: true,
-        contextId: true,
-        parentId: true,
-        removedAt: true,
-      },
+      select: { id: true },
     });
+  };
 
-    if (!balance) return null;
-
-    return {
-      id: balance.id,
-      name: balance.name,
-      contextId: balance.contextId,
-      parentId: balance.parentId,
-      removedAt: balance.removedAt,
-      isArchived: balance.removedAt !== null,
-    };
-  }
-
-  async findParentCategory(
+  /**
+   * Resolve a classificação (categoria + subcategoria), criando as entidades novas ou
+   * validando as existentes. Retorna o id da subcategoria, o único vínculo real
+   * (`Balance.parentId`). Deve rodar na mesma transação da escrita de quem classifica.
+   */
+  resolveSubcategoryId = async (
     contextId: number,
-    parentId: number
-  ): Promise<{ id: number; parentId: number | null; removedAt: Date | null } | null> {
-    const parent = await this.prismaClient.balance.findFirst({
-      where: {
-        id: parentId,
-        contextId,
-        balanceType: "CATEGORY",
-      },
-      select: {
-        id: true,
-        parentId: true,
-        removedAt: true,
-      },
-    });
+    data: CategoryClassificationValues
+  ): Promise<number> => {
+    const categoryId = await this.resolveCategory(contextId, data);
+    return this.resolveSubcategory(contextId, data, categoryId);
+  };
 
-    return parent;
-  }
-
-  async create(
+  private resolveCategory = async (
     contextId: number,
-    data: CreateCategoryRepositoryDTO
-  ): Promise<CategorySummary> {
-    return await this.prismaClient.$transaction(async (tx) => {
-      let parentEntity: CategoryEntity | null = null;
+    data: CategoryClassificationValues
+  ): Promise<number | null> => {
+    if (data.newCategory) {
+      const { name, color, icon } = data.newCategory;
+      return (await this.create(contextId, { name, color, icon, parentId: null })).id;
+    }
 
-      if (data.parentId) {
-        const parentRecord = await tx.balance.findFirst({
-          where: {
-            id: data.parentId,
-            contextId,
-            balanceType: "CATEGORY",
-          },
-          select: {
-            id: true,
-            name: true,
-            contextId: true,
-            parentId: true,
-            removedAt: true,
-          },
-        });
+    if (data.categoryId != null) {
+      const category = await this.findByIdAndContextId(data.categoryId, contextId);
+      return validateExistingCategory(category).id;
+    }
 
-        if (parentRecord) {
-          parentEntity = {
-            id: parentRecord.id,
-            name: parentRecord.name,
-            contextId: parentRecord.contextId,
-            parentId: parentRecord.parentId,
-            removedAt: parentRecord.removedAt,
-            isArchived: parentRecord.removedAt !== null,
-          };
-        }
-      }
+    return null;
+  };
 
-      // Validação de política pura
-      CategoryPolicy.validateCanCreateCategory(data, parentEntity);
-
-      const hasAppearance = Boolean(data.icon || data.color);
-
-      const created = await tx.balance.create({
-        data: {
-          contextId,
-          name: data.name.trim(),
-          balanceType: "CATEGORY",
-          parentId: data.parentId ?? null,
-          appearance: hasAppearance
-            ? {
-                create: {
-                  icon: data.icon ?? null,
-                  color: data.color ?? null,
-                },
-              }
-            : undefined,
-        },
-        include: {
-          appearance: true,
-        },
-      });
-
-      return CategoryMapper.toSummary(created);
-    });
-  }
-
-  async update(
+  private resolveSubcategory = async (
     contextId: number,
-    data: UpdateCategoryInput
-  ): Promise<CategorySummary> {
-    return await this.prismaClient.$transaction(async (tx) => {
-      const existing = await tx.balance.findFirst({
-        where: {
-          id: data.id,
-          contextId,
-          balanceType: "CATEGORY",
-        },
-        select: {
-          id: true,
-          name: true,
-          contextId: true,
-          parentId: true,
-          removedAt: true,
-        },
-      });
-
-      if (!existing) {
-        throw new CategoryDomainError(
-          "Categoria não encontrada no contexto atual.",
-          "NOT_FOUND"
-        );
+    data: CategoryClassificationValues,
+    categoryId: number | null
+  ): Promise<number> => {
+    if (data.newSubcategory) {
+      if (categoryId == null) {
+        throw new CategoryDomainError("Informe a categoria da nova subcategoria.", "CATEGORY_REQUIRED");
       }
+      const { name, color, icon } = data.newSubcategory;
+      return (await this.create(contextId, { name, color, icon, parentId: categoryId })).id;
+    }
 
-      const entity: CategoryEntity = {
-        id: existing.id,
-        name: existing.name,
-        contextId: existing.contextId,
-        parentId: existing.parentId,
-        removedAt: existing.removedAt,
-        isArchived: existing.removedAt !== null,
-      };
+    if (data.subcategoryId != null) {
+      const subcategory = await this.findByIdAndContextId(data.subcategoryId, contextId);
+      return validateExistingSubcategory(subcategory, categoryId).id;
+    }
 
-      CategoryPolicy.validateCanUpdateCategory(entity, data);
-
-      const updated = await tx.balance.update({
-        where: {
-          id: data.id,
-        },
-        data: {
-          name: data.name.trim(),
-          appearance: {
-            upsert: {
-              create: {
-                icon: data.icon ?? null,
-                color: data.color ?? null,
-              },
-              update: {
-                icon: data.icon ?? null,
-                color: data.color ?? null,
-              },
-            },
-          },
-        },
-        include: {
-          appearance: true,
-        },
-      });
-
-      return CategoryMapper.toSummary(updated);
-    });
-  }
-
-  async archiveCategory(
-    id: number,
-    contextId: number
-  ): Promise<ArchiveCategoryResult> {
-    return await this.prismaClient.$transaction(async (tx) => {
-      const record = await tx.balance.findFirst({
-        where: {
-          id,
-          contextId,
-          balanceType: "CATEGORY",
-        },
-        select: {
-          id: true,
-          name: true,
-          contextId: true,
-          parentId: true,
-          removedAt: true,
-        },
-      });
-
-      if (!record) {
-        throw new CategoryDomainError("Categoria não encontrada.", "NOT_FOUND");
-      }
-
-      const entity: CategoryEntity = {
-        id: record.id,
-        name: record.name,
-        contextId: record.contextId,
-        parentId: record.parentId,
-        removedAt: record.removedAt,
-        isArchived: record.removedAt !== null,
-      };
-
-      CategoryPolicy.validateCanArchiveCategory(entity);
-
-      // Localiza filhas ainda ativas (removedAt === null)
-      const activeChildren = await tx.balance.findMany({
-        where: {
-          contextId,
-          balanceType: "CATEGORY",
-          parentId: id,
-          removedAt: null,
-        },
-        select: { id: true },
-      });
-
-      const now = new Date();
-
-      // Atualiza a categoria raiz garantindo que ainda está ativa
-      const updateRootResult = await tx.balance.updateMany({
-        where: {
-          id,
-          contextId,
-          balanceType: "CATEGORY",
-          parentId: null,
-          removedAt: null,
-        },
-        data: {
-          removedAt: now,
-        },
-      });
-
-      if (updateRootResult.count === 0) {
-        throw new CategoryStateConflictError();
-      }
-
-      // Em cascata: atualiza todas as subcategorias ativas com o EXATO mesmo timestamp
-      if (activeChildren.length > 0) {
-        const childIds = activeChildren.map((c) => c.id);
-        await tx.balance.updateMany({
-          where: {
-            id: { in: childIds },
-            contextId,
-            balanceType: "CATEGORY",
-            parentId: id,
-            removedAt: null,
-          },
-          data: {
-            removedAt: now,
-          },
-        });
-      }
-
-      return {
-        id: record.id,
-        name: record.name,
-        archivedSubcategoriesCount: activeChildren.length,
-      };
-    });
-  }
-
-  async archiveSubcategory(
-    id: number,
-    contextId: number
-  ): Promise<ArchiveSubcategoryResult> {
-    return await this.prismaClient.$transaction(async (tx) => {
-      const record = await tx.balance.findFirst({
-        where: {
-          id,
-          contextId,
-          balanceType: "CATEGORY",
-        },
-        select: {
-          id: true,
-          name: true,
-          contextId: true,
-          parentId: true,
-          removedAt: true,
-          parent: {
-            select: {
-              id: true,
-              name: true,
-              contextId: true,
-              parentId: true,
-              removedAt: true,
-            },
-          },
-        },
-      });
-
-      if (!record) {
-        throw new CategoryDomainError(
-          "Subcategoria não encontrada.",
-          "NOT_FOUND"
-        );
-      }
-
-      const entity: CategoryEntity = {
-        id: record.id,
-        name: record.name,
-        contextId: record.contextId,
-        parentId: record.parentId,
-        removedAt: record.removedAt,
-        isArchived: record.removedAt !== null,
-      };
-
-      const parentEntity: CategoryEntity | null = record.parent
-        ? {
-            id: record.parent.id,
-            name: record.parent.name,
-            contextId: record.parent.contextId,
-            parentId: record.parent.parentId,
-            removedAt: record.parent.removedAt,
-            isArchived: record.parent.removedAt !== null,
-          }
-        : null;
-
-      CategoryPolicy.validateCanArchiveSubcategory(entity, parentEntity);
-
-      const now = new Date();
-      const updateResult = await tx.balance.updateMany({
-        where: {
-          id,
-          contextId,
-          balanceType: "CATEGORY",
-          removedAt: null,
-        },
-        data: {
-          removedAt: now,
-        },
-      });
-
-      if (updateResult.count === 0) {
-        throw new CategoryStateConflictError();
-      }
-
-      return {
-        id: record.id,
-        name: record.name,
-      };
-    });
-  }
-
-  async restoreCategory(
-    id: number,
-    contextId: number
-  ): Promise<RestoreCategoryResult> {
-    return await this.prismaClient.$transaction(async (tx) => {
-      const record = await tx.balance.findFirst({
-        where: {
-          id,
-          contextId,
-          balanceType: "CATEGORY",
-        },
-        select: {
-          id: true,
-          name: true,
-          contextId: true,
-          parentId: true,
-          removedAt: true,
-          _count: {
-            select: {
-              children: {
-                where: {
-                  balanceType: "CATEGORY",
-                  removedAt: { not: null },
-                },
-              },
-            },
-          },
-        },
-      });
-
-      if (!record) {
-        throw new CategoryDomainError("Categoria não encontrada.", "NOT_FOUND");
-      }
-
-      const entity: CategoryEntity = {
-        id: record.id,
-        name: record.name,
-        contextId: record.contextId,
-        parentId: record.parentId,
-        removedAt: record.removedAt,
-        isArchived: record.removedAt !== null,
-      };
-
-      CategoryPolicy.validateCanRestoreCategory(entity);
-
-      const updateResult = await tx.balance.updateMany({
-        where: {
-          id,
-          contextId,
-          balanceType: "CATEGORY",
-          parentId: null,
-          removedAt: { not: null },
-        },
-        data: {
-          removedAt: null,
-        },
-      });
-
-      if (updateResult.count === 0) {
-        throw new CategoryStateConflictError();
-      }
-
-      return {
-        id: record.id,
-        name: record.name,
-        remainingArchivedSubcategoriesCount: record._count.children,
-      };
-    });
-  }
-
-  async restoreSubcategory(
-    id: number,
-    contextId: number
-  ): Promise<RestoreSubcategoryResult> {
-    return await this.prismaClient.$transaction(async (tx) => {
-      const record = await tx.balance.findFirst({
-        where: {
-          id,
-          contextId,
-          balanceType: "CATEGORY",
-        },
-        select: {
-          id: true,
-          name: true,
-          contextId: true,
-          parentId: true,
-          removedAt: true,
-          parent: {
-            select: {
-              id: true,
-              name: true,
-              contextId: true,
-              parentId: true,
-              removedAt: true,
-            },
-          },
-        },
-      });
-
-      if (!record) {
-        throw new CategoryDomainError(
-          "Subcategoria não encontrada.",
-          "NOT_FOUND"
-        );
-      }
-
-      const entity: CategoryEntity = {
-        id: record.id,
-        name: record.name,
-        contextId: record.contextId,
-        parentId: record.parentId,
-        removedAt: record.removedAt,
-        isArchived: record.removedAt !== null,
-      };
-
-      const parentEntity: CategoryEntity | null = record.parent
-        ? {
-            id: record.parent.id,
-            name: record.parent.name,
-            contextId: record.parent.contextId,
-            parentId: record.parent.parentId,
-            removedAt: record.parent.removedAt,
-            isArchived: record.parent.removedAt !== null,
-          }
-        : null;
-
-      CategoryPolicy.validateCanRestoreSubcategory(entity, parentEntity);
-
-      const updateResult = await tx.balance.updateMany({
-        where: {
-          id,
-          contextId,
-          balanceType: "CATEGORY",
-          removedAt: { not: null },
-        },
-        data: {
-          removedAt: null,
-        },
-      });
-
-      if (updateResult.count === 0) {
-        throw new CategoryStateConflictError();
-      }
-
-      return {
-        id: record.id,
-        name: record.name,
-      };
-    });
-  }
+    throw new CategoryDomainError("Selecione ou crie uma subcategoria.", "SUBCATEGORY_REQUIRED");
+  };
 }

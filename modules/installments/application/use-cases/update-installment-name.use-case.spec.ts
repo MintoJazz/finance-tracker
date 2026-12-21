@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";
+import { CategoryPrismaRepository } from "@/domain/categories/infra/repositories/category-prisma.repository";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { success } from "@/types/result.types";
 import type {
@@ -41,7 +41,7 @@ function makeUseCase(opts: {
         run: (work) =>
             work({
                 agreementRepo: { saveSettlementRule: async () => {} },
-                categoryRepo: {} as ICategoryRepository,
+                categoryRepo: {} as CategoryPrismaRepository,
                 installmentRepo,
             }),
     };

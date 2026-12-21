@@ -3,7 +3,7 @@ import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { after, describe, it } from "node:test";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma, type PrismaClient } from "@/prisma/generated/prisma/client";
-import { CategoryPrismaRepository } from "@/modules/categories/infra/repositories/category-prisma.repository";
+import { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { success } from "@/types/result.types";
 import type { InstallmentFormValues } from "../../models/schemas/installment-form.schema";
@@ -66,7 +66,7 @@ async function setup(tx: Prisma.TransactionClient) {
         run: (work) =>
             work({
                 agreementRepo: bindAgreementRepository(tx),
-                categoryRepo: new CategoryPrismaRepository(tx),
+                categoryRepo: bindCategoryRepository(tx),
                 installmentRepo: new InstallmentPrismaRepository(tx),
             }),
     };
@@ -990,7 +990,7 @@ describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - inte
 
 describe("InstallmentPrismaUnitOfWork", () => {
     it("a transação real é desfeita por inteiro quando o trabalho falha (opções de timeout válidas)", async () => {
-        const uow = new InstallmentPrismaUnitOfWork(prisma as unknown as PrismaClient);
+        const uow = new InstallmentPrismaUnitOfWork(bindCategoryRepository, prisma as unknown as PrismaClient);
         const context = await prisma.financialContext.create({ data: { name: "spec-uow-rollback" } });
         try {
             await assert.rejects(

@@ -4,7 +4,7 @@ import type {
   ISubcategoryOptionsProvider,
 } from "../../application/interfaces/operation-options-provider.interface"
 import type { EntityOption } from "@/types/entity.types"
-import type { SubcategoryOption } from "@/modules/categories/models/category.schema"
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema"
 import type { CustodyOption, OperationOptions } from "../../models/operation-options.schema"
 
 export const MOCK_CUSTODY_OPTIONS: CustodyOption[] = [

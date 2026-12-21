@@ -3,16 +3,17 @@ import type {
   ISubcategoryOptionsProvider,
 } from "../../application/interfaces/operation-options-provider.interface"
 import type { EntityOption } from "@/types/entity.types"
-import type { SubcategoryOption } from "@/modules/categories/models/category.schema"
-import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface"
-import { CategoryPrismaQueries } from "@/modules/categories/infra/repositories/category-prisma.queries"
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema"
+
+type CategoryOptionsQueries = {
+  listActiveCategoryOptions(contextId: number): Promise<EntityOption[]>
+  listActiveSubcategoryOptions(contextId: number): Promise<SubcategoryOption[]>
+}
 
 export class CategoryOptionsPrismaProvider
   implements ICategoryOptionsProvider, ISubcategoryOptionsProvider
 {
-  constructor(
-    private readonly categoryQueries: ICategoryQueries = new CategoryPrismaQueries()
-  ) {}
+  constructor(private readonly categoryQueries: CategoryOptionsQueries) {}
 
   async listCategoryOptions(spaceId?: number): Promise<EntityOption[]> {
     if (!spaceId || spaceId <= 0) return []

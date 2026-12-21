@@ -10,7 +10,7 @@ import { EntityIcon } from "@/components/entity-avatar"
 import {
   DEFAULT_CATEGORY_COLOR,
   DEFAULT_CATEGORY_ICON,
-} from "@/modules/categories/models/category.schema"
+} from "@/domain/categories/models/category.schema"
 import { useOperationWizard } from "@/modules/operations/ui/components/operation-wizard/context"
 import { useWizard } from "@/components/wizard"
 import type { OperationDraft } from "@/modules/operations/models/operation-input.schema"

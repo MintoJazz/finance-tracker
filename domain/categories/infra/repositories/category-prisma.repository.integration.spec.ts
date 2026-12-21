@@ -1,21 +1,20 @@
 import assert from "node:assert/strict";
-import { after, before, describe, it } from "node:test";
-import { CategoryDomainError } from "@/modules/categories/application/policies/category.policy";
-import { resolveSubcategoryId } from "@/modules/categories/application/services/category-classification.resolver";
+import { afterAll, beforeAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import type { Prisma } from "@/prisma/generated/prisma/client";
 import { CATEGORY_FIXTURE_USERS as USERS, CATEGORY_FIXTURES as F } from "@/prisma/seed/presets/category-fixtures.preset";
+import { CategoryDomainError } from "../../core/category-errors";
 import { CategoryPrismaRepository } from "./category-prisma.repository";
 
 let contextId: number;
 
-before(async () => {
+beforeAll(async () => {
   const member = await prisma.contextMember.findFirstOrThrow({
     where: { party: { auth: { email: USERS.owner.email } } },
   });
   contextId = member.contextId;
 });
-after(() => prisma.$disconnect());
+afterAll(() => prisma.$disconnect());
 
 /** Roda o trabalho numa transação que sempre é desfeita: o banco é o de desenvolvimento. */
 async function rolledBack(work: (tx: Prisma.TransactionClient) => Promise<void>) {
@@ -73,7 +72,7 @@ describe("criar categoria e subcategoria", () => {
 describe("classificação no banco", () => {
   it("cria categoria e subcategoria novas na transação de quem chama", async () => {
     await rolledBack(async (tx) => {
-      const id = await resolveSubcategoryId(new CategoryPrismaRepository(tx), contextId, {
+      const id = await new CategoryPrismaRepository(tx).resolveSubcategoryId(contextId, {
         newCategory: { name: "Classificação nova", color: "#06B6D4", icon: "Tag" },
         newSubcategory: { name: "Classificação nova, filha", color: "#06B6D4", icon: "Tag" },
       });
@@ -91,15 +90,49 @@ describe("classificação no banco", () => {
       const sub = await byName(tx, F.inherits.name);
       const foreign = await byName(tx, F.otherSub.name);
 
-      assert.equal(await resolveSubcategoryId(repo, contextId, { categoryId: root.id, subcategoryId: sub.id }), sub.id);
+      assert.equal(await repo.resolveSubcategoryId(contextId, { categoryId: root.id, subcategoryId: sub.id }), sub.id);
       await assert.rejects(
-        resolveSubcategoryId(repo, contextId, { subcategoryId: foreign.id }),
+        repo.resolveSubcategoryId(contextId, { subcategoryId: foreign.id }),
         hasCode("SUBCATEGORY_NOT_FOUND")
       );
       await assert.rejects(
-        resolveSubcategoryId(repo, contextId, { subcategoryId: (await byName(tx, F.archivedSub.name)).id }),
+        repo.resolveSubcategoryId(contextId, { subcategoryId: (await byName(tx, F.archivedSub.name)).id }),
         hasCode("SUBCATEGORY_ARCHIVED")
       );
+    });
+  });
+
+  const draft = (name: string) => ({ name, color: "#06B6D4", icon: "Tag" });
+
+  it("só a subcategoria nova: cria sob a categoria existente", async () => {
+    await rolledBack(async (tx) => {
+      const repo = new CategoryPrismaRepository(tx);
+      const root = await byName(tx, F.root.name);
+      const id = await repo.resolveSubcategoryId(contextId, {
+        categoryId: root.id,
+        newSubcategory: draft("Só a filha"),
+      });
+      const sub = await byName(tx, "Só a filha");
+      assert.deepEqual([sub.id, sub.parentId], [id, root.id]);
+    });
+  });
+
+  it("recusa categoria inválida, pai trocado e classificação incompleta", async () => {
+    await rolledBack(async (tx) => {
+      const repo = new CategoryPrismaRepository(tx);
+      const id = async (name: string) => (await byName(tx, name)).id;
+      const resolve = async (data: Parameters<typeof repo.resolveSubcategoryId>[1], code: string) =>
+        assert.rejects(repo.resolveSubcategoryId(contextId, data), hasCode(code));
+
+      await resolve({ categoryId: await id(F.archivedRoot.name) }, "CATEGORY_ARCHIVED");
+      await resolve({ categoryId: await id(F.inherits.name) }, "CATEGORY_IS_SUBCATEGORY");
+      await resolve(
+        { categoryId: await id(F.plainRoot.name), subcategoryId: await id(F.inherits.name) },
+        "SUBCATEGORY_PARENT_MISMATCH"
+      );
+      await resolve({ subcategoryId: await id(F.root.name) }, "SUBCATEGORY_IS_ROOT");
+      await resolve({ newSubcategory: draft("Sem pai") }, "CATEGORY_REQUIRED");
+      await resolve({}, "SUBCATEGORY_REQUIRED");
     });
   });
 });

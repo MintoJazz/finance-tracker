@@ -1,6 +1,6 @@
 import { success, type Result } from "@/types/result.types";
 import type { IIconTranslator } from "../interfaces/icon-translator.interface";
-import { normalizeIconSearchTerm, splitIconSearchTokens } from "../services/icon-search-tokens";
+import { normalizeIconSearchTerm, splitIconSearchTokens } from "@/domain/categories/core/icon-search-tokens";
 
 export interface TranslateIconSearchInput {
   query: string;

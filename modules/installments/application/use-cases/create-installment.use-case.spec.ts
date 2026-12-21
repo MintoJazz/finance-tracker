@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";
-import { CategoryDomainError } from "@/modules/categories/application/policies/category.policy";
-import type { CategoryEntity } from "@/modules/categories/models/category.schema";
+import { CategoryPrismaRepository } from "@/domain/categories/infra/repositories/category-prisma.repository";
+import { CategoryDomainError } from "@/domain/categories/core/category-errors";
+import type { CategoryEntity } from "@/domain/categories/models/category.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { failure, success } from "@/types/result.types";
 import type { InstallmentFormValues } from "../../models/schemas/installment-form.schema";
@@ -53,7 +53,7 @@ function setup(
     const agreementRepo = { saveSettlementRule: async (rule: unknown) => void rules.push(rule) };
     let nextCategoryId = 500;
 
-    const categoryRepo = {
+    const categoryRepo = Object.assign(new CategoryPrismaRepository(), {
         findByIdAndContextId: async (id: number) => {
             calls.push(`find-${id}`);
             return (options.categories ?? []).find((c) => c.id === id) ?? null;
@@ -64,7 +64,7 @@ function setup(
             createdCategories.push({ contextId, data });
             return { id: nextCategoryId++ };
         },
-    } as unknown as ICategoryRepository;
+    } as unknown as Partial<CategoryPrismaRepository>);
 
     const installmentRepo: IInstallmentRepository = {
         findCardById: async (_contextId, cardId) => {

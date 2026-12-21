@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { EntityOptionSchema } from "@/types/entity.types"
-import { SubcategoryOptionSchema } from "@/modules/categories/models/category.schema"
+import { SubcategoryOptionSchema } from "@/domain/categories/models/category.schema"
 import { CustodyBalanceTypeSchema } from "./operation-seed.schema"
 
 /**

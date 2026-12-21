@@ -1,6 +1,7 @@
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
 import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
-import type { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
+import type { EntityOption } from "@/types/entity.types";
 import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
 import { failure, success, type Result } from "@/types/result.types";
 
@@ -8,9 +9,14 @@ export interface GetRecurrenceFormOptionsUseCaseDTO {
     session: SessionPayload;
 }
 
+type CategoryOptionsQueries = {
+    listActiveCategoryOptions(contextId: number): Promise<EntityOption[]>;
+    listActiveSubcategoryOptions(contextId: number): Promise<SubcategoryOption[]>;
+};
+
 export class GetRecurrenceFormOptionsUseCase {
     constructor(
-        private readonly categoryQueries: ICategoryQueries,
+        private readonly categoryQueries: CategoryOptionsQueries,
         private readonly getSpaceAccess: ISpaceAccessProvider
     ) {}
 

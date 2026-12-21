@@ -13,8 +13,7 @@ import { IRecurrenceQueries } from "../../application/interfaces/recurrence-quer
 import { GetContextRecurrencesUseCase } from "../../application/use-cases/get-context-recurrences.use-case";
 import { GetRecurrenceProfileUseCase } from "../../application/use-cases/get-recurrence-profile.use-case";
 import { GetRecurrenceCyclesUseCase } from "../../application/use-cases/get-recurrence-cycles.use-case";
-import { CategoryPrismaQueries } from "@/modules/categories/infra/repositories/category-prisma.queries";
-import { ICategoryQueries } from "@/modules/categories/application/interfaces/category-queries.interface";
+import { bindCategoryRepository, categoryQueries } from "@/domain/categories/infra/instances";
 import { GetRecurrenceFormOptionsUseCase } from "../../application/use-cases/get-recurrence-form-options.use-case";
 import { CreateRecurrenceUseCase } from "../../application/use-cases/create-recurrence.use-case";
 import { UpdateRecurrenceUseCase } from "../../application/use-cases/update-recurrence.use-case";
@@ -32,12 +31,10 @@ export class RecurrenceFactory {
         new RecurrencePrismaQueries();
     private static readonly cycleListQueries: IRecurrenceCycleListQueries =
         new RecurrenceCycleListPrismaQueries(cycleAggregationFetcher);
-    private static readonly categoryQueries: ICategoryQueries =
-        new CategoryPrismaQueries();
     private static readonly recurrenceRepository: IRecurrenceRepository =
         new RecurrencePrismaRepository();
     private static readonly recurrenceUow: IRecurrenceUnitOfWork =
-        new RecurrencePrismaUnitOfWork();
+        new RecurrencePrismaUnitOfWork(bindCategoryRepository);
     private static readonly memberRepository: IContextMemberRepository =
         new PrismaContextMembersRepository();
 
@@ -78,7 +75,7 @@ export class RecurrenceFactory {
 
     public static readonly makeGetRecurrenceFormOptionsUseCase = () =>
         new GetRecurrenceFormOptionsUseCase(
-            this.categoryQueries,
+            categoryQueries,
             this.spaceAccessProvider
         );
 

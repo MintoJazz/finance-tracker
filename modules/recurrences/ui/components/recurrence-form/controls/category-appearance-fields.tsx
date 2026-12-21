@@ -10,7 +10,7 @@ import { CategoryIconPicker } from "@/modules/categories/ui/components/category-
 import {
     DEFAULT_CATEGORY_COLOR,
     DEFAULT_CATEGORY_ICON,
-} from "@/modules/categories/models/category.schema";
+} from "@/domain/categories/models/category.schema";
 import type { RecurrenceCategoryDraft } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 
 interface Props {

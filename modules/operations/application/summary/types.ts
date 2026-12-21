@@ -4,7 +4,7 @@ import type {
 } from "../../models/operation-input.schema"
 import type { CustodyBalanceType } from "../../models/operation-seed.schema"
 import type { EntityOption } from "@/types/entity.types"
-import type { SubcategoryOption } from "@/modules/categories/models/category.schema"
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema"
 import type { CustodyOption } from "../../models/operation-options.schema"
 
 export type {

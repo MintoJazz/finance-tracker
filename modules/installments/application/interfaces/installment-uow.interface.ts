@@ -1,10 +1,10 @@
 import type { NewSettlementRuleVersion } from "@/domain/agreements/models/agreement.schema";
-import type { ICategoryRepository } from "@/modules/categories/application/interfaces/category-repository.interface";
+import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import type { IInstallmentRepository } from "./installment-repository.interface";
 
 export interface InstallmentUnitOfWorkRepositories {
     agreementRepo: { saveSettlementRule(rule: NewSettlementRuleVersion): Promise<void> };
-    categoryRepo: ICategoryRepository;
+    categoryRepo: { resolveSubcategoryId(contextId: number, data: CategoryClassificationValues): Promise<number> };
     installmentRepo: IInstallmentRepository;
 }
 

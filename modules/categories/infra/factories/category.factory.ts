@@ -1,6 +1,6 @@
 import { TranslateIconSearchUseCase } from "../../application/use-cases/translate-icon-search.use-case";
 import type { IIconTranslator } from "../../application/interfaces/icon-translator.interface";
-import { GoogleIconTranslator } from "../translation/google-icon-translator";
+import { GoogleIconTranslator } from "@/domain/categories/infra/translation/google-icon-translator";
 
 export class CategoryFactory {
   private static readonly iconTranslator: IIconTranslator =
