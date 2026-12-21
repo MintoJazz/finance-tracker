@@ -1,5 +1,5 @@
 /** Fixtures dos specs de integração dos extratos (DIR-TEST-003). */
-import { BalanceType, EntryType, MovementDirection } from "../../generated/prisma/enums";
+import { BalanceType, EntryType, MovementDirection, SettlementMode } from "../../generated/prisma/enums";
 import { createAgreement, createSettlement } from "../factories/agreement.factory";
 import { createCategory } from "../factories/category.factory";
 import {
@@ -86,6 +86,15 @@ export const statementFixturesModule: SeedModule = {
       dueDate: e.invoice.date,
     });
     await createTransfer(prisma, { ...e.cession, fromBalanceId: card.id, toBalanceId: installment.id });
+    // Todo parcelamento em fatura declara o cartão na regra de baixa (DIR-DB-050)
+    await prisma.settlementRule.create({
+      data: {
+        agreementId: installment.id,
+        destinationBalanceId: card.id,
+        mode: SettlementMode.AUTO,
+        effectiveFrom: new Date("2026-03-01T00:00:00Z"),
+      },
+    });
 
     const transfer = await createTransfer(prisma, {
       ...e.reversed,

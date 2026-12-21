@@ -52,7 +52,7 @@ function makeUseCase(opts: {
     };
 
     const unitOfWork: IInstallmentUnitOfWork = {
-        run: (work) => work({ categoryRepo, installmentRepo }),
+        run: (work) => work({ agreementRepo: { saveSettlementRule: async () => {} }, categoryRepo, installmentRepo }),
     };
 
     const accessProvider = {

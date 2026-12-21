@@ -33,3 +33,13 @@ export const AgreementContractSchema = z.object({
     amountEntries: z.array(AgreementAmountSchema),
 });
 export type AgreementContract = z.infer<typeof AgreementContractSchema>;
+
+/** Versão da regra de baixa de uma obrigação (DIR-DB-050): por onde ela será paga. */
+export interface NewSettlementRuleVersion {
+    agreementId: number;
+    destinationBalanceId: number;
+    /** AUTO é vínculo declarado, nunca pagamento (DIR-DB-051). */
+    mode: "AUTO" | "MANUAL";
+    /** Dia civil em que passa a valer. */
+    effectiveFrom: string;
+}

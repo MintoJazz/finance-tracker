@@ -220,7 +220,7 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 
 ### [DEC-024] Regra de baixa: destino declarado da baixa de uma obrigação
 
-- **Status:** direção decidida (18/12/2026) em `DIR-DB-050` e `DIR-DB-051`. Os pontos abertos abaixo precisam de decisão antes da etapa 3 de `agreements`.
+- **Status:** direção decidida (18/12/2026) em `DIR-DB-050` e `DIR-DB-051`; tabela e escrita nos parcelamentos implementadas ([`refactor/settlement-rule.md`](refactor/settlement-rule.md)). Seguem abertos b (adiado), a e f (`recurrences`).
 - **Responsável:** eu
 - **Pergunta:** como declarar, na obrigação, quem extingue o ciclo (carteira, fatura de cartão, cobrança de outro contexto), em vez de reconstruir esse vínculo por lançamento?
 - **Problema de origem:**
@@ -234,12 +234,13 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
   5. **Projeção de recorrências no cartão (ponto a, em parte):** a projeção é importante (sem ela, a fatura futura mostra parcelas e esconde assinaturas, e o total previsto sai menor do que vai ser). Ela é **calculada na leitura e nunca gravada**: nenhum `Entry` ou `Movement` de previsão e nenhum `EntryType` novo. A agregação da fatura continua só com lançamentos reais; o SQL de `cycles` (`DEC-019`) não muda por causa dela.
 - **Pontos em aberto:**
   - **a. Como as recorrências aparecem nos cartões:** onde a leitura dos previstos é calculada, com qual contrato e como a tela combina previstos e lançamentos (seção separada, total comprometido, etc.). Hipótese levantada, não decidida: uma leitura em `domain/cycles` que pega os ciclos ainda projetados das obrigações cuja regra aponta para o cartão e os encaixa nas janelas de fatura dele, com o contrato `CycleListItem` (situação `PROJECTED`).
-  - **b. Regra entre contextos:** em qual contexto a regra mora e como o outro lado aceita (mesma lógica do `parentId = NULL` até o aceite, `DIR-DB-043`/`044`).
-  - **c. Migração de dados:** cada parcelamento em fatura existente ganha uma regra a partir dos `TRANSFER` vigentes. Parcelamentos que já trocaram de cartão viram duas versões; definir o `effectiveFrom` da segunda (proposta: a data da primeira parcela em aberto na troca).
+  - **b. Regra entre contextos:** em qual contexto a regra mora e como o outro lado aceita (mesma lógica do `parentId = NULL` até o aceite, `DIR-DB-043`/`044`). Adiado em 18/12/2026 para quando o trabalho com baixa de ciclos começar; base para a discussão em [`refactor/settlement-rule-cross-context.md`](refactor/settlement-rule-cross-context.md).
+  - **c. Migração de dados (decidido em 18/12/2026):** uma versão por cartão, a partir da competência da primeira parcela que aponta para ele, gerada dos `TRANSFER` vivos.
   - **d. Escopo (decidido em 18/12/2026):** vira tarefa própria, logo depois da migração de `agreements`, com os cenários de seed, a caracterização e o schema dela.
-  - **e. Nomes:** nome final da tabela e das colunas.
+  - **e. Nomes (decidido em 18/12/2026):** `SettlementRule` e `SettlementMode { AUTO, MANUAL }`. Um destino por vez em cada obrigação; um cartão recebe quantas obrigações quiser.
+  - **g. Leituras:** o cartão e o tipo do parcelamento continuam deduzidos dos `TRANSFER` (inclusive `vw_installment_summary`); passam a ler a regra na migração de `installments`.
   - **f. Recorrência no cartão:** quem grava o fato de cada ciclo quando ele acontece, com quais `EntryType`, e como esse lançamento fica ligado ao ciclo da recorrência (é ele que tira o ciclo da projeção). Hipótese levantada, não decidida: o mesmo par do parcelamento (`ACCRUAL` + `TRANSFER`), um ciclo por vez, quando o ciclo acontece.
-- **Impacto:** `DIR-DB-020` (leitura complementar de previstos ao lado da fatura derivada), `DIR-DB-021`, `DIR-DB-022` (fonte do cartão e do tipo), `DIR-DB-027`, `DIR-DB-044`, `DIR-DB-046`; novas `DIR-DB-050` e `DIR-DB-051`; `refactor/modules/agreements.md`, `installments.md`, `recurrences.md`, `cycles.md` (se a = sim); `operations/inbox.md` (`OPS-006`, `DEC-023`).
+- **Impacto:** `DIR-DB-020` (leitura complementar de previstos ao lado da fatura derivada), `DIR-DB-021`, `DIR-DB-022` (fonte do cartão e do tipo), `DIR-DB-027`, `DIR-DB-044`, `DIR-DB-046`; novas `DIR-DB-050` e `DIR-DB-051`; `refactor/settlement-rule.md`, `installments.md`, `recurrences.md`, `cycles.md` (se a = sim); `operations/inbox.md` (`OPS-006`, `DEC-023`).
 
 ### [DEC-025] `agreements` é domínio base
 

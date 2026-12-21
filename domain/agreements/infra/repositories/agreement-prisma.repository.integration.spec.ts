@@ -61,6 +61,30 @@ describe("contrato: gravações", () => {
         });
     });
 
+    it("regra de baixa: versiona, regrava no mesmo dia e descarta as versões posteriores", async () => {
+        const { id, contextId } = await fixture(F.scheduled.name);
+        await rolledBack(async (tx) => {
+            const repo = new AgreementPrismaRepository(tx);
+            const destination = await tx.balance.create({ data: { contextId, name: "Cartão da regra", balanceType: "CREDIT" } });
+            const other = await tx.balance.create({ data: { contextId, name: "Outro cartão", balanceType: "CREDIT" } });
+            const save = (effectiveFrom: string, destinationBalanceId: number) =>
+                repo.saveSettlementRule({ agreementId: id, destinationBalanceId, mode: "AUTO", effectiveFrom });
+            const versions = async () =>
+                (await tx.settlementRule.findMany({ where: { agreementId: id }, orderBy: { effectiveFrom: "asc" } }))
+                    .map((r) => [r.effectiveFrom.toISOString().slice(0, 10), r.destinationBalanceId]);
+
+            await save("2027-05-01", destination.id);
+            await save("2027-07-01", other.id);
+            assert.deepEqual(await versions(), [["2027-05-01", destination.id], ["2027-07-01", other.id]]);
+
+            await save("2027-07-01", destination.id);
+            assert.deepEqual(await versions(), [["2027-05-01", destination.id], ["2027-07-01", destination.id]]);
+
+            await save("2027-06-01", other.id);
+            assert.deepEqual(await versions(), [["2027-05-01", destination.id], ["2027-06-01", other.id]]);
+        });
+    });
+
     it("o valor é um livro de deltas: cada ajuste acrescenta uma linha", async () => {
         const { id, contextId } = await fixture(F.scheduled.name);
         await rolledBack(async (tx) => {

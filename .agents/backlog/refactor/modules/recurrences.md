@@ -19,9 +19,15 @@
 - [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
+## Herdado de `agreements`
+
+- [ ] Levar `adjust-recurrence-amount` e `adjust-recurrence-deadlines` (`application/use-cases/`, código novo no legado, exceção à `DIR-ARQ-017`) para uma feature cada, em `make*` com `runWithSpaceAccess` e factory própria, como os de `features/adjust-card-*`.
+- [ ] Compor os dois modais na view de cada feature, sobre `domain/agreements/ui` (`DEC-026`).
+- [ ] Passar datas civis (`"YYYY-MM-DD"`) às calculadoras de `domain/agreements/core`, que ainda aceitam `Date` por causa do legado (`DIR-ARQ-002`). Quem migrar por último entre este módulo e `installments` tira o `Date |` das assinaturas.
+
 ## Regra de baixa (`DEC-024`, `DIR-DB-050`)
 
-Depende da regra existir em `domain/agreements` (migração de `agreements`).
+Depende da regra existir em `domain/agreements` (tarefa [`../settlement-rule.md`](../settlement-rule.md), ainda não iniciada).
 
 - [ ] Cartão padrão por recorrência, declarado na regra (destino `CREDIT`), sem `TRANSFER` antecipado.
 - [ ] Ponto f da `DEC-024`: quem grava o fato de cada ciclo no cartão quando ele acontece, e com qual `EntryType`.
@@ -126,7 +132,7 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-FE-020 — Fronteira entre módulos em ui/ via fachada pública ou composição em app/
 
-- [ ] `adjust-recurrence-*`, `recurrence-profile/*`, `recurrences-overview/shared.ts` ← `agreements`, `movements`, `categories`, etc.
+- [ ] `adjust-recurrence-*`, `recurrence-profile/*`, `recurrences-overview/shared.ts` ← `movements`, `categories`, etc.
 
 ### DIR-FE-023 — Lista mobile com `MobileListRow`, gaveta com `EntityDrawer`/`DrawerHeader` e mapa linha × painel
 

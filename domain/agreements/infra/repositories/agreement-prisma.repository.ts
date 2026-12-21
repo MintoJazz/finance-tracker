@@ -1,7 +1,7 @@
 import { civilToUtcDate, toCivilString, utcDateToCivil } from "@/lib/civil-date";
 import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import type { AgreementContract } from "../../models/agreement.schema";
+import type { AgreementContract, NewSettlementRuleVersion } from "../../models/agreement.schema";
 
 export interface NewAmountEntry {
     agreementId: number;
@@ -72,6 +72,24 @@ export class AgreementPrismaRepository {
             where: { agreementId_effectiveFrom: { agreementId, effectiveFrom: day } },
             create: { agreementId, effectiveFrom: day, ...days },
             update: days,
+        });
+    };
+
+    /**
+     * Regra de baixa (DIR-DB-050): vale de `effectiveFrom` em diante. Versões posteriores eram
+     * intenção sobre o mesmo período e saem; o que já aconteceu fica no razão.
+     */
+    saveSettlementRule = async ({
+        agreementId,
+        effectiveFrom,
+        ...destination
+    }: NewSettlementRuleVersion): Promise<void> => {
+        const day = civilToUtcDate(effectiveFrom);
+        await this.db.settlementRule.deleteMany({ where: { agreementId, effectiveFrom: { gt: day } } });
+        await this.db.settlementRule.upsert({
+            where: { agreementId_effectiveFrom: { agreementId, effectiveFrom: day } },
+            create: { agreementId, effectiveFrom: day, ...destination },
+            update: destination,
         });
     };
 }

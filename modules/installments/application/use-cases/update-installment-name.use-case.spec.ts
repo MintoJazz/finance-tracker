@@ -40,6 +40,7 @@ function makeUseCase(opts: {
     const unitOfWork: IInstallmentUnitOfWork = {
         run: (work) =>
             work({
+                agreementRepo: { saveSettlementRule: async () => {} },
                 categoryRepo: {} as ICategoryRepository,
                 installmentRepo,
             }),

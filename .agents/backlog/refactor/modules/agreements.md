@@ -204,20 +204,11 @@ features/adjust-card-deadlines/ hooks/, components/fields.tsx, schemas/, view/{i
 
 **Validação (18/12/2026):** `typecheck`, `check:rules`, `npm test` (501 legado e 246 Vitest), integração (73), `build`, `check:seed` e `check:db` verdes; `lint` com os mesmos 137 problemas de antes, nenhum novo. Os quatro ajustes (limite e prazos do cartão, valor e prazos da recorrência) foram abertos e gravados em desktop e mobile com o seed, e a data específica pelo calendário no limite do cartão.
 
-**Regra de baixa (`DEC-024`):** fica para tarefa própria; a seção abaixo passa a ser o ponto de partida dela.
+**Regra de baixa (`DEC-024`):** fica para tarefa própria, em [`../settlement-rule.md`](../settlement-rule.md).
 
-## Modelagem a absorver: regra de baixa (`DEC-024`, `DIR-DB-050`, `DIR-DB-051`)
+## Regra de baixa (`DEC-024`)
 
-Direção decidida em 18/12/2026: tabela satélite de `Agreement`, destino `Balance`, modo `AUTO`/`MANUAL`, versão imutável por `effectiveFrom`. A regra é intenção; o razão é o fato. Os pontos abertos da `DEC-024` (a a f) precisam de decisão antes da etapa 3, e o ponto d decide se isto entra nesta migração ou vira tarefa própria logo depois.
-
-- [ ] **Decidir os pontos da `DEC-024`**, a começar pelo d (a regra entra nesta migração ou vira tarefa própria logo depois). Os pontos a e f são de `recurrences` e não bloqueiam esta migração.
-- [ ] **Etapa 1 (seed).** Cenários: parcelamento em fatura; parcelamento com troca de cartão (parcelas consolidadas no cartão antigo); recorrência com cartão padrão; repasse `MANUAL` e repasse `AUTO`; regra trocada no meio (duas versões com `effectiveFrom` distintos).
-- [ ] **Etapa 2 (rede de segurança).** Caracterizar o vínculo atual: criação com N `TRANSFER`, troca de cartão com estorno e novo `TRANSFER` só nas parcelas em aberto (`installment-prisma.repository.ts`, `changeCard`), tipo deduzido da presença de `TRANSFER` (`ChangeInstallmentCardUseCase`), `cardBalanceId` deduzido em `vw_installment_summary`, e a baixa de repasse. Restante e situação não podem mudar (`DIR-DB-045`, `DIR-DB-046`).
-- [ ] **Etapa 3 (domain).** Schema e migração Prisma da tabela; modelo e repositório em `domain/agreements`, com a escrita utilizável dentro de uma transação aberta por outro (`bind*Repository(tx)`), porque `installments` e `operations` gravam a regra junto com lançamentos.
-- [ ] **Migração de dados.** Uma regra por parcelamento em fatura existente, a partir dos `TRANSFER` vigentes, conforme o ponto c.
-- [ ] **Checagens.** `check:db`: todo `TRANSFER` antecipado em aberto aponta para o destino vigente da regra (`DIR-DB-050`). Schema: unicidade de `agreementId` + `effectiveFrom`.
-- [ ] **Coordenar com:** `installments` (cartão e tipo lidos da regra; troca de cartão atômica), `recurrences` (cartão padrão), `cycles` (só se o ponto a for "sim") e `operations` (`OPS-006`, congelado por `DEC-023`).
-- [ ] **Fechamento.** Revisar `DIR-DB-021`, `-022`, `-027`, `-044` e `-046`; ativar as verificações de `DIR-DB-050` e `DIR-DB-051` em `.agents/rules/verification.md`.
+Não entrou nesta migração. A tarefa está em [`../settlement-rule.md`](../settlement-rule.md).
 
 ## Dívida legada a fechar
 

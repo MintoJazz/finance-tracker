@@ -142,6 +142,84 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
       WHERE ae.amount <= 0`,
   },
   {
+    rule: "DIR-DB-003",
+    id: "settlement-rule-single-context",
+    description: "O destino de uma regra de baixa pertence ao mesmo FinancialContext do dono",
+    sql: `
+      SELECT 'settlementRule:' || r.id AS ref
+      FROM "SettlementRule" r
+      JOIN "Balance" owner ON owner.id = r."agreementId"
+      JOIN "Balance" dest  ON dest.id = r."destinationBalanceId"
+      WHERE owner."contextId" <> dest."contextId"`,
+  },
+  {
+    rule: "DIR-DB-050",
+    id: "installment-transfer-matches-rule",
+    description:
+      "TRANSFER vivo de parcelamento aponta para o cartão da regra de baixa vigente na competência, exceto em fatura já paga (a parcela adiantada fica no cartão antigo)",
+    sql: `
+      WITH live AS (
+        SELECT e.id, i.id AS "installmentId", i.name, cm."balanceId" AS "cardId",
+               COALESCE(e."competanceDate", e."dueDate")::date AS ref
+        FROM "Balance" i
+        JOIN "Movement" m  ON m."balanceId" = i.id
+        JOIN "Entry" e     ON e.id = m."entryId" AND e.type = 'TRANSFER'
+        JOIN "Movement" cm ON cm."entryId" = e.id
+        JOIN "Balance" cb  ON cb.id = cm."balanceId" AND cb."balanceType" = 'CREDIT'
+        WHERE i."balanceType" = 'INSTALLMENT'
+          AND e."reversesEntryId" IS NULL
+          AND NOT EXISTS (SELECT 1 FROM "Entry" r WHERE r."reversesEntryId" = e.id)
+      ),
+      diverging AS (
+        SELECT l.*
+        FROM live l
+        WHERE l."cardId" IS DISTINCT FROM (
+          SELECT sr."destinationBalanceId"
+          FROM "SettlementRule" sr
+          WHERE sr."agreementId" = l."installmentId" AND sr."effectiveFrom" <= l.ref
+          ORDER BY sr."effectiveFrom" DESC
+          LIMIT 1
+        )
+      ),
+      -- Janela da fatura da parcela divergente, para saber se ela já foi paga
+      closing AS (
+        SELECT d.*, COALESCE(cr."closingDay", cr."dueDay", 31) AS "closeDay",
+               (date_trunc('month', d.ref)
+                 + CASE WHEN EXTRACT(day FROM d.ref) <= COALESCE(cr."closingDay", cr."dueDay", 31)
+                        THEN INTERVAL '0 month' ELSE INTERVAL '1 month' END)::date AS month
+        FROM diverging d
+        LEFT JOIN LATERAL (
+          SELECT r."closingDay", r."dueDay"
+          FROM "CycleRule" r
+          WHERE r."agreementId" = d."cardId"
+          ORDER BY (r."effectiveFrom" <= d.ref) DESC,
+                   CASE WHEN r."effectiveFrom" <= d.ref THEN r."effectiveFrom" END DESC NULLS LAST,
+                   r."effectiveFrom" ASC
+          LIMIT 1
+        ) cr ON TRUE
+      ),
+      win AS (
+        SELECT c.*,
+               (c.month + (LEAST(c."closeDay", EXTRACT(day FROM (c.month + INTERVAL '1 month - 1 day'))::int) - 1)
+                 * INTERVAL '1 day')::date AS "winTo",
+               ((c.month - INTERVAL '1 month')
+                 + (LEAST(c."closeDay", EXTRACT(day FROM (c.month - INTERVAL '1 day'))::int) - 1) * INTERVAL '1 day'
+                 + INTERVAL '1 day')::date AS "winFrom"
+        FROM closing c
+      )
+      SELECT 'installment:' || w.name || ' @ ' || w.ref AS ref
+      FROM win w
+      WHERE (
+        SELECT COALESCE(SUM(-m.amount), 0)
+        FROM "Movement" m
+        JOIN "Entry" e ON e.id = m."entryId"
+        WHERE m."balanceId" = w."cardId"
+          AND e."reversesEntryId" IS NULL
+          AND NOT EXISTS (SELECT 1 FROM "Entry" r WHERE r."reversesEntryId" = e.id)
+          AND COALESCE(e."competanceDate", e."dueDate")::date BETWEEN w."winFrom" AND w."winTo"
+      ) > 0`,
+  },
+  {
     rule: "DIR-DB-022",
     id: "installment-under-subcategory",
     description: "INSTALLMENT é filho de uma subcategoria CATEGORY",

@@ -1,5 +1,5 @@
 /** Parcelamento (`Balance` INSTALLMENT + `Agreement` finito + parcelas ACCRUAL / TRANSFER / SETTLEMENT). */
-import { BalanceType } from "../../generated/prisma/enums";
+import { BalanceType, SettlementMode } from "../../generated/prisma/enums";
 import type { SeedPrisma } from "../types";
 import { createAccrual, createAgreement, createSettlement } from "./agreement.factory";
 import { createTransfer } from "./entry.factory";
@@ -15,6 +15,8 @@ export interface InstallmentInput {
   amounts: number[];
   /** Cartão de crédito (em fatura). Omita ou passe `null` para parcelamento mês a mês. */
   cardId?: number | null;
+  /** Troca de cartão: da parcela `fromIndex` (0-based) em diante, a fatura é a de `cardId`. */
+  cardChange?: { fromIndex: number; cardId: number };
   /** Carteira usada para liquidar parcelas pagas (apenas mês a mês). */
   settlementWalletId?: number;
   /** Índices 0-based das parcelas já pagas (apenas mês a mês). */
@@ -89,8 +91,10 @@ export async function createInstallment(
     });
 
     if (input.cardId != null) {
+      const cardId =
+        input.cardChange && k >= input.cardChange.fromIndex ? input.cardChange.cardId : input.cardId;
       await createTransfer(prisma, {
-        fromBalanceId: input.cardId,
+        fromBalanceId: cardId,
         toBalanceId: installment.id,
         description,
         amount,
@@ -106,6 +110,22 @@ export async function createInstallment(
         competanceDate: isoNoon,
       });
     }
+  }
+
+  // Regra de baixa: uma versão por cartão, a partir da 1ª parcela que aponta para ele (DIR-DB-050)
+  if (input.cardId != null) {
+    const versions = [{ cardId: input.cardId, date: firstDate }];
+    if (input.cardChange) {
+      versions.push({ cardId: input.cardChange.cardId, date: dates[input.cardChange.fromIndex] });
+    }
+    await prisma.settlementRule.createMany({
+      data: versions.map((version) => ({
+        agreementId: installment.id,
+        destinationBalanceId: version.cardId,
+        mode: SettlementMode.AUTO,
+        effectiveFrom: new Date(`${version.date}T00:00:00Z`),
+      })),
+    });
   }
 
   if (input.isArchived) {

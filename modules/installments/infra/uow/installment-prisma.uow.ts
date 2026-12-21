@@ -1,3 +1,4 @@
+import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { prisma } from "@/lib/server/prisma";
 import type { PrismaClient } from "@/prisma/generated/prisma/client";
 import { CategoryPrismaRepository } from "@/modules/categories/infra/repositories/category-prisma.repository";
@@ -19,6 +20,7 @@ export class InstallmentPrismaUnitOfWork implements IInstallmentUnitOfWork {
         return this.prismaClient.$transaction(
             async (tx) =>
                 work({
+                    agreementRepo: bindAgreementRepository(tx),
                     categoryRepo: new CategoryPrismaRepository(tx),
                     installmentRepo: new InstallmentPrismaRepository(tx),
                 }),

@@ -1,12 +1,13 @@
+import { SettlementMode } from "../../generated/prisma/enums";
 import { createSettlement } from "../factories/agreement.factory";
 import { createInstallment } from "../factories/installment.factory";
-import { ANA_CATEGORIES, ANA_CREDIT_CARDS, ANA_USER, ANA_WALLETS } from "../keys";
+import { ANA_AGREEMENTS, ANA_CATEGORIES, ANA_CREDIT_CARDS, ANA_USER, ANA_WALLETS } from "../keys";
 import type { SeedModule } from "../types";
 
 export const anaInstallmentsModule: SeedModule = {
   name: "ana-installments",
   profiles: ["dev", "demo"],
-  dependsOn: ["ana-wallets", "ana-categories", "ana-credit-cards"],
+  dependsOn: ["ana-wallets", "ana-categories", "ana-agreements", "ana-credit-cards"],
   async run(ctx) {
     const { prisma } = ctx;
     const space = ctx.get(ANA_USER);
@@ -116,6 +117,27 @@ export const anaInstallmentsModule: SeedModule = {
       settlementWalletId: itau.id,
       paidIndices: [0, 1],
       isArchived: true,
+    });
+
+    // 9. Em fatura com troca de cartão (duas versões da regra de baixa): Ultravioleta, depois Itaú
+    await createInstallment(prisma, space, {
+      name: "Sofá Retrátil (troca de cartão)",
+      categoryId: subCategories.comprasHobbies.id,
+      firstDueDate: "2027-01-08",
+      amounts: [30000, 30000, 30000, 30000],
+      cardId: cartaoUltravioleta.id,
+      cardChange: { fromIndex: 2, cardId: cartaoItau.id },
+    });
+
+    // 10. Recorrência com cartão padrão: só a regra; o fato de cada ciclo nasce quando ele acontece
+    const { contratoInternet } = ctx.get(ANA_AGREEMENTS);
+    await prisma.settlementRule.create({
+      data: {
+        agreementId: contratoInternet.id,
+        destinationBalanceId: cartaoUltravioleta.id,
+        mode: SettlementMode.AUTO,
+        effectiveFrom: new Date("2025-06-01T00:00:00Z"),
+      },
     });
   },
 };

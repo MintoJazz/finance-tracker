@@ -19,13 +19,17 @@
 - [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
+## Herdado de `agreements`
+
+- [ ] Passar datas civis (`"YYYY-MM-DD"`) às calculadoras de `domain/agreements/core`, que ainda aceitam `Date` por causa do legado (`DIR-ARQ-002`). Quem migrar por último entre este módulo e `recurrences` tira o `Date |` das assinaturas.
+
 ## Regra de baixa (`DEC-024`, `DIR-DB-050`)
 
-Depende da regra existir em `domain/agreements` (migração de `agreements`).
+A regra já existe em `domain/agreements` e a criação e a troca de cartão a gravam (tarefa [`../settlement-rule.md`](../settlement-rule.md)). Falta ler por ela.
 
 - [ ] O cartão e o tipo (em fatura × mês a mês) passam a vir da regra. Hoje são deduzidos dos `TRANSFER` (`ChangeInstallmentCardUseCase` usa `hasCardTransfer`; `vw_installment_summary` deduz `cardBalanceId`).
-- [ ] Criação em fatura: grava a regra (destino = cartão) e os N `TRANSFER` antecipados na mesma transação.
-- [ ] Troca de cartão: grava a versão nova da regra e refaz os `TRANSFER` das parcelas em aberto, na mesma transação. Hoje `changeCard` faz só a segunda parte.
+- [x] Criação em fatura: grava a regra (destino = cartão) e os N `TRANSFER` antecipados na mesma transação.
+- [x] Troca de cartão: grava a versão nova da regra e refaz os `TRANSFER` das parcelas em aberto, na mesma transação (hoje pela UoW legada; ao migrar, manter).
 - [ ] `vw_installment_summary.cardBalanceId`: decidir se passa a ler a regra ou continua lendo o `TRANSFER` (com a invariante, os dois coincidem).
 - [ ] Specs a ajustar: `installment-prisma.repository.spec.ts`, `change-installment-card.use-case.spec.ts`, `installment-summary.view.spec.ts`.
 

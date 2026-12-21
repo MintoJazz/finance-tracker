@@ -22,6 +22,7 @@ function makeUseCase(opts: {
     card?: InstallmentCardRecord | null;
     parcels?: InstallmentParcelStatusRecord[];
     onChangeCard?: (dto: ChangeInstallmentCardRepositoryDTO) => void;
+    onSaveRule?: (rule: unknown) => void;
     throwUnexpected?: Error;
 }) {
     const categoryRepo = {} as unknown as ICategoryRepository;
@@ -50,8 +51,10 @@ function makeUseCase(opts: {
         adjustDeadlines: async () => ({ id: 1, dueDay: 1, effectiveFrom: "2026-01-01" }),
     };
 
+    const agreementRepo = { saveSettlementRule: async (rule: unknown) => opts.onSaveRule?.(rule) };
+
     const unitOfWork: IInstallmentUnitOfWork = {
-        run: (work) => work({ categoryRepo, installmentRepo }),
+        run: (work) => work({ agreementRepo, categoryRepo, installmentRepo }),
     };
 
     const accessProvider = {
@@ -83,6 +86,7 @@ const activeInstallment: InstallmentRecord = {
 describe("ChangeInstallmentCardUseCase", () => {
     it("envia apenas transferEntryIds das parcelas não consolidadas para o novo cartão", async () => {
         let captured: ChangeInstallmentCardRepositoryDTO | null = null;
+        const rules: unknown[] = [];
         const useCase = makeUseCase({
             existing: activeInstallment,
             card: activeCard,
@@ -118,6 +122,7 @@ describe("ChangeInstallmentCardUseCase", () => {
             onChangeCard: (dto) => {
                 captured = dto;
             },
+            onSaveRule: (rule) => rules.push(rule),
         });
 
         const result = await useCase.execute({
@@ -140,6 +145,9 @@ describe("ChangeInstallmentCardUseCase", () => {
             cardId: 99,
             transferEntryIds: [21, 31],
         });
+        assert.deepEqual(rules, [
+            { agreementId: 5, destinationBalanceId: 99, mode: "AUTO", effectiveFrom: "2026-02-15" },
+        ]);
     });
 
     it("nega acesso ao contexto e registra console.warn com partyId e contextId", async () => {

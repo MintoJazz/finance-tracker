@@ -97,7 +97,7 @@ Estados:
 | `DIR-DB-047` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-048` | teste | `installment-prisma.repository.spec.ts` e `change-installment-category.use-case.spec.ts` | ativo |
 | `DIR-DB-049` | teste | `installment-summary.view.spec.ts`, `balance-amount-prisma.queries.spec.ts`, `statement-item.mappers.spec.ts` | ativo |
-| `DIR-DB-050` | schema + check:db | Unicidade `agreementId` + `effectiveFrom`; `TRANSFER` antecipados em aberto × destino vigente da regra (a criar na tarefa da regra de baixa, `DEC-024`) | pendente |
+| `DIR-DB-050` | schema + check:db + teste | Unicidade `agreementId` + `effectiveFrom`; `DIR-DB-050/installment-transfer-matches-rule` (parcela de fatura já paga fica de fora); escrita em `installment-prisma.repository.spec.ts` e `agreement-prisma.repository.integration.spec.ts`. A leitura de cartão e tipo pela regra vem com `installments` | ativo |
 | `DIR-DB-051` | teste | Derivação no mesmo contexto em `domain/cycles`; escrita entre contextos no redesenho de `operations` (`OPS-006`) | pendente |
 | `DIR-FE-001` | check:rules | `DIR-FE-001/page-imports-action` | catraca |
 | `DIR-FE-002` | revisão | Sessão, `notFound()` e log de falha dependem do fluxo | revisão |

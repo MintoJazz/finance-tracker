@@ -52,7 +52,7 @@ export class ChangeInstallmentCardUseCase {
 
             const contextId = session.contextId;
 
-            const updated = await this.unitOfWork.run(async ({ installmentRepo }) => {
+            const updated = await this.unitOfWork.run(async ({ agreementRepo, installmentRepo }) => {
                 const existing = await installmentRepo.findByIdAndContextId(
                     id,
                     contextId
@@ -101,12 +101,24 @@ export class ChangeInstallmentCardUseCase {
                     );
                 }
 
-                return installmentRepo.changeCard({
+                const changed = await installmentRepo.changeCard({
                     id,
                     contextId,
                     cardId: data.cardId,
                     transferEntryIds: openTransferEntryIds,
                 });
+
+                // Nova versão da regra de baixa a partir da 1ª parcela em aberto (DIR-DB-050)
+                if (changed.updatedEntriesCount > 0) {
+                    await agreementRepo.saveSettlementRule({
+                        agreementId: id,
+                        destinationBalanceId: data.cardId,
+                        mode: "AUTO",
+                        effectiveFrom: openParcels[0].refDate,
+                    });
+                }
+
+                return changed;
             });
 
             return success(updated);

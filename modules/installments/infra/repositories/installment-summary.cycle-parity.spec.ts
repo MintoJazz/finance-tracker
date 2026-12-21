@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { after, describe, it } from "node:test";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
@@ -62,6 +63,7 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
     const unitOfWork: IInstallmentUnitOfWork = {
         run: (work) =>
             work({
+                agreementRepo: bindAgreementRepository(tx),
                 categoryRepo: new CategoryPrismaRepository(tx),
                 installmentRepo: new InstallmentPrismaRepository(tx),
             }),

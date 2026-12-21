@@ -49,6 +49,8 @@ function setup(
     const created: CreateInstallmentRepositoryDTO[] = [];
     const createdCategories: { contextId: number; data: { parentId?: number | null } }[] = [];
     let committed = false;
+    const rules: unknown[] = [];
+    const agreementRepo = { saveSettlementRule: async (rule: unknown) => void rules.push(rule) };
     let nextCategoryId = 500;
 
     const categoryRepo = {
@@ -86,7 +88,7 @@ function setup(
 
     const unitOfWork: IInstallmentUnitOfWork = {
         run: async (work) => {
-            const result = await work({ categoryRepo, installmentRepo });
+            const result = await work({ agreementRepo, categoryRepo, installmentRepo });
             committed = true;
             return result;
         },
@@ -100,6 +102,7 @@ function setup(
         useCase: new CreateInstallmentUseCase(unitOfWork, getSpaceAccess),
         calls,
         created,
+        rules,
         createdCategories,
         isCommitted: () => committed,
     };
@@ -128,7 +131,7 @@ describe("CreateInstallmentUseCase", () => {
     });
 
     it("fatura com categoria e cartão existentes: valida e cria com o cronograma", async () => {
-        const { useCase, calls, created, isCommitted } = setup({
+        const { useCase, calls, created, rules, isCommitted } = setup({
             categories: existingCategories,
             cards: [activeCard()],
         });
@@ -152,10 +155,13 @@ describe("CreateInstallmentUseCase", () => {
                 ["2031-01-15", 3334],
             ]
         );
+        assert.deepEqual(rules, [
+            { agreementId: 900, destinationBalanceId: 7, mode: "AUTO", effectiveFrom: "2030-11-15" },
+        ]);
     });
 
     it("mês a mês: não consulta o cartão e grava sem cartão", async () => {
-        const { useCase, calls, created } = setup({ categories: existingCategories });
+        const { useCase, calls, created, rules } = setup({ categories: existingCategories });
         const result = await useCase.execute({
             session,
             data: { ...baseInvoice, type: "MONTHLY", cardId: 7 },
@@ -165,6 +171,7 @@ describe("CreateInstallmentUseCase", () => {
         assert.ok(!calls.some((c) => c.startsWith("card-")));
         assert.equal(created[0].cardId, null);
         assert.equal(created[0].type, "MONTHLY");
+        assert.deepEqual(rules, []);
     });
 
     it("categoria e subcategoria novas: cria na ordem e usa a subcategoria criada", async () => {

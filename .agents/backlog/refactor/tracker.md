@@ -11,6 +11,7 @@ Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir
 | 3 | [`movements`](modules/movements.md) | concluído (retrospectiva escrita) | x | x | x | x | x | x | x | x |
 | 4 | [`cards`](modules/cards.md) | concluído (retrospectiva escrita) | x | x | x | x | x | x | x | x |
 | 5 | [`agreements`](modules/agreements.md) | concluído | x | x | x | x | x | x | x | x |
+| — | [regra de baixa](settlement-rule.md) | concluída para parcelamentos; leituras ficam com `installments` (`DEC-024`) | | | | | | | | |
 | 6 | [`categories`](modules/categories.md) | não iniciado | | | | | | | | |
 | 7 | [`recurrences`](modules/recurrences.md) | não iniciado | | | | | | | | |
 | 8 | [`installments`](modules/installments.md) | não iniciado | | | | | | | | |

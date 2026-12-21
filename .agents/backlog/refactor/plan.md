@@ -58,6 +58,7 @@ Para módulos fornecedores (`cycles`, `movements`), o grosso do trabalho é a et
 | 3 | `movements` | Fornecedor de leitura (extratos) usado por `wallets`, cartões e ciclos. |
 | 4 | `cards` | Concluído. |
 | 5 | `agreements` | Fornecedor de `recurrences` e `installments`; `cards` ainda depende dele. Ordem de 5 a 11 definida pelo grafo de imports (abaixo). |
+| — | [regra de baixa](settlement-rule.md) | Tarefa de modelagem fora da pipeline (`DEC-024`): depois de `agreements`, antes de `categories`. |
 | 6 | `categories` | Fornecedor de `recurrences` e `installments`. |
 | 7 | `recurrences` | Depende de `agreements` e `categories`. |
 | 8 | `installments` | Depende de `agreements`, `categories` e `recurrences`. |

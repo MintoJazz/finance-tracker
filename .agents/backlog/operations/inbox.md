@@ -62,6 +62,6 @@ Itens recebidos de outros trabalhos porque tocam `operations`. Regras e formato 
 - **Origem:** `DEC-024` e `DIR-DB-051`, 18/12/2026.
 - **O que é:** quando o devedor paga uma cobrança cuja regra de baixa está em `AUTO`, a baixa do lado credor (`CLAIM_RECEIPT`) é gravada na mesma transação, cada lado com a própria `Entry` no próprio contexto.
 - **Por que toca `operations`:** pagar a cobrança é uma operação; a escrita automática acontece dentro dela.
-- **Contexto:** a regra mora em `domain/agreements` (`DIR-DB-050`). Depende do ponto b da `DEC-024` (em qual contexto mora a regra entre contextos), do contrato de escrita dos domínios dentro da transação da operação e de planos com nós em mais de um espaço. No mesmo contexto (cartão padrão), não há escrita: o vínculo é derivado (`DIR-DB-046`) e não toca `operations`.
+- **Contexto:** a regra mora em `domain/agreements` (`DIR-DB-050`). Depende do ponto b da `DEC-024` (em qual contexto mora a regra entre contextos), do contrato de escrita dos domínios dentro da transação da operação e de planos com nós em mais de um espaço. No mesmo contexto (cartão padrão), não há escrita: o vínculo é derivado (`DIR-DB-046`) e não toca `operations`. Base para a discussão: `../refactor/settlement-rule-cross-context.md`.
 - **Relação com as perguntas:** Q-05, Q-06, Q-13.
 - **Status:** aguardando.

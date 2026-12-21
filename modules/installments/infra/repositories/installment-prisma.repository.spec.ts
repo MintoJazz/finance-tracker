@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { after, describe, it } from "node:test";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma, type PrismaClient } from "@/prisma/generated/prisma/client";
@@ -64,6 +65,7 @@ async function setup(tx: Prisma.TransactionClient) {
     const unitOfWork: IInstallmentUnitOfWork = {
         run: (work) =>
             work({
+                agreementRepo: bindAgreementRepository(tx),
                 categoryRepo: new CategoryPrismaRepository(tx),
                 installmentRepo: new InstallmentPrismaRepository(tx),
             }),
@@ -579,6 +581,72 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             assert.equal(
                 (await entriesOf(created.data.id)).filter((e) => e.type === "REVERSAL").length,
                 2
+            );
+        }));
+
+    it("trocar cartão com fatura futura paga adiantada deixa essa parcela no cartão antigo", () =>
+        inRollback(async (tx) => {
+            const { card, useCase, changeCardUseCase, session, form, entriesOf } = await setup(tx);
+            const created = await useCase.execute({ session, data: form({}) });
+            assert.equal(created.success, true);
+            if (!created.success) return;
+
+            const newCard = await tx.balance.create({
+                data: {
+                    contextId: session.contextId,
+                    name: "Cartão Novo",
+                    balanceType: "CREDIT",
+                    agreement: {
+                        create: {
+                            startsAt: new Date("2020-01-01"),
+                            rules: { create: { effectiveFrom: new Date("2020-01-01"), dueDay: 10, closingDay: 28 } },
+                        },
+                    },
+                },
+            });
+            const wallet = await tx.balance.create({
+                data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
+            });
+
+            // Paga a fatura da 2ª parcela (dez/2030); a 1ª (nov/2030) continua em aberto
+            await tx.entry.create({
+                data: {
+                    description: "Pagamento adiantado Dez/2030",
+                    type: "SETTLEMENT",
+                    dueDate: new Date("2030-12-20T12:00:00.000Z"),
+                    competanceDate: new Date("2030-12-20T12:00:00.000Z"),
+                    movements: {
+                        create: [
+                            { balanceId: card.id, amount: 3333, direction: "CREDIT" },
+                            { balanceId: wallet.id, amount: -3333, direction: "DEBIT" },
+                        ],
+                    },
+                },
+            });
+
+            const result = await changeCardUseCase.execute({
+                session,
+                id: created.data.id,
+                data: { cardId: newCard.id },
+            });
+            assert.equal(result.success, true);
+            if (!result.success) return;
+            assert.equal(result.data.updatedEntriesCount, 2);
+
+            const reversed = new Set(
+                (await entriesOf(created.data.id)).map((e) => e.reversesEntryId).filter(Boolean)
+            );
+            const liveCards = (await entriesOf(created.data.id))
+                .filter((e) => e.type === "TRANSFER" && !reversed.has(e.id))
+                .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime())
+                .map((e) => e.movements.find((m) => m.amount < 0)!.balanceId);
+            assert.deepEqual(liveCards, [newCard.id, card.id, newCard.id]);
+
+            // A regra declara o cartão novo desde a 1ª parcela em aberto; a adiantada é fato do razão
+            const rules = await tx.settlementRule.findMany({ where: { agreementId: created.data.id } });
+            assert.deepEqual(
+                rules.map((r) => [r.effectiveFrom.toISOString().slice(0, 10), r.destinationBalanceId, r.mode]),
+                [["2030-11-15", newCard.id, "AUTO"]]
             );
         }));
 

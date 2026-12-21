@@ -57,9 +57,9 @@ export class CreateInstallmentUseCase {
                 count: data.totalInstallments,
             });
 
-            // Cartão, categoria, subcategoria e parcelamento na mesma transação
+            // Cartão, categoria, subcategoria, parcelamento e regra de baixa na mesma transação
             const created = await this.unitOfWork.run(
-                async ({ categoryRepo, installmentRepo }) => {
+                async ({ agreementRepo, categoryRepo, installmentRepo }) => {
                     // 1. Cartão da fatura (só no parcelamento em fatura)
                     let cardId: number | null = null;
                     if (data.type === "INVOICE") {
@@ -81,7 +81,7 @@ export class CreateInstallmentUseCase {
                     );
 
                     // 3. Balance INSTALLMENT + Agreement + lançamentos das parcelas
-                    return installmentRepo.create({
+                    const installment = await installmentRepo.create({
                         contextId,
                         name: data.name,
                         type: data.type,
@@ -89,6 +89,18 @@ export class CreateInstallmentUseCase {
                         cardId,
                         schedule,
                     });
+
+                    // 4. Regra de baixa: o cartão que paga, desde a 1ª parcela (DIR-DB-050)
+                    if (cardId !== null) {
+                        await agreementRepo.saveSettlementRule({
+                            agreementId: installment.id,
+                            destinationBalanceId: cardId,
+                            mode: "AUTO",
+                            effectiveFrom: schedule[0].date,
+                        });
+                    }
+
+                    return installment;
                 }
             );
 

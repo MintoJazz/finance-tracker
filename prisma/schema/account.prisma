@@ -15,6 +15,12 @@ enum BalanceType {
   INSTALLMENT
 }
 
+/// AUTO é vínculo declarado, nunca pagamento (DIR-DB-051).
+enum SettlementMode {
+  AUTO
+  MANUAL
+}
+
 model Balance {
   id        Int  @id @default(autoincrement())
   parentId  Int?
@@ -31,9 +37,10 @@ model Balance {
   children         Balance[]        @relation("BalanceTree")
   financialContext FinancialContext @relation(fields: [contextId], references: [id], onDelete: Cascade)
 
-  agreement  Agreement?
-  appearance BalanceAppearance?
-  movements  Movement[]
+  agreement       Agreement?
+  appearance      BalanceAppearance?
+  movements       Movement[]
+  settlementRules SettlementRule[]
 
   @@unique([id, contextId, balanceType])
 }
@@ -50,9 +57,27 @@ model Agreement {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  balance       Balance                @relation(fields: [balanceId], references: [id], onDelete: Restrict)
-  rules         CycleRule[]
-  amountEntries AgreementAmountEntry[]
+  balance         Balance                @relation(fields: [balanceId], references: [id], onDelete: Restrict)
+  rules           CycleRule[]
+  amountEntries   AgreementAmountEntry[]
+  settlementRules SettlementRule[]
+}
+
+/// Regra de baixa: por onde a obrigação será paga (DIR-DB-050). É intenção; o fato é o razão.
+model SettlementRule {
+  id                   Int            @id @default(autoincrement())
+  agreementId          Int
+  destinationBalanceId Int
+  mode                 SettlementMode
+
+  effectiveFrom DateTime @db.Date
+  createdAt     DateTime @default(now())
+
+  agreement   Agreement @relation(fields: [agreementId], references: [balanceId], onDelete: Restrict)
+  destination Balance   @relation(fields: [destinationBalanceId], references: [id], onDelete: Restrict)
+
+  @@unique([agreementId, effectiveFrom])
+  @@index([destinationBalanceId])
 }
 
 model CycleRule {
