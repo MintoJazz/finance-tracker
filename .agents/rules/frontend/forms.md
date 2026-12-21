@@ -25,7 +25,7 @@ Nível: **formulários e wizards**: schemas por operação, `useFormContext` e e
 - **Ação obrigatória (THEN):** Consumir `isSubmitting` diretamente de `useWizard` ou `formState.isSubmitting` para bloquear o botão e exibir `Loader2`. Criar e renderizar um Skeleton dedicado (ex.: `ProfileSkeleton`) sempre que houver carregamento assíncrono no cliente ou boundary de `Suspense`/`loading.tsx`.
 - **Antipadrão (NEVER):** Deixar forms ou wizards sem controle de `isSubmitting`/`Loader2` (ou dependendo de prop opcional fácil de esquecer); exibir tela vazia, empty state ou spinner genérico solto no lugar de Skeleton em carregamentos de view/perfil.
 - **Por quê:** Previne duplo submit em operações de escrita e mantém feedback visual consistente sem saltos de layout.
-- **Legado que viola:** `installments` — ver a seção `DIR-FE-012` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** nenhum.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** revisão — Estado de envio e Skeleton. Estado: revisão (mapa em `.agents/rules/verification.md`).

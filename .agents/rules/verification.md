@@ -69,14 +69,14 @@ Estados:
 | `DIR-DB-019` | check:db + teste | `DIR-DB-019/amount-entry-positive`; soma por data em `domain/agreements/core/agreement-ledger.spec.ts` | ativo |
 | `DIR-DB-020` | schema | Não existe tabela de fatura no schema; leitura em `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts` | ativo |
 | `DIR-DB-021` | revisão | Estrutura de recorrências e obrigações | revisão |
-| `DIR-DB-022` | check:db + teste | `DIR-DB-022/installment-under-subcategory`; escrita em `installment-prisma.repository.spec.ts` | ativo |
+| `DIR-DB-022` | check:db + teste | `DIR-DB-022/installment-under-subcategory`; escrita em `tests/integration/installment-write.integration.spec.ts` | ativo |
 | `DIR-DB-023` | schema + check:db | `Movement.amount` é `Int`; sinal coerente via `DIR-DB-025/direction-matches-sign` | ativo |
 | `DIR-DB-024` | check:db | `DIR-DB-024/entry-sums-zero` | ativo |
 | `DIR-DB-025` | check:db | `DIR-DB-025/direction-matches-sign` (enquanto `direction` existir) | ativo |
 | `DIR-DB-026` | revisão | Escolha de `DIRECT` × `TRANSFER` na escrita | revisão |
 | `DIR-DB-027` | revisão | `SETTLEMENT`/`CLAIM_*` sem escrita em produção | revisão |
 | `DIR-DB-028` | check:db | `DIR-DB-028/adjustment-single-movement` | ativo |
-| `DIR-DB-029` | check:db + teste | `DIR-DB-029/reversal-links-original`, `DIR-DB-029/reversal-mirrors-original`; escrita em `installment-prisma.repository.spec.ts` | ativo |
+| `DIR-DB-029` | check:db + teste | `DIR-DB-029/reversal-links-original`, `DIR-DB-029/reversal-mirrors-original`; escrita em `tests/integration/installment-write.integration.spec.ts` | ativo |
 | `DIR-DB-030` | revisão | Uso de `dueDate` × `competanceDate` por fluxo | revisão |
 | `DIR-DB-031` | check:db | `DIR-DB-031/competence-only-null-on-transfer` | ativo |
 | `DIR-DB-032` | revisão | Rateio sem escrita em produção | revisão |
@@ -92,12 +92,12 @@ Estados:
 | `DIR-DB-042` | teste | `recurrences/infra/repositories/recurrence-prisma.queries.spec.ts` (exclusão de `ONCE`); falta spec do motor gerando 1 ciclo | parcial |
 | `DIR-DB-043` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-044` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
-| `DIR-DB-045` | teste | `installments/infra/repositories/installment-summary.cycle-parity.spec.ts`, `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts` | parcial |
+| `DIR-DB-045` | teste | `tests/integration/installment-cycle-parity.integration.spec.ts`, `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts` | parcial |
 | `DIR-DB-046` | teste | `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts`, `domain/cycles/core/cycle-transfer-status.policy.spec.ts` | parcial |
 | `DIR-DB-047` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-048` | teste | `installment-prisma.repository.spec.ts` e `change-installment-category.use-case.spec.ts` | ativo |
 | `DIR-DB-049` | teste | `installment-summary.view.spec.ts`, `balance-amount-prisma.queries.spec.ts`, `statement-item.mappers.spec.ts` | ativo |
-| `DIR-DB-050` | schema + check:db + teste | Unicidade `agreementId` + `effectiveFrom`; `DIR-DB-050/installment-transfer-matches-rule` (parcela de fatura já paga fica de fora); escrita em `installment-prisma.repository.spec.ts` e `agreement-prisma.repository.integration.spec.ts`. A leitura de cartão e tipo pela regra vem com `installments` | ativo |
+| `DIR-DB-050` | schema + check:db + teste | Unicidade `agreementId` + `effectiveFrom`; `DIR-DB-050/installment-transfer-matches-rule` (parcela de fatura já paga fica de fora); escrita em `tests/integration/installment-write.integration.spec.ts` e `agreement-prisma.repository.integration.spec.ts`. A leitura de cartão e tipo pela regra vem com `installments` | ativo |
 | `DIR-DB-051` | teste | Derivação no mesmo contexto em `domain/cycles`; escrita entre contextos no redesenho de `operations` (`OPS-006`) | pendente |
 | `DIR-FE-001` | check:rules | `DIR-FE-001/page-imports-action` | catraca |
 | `DIR-FE-002` | revisão | Sessão, `notFound()` e log de falha dependem do fluxo | revisão |

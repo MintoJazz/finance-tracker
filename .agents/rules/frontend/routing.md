@@ -11,7 +11,7 @@ Nível: **App Router**: rotas de modal, slots paralelos, detecção de viewport 
 - **Ação obrigatória (THEN):** Declarar o slot `@modal` apenas na raiz do módulo (usando `(.)` para rotas irmãs e `(...)` para subrotas como `[id]/edit`). Abrir modais com `router.push` ou o helper global de abertura (`useModalHref`, `hooks/use-modal-href.ts`, que preserva a query da tela de fundo). Fechar modais exclusivamente por meio de `useRouteModal` (`hooks/use-route-modal.ts`), que coordena `onOpenChangeComplete`, fallback de `setTimeout` e `router.back()`; modais de formulário que gravam usam `useRouteFormModal` (`hooks/use-route-form-modal.ts`), construído sobre ele.
 - **Antipadrão (NEVER):** Duplicar `@modal` dentro de subrotas (`[id]/@modal`); importar helpers de modal de outro módulo de domínio; chamar `setTimeout` diretamente em hooks de modal fora do helper global; chamar `router.back()` seco cortando a animação.
 - **Por quê:** Elimina duplicação de slots e `default.tsx` em subrotas, centraliza a mecânica frágil de fechamento com animação em um único ponto e evita acoplamento entre módulos de domínio.
-- **Legado que viola:** `installments`, `operations` — ver a seção `DIR-FE-004` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `operations` — ver a seção `DIR-FE-004` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules — `DIR-FE-004/settimeout-outside-route-modal`, `DIR-FE-004/modal-slot-in-subroute`. Estado: catraca (mapa em `.agents/rules/verification.md`).

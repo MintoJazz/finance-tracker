@@ -60,7 +60,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 - **Ação obrigatória (THEN):** Aplicar `skip/take/count` na `infra` retornando `Page<T>` e resolver filtros de estado derivado na persistência via predicados locais do módulo ou views SQL.
 - **Antipadrão (NEVER):** Retornar listas completas sem paginação para filtrar ou paginar no cliente.
 - **Por quê:** Mantém contrato único e escalável para listagens sem vazar regras de banco para fora da `infra` nem empurrar grandes volumes para o cliente.
-- **Legado que viola:** `installments` — ver a seção `DIR-ARQ-001` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** nenhum.
 - **Verificação:** revisão — Paginação no servidor; sem padrão textual confiável. Estado: revisão (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (B15)
@@ -102,7 +102,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 - **Ação obrigatória (THEN):** Importar tipos de produção exclusivamente de `models/` e helpers de produção de `ui/` ou `application/`, mantendo `infra/mock/` restrito a testes, stories ou prototipação isolada.
 - **Antipadrão (NEVER):** Importar constantes, funções ou `import type` de `infra/mock/` em arquivos de produção.
 - **Por quê:** Impede vazamento de dados fictícios e acoplamento acidental de rotas e componentes de produção a artefatos de prototipação.
-- **Legado que viola:** `installments`, `operations` — ver a seção `DIR-ARQ-012` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `operations` — ver a seção `DIR-ARQ-012` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules — `DIR-ARQ-012/mock-import`. Estado: catraca (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Auditoria completa dos módulos (X07)

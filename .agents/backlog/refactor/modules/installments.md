@@ -15,7 +15,7 @@
 - [x] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
 - [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
-- [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
+- [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
@@ -260,7 +260,7 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-ARQ-012 — Isolamento de `infra/mock`
 
-- [ ] 3 rotas `@modal` e `shared.ts`
+- [x] 3 rotas `@modal` e `shared.ts`
 
 ### DIR-FE-001 — Server Pages consomem Use Case via Factory, não Server Actions
 
@@ -276,15 +276,15 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-FE-004 — Rotas de modal centralizadas na raiz do módulo e fechamento via helper global
 
-- [ ] `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `adjust-values`, `adjust-deadlines`, `change-card`, `change-category`)
+- [x] `setTimeout(..., 300)` fora de helper global (`create`, `edit`, `adjust-values`, `adjust-deadlines`, `change-card`, `change-category`)
 
 ### DIR-FE-006 — Estrutura de views com AdaptiveConfig e lógica comum em hooks/
 
-- [ ] `archive-installment-modal/index.ts` sem hook/AdaptiveConfig; `installments-overview/shared.ts`
+- [x] `archive-installment-modal/index.ts` sem hook/AdaptiveConfig; `installments-overview/shared.ts`
 
 ### DIR-FE-007 — Filtros na URL e paginação/scroll infinito no servidor
 
-- [ ] `page.tsx` ignora `searchParams`; `installments-overview/shared.ts` filtra com `filterInstallments` do mock (`DIR-ARQ-012`); `desktop/hook.ts` e `mobile/hook.ts` fazem `.slice()` local
+- [x] `page.tsx` ignora `searchParams`; `installments-overview/shared.ts` filtra com `filterInstallments` do mock (`DIR-ARQ-012`); `desktop/hook.ts` e `mobile/hook.ts` fazem `.slice()` local
 
 ### DIR-FE-008 — Pipeline único em Server Actions, sem try/catch local
 
@@ -296,28 +296,50 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-FE-011 — Preservação do Result Pattern no cliente e consistência de toasts
 
-- [ ] actions no cliente sem `catch`/toast genérico em `installments/ui/views/{adjust-deadlines,adjust-values,change-card,change-category,edit}-modal/hook.ts` e `installments-overview/shared.ts`
+- [x] actions no cliente sem `catch`/toast genérico em `installments/ui/views/{adjust-deadlines,adjust-values,change-card,change-category,edit}-modal/hook.ts` e `installments-overview/shared.ts`
 
 ### DIR-FE-012 — Estados de submitting em forms/wizards e Skeleton em carregamentos assíncronos
 
-- [ ] `isSubmitting` como prop opcional em vez de `formState.isSubmitting` em `installment-action-modal-shell.tsx`
+- [x] `isSubmitting` como prop opcional em vez de `formState.isSubmitting` em `installment-action-modal-shell.tsx`
+
+_Fechado assim:_ a casca (`domain/installments/ui/blocks/action-form`) guarda o estado de envio e de validade; o formulário o alimenta com `formState.isSubmitting`. Não há mais prop opcional para esquecer.
 
 ### DIR-FE-014 — Organização de menu-actions por superfície e montagem de contexto em hooks
 
-- [ ] `actionsMenuContext` montado em `installments-overview/shared.ts` (`DIR-FE-006`)
+- [x] `actionsMenuContext` montado em `installments-overview/shared.ts` (`DIR-FE-006`)
 
 ### DIR-FE-015 — Fluxo de arquivar/restaurar por estado local, com confirmação e via revalidatePath
 
-- [ ] `?archive=` manual em `installments-overview/shared.ts`
+- [x] `?archive=` manual em `installments-overview/shared.ts`
 
 ### DIR-FE-016 — Centralização de temas e rótulos de status
 
-- [ ] cores inline em `installment-progress.tsx`
+- [x] cores inline em `installment-progress.tsx`
 
 ### DIR-FE-017 — Formatação via helpers globais e extração de estado derivado
 
-- [ ] `date-fns` direto em `installment-values-form/preview-card.tsx`, `adjust-installment-values-modal/mobile/index.tsx`, `installment-form.utils.ts`
+- [x] `date-fns` direto em `installment-values-form/preview-card.tsx`, `adjust-installment-values-modal/mobile/index.tsx`, `installment-form.utils.ts`
 
 ### DIR-FE-020 — Fronteira entre módulos em ui/ via fachada pública ou composição em app/
 
-- [ ] ← `movements`, `operations`, `recurrences`, `agreements`
+- [x] ← `movements`, `operations`, `recurrences`, `agreements`
+
+## Revisão da UI (etapa 6)
+
+Autorrevisão das views e blocks contra `DIR-FE-025` a `032`:
+
+- **Views sem estado nem JSX de detalhe:** as oito views só compõem blocks, diálogos globais e `useGlobalActions`; `check:rules` (`DIR-FE-032/state-in-view`) passa. O estado de interface mora nos blocks (`InstallmentListMobile`: filtros abertos e item da gaveta; `ValuesWizardMobile`: resumo ao vivo; casca `action-form`: envio e validade).
+- **Hook base + delta:** só a listagem tem delta (desktop paginado pela URL, mobile com rolagem infinita por `listInstallmentsAction`). Perfil e formulários usam o mesmo hook nos dois viewports; os formulários em etapas montam os passos no bloco mobile.
+- **Fatias:** listagem `list`, `commandContext`, `archiveContext`, `archiveCounts`; perfil `profile`, `parcels`, `commandContext`.
+- **Confirmação de arquivar:** `components/confirm-dialog` (texto da gaveta mobile e do diálogo desktop preservados; `descriptionAfter` passou a aceitar `ReactNode` e `useConfirmAction` ganhou `successType: "info"` para manter o aviso de simulação).
+- **Comandos:** um arquivo por superfície em `commands/`; a edição e os ajustes abrem por `href` (`useModalHref`), sem `router.push` no hook.
+- **Linha × painel:** o mapa de `installment-row.tsx` foi mantido e confere com `installment-drawer.tsx` (pago × total, origem, parcelas, compra no painel; cartão e categoria em `Links`).
+- **Repetição tratada:** os seis hooks de modal viraram `useRouteFormModal`; `InstallmentWizardDrawer` saiu e o mobile usa o `WizardDrawer` global; dia atual de vencimento (`getCurrentDueDay`), campo do dia (`DueDayInput`) e "antes → depois" (`DateChange`) são únicos; a sincronização parcela ↔ total está em `domain/installments/core/installment-values-sync` (com spec) e a formatação mês/ano em `formatCivilMonthYear`; `ScopeControl` e `EditModeToggle` são únicos por feature.
+
+Desvios do mapa aprovado:
+
+- Sem `blocks/installment-wizard/drawer` em `create-installment`: a view mobile usa o `WizardDrawer` global direto.
+- `InstallmentDialogWizard` (genérico) foi para `domain/installments/ui/blocks/installment-wizard/dialog`, porque criar e trocar categoria o usam. O mapa previa uma cópia em cada feature.
+- Classificação genérica (`classificationRow` e passos) ficou em `domain/categories/ui/blocks/category-classification/generic-classification`, e não em `domain/installments/ui/components`: um domínio não importa a UI de outro (`DIR-ARQ-018`) e `references/` não pode importar blocks (`DIR-FE-025`). Os blocos de categorias bastaram sem criar `classification-rows`/`classification-steps` em `installments`.
+- `profile-skeleton` não foi criado: o perfil carrega no servidor e não tem estado de carregamento no cliente (criar um mudaria o que o usuário vê).
+- `card-form` e o passo de cartão do mobile ainda divergem no texto (cada um com a sua redação); não foram unificados para não mudar o que aparece.

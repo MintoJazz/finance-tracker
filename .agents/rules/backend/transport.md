@@ -36,7 +36,7 @@ Nível: **a borda do servidor**: Server Actions em `features/*/actions/` e Serve
 - **Ação obrigatória (THEN):** Chamar `redirect("/login")` quando não houver sessão. Recurso inexistente chega como `success(null)` na leitura por id (`DIR-APP-003`): chamar `notFound()` só nesse caso. Em qualquer `failure` do dado principal, inclusive em modal, registrar log de erro e renderizar `ErrorView`. Em falha de dado secundário (ex.: movimentos, ciclos, `options`), registrar log de erro e degradar de forma controlada (estado vazio ou aviso na seção) sem derrubar a página.
 - **Antipadrão (NEVER):** Omitir checagem de sessão em rotas privadas; chamar `notFound()` para erro técnico/infra; silenciar falhas de carga (principais ou secundárias) sem log; fazer fallback para `infra/mock` (viola `DIR-ARQ-012`).
 - **Por quê:** Evita mascarar falhas de banco/infra como 404, garante observabilidade uniforme em todas as rotas (complementando `DIR-ARQ-005`) e impede dados fictícios em produção.
-- **Legado que viola:** `installments` — ver a seção `DIR-FE-002` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** nenhum.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** revisão — Sessão, `notFound()` e log de falha dependem do fluxo. Estado: revisão (mapa em `.agents/rules/verification.md`).
@@ -53,7 +53,7 @@ Nível: **a borda do servidor**: Server Actions em `features/*/actions/` e Serve
 - **Ação obrigatória (THEN):** Validar `params` com `safeParse` (usando `IdParamSchema` de `lib/schemas/route-params.schema.ts` quando aplicável) e chamar `notFound()` quando inválido. Validar `searchParams` (filtros, `page`, `pageSize`, `status`) com `safeParse` (usando `PaginationSearchParamsSchema` de `lib/schemas/route-params.schema.ts` para paginação) aplicando defaults seguros em caso de falha ou ausência.
 - **Antipadrão (NEVER):** Usar `.parse()` (que lança exceção em URL manipulada); validar `id`, paginação ou filtros manualmente com `Number()`, `parseInt()`, `Number.isInteger()` ou `Math.floor()`; renderizar `ErrorView` (HTTP 200) para `params` de rota inválidos.
 - **Por quê:** Evita erros 500 por URLs malformadas, garante semântica HTTP correta (404 para identificador inválido) e unifica a estratégia de validação com `DIR-FE-008`.
-- **Legado que viola:** `installments`, `operations`, `auth` — ver a seção `DIR-FE-003` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `operations`, `auth` — ver a seção `DIR-FE-003` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-003/page-manual-params`. Estado: catraca (mapa em `.agents/rules/verification.md`).

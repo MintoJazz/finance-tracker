@@ -10,7 +10,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 - **Ação obrigatória (THEN):** Reutilizar o componente/estilo global para estado arquivado (`ArchivedBadge`, `components/archived/archived-badge.tsx`). Para módulos com 2 ou mais status de domínio (ou sub-entidades com estados próprios), declarar os mapas de rótulos, cores e ícones em `ui/themes/` (nome de arquivo livre conforme a granularidade do módulo) e consumi-los via badge/componente dedicado.
 - **Antipadrão (NEVER):** Repetir rótulos de arquivamento (`"Arquivada"`, `"Arquivado"`, `"Categoria arquivada"`) inline com estilos divergentes entre superfícies; aplicar classes de cor de status inline (ex.: `text-rose-*` em ciclos) fora de `ui/themes/`; espalhar ícones de status fora dos mapas de tema.
 - **Por quê:** Garante consistência visual entre todas as superfícies sem engessar a divisão de arquivos dentro de `ui/themes/` nem criar boilerplate em módulos que só diferenciam ativo × arquivado.
-- **Legado que viola:** `installments` — ver a seção `DIR-FE-016` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** nenhum.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** baixa
 - **Verificação:** check:rules + revisão — `DIR-FE-016/archived-literal`; cores de status em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
@@ -27,7 +27,7 @@ Nível: **apresentação**: temas de status, formatação, componentes canônico
 - **Ação obrigatória (THEN):** Usar `AmountSpan`/`formatMoney` para valores monetários e `formatCivilDate`/`formatInstant` de `lib/formatters.ts` alinhados a `DIR-ARQ-002`. Extrair formatações específicas de domínio (ex.: `formatRecurrenceDue`) e cálculos de estado derivado (ex.: `getRecurrenceStatus`) para funções puras fora do JSX.
 - **Antipadrão (NEVER):** Chamar `Intl.NumberFormat`/`Intl.DateTimeFormat` ou `date-fns` (`format` + `ptBR`) diretamente em views/componentes; embutir condicionais de estado derivado inline no JSX.
 - **Por quê:** Garante locale, fuso e formatação consistentes em toda a aplicação, reforça `DIR-ARQ-002` na camada de UI e facilita testar regras de estado derivado isoladamente.
-- **Legado que viola:** `installments` — ver a seção `DIR-FE-017` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** nenhum.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** check:rules + revisão — `DIR-FE-017/date-fns-in-ui`; estado derivado em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
