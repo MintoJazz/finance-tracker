@@ -3,10 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { StatusPill } from "@/components/status-pill";
 import { cn } from "@/lib/utils";
 import {
-    getRecurrenceStatus,
     type RecurrenceItemStatus,
     type RecurrenceSummary,
 } from "@/domain/recurrences/models/recurrence.schema";
+import { getRecurrenceStatus } from "@/domain/recurrences/core/recurrence-status";
 import { RECURRENCE_STATUS_THEMES } from "@/modules/recurrences/ui/themes/recurrence.themes";
 
 export interface RecurrenceStatusBadgeProps {

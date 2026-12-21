@@ -50,12 +50,7 @@ export class GetRecurrenceProfileUseCase {
                 return failure("Recorrência não encontrada.");
             }
 
-            const profile: RecurrenceDetails = {
-                ...recurrence,
-                description: null,
-            };
-
-            return success(profile);
+            return success(recurrence);
         } catch (error) {
             console.error(
                 `[GetRecurrenceProfileUseCase] Falha crítica ao buscar recorrência ${balanceId}:`,

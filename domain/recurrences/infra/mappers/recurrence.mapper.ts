@@ -7,13 +7,12 @@ import {
     CycleRule as PrismaCycleRule,
 } from "@/prisma/generated/prisma/client";
 import {
-    getRecurrenceStatus,
     type RecurrenceDirection,
     type RecurrenceFrequency,
     type RecurrenceSummary,
 } from "@/domain/recurrences/models/recurrence.schema";
+import { getRecurrenceStatus } from "@/domain/recurrences/core/recurrence-status";
 import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
-import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
 import {
     resolveDisplayAmount,
     resolveEffectiveRule,
@@ -34,11 +33,19 @@ export type PrismaRecurrenceRecord = PrismaBalance & {
     }) | null;
 };
 
+/** Monta a referência à subcategoria; é de `categories`, ligada na factory. */
+export type ToSubcategoryOption = (raw: PrismaBalance & {
+    parentId: number;
+    appearance: PrismaBalanceAppearance | null;
+    parent?: (PrismaBalance & { appearance: PrismaBalanceAppearance | null }) | null;
+}) => SubcategoryOption;
+
 export class RecurrenceMapper {
     static toSummary(
         balance: PrismaRecurrenceRecord,
         isOverdue: boolean,
-        today: Date = new Date()
+        today: Date,
+        toSubcategoryOption: ToSubcategoryOption
     ): RecurrenceSummary {
         const agreement = balance.agreement;
         if (!agreement) {
@@ -91,7 +98,7 @@ export class RecurrenceMapper {
         const direction: RecurrenceDirection =
             balance.balanceType === "RECEIVABLE" ? "CREDIT" : "DEBIT";
 
-        const category = RecurrenceMapper.toCategory(balance.parent);
+        const category = RecurrenceMapper.toCategory(balance.parent, toSubcategoryOption);
 
         return {
             id: balance.id,
@@ -120,7 +127,8 @@ export class RecurrenceMapper {
 
     /** Recorrência é classificada numa subcategoria (DIR-DOM-007); fora disso, fica sem categoria. */
     private static toCategory(
-        parent: PrismaRecurrenceRecord["parent"]
+        parent: PrismaRecurrenceRecord["parent"],
+        toSubcategoryOption: ToSubcategoryOption
     ): SubcategoryOption | null {
         if (parent?.balanceType !== "CATEGORY" || parent.parentId === null) {
             return null;

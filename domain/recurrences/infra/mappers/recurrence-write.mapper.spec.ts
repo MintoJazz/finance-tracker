@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import type { CreateRecurrenceRepositoryDTO } from "@/modules/recurrences/application/interfaces/recurrence-repository.interface";
+import { describe, it } from "vitest";
+import type { NewRecurrence } from "../../models/recurrence-form.schema";
 import {
     buildAgreementCreate,
-    parseCivilDateUtc,
     toBalanceType,
 } from "./recurrence-write.mapper";
 
-const base: CreateRecurrenceRepositoryDTO = {
+const base: NewRecurrence = {
     contextId: 1,
     direction: "DEBIT",
     name: "Aluguel",
@@ -26,11 +25,6 @@ describe("recurrence-write.mapper", () => {
     it("mapeia a natureza para o tipo de balance", () => {
         assert.equal(toBalanceType("DEBIT"), "PAYABLE");
         assert.equal(toBalanceType("CREDIT"), "RECEIVABLE");
-    });
-
-    it("converte a data civil para meia-noite UTC", () => {
-        assert.equal(parseCivilDateUtc("2026-11-17").toISOString(), "2026-11-17T00:00:00.000Z");
-        assert.throws(() => parseCivilDateUtc("17/11/2026"));
     });
 
     it("monta o agreement com regra de ciclo e valor inicial", () => {

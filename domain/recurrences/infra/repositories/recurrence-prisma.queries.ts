@@ -1,212 +1,148 @@
-import { toCivilString } from "@/lib/civil-date";
+import { civilToUtcDate, toCivilString } from "@/lib/civil-date";
+import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import { Prisma } from "@/prisma/generated/prisma/client";
 import type { BalanceWhereInput } from "@/prisma/generated/prisma/models";
-import type {
-    RecurrenceFilters,
-    RecurrenceSummary,
-} from "@/domain/recurrences/models/recurrence.schema";
-import type { IRecurrenceQueries } from "@/modules/recurrences/application/interfaces/recurrence-queries.interface";
-import {
-    PrismaRecurrenceRecord,
-    RecurrenceMapper,
-} from "../mappers/recurrence.mapper";
+import type { Page, PageRequest } from "@/types/pagination.types";
+import type { RecurrenceFilters, RecurrenceSummary } from "../../models/recurrence.schema";
+import { RecurrenceMapper, type PrismaRecurrenceRecord, type ToSubcategoryOption } from "../mappers/recurrence.mapper";
 
-export class RecurrencePrismaQueries implements IRecurrenceQueries {
-    private static readonly defaultInclude = {
-        appearance: true,
-        parent: {
-            include: {
-                appearance: true,
-                // Categoria raiz (pai da subcategoria)
-                parent: { include: { appearance: true } },
+/** O que as consultas pedem a outros domínios, ligado na factory (DIR-ARQ-024, DEC-028). */
+export type RecurrenceQueriesDeps = {
+    findOverdueBalanceIds: (contextId: number, today: string) => Promise<number[]>;
+    toSubcategoryOption: ToSubcategoryOption;
+};
+
+const include = {
+    appearance: true,
+    parent: {
+        include: {
+            appearance: true,
+            // Categoria raiz (pai da subcategoria)
+            parent: { include: { appearance: true } },
+        },
+    },
+    agreement: {
+        include: {
+            rules: {
+                orderBy: { effectiveFrom: "desc" as const },
+            },
+            amountEntries: {
+                orderBy: { effectiveAt: "asc" as const },
             },
         },
-        agreement: {
-            include: {
-                rules: {
-                    orderBy: { effectiveFrom: "desc" as const },
-                },
-                amountEntries: {
-                    orderBy: { effectiveAt: "asc" as const },
-                },
-            },
-        },
+    },
+};
+
+const orderBy = [{ name: "asc" as const }, { id: "asc" as const }];
+
+export class RecurrencePrismaQueries {
+    constructor(
+        private readonly deps: RecurrenceQueriesDeps,
+        private readonly db: DbClient = prisma,
+    ) {}
+
+    /** Página de recorrências em aberto; o filtro e a contagem são do banco (DIR-ARQ-001). */
+    listRecurrences = async (
+        contextId: number,
+        pageRequest: PageRequest,
+        filter?: RecurrenceFilters,
+    ): Promise<Page<RecurrenceSummary>> => {
+        const today = new Date();
+        const overdueIds = await this.findOverdueIds(contextId, today);
+        const where = this.buildWhere(contextId, today, overdueIds, filter);
+        const page = Math.max(1, Math.floor(pageRequest.page) || 1);
+        const pageSize = Math.max(1, Math.floor(pageRequest.pageSize) || 10);
+
+        const [rows, total] = await Promise.all([
+            this.db.balance.findMany({ where, include, orderBy, skip: (page - 1) * pageSize, take: pageSize }),
+            this.db.balance.count({ where }),
+        ]);
+
+        return {
+            data: this.toSummaries(rows, overdueIds, today),
+            total,
+            pageIndex: page - 1,
+            pageSize,
+            pageCount: Math.ceil(total / pageSize),
+        };
     };
 
-    async listRecurrencesByContextId(
-        contextId: number,
-        filter?: RecurrenceFilters
-    ): Promise<RecurrenceSummary[]> {
+    listArchivedRecurrences = async (contextId: number): Promise<RecurrenceSummary[]> => {
         const today = new Date();
-        const where = this.buildWhereClause(contextId, filter, today);
+        const overdueIds = await this.findOverdueIds(contextId, today);
+        const where = this.buildWhere(contextId, today, overdueIds, { active: "ALL", archivedOnly: true });
+        const rows = await this.db.balance.findMany({ where, include, orderBy });
+        return this.toSummaries(rows, overdueIds, today);
+    };
 
-        const rawBalances = (await prisma.balance.findMany({
-            where,
-            include: RecurrencePrismaQueries.defaultInclude,
-            orderBy: { name: "asc" },
-        })) as PrismaRecurrenceRecord[];
-
-        const balanceIds = rawBalances.map((b) => b.id);
-        const overdueBalanceIds = await this.findOverdueBalanceIds(
-            balanceIds,
-            contextId,
-            today
-        );
-
-        let items = rawBalances.map((balance) =>
-            RecurrenceMapper.toSummary(
-                balance,
-                overdueBalanceIds.has(balance.id),
-                today
-            )
-        );
-
-        if (filter?.active === "OVERDUE") {
-            items = items.filter((item) => item.isOverdue);
-        } else if (filter?.active === "ACTIVE") {
-            items = items.filter((item) => item.isActive && !item.isOverdue);
-        }
-
-        return items;
-    }
-
-    async findRecurrenceById(
-        balanceId: number,
-        contextId: number
-    ): Promise<RecurrenceSummary | null> {
-        const today = new Date();
-        const rawBalance = (await prisma.balance.findFirst({
+    /** Inclui arquivadas e terminadas, com `isArchived` (DIR-ARQ-010). */
+    findRecurrenceById = async (id: number, contextId: number): Promise<RecurrenceSummary | null> => {
+        const row = await this.db.balance.findFirst({
             where: {
-                id: balanceId,
+                id,
                 contextId,
                 balanceType: { in: ["PAYABLE", "RECEIVABLE"] },
-                agreement: {
-                    isNot: null,
-                    is: {
-                        frequency: { not: "ONCE" },
-                    },
-                },
+                agreement: { is: { frequency: { not: "ONCE" } } },
             },
-            include: RecurrencePrismaQueries.defaultInclude,
-        })) as PrismaRecurrenceRecord | null;
+            include,
+        });
+        if (!row) return null;
 
-        if (!rawBalance) {
-            return null;
+        const today = new Date();
+        const [summary] = this.toSummaries([row], await this.findOverdueIds(contextId, today), today);
+        return summary;
+    };
+
+    private findOverdueIds = async (contextId: number, today: Date) =>
+        new Set(await this.deps.findOverdueBalanceIds(contextId, toCivilString(today)));
+
+    private toSummaries = (rows: unknown[], overdueIds: Set<number>, today: Date) =>
+        (rows as PrismaRecurrenceRecord[]).map((row) =>
+            RecurrenceMapper.toSummary(row, overdueIds.has(row.id), today, this.deps.toSubcategoryOption),
+        );
+
+    /** Contrato com data de fim fica fora da listagem. */
+    private buildWhere(contextId: number, today: Date, overdueIds: Set<number>, filter?: RecurrenceFilters): BalanceWhereInput {
+        const day = civilToUtcDate(toCivilString(today));
+        const status = filter?.active;
+        const running = status === "ACTIVE" || status === "OVERDUE";
+        const conditions: BalanceWhereInput[] = [];
+
+        if (status === "INACTIVE") {
+            conditions.push({
+                OR: [{ agreement: { is: { isActive: false } } }, { agreement: { is: { startsAt: { gt: day } } } }],
+            });
+        }
+        if (status === "OVERDUE") conditions.push({ id: { in: [...overdueIds] } });
+        if (status === "ACTIVE") conditions.push({ id: { notIn: [...overdueIds] } });
+
+        const term = filter?.q?.trim();
+        if (term) {
+            conditions.push({
+                OR: [
+                    { name: { contains: term, mode: "insensitive" } },
+                    { parent: { name: { contains: term, mode: "insensitive" } } },
+                ],
+            });
         }
 
-        const overdueBalanceIds = await this.findOverdueBalanceIds(
-            [balanceId],
+        return {
             contextId,
-            today
-        );
-
-        return RecurrenceMapper.toSummary(
-            rawBalance,
-            overdueBalanceIds.has(balanceId),
-            today
-        );
-    }
-
-    private buildWhereClause(
-        contextId: number,
-        filter?: RecurrenceFilters,
-        today: Date = new Date()
-    ): BalanceWhereInput {
-        const frequencyCondition = filter?.frequency ?? { not: "ONCE" as const };
-
-        const where: BalanceWhereInput = {
-            contextId,
-            // Arquivadas só aparecem quando `archivedOnly`; caso contrário ficam de fora
             removedAt: filter?.archivedOnly ? { not: null } : null,
-            balanceType: { in: ["PAYABLE", "RECEIVABLE"] },
+            balanceType:
+                filter?.direction === "CREDIT"
+                    ? "RECEIVABLE"
+                    : filter?.direction === "DEBIT"
+                      ? "PAYABLE"
+                      : { in: ["PAYABLE", "RECEIVABLE"] },
             agreement: {
-                isNot: null,
                 is: {
-                    frequency: frequencyCondition,
+                    frequency: filter?.frequency ?? { not: "ONCE" },
+                    endsAt: null,
+                    ...(running ? { isActive: true, startsAt: { lte: day } } : {}),
                 },
             },
+            AND: conditions,
         };
-
-        if (filter?.direction === "CREDIT") {
-            where.balanceType = "RECEIVABLE";
-        } else if (filter?.direction === "DEBIT") {
-            where.balanceType = "PAYABLE";
-        }
-
-        const agreementConditions: Prisma.AgreementWhereInput = {
-            frequency: frequencyCondition,
-            endsAt: null,
-        };
-
-        if (filter?.active === "ACTIVE" || filter?.active === "OVERDUE") {
-            agreementConditions.isActive = true;
-            agreementConditions.startsAt = { lte: today };
-        } else if (filter?.active === "INACTIVE") {
-            where.OR = [
-                { agreement: { is: { isActive: false } } },
-                {
-                    agreement: {
-                        is: {
-                            startsAt: { gt: today },
-                        },
-                    },
-                },
-            ];
-        }
-
-        where.agreement = {
-            isNot: null,
-            is: agreementConditions,
-        };
-
-        if (filter?.q?.trim()) {
-            const term = filter.q.trim();
-            const searchCondition: BalanceWhereInput[] = [
-                { name: { contains: term, mode: "insensitive" } },
-                {
-                    parent: {
-                        name: { contains: term, mode: "insensitive" },
-                    },
-                },
-            ];
-
-            if (where.OR) {
-                where.AND = [{ OR: where.OR }, { OR: searchCondition }];
-                delete where.OR;
-            } else {
-                where.OR = searchCondition;
-            }
-        }
-
-        return where;
-    }
-
-    private async findOverdueBalanceIds(
-        balanceIds: number[],
-        contextId: number,
-        today: Date
-    ): Promise<Set<number>> {
-        if (balanceIds.length === 0) {
-            return new Set();
-        }
-
-        const overdueRows = await prisma.$queryRaw<Array<{ balanceId: number }>>`
-            SELECT m."balanceId"
-            FROM "Movement" m
-            INNER JOIN "Entry" e ON e.id = m."entryId"
-            INNER JOIN "Balance" b ON b.id = m."balanceId"
-            WHERE m."balanceId" IN (${Prisma.join(balanceIds)})
-              AND b."contextId" = ${contextId}
-              AND e."reversesEntryId" IS NULL
-              AND NOT EXISTS (
-                  SELECT 1 FROM "Entry" rev WHERE rev."reversesEntryId" = e.id
-              )
-              AND e."dueDate"::date < ${toCivilString(today)}::date
-            GROUP BY m."balanceId", b."balanceType"
-            HAVING SUM(m.amount * CASE WHEN b."balanceType" = 'RECEIVABLE' THEN 1 ELSE -1 END) > 0
-        `;
-
-        return new Set(overdueRows.map((r) => r.balanceId));
     }
 }

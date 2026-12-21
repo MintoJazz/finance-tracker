@@ -5,11 +5,12 @@ import type {
     IRecurrenceUnitOfWork,
     RecurrenceUnitOfWorkRepositories,
 } from "../../application/interfaces/recurrence-uow.interface";
-import { RecurrencePrismaRepository } from "@/domain/recurrences/infra/repositories/recurrence-prisma.repository";
+import type { bindRecurrenceRepository } from "@/domain/recurrences/infra/instances";
 
 export class RecurrencePrismaUnitOfWork implements IRecurrenceUnitOfWork {
     constructor(
         private readonly bindCategories: typeof bindCategoryRepository,
+        private readonly bindRecurrences: typeof bindRecurrenceRepository,
         private readonly prismaClient: PrismaClient = prisma,
     ) {}
 
@@ -19,7 +20,7 @@ export class RecurrencePrismaUnitOfWork implements IRecurrenceUnitOfWork {
         return this.prismaClient.$transaction(async (tx) =>
             work({
                 categoryRepo: this.bindCategories(tx),
-                recurrenceRepo: new RecurrencePrismaRepository(tx),
+                recurrenceRepo: this.bindRecurrences(tx),
             })
         );
     }

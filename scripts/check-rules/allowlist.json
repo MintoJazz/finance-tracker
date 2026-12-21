@@ -60,8 +60,7 @@
   "DIR-ARQ-009/early-return-in-queries-spec": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/installments/infra/repositories/installment-prisma.queries.spec.ts",
-      "modules/recurrences/infra/repositories/recurrence-prisma.queries.spec.ts"
+      "modules/installments/infra/repositories/installment-prisma.queries.spec.ts"
     ]
   },
   "DIR-ARQ-012/mock-import": {

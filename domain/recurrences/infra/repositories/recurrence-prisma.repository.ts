@@ -1,21 +1,23 @@
+import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import type { PrismaClientLike } from "@/lib/server/prisma-client";
-import type {
-    CreateRecurrenceRepositoryDTO,
-    IRecurrenceRepository,
-    RecurrenceStatusRecord,
-} from "@/modules/recurrences/application/interfaces/recurrence-repository.interface";
+import type { NewRecurrence } from "../../models/recurrence-form.schema";
+import type { RecurrenceEntity, RecurrenceRef } from "../../models/recurrence.schema";
 import { buildAgreementCreate, toBalanceType } from "../mappers/recurrence-write.mapper";
 
-export class RecurrencePrismaRepository implements IRecurrenceRepository {
-    /** Aceita o cliente de uma transação (UoW); sem argumento usa o `prisma` global. */
-    constructor(private readonly prismaClient: PrismaClientLike = prisma) {}
+/** Recorrência é uma conta a pagar ou a receber com contrato que se repete. */
+const recurrenceWhere = (id: number, contextId: number) => ({
+    id,
+    contextId,
+    balanceType: { in: ["PAYABLE" as const, "RECEIVABLE" as const] },
+    agreement: { is: { frequency: { not: "ONCE" as const } } },
+});
 
-    async create(
-        data: CreateRecurrenceRepositoryDTO
-    ): Promise<{ id: number; name: string }> {
-        // Create aninhado: Balance + Agreement + CycleRule + valor inicial de forma atômica
-        return this.prismaClient.balance.create({
+export class RecurrencePrismaRepository {
+    constructor(private readonly db: DbClient = prisma) {}
+
+    /** `Balance` + `Agreement` + regra de ciclo + valor inicial numa escrita só. */
+    create = async (data: NewRecurrence): Promise<RecurrenceRef> => {
+        return this.db.balance.create({
             data: {
                 contextId: data.contextId,
                 name: data.name.trim(),
@@ -25,27 +27,14 @@ export class RecurrencePrismaRepository implements IRecurrenceRepository {
             },
             select: { id: true, name: true },
         });
-    }
+    };
 
-    async findByIdAndContextId(
-        id: number,
-        contextId: number
-    ): Promise<RecurrenceStatusRecord | null> {
-        const balance = await this.prismaClient.balance.findFirst({
-            where: {
-                id,
-                contextId,
-                balanceType: { in: ["PAYABLE", "RECEIVABLE"] },
-                agreement: { is: { frequency: { not: "ONCE" } } },
-            },
-            select: {
-                id: true,
-                name: true,
-                removedAt: true,
-                agreement: { select: { isActive: true } },
-            },
+    findByIdAndContextId = async (id: number, contextId: number): Promise<RecurrenceEntity | null> => {
+        const balance = await this.db.balance.findFirst({
+            where: recurrenceWhere(id, contextId),
+            select: { id: true, name: true, removedAt: true, agreement: { select: { isActive: true } } },
         });
-        if (!balance || !balance.agreement) return null;
+        if (!balance?.agreement) return null;
 
         return {
             id: balance.id,
@@ -53,90 +42,42 @@ export class RecurrencePrismaRepository implements IRecurrenceRepository {
             isArchived: balance.removedAt !== null,
             isActive: balance.agreement.isActive,
         };
-    }
+    };
 
-    async update(
-        id: number,
-        contextId: number,
-        data: { name: string; subcategoryId: number }
-    ): Promise<{ id: number; name: string }> {
-        const found = await this.requireRecurrence(id, contextId);
-        return this.prismaClient.balance.update({
-            where: {
-                id_contextId_balanceType: {
-                    id,
-                    contextId,
-                    balanceType: found.balanceType,
-                },
-            },
-            data: { name: data.name.trim(), parentId: data.subcategoryId },
+    update = async (id: number, contextId: number, data: { name: string; subcategoryId: number }): Promise<RecurrenceRef> => {
+        return this.write(id, contextId, { name: data.name.trim(), parentId: data.subcategoryId });
+    };
+
+    archive = async (id: number, contextId: number): Promise<RecurrenceRef> => {
+        return this.write(id, contextId, { removedAt: new Date() });
+    };
+
+    restore = async (id: number, contextId: number): Promise<RecurrenceRef> => {
+        return this.write(id, contextId, { removedAt: null });
+    };
+
+    setActive = async (id: number, contextId: number, isActive: boolean): Promise<RecurrenceRef & { isActive: boolean }> => {
+        const { name } = await this.require(id, contextId);
+        await this.db.agreement.update({ where: { balanceId: id }, data: { isActive } });
+        return { id, name, isActive };
+    };
+
+    private write = async (id: number, contextId: number, data: { name?: string; parentId?: number; removedAt?: Date | null }) => {
+        const { balanceType } = await this.require(id, contextId);
+        return this.db.balance.update({
+            where: { id_contextId_balanceType: { id, contextId, balanceType } },
+            data,
             select: { id: true, name: true },
         });
-    }
+    };
 
-    async archive(
-        id: number,
-        contextId: number
-    ): Promise<{ id: number; name: string }> {
-        const found = await this.requireRecurrence(id, contextId);
-        return this.prismaClient.balance.update({
-            where: {
-                id_contextId_balanceType: {
-                    id,
-                    contextId,
-                    balanceType: found.balanceType,
-                },
-            },
-            data: { removedAt: new Date() },
-            select: { id: true, name: true },
-        });
-    }
-
-    async restore(
-        id: number,
-        contextId: number
-    ): Promise<{ id: number; name: string }> {
-        const found = await this.requireRecurrence(id, contextId);
-        return this.prismaClient.balance.update({
-            where: {
-                id_contextId_balanceType: {
-                    id,
-                    contextId,
-                    balanceType: found.balanceType,
-                },
-            },
-            data: { removedAt: null },
-            select: { id: true, name: true },
-        });
-    }
-
-    async setActive(
-        id: number,
-        contextId: number,
-        isActive: boolean
-    ): Promise<{ id: number; name: string; isActive: boolean }> {
-        const found = await this.requireRecurrence(id, contextId);
-        await this.prismaClient.agreement.update({
-            where: { balanceId: id },
-            data: { isActive },
-        });
-        return { id, name: found.name, isActive };
-    }
-
-    /** Garante que o Balance é uma recorrência do contexto (escopo de segurança). */
-    private async requireRecurrence(id: number, contextId: number) {
-        const found = await this.prismaClient.balance.findFirst({
-            where: {
-                id,
-                contextId,
-                balanceType: { in: ["PAYABLE", "RECEIVABLE"] },
-                agreement: { is: { frequency: { not: "ONCE" } } },
-            },
+    /** Garante que o Balance é uma recorrência do contexto antes de escrever. */
+    private require = async (id: number, contextId: number) => {
+        const found = await this.db.balance.findFirst({
+            where: recurrenceWhere(id, contextId),
             select: { name: true, balanceType: true },
         });
-        if (!found) {
-            throw new Error(`Recorrência id=${id} não encontrada no contexto.`);
-        }
-        return found as { name: string; balanceType: "PAYABLE" | "RECEIVABLE" };
-    }
+        if (!found) throw new Error(`Recorrência id=${id} não encontrada no contexto.`);
+        return found;
+    };
 }

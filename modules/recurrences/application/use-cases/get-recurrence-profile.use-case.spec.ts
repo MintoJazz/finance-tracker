@@ -150,7 +150,6 @@ describe("GetRecurrenceProfileUseCase", () => {
             assert.equal(result.data.id, 42);
             assert.equal(result.data.name, "Academia Smart Fit");
             assert.equal(result.data.currentAmount, 14990);
-            assert.equal(result.data.description, null);
         }
     });
 });

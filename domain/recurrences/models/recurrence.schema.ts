@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SubcategoryOptionSchema } from "@/domain/categories/models/category.schema";
+import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
 import { EntityOptionSchema } from "@/types/entity.types";
 
 export const RecurrenceFrequencySchema = z.enum(["WEEKLY", "MONTHLY", "YEARLY"]);
@@ -25,7 +25,7 @@ export const RecurrenceSummarySchema = EntityOptionSchema.extend({
     isArchived: z.boolean().default(false),
     status: RecurrenceItemStatusSchema.optional(),
     /** Referência à subcategoria que classifica a recorrência (DIR-ARQ-016). */
-    category: SubcategoryOptionSchema.nullable(),
+    category: z.custom<SubcategoryOption>().nullable(),
     startsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     endsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 });
@@ -49,22 +49,19 @@ export type RecurrenceSummary = z.infer<typeof RecurrenceSummarySchema>;
 export type RecurrenceFilters = z.infer<typeof RecurrenceFiltersSchema>;
 export type RecurrenceFiltersInput = z.input<typeof RecurrenceFiltersSchema>;
 
-/**
- * Resolve o status de uma recorrência com base no seu estado de atividade e vencimento.
- */
-export function getRecurrenceStatus(
-    item: Pick<RecurrenceSummary, "isActive" | "isOverdue"> & {
-        status?: RecurrenceItemStatus;
-    }
-): RecurrenceItemStatus {
-    if (item.status) {
-        return item.status;
-    }
-    if (!item.isActive) {
-        return "INACTIVE";
-    }
-    if (item.isOverdue) {
-        return "OVERDUE";
-    }
-    return "ACTIVE";
+/** O que só a página da recorrência mostra, além do resumo (DIR-ARQ-015). Hoje nada. */
+export const RecurrenceDetailsSchema = RecurrenceSummarySchema;
+export type RecurrenceDetails = z.infer<typeof RecurrenceDetailsSchema>;
+
+/** Situação gravada de uma recorrência, para quem vai escrever. */
+export interface RecurrenceEntity {
+    id: number;
+    name: string;
+    isArchived: boolean;
+    isActive: boolean;
+}
+
+export interface RecurrenceRef {
+    id: number;
+    name: string;
 }

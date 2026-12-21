@@ -21,20 +21,30 @@ import { RestoreRecurrenceUseCase } from "../../application/use-cases/restore-re
 import { ArchiveRecurrenceUseCase } from "../../application/use-cases/archive-recurrence.use-case";
 import { SetRecurrenceActiveUseCase } from "../../application/use-cases/set-recurrence-active.use-case";
 import { IRecurrenceRepository } from "../../application/interfaces/recurrence-repository.interface";
-import { RecurrencePrismaRepository } from "@/domain/recurrences/infra/repositories/recurrence-prisma.repository";
 import { IRecurrenceUnitOfWork } from "../../application/interfaces/recurrence-uow.interface";
-import { RecurrencePrismaQueries } from "@/domain/recurrences/infra/repositories/recurrence-prisma.queries";
+import { bindRecurrenceRepository, makeRecurrenceQueries, recurrenceRepository } from "@/domain/recurrences/infra/instances";
+import { overdueBalanceQueries } from "@/domain/movements/infra/instances";
+import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
 import { RecurrencePrismaUnitOfWork } from "../uow/recurrence-prisma.uow";
 
 export class RecurrenceFactory {
-    private static readonly recurrenceQueries: IRecurrenceQueries =
-        new RecurrencePrismaQueries();
+    private static readonly queries = makeRecurrenceQueries({
+        findOverdueBalanceIds: overdueBalanceQueries.findOverdueBalanceIds,
+        toSubcategoryOption,
+    });
+    private static readonly recurrenceQueries: IRecurrenceQueries = {
+        findRecurrenceById: this.queries.findRecurrenceById,
+        listRecurrencesByContextId: async (contextId, filter) =>
+            filter?.archivedOnly
+                ? this.queries.listArchivedRecurrences(contextId)
+                : (await this.queries.listRecurrences(contextId, { page: 1, pageSize: 1000 }, filter)).data,
+    };
     private static readonly cycleListQueries: IRecurrenceCycleListQueries =
         new RecurrenceCycleListPrismaQueries(cycleAggregationFetcher);
     private static readonly recurrenceRepository: IRecurrenceRepository =
-        new RecurrencePrismaRepository();
+        recurrenceRepository;
     private static readonly recurrenceUow: IRecurrenceUnitOfWork =
-        new RecurrencePrismaUnitOfWork(bindCategoryRepository);
+        new RecurrencePrismaUnitOfWork(bindCategoryRepository, bindRecurrenceRepository);
     private static readonly memberRepository: IContextMemberRepository =
         new PrismaContextMembersRepository();
 

@@ -269,3 +269,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Por quê:** a tela vai ser refeita; migrá-la custaria a maior parte do trabalho do módulo sem sobrar nada para a tela nova, enquanto o que os outros módulos usam é pequeno e estável.
 - **Impacto:** até a tela nova, não há como editar, arquivar, restaurar ou ver o detalhe de categorias pelo app; criar categoria continua possível em recorrências, parcelamentos e no assistente de operações. Itens de dívida legada só da tela fecham por remoção. `refactor/modules/categories.md` (escopo, o que fica, o que sai, ajustes na pipeline); `operations/inbox.md` (`OPS-002`).
 
+
+### [DEC-028] "Em atraso" é lido em `movements` e filtrado na consulta de recorrências
+
+- **Status:** decidida (21/12/2026)
+- **Responsável:** eu
+- **Pergunta:** a listagem de recorrências filtra por "em atraso", que sai do razão. Como filtrar e paginar no banco sem `domain/recurrences` ler o razão?
+- **Decisão:** `domain/movements/infra` expõe os ids em atraso do contexto (`findOverdueBalanceIds`); a consulta de recorrências os recebe por injeção e aplica `id in/notIn` antes de paginar. Descartada: `domain/recurrences/infra` ler `Movement` direto, ampliando a exceção da `DEC-019`.
+- **Por quê:** o razão continua com um dono só, e a paginação vai para o servidor (`DIR-ARQ-001`).
+- **Impacto:** `refactor/modules/recurrences.md`; `tests/integration/recurrence-queries.integration.spec.ts`.

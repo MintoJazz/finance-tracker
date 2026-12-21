@@ -1,14 +1,19 @@
 import assert from "node:assert/strict";
-import { before, describe, it } from "node:test";
+import { beforeAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import {
     RECURRENCE_FIXTURE_USERS as USERS,
     RECURRENCE_FIXTURES as F,
 } from "@/prisma/seed/presets/recurrence-fixtures.preset";
-import { RecurrencePrismaQueries } from "./recurrence-prisma.queries";
+import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
+import { overdueBalanceQueries } from "@/domain/movements/infra/instances";
+import { makeRecurrenceQueries } from "@/domain/recurrences/infra/instances";
 
 describe("RecurrencePrismaQueries - Integração com as fixtures", () => {
-    const queries = new RecurrencePrismaQueries();
+    const queries = makeRecurrenceQueries({
+        findOverdueBalanceIds: overdueBalanceQueries.findOverdueBalanceIds,
+        toSubcategoryOption,
+    });
     let contextId: number;
     let otherContextId: number;
 
@@ -21,12 +26,18 @@ describe("RecurrencePrismaQueries - Integração com as fixtures", () => {
         return member.contextId;
     };
 
-    const names = async (filter?: Parameters<typeof queries.listRecurrencesByContextId>[1]) =>
-        (await queries.listRecurrencesByContextId(contextId, filter)).map((item) => item.name);
+    type Filter = Parameters<typeof queries.listRecurrences>[2];
+
+    const list = async (id: number, filter?: Filter) =>
+        filter?.archivedOnly
+            ? queries.listArchivedRecurrences(id)
+            : (await queries.listRecurrences(id, { page: 1, pageSize: 100 }, filter)).data;
+
+    const names = async (filter?: Filter) => (await list(contextId, filter)).map((item) => item.name);
 
     const sorted = (...list: { name: string }[]) => list.map((i) => i.name).sort((a, b) => a.localeCompare(b));
 
-    before(async () => {
+    beforeAll(async () => {
         contextId = await contextOf(USERS.owner.email);
         otherContextId = await contextOf(USERS.other.email);
     });
@@ -63,7 +74,7 @@ describe("RecurrencePrismaQueries - Integração com as fixtures", () => {
     });
 
     it("monta o resumo com valor, prazos, categoria e situação", async () => {
-        const [item] = await queries.listRecurrencesByContextId(contextId, { active: "ALL", q: F.yearly.name });
+        const [item] = await list(contextId, { active: "ALL", q: F.yearly.name });
         assert.equal(item.currentAmount, F.yearly.amount);
         assert.equal(item.frequency, "YEARLY");
         assert.equal(item.dueDay, F.yearly.dueDay);
@@ -86,8 +97,14 @@ describe("RecurrencePrismaQueries - Integração com as fixtures", () => {
     });
 
     it("o atraso de um contexto não vaza para outro (DIR-ARQ-011)", async () => {
-        const other = await queries.listRecurrencesByContextId(otherContextId, { active: "OVERDUE" });
+        const other = await list(otherContextId, { active: "OVERDUE" });
         assert.deepEqual(other.map((i) => i.name), [F.otherContext.name]);
         assert.ok(!(await names({ active: "OVERDUE" })).includes(F.otherContext.name));
+    });
+
+    it("pagina e conta no banco", async () => {
+        const first = await queries.listRecurrences(contextId, { page: 1, pageSize: 4 });
+        const last = await queries.listRecurrences(contextId, { page: 3, pageSize: 4 });
+        assert.deepEqual([first.data.length, first.total, first.pageCount, last.data.length], [4, 9, 3, 1]);
     });
 });

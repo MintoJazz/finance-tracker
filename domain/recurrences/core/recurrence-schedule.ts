@@ -22,7 +22,7 @@ export interface CalculateNextDueDateParams {
     dueMonth?: number | null;
     startsAt: Date;
     endsAt?: Date | null;
-    today?: Date;
+    today: Date;
 }
 
 export interface ResolveIsActiveParams {
@@ -31,7 +31,7 @@ export interface ResolveIsActiveParams {
     isActive?: boolean;
     startsAt: Date;
     endsAt: Date | null;
-    today?: Date;
+    today: Date;
 }
 
 export class RecurrenceScheduleCalculator {
@@ -43,7 +43,7 @@ export class RecurrenceScheduleCalculator {
             return false;
         }
 
-        const ref = startOfDay(params.today ?? new Date());
+        const ref = startOfDay(params.today);
         const start = startOfDay(params.startsAt);
 
         if (isAfter(start, ref)) {
@@ -67,7 +67,7 @@ export class RecurrenceScheduleCalculator {
     static calculateNextDueDate(
         params: CalculateNextDueDateParams
     ): string | null {
-        const today = startOfDay(params.today ?? new Date());
+        const today = startOfDay(params.today);
         const startsAt = startOfDay(params.startsAt);
         const endsAt = params.endsAt ? startOfDay(params.endsAt) : null;
 

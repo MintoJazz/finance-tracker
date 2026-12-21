@@ -1,10 +1,12 @@
 import { BalanceAmountPrismaQueries } from "./repositories/balance-amount-prisma.queries";
 import { CardStatementPrismaQueries } from "./repositories/card-statement-prisma.queries";
+import { OverdueBalancePrismaQueries } from "./repositories/overdue-balance-prisma.queries";
 import type { CyclePeriodFinder } from "./repositories/link-periods";
 import { MovementStatementPrismaFetcher } from "./repositories/movement-statement-prisma.fetcher";
 import { WalletStatementPrismaQueries } from "./repositories/wallet-statement-prisma.queries";
 
 export const balanceAmountQueries = new BalanceAmountPrismaQueries();
+export const overdueBalanceQueries = new OverdueBalancePrismaQueries();
 
 const movementStatementFetcher = new MovementStatementPrismaFetcher();
 

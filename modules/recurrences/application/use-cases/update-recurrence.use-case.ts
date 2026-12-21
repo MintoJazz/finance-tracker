@@ -4,7 +4,7 @@ import { CategoryDomainError } from "@/domain/categories/core/category-errors";
 import type { EditRecurrenceInput } from "@/modules/recurrences/models/schemas/recurrence-edit.schema";
 import { failure, success, type Result } from "@/types/result.types";
 import type { IRecurrenceUnitOfWork } from "../interfaces/recurrence-uow.interface";
-import { RecurrenceDomainError } from "../policies/recurrence.policy";
+import { RecurrenceDomainError } from "@/domain/recurrences/core/recurrence-errors";
 
 export interface UpdateRecurrenceUseCaseDTO {
     session: SessionPayload;
@@ -41,16 +41,10 @@ export class UpdateRecurrenceUseCase {
             const updated = await this.unitOfWork.run(async ({ categoryRepo, recurrenceRepo }) => {
                 const existing = await recurrenceRepo.findByIdAndContextId(data.id, contextId);
                 if (!existing) {
-                    throw new RecurrenceDomainError(
-                        "Recorrência não encontrada.",
-                        "RECURRENCE_NOT_FOUND"
-                    );
+                    throw new RecurrenceDomainError("Recorrência não encontrada.");
                 }
                 if (existing.isArchived) {
-                    throw new RecurrenceDomainError(
-                        "Não é possível editar uma recorrência arquivada.",
-                        "RECURRENCE_ARCHIVED"
-                    );
+                    throw new RecurrenceDomainError("Não é possível editar uma recorrência arquivada.");
                 }
 
                 const subcategoryId = await categoryRepo.resolveSubcategoryId(contextId,
