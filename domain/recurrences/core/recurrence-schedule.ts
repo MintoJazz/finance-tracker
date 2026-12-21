@@ -13,7 +13,7 @@ import {
 } from "date-fns";
 import type {
     RecurrenceFrequency,
-} from "../../models/schemas/recurrence-item.schema";
+} from "@/domain/recurrences/models/recurrence.schema";
 
 export interface CalculateNextDueDateParams {
     frequency: RecurrenceFrequency;

@@ -4,7 +4,7 @@ import type {
     CreateRecurrenceRepositoryDTO,
     IRecurrenceRepository,
     RecurrenceStatusRecord,
-} from "../../application/interfaces/recurrence-repository.interface";
+} from "@/modules/recurrences/application/interfaces/recurrence-repository.interface";
 import { buildAgreementCreate, toBalanceType } from "../mappers/recurrence-write.mapper";
 
 export class RecurrencePrismaRepository implements IRecurrenceRepository {

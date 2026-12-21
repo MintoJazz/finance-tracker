@@ -1,6 +1,6 @@
 import type { AdjustFormProps } from "@/domain/agreements/ui/blocks/adjust-form";
 import type { RecurrenceDeadlinesAdjustmentValues } from "@/modules/recurrences/models/schemas/recurrence-adjustment.schema";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 
 export interface AdjustRecurrenceDeadlinesModalInput {
     balanceId: number;

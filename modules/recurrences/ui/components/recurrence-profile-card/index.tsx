@@ -17,7 +17,7 @@ import {
     formatRecurrenceDue,
     RECURRENCE_FREQUENCY_LABELS,
 } from "@/modules/recurrences/ui/themes/recurrence.themes";
-import type { RecurrenceFrequency } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceFrequency } from "@/domain/recurrences/models/recurrence.schema";
 import type { RecurrenceDetails } from "@/modules/recurrences/models/schemas/recurrence-details.schema";
 
 export interface RecurrenceProfileCardProps {

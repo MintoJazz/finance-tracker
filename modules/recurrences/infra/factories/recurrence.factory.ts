@@ -21,9 +21,9 @@ import { RestoreRecurrenceUseCase } from "../../application/use-cases/restore-re
 import { ArchiveRecurrenceUseCase } from "../../application/use-cases/archive-recurrence.use-case";
 import { SetRecurrenceActiveUseCase } from "../../application/use-cases/set-recurrence-active.use-case";
 import { IRecurrenceRepository } from "../../application/interfaces/recurrence-repository.interface";
-import { RecurrencePrismaRepository } from "../repositories/recurrence-prisma.repository";
+import { RecurrencePrismaRepository } from "@/domain/recurrences/infra/repositories/recurrence-prisma.repository";
 import { IRecurrenceUnitOfWork } from "../../application/interfaces/recurrence-uow.interface";
-import { RecurrencePrismaQueries } from "../repositories/recurrence-prisma.queries";
+import { RecurrencePrismaQueries } from "@/domain/recurrences/infra/repositories/recurrence-prisma.queries";
 import { RecurrencePrismaUnitOfWork } from "../uow/recurrence-prisma.uow";
 
 export class RecurrenceFactory {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { CreateRecurrenceRepositoryDTO } from "../../application/interfaces/recurrence-repository.interface";
+import type { CreateRecurrenceRepositoryDTO } from "@/modules/recurrences/application/interfaces/recurrence-repository.interface";
 import {
     buildAgreementCreate,
     parseCivilDateUtc,

@@ -1,7 +1,7 @@
 import type {
     RecurrenceFilters,
     RecurrenceSummary,
-} from "../../models/schemas/recurrence-item.schema";
+} from "@/domain/recurrences/models/recurrence.schema";
 
 export interface IRecurrenceQueries {
     /**

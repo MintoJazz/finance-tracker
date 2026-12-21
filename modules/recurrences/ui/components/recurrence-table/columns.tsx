@@ -3,7 +3,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { AmountSpan } from "@/components/amount-span";
 import { cn } from "@/lib/utils";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import {
     formatRecurrenceDue,
     RECURRENCE_FREQUENCY_LABELS,

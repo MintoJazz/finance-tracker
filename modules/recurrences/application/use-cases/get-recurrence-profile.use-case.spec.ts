@@ -5,7 +5,7 @@ import { failure, success } from "@/types/result.types";
 import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
 import { IRecurrenceQueries } from "../interfaces/recurrence-queries.interface";
 import { GetRecurrenceProfileUseCase } from "./get-recurrence-profile.use-case";
-import type { RecurrenceSummary } from "../../models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 
 describe("GetRecurrenceProfileUseCase", () => {
     const mockSession: SessionPayload = {

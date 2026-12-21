@@ -1,4 +1,4 @@
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import type { AdaptiveConfig } from "@/types/adaptive.types";
 import RecurrencesOverviewViewDesktop from "./desktop";
 import { useRecurrenceOverview } from "./desktop/hook";

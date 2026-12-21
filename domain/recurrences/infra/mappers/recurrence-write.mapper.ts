@@ -1,4 +1,4 @@
-import type { CreateRecurrenceRepositoryDTO } from "../../application/interfaces/recurrence-repository.interface";
+import type { CreateRecurrenceRepositoryDTO } from "@/modules/recurrences/application/interfaces/recurrence-repository.interface";
 
 export type RecurrenceBalanceType = "PAYABLE" | "RECEIVABLE";
 

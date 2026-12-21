@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import { Card } from "@/components/ui/card";
 import { ListItem, ListItemActions } from "@/components/list-item";
 import { Button } from "@/components/ui/button";

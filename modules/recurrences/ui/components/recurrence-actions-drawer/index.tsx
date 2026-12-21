@@ -3,7 +3,7 @@
 import * as React from "react";
 import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import {
     formatRecurrenceDue,
     formatRecurrenceFrequency,

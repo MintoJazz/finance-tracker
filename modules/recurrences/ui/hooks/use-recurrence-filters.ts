@@ -8,7 +8,7 @@ import {
     RecurrenceFilters,
     RecurrenceFrequencySchema,
     RecurrenceStatusSchema,
-} from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+} from "@/domain/recurrences/models/recurrence.schema";
 import {
     RECURRENCE_DIRECTION_FILTER_THEMES,
     RECURRENCE_FREQUENCY_LABELS,

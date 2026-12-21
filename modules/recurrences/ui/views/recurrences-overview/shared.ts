@@ -8,7 +8,7 @@ import { useConfirmAction, type ConfirmActionMessages } from "@/hooks/use-confir
 import { archiveRecurrenceAction } from "@/modules/recurrences/ui/actions/archive-recurrence.action";
 import { useRecurrenceStatusActions } from "@/modules/recurrences/ui/hooks/use-recurrence-status-actions";
 import { filterRecurrences } from "@/modules/recurrences/infra/mock/recurrences.mock";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import { useRecurrenceFilters } from "@/modules/recurrences/ui/hooks/use-recurrence-filters";
 import type { RecurrenceActionContext } from "../../components/recurrence-actions-drawer";
 

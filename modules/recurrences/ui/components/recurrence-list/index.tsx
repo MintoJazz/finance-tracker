@@ -4,7 +4,7 @@ import { MobileList } from "@/components/mobile-list";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { Page } from "@/types/pagination.types";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import {
     RecurrenceActionsDrawer,
     type RecurrenceActionContext,

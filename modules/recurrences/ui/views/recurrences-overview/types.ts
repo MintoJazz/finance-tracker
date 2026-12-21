@@ -1,5 +1,5 @@
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import type { Page } from "@/types/pagination.types";
 import type { ArchiveRecurrenceModalProps } from "../archive-recurrence-modal/types";
 import type { RecurrenceActionContext } from "../../components/recurrence-actions-drawer";

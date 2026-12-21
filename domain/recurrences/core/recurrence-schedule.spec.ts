@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { RecurrenceScheduleCalculator } from "./recurrence-schedule.calculator";
+import { RecurrenceScheduleCalculator } from "@/domain/recurrences/core/recurrence-schedule";
 
 describe("RecurrenceScheduleCalculator", () => {
     describe("resolveIsActive", () => {

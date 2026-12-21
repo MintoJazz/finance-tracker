@@ -11,14 +11,14 @@ import {
     type RecurrenceDirection,
     type RecurrenceFrequency,
     type RecurrenceSummary,
-} from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+} from "@/domain/recurrences/models/recurrence.schema";
 import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
 import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
 import {
     resolveDisplayAmount,
     resolveEffectiveRule,
 } from "@/domain/agreements/core/agreement-ledger";
-import { RecurrenceScheduleCalculator } from "@/modules/recurrences/application/services/recurrence-schedule.calculator";
+import { RecurrenceScheduleCalculator } from "@/domain/recurrences/core/recurrence-schedule";
 
 export type PrismaRecurrenceRecord = PrismaBalance & {
     appearance: PrismaBalanceAppearance | null;

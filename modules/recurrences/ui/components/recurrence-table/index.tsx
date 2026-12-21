@@ -2,7 +2,7 @@
 
 import { DataTable } from "@/components/data-table";
 import type { Page } from "@/types/pagination.types";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import {
     RECURRENCE_LIST_ACTIONS,
     type RecurrenceActionContext,

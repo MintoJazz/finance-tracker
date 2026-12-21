@@ -1,5 +1,5 @@
 import { EntityAvatar, type EntityAvatarProps } from "@/components/entity-avatar";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 
 export interface RecurrenceAvatarProps extends Pick<EntityAvatarProps, "size" | "className"> {
     item: Pick<RecurrenceSummary, "name" | "icon" | "color" | "isActive">;

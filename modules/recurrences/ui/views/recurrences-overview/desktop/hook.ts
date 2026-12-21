@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { usePaginationQueryParams } from "@/hooks/use-pagination-query-params";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import type { Page } from "@/types/pagination.types";
 import { useRecurrenceOverviewShared } from "../shared";
 import type { RecurrenceOverviewProps } from "../types";

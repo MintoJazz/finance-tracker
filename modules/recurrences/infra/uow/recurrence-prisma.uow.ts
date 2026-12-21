@@ -5,7 +5,7 @@ import type {
     IRecurrenceUnitOfWork,
     RecurrenceUnitOfWorkRepositories,
 } from "../../application/interfaces/recurrence-uow.interface";
-import { RecurrencePrismaRepository } from "../repositories/recurrence-prisma.repository";
+import { RecurrencePrismaRepository } from "@/domain/recurrences/infra/repositories/recurrence-prisma.repository";
 
 export class RecurrencePrismaUnitOfWork implements IRecurrenceUnitOfWork {
     constructor(

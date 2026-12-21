@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
-import type { RecurrenceSummary } from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import type { Page } from "@/types/pagination.types";
 import { useRecurrenceOverviewShared } from "../shared";
 import type { MobileRecurrenceOverviewProps } from "../types";

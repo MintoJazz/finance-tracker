@@ -4,7 +4,7 @@ import { failure, success, Result } from "@/types/result.types";
 import type {
     RecurrenceFilters,
     RecurrenceSummary,
-} from "../../models/schemas/recurrence-item.schema";
+} from "@/domain/recurrences/models/recurrence.schema";
 import type { IRecurrenceQueries } from "../interfaces/recurrence-queries.interface";
 
 export interface GetContextRecurrencesUseCaseDTO {

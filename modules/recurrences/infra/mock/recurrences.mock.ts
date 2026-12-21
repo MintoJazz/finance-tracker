@@ -1,7 +1,7 @@
 import type {
     RecurrenceFilters,
     RecurrenceSummary,
-} from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+} from "@/domain/recurrences/models/recurrence.schema";
 
 export const MOCK_RECURRENCES: RecurrenceSummary[] = [
     {

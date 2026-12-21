@@ -6,7 +6,7 @@ import {
     getRecurrenceStatus,
     type RecurrenceItemStatus,
     type RecurrenceSummary,
-} from "@/modules/recurrences/models/schemas/recurrence-item.schema";
+} from "@/domain/recurrences/models/recurrence.schema";
 import { RECURRENCE_STATUS_THEMES } from "@/modules/recurrences/ui/themes/recurrence.themes";
 
 export interface RecurrenceStatusBadgeProps {

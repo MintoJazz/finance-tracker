@@ -5,8 +5,8 @@ import type { BalanceWhereInput } from "@/prisma/generated/prisma/models";
 import type {
     RecurrenceFilters,
     RecurrenceSummary,
-} from "../../models/schemas/recurrence-item.schema";
-import type { IRecurrenceQueries } from "../../application/interfaces/recurrence-queries.interface";
+} from "@/domain/recurrences/models/recurrence.schema";
+import type { IRecurrenceQueries } from "@/modules/recurrences/application/interfaces/recurrence-queries.interface";
 import {
     PrismaRecurrenceRecord,
     RecurrenceMapper,

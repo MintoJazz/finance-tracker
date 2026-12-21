@@ -23,7 +23,7 @@ import type {
 import type {
     RecurrenceFrequency,
     RecurrenceSummary,
-} from "../../models/schemas/recurrence-item.schema";
+} from "@/domain/recurrences/models/recurrence.schema";
 
 const MONTH_NAMES = [
     "Janeiro",
