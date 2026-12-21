@@ -5,8 +5,9 @@ import { EntityIcon } from "@/components/entity-avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { CategoryColorPicker } from "@/modules/categories/ui/components/category-color-picker";
-import { CategoryIconPicker } from "@/modules/categories/ui/components/category-icon-picker";
+import { CategoryColorPicker } from "@/domain/categories/ui/blocks/color-picker";
+import { CategoryIconPicker } from "@/domain/categories/ui/blocks/icon-picker";
+import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import {
     DEFAULT_CATEGORY_COLOR,
     DEFAULT_CATEGORY_ICON,
@@ -101,6 +102,7 @@ export function CategoryAppearanceFields({
             <div className="flex flex-col gap-1.5">
                 <Label className="text-xs font-medium text-foreground">Ícone</Label>
                 <CategoryIconPicker
+                    searchTokens={translateIconSearchAction}
                     value={icon}
                     onChange={(i) => patch({ icon: i ?? DEFAULT_CATEGORY_ICON })}
                     activeColor={color}

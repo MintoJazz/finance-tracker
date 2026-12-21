@@ -9,8 +9,9 @@ import {
   type RecurrenceFormValues,
 } from "@/modules/recurrences/models/schemas/recurrence-form.schema";
 import type { RecurrenceCategoryOptions } from "@/modules/recurrences/models/schemas/recurrence-form-options.schema";
-import { CategoryColorPicker } from "@/modules/categories/ui/components/category-color-picker";
-import { CategoryIconPicker } from "@/modules/categories/ui/components/category-icon-picker";
+import { CategoryColorPicker } from "@/domain/categories/ui/blocks/color-picker";
+import { CategoryIconPicker } from "@/domain/categories/ui/blocks/icon-picker";
+import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 
 type Step = WizardStep<RecurrenceFormValues>;
 type Entity = "category" | "subcategory";
@@ -70,6 +71,7 @@ function IconPickerField({
   const { data } = useWizard<RecurrenceFormValues>();
   return (
     <CategoryIconPicker
+      searchTokens={translateIconSearchAction}
       value={value}
       onChange={onChange}
       activeColor={data[SLICE[entity]]?.color}
@@ -80,8 +82,7 @@ function IconPickerField({
 }
 
 /**
- * Mobile: criar categoria/subcategoria vira 3 etapas (nome → cor → ícone),
- * como em `modules/categories/ui/components/category-wizard`.
+ * Mobile: criar categoria/subcategoria vira 3 etapas (nome → cor → ícone).
  */
 export function createRecurrenceNewEntitySteps(
   entity: Entity,

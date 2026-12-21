@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { CategoryColorPicker } from "@/modules/categories/ui/components/category-color-picker"
+import { CategoryColorPicker } from "@/domain/categories/ui/blocks/color-picker"
 import { useOperationWizard } from "../../../context"
 
 export interface CategoryCreationColorFieldProps {

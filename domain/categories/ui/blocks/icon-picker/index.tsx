@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useDebounce } from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
-import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
+import type { Result } from "@/types/result.types";
 import { DEFAULT_CATEGORY_COLOR } from "@/domain/categories/models/category.schema";
 
 type IconComponentType = React.ComponentType<LucideProps>;
@@ -118,6 +118,8 @@ export function matchLucideIconsByTokens(
 }
 
 export interface CategoryIconPickerProps {
+  /** Traduz o termo digitado em tokens em inglês; quem usa passa a action de busca. */
+  searchTokens: (query: string) => Promise<Result<string[]>>;
   value?: string | null;
   onChange: (icon: string | null) => void;
   activeColor?: string | null;
@@ -128,6 +130,7 @@ export interface CategoryIconPickerProps {
 }
 
 export function CategoryIconPicker({
+  searchTokens,
   value,
   onChange,
   activeColor,
@@ -138,47 +141,35 @@ export function CategoryIconPicker({
 }: CategoryIconPickerProps) {
   const [search, setSearch] = React.useState("");
   const debouncedSearch = useDebounce(search, 300);
-  const [isTranslating, setIsTranslating] = React.useState(false);
-  const [matchedIcons, setMatchedIcons] = React.useState<string[]>(() =>
-    resolveExistingInitialIcons()
-  );
+  /** Resultado da última busca concluída e o termo dela. */
+  const [result, setResult] = React.useState<{ query: string; icons: string[] } | null>(null);
+  const [initialIcons] = React.useState(resolveExistingInitialIcons);
+
+  const query = debouncedSearch.trim();
+  const isTranslating = Boolean(query) && result?.query !== query;
+  // Enquanto a nova busca não chega, fica o resultado anterior
+  const matchedIcons = query && result ? result.icons : initialIcons;
 
   React.useEffect(() => {
-    const query = debouncedSearch.trim();
-    if (!query) {
-      setMatchedIcons(resolveExistingInitialIcons());
-      setIsTranslating(false);
-      return;
-    }
+    if (!query) return;
 
     let cancelled = false;
-    setIsTranslating(true);
-
-    const runSearch = async () => {
-      try {
-        const res = await translateIconSearchAction(query);
-        if (cancelled) return;
-
-        const tokens = res.success && res.data ? res.data : [query];
-        const results = matchLucideIconsByTokens(tokens, 32);
-        setMatchedIcons(results);
-      } catch {
-        if (!cancelled) {
-          setMatchedIcons(matchLucideIconsByTokens([query], 32));
-        }
-      } finally {
-        if (!cancelled) {
-          setIsTranslating(false);
-        }
-      }
+    const finish = (tokens: string[]) => {
+      if (!cancelled) setResult({ query, icons: matchLucideIconsByTokens(tokens, 32) });
     };
 
-    void runSearch();
+    searchTokens(query).then(
+      (res) => finish(res.success ? res.data : [query]),
+      (error) => {
+        console.error("[CategoryIconPicker] Falha ao buscar ícones:", error);
+        finish([query]);
+      }
+    );
 
     return () => {
       cancelled = true;
     };
-  }, [debouncedSearch]);
+  }, [query, searchTokens]);
 
   const displayedIcons = React.useMemo(() => {
     if (!debouncedSearch.trim() && value && LUCIDE_ICONS_MAP[value]) {

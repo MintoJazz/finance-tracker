@@ -218,12 +218,7 @@
       "modules/installments/ui/components/installment-wizard/steps/review.step.tsx",
       "modules/installments/ui/views/change-installment-card-modal/mobile/index.tsx",
       "modules/installments/ui/views/change-installment-category-modal/mobile/index.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/color-field.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/desktop-form.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/icon-field.tsx",
-      "modules/recurrences/ui/components/recurrence-form/controls/category-appearance-fields.tsx",
-      "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx",
-      "modules/recurrences/ui/components/recurrence-wizard/steps/new-entity.steps.tsx"
+      "modules/recurrences/ui/components/recurrence-form/controls/classification-controls.tsx"
     ]
   },
   "DIR-FE-023/list-item-row": {

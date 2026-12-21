@@ -176,14 +176,14 @@ export function CategoryColorPicker({
     activeColor.replace(/^#/, "")
   );
 
-  // Sincroniza estados locais quando `value` muda externamente
-  React.useEffect(() => {
-    const current = (value || DEFAULT_CATEGORY_COLOR).toUpperCase();
-    const hsl = hexToHsl(current);
-    setHue(hsl.h);
-    setLightness(hsl.l);
-    setHexInput(current.replace(/^#/, ""));
-  }, [value]);
+  // Sincroniza os estados locais quando `value` muda (ajuste durante o render, sem efeito)
+  const [syncedValue, setSyncedValue] = React.useState(value);
+  if (value !== syncedValue) {
+    setSyncedValue(value);
+    setHue(initialHsl.h);
+    setLightness(initialHsl.l);
+    setHexInput(activeColor.replace(/^#/, ""));
+  }
 
   const handleSelectPreset = (presetHex: string) => {
     const normalized = presetHex.toUpperCase();

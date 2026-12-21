@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { CategoryIconPicker } from "@/modules/categories/ui/components/category-icon-picker"
+import { CategoryIconPicker } from "@/domain/categories/ui/blocks/icon-picker"
+import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action"
 import { useOperationWizard } from "@/modules/operations/ui/components/operation-wizard/context"
 
 export interface CategoryCreationIconFieldProps {
@@ -32,6 +33,7 @@ export function CategoryCreationIconField({
 
   return (
     <CategoryIconPicker
+      searchTokens={translateIconSearchAction}
       value={value}
       onChange={handleSelect}
       activeColor={activeColor}

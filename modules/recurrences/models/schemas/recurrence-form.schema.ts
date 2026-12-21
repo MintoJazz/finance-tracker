@@ -33,7 +33,7 @@ const StartDateSchema = z
     .regex(ISO_DATE, "Informe uma data de início válida");
 
 /**
- * A classificação (categoria/subcategoria) vive em `modules/categories`; aqui só os nomes
+ * A classificação (categoria/subcategoria) vive em `domain/categories`; aqui só os nomes
  * antigos são reexportados para a UI de recorrências não mudar.
  */
 export const RecurrenceCategoryDraftSchema = CategoryDraftSchema;
