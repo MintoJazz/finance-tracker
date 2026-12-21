@@ -1,19 +1,14 @@
-import { toCivilString, utcDateToCivil } from "@/lib/civil-date";
+import { toCivilString } from "@/lib/civil-date";
 
-/** Datas em "YYYY-MM-DD" nos contratos novos; `Date` enquanto o legado repassar a do Prisma. */
+/** Datas civis em "YYYY-MM-DD" (DIR-ARQ-002). */
 export interface LedgerEntry {
     amount: number;
-    effectiveAt: Date | string;
+    effectiveAt: string;
 }
 
 export interface EffectiveRule {
-    effectiveFrom: Date | string;
+    effectiveFrom: string;
 }
-
-/** `effectiveAt` é `DateTime`: vale o dia civil do servidor. */
-const entryDay = (value: Date | string) => (typeof value === "string" ? value : toCivilString(value));
-/** `effectiveFrom` é `@db.Date`: vale o dia em UTC. */
-const ruleDay = (value: Date | string) => (typeof value === "string" ? value : utcDateToCivil(value));
 
 /**
  * `AgreementAmountEntry` é um livro de deltas: o valor/limite numa data é a soma
@@ -25,7 +20,7 @@ export function sumEffectiveAmount(
 ): number {
     const ref = toCivilString(at);
     const sum = entries
-        .filter((entry) => entryDay(entry.effectiveAt) <= ref)
+        .filter((entry) => entry.effectiveAt <= ref)
         .reduce((acc, entry) => acc + entry.amount, 0);
     return Math.max(0, sum);
 }
@@ -39,11 +34,11 @@ export function resolveDisplayAmount(
     at: Date
 ): number {
     const ref = toCivilString(at);
-    if (entries.some((entry) => entryDay(entry.effectiveAt) <= ref)) {
+    if (entries.some((entry) => entry.effectiveAt <= ref)) {
         return sumEffectiveAmount(entries, at);
     }
     const [first] = [...entries].sort(
-        (a, b) => entryDay(a.effectiveAt).localeCompare(entryDay(b.effectiveAt))
+        (a, b) => a.effectiveAt.localeCompare(b.effectiveAt)
     );
     return Math.max(0, first?.amount ?? 0);
 }
@@ -51,7 +46,7 @@ export function resolveDisplayAmount(
 /** Existe alguma linha com vigência posterior ao dia informado? */
 export function hasEntriesAfter(entries: LedgerEntry[], at: Date): boolean {
     const ref = toCivilString(at);
-    return entries.some((entry) => entryDay(entry.effectiveAt) > ref);
+    return entries.some((entry) => entry.effectiveAt > ref);
 }
 
 /** Delta necessário para que o valor vigente em `at` passe a ser `target`. */
@@ -75,10 +70,10 @@ export function resolveEffectiveRule<T extends EffectiveRule>(
 
     const ref = toCivilString(today);
     const sorted = [...rules].sort(
-        (a, b) => ruleDay(b.effectiveFrom).localeCompare(ruleDay(a.effectiveFrom))
+        (a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom)
     );
     return (
-        sorted.find((rule) => ruleDay(rule.effectiveFrom) <= ref) ??
+        sorted.find((rule) => rule.effectiveFrom <= ref) ??
         sorted[sorted.length - 1]
     );
 }

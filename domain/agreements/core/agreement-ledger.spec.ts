@@ -12,8 +12,8 @@ const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
 const today = at(2026, 11, 17);
 
 const entries = [
-    { amount: 100000, effectiveAt: at(2026, 1, 10) },
-    { amount: 50000, effectiveAt: at(2026, 12, 5) },
+    { amount: 100000, effectiveAt: "2026-01-10" },
+    { amount: 50000, effectiveAt: "2026-12-05" },
 ];
 
 describe("sumEffectiveAmount", () => {
@@ -26,7 +26,7 @@ describe("sumEffectiveAmount", () => {
     });
 
     it("não fica negativo", () => {
-        assert.equal(sumEffectiveAmount([{ amount: -10, effectiveAt: at(2026, 1, 1) }], today), 0);
+        assert.equal(sumEffectiveAmount([{ amount: -10, effectiveAt: "2026-01-01" }], today), 0);
     });
 });
 
@@ -37,8 +37,8 @@ describe("resolveDisplayAmount", () => {
 
     it("se nada começou, usa o primeiro valor por vigência, não pela ordem da lista", () => {
         const future = [
-            { amount: 2000, effectiveAt: at(2027, 6, 1) },
-            { amount: 10000, effectiveAt: at(2027, 2, 1) },
+            { amount: 2000, effectiveAt: "2027-06-01" },
+            { amount: 10000, effectiveAt: "2027-02-01" },
         ];
         assert.equal(resolveDisplayAmount(future, today), 10000);
     });
@@ -62,7 +62,7 @@ describe("toAmountDelta / hasEntriesAfter", () => {
 });
 
 describe("resolveEffectiveRule", () => {
-    const rule = (id: number, iso: string) => ({ id, effectiveFrom: new Date(`${iso}T00:00:00.000Z`) });
+    const rule = (id: number, iso: string) => ({ id, effectiveFrom: iso });
 
     it("usa a regra de maior vigência que já começou, não a mais recente", () => {
         const rules = [rule(1, "2026-01-01"), rule(2, "2026-11-10"), rule(3, "2026-12-11")];

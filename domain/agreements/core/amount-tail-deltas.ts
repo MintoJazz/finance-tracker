@@ -1,4 +1,4 @@
-import { civilToLocalNoon, toCivilString } from "@/lib/civil-date";
+import { civilToLocalNoon } from "@/lib/civil-date";
 import { sumEffectiveAmount, type LedgerEntry } from "./agreement-ledger";
 
 /** Valor que deve passar a valer a partir de um dia civil. */
@@ -35,7 +35,7 @@ export function buildAgreementAmountAdjustmentDeltas(
         candidateDates.add(point.date);
     }
     for (const entry of existingEntries) {
-        const civil = typeof entry.effectiveAt === "string" ? entry.effectiveAt : toCivilString(entry.effectiveAt);
+        const civil = entry.effectiveAt;
         if (civil >= firstOpenDate) {
             candidateDates.add(civil);
         }
@@ -65,7 +65,7 @@ export function buildAgreementAmountAdjustmentDeltas(
                 effectiveAt,
                 reason,
             });
-            runningEntries.push({ amount: delta, effectiveAt });
+            runningEntries.push({ amount: delta, effectiveAt: date });
         }
     }
 

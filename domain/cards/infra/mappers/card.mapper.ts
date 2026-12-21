@@ -1,3 +1,4 @@
+import { toCivilString, utcDateToCivil } from "@/lib/civil-date";
 import {
     Balance as PrismaBalance,
     Agreement as PrismaAgreement,
@@ -34,8 +35,11 @@ export function toCardOption(raw: Pick<CardRow, "id" | "name" | "appearance">): 
 export function toCardSummary(card: CardRow, netAmount: number): CardSummary {
     // Só o que já está em vigência hoje: ajustes futuros de limite e de prazo ainda não valem
     const today = new Date();
-    const limit = sumEffectiveAmount(card.agreement?.amountEntries ?? [], today);
-    const currentRule = resolveEffectiveRule(card.agreement?.rules ?? [], today);
+    // Datas do Prisma viram datas civis na fronteira (DIR-ARQ-002).
+    const amounts = (card.agreement?.amountEntries ?? []).map((entry) => ({ amount: entry.amount, effectiveAt: toCivilString(entry.effectiveAt) }));
+    const rules = (card.agreement?.rules ?? []).map((rule) => ({ ...rule, effectiveFrom: utcDateToCivil(rule.effectiveFrom) }));
+    const limit = sumEffectiveAmount(amounts, today);
+    const currentRule = resolveEffectiveRule(rules, today);
 
     return {
         ...toCardOption(card),

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { afterAll, describe, it } from "vitest";
 import { cycleAggregationFetcher } from "@/domain/cycles/infra/instances";
 import { sumEffectiveAmount } from "@/domain/agreements/core/agreement-ledger";
-import { civilToLocalMidnight } from "@/lib/civil-date";
+import { civilToLocalMidnight, toCivilString } from "@/lib/civil-date";
 import { prisma } from "@/lib/server/prisma";
 import { AGREEMENT_FIXTURE_USERS as USERS, AGREEMENT_FIXTURES as F } from "@/prisma/seed/presets/agreement-fixtures.preset";
 
@@ -19,7 +19,8 @@ describe("valor previsto do ciclo", () => {
             include: { agreement: { include: { amountEntries: true, rules: true } } },
         });
         assert.ok(balance.agreement);
-        const { amountEntries, rules } = balance.agreement;
+        const { rules } = balance.agreement;
+        const amountEntries = balance.agreement.amountEntries.map((entry) => ({ amount: entry.amount, effectiveAt: toCivilString(entry.effectiveAt) }));
 
         const window = (from: string, to: string) => ({
             range: { from, to },

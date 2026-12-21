@@ -1,4 +1,4 @@
-import { civilToLocalMidnight, utcDateToCivil } from "@/lib/civil-date";
+import { civilToLocalMidnight, utcDateToCivil, toCivilString } from "@/lib/civil-date";
 import {
     Agreement as PrismaAgreement,
     AgreementAmountEntry as PrismaAgreementAmountEntry,
@@ -55,11 +55,11 @@ export class RecurrenceMapper {
         }
 
         const activeRule = resolveEffectiveRule(
-            agreement.rules,
+            agreement.rules.map((rule) => ({ ...rule, effectiveFrom: utcDateToCivil(rule.effectiveFrom) })),
             today
         );
         const currentAmount = resolveDisplayAmount(
-            agreement.amountEntries,
+            agreement.amountEntries.map((entry) => ({ amount: entry.amount, effectiveAt: toCivilString(entry.effectiveAt) })),
             today
         );
         // Colunas `date` chegam como meia-noite UTC: convertidas pelo dia civil (DIR-ARQ-002).

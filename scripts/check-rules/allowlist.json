@@ -14,10 +14,6 @@
   "DIR-ARQ-005/access-denied-without-warn": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/installments/application/use-cases/change-installment-category.use-case.ts",
-      "modules/installments/application/use-cases/get-installment-by-id.use-case.ts",
-      "modules/installments/application/use-cases/get-installment-form-options.use-case.ts",
-      "modules/installments/application/use-cases/update-installment-name.use-case.ts",
       "modules/operations/application/use-cases/execute-operation.use-case.ts",
       "modules/operations/application/use-cases/get-custody-options.use-case.ts",
       "modules/operations/application/use-cases/get-operation-options.use-case.ts"
@@ -49,26 +45,10 @@
       "modules/operations/ui/playground/playground-view.tsx"
     ]
   },
-  "DIR-FE-001/page-imports-action": {
-    "reason": "legado conhecido",
-    "refs": [
-      "app/(private)/installments/@modal/(.)create/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/adjust-deadlines/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/adjust-values/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/change-card/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/edit/page.tsx"
-    ]
-  },
   "DIR-FE-003/page-manual-params": {
     "reason": "legado conhecido",
     "refs": [
-      "app/(private)/cards/[id]/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/adjust-deadlines/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/adjust-values/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/change-card/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/change-category/page.tsx",
-      "app/(private)/installments/@modal/(...)installments/[id]/edit/page.tsx"
+      "app/(private)/cards/[id]/page.tsx"
     ]
   },
   "DIR-FE-004/settimeout-outside-route-modal": {
@@ -105,12 +85,6 @@
   "DIR-FE-009/revalidate-layout": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/installments/ui/actions/adjust-installment-deadlines.action.ts",
-      "modules/installments/ui/actions/adjust-installment-values.action.ts",
-      "modules/installments/ui/actions/change-installment-card.action.ts",
-      "modules/installments/ui/actions/change-installment-category.action.ts",
-      "modules/installments/ui/actions/create-installment.action.ts",
-      "modules/installments/ui/actions/update-installment-name.action.ts",
       "modules/operations/ui/actions/execute-operation.action.ts"
     ]
   },
