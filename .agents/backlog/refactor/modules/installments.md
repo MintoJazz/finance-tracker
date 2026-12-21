@@ -1,16 +1,16 @@
 # Migração: `installments`
 
-- **Status:** não iniciado
+- **Status:** em migração (etapa 1 concluída)
 - **Ordem:** 8
 - **Depende de:** `agreements`, `categories` e `recurrences`; `space` e `auth` (legados, até o fim); UI: `entity-picker` de `operations`
 
 ## Destino previsto
 
-- A mapear na etapa 1.
+- Ver "Mapa de destino".
 
 ## Pipeline
 
-- [ ] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
+- [x] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
 - [ ] **2. Rede de segurança.** Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
 - [ ] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [ ] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
@@ -18,6 +18,207 @@
 - [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
 - [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+
+## Mapa de destino
+
+### Árvore atual
+
+```
+modules/installments/
+├── application/
+│   ├── interfaces/   installment-{repository,queries,uow}.interface
+│   ├── policies/     installment.policy (+spec)
+│   ├── services/     installment-{schedule,archive,deadlines,values-reconciliation}.calculator (+specs)
+│   └── use-cases/    create · get-context-installments · get-installment-by-id · get-installment-form-options
+│                     update-name · change-category · change-card · adjust-values · adjust-deadlines (+specs)
+├── infra/
+│   ├── factories/    installment.factory
+│   ├── mappers/      installment · installment-write (+spec)
+│   ├── mock/         installments.mock · installment-cycles.mock (+spec)
+│   ├── repositories/ installment-prisma.{repository,queries} (+specs) · installment-summary.{view,cycle-parity}.spec
+│   └── uow/          installment-prisma.uow
+├── models/schemas/   item · form (+spec) · form-options · edit · category · card · values · deadlines · cycles
+└── ui/
+    ├── actions/      create · archive · update-name · change-category · change-card · adjust-values
+    │                 adjust-deadlines · get-by-id · get-form-options
+    ├── components/   action-modal-shell · actions-drawer · avatar · progress · status-badge · profile-card
+    │                 card-form · category-form · edit-form · values-form/{index,preview-card}
+    │                 deadlines-form/monthly-fields · filter/{index,search-bar,modal,drawer}
+    │                 form/{fields,classification-fields,controls/{card-combobox,type-picker}}
+    │                 list/{index,list-item,empty} · table/{index,columns,empty}
+    │                 wizard/{index,dialog,types,steps/{index,main,mobile,classification,review}}
+    ├── hooks/        use-installment-filters
+    ├── menu-actions/ index · types · overview · list · profile
+    ├── themes/       installment.themes
+    ├── utils/        installment-form.utils (+spec)
+    └── views/        installments-overview · installment-profile
+                      {create,edit,archive}-installment-modal · change-installment-{card,category}-modal
+                      adjust-installment-{values,deadlines}-modal
+
+app/(private)/installments/
+├── layout · page · create/ · [id]/{page, edit/, change-category/, change-card/, adjust-values/, adjust-deadlines/}
+└── @modal/{default, (.)create, (...)installments/[id]/{edit,change-*,adjust-*}}
+```
+
+### Árvore nova
+
+```
+domain/installments/
+├── models/      installment.schema (Summary, Filters) · installment-form.schema (campos base, MIN/MAX)
+├── core/        installment-status · installment-errors (ex-policy) · installment-schedule
+│                installment-archive-plan · installment-deadlines-plan · installment-values-plan (+specs)
+├── infra/       instances · mappers/{installment,installment-write}.mapper (+spec)
+│                repositories/installment-prisma.{repository,queries} (+specs)
+└── ui/
+    ├── blocks/      action-form/{dialog,drawer}
+    ├── components/  installment-avatar · installment-status-badge · classification-rows · classification-steps
+    └── themes/      installment
+
+domain/cards/ui/references/card-entity-picker   (substitui o CustodyEntityPicker de operations)
+
+features/
+├── installments-overview/
+│   ├── factory · use-cases/list-installments · actions/list-installments · schemas/list-installments
+│   ├── view/{index,types,desktop/{hook,index},mobile/{hook,index}}
+│   ├── blocks/installment-list/{desktop,mobile,types}
+│   ├── components/  installment-table/{index,columns,empty} · installment-row · installment-drawer
+│   │                installment-progress · empty-installment-list · search-bar
+│   │                filter-{fields,modal,drawer} · load-more-footer
+│   ├── hooks/       use-installments-overview · use-installment-filters
+│   └── commands/    overview · list · types
+├── installment-profile/
+│   ├── factory · use-cases/{get-installment,get-installment-cycles} · schemas/search-params
+│   ├── view/{index,types,desktop,mobile}
+│   ├── blocks/{profile-card, parcels/{desktop,mobile,types}}
+│   ├── components/  installment-profile-card · profile-skeleton
+│   ├── hooks/       use-installment-profile
+│   └── commands/    profile · types
+├── create-installment/
+│   ├── factory · use-cases/{create-installment,get-form-options} · actions/ · schemas/
+│   ├── view/{index,types,desktop,mobile}
+│   ├── blocks/installment-wizard/{dialog,drawer,steps/{index,main,mobile,review}}
+│   ├── components/  form-fields · card-combobox · type-picker · form-defaults
+│   └── hooks/
+├── update-installment/             factory · use-cases/{update-installment-name,get-installment} · actions/ · schemas/
+│                                   view/ · components/edit-form · hooks/
+├── change-installment-category/    factory · use-cases/{change-category,get-installment,get-form-options} · actions/
+│                                   schemas/ · view/ · components/category-form · hooks/
+├── change-installment-card/        factory · use-cases/{change-card,get-installment,get-form-options} · actions/
+│                                   schemas/ · view/ · components/card-form · hooks/
+├── adjust-installment-values/      factory · use-cases/{adjust-values,get-installment} · actions/ · schemas/
+│                                   view/ · components/{values-form,preview-card} · hooks/
+├── adjust-installment-deadlines/   idem, com components/monthly-fields
+└── archive-installment/            factory · use-cases/archive-installment · actions/ · schemas/
+
+app/(private)/installments/   mesmas rotas, chamando as factories
+modules/installments/         apagado
+```
+
+### Arquivo por arquivo (origem → destino)
+
+| Origem (`modules/installments/`) | Destino |
+| --- | --- |
+| `application/interfaces/*`, `infra/uow/*` | apagar (`Deps` locais, `runInTransaction` + `bind*Repository`) |
+| `application/policies`, `application/services` | `domain/installments/core` |
+| use cases | a feature correspondente, em `make*`; `get-context-installments` → `list-installments` |
+| `infra/factories` | uma `factory.ts` por feature |
+| `infra/mappers`, `infra/repositories` | `domain/installments/infra` |
+| `infra/mock/*` | apagar (ver D1 e D2) |
+| `models/schemas/item` | tipos → `domain/models`; funções de status e progresso → `domain/core` |
+| `models/schemas/{edit,category,card,values,deadlines,cycles,form-options}` | `features/<op>/schemas` |
+| `models/schemas/form` | base → `domain/models`; composição com classificação → `create-installment/schemas` |
+| `ui/actions/{get-by-id,get-form-options}` | apagar (a página chama a factory) |
+| demais `ui/actions` | `features/<op>/actions` |
+| `ui/components`, `ui/views`, `ui/hooks`, `ui/themes` | conforme a árvore nova |
+| `views/archive-installment-modal` | apagar (`components/confirm-dialog`) |
+| `ui/menu-actions` | `commands/` de cada tela |
+| `ui/utils/installment-form.utils` | cálculos → `domain/core`; defaults → `create-installment/components` |
+
+### Classificação das features
+- **Tela:** `installments-overview`, `installment-profile`.
+- **Formulário (`@modal`):** `create-`, `update-`, `change-installment-category`, `change-installment-card`, `adjust-installment-values`, `adjust-installment-deadlines`.
+- **Só confirmação (`DEC-015`):** `archive-installment`.
+- **Capacidade:** nenhuma.
+
+### UI por tela
+- **Overview:** `view/` = `InstallmentListBlock` + confirmação de arquivar + `useGlobalActions`. O block guarda filtros abertos e item da gaveta. Delta desktop = paginação; mobile = rolagem infinita. Fatias: `list`, `commandContext`, `archiveContext`.
+- **Perfil:** `view/` = `ProfileCardBlock` (ocultar valor) + `ParcelsBlock` (horizonte, parcela aberta). Sem delta. Fatias: `profile`, `parcels`, `commandContext`. Reusa `HorizonNavigator*`, `CycleTable`, `CycleList` e `CycleItemActionsDrawer` de `domain/cycles/ui`.
+- **Formulários:** `view/` + hook. Editar, categoria e cartão usam `action-form` do domain. Os dois ajustes também usam `action-form`: `AdjustFormDialog/Drawer` sempre acrescenta os campos de vigência, que parcelamento não tem. No mobile, o `wizard-drawer` é o `WizardDrawer` de `components/wizard`, não uma cópia.
+
+**Comparação entre features (`DIR-FE-027`):** avatar, selo de status, invólucro dos modais, classificação (criar × trocar categoria) e seletor de cartão (criar × trocar cartão) sobem. Linha, gaveta, tabela e progresso têm uso único e ficam na feature. Antes de criar `classification-*`, conferir se os blocks de `domain/categories/ui` bastam sozinhos; a action de tradução de ícone entra por prop.
+
+### Dados de outro domínio (`DIR-ARQ-024`)
+
+| Valor | Dono | Onde é lido | Onde é ligado | Entra na consulta? |
+| --- | --- | --- | --- | --- |
+| Pago, consolidado, atraso, próximo vencimento | razão | view `vw_installment_summary` | `installments/infra` | **sim** (filtro de status): ver D3 |
+| Cartão (nome, aparência) | `cards` | join do resumo | factories de leitura | filtro por id já está na view |
+| Categoria | `categories` | join do resumo; `toSubcategoryOption` | factories de leitura | sim (busca por nome, é join) |
+| Opções de categoria e cartão | `categories`, `cards` | queries deles | factories dos formulários | não |
+| Regra de baixa | `agreements` | `domain/agreements/infra` | factory de `change-installment-card` | não (ver D4) |
+
+### Arestas
+- **Consumidores:** só as 8 páginas de `app/(private)/installments`. `operations` não usa o módulo.
+- **Do módulo para o legado:** `auth` e `space` (ficam na allowlist). A aresta para `operations` some com o `card-entity-picker`.
+- O plano previa dependência de `recurrences`; não há mais nenhum import.
+
+### Preparação para `operations`
+Escrita utilizável em transação alheia (`bindInstallmentRepository(tx)`); regras de cronograma e rateio em `domain/installments/core`; nada muda em `modules/operations`; nenhum item novo na inbox.
+
+### Seed
+Novo `installment-fixtures` (`test`, `dev`): em fatura e mês a mês, ativo, atrasado, quitado, parcialmente consolidado, totalmente consolidado, cartão trocado, arquivado, outro contexto. `ana-installments` ganha mais de 10 itens (paginação); um usuário sem parcelamentos cobre o vazio.
+
+### Dívida legada por etapa
+- **2:** `ARQ-008`, `ARQ-009`, D1.
+- **3:** `ARQ-002` (e tirar o `Date |` das calculadoras de `agreements`), regra de baixa (D4).
+- **4:** `ARQ-001`, `ARQ-005`.
+- **5:** `FE-001`, `002`, `003`, `008`, `009`.
+- **6:** `ARQ-012`, `FE-004`, `006`, `007`, `011`, `012`, `014` a `017`, `020`.
+
+### O que pertence a `agreements`
+
+O repositório de `installments` grava direto nas tabelas do acordo, repetindo o que `domain/agreements` já faz. Isso passa para o dono:
+
+| Hoje em `installments` | Vai para |
+| --- | --- |
+| `upsert` de `cycleRule` em `adjustDeadlines` | `agreements` `saveRule` (já existe) |
+| `agreementAmountEntry.createMany` em `adjustValues` | `addAmountEntry` (já existe) |
+| `findFirst`/`findUnique` do acordo | `findContract` (já existe) |
+| busca manual do `closingDay` vigente | regra pura de `agreement-ledger` |
+| apagar regras futuras da cauda aberta | método novo no repositório de `agreements` |
+| `agreement.update` de `endsAt` | método novo no repositório de `agreements` |
+| `buildAgreementAmountAdjustmentDeltas` (só conta sobre o livro de valores) | `domain/agreements/core`, com o spec |
+| `buildInstallmentAgreementCreate` monta o acordo à mão | `buildNewAgreement`, aceitando um segundo valor (resto da divisão) |
+
+Os use cases de ajuste passam a orquestrar os dois repositórios na mesma transação (`bindInstallmentRepository` + `bindAgreementRepository`). `installments/infra` fica só com lançamentos e saldo. Nada muda no que é gravado; os specs da etapa 2 precisam provar isso antes da mudança. O cronograma de parcelas e a consolidação continuam em `installments`.
+
+### Repetição de código (ajustes de `cards`, `recurrences` e `installments`)
+
+**Entre `cards` e `recurrences`: a parte que pesa já é comum.** Formulário (`domain/agreements/ui`), cálculo (`planAmountAdjustment`, `planDeadlinesAdjustment`), vigência e fechamento do modal (`useRouteFormModal`). O que se repete:
+
+| Repetição | Tamanho | Proposta |
+| --- | --- | --- |
+| Use cases de ajuste (cartão × recorrência), com o mesmo tipo `Tx` | 4 arquivos de 54 a 62 linhas; mudam a entidade, as mensagens e a checagem de "encerrada" | manter: juntar exigiria o domínio saber quem chama (`DEC-026`) |
+| `get-card` idêntico em 3 features; `get-recurrence` em 4 | ~20 linhas cada | manter: é o que a `DIR-APP-006` manda (consulta + acesso) |
+| `actions`, `factory`, `view/` | formato fixo | manter |
+
+**`installments` não reaproveita esses ajustes:** não tem vigência, o ajuste de valor reescreve lançamentos e o de prazo só muda o dia. Compartilhar o cálculo seria forçado.
+
+**Repetição que vale tratar nesta migração:**
+1. Os 6 hooks de modal copiam o fechamento com `setTimeout` e o toast → `useRouteFormModal`.
+2. A casca de drawer com wizard está copiada em `InstallmentWizardDrawer` → `WizardDrawer` (global, já pronto e sem uso).
+3. Ajuste de vencimento, desktop × mobile: dia atual, campo do dia e prévia duplicados → uma função em `core/` e um `components/` de cada.
+4. Ajuste de valores, desktop × mobile: sincronização parcela ↔ total e `formatMonthYear` duplicados → função em `domain/installments/core` e formatação única.
+
+**Fora do escopo (tarefa à parte):** a mesma casca de drawer aparece em vários arquivos de `features/` (criar e editar cartão, carteira e recorrência) e em `AdjustFormDrawer`; todos poderiam usar o `WizardDrawer`.
+
+Não proponho unificar `InstallmentActionDialog` com `AdjustFormDialog`: o cabeçalho e o rodapé são diferentes, e juntar mudaria o visual.
+
+### Decisões do checkpoint (aprovadas em 21/12/2026)
+- **D1. A lista de parcelas do perfil é simulada** (`MockGetInstallmentCyclesUseCase`: assume que as primeiras parcelas são as pagas e inventa o fechamento da fatura). Código novo não pode importar mock (`DIR-ARQ-012`). *Decisão:* ligar ao banco na etapa 2, com spec, usando `listParcelsStatus`. **Muda o que aparece** (datas, situação e fatura passam a ser os reais).
+- **D2. Arquivar é simulado** (avisa "simulação" e não grava). *Decisão:* manter igual, como use case sem escrita em `archive-installment`; o arquivamento real vira tarefa própria, porque mexe no razão.
+- **D3. Filtrar status no servidor** compara colunas (`pagas >= total`), o que o Prisma não faz no `where`. *Decisão:* SQL parametrizado sobre a view em `repositories/`, com `contextId` (`DIR-ARQ-011`), sem migração.
+- **D4. Regra de baixa** (`DEC-024`): *decisão:* a troca de cartão passa a decidir "em fatura" pela regra; a view continua lendo o `TRANSFER`, pois os dois coincidem pela invariante.
 
 ## Herdado de `agreements`
 
