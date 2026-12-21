@@ -5,7 +5,17 @@ const TIMEOUT_MS = 3000;
  * tradução direta (`dt=t`, em `data[0]`) e sinônimos do dicionário (`dt=bd`, em `data[1]`).
  */
 export class GoogleIconTranslator {
-  async translate(term: string): Promise<string[]> {
+  /** `null` em falha de rede, timeout ou resposta de erro: a busca segue com o termo original. */
+  async translate(term: string): Promise<string[] | null> {
+    try {
+      return await this.request(term);
+    } catch (error) {
+      console.error("[GoogleIconTranslator] Falha ao traduzir termo:", error);
+      return null;
+    }
+  }
+
+  private async request(term: string): Promise<string[]> {
     const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=en&dt=t&dt=bd&q=${encodeURIComponent(term)}`;
 
     const response = await fetch(url, {

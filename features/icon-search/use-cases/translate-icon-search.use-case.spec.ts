@@ -1,34 +1,34 @@
 import assert from "node:assert/strict";
-import { describe, it, mock } from "node:test";
-import type { IIconTranslator } from "../interfaces/icon-translator.interface";
-import { TranslateIconSearchUseCase } from "./translate-icon-search.use-case";
+import { describe, it } from "vitest";
+import { makeTranslateIconSearch } from "./translate-icon-search.use-case";
 
-function makeUseCase(translate: IIconTranslator["translate"]) {
+function makeUseCase(translate: (term: string) => Promise<string[] | null>) {
   const calls: string[] = [];
-  const translator: IIconTranslator = {
+  const cache = new Map<string, string[]>();
+  const search = makeTranslateIconSearch({
+    cache,
     translate: async (term) => {
       calls.push(term);
       return translate(term);
     },
-  };
-  const cache = new Map<string, string[]>();
-  return { useCase: new TranslateIconSearchUseCase(translator, cache), calls, cache };
+  });
+  return { search, calls, cache };
 }
 
-describe("TranslateIconSearchUseCase", () => {
+describe("makeTranslateIconSearch", () => {
   it("retorna lista vazia sem chamar o tradutor quando o termo é vazio", async () => {
-    const { useCase, calls } = makeUseCase(async () => ["x"]);
+    const { search, calls } = makeUseCase(async () => ["x"]);
 
-    const result = await useCase.execute({ query: "  !! " });
+    const result = await search("  !! ");
 
     assert.deepEqual(result, { success: true, data: [] });
     assert.equal(calls.length, 0);
   });
 
   it("junta o termo original e a tradução em tokens", async () => {
-    const { useCase, calls } = makeUseCase(async () => ["Shopping Cart"]);
+    const { search, calls } = makeUseCase(async () => ["Shopping Cart"]);
 
-    const result = await useCase.execute({ query: " Carrinho " });
+    const result = await search(" Carrinho ");
 
     assert.equal(result.success, true);
     assert.deepEqual(result.success && result.data, [
@@ -41,29 +41,21 @@ describe("TranslateIconSearchUseCase", () => {
   });
 
   it("usa o cache na segunda busca do mesmo termo normalizado", async () => {
-    const { useCase, calls } = makeUseCase(async () => ["food"]);
+    const { search, calls } = makeUseCase(async () => ["food"]);
 
-    await useCase.execute({ query: "Alimentação" });
-    const second = await useCase.execute({ query: "alimentacao" });
+    await search("Alimentação");
+    const second = await search("alimentacao");
 
     assert.equal(calls.length, 1);
     assert.deepEqual(second.success && second.data, ["alimentacao", "food"]);
   });
 
-  it("em falha do tradutor devolve o termo original, loga e não guarda no cache", async () => {
-    const consoleError = mock.method(console, "error", () => {});
-    try {
-      const { useCase, cache } = makeUseCase(async () => {
-        throw new Error("timeout");
-      });
+  it("em falha do tradutor devolve o termo original e não guarda no cache", async () => {
+    const { search, cache } = makeUseCase(async () => null);
 
-      const result = await useCase.execute({ query: "Saúde" });
+    const result = await search("Saúde");
 
-      assert.deepEqual(result, { success: true, data: ["saude"] });
-      assert.equal(cache.size, 0);
-      assert.equal(consoleError.mock.callCount(), 1);
-    } finally {
-      consoleError.mock.restore();
-    }
+    assert.deepEqual(result, { success: true, data: ["saude"] });
+    assert.equal(cache.size, 0);
   });
 });
