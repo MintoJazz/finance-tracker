@@ -7,7 +7,10 @@ export class LoginUseCase {
     constructor(
         private readonly authRepo: IAuthRepository,
         private readonly hasher: IPasswordHasher,
-        private readonly contextRepo: { findDefaultByParty(partyId: number): Promise<{ contextId: number } | null> }
+        private readonly contextRepo: {
+            findDefaultByParty(partyId: number): Promise<{ contextId: number } | null>
+            findActiveByParty(partyId: number): Promise<Array<{ id: number }>>
+        }
     ) { }
 
     async execute(input: LoginFormType) {
@@ -24,8 +27,10 @@ export class LoginUseCase {
 
             await this.authRepo.updateLastLoginAt(partyId, new Date());
 
+            // Sem vínculo de dono ativo, cai no primeiro espaço ativo (papel, depois criação do vínculo).
             const defaultContext = await this.contextRepo.findDefaultByParty(partyId);
-            const contextId = defaultContext?.contextId ?? partyId;
+            const contextId = defaultContext?.contextId ?? (await this.contextRepo.findActiveByParty(partyId))[0]?.id;
+            if (contextId === undefined) return failure("Você não pertence a nenhum espaço ativo.");
 
             return success({ partyId, email, contextId });
         } catch (error) {

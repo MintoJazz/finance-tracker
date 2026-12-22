@@ -13,6 +13,20 @@ export interface SignupResultData {
   email: string;
 }
 
+/**
+ * Com o adapter do Prisma 7, `meta.target` não vem preenchido: o campo violado só aparece no
+ * nome do índice (`Auth_email_key`, `Party_documentNumber_key`).
+ */
+function uniqueViolationFields(error: Prisma.PrismaClientKnownRequestError): string[] {
+  const target = error.meta?.target;
+  if (Array.isArray(target)) return target.map(String);
+  if (typeof target === "string") return [target];
+
+  const cause = (error.meta?.driverAdapterError as { cause?: { constraint?: { index?: string; fields?: string[] } } } | undefined)
+    ?.cause;
+  return [...(cause?.constraint?.fields ?? []), ...(cause?.constraint?.index ? [cause.constraint.index] : [])];
+}
+
 export class SignupUseCase {
   constructor(
     private readonly authRepository: IAuthRepository,
@@ -75,11 +89,11 @@ export class SignupUseCase {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === "P2002"
       ) {
-        const target = (error.meta?.target as string[]) || [];
-        if (target.includes("email")) {
+        const violated = uniqueViolationFields(error);
+        if (violated.some((f) => f.includes("email"))) {
           return failure("E-mail já cadastrado");
         }
-        if (target.includes("documentNumber")) {
+        if (violated.some((f) => f.includes("documentNumber"))) {
           return failure("CPF já cadastrado");
         }
         return failure("Registro duplicado encontrado");

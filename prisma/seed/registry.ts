@@ -7,6 +7,7 @@ import { anaInstallmentsModule } from "./modules/ana-installments";
 import { anaTransactionsModule } from "./modules/ana-transactions";
 import { anaUserModule } from "./modules/ana-user";
 import { anaWalletsModule } from "./modules/ana-wallets";
+import { authFixturesModule } from "./modules/auth-fixtures";
 import { archiveBalancesModule } from "./modules/archive-balances";
 import { cardEdgeCasesModule } from "./modules/card-edge-cases";
 import { cardFixturesModule } from "./modules/card-fixtures";
@@ -53,6 +54,7 @@ export const SEED_MODULES: readonly SeedModule[] = [
   recurrenceFixturesModule,
   installmentFixturesModule,
   spaceFixturesModule,
+  authFixturesModule,
   storageFixturesModule,
   archiveBalancesModule,
 ];
