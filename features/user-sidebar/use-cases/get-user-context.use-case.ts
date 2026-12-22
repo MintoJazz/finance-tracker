@@ -4,13 +4,7 @@ import type { UserContextOption } from "@/domain/space/models/user-context-optio
 import { runSafely } from "@/lib/server/run-safely";
 import { failure, success, type Result } from "@/types/result.types";
 import type { Session } from "@/types/session.types";
-
-/** Perfil + espaços do usuário logado + espaço ativo da sessão, para a sidebar do layout privado. */
-export type UserContextData = {
-    profile: Profile;
-    contexts: UserContextOption[];
-    activeContextId: number;
-};
+import type { UserContextData } from "../schemas/user-context.schema";
 
 export type GetUserContextDeps = {
     findProfile: (partyId: number) => Promise<Profile | null>;

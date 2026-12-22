@@ -1,4 +1,4 @@
-import type { SessionPayload } from "@/modules/auth/models/session.schema";
+import type { Session as SessionPayload } from "@/types/session.types";
 import { Result } from "@/types/result.types";
 
 export interface SpaceAccessPermissions {

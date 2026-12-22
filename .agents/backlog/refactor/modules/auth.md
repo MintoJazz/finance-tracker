@@ -1,6 +1,6 @@
 # Migração: `auth`
 
-- **Status:** parcial na fase 0
+- **Status:** em validação (falta a conferência manual de login, cadastro com avatar e sidebar)
 - **Ordem:** 11
 - **Depende de:** fase 0 (leitura de sessão em `lib/server/`)
 
@@ -19,10 +19,10 @@
 - [x] **2. Rede de segurança.** Specs `node:test` dos 4 use cases, integração em `tests/integration/auth-repository.integration.spec.ts` (muda para `domain/auth/infra/repositories/` na etapa 3), seed `auth-fixtures` (`test` e `dev`); login sem vínculo de dono cai no primeiro espaço ativo ou falha (Dúvida 1); `P2002` lido também pelo índice (Prisma 7 não preenche `meta.target`). Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
 - [x] **3. Domain.** `domain/auth` com models (`Credential`, `CreateParty`, `Profile`), `core/avatar-url`, queries e repositórios separados, `instances.ts`, hasher em função e tradução de `P2002` em `DomainError` na infra; mappers e `findById` apagados; spec de integração em `domain/auth/infra/repositories/`. O legado passa a importar do domain. `birthDate` civil na fronteira do Prisma (legado converte com `toCivilString`). `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
 - [x] **4. Aplicação.** `makeLogin`, `makeSignup` (com `runInTransaction`), `makeUpdateAvatar` e `makeGetUserContext` (absorve `get-profile`) com factories e specs Vitest; schemas de `login` e `signup` (campos compartilhados com os passos do wizard, `callbackUrl` interno). Os use cases legados saem na etapa 5, junto com a troca das actions. Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
-- [ ] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
-- [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **5. Transporte.** `loginAction` (sessão gravada na action, navegação no cliente), `signupAction`, `updateAvatarAction` (`safeParse` + `revalidatePath` do layout), `logoutAction`; pages com `safeParse` de `callbackUrl` (signup) e layout privado pela factory de `user-sidebar`; `proxy` em `lib/server/proxy-guard.ts`. Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
+- [x] **6. UI.** Sem `@modal` nem `default.tsx` novos (a doc do Next não foi consultada). Árvore final na seção "Execução". Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
+- [x] **7. Fechamento.** `modules/auth/` apagado; allowlist sem entradas de `auth`; `auth` fora de "Legado que viola". Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [ ] **8. Validação.** Falta só a conferência manual (ver "Execução"). `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
 
@@ -30,35 +30,35 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-ARQ-002 — Separação de datas por natureza (instantes vs. datas civis)
 
-- [ ] `birthDate` como `Date`
+- [x] `birthDate` como `Date`
 
 ### DIR-ARQ-006 — Retorno explícito em use cases
 
-- [ ] `login`
+- [x] `login`
 
 ### DIR-ARQ-008 — Cobertura mínima de specs co-localizados (escopo enxuto)
 
-- [ ] faltam specs co-localizados (use cases de escrita, serviços puros, mappers com lógica)
+- [x] faltam specs co-localizados (use cases de escrita, serviços puros, mappers com lógica)
 
 ### DIR-FE-003 — Validação de params e searchParams com Zod safeParse em Server Pages
 
-- [ ] `callbackUrl` sem `safeParse` em `login/page.tsx` e `signup/page.tsx`
+- [x] `callbackUrl` sem `safeParse` em `login/page.tsx` e `signup/page.tsx`
 
 ### DIR-FE-006 — Estrutura de views com AdaptiveConfig e lógica comum em hooks/
 
-- [ ] `login/index.tsx` e `signup/index.tsx` sem `AdaptiveConfig`/`desktop/`/`mobile/`
+- [x] `login/index.tsx` e `signup/index.tsx` sem `AdaptiveConfig`/`desktop/`/`mobile/`
 
 ### DIR-FE-008 — Pipeline único em Server Actions, sem try/catch local
 
-- [ ] `login`, `signup`, `logout`, `update-avatar` sem `safeParse` e/ou retorno explícito
+- [x] `login`, `signup`, `logout`, `update-avatar` sem `safeParse` e/ou retorno explícito
 
 ### DIR-FE-009 — Escopo de revalidatePath e invalidação entre módulos
 
-- [ ] `update-avatar.action.ts` sem `revalidatePath`
+- [x] `update-avatar.action.ts` sem `revalidatePath`
 
 ### DIR-FE-011 — Preservação do Result Pattern no cliente e consistência de toasts
 
-- [ ] actions no cliente sem `catch`/toast genérico em `auth/ui/views/{login,signup}/hook.ts`
+- [x] actions no cliente sem `catch`/toast genérico em `auth/ui/views/{login,signup}/hook.ts`
 
 ### DIR-FE-020 — Fronteira entre módulos em ui/ via fachada pública ou composição em app/
 
@@ -358,3 +358,44 @@ Etapa 4 (ou 7): saem da allowlist `DIR-ARQ-006/use-case-implicit-return` e as tr
 9. **Views de `login` e `signup` sem `desktop/` e `mobile/`.** A `DIR-FE-006` (legado) pede `AdaptiveConfig`, mas o layout é idêntico nos dois viewports. Com `ViewContainer`, a view remonta ao mudar de viewport (`key={viewport}`) e o formulário perderia o que foi digitado (girar o celular, por exemplo). Proposta: `view/index.tsx` única, `hooks/` fora da view e a page usando `ViewRenderer` com `{ hook, View }`, sem `AdaptiveConfig`; o item de dívida fecha pela estrutura nova (view única, hook em `hooks/`). Alternativa: `AdaptiveConfig` com a mesma view nos dois lados, aceitando a remontagem.
 10. **E-mail do login sem normalização.** `LoginSchema` não faz `trim().toLowerCase()`, o cadastro grava em minúsculas: quem digita "Ana@teste.com" recebe "E-mail ou senha inválidos". Fora da dívida do módulo; proposta: registrar em `bugs.md` e não mudar agora. Se preferir, entra na etapa 2 com spec.
 11. **Botões Apple/Google do `AuthSocial`** não têm ação. Proposta: manter como estão (mudança visual) e só remover a prop `mode` sem uso.
+
+## Execução (22/12/2026)
+
+### Desvios do mapa aprovado
+
+- Todas as propostas das dúvidas 1 a 11 foram seguidas (o usuário mandou executar 2 a 8), com estes ajustes:
+  - **Login sem redirect na action** (Dúvida 9, efeito colateral): `loginAction` devolve `Result<{ contextId }>` e o hook faz `router.replace("/")`. Evita um `redirect()` dentro do `runWithFeedback`, que capturaria exceções. O cookie é gravado na action, então o resultado visível é o mesmo.
+  - **Tradução de `P2002` feita na etapa 3**, nos repositórios (`rethrowSignupConflict`), e não na 4: o `signup` do legado já precisou dela.
+  - **Dúvida 7:** o passo de CPF agora diz "CPF deve conter 11 dígitos" e o de nome "Nome deve ter pelo menos 2 caracteres" (antes "Informe o CPF/Documento (mínimo 11 dígitos)" e "Informe seu nome completo"). O CPF com pontuação e menos de 11 dígitos é recusado no passo, não só no fim.
+  - **Mensagens de erro inesperado** de `signup` ("Erro ao cadastrar usuário") e `update-avatar` ("Erro ao salvar foto de perfil") passam à genérica de `runSafely`.
+  - `birthDate` do cadastro: de `Date` para `"YYYY-MM-DD"` (picker → `toDateString`), gravado como meia-noite UTC. Antes ia como meia-noite local; nenhuma leitura usa o campo.
+  - `AuthSocial` sem a prop `mode`; `getUserContext` trata o `Profile` como projeção (`Profile` mantido).
+  - Specs de integração: o trecho "espaço do login" saiu de `domain/auth` para `tests/integration/auth-login-space.integration.spec.ts` (importa `domain/space`, `DIR-ARQ-018`).
+- Ajuste mecânico em `operations` (congelado): 4 trocas de `SessionHandler.getSession` por `getSession` (2 actions + layout e page `@modal` em `app/`) e 8 de `SessionPayload` por `Session as SessionPayload`. Nenhum contrato mudou.
+- Fora da dívida, registrado em `bugs.md`: BUG-007 (login não normaliza o e-mail).
+
+### Árvore final de UI
+
+```
+features/login/        view/{index.tsx,types.ts}  components/login-form.tsx  hooks/use-login.ts
+features/signup/       view/{index.tsx,types.ts}  blocks/avatar-step/{index.tsx,types.ts}
+                       components/{signup-form, avatar-dropzone, avatar-file-info, avatar-step-actions, avatar-step-header}.tsx
+                       components/signup-steps/{index.ts, account.step, profile.step, review.step}
+                       hooks/{use-signup.ts, use-signup-avatar.ts}
+features/user-sidebar/ view/{index.tsx,types.ts}  hooks/use-user-sidebar.ts
+domain/auth/ui/components/{auth-header.tsx, auth-social.tsx}
+```
+
+Igual à árvore aprovada. `view/` de `login` e `signup` é única (sem `desktop/` e `mobile/`, Dúvida 9).
+
+### Autorrevisão da etapa 6
+
+- `view/index.tsx` de `login`, `signup` e `user-sidebar` só compõem; nenhum tem `useState`. `useSignup` guarda `stage` (fluxo nascido do resultado da action).
+- O único block (`avatar-step`) não busca dados nem chama action: recebe `avatar` (`onSave`, `onSkip`, `isSaving`) por props.
+- Pares entre features: `AuthHeader` e `AuthSocial` subiram para `domain/auth/ui`; `login-form` × `signup-form` ficaram separados (um `Form` de dois campos, um `Wizard`).
+
+### Validação (22/12/2026)
+
+- `typecheck`, `check:rules`, `npm test` (212 legados + 626 Vitest), `test:integration` (175), `build`, `db:seed:reset`, `check:seed` e `check:db` verdes. `lint`: 124 problemas contra 129 antes (nenhum novo; os do módulo saíram com os arquivos).
+- Smoke com o servidor de dev: `/` sem sessão redireciona (307) para `/login`; `/login` e `/signup` respondem 200; `callbackUrl=https://mal.com` chega ao hook como `"/"`.
+- **Falta conferir à mão**, em desktop e mobile: login com credencial certa e errada, cadastro completo (3 passos) e o envio da foto (precisa do MinIO), sidebar (troca de espaço, avatar e sair).

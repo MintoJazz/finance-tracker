@@ -1,22 +1,15 @@
 import { ViewRenderer } from "@/components/adaptive"
-import { SignupView } from "@/modules/auth/ui/views/signup"
-import { useSignupView } from "@/modules/auth/ui/views/signup/hook"
+import { useSignup } from "@/features/signup/hooks/use-signup"
+import { SignupSearchParamsSchema } from "@/features/signup/schemas/signup.schema"
+import { SignupView } from "@/features/signup/view"
 
 interface Props {
-    searchParams?: Promise<{
-        callbackUrl?: string
-    }>
+    searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 export default async function SignupPage({ searchParams }: Props) {
-    const resolvedParams = await searchParams
-    const callbackUrl = resolvedParams?.callbackUrl
-    const data = { callbackUrl }
+    const parsed = SignupSearchParamsSchema.safeParse(await searchParams)
+    const callbackUrl = parsed.success ? parsed.data.callbackUrl : "/"
 
-    const hook = useSignupView
-    const View = SignupView
-
-    const props = { data, hook, View }
-
-    return <ViewRenderer {...props} />
+    return <ViewRenderer hook={useSignup} View={SignupView} data={{ callbackUrl }} />
 }

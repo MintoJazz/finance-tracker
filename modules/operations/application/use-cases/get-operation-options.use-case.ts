@@ -1,4 +1,4 @@
-import type { SessionPayload } from "@/modules/auth/models/session.schema";
+import type { Session as SessionPayload } from "@/types/session.types";
 import type { ISpaceAccessProvider } from "../interfaces/space-access-provider.interface"
 import { failure, success, type Result } from "@/types/result.types"
 import type {

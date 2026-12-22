@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
+import { getSession } from "@/lib/server/session"
 import { OperationOptionsFactory } from "@/modules/operations/infra/factories/operation-options.factory";
 import {
     CycleOption,
@@ -22,7 +22,7 @@ export interface GetCardInvoiceOptionsActionDTO {
 export async function getCardInvoiceOptionsAction(
     dto: GetCardInvoiceOptionsActionDTO
 ): Promise<Result<CycleOption[]>> {
-    const session = await SessionHandler.getSession();
+    const session = await getSession();
     if (!session) return failure("Não autenticado");
 
     if (!dto.balanceId || dto.balanceId <= 0) {

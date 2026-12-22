@@ -26,7 +26,7 @@ Nível: **dados na UI**: filtros na URL, paginação, revalidação, `Result` no
 - **Ação obrigatória (THEN):** Revalidar as rotas concretas do próprio módulo afetadas pela mutação (ex.: `/<modulo>` e `/<modulo>/${id}`). Usar `"layout"` apenas quando necessário para múltiplas subrotas/layout compartilhado, com o comentário `// revalidate-layout: <motivo>` na linha imediatamente anterior (lido por `npm run check:rules`). Se a escrita alterar contadores ou vínculos exibidos em outro módulo (ex.: `/categories`), revalidar a rota externa com comentário curto explicando a dependência.
 - **Antipadrão (NEVER):** Aplicar `revalidatePath("/<modulo>", "layout")` por reflexo em toda escrita; revalidar rotas de outros módulos sem justificativa explícita; omitir `revalidatePath` em escritas que alteram dados exibidos em SSR.
 - **Por quê:** Evita invalidação excessiva de cache em toda a árvore do módulo sem deixar telas dependentes de outros módulos com dados obsoletos.
-- **Legado que viola:** `operations`, `auth` — ver a seção `DIR-FE-009` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `operations` — ver a seção `DIR-FE-009` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** check:rules + revisão — `DIR-FE-009/revalidate-layout`; invalidação entre módulos em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
@@ -41,7 +41,7 @@ Nível: **dados na UI**: filtros na URL, paginação, revalidação, `Result` no
 - **Ação obrigatória (THEN):** Verificar `result.success` diretamente: em sucesso, exibir toast de sucesso; em falha (`!result.success`), exibir toast de erro com `result.error`. No bloco `catch` (exceção inesperada de rede/runtime), registrar `console.error` e exibir toast genérico (`"Erro inesperado"`). Manter convenção uniforme de `priority` (ex.: `priority: "high"` em ações críticas/confirmações) entre fluxos equivalentes.
 - **Antipadrão (NEVER):** Converter `!result.success` em `throw new Error(result.error)` dentro de hooks ou handlers (ou exigir contrato `Promise<void>` que force o caller a lançar exceção); omitir `catch` com `console.error` + toast genérico; vazar `error.message` no `catch`; omitir `priority` padronizada em fluxos equivalentes.
 - **Por quê:** Mantém o Result Pattern íntegro de ponta a ponta (backend → action → cliente), evita que erros esperados de domínio caiam no `catch` como `"Erro inesperado"` e garante feedback visual uniforme.
-- **Legado que viola:** `auth`, `operations` — ver a seção `DIR-FE-011` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `operations` — ver a seção `DIR-FE-011` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-011/throw-result-error`; `catch` e prioridade de toast em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).

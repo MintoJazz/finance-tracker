@@ -172,8 +172,6 @@ export const CODE_CHECKS: CodeCheck[] = [
     id: "action-without-session",
     description: "Server Action sem `getSession` (o proxy não protege POST)",
     include: ["modules/*/ui/actions/**/*.ts"],
-    // Públicas por definição: criam ou encerram a sessão.
-    exclude: ["modules/auth/ui/actions/{login,signup,logout}.action.ts"],
     violates: (f) => /["']use server["']/.test(f.content) && !/getSession\(/.test(f.content),
   },
   {

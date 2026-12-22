@@ -4,7 +4,7 @@ import type { CreateSpaceWithOwner } from "@/domain/space/models/space.schema";
 import { runSafely } from "@/lib/server/run-safely";
 import { failure, success, type Result } from "@/types/result.types";
 import type { RunInTransaction } from "@/types/transaction.types";
-import type { SignupData } from "../schemas/signup.schema";
+import type { SignupData, SignupResultData } from "../schemas/signup.schema";
 
 /** O que roda dentro da transação do cadastro: pessoa, credencial e espaço, tudo ou nada. */
 export type SignupTx = {
@@ -19,8 +19,6 @@ export type SignupDeps = {
     hashPassword: (password: string) => Promise<string>;
     runInTransaction: RunInTransaction<SignupTx>;
 };
-
-export type SignupResultData = { partyId: number; contextId: number; name: string; email: string };
 
 /** Cria a pessoa, a credencial e o espaço pessoal; quem grava a sessão é a action. */
 export function makeSignup(deps: SignupDeps) {

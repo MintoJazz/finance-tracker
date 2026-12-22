@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler"
+import { getSession } from "@/lib/server/session"
 
 interface OperationsLayoutProps {
   children: React.ReactNode
@@ -8,7 +8,7 @@ interface OperationsLayoutProps {
 export default async function OperationsLayout({
   children,
 }: OperationsLayoutProps) {
-  const session = await SessionHandler.getSession()
+  const session = await getSession()
   if (!session) redirect("/login")
 
   return <>{children}</>

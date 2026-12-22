@@ -89,3 +89,7 @@ Movidos na migração de `cycles` (só o seletor de fatura usa): `get-card-invoi
 
 - [ ] `DIR-FE-008`: validação manual em `get-card-invoice-options.action.ts`
 - O seletor de fatura está em `../../operations/inbox.md` (`OPS-001`).
+
+## Ajustes mecânicos vindos da migração de `auth` (22/12/2026)
+
+Só troca de import, sem mudar contrato (`DEC-023`): `SessionHandler.getSession()` virou `getSession()` de `lib/server/session` em `modules/operations/ui/actions/{execute-operation,get-card-invoice-options}.action.ts`, e o tipo `SessionPayload` passou a vir de `types/session.types` (`Session as SessionPayload`) em 8 arquivos de `modules/operations/application/`.

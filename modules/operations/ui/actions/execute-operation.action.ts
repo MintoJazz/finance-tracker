@@ -1,7 +1,7 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler"
+import { getSession } from "@/lib/server/session"
 import { failure, type Result } from "@/types/result.types"
 import type { OperationExecutionResult } from "../../application/plan/types"
 import { OperationOptionsFactory } from "../../infra/factories/operation-options.factory"
@@ -16,7 +16,7 @@ export interface ExecuteOperationActionInput {
 export async function executeOperationAction(
   input: ExecuteOperationActionInput
 ): Promise<Result<OperationExecutionResult>> {
-  const session = await SessionHandler.getSession()
+  const session = await getSession()
   if (!session) {
     return failure("Não autenticado")
   }

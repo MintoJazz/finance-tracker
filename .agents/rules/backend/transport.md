@@ -53,7 +53,7 @@ Nível: **a borda do servidor**: Server Actions em `features/*/actions/` e Serve
 - **Ação obrigatória (THEN):** Validar `params` com `safeParse` (usando `IdParamSchema` de `lib/schemas/route-params.schema.ts` quando aplicável) e chamar `notFound()` quando inválido. Validar `searchParams` (filtros, `page`, `pageSize`, `status`) com `safeParse` (usando `PaginationSearchParamsSchema` de `lib/schemas/route-params.schema.ts` para paginação) aplicando defaults seguros em caso de falha ou ausência.
 - **Antipadrão (NEVER):** Usar `.parse()` (que lança exceção em URL manipulada); validar `id`, paginação ou filtros manualmente com `Number()`, `parseInt()`, `Number.isInteger()` ou `Math.floor()`; renderizar `ErrorView` (HTTP 200) para `params` de rota inválidos.
 - **Por quê:** Evita erros 500 por URLs malformadas, garante semântica HTTP correta (404 para identificador inválido) e unifica a estratégia de validação com `DIR-FE-008`.
-- **Legado que viola:** `operations`, `auth` — ver a seção `DIR-FE-003` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `operations` — ver a seção `DIR-FE-003` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-003/page-manual-params`. Estado: catraca (mapa em `.agents/rules/verification.md`).

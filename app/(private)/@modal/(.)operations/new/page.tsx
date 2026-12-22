@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation"
 import { ViewContainer } from "@/components/adaptive"
 import { getDeviceViewport } from "@/lib/device"
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler"
+import { getSession } from "@/lib/server/session"
 import { parseOperationSeedFromSearchParams } from "@/modules/operations/models/operation-seed.schema"
 import { OperationOptionsFactory } from "@/modules/operations/infra/factories/operation-options.factory"
 import { OperationWizardModalConfig } from "@/modules/operations/ui/views/operation-wizard-modal"
@@ -13,7 +13,7 @@ export interface NewOperationModalPageProps {
 export default async function NewOperationModalPage(
   props: NewOperationModalPageProps
 ) {
-  const session = await SessionHandler.getSession()
+  const session = await getSession()
   if (!session) redirect("/login")
 
   const rawSearchParams = (await props.searchParams) ?? {}

@@ -49,3 +49,5 @@ export const SignupSearchParamsSchema = z.object({
         .refine((value) => value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\"))
         .catch("/"),
 });
+
+export type SignupResultData = { partyId: number; contextId: number; name: string; email: string };

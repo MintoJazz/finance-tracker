@@ -15,12 +15,6 @@
       "modules/operations/application/use-cases/get-operation-options.use-case.ts"
     ]
   },
-  "DIR-ARQ-006/use-case-implicit-return": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/auth/application/use-cases/login.use-case.ts"
-    ]
-  },
   "DIR-ARQ-012/mock-import": {
     "reason": "legado conhecido",
     "refs": [

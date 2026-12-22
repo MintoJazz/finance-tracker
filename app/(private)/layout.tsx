@@ -8,10 +8,10 @@ import {
   SidebarInset,
   SidebarProvider,
 } from "@/components/ui/sidebar"
-import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler"
-import { AuthFactory } from "@/modules/auth/infra/factories/auth.factory"
-import type { UserContextData } from "@/modules/auth/models/user-context.schema"
-import { UserSidebar } from "@/modules/auth/ui/components/user-sidebar"
+import { getUserContext } from "@/features/user-sidebar/factory"
+import type { UserContextData } from "@/features/user-sidebar/schemas/user-context.schema"
+import { UserSidebar } from "@/features/user-sidebar/view"
+import { getSession } from "@/lib/server/session"
 import { OPERATION_GLOBAL_ACTIONS } from "@/modules/operations/ui/global-actions"
 
 export default async function PrivateLayout({
@@ -21,14 +21,11 @@ export default async function PrivateLayout({
   children: React.ReactNode
   modal: React.ReactNode
 }) {
-  const session = await SessionHandler.getSession()
+  const session = await getSession()
   if (!session) redirect("/login")
 
   // Falha aqui degrada só a sidebar (valores padrão), sem derrubar a página (DIR-UX-005).
-  const userContextResult = await AuthFactory.makeGetUserContext().execute({
-    partyId: session.partyId,
-    contextId: session.contextId,
-  })
+  const userContextResult = await getUserContext(session)
   let userContext: UserContextData | null = null
   if (userContextResult.success) {
     userContext = userContextResult.data

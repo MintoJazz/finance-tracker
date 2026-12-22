@@ -1,8 +1,8 @@
 import type { NextRequest } from 'next/server'
-import { AuthMiddlewareGuard } from './modules/auth/infra/handlers/proxy.handler'
+import { guardRequest } from './lib/server/proxy-guard'
 
 export async function proxy(request: NextRequest) {
-    return AuthMiddlewareGuard.handle(request)
+    return guardRequest(request)
 }
 
 export const config = {

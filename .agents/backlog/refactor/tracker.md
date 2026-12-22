@@ -17,5 +17,5 @@ Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir
 | 8 | [`installments`](modules/installments.md) | em validação (telas por conferir à mão) | x | x | x | x | x | x | x | |
 | 9 | [`storage`](modules/storage.md) | em validação (avatar do cadastro por conferir à mão, precisa do MinIO) | x | x | x | x | x | x | x | |
 | 10 | [`space`](modules/space.md) | em validação (troca de espaço na sidebar por conferir à mão) | x | x | x | x | x | x | x | |
-| 11 | [`auth`](modules/auth.md) | parcial (fase 0) | | | | | | | | |
+| 11 | [`auth`](modules/auth.md) | em validação (login, cadastro com avatar e sidebar por conferir à mão) | x | x | x | x | x | x | x | |
 | 12 | [`operations`](modules/operations.md) | fora da pipeline: trilha de redesenho em [`../operations/`](../operations/README.md) (`DEC-023`) | | | | | | | | |
