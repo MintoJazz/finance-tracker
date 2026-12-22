@@ -1,4 +1,6 @@
-# Plano da refatoração
+# Plano da refatoração (histórico)
+
+> Migração concluída em 22/12/2026. Este arquivo ficou como registro; o trabalho ativo está em [`../operations/`](../operations/README.md).
 
 O projeto sai de `modules/<m>/{models,application,infra,ui}` para `domain/<entidade>/` + `features/<feature>/` + `app/`, com use cases funcionais (`make*`), factory por feature como única porta de entrada, UI em `views → blocks → components` e seed modular. As regras do destino estão em `.agents/rules/` (comece por `README.md`); as decisões, em `../decisions.md` (`DEC-002` a `DEC-013`).
 
@@ -117,14 +119,9 @@ Levantado em 18/12/2026, com a ordem aprovada no mesmo dia: um import por declar
 
 `space` (acesso ao espaço, em `domain/space`) e `auth` (leitura de sessão) têm uma parte adiantada na fase 0.
 
-## Convivência entre antigo e novo
+## Convivência entre antigo e novo (histórico)
 
-Regra completa em `DIR-ARQ-023`.
-
-- Código legado pode depender do novo, pelas portas públicas (factory, `domain/*/models`, `domain/*/ui`).
-- Código novo só depende do legado por arestas registradas na allowlist de `check:rules`. Cada aresta some quando o módulo de destino migrar, então a allowlist só encolhe.
-- `modules/**` segue as regras gerais mais `.agents/rules/legacy/modules.md`.
-- `modules/operations/**` está congelado até o redesenho: só ajuste mecânico, e o resto vai para `../operations/inbox.md` (`DEC-023`).
+Durante a migração, o código novo e o legado conviveram sob a catraca de arestas da `DIR-ARQ-023`. A migração terminou em 22/12/2026 (ver `tracker.md` e `closing.md`): só `modules/operations` continua em `modules/`, fora da pipeline e congelado até o redesenho (`DEC-023`). A regra vigente é a `DIR-ARQ-023` ("Fronteira com o legado"), que vale só para `operations`; a trilha ativa é `../operations/`.
 
 ## Retrospectiva do piloto
 

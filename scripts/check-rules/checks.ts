@@ -19,9 +19,9 @@ import {
 export { hasRawErrorMessageFailure, isWriteUseCase };
 export type { CheckContext, CodeCheck, SourceFile } from "./shared";
 
-const UI = "{modules/*/ui,domain/*/ui,features/*/{view,blocks,components,hooks,commands}}/**/*.{ts,tsx}";
-/** Inclui o sufixo legado `.usecase.ts` (dois arquivos em `cycles`). */
-const USE_CASES = "modules/*/application/use-cases/*.{use-case,usecase}.ts";
+const UI = "{modules/operations/ui,domain/*/ui,features/*/{view,blocks,components,hooks,commands}}/**/*.{ts,tsx}";
+/** Legado congelado (`DEC-023`): só `modules/operations`. Inclui o sufixo `.usecase.ts`. */
+const USE_CASES = "modules/operations/application/use-cases/*.{use-case,usecase}.ts";
 
 /** Módulo dono de um caminho `modules/<m>/...`. */
 export function moduleOf(filePath: string): string | null {
@@ -58,7 +58,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-ARQ-002",
     id: "format-date-deprecated",
     description: "Importa `formatDate` (deprecado); use `formatCivilDate`/`formatInstant`",
-    include: ["{app,components,hooks,lib,modules,domain,features}/**/*.{ts,tsx}"],
+    include: ["{app,components,hooks,lib,modules/operations,domain,features}/**/*.{ts,tsx}"],
     exclude: ["lib/formatters.ts", ...SPECS_AND_STORIES],
     violates: has(/import\s*(type\s*)?{[^}]*\bformatDate\b[^}]*}\s*from\s*["']@\/lib\/formatters["']/),
   },
@@ -95,7 +95,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-ARQ-008",
     id: "service-without-spec",
     description: "Serviço puro de `application/services/` sem `.spec.ts` irmão",
-    include: ["modules/*/application/services/*.ts"],
+    include: ["modules/operations/application/services/*.ts"],
     exclude: ["**/*.spec.ts"],
     violates: (f, ctx) => !ctx.exists(f.path.replace(/\.ts$/, ".spec.ts")),
   },
@@ -103,29 +103,29 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-ARQ-009",
     id: "prisma-in-unit-spec",
     description: "Spec unitário de `application/` importa o cliente Prisma",
-    include: ["modules/*/application/**/*.spec.ts"],
+    include: ["modules/operations/application/**/*.spec.ts"],
     violates: has(/["']@\/lib\/(server\/)?prisma["']/),
   },
   {
     rule: "DIR-ARQ-009",
     id: "early-return-in-queries-spec",
     description: "Spec de queries com `return;` precoce (passa sem asserção)",
-    include: ["modules/*/infra/**/*queries.spec.ts"],
+    include: ["modules/operations/infra/**/*queries.spec.ts"],
     violates: has(/\breturn;/),
   },
   {
     rule: "DIR-ARQ-011",
     id: "raw-sql-outside-repositories",
     description: "`$queryRaw`/`$executeRaw` fora de `infra/repositories/`",
-    include: ["{app,components,hooks,lib,modules,domain,features}/**/*.{ts,tsx}"],
-    exclude: ["{modules,domain}/*/infra/repositories/**", ...SPECS_AND_STORIES],
+    include: ["{app,components,hooks,lib,modules/operations,domain,features}/**/*.{ts,tsx}"],
+    exclude: ["{modules/operations,domain/*}/infra/repositories/**", ...SPECS_AND_STORIES],
     violates: has(/\$(queryRaw|executeRaw)(Unsafe)?\s*[`(<]/),
   },
   {
     rule: "DIR-ARQ-012",
     id: "mock-import",
     description: "Código de produção importa de `infra/mock/`",
-    include: ["{app,components,hooks,lib,modules,domain,features}/**/*.{ts,tsx}"],
+    include: ["{app,components,hooks,lib,modules/operations,domain,features}/**/*.{ts,tsx}"],
     exclude: ["**/infra/mock/**", ...SPECS_AND_STORIES],
     violates: has(/from\s+["'][^"']*\/infra\/mock\/[^"']*["']/),
   },
@@ -164,35 +164,35 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-006",
     id: "views-shared-ts",
     description: "`shared.ts` em `ui/views/` (lógica comum vai para hooks/)",
-    include: ["modules/*/ui/views/**/shared.ts"],
+    include: ["modules/operations/ui/views/**/shared.ts"],
     violates: () => true,
   },
   {
     rule: "DIR-FE-008",
     id: "action-without-session",
     description: "Server Action sem `getSession` (o proxy não protege POST)",
-    include: ["modules/*/ui/actions/**/*.ts"],
+    include: ["modules/operations/ui/actions/**/*.ts"],
     violates: (f) => /["']use server["']/.test(f.content) && !/getSession\(/.test(f.content),
   },
   {
     rule: "DIR-FE-008",
     id: "action-try-catch",
     description: "Server Action com `try/catch` local",
-    include: ["modules/*/ui/actions/**/*.ts"],
+    include: ["modules/operations/ui/actions/**/*.ts"],
     violates: has(/\btry\s*{/),
   },
   {
     rule: "DIR-FE-008",
     id: "action-parse",
     description: "Server Action usa `.parse()` em vez de `safeParse`",
-    include: ["modules/*/ui/actions/**/*.ts"],
+    include: ["modules/operations/ui/actions/**/*.ts"],
     violates: has(/\.parse\(/),
   },
   {
     rule: "DIR-FE-008",
     id: "action-error-message",
     description: "Server Action expõe `<erro>.message`",
-    include: ["modules/*/ui/actions/**/*.ts"],
+    include: ["modules/operations/ui/actions/**/*.ts"],
     violates: has(/\b(error|err|e)\.message\b/),
   },
   {
@@ -200,7 +200,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     id: "revalidate-layout",
     description:
       "`revalidatePath(..., \"layout\")` sem justificativa `// revalidate-layout: <motivo>` na linha anterior",
-    include: ["{modules/*/ui,features/*}/actions/**/*.ts"],
+    include: ["{modules/operations/ui,features/*}/actions/**/*.ts"],
     violates: hasUnjustifiedLayoutRevalidation,
   },
   {
@@ -242,7 +242,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-016",
     id: "archived-literal",
     description: "Rótulo de arquivamento inline fora do componente global",
-    include: ["{modules/*/ui,domain/*/ui,features}/**/*.tsx", "components/**/*.tsx"],
+    include: ["{modules/operations/ui,domain/*/ui,features}/**/*.tsx", "components/**/*.tsx"],
     exclude: ["components/archived/**"],
     violates: has(/["'>]\s*(Categoria\s+)?[Aa]rquivad[oa]\s*["'<]/),
   },
@@ -250,7 +250,7 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-017",
     id: "date-fns-in-ui",
     description: "`date-fns` ou `Intl.` direto em views/components de módulo",
-    include: ["{modules/*/ui,domain/*/ui,features/*}/{views,view,blocks,components}/**/*.{ts,tsx}"],
+    include: ["{modules/operations/ui,domain/*/ui,features/*}/{views,view,blocks,components}/**/*.{ts,tsx}"],
     violates: has(/from\s+["']date-fns|\bIntl\./),
   },
   {

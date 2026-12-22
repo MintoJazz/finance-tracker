@@ -23,7 +23,10 @@ Como as regras de `.agents/rules/` são verificadas e o estado de cada verifica�
 
 ## Mapa de verificação
 
+As regras de `legacy/modules.md` (`DIR-ARQ-003` a `009`, `DIR-FE-001`, `006`, `008`, `013`, `014`, `020`) valem só para `modules/operations` (`DEC-023`); as checagens delas varrem só esse módulo.
+
 Estados:
+- **histórica**: a regra ficou sem objeto com o fim da migração; texto e ID mantidos, sem verificação ativa.
 - **ativo**: verificado automaticamente, sem legado.
 - **catraca**: verificado automaticamente, com legado na allowlist.
 - **parcial**: há teste, mas não cobre a regra inteira.
@@ -40,7 +43,7 @@ Estados:
 | `DIR-ARQ-004` | check:rules + teste | `DIR-ARQ-004/failure-raw-error-message` | catraca |
 | `DIR-ARQ-005` | check:rules + revisão | `DIR-ARQ-005/access-denied-without-warn`; formato do log em revisão | catraca |
 | `DIR-ARQ-006` | check:rules | `DIR-ARQ-006/use-case-implicit-return` | catraca |
-| `DIR-ARQ-007` | check:rules | Absorvida por `DIR-FE-008` (`DIR-FE-008/action-parse`) | catraca |
+| `DIR-ARQ-007` | check:rules | Absorvida por `DIR-FE-008` (`DIR-FE-008/action-parse`) | histórica |
 | `DIR-ARQ-008` | check:rules | `DIR-ARQ-008/write-use-case-without-spec`, `DIR-ARQ-008/service-without-spec`; mappers com lógica em revisão | catraca |
 | `DIR-ARQ-009` | check:rules | `DIR-ARQ-009/prisma-in-unit-spec`, `DIR-ARQ-009/early-return-in-queries-spec` | catraca |
 | `DIR-ARQ-010` | teste + revisão | `*.queries.spec.ts` buscando arquivado por ID (`categories`, `wallets`, `cards`) | parcial |
@@ -104,7 +107,7 @@ Estados:
 | `DIR-FE-003` | check:rules + revisão | `DIR-FE-003/page-manual-params` | catraca |
 | `DIR-FE-004` | check:rules | `DIR-FE-004/settimeout-outside-route-modal`, `DIR-FE-004/modal-slot-in-subroute` | catraca |
 | `DIR-FE-005` | pendente | Glob de `default.tsx`/layout pass-through só depois de ler `node_modules/next/dist/docs/` | pendente |
-| `DIR-FE-006` | check:rules + revisão | `DIR-FE-006/views-shared-ts`; estrutura `desktop/`+`mobile/` em revisão | catraca |
+| `DIR-FE-006` | check:rules + revisão | `DIR-FE-006/views-shared-ts` (sem objeto hoje); estrutura `desktop/`+`mobile/` em revisão | histórica |
 | `DIR-FE-007` | revisão | Filtros na URL e paginação no servidor | revisão |
 | `DIR-FE-008` | check:rules + revisão | `DIR-FE-008/action-without-session`, `DIR-FE-008/action-try-catch`, `DIR-FE-008/action-parse`, `DIR-FE-008/action-error-message` | catraca |
 | `DIR-FE-009` | check:rules + revisão | `DIR-FE-009/revalidate-layout`; invalidação entre módulos em revisão | catraca |
@@ -112,13 +115,13 @@ Estados:
 | `DIR-FE-011` | check:rules + revisão | `DIR-FE-011/throw-result-error`; `catch` e prioridade de toast em revisão | catraca |
 | `DIR-FE-012` | revisão | Estado de envio e Skeleton | revisão |
 | `DIR-FE-013` | check:rules + revisão | `DIR-FE-013/global-imports-module`; vocabulário de domínio em revisão | catraca |
-| `DIR-FE-014` | revisão | Organização de menu-actions | revisão |
+| `DIR-FE-014` | revisão | Organização de menu-actions | histórica |
 | `DIR-FE-015` | check:rules + revisão | `DIR-FE-015/router-refresh`, `DIR-FE-015/archive-query-param`; confirmação em revisão | catraca |
 | `DIR-FE-016` | check:rules + revisão | `DIR-FE-016/archived-literal`; cores de status em revisão | catraca |
 | `DIR-FE-017` | check:rules + revisão | `DIR-FE-017/date-fns-in-ui`; estado derivado em revisão | catraca |
 | `DIR-FE-018` | check:rules | `DIR-FE-018/client-viewport` | catraca |
 | `DIR-FE-019` | revisão | Fetch no mount; heurística textual daria muito falso positivo | revisão |
-| `DIR-FE-020` | check:rules | `DIR-FE-020/deep-cross-module-ui` | catraca |
+| `DIR-FE-020` | check:rules | `DIR-FE-020/deep-cross-module-ui` (sem objeto com um só módulo) | histórica |
 | `DIR-FE-023` | check:rules + revisão | `DIR-FE-023/list-item-row`, `DIR-FE-023/row-without-map`, `DIR-FE-023/actions-drawer-in-module`; a distribuição do mapa em revisão | catraca |
 | `DIR-FE-024` | revisão | Montagem dos vínculos no módulo de origem; caminho escrito à mão vira checagem quando `lib/routes.ts` existir | revisão |
 
@@ -128,13 +131,13 @@ Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente vale
 
 | Regra | Mecanismo | Checagem | Estado |
 | --- | --- | --- | --- |
-| `DIR-ARQ-017` | revisão + check:rules | Arquivo novo em `modules/**` | pendente |
+| `DIR-ARQ-017` | check:rules + revisão | `DIR-ARQ-017/new-file-in-modules` (arquivo em `modules/` fora de `operations`) | ativo |
 | `DIR-ARQ-018` | check:rules | `DIR-ARQ-018/domain-imports-feature`, `/feature-imports-infra`, `/cross-domain-import`; o sentido entre camadas do mesmo domínio fica em revisão | ativo |
 | `DIR-ARQ-019` | revisão | `*.interface.ts` 1:1, `core/` vazio, mapper trivial | pendente |
 | `DIR-ARQ-020` | check:rules + revisão | `DIR-FE-028/cross-feature-import` | ativo |
 | `DIR-ARQ-021` | check:rules + revisão | `DIR-ARQ-021/client-imports-server`; duplicação de primitiva em revisão | ativo |
 | `DIR-ARQ-022` | build + check:rules | `DIR-ARQ-022/domain-ui-imports-server`; `server-only` via `DIR-APP-005/factory-without-server-only` | ativo |
-| `DIR-ARQ-023` | check:rules | `DIR-ARQ-023/new-code-imports-legacy` | ativo |
+| `DIR-ARQ-023` | check:rules | `DIR-ARQ-023/new-code-imports-legacy` (arestas para `modules/operations`) | catraca |
 | `DIR-ARQ-024` | check:rules | `DIR-ARQ-024/instances-cross-domain`, `DIR-ARQ-024/lib-server-domain`; dono do dado e duplicação de consulta em revisão | ativo |
 | `DIR-CORE-001` | check:rules | `DIR-CORE-001/framework-in-models` | ativo |
 | `DIR-CORE-002` | revisão | Reuso das primitivas de `lib/schemas/` | pendente |
@@ -166,4 +169,4 @@ Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente vale
 
 ## Notas de auditoria removidas das regras
 - **`DIR-DB-040`**: não há tabela física de parcelas/obrigações em `prisma/schema/*.prisma` (`vw_installment_summary` é `view`). A obrigatoriedade de `Agreement` para `PAYABLE`/`RECEIVABLE`/`INSTALLMENT` não possui constraint de banco (`Balance.agreement` é opcional em `prisma/schema/account.prisma`), sendo garantida apenas na camada de aplicação/seed.
-- **`DIR-DB-041`**: confirmada na leitura/views (`domain/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/factories/agreement.factory.ts`, `prisma/seed/modules/ana-transactions.ts`); escrita de `SETTLEMENT` em produção ainda não implementada em `modules/`.
+- **`DIR-DB-041`**: confirmada na leitura/views (`domain/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/factories/agreement.factory.ts`, `prisma/seed/modules/ana-transactions.ts`); escrita de `SETTLEMENT` em produção ainda não implementada (nem em `modules/operations`).

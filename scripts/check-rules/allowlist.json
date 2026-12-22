@@ -1,6 +1,6 @@
 {
   "DIR-ARQ-002/format-date-deprecated": {
-    "reason": "legado conhecido",
+    "reason": "refs de modules/operations: legado congelado (DEC-023). Pendência real: components/form/date-picker/date-range.tsx usa o formatDate deprecado (DIR-ARQ-002; ver phase-0.md, legado global)",
     "refs": [
       "components/form/date-picker/date-range.tsx",
       "modules/operations/ui/components/operation-summary/summary-value.tsx",
@@ -8,7 +8,7 @@
     ]
   },
   "DIR-ARQ-005/access-denied-without-warn": {
-    "reason": "legado conhecido",
+    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
     "refs": [
       "modules/operations/application/use-cases/execute-operation.use-case.ts",
       "modules/operations/application/use-cases/get-custody-options.use-case.ts",
@@ -16,44 +16,44 @@
     ]
   },
   "DIR-ARQ-012/mock-import": {
-    "reason": "legado conhecido",
+    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
     "refs": [
       "modules/operations/ui/playground/playground-view.tsx"
     ]
   },
   "DIR-FE-003/page-manual-params": {
-    "reason": "legado conhecido",
+    "reason": "pendência real (cards, já migrado): app/(private)/cards/[id]/page.tsx usa .parse() nos searchParams em vez de safeParse (DIR-FE-003)",
     "refs": [
       "app/(private)/cards/[id]/page.tsx"
     ]
   },
   "DIR-FE-004/settimeout-outside-route-modal": {
-    "reason": "legado conhecido",
+    "reason": "modules/operations: legado congelado (DEC-023). Pendência real: hooks/use-scroll-collapse.ts usa setTimeout de ociosidade do scroll (DIR-FE-004), provável falso positivo da heurística",
     "refs": [
       "hooks/use-scroll-collapse.ts",
       "modules/operations/ui/views/operation-wizard-modal/hook.ts"
     ]
   },
   "DIR-FE-008/action-try-catch": {
-    "reason": "legado conhecido",
+    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
     "refs": [
       "modules/operations/ui/actions/execute-operation.action.ts"
     ]
   },
   "DIR-FE-008/action-error-message": {
-    "reason": "legado conhecido",
+    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
     "refs": [
       "modules/operations/ui/actions/execute-operation.action.ts"
     ]
   },
   "DIR-FE-009/revalidate-layout": {
-    "reason": "legado conhecido",
+    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
     "refs": [
       "modules/operations/ui/actions/execute-operation.action.ts"
     ]
   },
   "DIR-FE-010/schema-shape": {
-    "reason": "legado conhecido",
+    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
     "refs": [
       "modules/operations/ui/components/operation-wizard/steps/base/amount-step/index.tsx",
       "modules/operations/ui/components/operation-wizard/steps/base/custody-step/index.tsx",
@@ -63,21 +63,13 @@
     ]
   },
   "DIR-FE-015/router-refresh": {
-    "reason": "legado conhecido",
+    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
     "refs": [
       "modules/operations/ui/views/operation-wizard-modal/hook.ts"
     ]
   },
-  "DIR-FE-016/archived-literal": {
-    "reason": "legado conhecido",
-    "refs": []
-  },
-  "DIR-FE-018/client-viewport": {
-    "reason": "legado conhecido",
-    "refs": []
-  },
   "DIR-ARQ-023/new-code-imports-legacy": {
-    "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
+    "reason": "arestas de código novo para modules/operations (operationHref); somem quando o redesenho de operations migrar (DEC-023)",
     "refs": [
       "features/card-profile/commands/profile.ts",
       "features/wallet-profile/commands/profile.ts"

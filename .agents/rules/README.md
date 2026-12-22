@@ -9,14 +9,14 @@ Regras atômicas, cada uma com um ID estável. **O ID não muda quando a regra m
 | `business/domain.md` | `DIR-DOM` | O que é verdade no negócio. Não cita tabela, coluna, enum ou arquivo. |
 | `business/ux.md` | `DIR-UX` | O que o usuário percebe em qualquer tela. Não cita componente, hook, rota ou arquivo. |
 | `database/` | `DIR-DB`, `DIR-SEED` | Como gravar e apurar: estrutura, semântica, integridade, ciclo de vida, estado derivado, fronteiras e seed. |
-| `architecture.md` | `DIR-ARQ` | Estrutura geral (`domain/`, `features/`, `app/`), direção de dependência, primitivas, servidor × cliente, convivência com o legado, datas. |
+| `architecture.md` | `DIR-ARQ` | Estrutura geral (`domain/`, `features/`, `app/`), direção de dependência, primitivas, servidor × cliente, fronteira com o legado (`modules/operations`), datas. |
 | `backend/core.md` | `DIR-CORE`, `DIR-ARQ` | `models/` e `core/` de cada domínio; contratos de leitura (`EntityOption`, `XSummary`, `XDetails`). |
 | `backend/application.md` | `DIR-APP` | Use cases (`make*`), `Result`, helper de acesso, transação, `factory.ts`. |
 | `backend/infra.md` | `DIR-INFRA`, `DIR-ARQ` | Repositórios, queries, `instances.ts`, mappers, paginação, arquivados, SQL cru, mocks, CQRS. |
 | `backend/transport.md` | `DIR-TRP`, `DIR-FE` | Server Actions e Server Pages: única porta pela factory, pipeline, sessão e params. |
 | `frontend/` | `DIR-FE` | Estrutura da UI, rotas, dados no cliente, formulários e componentes. |
 | `testing.md` | `DIR-TEST` | Vitest, cobertura mínima, integração com banco real. |
-| `legacy/modules.md` | `DIR-ARQ`, `DIR-FE` | Regras que valem só para `modules/**` até a migração terminar. |
+| `legacy/modules.md` | `DIR-ARQ`, `DIR-FE` | Regras que valem só para `modules/operations`, congelado até o redesenho (`DEC-023`). Algumas estão como "histórica". |
 | `verification.md` | — | Como cada regra é verificada (`check:rules`, `check:db`, testes, revisão). |
 
 Regras de implementação apontam o fato que garantem com `Implementa: DIR-DOM-xxx` / `DIR-UX-xxx`, e o fato lista de volta em `Implementada por:` (`check:rules` valida os dois lados). Regra nova que mistura níveis é dividida: o fato vai para `business/` e a implementação cita o fato.
@@ -26,29 +26,16 @@ Regras de implementação apontam o fato que garantem com `Implementa: DIR-DOM-x
 | Caminho | Regras que valem |
 | --- | --- |
 | `domain/**`, `features/**` | Todas, exceto `legacy/modules.md`. |
-| `app/**` | Todas, exceto `legacy/modules.md`; páginas que ainda servem módulos legados seguem também `DIR-FE-001`. |
-| `modules/**` (legado) | Todas as gerais **mais** `legacy/modules.md`; não valem as regras que dependem da estrutura nova, listadas em `DIR-ARQ-023`. |
+| `app/**` | Todas, exceto `legacy/modules.md`; as páginas que servem `operations` (modal e playground) seguem também `DIR-FE-001`. |
+| `modules/operations/**` (legado congelado, `DEC-023`) | Todas as gerais **mais** `legacy/modules.md`; não valem as regras que dependem da estrutura nova, listadas em `DIR-ARQ-023`. |
 | `components/**`, `hooks/**`, `lib/**`, `types/**` | Todas as gerais; `DIR-FE-031` e `DIR-ARQ-021` em especial. |
 | `prisma/**` | `database/` (incluindo `seeding.md`). |
 
-## Equivalência de caminhos
+Não existe outra pasta em `modules/` (`DIR-ARQ-017`).
 
-Várias regras que continuam valendo foram escritas antes da estrutura nova e citam caminhos de `modules/`. No código novo, leia cada caminho pelo equivalente abaixo:
+## Nota histórica: equivalência de caminhos
 
-| Caminho citado na regra | Equivalente no código novo |
-| --- | --- |
-| `modules/<m>/models/` | `domain/<entidade>/models/` (schemas por operação: `features/<f>/schemas/`) |
-| `modules/<m>/application/use-cases/` | `features/<f>/use-cases/` |
-| `modules/<m>/application/services/`, `policies/` | `domain/<entidade>/core/` (se puro e síncrono) |
-| `modules/<m>/infra/repositories/`, `mappers/` | `domain/<entidade>/infra/repositories/`, `mappers/` |
-| `modules/<m>/infra/factories/` | `features/<f>/factory.ts` + `domain/<entidade>/infra/instances.ts` |
-| `modules/<m>/infra/mock/` | `domain/<entidade>/infra/mock/` |
-| `modules/<m>/ui/actions/` | `features/<f>/actions/` |
-| `modules/<m>/ui/views/` | `features/<f>/view/` (uma por feature, `DIR-FE-025`) |
-| `modules/<m>/ui/components/` | `features/<f>/{blocks,components}/` ou `domain/<entidade>/ui/` (`DIR-FE-027`) |
-| `modules/<m>/ui/menu-actions/` | `features/<f>/commands/` |
-| `modules/<m>/ui/themes/` | `domain/<entidade>/ui/themes/` |
-| `modules/<m>/ui/hooks/` | `features/<f>/hooks/` |
+Algumas regras foram escritas antes da estrutura nova e ainda citam caminhos de `modules/<m>/…`: `models/` → `domain/<entidade>/models/`; `application/use-cases/` → `features/<f>/use-cases/`; `application/services/`, `policies/` → `domain/<entidade>/core/`; `infra/{repositories,mappers,mock}/` → `domain/<entidade>/infra/…`; `infra/factories/` → `features/<f>/factory.ts` + `domain/<entidade>/infra/instances.ts`; `ui/actions/` → `features/<f>/actions/`; `ui/views/` → `features/<f>/view/`; `ui/components/` → `features/<f>/{blocks,components}/` ou `domain/<entidade>/ui/`; `ui/menu-actions/` → `features/<f>/commands/`; `ui/themes/` → `domain/<entidade>/ui/themes/`; `ui/hooks/` → `features/<f>/hooks/`. Só `modules/operations` mantém a estrutura antiga.
 
 ## Índice
 
@@ -210,7 +197,7 @@ Várias regras que continuam valendo foram escritas antes da estrutura nova e ci
 | `DIR-ARQ-020` | Comunicação entre features pela factory | `architecture.md` |
 | `DIR-ARQ-021` | Primitivas compartilhadas em endereços fixos | `architecture.md` |
 | `DIR-ARQ-022` | Fronteira entre servidor e cliente | `architecture.md` |
-| `DIR-ARQ-023` | Convivência com o legado durante a migração | `architecture.md` |
+| `DIR-ARQ-023` | Fronteira com o legado (`modules/operations`) | `architecture.md` |
 | `DIR-ARQ-024` | Dado derivado de outro domínio | `architecture.md` |
 
 ### `DIR-CORE`

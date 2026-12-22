@@ -115,7 +115,7 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     rule: "DIR-ARQ-021",
     id: "client-imports-server",
     description: "Arquivo `\"use client\"` importa `lib/server`",
-    include: ["{app,components,hooks,domain,features,modules}/**/*.{ts,tsx}"],
+    include: ["{app,components,hooks,domain,features,modules/operations}/**/*.{ts,tsx}"],
     violates: (f) => /^\s*["']use client["']/.test(f.content) && importsAny(SERVER)(f),
   },
   {
@@ -166,6 +166,14 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
       const fromScreen = /^features\/[^/]+\/(view|blocks|hooks|commands)\//.test(file.path);
       return !(fromScreen && /^features\/[^/]+\/actions\//.test(target));
     }),
+  },
+  {
+    rule: "DIR-ARQ-017",
+    id: "new-file-in-modules",
+    description: "Arquivo em `modules/` fora de `modules/operations` (`DEC-023`)",
+    include: ["modules/**"],
+    exclude: ["modules/operations/**"],
+    violates: () => true,
   },
   {
     rule: "DIR-ARQ-023",

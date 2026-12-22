@@ -1,6 +1,6 @@
-# Regras do legado (`modules/**`)
+# Regras do legado (`modules/operations`)
 
-Estas regras valem **só para código em `modules/**`**, que está em migração. Cada uma foi substituída por uma regra nova para `domain/**` e `features/**`, indicada abaixo. O arquivo é apagado quando o último módulo migrar (plano em `.agents/backlog/refactor/plan.md`).
+Estas regras valem **só para código em `modules/operations/**`**, a única área legada que resta, congelada até o redesenho (`DEC-023`; trilha em `.agents/backlog/operations/`, regra `DIR-ARQ-023`). Cada uma foi substituída por uma regra nova para `domain/**` e `features/**`, indicada abaixo. Regras com status "histórica" ficaram sem objeto com o fim da migração e continuam aqui só para o ID não ser reaproveitado. O arquivo é apagado depois do redesenho de `operations`.
 
 | Regra legada | Substituída no código novo por |
 | --- | --- |
@@ -15,11 +15,11 @@ Estas regras valem **só para código em `modules/**`**, que está em migração
 | `DIR-FE-014` (menu-actions) | `DIR-FE-030` |
 | `DIR-FE-020` (fachada entre módulos, `DEC-001`) | `DIR-FE-028` |
 
-Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interfaces `I*Repository`, factory por módulo, policies em `application/`) continua valendo para o legado até a migração, como descrita nas próprias regras abaixo.
+Além destas, a estrutura de `modules/operations/{models,application,infra,ui}` (interfaces `I*Repository`, factory por módulo, policies em `application/`) continua valendo para ele até o redesenho, como descrita nas próprias regras abaixo.
 
 ## [DIR-ARQ-003] Erro de domínio (`policies/`, `Result` e UoW)
 
-- **Escopo:** `modules/*/application/use-cases/`, `modules/*/application/policies/`
+- **Escopo:** `modules/operations/application/use-cases/`, `modules/operations/application/policies/`
 - **Invariante:** Policies de domínio (`application/policies/`) validam invariantes lançando `*DomainError` (funcionando dentro ou fora de transação); use cases nunca deixam `*DomainError` escapar (convertem para `failure(err.message)` no `catch`), usam `return failure(msg)` para validações locais fora de transação e nunca retornam `failure(...)` dentro de `uow.run`.
 - **Gatilho (WHEN):** Ao implementar regras de negócio em policies ou tratar erros de domínio em use cases, com ou sem UoW.
 - **Ação obrigatória (THEN):** Lançar `*DomainError` em policies e dentro de `uow.run` (garantindo rollback no Prisma), usar `return failure("...")` em validações locais do use case fora de transação, e capturar `*DomainError` no `catch` do use case devolvendo `failure(err.message)`.
@@ -27,12 +27,12 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Por quê:** Garante rollback seguro no Prisma `$transaction` e permite reutilizar policies de domínio dentro e fora de UoW sem quebrar o contrato `Result<T>` dos use cases.
 - **Legado que viola:** Nenhum conhecido — ver a seção `DIR-ARQ-003` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** teste — Specs de use cases com UoW (conversão de `*DomainError` e rollback). Estado: parcial (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Status:** confirmada; vale só para `modules/operations` (22/12/2026, `DEC-023`)
 - **Origem:** Auditoria completa dos módulos (B07)
 
 ## [DIR-ARQ-004] Mensagem genérica para erros inesperados
 
-- **Escopo:** `modules/*/application/use-cases/`
+- **Escopo:** `modules/operations/application/use-cases/`
 - **Invariante:** Erros inesperados capturados no `catch` de qualquer use case (leitura ou escrita) são registrados no servidor com `console.error` e retornam sempre uma mensagem genérica ao cliente, nunca `error.message`.
 - **Gatilho (WHEN):** Ao implementar ou revisar o bloco `catch` de qualquer use case.
 - **Ação obrigatória (THEN):** Logar o erro detalhado com `console.error("[NomeUseCase] ...", err)` e retornar `failure("Ocorreu um erro interno. Tente novamente mais tarde.")` (exceto quando o erro for um `*DomainError` tratado explicitamente).
@@ -40,13 +40,13 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Por quê:** Evita vazar detalhes internos de banco e infraestrutura para o usuário final mantendo o diagnóstico completo nos logs do servidor.
 - **Legado que viola:** nenhum conhecido — ver a seção `DIR-ARQ-004` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules + teste — `DIR-ARQ-004/failure-raw-error-message`. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Status:** confirmada; vale só para `modules/operations` (22/12/2026, `DEC-023`)
 - **Origem:** Auditoria completa dos módulos (B07)
 - **Implementa:** `DIR-UX-006`
 
 ## [DIR-ARQ-005] Log padronizado de falha de acesso e permissão
 
-- **Escopo:** `modules/*/application/use-cases/`
+- **Escopo:** `modules/operations/application/use-cases/`
 - **Invariante:** Todo use case que valida acesso ao espaço ou permissão registra falhas de acesso e permissão negada com `console.warn` no formato `` `[NomeUseCase] ... partyId=…, contextId=…` ``. _(Regime: código novo obrigatório, legado em catraca.)_
 - **Gatilho (WHEN):** Ao implementar ou revisar as guardas de acesso ao espaço e permissão em qualquer use case (leitura ou escrita).
 - **Ação obrigatória (THEN):** Registrar `console.warn` contendo `[NomeUseCase]`, `partyId` e `contextId` antes de retornar `failure(...)`.
@@ -54,13 +54,13 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Por quê:** Garante rastreabilidade uniforme de tentativas de acesso indevido entre contextos sem criar pontos cegos em leituras ou escritas.
 - **Legado que viola:** `operations` — ver a seção `DIR-ARQ-005` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules + revisão — `DIR-ARQ-005/access-denied-without-warn`; formato do log em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Status:** confirmada; vale só para `modules/operations` (22/12/2026, `DEC-023`)
 - **Origem:** Auditoria completa dos módulos (B08)
 - **Implementa:** `DIR-DOM-006`
 
 ## [DIR-ARQ-006] Retorno explícito em use cases
 
-- **Escopo:** `modules/*/application/use-cases/`
+- **Escopo:** `modules/operations/application/use-cases/`
 - **Invariante:** Todo método `execute` de use case declara explicitamente o tipo de retorno `Promise<Result<T>>`. _(Regime: código novo obrigatório, legado em catraca.)_
 - **Gatilho (WHEN):** Ao criar ou alterar qualquer use case em `application/use-cases/`.
 - **Ação obrigatória (THEN):** Declarar `: Promise<Result<T>>` na assinatura do método `execute`.
@@ -68,7 +68,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Por quê:** Trava o contrato público na fronteira do use case para que quebras de tipo apareçam localmente em vez de vazar para actions e UI.
 - **Legado que viola:** nenhum conhecido — ver a seção `DIR-ARQ-006` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules — `DIR-ARQ-006/use-case-implicit-return`. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Status:** confirmada; vale só para `modules/operations` (22/12/2026, `DEC-023`)
 - **Origem:** Auditoria completa dos módulos (B05)
 
 ## [DIR-ARQ-007] ~~Validação de filtros de listagem com `safeParse` na Server Action~~ — absorvida por `DIR-FE-008`
@@ -77,7 +77,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 
 ## [DIR-ARQ-008] Cobertura mínima de specs co-localizados (escopo enxuto)
 
-- **Escopo:** `modules/*/application/use-cases/`, `modules/*/application/services/`, `modules/*/infra/mappers/`
+- **Escopo:** `modules/operations/application/use-cases/`, `modules/operations/application/services/`, `modules/operations/infra/mappers/`
 - **Invariante:** Todo use case de escrita (mutação), serviço puro em `application/services/` e mapper com lógica de transformação/datas possui um `.spec.ts` co-localizado ao lado do arquivo testado. _(Regime: código novo obrigatório, legado em catraca — 12 módulos violam.)_
 - **Gatilho (WHEN):** Ao criar um novo use case de escrita, serviço de aplicação puro ou mapper com lógica.
 - **Ação obrigatória (THEN):** Criar o arquivo `.spec.ts` irmão na mesma pasta usando `node:test` e `node:assert/strict`.
@@ -85,12 +85,12 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Por quê:** Concentra o esforço de teste automatizado onde bugs causam corrupção de estado financeiro, sem travar a entrega com specs triviais.
 - **Legado que viola:** `operations` — ver a seção `DIR-ARQ-008` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Verificação:** check:rules — `DIR-ARQ-008/write-use-case-without-spec`, `DIR-ARQ-008/service-without-spec`; mappers com lógica em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Status:** confirmada; vale só para `modules/operations` (22/12/2026, `DEC-023`)
 - **Origem:** Auditoria completa dos módulos (B23)
 
 ## [DIR-ARQ-009] Isolamento de testes unitários e asserções obrigatórias em queries
 
-- **Escopo:** `modules/**/*.spec.ts`
+- **Escopo:** `modules/operations/**/*.spec.ts`
 - **Invariante:** Specs de `application/` (use cases e services) e mappers rodam isolados com fakes inline (`setup()`), sem importar Prisma; specs de `*.queries.ts` rodam contra banco de teste real com asserções obrigatórias.
 - **Gatilho (WHEN):** Ao escrever ou manter qualquer arquivo `.spec.ts` de módulo.
 - **Ação obrigatória (THEN):** Usar fakes inline via `setup()` em testes de `application/` e mappers; em `*.queries.spec.ts`, garantir dados mínimos (fixture/seed) ou falhar explicitamente caso o ambiente não tenha os dados necessários.
@@ -98,7 +98,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Por quê:** Mantém testes de domínio rápidos e determinísticos enquanto impede que testes de integração passem verde sem validar nada.
 - **Legado que viola:** nenhum.
 - **Verificação:** check:rules — `DIR-ARQ-009/prisma-in-unit-spec`, `DIR-ARQ-009/early-return-in-queries-spec`. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Status:** confirmada; vale só para `modules/operations` (22/12/2026, `DEC-023`)
 - **Origem:** Auditoria completa dos módulos (B24)
 
 ## [DIR-FE-001] Server Pages consomem Use Case via Factory, não Server Actions
@@ -113,12 +113,12 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules — `DIR-FE-001/page-imports-action`. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Status:** confirmada; vale só para `modules/operations` (22/12/2026, `DEC-023`)
 - **Origem:** matriz UI, U01
 
 ## [DIR-FE-006] Estrutura de views com AdaptiveConfig e lógica comum em hooks/
 
-- **Escopo:** `modules/<modulo>/ui/views/**` e `modules/<modulo>/ui/components/**`.
+- **Escopo:** `modules/operations/ui/views/**` e `modules/operations/ui/components/**`.
 - **Invariante:** Toda pasta em `views/` é uma view adaptativa com `AdaptiveConfig` (`{hook, View}`), e lógica compartilhada entre desktop e mobile vive em `hooks/` (nunca em `shared.ts`); peças controladas apenas por prop ficam em `components/`.
 - **Gatilho (WHEN):** Ao criar ou organizar views adaptativas, hooks de viewport ou diálogos auxiliares de um módulo.
 - **Ação obrigatória (THEN):** Estruturar toda pasta em `views/` com `index.ts`, `types.ts`, `desktop/`, `mobile/` e `AdaptiveConfig` (`hook.ts` na raiz quando o hook for único, ou `desktop/hook.ts` + `mobile/hook.ts` quando variar por viewport). Colocar lógica compartilhada entre viewports em `hooks/`. Mover dialogs ou componentes que apenas recebem contexto por prop (sem `AdaptiveConfig`) para `components/`.
@@ -127,13 +127,13 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Legado que viola:** nenhum conhecido — ver a seção `DIR-FE-006` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
-- **Verificação:** check:rules + revisão — `DIR-FE-006/views-shared-ts`; estrutura `desktop/`+`mobile/` em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Verificação:** check:rules + revisão — `DIR-FE-006/views-shared-ts`; estrutura `desktop/`+`mobile/` em revisão. Estado: histórica (mapa em `.agents/rules/verification.md`).
+- **Status:** histórica (22/12/2026): sem objeto depois da migração; texto e ID mantidos
 - **Origem:** matriz UI, U07, U08
 
 ## [DIR-FE-008] Pipeline único em Server Actions, sem try/catch local
 
-- **Escopo:** `modules/<modulo>/ui/actions/**`.
+- **Escopo:** `modules/operations/ui/actions/**`.
 - **Invariante:** Toda Server Action (leitura ou escrita) segue `getSession` → `safeParse` quando recebe entrada → Factory → `Promise<Result<T>>` (`DIR-ARQ-006`), sem `try/catch` local; chamar Factory de outro módulo só é permitido para domínios transversais com contrato explícito de escopo.
 - **Gatilho (WHEN):** Ao criar ou alterar qualquer Server Action de leitura ou escrita em `ui/actions/`.
 - **Ação obrigatória (THEN):** Validar sessão, validar parâmetros de entrada (filtros, paginação e payload) com `Schema.safeParse` usando schema Zod declarado em `models/` e devolver `failure(parsed.error.issues[0]?.message ?? "Filtros inválidos")` em caso de erro, invocar a Factory do módulo (ou de módulo transversal com contrato explícito, como `AgreementFactory` com `scope`) e declarar retorno explícito `Promise<Result<T>>` (`DIR-ARQ-006`). Deixar o encapsulamento de falhas e mensagens genéricas para a camada de aplicação (`DIR-ARQ-003` / `DIR-ARQ-004`).
@@ -144,7 +144,7 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-008/action-without-session`, `DIR-FE-008/action-try-catch`, `DIR-FE-008/action-parse`, `DIR-FE-008/action-error-message`. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Status:** confirmada; vale só para `modules/operations` (22/12/2026, `DEC-023`)
 - **Origem:** matriz UI, U11, U13; absorve `DIR-ARQ-007` (Auditoria B14)
 
 ## [DIR-FE-013] Globais agnósticos de domínio (sem @/modules nem vocabulário de entidade)
@@ -155,16 +155,16 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Ação obrigatória (THEN):** Manter `components/**` e `hooks/**` globais livres de imports `@/modules/**` e de nomes/textos padrão de entidades específicas, recebendo dados, rótulos e callbacks via props ou composição no nível de `app/`.
 - **Antipadrão (NEVER):** Importar `@/modules/**` dentro de `components/**` ou `hooks/**` globais; usar nomes ou defaults de domínio em globais (ex.: `walletName`, `entityName = "Carteira"`, `"Nova Operação"`).
 - **Por quê:** Evita dependências circulares entre infraestrutura global e módulos de domínio e impede vazamento de vocabulário de uma entidade para outras telas.
-- **Legado que viola:** `components` — ver a seção `DIR-FE-013` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** nenhum conhecido — ver a seção `DIR-FE-013` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-013/global-imports-module`; vocabulário de domínio em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Status:** confirmada; vale só para `modules/operations` (22/12/2026, `DEC-023`); vocabulário de domínio nos globais é `DIR-FE-031`
 - **Origem:** matriz UI, U17, U18
 
 ## [DIR-FE-014] Organização de menu-actions por superfície e montagem de contexto em hooks
 
-- **Escopo:** `modules/<modulo>/ui/menu-actions/**` e hooks das views consumidoras.
+- **Escopo:** `modules/operations/ui/menu-actions/**` e hooks das views consumidoras.
 - **Invariante:** Ações de menu são organizadas em `menu-actions/` com um arquivo por superfície (`overview.ts`, `list.ts`, `profile.ts` e arquivos extras apenas para sub-entidades reais, como `cycles.ts`) mais `types.ts`; o objeto de contexto com callbacks é montado no hook da view (`hook.ts` ou `hooks/`), nunca em `shared.ts`.
 - **Gatilho (WHEN):** Ao criar ou alterar ações de menu de contexto (listas, overview, perfil ou sub-entidades) de um módulo.
 - **Ação obrigatória (THEN):** Declarar cada superfície de menu em seu próprio arquivo dentro de `menu-actions/` e centralizar os tipos de contexto/callbacks em `types.ts`. Montar o contexto de ações dentro do hook da view (`DIR-FE-006`). Manter ações simétricas coerentes com o fluxo da superfície (ex.: `restore` presente quando a lista suporta restauração).
@@ -173,13 +173,13 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Legado que viola:** nenhum.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** baixa
-- **Verificação:** revisão — Organização de menu-actions. Estado: revisão (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada
+- **Verificação:** revisão — Organização de menu-actions. Estado: histórica (mapa em `.agents/rules/verification.md`).
+- **Status:** histórica (22/12/2026): sem objeto depois da migração; texto e ID mantidos
 - **Origem:** matriz UI, U19
 
 ## [DIR-FE-020] Fronteira entre módulos em ui/ via fachada pública ou composição em app/
 
-- **Escopo:** `modules/<modulo>/ui/**`.
+- **Escopo:** `modules/operations/ui/**`.
 - **Invariante:** Um módulo não faz imports profundos de arquivos internos de `ui/` de outro módulo de domínio; reutilização entre módulos ocorre apenas via fachada pública (`index.ts`) do módulo ou por composição na `app/**/page.tsx`.
 - **Decisão:** `DEC-001` (`.agents/backlog/decisions.md`): fachada pública em `modules/<modulo>/ui/index.ts`, importada como `@/modules/<modulo>/ui`.
 - **Gatilho (WHEN):** Ao precisar reutilizar componentes, hooks ou utilitários de outro módulo de domínio dentro de `modules/<modulo>/ui/**`.
@@ -189,6 +189,6 @@ Além destas, a estrutura de `modules/<m>/{models,application,infra,ui}` (interf
 - **Legado que viola:** `operations` — ver a seção `DIR-FE-020` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
-- **Verificação:** check:rules — `DIR-FE-020/deep-cross-module-ui`. Estado: catraca (mapa em `.agents/rules/verification.md`).
-- **Status:** ativa (decidida em `DEC-001`)
+- **Verificação:** check:rules — `DIR-FE-020/deep-cross-module-ui`. Estado: histórica (mapa em `.agents/rules/verification.md`).
+- **Status:** histórica (22/12/2026): sem objeto depois da migração; texto e ID mantidos (decidida em `DEC-001`)
 - **Origem:** matriz UI, U17, U18 (desmembrada da antiga DIR-FE-013)

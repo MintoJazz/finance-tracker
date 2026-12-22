@@ -12,7 +12,7 @@ Itens marcados **(bloqueia o piloto)** precisam estar prontos antes de começar 
 - [x] Fazer `check:rules` ler `.agents/rules/` recursivamente (`scripts/check-rules/index.ts`).
 - [x] Atualizar `AGENTS.md`.
 - [x] Remover os arquivos substituídos: `git rm .agents/rules/{db,domain,frontend,seeding,ux}.md .agents/backlog/{legacy-backend,legacy-frontend,tooling}.md`. Enquanto existirem, cada regra aparece duas vezes.
-- [ ] Atualizar os workflows `.agents/workflows/define-screen-contract.md` e `connect-mock-to-backend.md` para a estrutura nova (hoje descrevem `modules/<m>/infra/factories` e `make…().execute(input)`).
+- [x] Atualizar os workflows `.agents/workflows/define-screen-contract.md` e `connect-mock-to-backend.md` para a estrutura nova. _Feito em 22/12/2026 (`closing.md`)._
 - [ ] Sincronizar os documentos do Project no claude.ai ("Diretrizes - Frontend", "Diretrizes - Arquitetura", "Diretrizes - Banco de Dados") com a nova organização, ou substituí-los por um ponteiro para o repositório.
 
 ## 2. Bugs

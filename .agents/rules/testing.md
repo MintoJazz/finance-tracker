@@ -1,6 +1,6 @@
 # Diretrizes de Teste
 
-Nível: **testes automatizados** do código novo (`domain/**`, `features/**`). Os specs de `modules/**` seguem `DIR-ARQ-008` e `DIR-ARQ-009` (`legacy/modules.md`) até o módulo migrar, quando passam para estas regras.
+Nível: **testes automatizados** do código novo (`domain/**`, `features/**`). Os specs de `modules/operations/**` seguem `DIR-ARQ-008` e `DIR-ARQ-009` (`legacy/modules.md`) até o redesenho (`DEC-023`), quando passam para estas regras.
 
 ## [DIR-TEST-001] Specs co-localizados com Vitest, por camada
 

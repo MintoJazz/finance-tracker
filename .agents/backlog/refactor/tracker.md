@@ -13,9 +13,11 @@ Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir
 | 5 | [`agreements`](modules/agreements.md) | concluído | x | x | x | x | x | x | x | x |
 | — | [regra de baixa](settlement-rule.md) | concluída para parcelamentos; leituras ficam com `installments` (`DEC-024`) | | | | | | | | |
 | 6 | [`categories`](modules/categories.md) | concluído; tela desligada, migrado só o que outros módulos usam (`DEC-027`) | x | x | x | x | x | x | x | x |
-| 7 | [`recurrences`](modules/recurrences.md) | em validação (falta conferir as telas no navegador) | x | x | x | x | x | x | x | |
-| 8 | [`installments`](modules/installments.md) | em validação (telas por conferir à mão) | x | x | x | x | x | x | x | |
-| 9 | [`storage`](modules/storage.md) | em validação (avatar do cadastro por conferir à mão, precisa do MinIO) | x | x | x | x | x | x | x | |
-| 10 | [`space`](modules/space.md) | em validação (troca de espaço na sidebar por conferir à mão) | x | x | x | x | x | x | x | |
-| 11 | [`auth`](modules/auth.md) | em validação (login, cadastro com avatar e sidebar por conferir à mão) | x | x | x | x | x | x | x | |
+| 7 | [`recurrences`](modules/recurrences.md) | concluído (telas conferidas à mão em 22/12/2026) | x | x | x | x | x | x | x | x |
+| 8 | [`installments`](modules/installments.md) | concluído (telas conferidas à mão em 22/12/2026) | x | x | x | x | x | x | x | x |
+| 9 | [`storage`](modules/storage.md) | concluído (telas conferidas à mão em 22/12/2026) | x | x | x | x | x | x | x | x |
+| 10 | [`space`](modules/space.md) | concluído (telas conferidas à mão em 22/12/2026) | x | x | x | x | x | x | x | x |
+| 11 | [`auth`](modules/auth.md) | concluído (telas conferidas à mão em 22/12/2026) | x | x | x | x | x | x | x | x |
 | 12 | [`operations`](modules/operations.md) | fora da pipeline: trilha de redesenho em [`../operations/`](../operations/README.md) (`DEC-023`) | | | | | | | | |
+
+**Migração concluída em 22/12/2026.** Todos os módulos estão em `domain/` e `features/`; só `modules/operations` segue legado, congelado até o redesenho (`DEC-023`). Ajuste de regras e allowlist ao fim da migração: [`closing.md`](closing.md).

@@ -15,7 +15,7 @@ Nenhum exemplo resume o problema. O desenho tem de ser avaliado contra o conjunt
 3. A migração de outro módulo **não muda o que `operations` consome** (contratos, actions, queries) além do ajuste mecânico. Se precisar mudar, mantenha o contrato antigo vivo e registre na inbox.
 4. Uma peça de domínio que `operations` vai usar só é criada quando o dono já precisa dela por si, para outra tela. Se a única razão for `operations`, ela vai para a inbox.
 
-O que **pode** ser feito nos outros módulos, e ajuda o redesenho, está em "Preparação para `operations`" no checklist do checkpoint (`../refactor/plan.md`).
+Esta é a trilha ativa do projeto depois do fim da migração (22/12/2026). A regra de fronteira com o legado é a `DIR-ARQ-023`; as regras do módulo, `.agents/rules/legacy/modules.md`. O que ajudou o redesenho nos outros módulos está em "Preparação para `operations`" no checklist do checkpoint (`../refactor/plan.md`, histórico).
 
 ## Arquivos
 
