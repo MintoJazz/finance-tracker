@@ -1,10 +1,1 @@
-{
-  "DIR-DB-033/friendship-two-edges": {
-    "reason": "BUG-003: tabela FriendshipEdge sem migração (.agents/backlog/bugs.md).",
-    "skip": true
-  },
-  "DIR-DB-036/friendship-unique-pair": {
-    "reason": "BUG-003: tabela FriendshipEdge sem migração (.agents/backlog/bugs.md).",
-    "skip": true
-  }
-}
+{}

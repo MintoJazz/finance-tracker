@@ -17,7 +17,7 @@ Itens marcados **(bloqueia o piloto)** precisam estar prontos antes de começar 
 
 ## 2. Bugs
 
-- [ ] **BUG-003 (parado antes de aplicar, 22/12/2026: a migração reestrutura `Friendship`, ver `../bugs.md`):** `FriendshipEdge` declarado no schema sem migração (`../bugs.md`). Ao resolver, reativar as checagens `DIR-DB-033` e `DIR-DB-036` em `prisma/invariants/`.
+- [x] **BUG-003:** `FriendshipEdge` declarado no schema sem migração (`../bugs.md`). _22/12/2026: migração `20261222140000_friendship_edge`, sem conversão (banco só de teste); `DIR-DB-033` e `DIR-DB-036` reativadas._
 - [x] **BUG-004:** acesso ao espaço não confere a situação do membro (`../bugs.md`). Corrigido na regra nova de `domain/space/core` e no legado.
 - [x] **Divergência de saldo no perfil da carteira**: já não existia no código quando o piloto começou (as duas views liam `profile.amount`); na migração, o saldo passou a ser desenhado por um block único, `features/wallet-profile/blocks/wallet-profile-card.tsx`.
 
