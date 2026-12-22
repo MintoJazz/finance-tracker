@@ -3,12 +3,9 @@ import { ISpaceAccessProvider } from "@/modules/storage/application/interfaces/s
 import {
   RequestUploadInput,
   RequestUploadSchema,
-} from "@/modules/storage/models/attachment.schema";
-import {
-  MIME_TO_EXTENSION,
-  SessionContext,
-  UPLOAD_POLICIES,
-} from "@/modules/storage/application/policies/upload-policies";
+} from "@/domain/storage/models/attachment.schema";
+import { MIME_TO_EXTENSION, UPLOAD_POLICIES } from "@/domain/storage/core/upload-policies";
+import type { Session as SessionContext } from "@/types/session.types";
 import { IAttachmentRepository } from "@/modules/storage/application/interfaces/attachment-repository.interface";
 import { IFileStorage } from "@/modules/storage/application/interfaces/file-storage.interface";
 
@@ -76,7 +73,7 @@ export class RequestUploadUseCase {
 
       const attachmentId = crypto.randomUUID();
       const extension = MIME_TO_EXTENSION[mimeType];
-      const key = `${policy.keyPrefix(session, attachmentId)}/${attachmentId}.${extension}`;
+      const key = `${policy.keyPrefix(session)}/${attachmentId}.${extension}`;
 
       await this.attachmentRepository.createPending({
         id: attachmentId,

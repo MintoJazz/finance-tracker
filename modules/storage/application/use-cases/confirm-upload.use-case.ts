@@ -3,8 +3,8 @@ import {
   AttachmentStatus,
   ConfirmUploadInput,
   ConfirmUploadSchema,
-} from "@/modules/storage/models/attachment.schema";
-import { SessionContext } from "@/modules/storage/application/policies/upload-policies";
+} from "@/domain/storage/models/attachment.schema";
+import type { Session as SessionContext } from "@/types/session.types";
 import { IAttachmentRepository } from "@/modules/storage/application/interfaces/attachment-repository.interface";
 import { IFileStorage } from "@/modules/storage/application/interfaces/file-storage.interface";
 

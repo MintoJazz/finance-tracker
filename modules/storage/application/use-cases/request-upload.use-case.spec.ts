@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { failure, success } from "@/types/result.types";
-import type { Attachment } from "@/modules/storage/models/attachment.schema";
+import type { Attachment } from "@/domain/storage/models/attachment.schema";
 import type { CreatePendingAttachmentDTO } from "../interfaces/attachment-repository.interface";
 import { RequestUploadUseCase } from "./request-upload.use-case";
 

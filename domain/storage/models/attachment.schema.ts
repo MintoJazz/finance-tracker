@@ -32,3 +32,15 @@ export const AttachmentSchema = z.object({
   confirmedAt: z.coerce.date().nullable().optional(),
 });
 export type Attachment = z.infer<typeof AttachmentSchema>;
+
+/** Dados para registrar um anexo pendente; o `id` é opcional (o banco gera um quando falta). */
+export const CreatePendingAttachmentSchema = z.object({
+  id: z.string().uuid().optional(),
+  key: z.string(),
+  purpose: AttachmentPurposeSchema,
+  mimeType: z.string(),
+  size: z.number().int().nonnegative(),
+  ownerPartyId: z.number().int(),
+  contextId: z.number().int().nullable().optional(),
+});
+export type CreatePendingAttachment = z.infer<typeof CreatePendingAttachmentSchema>;

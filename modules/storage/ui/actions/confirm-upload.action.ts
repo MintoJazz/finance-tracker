@@ -4,7 +4,7 @@ import { SessionHandler } from "@/modules/auth/infra/handlers/session.handler";
 import { failure, Result } from "@/types/result.types";
 import {
   ConfirmUploadInput,
-} from "@/modules/storage/models/attachment.schema";
+} from "@/domain/storage/models/attachment.schema";
 import { ConfirmUploadResult } from "@/modules/storage/application/use-cases/confirm-upload.use-case";
 import { StorageFactory } from "@/modules/storage/infra/factories/storage.factory";
 

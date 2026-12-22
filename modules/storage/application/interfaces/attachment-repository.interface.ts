@@ -1,4 +1,4 @@
-import { Attachment, AttachmentPurpose } from "@/modules/storage/models/attachment.schema";
+import { Attachment, AttachmentPurpose } from "@/domain/storage/models/attachment.schema";
 
 export interface CreatePendingAttachmentDTO {
   id?: string;

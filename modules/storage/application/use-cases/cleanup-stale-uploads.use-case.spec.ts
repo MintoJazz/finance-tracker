@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { failure } from "@/types/result.types";
-import type { Attachment } from "@/modules/storage/models/attachment.schema";
+import type { Attachment } from "@/domain/storage/models/attachment.schema";
 import { CleanupStaleUploadsUseCase } from "./cleanup-stale-uploads.use-case";
 
 const stale = (id: string): Attachment => ({

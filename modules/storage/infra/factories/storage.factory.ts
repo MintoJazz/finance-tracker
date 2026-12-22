@@ -7,13 +7,11 @@ import { IFileStorage } from "@/modules/storage/application/interfaces/file-stor
 import { RequestUploadUseCase } from "@/modules/storage/application/use-cases/request-upload.use-case";
 import { ConfirmUploadUseCase } from "@/modules/storage/application/use-cases/confirm-upload.use-case";
 import { CleanupStaleUploadsUseCase } from "@/modules/storage/application/use-cases/cleanup-stale-uploads.use-case";
-import { S3FileStorage } from "../storage/s3-file-storage";
-import { PrismaAttachmentRepository } from "../repositories/attachment-prisma.repository";
+import { attachmentRepository, fileStorage } from "@/domain/storage/infra/instances";
 
 export class StorageFactory {
-  private static readonly attachmentRepository: IAttachmentRepository =
-    new PrismaAttachmentRepository();
-  private static readonly fileStorage: IFileStorage = new S3FileStorage();
+  private static readonly attachmentRepository: IAttachmentRepository = attachmentRepository;
+  private static readonly fileStorage: IFileStorage = fileStorage;
   private static readonly memberRepository: IContextMemberRepository =
     new PrismaContextMembersRepository();
   private static readonly spaceAccessProvider: ISpaceAccessProvider = new GetSpaceAccessUseCase(

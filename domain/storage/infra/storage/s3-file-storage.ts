@@ -6,13 +6,9 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import {
-  CreateUploadUrlParams,
-  IFileStorage,
-  StorageObjectMetadata,
-} from "@/modules/storage/application/interfaces/file-storage.interface";
+import type { CreateUploadUrlParams, StorageObjectMetadata } from "../../models/file-storage.schema";
 
-export class S3FileStorage implements IFileStorage {
+export class S3FileStorage {
   private readonly s3: S3Client;
   private readonly bucket: string;
 
@@ -37,12 +33,12 @@ export class S3FileStorage implements IFileStorage {
     });
   }
 
-  async createUploadUrl({
+  createUploadUrl = async ({
     key,
     mimeType,
     size,
     expiresInSec = 300,
-  }: CreateUploadUrlParams): Promise<string> {
+  }: CreateUploadUrlParams): Promise<string> => {
     const command = new PutObjectCommand({
       Bucket: this.bucket,
       Key: key,
@@ -53,9 +49,9 @@ export class S3FileStorage implements IFileStorage {
     return await getSignedUrl(this.s3, command, {
       expiresIn: expiresInSec,
     });
-  }
+  };
 
-  async head(key: string): Promise<StorageObjectMetadata | null> {
+  head = async (key: string): Promise<StorageObjectMetadata | null> => {
     try {
       const command = new HeadObjectCommand({
         Bucket: this.bucket,
@@ -82,12 +78,9 @@ export class S3FileStorage implements IFileStorage {
       }
       throw error;
     }
-  }
+  };
 
-  async createDownloadUrl(
-    key: string,
-    expiresInSec = 3600
-  ): Promise<string> {
+  createDownloadUrl = async (key: string, expiresInSec = 3600): Promise<string> => {
     const command = new GetObjectCommand({
       Bucket: this.bucket,
       Key: key,
@@ -96,14 +89,14 @@ export class S3FileStorage implements IFileStorage {
     return await getSignedUrl(this.s3, command, {
       expiresIn: expiresInSec,
     });
-  }
+  };
 
-  async delete(key: string): Promise<void> {
+  delete = async (key: string): Promise<void> => {
     const command = new DeleteObjectCommand({
       Bucket: this.bucket,
       Key: key,
     });
 
     await this.s3.send(command);
-  }
+  };
 }

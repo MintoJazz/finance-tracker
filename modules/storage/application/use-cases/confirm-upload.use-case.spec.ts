@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 import { failure } from "@/types/result.types";
-import type { Attachment } from "@/modules/storage/models/attachment.schema";
+import type { Attachment } from "@/domain/storage/models/attachment.schema";
 import { ConfirmUploadUseCase } from "./confirm-upload.use-case";
 
 const ID = "5b1c1b0e-6a0f-4c1e-9d1b-0a5d2f7c9a11";

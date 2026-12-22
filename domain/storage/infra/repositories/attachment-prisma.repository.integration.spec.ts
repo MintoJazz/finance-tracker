@@ -1,10 +1,8 @@
 /** Integração do repositório de anexos contra o banco semeado com `storage-fixtures` (DIR-TEST-003). */
 import { afterAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
-import { PrismaAttachmentRepository } from "@/modules/storage/infra/repositories/attachment-prisma.repository";
 import { STORAGE_FIXTURES as F } from "@/prisma/seed/presets/storage-fixtures.preset";
-
-const repository = new PrismaAttachmentRepository();
+import { attachmentRepository as repository } from "../instances";
 
 async function fixture(key: string) {
   const row = await prisma.attachment.findUnique({ where: { key } });
@@ -14,7 +12,7 @@ async function fixture(key: string) {
 
 afterAll(() => prisma.$disconnect());
 
-describe("PrismaAttachmentRepository", () => {
+describe("AttachmentPrismaRepository", () => {
   it("findById devolve o anexo com os campos do domínio, e null para id inexistente", async () => {
     const row = await fixture(F.confirmedAvatar.key);
 
