@@ -27,8 +27,7 @@
     "refs": [
       "modules/auth/application/use-cases/login.use-case.ts",
       "modules/auth/application/use-cases/singup.use-case.ts",
-      "modules/auth/application/use-cases/update-avatar.use-case.ts",
-      "modules/space/application/use-cases/switch-context.use-case.ts"
+      "modules/auth/application/use-cases/update-avatar.use-case.ts"
     ]
   },
   "DIR-ARQ-012/mock-import": {

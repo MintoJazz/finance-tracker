@@ -42,6 +42,8 @@ export class PrismaFinancialContextRepository implements IFinancialContextReposi
         role: "OWNER",
         status: "ACTIVE",
       },
+      // O mais antigo é o padrão: sem ordem, quem tem dois espaços de dono cairia em um qualquer.
+      orderBy: { createdAt: "asc" },
       select: {
         contextId: true,
       },
