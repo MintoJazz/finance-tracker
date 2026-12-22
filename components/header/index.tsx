@@ -12,8 +12,8 @@ import { GlobalActionsDesktop } from "@/components/global-actions"
 
 export function AppHeader() {
   const pathname = usePathname()
-  const { labels } = useHeaderContext()
-  const trail = useMemo(() => buildTrail(pathname, labels), [pathname, labels])
+  const { routes, labels } = useHeaderContext()
+  const trail = useMemo(() => buildTrail(routes, pathname, labels), [routes, pathname, labels])
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 border-b border-border/40">
@@ -35,6 +35,6 @@ export function AppHeader() {
 }
 
 export { HeaderProvider, useBreadcrumbLabel } from "./context"
-export { routes, type RouteKey } from "./config"
-export { buildHref, routeHref } from "./utils"
+export { buildHref, defineRoutes } from "./utils"
+export type { RouteDefinition, RouteMap } from "./types"
 export { useCurrentTitle } from "./use-current-title"

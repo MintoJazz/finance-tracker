@@ -1,24 +1,27 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react"
-import { RouteKey } from "./config"
+import type { RouteMap } from "./types"
+
+type Labels = Partial<Record<string, string>>
 
 const HeaderContext = createContext<{
-  labels: Partial<Record<RouteKey, string>>
-  setLabel: (key: RouteKey, value: string | undefined) => void
+  routes: RouteMap
+  labels: Labels
+  setLabel: (key: string, value: string | undefined) => void
 } | null>(null)
 
-export function HeaderProvider({ children }: { children: React.ReactNode }) {
-  const [labels, setLabels] = useState<Partial<Record<RouteKey, string>>>({})
+export function HeaderProvider({ routes, children }: { routes: RouteMap; children: React.ReactNode }) {
+  const [labels, setLabels] = useState<Labels>({})
 
-  const setLabel = useCallback((key: RouteKey, value: string | undefined) => {
+  const setLabel = useCallback((key: string, value: string | undefined) => {
     setLabels(prev => {
       if (prev[key] === value) return prev
       return { ...prev, [key]: value }
     })
   }, [])
 
-  const value = useMemo(() => ({ labels, setLabel }), [labels, setLabel])
+  const value = useMemo(() => ({ routes, labels, setLabel }), [routes, labels, setLabel])
 
   return (
     <HeaderContext.Provider value={value}>
@@ -33,7 +36,7 @@ export function useHeaderContext() {
   return ctx
 }
 
-export function useBreadcrumbLabel(key: RouteKey, value: string | null | undefined) {
+export function useBreadcrumbLabel(key: string, value: string | null | undefined) {
   const ctx = useContext(HeaderContext)
   const setLabel = ctx?.setLabel
 

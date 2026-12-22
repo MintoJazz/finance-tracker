@@ -1,0 +1,38 @@
+import { defineRoutes } from "@/components/header"
+
+/**
+ * Rotas do cabeçalho (breadcrumb e título mobile), com os rótulos de cada tela.
+ * O vocabulário de domínio mora aqui, em `app/`, e o cabeçalho global só recebe o mapa (`DIR-FE-031`).
+ * `label` vazio mostra o esqueleto até o hook do perfil informar o nome (`useBreadcrumbLabel`).
+ */
+export const headerRoutes = defineRoutes({
+  wallets: { pattern: "/wallets", label: "Carteiras" },
+  walletsArchived: { pattern: "/wallets/archived", label: "Carteiras arquivadas", parent: "wallets" },
+  walletCreate: { pattern: "/wallets/create", label: "Nova carteira", parent: "wallets" },
+  walletProfile: { pattern: "/wallets/[id]", label: "", parent: "wallets" },
+  walletEdit: { pattern: "/wallets/[id]/edit", label: "Editar", parent: "walletProfile" },
+
+  cards: { pattern: "/cards", label: "Cartões" },
+  cardsArchived: { pattern: "/cards/archived", label: "Cartões arquivados", parent: "cards" },
+  cardCreate: { pattern: "/cards/create", label: "Novo cartão", parent: "cards" },
+  cardProfile: { pattern: "/cards/[id]", label: "", parent: "cards" },
+  cardEdit: { pattern: "/cards/[id]/edit", label: "Editar", parent: "cardProfile" },
+
+  recurrences: { pattern: "/recurrences", label: "Recorrências" },
+  recurrenceCreate: { pattern: "/recurrences/create", label: "Nova recorrência", parent: "recurrences" },
+  recurrenceArchived: { pattern: "/recurrences/archived", label: "Recorrências Arquivadas", parent: "recurrences" },
+  recurrenceProfile: { pattern: "/recurrences/[id]", label: "", parent: "recurrences" },
+
+  installments: { pattern: "/installments", label: "Parcelamentos" },
+  installmentCreate: { pattern: "/installments/create", label: "Novo parcelamento", parent: "installments" },
+  installmentProfile: { pattern: "/installments/[id]", label: "", parent: "installments" },
+  installmentEdit: { pattern: "/installments/[id]/edit", label: "Editar nome", parent: "installments" },
+  installmentChangeCategory: { pattern: "/installments/[id]/change-category", label: "Trocar categoria", parent: "installments" },
+  installmentAdjustValues: { pattern: "/installments/[id]/adjust-values", label: "Ajustar valores e parcelas", parent: "installments" },
+  installmentAdjustDeadlines: { pattern: "/installments/[id]/adjust-deadlines", label: "Ajustar prazos", parent: "installments" },
+  installmentChangeCard: { pattern: "/installments/[id]/change-card", label: "Trocar cartão", parent: "installments" },
+
+  operations: { pattern: "/operations", label: "Operações" },
+  operationNew: { pattern: "/operations/new", label: "Nova Operação", parent: "operations" },
+  operationsPlayground: { pattern: "/operations/playground", label: "Playground de Operações", parent: "operations" },
+})

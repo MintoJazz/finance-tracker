@@ -1,18 +1,12 @@
-export type ExtractParams<P extends string> =
-  P extends `${string}[${infer Param}]${infer Rest}`
-    ? Param | ExtractParams<Rest>
-    : never
-
-export type RouteParams<P extends string> =
-  [ExtractParams<P>] extends [never]
-    ? Record<string, never>
-    : Record<ExtractParams<P>, string | number>
-
 export interface RouteDefinition<TKey extends string = string> {
   pattern: string
-  label: string | ((params: Record<string, string>) => string)
+  /** Texto fixo do item; vazio mostra o esqueleto até `useBreadcrumbLabel` informar o nome. */
+  label: string
   parent?: TKey
 }
+
+/** Rotas do cabeçalho, declaradas por quem é dono delas (hoje `app/`). Só dados serializáveis. */
+export type RouteMap = Record<string, RouteDefinition>
 
 export interface Crumb {
   key: string

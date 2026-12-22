@@ -12,6 +12,7 @@ import { getUserContext } from "@/features/user-sidebar/factory"
 import type { UserContextData } from "@/features/user-sidebar/schemas/user-context.schema"
 import { UserSidebar } from "@/features/user-sidebar/view"
 import { getSession } from "@/lib/server/session"
+import { headerRoutes } from "./header-routes"
 import { OPERATION_GLOBAL_ACTIONS } from "@/modules/operations/ui/global-actions"
 
 export default async function PrivateLayout({
@@ -37,7 +38,7 @@ export default async function PrivateLayout({
     <SidebarProvider>
       <UserSidebar userContext={userContext} />
       <SidebarInset>
-        <HeaderProvider>
+        <HeaderProvider routes={headerRoutes}>
           <GlobalActionsProvider defaultActions={OPERATION_GLOBAL_ACTIONS}>
             <AppHeader />
             <div className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
