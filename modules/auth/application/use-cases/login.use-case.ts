@@ -20,9 +20,9 @@ export class LoginUseCase {
         try {
             const auth = await this.authRepo.findByEmail(data.email);
             if (!auth) return failure("E-mail ou senha inválidos.");
-            const { partyId, email, password } = auth;
+            const { partyId, email, passwordHash } = auth;
 
-            const senhaValida = await this.hasher.compare(data.password, password);
+            const senhaValida = await this.hasher.compare(data.password, passwordHash);
             if (!senhaValida) return failure("E-mail ou senha inválidos.");
 
             await this.authRepo.updateLastLoginAt(partyId, new Date());

@@ -1,5 +1,6 @@
 import { failure, success, Result } from "@/types/result.types";
-import { Profile } from "@/modules/auth/models/profile.schema";
+import type { Profile } from "@/domain/auth/models/profile.schema";
+import { resolveAvatarSource } from "@/domain/auth/core/avatar-url";
 import { IPartyRepository } from "@/modules/auth/application/interfaces/party-repository.interface";
 
 export interface DownloadUrlProvider {
@@ -28,18 +29,12 @@ export class GetProfileUseCase {
       }
 
       let avatarUrl = profile.avatarUrl;
-      if (avatarUrl && this.fileStorage) {
-        const isFullUrl =
-          avatarUrl.startsWith("http://") ||
-          avatarUrl.startsWith("https://") ||
-          avatarUrl.startsWith("/");
-        if (!isFullUrl) {
-          try {
-            avatarUrl = await this.fileStorage.createDownloadUrl(avatarUrl, 86400);
-          } catch (storageError) {
-            console.error("[GetProfileUseCase] Falha ao gerar URL de download do avatar:", storageError);
-            avatarUrl = null;
-          }
+      if (avatarUrl && this.fileStorage && resolveAvatarSource(avatarUrl) === "key") {
+        try {
+          avatarUrl = await this.fileStorage.createDownloadUrl(avatarUrl, 86400);
+        } catch (storageError) {
+          console.error("[GetProfileUseCase] Falha ao gerar URL de download do avatar:", storageError);
+          avatarUrl = null;
         }
       }
 

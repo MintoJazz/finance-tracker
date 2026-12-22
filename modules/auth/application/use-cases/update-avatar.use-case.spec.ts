@@ -11,7 +11,6 @@ function setup(found: Attachment | null, options: { withStorage?: boolean; stora
   const signed: Array<[string, number | undefined]> = [];
   const useCase = new UpdateAvatarUseCase(
     {
-      findById: async () => null,
       findProfileById: async () => null,
       findByDocumentNumber: async () => null,
       create: async () => ({}) as never,

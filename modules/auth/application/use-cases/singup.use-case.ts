@@ -1,4 +1,6 @@
 import { Prisma } from "@/prisma/generated/prisma/client";
+import { DomainError } from "@/lib/domain-error";
+import { toCivilString } from "@/lib/civil-date";
 import { failure, Result, success } from "@/types/result.types";
 import { SignupFormType, SignupSchema } from "@/modules/auth/models/signup.schema";
 import { IAuthRepository } from "@/modules/auth/application/interfaces/auth-repository.interface";
@@ -59,7 +61,7 @@ export class SignupUseCase {
         const party = await partyRepo.create({
           name: data.name,
           documentNumber: data.documentNumber,
-          birthDate: data.birthDate,
+          birthDate: data.birthDate ? toCivilString(data.birthDate) : null,
           phone: data.phone,
         });
 
@@ -84,6 +86,8 @@ export class SignupUseCase {
 
       return success(result);
     } catch (error) {
+      if (error instanceof DomainError) return failure(error.message);
+
       // 4. Captura de race conditions / erros de chave única no banco
       if (
         error instanceof Prisma.PrismaClientKnownRequestError &&

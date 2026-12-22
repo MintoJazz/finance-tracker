@@ -1,5 +1,5 @@
 import { failure, success, type Result } from "@/types/result.types";
-import type { Profile } from "@/modules/auth/models/profile.schema";
+import type { Profile } from "@/domain/auth/models/profile.schema";
 import type { UserContextData } from "@/modules/auth/models/user-context.schema";
 import type { UserContextOption } from "@/domain/space/models/user-context-option.schema";
 

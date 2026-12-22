@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
 import { LoginUseCase } from "./login.use-case";
 
-const auth = { partyId: 7, email: "ana@teste.com", password: "hash" };
+const auth = { partyId: 7, email: "ana@teste.com", passwordHash: "hash" };
 
 function setup(
   options: {

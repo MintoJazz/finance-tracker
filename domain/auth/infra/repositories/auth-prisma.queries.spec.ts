@@ -1,9 +1,9 @@
 /** Integração dos repositórios de `auth` contra o banco semeado com `auth-fixtures` (DIR-TEST-003). */
 import { afterAll, describe, expect, it } from "vitest";
 import { spaceQueries } from "@/domain/space/infra/instances";
+import { bindAuthRepository, bindPartyRepository, authQueries, authRepository, partyQueries, partyRepository } from "../instances";
+import { DomainError } from "@/lib/domain-error";
 import { prisma } from "@/lib/server/prisma";
-import { PrismaAuthRepository } from "@/modules/auth/infra/repositories/auth-prisma.repository";
-import { PrismaPartyRepository } from "@/modules/auth/infra/repositories/party-prisma.repository";
 import {
   AUTH_FIXTURE_AVATARS as AVATARS,
   AUTH_FIXTURE_DEPENDENT as DEPENDENT,
@@ -12,8 +12,6 @@ import {
   AUTH_FIXTURE_USERS as USERS,
 } from "@/prisma/seed/presets/auth-fixtures.preset";
 
-const authRepo = new PrismaAuthRepository();
-const partyRepo = new PrismaPartyRepository();
 
 type Fixture = (typeof USERS)[keyof typeof USERS];
 
@@ -39,14 +37,14 @@ afterAll(() => prisma.$disconnect());
 
 describe("auth: findByEmail", () => {
   it("devolve a credencial do e-mail", async () => {
-    const found = await authRepo.findByEmail(USERS.login.email);
+    const found = await authQueries.findByEmail(USERS.login.email);
 
     expect(found).toMatchObject({ email: USERS.login.email, partyId: await partyId(USERS.login) });
-    expect(found?.password).toMatch(/^\$2[aby]\$/);
+    expect(found?.passwordHash).toMatch(/^\$2[aby]\$/);
   });
 
   it("devolve null para e-mail desconhecido", async () => {
-    expect(await authRepo.findByEmail("ninguem@teste.com")).toBeNull();
+    expect(await authQueries.findByEmail("ninguem@teste.com")).toBeNull();
   });
 });
 
@@ -55,7 +53,7 @@ describe("auth: updateLastLoginAt", () => {
     const id = await partyId(USERS.login);
     const at = new Date("2026-06-01T10:00:00Z");
 
-    await authRepo.updateLastLoginAt(id, at);
+    await authRepository.updateLastLoginAt(id, at);
 
     expect((await prisma.auth.findUniqueOrThrow({ where: { partyId: id } })).lastLoginAt).toEqual(at);
   });
@@ -63,7 +61,7 @@ describe("auth: updateLastLoginAt", () => {
 
 describe("party: findProfileById", () => {
   it("devolve nome, e-mail, iniciais e a chave do avatar", async () => {
-    const found = await partyRepo.findProfileById(await partyId(USERS.avatarKey));
+    const found = await partyQueries.findProfileById(await partyId(USERS.avatarKey));
 
     expect(found).toMatchObject({
       name: USERS.avatarKey.name,
@@ -74,61 +72,61 @@ describe("party: findProfileById", () => {
   });
 
   it("devolve avatar como URL completa, como caminho e sem avatar", async () => {
-    expect((await partyRepo.findProfileById(await partyId(USERS.avatarUrl)))?.avatarUrl).toBe(AVATARS.url);
-    expect((await partyRepo.findProfileById(await partyId(USERS.avatarPath)))?.avatarUrl).toBe(AVATARS.path);
-    expect((await partyRepo.findProfileById(await partyId(USERS.avatarNone)))?.avatarUrl).toBeNull();
+    expect((await partyQueries.findProfileById(await partyId(USERS.avatarUrl)))?.avatarUrl).toBe(AVATARS.url);
+    expect((await partyQueries.findProfileById(await partyId(USERS.avatarPath)))?.avatarUrl).toBe(AVATARS.path);
+    expect((await partyQueries.findProfileById(await partyId(USERS.avatarNone)))?.avatarUrl).toBeNull();
   });
 
   it("devolve e-mail vazio para pessoa sem credencial", async () => {
     const dependent = await prisma.party.findFirst({ where: { name: DEPENDENT.name } });
     if (!dependent) throw new Error("fixture do dependente não existe: rode npm run db:seed:reset");
 
-    expect(await partyRepo.findProfileById(dependent.id)).toMatchObject({ name: DEPENDENT.name, email: "" });
+    expect(await partyQueries.findProfileById(dependent.id)).toMatchObject({ name: DEPENDENT.name, email: "" });
   });
 
   it("devolve null para pessoa inexistente", async () => {
-    expect(await partyRepo.findProfileById(2_000_000_000)).toBeNull();
+    expect(await partyQueries.findProfileById(2_000_000_000)).toBeNull();
   });
 });
 
 describe("party: findByDocumentNumber", () => {
   it("encontra o CPF já usado e devolve null para um livre", async () => {
-    expect(await partyRepo.findByDocumentNumber(DOCUMENT.taken)).toMatchObject({ id: await partyId(USERS.login) });
-    expect(await partyRepo.findByDocumentNumber("11144477735")).toBeNull();
+    expect(await partyQueries.findByDocumentNumber(DOCUMENT.taken)).toMatchObject({ id: await partyId(USERS.login) });
+    expect(await partyQueries.findByDocumentNumber("11144477735")).toBeNull();
   });
 });
 
 describe("party e auth: create", () => {
   it("cria pessoa e credencial na mesma transação", async () => {
     await inRolledBackTx(async (tx) => {
-      const party = await new PrismaPartyRepository(tx).create({
+      const party = await bindPartyRepository(tx).create({
         name: "Fixture Cadastro Novo",
         documentNumber: "11144477735",
         phone: null,
         birthDate: null,
       });
-      const auth = await new PrismaAuthRepository(tx).create({
+      const auth = await bindAuthRepository(tx).create({
         partyId: party.id,
         email: "fixture-auth-cadastro-novo@teste.com",
         passwordHash: "hash",
       });
 
-      expect(party).toMatchObject({ name: "Fixture Cadastro Novo", documentNumber: "11144477735", avatarUrl: null });
-      expect(auth).toMatchObject({ partyId: party.id, email: "fixture-auth-cadastro-novo@teste.com", password: "hash" });
+      expect(party).toEqual({ id: expect.any(Number), name: "Fixture Cadastro Novo" });
+      expect(auth).toEqual({ partyId: party.id, email: "fixture-auth-cadastro-novo@teste.com" });
     });
 
-    expect(await partyRepo.findByDocumentNumber("11144477735")).toBeNull();
+    expect(await partyQueries.findByDocumentNumber("11144477735")).toBeNull();
   });
 
-  it("recusa CPF repetido com violação de unicidade, com o nome do índice (o adapter do Prisma 7 não preenche `target`)", async () => {
+  it("recusa CPF repetido com DomainError", async () => {
     await expect(
-      partyRepo.create({ name: "Duplicado", documentNumber: DOCUMENT.taken, phone: null, birthDate: null }),
-    ).rejects.toMatchObject({ code: "P2002", meta: { driverAdapterError: { cause: { constraint: { index: "Party_documentNumber_key" } } } } });
+      partyRepository.create({ name: "Duplicado", documentNumber: DOCUMENT.taken, phone: null, birthDate: null }),
+    ).rejects.toThrow(new DomainError("CPF já cadastrado"));
   });
 
-  it("recusa e-mail repetido com violação de unicidade no índice do e-mail", async () => {
+  it("recusa e-mail repetido com DomainError", async () => {
     await inRolledBackTx(async (tx) => {
-      const party = await new PrismaPartyRepository(tx).create({
+      const party = await bindPartyRepository(tx).create({
         name: "Outra Pessoa",
         documentNumber: "11144477735",
         phone: null,
@@ -136,8 +134,8 @@ describe("party e auth: create", () => {
       });
 
       await expect(
-        new PrismaAuthRepository(tx).create({ partyId: party.id, email: USERS.login.email, passwordHash: "hash" }),
-      ).rejects.toMatchObject({ code: "P2002", meta: { driverAdapterError: { cause: { constraint: { index: "Auth_email_key" } } } } });
+        bindAuthRepository(tx).create({ partyId: party.id, email: USERS.login.email, passwordHash: "hash" }),
+      ).rejects.toThrow(new DomainError("E-mail já cadastrado"));
     });
   });
 });
@@ -147,7 +145,7 @@ describe("party: updateAvatar", () => {
     await inRolledBackTx(async (tx) => {
       const id = await partyId(USERS.avatarNone);
 
-      await new PrismaPartyRepository(tx).updateAvatar(id, "fixtures/auth/novo.png");
+      await bindPartyRepository(tx).updateAvatar(id, "fixtures/auth/novo.png");
 
       expect((await tx.party.findUniqueOrThrow({ where: { id } })).avatarUrl).toBe("fixtures/auth/novo.png");
     });
@@ -177,5 +175,19 @@ describe("space (usado pelo login): espaço padrão e espaços ativos", () => {
 
     expect(await spaceQueries.findDefaultByParty(id)).toBeNull();
     expect(await spaceQueries.findActiveByParty(id)).toEqual([]);
+  });
+});
+
+describe("party: create com data de nascimento civil", () => {
+  it("grava o dia civil como meia-noite UTC", async () => {
+    await inRolledBackTx(async (tx) => {
+      const party = await bindPartyRepository(tx).create({
+        name: "Fixture Nascimento",
+        documentNumber: "11144477735",
+        birthDate: "1994-03-12",
+      });
+
+      expect((await tx.party.findUniqueOrThrow({ where: { id: party.id } })).birthDate).toEqual(new Date("1994-03-12T00:00:00Z"));
+    });
   });
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
-import type { Profile } from "@/modules/auth/models/profile.schema";
+import type { Profile } from "@/domain/auth/models/profile.schema";
 import { GetProfileUseCase } from "./get-profile.use-case";
 
 const profile = (avatarUrl: string | null): Profile => ({
@@ -15,7 +15,6 @@ function setup(found: Profile | null, options: { storageFails?: boolean; withSto
   const signed: Array<[string, number | undefined]> = [];
   const useCase = new GetProfileUseCase(
     {
-      findById: async () => null,
       findProfileById: async () => found,
       findByDocumentNumber: async () => null,
       create: async () => ({}) as never,

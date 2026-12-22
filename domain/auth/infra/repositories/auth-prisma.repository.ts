@@ -1,42 +1,23 @@
+import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import { Prisma, PrismaClient } from "@/prisma/generated/prisma/client";
-import { AuthMapper } from "../mappers/auth.mapper";
-import {
-  CreateAuthDTO,
-  IAuthRepository,
-} from "@/modules/auth/application/interfaces/auth-repository.interface";
-import { Auth } from "@/modules/auth/models/auth.schema";
+import type { CreateCredential } from "../../models/credential.schema";
+import { rethrowSignupConflict } from "../unique-violation";
 
-export class PrismaAuthRepository implements IAuthRepository {
-  constructor(
-    private readonly prismaClient: PrismaClient | Prisma.TransactionClient = prisma
-  ) { }
+export class AuthPrismaRepository {
+  constructor(private readonly db: DbClient = prisma) {}
 
-  async findByEmail(email: string): Promise<Auth | null> {
-    const raw = await this.prismaClient.auth.findUnique({
-      where: { email },
-    });
+  create = async (data: CreateCredential): Promise<{ partyId: number; email: string }> => {
+    try {
+      return await this.db.auth.create({
+        data: { partyId: data.partyId, email: data.email, password: data.passwordHash },
+        select: { partyId: true, email: true },
+      });
+    } catch (error) {
+      return rethrowSignupConflict(error);
+    }
+  };
 
-    if (!raw) return null;
-    return AuthMapper.toDomain(raw);
-  }
-
-  async create(data: CreateAuthDTO): Promise<Auth> {
-    const raw = await this.prismaClient.auth.create({
-      data: {
-        partyId: data.partyId,
-        email: data.email,
-        password: data.passwordHash,
-      },
-    });
-
-    return AuthMapper.toDomain(raw);
-  }
-
-  async updateLastLoginAt(partyId: number, date: Date): Promise<void> {
-    await this.prismaClient.auth.update({
-      where: { partyId },
-      data: { lastLoginAt: date },
-    });
-  }
+  updateLastLoginAt = async (partyId: number, date: Date): Promise<void> => {
+    await this.db.auth.update({ where: { partyId }, data: { lastLoginAt: date } });
+  };
 }

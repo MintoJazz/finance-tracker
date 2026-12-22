@@ -8,17 +8,15 @@ import { listUserSpaces } from "@/features/list-user-spaces/factory";
 import { LoginUseCase } from "@/modules/auth/application/use-cases/login.use-case";
 import { SignupUseCase } from "@/modules/auth/application/use-cases/singup.use-case";
 import { UpdateAvatarUseCase } from "@/modules/auth/application/use-cases/update-avatar.use-case";
-import { BcryptHasher } from "../cryptography/bcrypt-hasher";
-import { PrismaAuthRepository } from "../repositories/auth-prisma.repository";
-import { PrismaPartyRepository } from "../repositories/party-prisma.repository";
+import { authQueries, authRepository, comparePassword, hashPassword, partyQueries, partyRepository } from "@/domain/auth/infra/instances";
 import { PrismaSignupUnitOfWork } from "../uow/prisma-signup.uow";
 import { spaceQueries } from "@/domain/space/infra/instances";
 import { attachmentRepository, fileStorage } from "@/domain/storage/infra/instances";
 
 export class AuthFactory {
-  private static readonly passwordHasher: IPasswordHasher = new BcryptHasher();
-  private static readonly authRepository: IAuthRepository = new PrismaAuthRepository();
-  private static readonly partyRepository: IPartyRepository = new PrismaPartyRepository();
+  private static readonly passwordHasher: IPasswordHasher = { hash: hashPassword, compare: comparePassword };
+  private static readonly authRepository: IAuthRepository = { ...authQueries, ...authRepository };
+  private static readonly partyRepository: IPartyRepository = { ...partyQueries, ...partyRepository };
   private static readonly signupUow: ISignupUnitOfWork = new PrismaSignupUnitOfWork();
   private static readonly attachmentRepository = attachmentRepository;
   private static readonly fileStorage = fileStorage;

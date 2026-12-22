@@ -1,23 +1,18 @@
 import { z } from "zod";
+import { CivilDateSchema } from "@/lib/schemas/civil-date.schema";
 
-export const PartySchema = z.object({
-  id: z.number().int().positive(),
-  name: z.string().trim().min(2, "Nome deve ter pelo menos 2 caracteres"),
-  documentNumber: z.string().nullable(),
-  phone: z.string().nullable(),
-  avatarUrl: z.string().nullable(),
-  birthDate: z.date().nullable(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
-});
-
+/** Dados para criar a pessoa no cadastro. `birthDate` é data civil (`DIR-ARQ-002`). */
 export const CreatePartySchema = z.object({
   name: z.string().trim().min(2, "Nome deve ter pelo menos 2 caracteres"),
-  documentNumber: z.string().nullable(),
-  phone: z.string().nullable(),
-  avatarUrl: z.string().nullable().optional(),
-  birthDate: z.date().nullable(),
-})
+  documentNumber: z.string(),
+  phone: z.string().nullable().optional(),
+  birthDate: CivilDateSchema.nullable().optional(),
+});
 
-export type Party = z.infer<typeof PartySchema>;
-export type CreatePartyFormType = z.infer<typeof CreatePartySchema>;
+export type CreateParty = z.infer<typeof CreatePartySchema>;
+
+/** Identidade mínima devolvida por uma escrita ou por uma busca de existência. */
+export interface PartyRef {
+  id: number;
+  name: string;
+}

@@ -1,77 +1,30 @@
+import { civilToUtcDate } from "@/lib/civil-date";
+import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
-import { Prisma, PrismaClient } from "@/prisma/generated/prisma/client";
-import {
-  CreatePartyDTO,
-  IPartyRepository,
-} from "@/modules/auth/application/interfaces/party-repository.interface";
-import { Party } from "@/modules/auth/models/party.schema";
-import { Profile } from "@/modules/auth/models/profile.schema";
-import { getInitials } from "@/lib/avatar-utils";
-import { PartyMapper } from "../mappers/party.mapper";
+import type { CreateParty, PartyRef } from "../../models/party.schema";
+import { rethrowSignupConflict } from "../unique-violation";
 
-export class PrismaPartyRepository implements IPartyRepository {
-  constructor(
-    private readonly prismaClient: PrismaClient | Prisma.TransactionClient = prisma
-  ) { }
+export class PartyPrismaRepository {
+  constructor(private readonly db: DbClient = prisma) {}
 
-  async findById(id: number): Promise<Party | null> {
-    const raw = await this.prismaClient.party.findUnique({
-      where: { id },
-    });
-
-    if (!raw) return null;
-    return PartyMapper.toDomain(raw);
-  }
-
-  async findProfileById(id: number): Promise<Profile | null> {
-    const raw = await this.prismaClient.party.findUnique({
-      where: { id },
-      include: {
-        auth: {
-          select: {
-            email: true,
-          },
+  create = async (data: CreateParty): Promise<PartyRef> => {
+    try {
+      return await this.db.party.create({
+        data: {
+          name: data.name,
+          documentNumber: data.documentNumber,
+          // Data civil só vira Date na fronteira do Prisma (DIR-ARQ-002).
+          birthDate: data.birthDate ? civilToUtcDate(data.birthDate) : null,
+          phone: data.phone ?? null,
         },
-      },
-    });
+        select: { id: true, name: true },
+      });
+    } catch (error) {
+      return rethrowSignupConflict(error);
+    }
+  };
 
-    if (!raw) return null;
-
-    return {
-      id: raw.id,
-      name: raw.name,
-      email: raw.auth?.email ?? "",
-      avatarUrl: raw.avatarUrl,
-      initials: getInitials(raw.name),
-    };
-  }
-
-  async findByDocumentNumber(documentNumber: string): Promise<Party | null> {
-    const raw = await this.prismaClient.party.findUnique({
-      where: { documentNumber },
-    });
-
-    if (!raw) return null;
-    return PartyMapper.toDomain(raw);
-  }
-
-  async create(data: CreatePartyDTO): Promise<Party> {
-    const raw = await this.prismaClient.party.create({
-      data: {
-        name: data.name,
-        documentNumber: data.documentNumber,
-        birthDate: data.birthDate,
-        phone: data.phone,
-      },
-    });
-
-    return PartyMapper.toDomain(raw);
-  }
-
-  async updateAvatar(partyId: number, avatarUrl: string): Promise<void> {
-    await this.prismaClient.party.update({
-      where: { id: partyId },
-      data: { avatarUrl },
-    });
-  }
+  updateAvatar = async (partyId: number, avatarUrl: string): Promise<void> => {
+    await this.db.party.update({ where: { id: partyId }, data: { avatarUrl } });
+  };
 }

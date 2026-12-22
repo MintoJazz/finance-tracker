@@ -1,13 +1,14 @@
 import { z } from "zod";
 
-export const AuthSchema = z.object({
-    partyId: z.number().int().positive(),
-    email: z.string().trim().toLowerCase().email(),
-    password: z.string(),
-    emailVerifiedAt: z.date().nullable(),
-    lastLoginAt: z.date().nullable(),
-    createdAt: z.date(),
-    updatedAt: z.date(),
+/** Credencial de acesso: o que o login lê. O hash nunca sai do servidor. */
+export const CredentialSchema = z.object({
+  partyId: z.number().int().positive(),
+  email: z.string().trim().toLowerCase().email(),
+  passwordHash: z.string(),
 });
 
-export type Auth = z.infer<typeof AuthSchema>;
+export type Credential = z.infer<typeof CredentialSchema>;
+
+export const CreateCredentialSchema = CredentialSchema.pick({ partyId: true, email: true, passwordHash: true });
+
+export type CreateCredential = z.infer<typeof CreateCredentialSchema>;

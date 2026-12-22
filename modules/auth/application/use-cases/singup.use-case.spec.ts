@@ -35,7 +35,6 @@ function setup(options: { emailTaken?: boolean; documentTaken?: boolean; failInT
       updateLastLoginAt: async () => {},
     },
     {
-      findById: async () => null,
       findProfileById: async () => null,
       findByDocumentNumber: async () => (options.documentTaken ? ({ id: 1 } as never) : null),
       create: async () => ({ id: 1 }) as never,
@@ -47,7 +46,6 @@ function setup(options: { emailTaken?: boolean; documentTaken?: boolean; failInT
         if (options.failInTx) throw options.failInTx;
         return work({
           partyRepo: {
-            findById: async () => null,
             findProfileById: async () => null,
             findByDocumentNumber: async () => null,
             updateAvatar: async () => {},
