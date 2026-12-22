@@ -57,4 +57,4 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-FE-020 — Fronteira entre módulos em ui/ via fachada pública ou composição em app/
 
-- [ ] `signup-avatar-step.tsx` ← `storage`
+- [x] `signup-avatar-step.tsx` ← `storage` (fechado na migração de `storage`: o passo usa `useUpload` de `domain/storage/ui` com as actions de `features/upload-file`)

@@ -15,7 +15,7 @@ Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir
 | 6 | [`categories`](modules/categories.md) | concluído; tela desligada, migrado só o que outros módulos usam (`DEC-027`) | x | x | x | x | x | x | x | x |
 | 7 | [`recurrences`](modules/recurrences.md) | em validação (falta conferir as telas no navegador) | x | x | x | x | x | x | x | |
 | 8 | [`installments`](modules/installments.md) | em validação (telas por conferir à mão) | x | x | x | x | x | x | x | |
-| 9 | [`storage`](modules/storage.md) | em andamento | x | x | | | | | | |
+| 9 | [`storage`](modules/storage.md) | em validação (avatar do cadastro por conferir à mão, precisa do MinIO) | x | x | x | x | x | x | x | |
 | 10 | [`space`](modules/space.md) | parcial (fase 0) | | | | | | | | |
 | 11 | [`auth`](modules/auth.md) | parcial (fase 0) | | | | | | | | |
 | 12 | [`operations`](modules/operations.md) | fora da pipeline: trilha de redesenho em [`../operations/`](../operations/README.md) (`DEC-023`) | | | | | | | | |

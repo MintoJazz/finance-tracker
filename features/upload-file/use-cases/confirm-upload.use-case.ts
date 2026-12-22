@@ -1,5 +1,5 @@
 import { assertStoredObjectMatches, resolveConfirmation } from "@/domain/storage/core/attachment-rules";
-import type { Attachment, AttachmentStatus } from "@/domain/storage/models/attachment.schema";
+import type { Attachment, ConfirmUploadResult } from "@/domain/storage/models/attachment.schema";
 import type { StorageObjectMetadata } from "@/domain/storage/models/file-storage.schema";
 import { runSafely } from "@/lib/server/run-safely";
 import { failure, success, type Result } from "@/types/result.types";
@@ -10,8 +10,6 @@ export type ConfirmUploadDeps = {
     markConfirmed: (id: string) => Promise<Attachment>;
     head: (key: string) => Promise<StorageObjectMetadata | null>;
 };
-
-export type ConfirmUploadResult = { attachmentId: string; key: string; status: AttachmentStatus };
 
 export function makeConfirmUpload({ findById, markConfirmed, head }: ConfirmUploadDeps) {
     return (session: Session, attachmentId: string): Promise<Result<ConfirmUploadResult>> =>

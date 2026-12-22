@@ -1,7 +1,15 @@
 import { failure, Result, success } from "@/types/result.types";
-import { IAttachmentRepository } from "@/modules/storage/application/interfaces/attachment-repository.interface";
-import { IFileStorage } from "@/modules/storage/application/interfaces/file-storage.interface";
+import type { Attachment } from "@/domain/storage/models/attachment.schema";
 import { IPartyRepository } from "@/modules/auth/application/interfaces/party-repository.interface";
+
+/** O que este use case lê do storage (satisfeito por `domain/storage/infra/instances`). */
+export interface AttachmentReader {
+  findById(id: string): Promise<Attachment | null>;
+}
+
+export interface DownloadUrlProvider {
+  createDownloadUrl(key: string, expiresInSec?: number): Promise<string>;
+}
 
 export interface UpdateAvatarInput {
   partyId: number;
@@ -11,8 +19,8 @@ export interface UpdateAvatarInput {
 export class UpdateAvatarUseCase {
   constructor(
     private readonly partyRepository: IPartyRepository,
-    private readonly attachmentRepository: IAttachmentRepository,
-    private readonly fileStorage?: IFileStorage
+    private readonly attachmentRepository: AttachmentReader,
+    private readonly fileStorage?: DownloadUrlProvider
   ) {}
 
   async execute(input: UpdateAvatarInput): Promise<Result<{ avatarUrl: string }>> {

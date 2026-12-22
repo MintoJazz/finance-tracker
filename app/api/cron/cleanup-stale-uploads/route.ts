@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { StorageFactory } from "@/modules/storage/infra/factories/storage.factory";
+import { cleanupStaleUploads } from "@/features/cleanup-stale-uploads/factory";
 
 export async function POST(request: Request) {
   // Verificação opcional de chave de autorização do cron
@@ -10,8 +10,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const useCase = StorageFactory.makeCleanupStaleUploads();
-  const result = await useCase.execute();
+  const result = await cleanupStaleUploads();
 
   if (!result.success) {
     return NextResponse.json({ error: result.error }, { status: 500 });

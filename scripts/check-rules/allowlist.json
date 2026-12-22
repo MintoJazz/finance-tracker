@@ -92,12 +92,6 @@
     "reason": "legado conhecido",
     "refs": []
   },
-  "DIR-FE-020/deep-cross-module-ui": {
-    "reason": "legado conhecido",
-    "refs": [
-      "modules/auth/ui/components/signup-form/steps/signup-avatar-step.tsx"
-    ]
-  },
   "DIR-ARQ-023/new-code-imports-legacy": {
     "reason": "arestas temporárias de código novo para módulos ainda não migrados; cada uma some quando o módulo de destino migrar",
     "refs": [

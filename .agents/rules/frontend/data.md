@@ -41,7 +41,7 @@ Nível: **dados na UI**: filtros na URL, paginação, revalidação, `Result` no
 - **Ação obrigatória (THEN):** Verificar `result.success` diretamente: em sucesso, exibir toast de sucesso; em falha (`!result.success`), exibir toast de erro com `result.error`. No bloco `catch` (exceção inesperada de rede/runtime), registrar `console.error` e exibir toast genérico (`"Erro inesperado"`). Manter convenção uniforme de `priority` (ex.: `priority: "high"` em ações críticas/confirmações) entre fluxos equivalentes.
 - **Antipadrão (NEVER):** Converter `!result.success` em `throw new Error(result.error)` dentro de hooks ou handlers (ou exigir contrato `Promise<void>` que force o caller a lançar exceção); omitir `catch` com `console.error` + toast genérico; vazar `error.message` no `catch`; omitir `priority` padronizada em fluxos equivalentes.
 - **Por quê:** Mantém o Result Pattern íntegro de ponta a ponta (backend → action → cliente), evita que erros esperados de domínio caiam no `catch` como `"Erro inesperado"` e garante feedback visual uniforme.
-- **Legado que viola:** `auth`, `operations`, `storage` — ver a seção `DIR-FE-011` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** `auth`, `operations` — ver a seção `DIR-FE-011` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
 - **Verificação:** check:rules + revisão — `DIR-FE-011/throw-result-error`; `catch` e prioridade de toast em revisão. Estado: catraca (mapa em `.agents/rules/verification.md`).

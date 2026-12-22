@@ -17,7 +17,9 @@ import { Button } from "@/components/ui/button"
 import { toast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
 import { updateAvatarAction } from "@/modules/auth/ui/actions/update-avatar.action"
-import { useUpload } from "@/modules/storage/ui/hooks/use-upload"
+import { useUpload } from "@/domain/storage/ui/use-upload"
+import { confirmUploadAction } from "@/features/upload-file/actions/confirm-upload.action"
+import { requestUploadAction } from "@/features/upload-file/actions/request-upload.action"
 
 export interface SignupAvatarStepProps {
   onComplete?: () => void
@@ -28,7 +30,10 @@ const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"]
 
 export function SignupAvatarStep({ onComplete }: SignupAvatarStepProps) {
   const router = useRouter()
-  const { upload, isUploading } = useUpload()
+  const { upload, isUploading } = useUpload({
+    requestUpload: requestUploadAction,
+    confirmUpload: confirmUploadAction,
+  })
   const [file, setFile] = React.useState<File | undefined>(undefined)
   const [previewUrl, setPreviewUrl] = React.useState<string | null>(null)
   const [isDragging, setIsDragging] = React.useState(false)

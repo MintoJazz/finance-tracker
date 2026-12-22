@@ -44,3 +44,16 @@ export const CreatePendingAttachmentSchema = z.object({
   contextId: z.number().int().nullable().optional(),
 });
 export type CreatePendingAttachment = z.infer<typeof CreatePendingAttachmentSchema>;
+
+export const RequestUploadResultSchema = z.object({
+  attachmentId: z.string().uuid(),
+  uploadUrl: z.string(),
+});
+export type RequestUploadResult = z.infer<typeof RequestUploadResultSchema>;
+
+export const ConfirmUploadResultSchema = z.object({
+  attachmentId: z.string().uuid(),
+  key: z.string(),
+  status: AttachmentStatusSchema,
+});
+export type ConfirmUploadResult = z.infer<typeof ConfirmUploadResultSchema>;

@@ -1,7 +1,10 @@
 import { failure, success, Result } from "@/types/result.types";
-import { IFileStorage } from "@/modules/storage/application/interfaces/file-storage.interface";
 import { Profile } from "@/modules/auth/models/profile.schema";
 import { IPartyRepository } from "@/modules/auth/application/interfaces/party-repository.interface";
+
+export interface DownloadUrlProvider {
+  createDownloadUrl(key: string, expiresInSec?: number): Promise<string>;
+}
 
 export interface GetProfileDTO {
   partyId: number;
@@ -10,7 +13,7 @@ export interface GetProfileDTO {
 export class GetProfileUseCase {
   constructor(
     private readonly partyRepository: IPartyRepository,
-    private readonly fileStorage?: IFileStorage
+    private readonly fileStorage?: DownloadUrlProvider
   ) {}
 
   async execute({ partyId }: GetProfileDTO): Promise<Result<Profile>> {

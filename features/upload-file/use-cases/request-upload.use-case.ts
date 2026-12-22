@@ -1,5 +1,5 @@
 import { buildAttachmentKey, UPLOAD_POLICIES, validateUploadRequest } from "@/domain/storage/core/upload-policies";
-import type { CreatePendingAttachment, RequestUploadInput } from "@/domain/storage/models/attachment.schema";
+import type { CreatePendingAttachment, RequestUploadInput, RequestUploadResult } from "@/domain/storage/models/attachment.schema";
 import type { CreateUploadUrlParams } from "@/domain/storage/models/file-storage.schema";
 import type { SpacePermission } from "@/domain/space/models/space-access.schema";
 import { runSafely } from "@/lib/server/run-safely";
@@ -12,8 +12,6 @@ export type RequestUploadDeps = {
     createPending: (data: CreatePendingAttachment) => Promise<unknown>;
     createUploadUrl: (params: CreateUploadUrlParams) => Promise<string>;
 };
-
-export type RequestUploadResult = { attachmentId: string; uploadUrl: string };
 
 const UPLOAD_URL_EXPIRES_IN_SEC = 300;
 

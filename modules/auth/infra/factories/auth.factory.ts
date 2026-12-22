@@ -14,8 +14,6 @@ import { PrismaPartyRepository } from "../repositories/party-prisma.repository";
 import { PrismaSignupUnitOfWork } from "../uow/prisma-signup.uow";
 import { IFinancialContextRepository } from "@/modules/space/application/interfaces/financial-context-repository.interface";
 import { PrismaFinancialContextRepository } from "@/modules/space/infra/repositories/financial-context-prisma.repository";
-import { IAttachmentRepository } from "@/modules/storage/application/interfaces/attachment-repository.interface";
-import { IFileStorage } from "@/modules/storage/application/interfaces/file-storage.interface";
 import { attachmentRepository, fileStorage } from "@/domain/storage/infra/instances";
 
 export class AuthFactory {
@@ -25,8 +23,8 @@ export class AuthFactory {
   private static readonly contextRepository: IFinancialContextRepository =
     new PrismaFinancialContextRepository();
   private static readonly signupUow: ISignupUnitOfWork = new PrismaSignupUnitOfWork();
-  private static readonly attachmentRepository: IAttachmentRepository = attachmentRepository;
-  private static readonly fileStorage: IFileStorage = fileStorage;
+  private static readonly attachmentRepository = attachmentRepository;
+  private static readonly fileStorage = fileStorage;
 
   public static readonly makeGetProfile = () =>
     new GetProfileUseCase(this.partyRepository, this.fileStorage);

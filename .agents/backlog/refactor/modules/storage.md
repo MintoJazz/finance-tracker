@@ -1,6 +1,6 @@
 # Migração: `storage`
 
-- **Status:** em andamento (etapa 2 concluída)
+- **Status:** em validação (falta conferir o avatar do cadastro no navegador com MinIO)
 - **Ordem:** 9
 - **Depende de:** `space` e `auth` (legados, até o fim)
 
@@ -11,13 +11,13 @@
 ## Pipeline
 
 - [x] **1. Casos de seed e mapa.** Mapa aprovado em 22/12/2026, com as propostas das dúvidas 1 a 6. Desvio: o módulo de seed roda em `test` e `dev` (a integração usa o banco do `dev`, como os outros fixtures). Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
-- [x] **2. Rede de segurança.** Specs `node:test` dos 3 use cases, integração do repositório em `tests/integration/attachment-repository.integration.spec.ts`, seed `storage-fixtures`; bug de `ENTRY_RECEIPT` corrigido (`canManageBalances`). Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
-- [ ] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
-- [ ] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
-- [ ] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
-- [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **2. Rede de segurança.** Specs `node:test` dos 3 use cases, integração do repositório em `tests/integration/attachment-repository.integration.spec.ts` (movido para `domain/storage/infra/repositories/` na etapa 3), seed `storage-fixtures`; bug de `ENTRY_RECEIPT` corrigido (`canManageBalances`). Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
+- [x] **3. Domain.** `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
+- [x] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
+- [x] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
+- [x] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
+- [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [ ] **8. Validação.** Falta só a conferência manual (ver "Validação"). `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
 
@@ -25,19 +25,19 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-ARQ-005 — Log padronizado de falha de acesso e permissão
 
-- [ ] `request-upload` (sem `console.warn` na negação de permissão e sem `partyId`/`contextId`)
+- [x] `request-upload` (sem `console.warn` na negação de permissão e sem `partyId`/`contextId`)
 
 ### DIR-ARQ-008 — Cobertura mínima de specs co-localizados (escopo enxuto)
 
-- [ ] faltam specs co-localizados (use cases de escrita, serviços puros, mappers com lógica)
+- [x] faltam specs co-localizados (use cases de escrita, serviços puros, mappers com lógica)
 
 ### DIR-FE-008 — Pipeline único em Server Actions, sem try/catch local
 
-- [ ] `confirm-upload.action.ts` e `request-upload.action.ts` sem `safeParse`
+- [x] `confirm-upload.action.ts` e `request-upload.action.ts` sem `safeParse`
 
 ### DIR-FE-011 — Preservação do Result Pattern no cliente e consistência de toasts
 
-- [ ] `catch` sem `console.error` ou vazando `error.message` em `storage/ui/hooks/use-upload.ts`
+- [x] `catch` sem `console.error` ou vazando `error.message` em `storage/ui/hooks/use-upload.ts`
 
 ## Mapa de destino
 
@@ -230,3 +230,45 @@ Allowlist: sai a entrada `DIR-ARQ-008/write-use-case-without-spec` dos 3 use cas
 5. **Seed no `dev`:** só `test` (proposta), ou também um avatar de teste no `dev`?
 6. **Uma feature `upload-file` ou duas (`request-upload` e `confirm-upload`)?**
    - **Proposta:** uma, porque a regra "uma pasta por operação" vale e as duas actions só têm sentido juntas (o `confirm` depende do `request`). Se você preferir uma pasta por action, a divisão é mecânica.
+
+## Execução (22/12/2026)
+
+### Desvios do mapa aprovado
+
+- **Seed em `test` e `dev`** (o mapa dizia só `test`): a integração roda no banco do `dev`, como os outros módulos de fixtures.
+- **Dúvidas 1 a 6:** seguidas como propostas (hook em `domain/storage/ui/use-upload.ts` recebendo as actions; `ENTRY_RECEIPT` exige `canManageBalances`; `lib/server/run-safely.ts`; `cleanup.ts` apagado; uma feature `upload-file`).
+- **`runWithSpaceAccess` agora usa `runSafely`** (mesmo comportamento; `run-with-space-access.spec.ts` continua verde).
+- **Ordem da negação em comprovante:** a validação de tipo e tamanho passou para dentro do trabalho, depois da checagem de acesso. Antes era antes. Só muda qual mensagem vem primeiro quando os dois falham.
+- **Tipos de resultado** (`RequestUploadResult`, `ConfirmUploadResult`) viraram schemas em `domain/storage/models`, porque a action só pode importar a `factory.ts` da aplicação (`DIR-TRP-001`).
+- **Sem `schemas/` em `upload-file`:** as actions usam `RequestUploadSchema` e `ConfirmUploadSchema` do domain.
+- **Log perdido:** o `console.warn` de tentativa de confirmar anexo de outro party sumiu (`check:rules` proíbe `console.warn` manual em use case). A negação segue devolvendo "Sem permissão para confirmar este anexo". Se quiser o log, o lugar é um helper de acesso por dono.
+- **Ramo morto removido:** "Contexto financeiro não especificado" (a `Session` sempre tem `contextId`).
+- **`DownloadUrlProvider` e `AttachmentReader`** são tipos locais em `modules/auth` (ajuste mecânico, as interfaces de storage foram apagadas).
+
+### Dívida e allowlist
+
+- Saíram da allowlist: 3 entradas de `DIR-ARQ-008/write-use-case-without-spec` (storage) e `DIR-FE-020/deep-cross-module-ui` (`signup-avatar-step.tsx`).
+- `storage` saiu de "Legado que viola" de `DIR-ARQ-005`, `DIR-ARQ-008`, `DIR-FE-008` e `DIR-FE-011`.
+- Nenhuma aresta temporária ficou na allowlist por causa de `storage`.
+
+### Bug corrigido
+
+- `ENTRY_RECEIPT` exigia `canEditEntries`, que o acesso ao espaço não devolve; todo pedido de comprovante era negado. Agora exige `canManageBalances`, com spec em `request-upload.use-case.spec.ts`.
+
+## Validação
+
+- `npm run typecheck`, `npm run check:rules`: verdes.
+- `npm test`: 219 (legado) + 568 (Vitest) verdes. `npm run test:integration`: 146 verdes, incluindo o repositório de anexos com as fixtures.
+- `npm run db:seed:reset`, `check:seed`, `check:db`: verdes.
+- `npm run build`: ok.
+- `npm run lint`: 130 problemas antes e depois (nenhum novo; os arquivos tocados passam, exceto o `setState` em efeito de `signup-avatar-step.tsx`, que já existia).
+- **Não conferido à mão:** o único fluxo com UI é o avatar do cadastro (`/signup`, passo 2), que precisa do MinIO (`npm run minio:up`) em `localhost:9000`; ele não estava no ar nesta sessão. A rota `/api/cron/cleanup-stale-uploads` também não foi chamada. Conferir: enviar PNG/JPG/WebP até 5 MB (sucesso e foto no perfil), arquivo grande ou de outro tipo (mensagem de erro), pular o passo.
+
+### Árvore final de UI
+
+Não há árvore de tela (sem `view/`, blocks ou components). A UI do módulo é uma peça só:
+
+```
+domain/storage/ui/use-upload.ts      hook que recebe requestUpload e confirmUpload por parâmetro
+modules/auth/.../signup-avatar-step  consumidor (legado): passa as actions de features/upload-file/actions
+```
