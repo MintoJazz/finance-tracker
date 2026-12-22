@@ -6,6 +6,7 @@ import type {
     InstallmentRecord,
 } from "@/domain/installments/models/installment-records";
 import type { InstallmentCardRecord } from "@/domain/installments/models/installment-records";
+import { civilToLocalNoon } from "@/lib/civil-date";
 import { makeAdjustInstallmentValues } from "./adjust-installment-values.use-case";
 
 const session = { contextId: 10, partyId: 7 };
@@ -113,6 +114,16 @@ const sampleInvoiceParcels: InstallmentParcelStatusRecord[] = [
         amount: 10000,
         isPaid: false,
         isConsolidated: false,
+    },
+];
+
+/** Livro de valores vazio: a cauda aberta inteira vira um lançamento na data da primeira parcela aberta. */
+const AMOUNT_ENTRIES_AFTER_RAISE = [
+    {
+        agreementId: 5,
+        delta: 12000,
+        effectiveAt: civilToLocalNoon("2026-02-15"),
+        reason: "Ajuste de valores e parcelas",
     },
 ];
 
@@ -270,6 +281,111 @@ describe("AdjustInstallmentValues", () => {
         ]);
         assert.equal(dto.newEndsAt, "2026-01-15");
         assert.deepEqual(dto.amountEntries, []);
+    });
+
+    it("redução parcial mantém as primeiras abertas, cancela as últimas e recua endsAt", async () => {
+        const captured: Captured[] = [];
+        const useCase = makeUseCase({
+            existing: activeInstallment,
+            card: activeCard,
+            parcels: sampleInvoiceParcels,
+            onAdjustValues: (dto) => captured.push(dto),
+        });
+
+        const result = await useCase.execute({
+            session,
+            id: 5,
+            data: { totalInstallments: 3, editMode: "INSTALLMENT_AMOUNT", installmentAmount: 10000, totalAmount: 30000 },
+        });
+
+        assert.equal(result.success, true);
+        if (result.success) {
+            assert.deepEqual(result.data, {
+                id: 5,
+                totalInstallments: 3,
+                totalAmount: 30000,
+                updatedCount: 0,
+                addedCount: 0,
+                cancelledCount: 1,
+            });
+        }
+        const dto = captured[0];
+        assert.deepEqual(dto.updates, []);
+        assert.deepEqual(dto.additions, []);
+        assert.deepEqual(dto.cancellations, [{ accrualEntryId: 40, transferEntryId: 41 }]);
+        assert.equal(dto.newEndsAt, "2026-03-15");
+        assert.equal(dto.cardId, 99);
+    });
+
+    it("aumento de parcelas com valor novo atualiza as abertas, acrescenta mensais e numera em ordem cronológica", async () => {
+        const captured: Captured[] = [];
+        const useCase = makeUseCase({
+            existing: activeInstallment,
+            card: activeCard,
+            parcels: sampleInvoiceParcels,
+            onAdjustValues: (dto) => captured.push(dto),
+        });
+
+        const result = await useCase.execute({
+            session,
+            id: 5,
+            data: { totalInstallments: 6, editMode: "INSTALLMENT_AMOUNT", installmentAmount: 12000, totalAmount: 70000 },
+        });
+
+        assert.equal(result.success, true);
+        if (result.success) {
+            assert.deepEqual(result.data, {
+                id: 5,
+                totalInstallments: 6,
+                totalAmount: 70000,
+                updatedCount: 3,
+                addedCount: 2,
+                cancelledCount: 0,
+            });
+        }
+        const dto = captured[0];
+        assert.deepEqual(
+            dto.updates.map((u) => [u.accrualEntryId, u.newAmount, u.description]),
+            [
+                [20, 12000, "Notebook (2/6)"],
+                [30, 12000, "Notebook (3/6)"],
+                [40, 12000, "Notebook (4/6)"],
+            ],
+        );
+        assert.deepEqual(dto.additions, [
+            { date: "2026-05-15", amount: 12000, description: "Notebook (5/6)" },
+            { date: "2026-06-15", amount: 12000, description: "Notebook (6/6)" },
+        ]);
+        assert.equal(dto.newEndsAt, "2026-06-15");
+        assert.deepEqual(dto.amountEntries, AMOUNT_ENTRIES_AFTER_RAISE);
+    });
+
+    it("exige a subcategoria para acrescentar parcelas", async () => {
+        const result = await makeUseCase({
+            existing: { ...activeInstallment, parentId: null },
+            card: activeCard,
+            parcels: sampleInvoiceParcels,
+        }).execute({
+            session,
+            id: 5,
+            data: { totalInstallments: 6, editMode: "INSTALLMENT_AMOUNT", installmentAmount: 10000, totalAmount: 60000 },
+        });
+        assert.equal(result.success, false);
+        if (!result.success) assert.match(result.error, /subcategoria/i);
+    });
+
+    it("exige o cartão quando há TRANSFER a gravar e ele não existe mais", async () => {
+        const result = await makeUseCase({
+            existing: activeInstallment,
+            card: null,
+            parcels: sampleInvoiceParcels,
+        }).execute({
+            session,
+            id: 5,
+            data: { totalInstallments: 5, editMode: "INSTALLMENT_AMOUNT", installmentAmount: 10000, totalAmount: 50000 },
+        });
+        assert.equal(result.success, false);
+        if (!result.success) assert.match(result.error, /cartão/i);
     });
 
     it("parcelamento Mês a Mês não exige cartão e envia cardId = null", async () => {
