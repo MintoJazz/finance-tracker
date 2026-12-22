@@ -55,7 +55,7 @@ export class SignupUseCase {
           passwordHash,
         });
 
-        const context = await contextRepo.createContextWithOwner({
+        const context = await contextRepo.createWithOwner({
           name: `Espaço de ${data.name}`,
           ownerPartyId: party.id,
         });

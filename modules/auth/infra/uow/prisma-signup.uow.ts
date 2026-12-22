@@ -6,7 +6,7 @@ import {
 } from "@/modules/auth/application/interfaces/signup-uow.interface";
 import { PrismaPartyRepository } from "../repositories/party-prisma.repository";
 import { PrismaAuthRepository } from "../repositories/auth-prisma.repository";
-import { PrismaFinancialContextRepository } from "@/modules/space/infra/repositories/financial-context-prisma.repository";
+import { bindSpaceRepository } from "@/domain/space/infra/instances";
 
 export class PrismaSignupUnitOfWork implements ISignupUnitOfWork {
   constructor(private readonly prismaClient: PrismaClient = prisma) { }
@@ -15,7 +15,7 @@ export class PrismaSignupUnitOfWork implements ISignupUnitOfWork {
     return this.prismaClient.$transaction(async (tx) => {
       const partyRepo = new PrismaPartyRepository(tx);
       const authRepo = new PrismaAuthRepository(tx);
-      const contextRepo = new PrismaFinancialContextRepository(tx);
+      const contextRepo = bindSpaceRepository(tx);
 
       return work({ partyRepo, authRepo, contextRepo });
     });

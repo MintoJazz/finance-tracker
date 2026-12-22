@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { UserContextOption } from "@/modules/space/models/context.schema";
+import type { UserContextOption } from "@/domain/space/models/user-context-option.schema";
 import { GetUserContextsUseCase } from "./get-user-contexts.use-case";
 
 const options: UserContextOption[] = [
@@ -11,11 +11,7 @@ const options: UserContextOption[] = [
 function setup(found: UserContextOption[] | null | Error) {
   const calls: number[] = [];
   const useCase = new GetUserContextsUseCase({
-    createContextWithOwner: async () => {
-      throw new Error("não usado");
-    },
-    findDefaultByParty: async () => null,
-    findActiveContextsByParty: async (partyId) => {
+    findActiveByParty: async (partyId) => {
       calls.push(partyId);
       if (found instanceof Error) throw found;
       return found as UserContextOption[];

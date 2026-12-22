@@ -2,13 +2,12 @@ import { failure, success } from "@/types/result.types";
 import { LoginSchema, LoginFormType } from "@/modules/auth/models/login.schema";
 import { IAuthRepository } from "@/modules/auth/application/interfaces/auth-repository.interface";
 import { IPasswordHasher } from "@/modules/auth/application/interfaces/password-hasher.interface";
-import { IFinancialContextRepository } from "@/modules/space/application/interfaces/financial-context-repository.interface";
 
 export class LoginUseCase {
     constructor(
         private readonly authRepo: IAuthRepository,
         private readonly hasher: IPasswordHasher,
-        private readonly contextRepo: IFinancialContextRepository
+        private readonly contextRepo: { findDefaultByParty(partyId: number): Promise<{ contextId: number } | null> }
     ) { }
 
     async execute(input: LoginFormType) {

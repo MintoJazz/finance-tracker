@@ -1,6 +1,5 @@
 import { failure, success, Result } from "@/types/result.types";
-import { UserContextOption } from "@/modules/space/models/context.schema";
-import { IFinancialContextRepository } from "@/modules/space/application/interfaces/financial-context-repository.interface";
+import type { UserContextOption } from "@/domain/space/models/user-context-option.schema";
 
 export interface GetUserContextsDTO {
   partyId: number;
@@ -8,7 +7,7 @@ export interface GetUserContextsDTO {
 
 export class GetUserContextsUseCase {
   constructor(
-    private readonly contextRepository: IFinancialContextRepository
+    private readonly contextRepository: { findActiveByParty(partyId: number): Promise<UserContextOption[]> }
   ) {}
 
   async execute({ partyId }: GetUserContextsDTO): Promise<Result<UserContextOption[]>> {
@@ -17,7 +16,7 @@ export class GetUserContextsUseCase {
         return failure("Identificador de usuário inválido.");
       }
 
-      const contexts = await this.contextRepository.findActiveContextsByParty(partyId);
+      const contexts = await this.contextRepository.findActiveByParty(partyId);
       return success(contexts ?? []);
     } catch (error) {
       console.error("[GetUserContextsUseCase] Falha ao buscar contextos do usuário:", error);

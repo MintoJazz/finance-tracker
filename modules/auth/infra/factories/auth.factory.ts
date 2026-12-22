@@ -12,16 +12,13 @@ import { BcryptHasher } from "../cryptography/bcrypt-hasher";
 import { PrismaAuthRepository } from "../repositories/auth-prisma.repository";
 import { PrismaPartyRepository } from "../repositories/party-prisma.repository";
 import { PrismaSignupUnitOfWork } from "../uow/prisma-signup.uow";
-import { IFinancialContextRepository } from "@/modules/space/application/interfaces/financial-context-repository.interface";
-import { PrismaFinancialContextRepository } from "@/modules/space/infra/repositories/financial-context-prisma.repository";
+import { spaceQueries } from "@/domain/space/infra/instances";
 import { attachmentRepository, fileStorage } from "@/domain/storage/infra/instances";
 
 export class AuthFactory {
   private static readonly passwordHasher: IPasswordHasher = new BcryptHasher();
   private static readonly authRepository: IAuthRepository = new PrismaAuthRepository();
   private static readonly partyRepository: IPartyRepository = new PrismaPartyRepository();
-  private static readonly contextRepository: IFinancialContextRepository =
-    new PrismaFinancialContextRepository();
   private static readonly signupUow: ISignupUnitOfWork = new PrismaSignupUnitOfWork();
   private static readonly attachmentRepository = attachmentRepository;
   private static readonly fileStorage = fileStorage;
@@ -32,14 +29,14 @@ export class AuthFactory {
   public static readonly makeGetUserContext = () =>
     new GetUserContextUseCase(
       this.makeGetProfile(),
-      new GetUserContextsUseCase(this.contextRepository)
+      new GetUserContextsUseCase(spaceQueries)
     );
 
   public static readonly makeLogIn = () =>
     new LoginUseCase(
       this.authRepository,
       this.passwordHasher,
-      this.contextRepository
+      spaceQueries
     );
 
   public static readonly makeSignUp = () =>

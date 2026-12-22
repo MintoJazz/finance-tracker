@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
 import { failure, success } from "@/types/result.types";
 import type { Profile } from "@/modules/auth/models/profile.schema";
-import type { UserContextOption } from "@/modules/space/models/context.schema";
+import type { UserContextOption } from "@/domain/space/models/user-context-option.schema";
 import {
   GetUserContextUseCase,
   type ProfileReader,

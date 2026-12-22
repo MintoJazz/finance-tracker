@@ -1,7 +1,7 @@
 import { failure, success, type Result } from "@/types/result.types";
 import type { Profile } from "@/modules/auth/models/profile.schema";
 import type { UserContextData } from "@/modules/auth/models/user-context.schema";
-import type { UserContextOption } from "@/modules/space/models/context.schema";
+import type { UserContextOption } from "@/domain/space/models/user-context-option.schema";
 
 export interface GetUserContextDTO {
   partyId: number;

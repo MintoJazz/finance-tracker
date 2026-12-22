@@ -3,4 +3,4 @@
  * Outros módulos importam daqui, nunca de subpastas de `modules/space/ui/`.
  */
 export { switchContextAction } from "./actions/switch-context.action";
-export { getRoleLabel } from "./themes";
+export { getRoleLabel } from "@/domain/space/ui/themes/role.theme";
