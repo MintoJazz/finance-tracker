@@ -1,5 +1,5 @@
-import { DomainError } from "@/lib/domain-error";
 import { failure, type Result } from "@/types/result.types";
+import { runSafely } from "./run-safely";
 import type { Session } from "@/types/session.types";
 
 export interface SpaceAccessOptions<TPermission extends string> {
@@ -27,7 +27,7 @@ export async function runWithSpaceAccess<TPermission extends string, T>(
   work: () => Promise<Result<T>>,
 ): Promise<Result<T>> {
   const { partyId, contextId } = session;
-  try {
+  return runSafely(useCase, async () => {
     const access = await findSpaceAccess(contextId, partyId);
     if (!access?.[permission]) {
       const reason = access ? `sem a permissão ${permission}` : "sem vínculo ativo";
@@ -35,11 +35,6 @@ export async function runWithSpaceAccess<TPermission extends string, T>(
       return failure(deniedMessage);
     }
 
-    return await work();
-  } catch (error) {
-    if (error instanceof DomainError) return failure(error.message);
-
-    console.error(`[${useCase}] Falha inesperada:`, error);
-    return failure("Ocorreu um erro interno. Tente novamente mais tarde.");
-  }
+    return work();
+  });
 }
