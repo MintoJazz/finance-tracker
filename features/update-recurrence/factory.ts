@@ -1,18 +1,11 @@
 import "server-only";
 import { bindCategoryRepository, categoryQueries } from "@/domain/categories/infra/instances";
-import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
-import { overdueBalanceQueries } from "@/domain/movements/infra/instances";
-import { bindRecurrenceRepository, makeRecurrenceQueries } from "@/domain/recurrences/infra/instances";
+import { bindRecurrenceRepository, recurrenceQueries } from "@/domain/recurrences/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
 import { makeGetFormOptions } from "./use-cases/get-form-options.use-case";
 import { makeGetRecurrence } from "./use-cases/get-recurrence.use-case";
 import { makeUpdateRecurrence } from "./use-cases/update-recurrence.use-case";
-
-const recurrenceQueries = makeRecurrenceQueries({
-    findOverdueBalanceIds: overdueBalanceQueries.findOverdueBalanceIds,
-    toSubcategoryOption,
-});
 
 export const getRecurrence = makeGetRecurrence({
     findSpaceAccess: contextMemberQueries.findSpaceAccess,

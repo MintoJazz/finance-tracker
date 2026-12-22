@@ -29,6 +29,20 @@ const UI_BLOCKS = /^(features\/[^/]+|domain\/[^/]+\/ui)\/blocks(\/|$)/;
 const UI_VIEW = /^(features\/[^/]+|domain\/[^/]+\/ui)\/views?(\/|$)/;
 const FEATURE_HOOKS = /^features\/[^/]+\/hooks(\/|$)/;
 
+/**
+ * Domínios base (`DEC-025`, `DEC-029`): o que cada um expõe aos outros. A ordem da lista impede
+ * ciclo: um base só importa base que vem antes dele.
+ */
+const BASE_ORDER = ["agreements", "categories", "movements"];
+const BASE_DOMAINS: Record<string, { exposed: RegExp; instances?: RegExp }> = {
+  agreements: { exposed: /^domain\/agreements\/(models|core)(\/|$)/ },
+  categories: {
+    exposed: /^domain\/categories\/core(\/|$)/,
+    instances: /^domain\/categories\/infra\/instances$/,
+  },
+  movements: { exposed: /(?!)/, instances: /^domain\/movements\/infra\/instances$/ },
+};
+
 const imports = (predicate: (ref: ImportRef, file: SourceFile) => boolean) => (file: SourceFile) =>
   importsOf(file).some((ref) => predicate(ref, file));
 
@@ -56,15 +70,23 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-ARQ-018",
     id: "cross-domain-import",
-    description: "Um domínio só importa outro com `import type` de `models/` (`agreements` é base: `models/` e `core/`)",
+    description:
+      "Um domínio só importa outro com `import type` de `models/`, ou de um domínio base (`DEC-025`, `DEC-029`); base não importa quem o usa",
     include: [DOMAIN],
     violates: imports(({ target, typeOnly }, file) => {
       const other = /^domain\/([^/]+)/.exec(target)?.[1];
       const own = file.path.split("/")[1];
       if (!other || other === own) return false;
-      // DEC-025: `agreements` é o domínio base. Todos importam `models/` e `core/` dele; ele, nenhum.
-      if (own === "agreements") return true;
-      if (/^domain\/agreements\/(models|core)(\/|$)/.test(target)) return false;
+      // Domínios base: só o que a tabela BASE_DOMAINS expõe, e só de um base de ordem menor (sem ciclo).
+      const base = BASE_DOMAINS[other];
+      if (base) {
+        const ownRank = BASE_ORDER.indexOf(own);
+        const isInstances = /^domain\/[^/]+\/infra\/instances\.ts$/.test(file.path);
+        if (base.exposed.test(target) || (isInstances && base.instances?.test(target))) {
+          return ownRank !== -1 && ownRank <= BASE_ORDER.indexOf(other);
+        }
+      }
+      if (BASE_ORDER.includes(own)) return true;
       // DEC-022: `ui/references/` é a pasta pública de um domínio para a UI dos outros
       if (/^domain\/[^/]+\/ui\//.test(file.path) && /^domain\/[^/]+\/ui\/references(\/|$)/.test(target)) return false;
       return !(typeOnly && /^domain\/[^/]+\/models(\/|$)/.test(target));
@@ -73,12 +95,13 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-ARQ-024",
     id: "instances-cross-domain",
-    description: "`instances.ts` de um domínio importa a infra de outro ou `modules/`",
+    description: "`instances.ts` de um domínio importa a infra de outro que não é base (`DEC-029`) ou `modules/`",
     include: ["domain/*/infra/instances.ts"],
     violates: imports(({ target }, file) => {
       if (/^modules\//.test(target)) return true;
       const other = /^domain\/([^/]+)\/infra(\/|$)/.exec(target)?.[1];
-      return Boolean(other) && other !== file.path.split("/")[1];
+      if (!other || other === file.path.split("/")[1]) return false;
+      return !BASE_DOMAINS[other]?.instances?.test(target);
     }),
   },
   {

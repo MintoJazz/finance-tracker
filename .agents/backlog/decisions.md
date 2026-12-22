@@ -278,3 +278,13 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** `domain/movements/infra` expõe os ids em atraso do contexto (`findOverdueBalanceIds`); a consulta de recorrências os recebe por injeção e aplica `id in/notIn` antes de paginar. Descartada: `domain/recurrences/infra` ler `Movement` direto, ampliando a exceção da `DEC-019`.
 - **Por quê:** o razão continua com um dono só, e a paginação vai para o servidor (`DIR-ARQ-001`).
 - **Impacto:** `refactor/modules/recurrences.md`; `tests/integration/recurrence-queries.integration.spec.ts`.
+
+### [DEC-029] `movements` e `categories` são domínios base; cada `instances.ts` expõe a consulta montada
+
+- **Status:** decidida (22/12/2026)
+- **Responsável:** eu
+- **Pergunta:** a montagem `makeXQueries(...)` se repetia nas factories (25 vezes: cartão, carteira, parcelamento, recorrência). Onde ela mora, e o que mais se repete na cola entre `agreements`, `cycles` e as features?
+- **Decisão:** (1) `movements` e `categories` passam a ser domínios base, como `agreements` (`DEC-025`): os `instances.ts` de outros domínios podem importar `domain/movements/infra/instances` e `domain/categories/{core,infra/instances}`; esses dois não importam nenhum dos que os usam (sem ciclo, checado no `check:rules`). (2) Cada `instances.ts` exporta a consulta já montada (`cardQueries`, `walletQueries`, `installmentQueries`, `recurrenceQueries`) e mantém o construtor `make*Queries` para testes e casos especiais; as factories usam a consulta pronta e os mocks continuam entrando pelas `Deps` dos use cases. (3) Não muda o miolo dos quatro ajustes de contrato (limite e prazos do cartão, valor e prazos da recorrência): a regra já está no `core` (`planAmountAdjustment`, `planDeadlinesAdjustment`, `resolveCycleEnd`) e a cola repetida é o preço de `agreements` não depender de `cycles`. (4) Não muda a leitura simples repetida entre features (`get-card` ×3, `get-recurrence` ×4, `get-installment`, opções do formulário de recorrência): a consulta é uma só e a casca por feature é aceita.
+- **Por quê:** a ligação por injeção na factory só protegia a direção de dependência; com `movements` e `categories` sem dependências de volta, ela virou repetição sem ganho. Já a cola dos ajustes e das leituras simples é fina, e extraí-la acoplaria features ou domínios.
+- **Impacto:** `DIR-ARQ-018` e `DIR-ARQ-024` (lista de domínios base e o que cada um expõe); `check:rules` (`cross-domain-import`, `instances-cross-domain`); `backend/application.md` (leitura trivial repetida é aceita). A ligação na factory continua sendo o padrão para domínios que não são base.
+- **Nota:** o pedido numerava esta decisão como `DEC-028`, número já usado ("Em atraso" em `movements`); por isso é `DEC-029`.

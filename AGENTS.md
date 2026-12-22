@@ -113,7 +113,7 @@ Regras de implementação apontam o fato que garantem com `Implementa: DIR-DOM-x
 
 ## Referência de estrutura
 
-`domain/wallets` e as features de carteira (`wallets-overview`, `wallet-profile`, `archived-wallets`, `create-wallet`, `update-wallet`, `archive-wallet`, `restore-wallet`) são a referência da estrutura nova, junto com as regras. O extrato de `wallet-profile` é o exemplo de leitura entre domínios; o saldo (`makeWalletQueries` ligado nas factories) é o exemplo da `DIR-ARQ-024`.
+`domain/wallets` e as features de carteira (`wallets-overview`, `wallet-profile`, `archived-wallets`, `create-wallet`, `update-wallet`, `archive-wallet`, `restore-wallet`) são a referência da estrutura nova, junto com as regras. O extrato de `wallet-profile` é o exemplo de leitura entre domínios; o saldo (`walletQueries`, montado no `instances.ts` com `movements`, domínio base) é o exemplo da `DIR-ARQ-024`.
 Não copie a anatomia de `modules/operations` para código novo: ela é legado.
 
 ## Aviso sobre legado
