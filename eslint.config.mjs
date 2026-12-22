@@ -44,6 +44,15 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    // Catraca: estas regras vêm como aviso no preset do Next, e aviso não entra em eslint-suppressions.json.
+    // Como erro, o estoque fica registrado lá e qualquer ocorrência nova quebra o lint.
+    rules: {
+      "@typescript-eslint/no-unused-vars": "error",
+      "react-hooks/exhaustive-deps": "error",
+      "react-hooks/incompatible-library": "error",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

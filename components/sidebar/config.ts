@@ -4,13 +4,11 @@ import {
   BellIcon,
   Calendar,
   CalendarClock,
-  CreditCardIcon,
   FolderIcon,
   Handshake,
   Landmark,
   LogOutIcon,
   PlusIcon,
-  SparklesIcon,
   Trash2Icon,
   UsersIcon,
 } from "lucide-react"

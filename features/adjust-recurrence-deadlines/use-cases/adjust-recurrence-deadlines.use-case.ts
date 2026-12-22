@@ -1,6 +1,5 @@
 import { planDeadlinesAdjustment } from "@/domain/agreements/core/plan-deadlines-adjustment";
 import type { AgreementContract } from "@/domain/agreements/models/agreement.schema";
-import type { EffectiveFromValues } from "@/domain/agreements/models/effective-from.schema";
 import { resolveCycleEnd } from "@/domain/cycles/core/cycle-end";
 import type { RecurrenceEntity } from "@/domain/recurrences/models/recurrence.schema";
 import { toCivilString } from "@/lib/civil-date";

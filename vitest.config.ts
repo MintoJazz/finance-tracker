@@ -6,7 +6,7 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL(".", import.meta.url)) },
   },
   test: {
-    include: ["{domain,features,components,lib/server,types}/**/*.spec.ts"],
+    include: ["{domain,features,lib/server,types}/**/*.spec.ts", "components/header/**/*.spec.ts"],
     // Integração (banco real) roda por `test:integration` (DIR-TEST-003).
     exclude: ["**/*.integration.spec.ts", "domain/**/*.queries.spec.ts"],
   },
