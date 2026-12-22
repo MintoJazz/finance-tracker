@@ -13,11 +13,11 @@ Itens marcados **(bloqueia o piloto)** precisam estar prontos antes de começar 
 - [x] Atualizar `AGENTS.md`.
 - [x] Remover os arquivos substituídos: `git rm .agents/rules/{db,domain,frontend,seeding,ux}.md .agents/backlog/{legacy-backend,legacy-frontend,tooling}.md`. Enquanto existirem, cada regra aparece duas vezes.
 - [x] Atualizar os workflows `.agents/workflows/define-screen-contract.md` e `connect-mock-to-backend.md` para a estrutura nova. _Feito em 22/12/2026 (`closing.md`)._
-- [ ] Sincronizar os documentos do Project no claude.ai ("Diretrizes - Frontend", "Diretrizes - Arquitetura", "Diretrizes - Banco de Dados") com a nova organização, ou substituí-los por um ponteiro para o repositório.
+- [x] Sincronizar os documentos do Project no claude.ai ("Diretrizes - Frontend", "Diretrizes - Arquitetura", "Diretrizes - Banco de Dados") com a nova organização, ou substituí-los por um ponteiro para o repositório. _As diretrizes foram removidas do Project no claude.ai; as regras vivem só no repositório (22/12/2026)._
 
 ## 2. Bugs
 
-- [ ] **BUG-003:** `FriendshipEdge` declarado no schema sem migração (`../bugs.md`). Ao resolver, reativar as checagens `DIR-DB-033` e `DIR-DB-036` em `prisma/invariants/`.
+- [ ] **BUG-003 (parado antes de aplicar, 22/12/2026: a migração reestrutura `Friendship`, ver `../bugs.md`):** `FriendshipEdge` declarado no schema sem migração (`../bugs.md`). Ao resolver, reativar as checagens `DIR-DB-033` e `DIR-DB-036` em `prisma/invariants/`.
 - [x] **BUG-004:** acesso ao espaço não confere a situação do membro (`../bugs.md`). Corrigido na regra nova de `domain/space/core` e no legado.
 - [x] **Divergência de saldo no perfil da carteira**: já não existia no código quando o piloto começou (as duas views liam `profile.amount`); na migração, o saldo passou a ser desenhado por um block único, `features/wallet-profile/blocks/wallet-profile-card.tsx`.
 
@@ -43,7 +43,7 @@ Itens marcados **(bloqueia o piloto)** precisam estar prontos antes de começar 
 - [x] Catraca de arestas de código novo para `modules/**` (`DIR-ARQ-023`), integrada à allowlist de `check:rules`.
 - [x] Vitest: configuração com os aliases do `tsconfig`; `npm test` rodando Vitest para `domain/` e `features/` e `tsx --test` para os specs legados até cada módulo migrar; script `test:integration` separado (`DIR-TEST-003`). _Vitest 4 (o 5 exige `@types/node` 22+)._
 - [x] Grafo de imports entre módulos (script simples ou `madge`) para definir a ordem dos módulos 4 a 11 em `plan.md`. _Tabela e ordem aprovada em `plan.md`._
-- [ ] Lint pré-existente: `npm run lint` tinha 102 erros e 41 avisos, o que faz `npm run verify` falhar. Zerar ou registrar em catraca.
+- [x] Lint pré-existente: `npm run lint` tinha 102 erros e 41 avisos, o que fazia `npm run verify` falhar. _22/12/2026: 97 erros e 27 avisos na entrada; 4 avisos triviais corrigidos e o resto em catraca (`eslint-suppressions.json`, 120 ocorrências, 43 em `modules/operations`). Os avisos de `no-unused-vars`, `exhaustive-deps` e `incompatible-library` viraram erro para entrar na supressão. O arquivo só encolhe: `npm run lint:prune` depois de corrigir._
 - [ ] CI: não existe workflow (`.github/` ausente). Opcional, mas sem ele a catraca só roda quando alguém executa `npm run verify`.
 - [x] `DIR-FE-005`: conferir `node_modules/next/dist/docs/` antes de criar o glob de `default.tsx` ou remover `categories/default.tsx` e os `@modal/{page,[...catchAll]/page}.tsx`. _Verificado no piloto (`modules/wallets.md`) e em `parallel-routes.md`: `default.tsx` é exigido para slot nomeado e para o `children` implícito, então `categories/default.tsx` fica; `[...catchAll]` retornando `null` é o padrão documentado para fechar modal. O glob em `check:rules` não foi criado._
 
@@ -54,8 +54,8 @@ Itens marcados **(bloqueia o piloto)** precisam estar prontos antes de começar 
 ## 7. Legado global (fora de qualquer módulo)
 
 - [ ] `DIR-ARQ-002`: `lib/formatters.ts` (`formatDate` aplica `toCivilDate` em qualquer `Date`). Deprecado e em catraca (`DIR-ARQ-002/format-date-deprecated`); remover quando a allowlist zerar.
-- [ ] `DIR-FE-013`: rótulos de rota com vocabulário de domínio em `components/header/config.ts` ("Carteiras", "Nova carteira", "Trocar cartão" etc.); mover breadcrumb e títulos para cada feature ou para `app/`.
-- [ ] `DIR-FE-005`: `(private)/@modal/{page,[...catchAll]/page}.tsx` (a confirmar na documentação do Next; ver item de ferramentas).
+- [x] `DIR-FE-013`: rótulos de rota com vocabulário de domínio em `components/header/config.ts` ("Carteiras", "Nova carteira", "Trocar cartão" etc.). _22/12/2026: o mapa de rotas passou para `app/(private)/header-routes.ts` e o `HeaderProvider` o recebe por prop; `/cards/archived` e `/wallets/archived` ganharam rota._
+- [x] `DIR-FE-005`: `(private)/@modal/{page,[...catchAll]/page}.tsx`. _Necessários (documentação do Next 16, "Closing the modal"); ficam. Referência na regra._
 
 ## Pendências contínuas (sem etapa fixa)
 
