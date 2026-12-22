@@ -1,6 +1,6 @@
 # Ajustes de arquitetura pós-migração
 
-Levantamento de 22/12/2026 (decisões em `DEC-029`). Este arquivo guarda o que a tarefa 3 achou e a proposta de destino. **Aguarda aprovação antes de qualquer movimentação.**
+Levantamento de 22/12/2026 (decisões em `DEC-029`). Este arquivo guarda o que a tarefa 3 achou e a proposta de destino. **Aprovado em 22/12/2026 (incluindo a opção 1 do ponto aberto); movimentação feita, ver seção 6.**
 
 ## 1. Funções puras em `features/*/use-cases/` que não são use cases
 
@@ -52,6 +52,11 @@ A proposta do pedido ("projeção para item de cada dono em `domain/<dono>/core`
 
 `get-recurrence-cycles` e `get-installment-cycles` (acesso, busca, chamada ao `core`, filtro e montagem do resultado); o mapa de filtros de situação da recorrência (`STATUS_FILTERS`), que traduz o filtro da tela; os dois extratos.
 
-## 6. Depois da aprovação
+## 6. Resultado
 
-Mover com specs, sem mudar comportamento: três arquivos (mais o tipo de `AggregatedCycleRow`, se a opção 1 for aprovada), os specs acompanham, imports ajustados, `npm run verify`. Registrar o resultado aqui.
+Movido sem mudar comportamento; os specs foram junto e as asserções ficaram iguais (645 testes do Vitest e 233 do `tsx` antes e depois):
+
+- `resolveCycleHorizon` → `domain/cycles/core/resolve-cycle-horizon.ts`. O parâmetro `recurrence` virou `agreement` (`{ frequency, startsAt?, endsAt? }`), só mudança de nome nas chamadas do spec; o `toCivil` local foi trocado por `toCivilString`.
+- `toRecurrenceCycleItem` → `domain/recurrences/core/recurrence-cycle-item.ts`.
+- `toInstallmentCycle` e `InstallmentParcel` → `domain/installments/core/installment-cycle-item.ts`.
+- `AggregatedCycleRow` virou o schema `AggregatedCycleRowSchema` em `domain/cycles/models/aggregated-cycle-row.schema.ts` (`models/` só tem Zod, `DIR-CORE-001`); `cycles/core/cycle.types.ts` o reexporta e os demais imports não mudaram.

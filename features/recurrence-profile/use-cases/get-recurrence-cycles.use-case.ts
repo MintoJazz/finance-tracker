@@ -1,17 +1,17 @@
 import { startOfDay } from "date-fns";
 import type { AggregateCyclesParams, AggregatedCycleRow, CycleRuleRecord, FindCycleRulesInWindowParams } from "@/domain/cycles/core/cycle.types";
+import { resolveCycleHorizon } from "@/domain/cycles/core/resolve-cycle-horizon";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
+import { toRecurrenceCycleItem } from "@/domain/recurrences/core/recurrence-cycle-item";
 import type { RecurrenceDetails } from "@/domain/recurrences/models/recurrence.schema";
 import { civilToLocalMidnight } from "@/lib/civil-date";
 import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
 import { failure, success, type Result } from "@/types/result.types";
 import type { Session } from "@/types/session.types";
 import type { RecurrenceCycleFilters, RecurrenceCycleStatusFilter } from "../schemas/recurrence-profile-search-params.schema";
-import { resolveCycleHorizon } from "./resolve-cycle-horizon";
-import { toRecurrenceCycleItem } from "./to-recurrence-cycle-item";
 
 export interface RecurrenceCycles {
     horizon: MacroHorizonInfo;
@@ -46,7 +46,7 @@ export function makeGetRecurrenceCycles({
             if (!recurrence) return failure("Recorrência não encontrada.");
 
             const today = startOfDay(now());
-            const { from, to, horizon } = resolveCycleHorizon({ recurrence, filters, today });
+            const { from, to, horizon } = resolveCycleHorizon({ agreement: recurrence, filters, today });
 
             const rules = await findCycleRulesInWindow({ agreementId: id, contextId: session.contextId, from, to });
             if (rules.length === 0) return success({ horizon, cycles: [] });

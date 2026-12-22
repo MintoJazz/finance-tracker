@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
-import { toRecurrenceCycleItem } from "./to-recurrence-cycle-item";
+import type { AggregatedCycleRow } from "@/domain/cycles/models/aggregated-cycle-row.schema";
+import { toRecurrenceCycleItem } from "./recurrence-cycle-item";
 
 const row = (overrides: Partial<AggregatedCycleRow> = {}): AggregatedCycleRow => ({
     // Como chegam do Postgres: meia-noite UTC.

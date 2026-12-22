@@ -1,4 +1,4 @@
-import type { AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
+import type { AggregatedCycleRow } from "@/domain/cycles/models/aggregated-cycle-row.schema";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { utcDateToCivil } from "@/lib/civil-date";
 

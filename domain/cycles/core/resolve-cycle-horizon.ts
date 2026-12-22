@@ -1,14 +1,15 @@
 import { endOfDay, getQuarter, getYear, startOfDay } from "date-fns";
 import { CycleHorizonCalculator } from "@/domain/cycles/core/cycle-horizon.calculator";
 import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
-import type { RecurrenceDetails } from "@/domain/recurrences/models/recurrence.schema";
-import { civilToLocalMidnight } from "@/lib/civil-date";
+import type { CycleFrequency } from "@/domain/cycles/models/cycle-primitives.schema";
+import { civilToLocalMidnight, toCivilString } from "@/lib/civil-date";
 import { formatCivilDate } from "@/lib/formatters";
 
 const QUARTER_MONTHS = ["jan–mar", "abr–jun", "jul–set", "out–dez"] as const;
 
 export interface ResolveCycleHorizonParams {
-    recurrence: Pick<RecurrenceDetails, "frequency" | "startsAt" | "endsAt">;
+    /** Frequência e vigência do contrato (`endsAt` preenchido = contrato a termo). */
+    agreement: { frequency: CycleFrequency; startsAt?: string | null; endsAt?: string | null };
     filters: { offset?: number; from?: string; to?: string };
     today: Date;
 }
@@ -19,18 +20,15 @@ export interface CycleHorizon {
     horizon: MacroHorizonInfo;
 }
 
-const toCivil = (date: Date) =>
-    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-
 /** Intervalo mostrado no perfil: a vigência (contrato a termo), o período escolhido ou o ano/trimestre. */
-export function resolveCycleHorizon({ recurrence, filters, today }: ResolveCycleHorizonParams): CycleHorizon {
-    if (recurrence.endsAt) {
-        const startsAt = recurrence.startsAt ?? toCivil(today);
+export function resolveCycleHorizon({ agreement, filters, today }: ResolveCycleHorizonParams): CycleHorizon {
+    if (agreement.endsAt) {
+        const startsAt = agreement.startsAt ?? toCivilString(today);
         return {
             from: civilToLocalMidnight(startsAt),
-            to: endOfDay(civilToLocalMidnight(recurrence.endsAt)),
+            to: endOfDay(civilToLocalMidnight(agreement.endsAt)),
             horizon: {
-                label: `${formatCivilDate(startsAt)} a ${formatCivilDate(recurrence.endsAt)}`,
+                label: `${formatCivilDate(startsAt)} a ${formatCivilDate(agreement.endsAt)}`,
                 offset: 0,
                 canPrev: false,
                 canNext: false,
@@ -61,9 +59,9 @@ export function resolveCycleHorizon({ recurrence, filters, today }: ResolveCycle
     }
 
     const offset = filters.offset ?? 0;
-    const isWeekly = recurrence.frequency === "WEEKLY";
+    const isWeekly = agreement.frequency === "WEEKLY";
     const calculated = CycleHorizonCalculator.calculate({
-        frequency: recurrence.frequency,
+        frequency: agreement.frequency,
         today,
         offset,
         mode: isWeekly ? "CALENDAR_QUARTER" : "CALENDAR_YEAR",
@@ -73,7 +71,7 @@ export function resolveCycleHorizon({ recurrence, filters, today }: ResolveCycle
     const quarter = getQuarter(from);
     const label = isWeekly
         ? `${quarter}º Tri ${getYear(from)} (${QUARTER_MONTHS[quarter - 1]})`
-        : recurrence.frequency === "YEARLY"
+        : agreement.frequency === "YEARLY"
           ? `${getYear(from)} – ${getYear(to)}`
           : `${getYear(from)}`;
 

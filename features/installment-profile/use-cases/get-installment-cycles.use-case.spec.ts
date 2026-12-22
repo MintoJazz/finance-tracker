@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import { CycleListItemSchema } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
-import type { InstallmentParcel } from "./to-installment-cycle";
+import type { InstallmentParcel } from "@/domain/installments/core/installment-cycle-item";
 import { makeGetInstallmentCycles } from "./get-installment-cycles.use-case";
 
 const TODAY = new Date(2026, 11, 12, 12);

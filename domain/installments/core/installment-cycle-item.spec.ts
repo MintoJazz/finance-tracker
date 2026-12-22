@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { toInstallmentCycle, type InstallmentParcel } from "./to-installment-cycle";
+import { toInstallmentCycle, type InstallmentParcel } from "./installment-cycle-item";
 
 const parcel: InstallmentParcel = {
     accrualEntryId: 1,

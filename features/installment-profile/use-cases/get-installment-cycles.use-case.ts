@@ -1,4 +1,5 @@
 import { calculateInstallmentCycleHorizon } from "@/domain/installments/core/installment-schedule";
+import { toInstallmentCycle } from "@/domain/installments/core/installment-cycle-item";
 import type { InstallmentParcelRecord } from "@/domain/installments/models/installment-records";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { toCivilString } from "@/lib/civil-date";
@@ -7,7 +8,6 @@ import type { EntityOption } from "@/types/entity.types";
 import { failure, success, type Result } from "@/types/result.types";
 import type { Session } from "@/types/session.types";
 import type { InstallmentCycleFilters, InstallmentCyclesResult } from "../schemas/search-params.schema";
-import { toInstallmentCycle } from "./to-installment-cycle";
 
 export type GetInstallmentCyclesDeps = {
     findSpaceAccess: FindSpaceAccess<"canViewBalances">;

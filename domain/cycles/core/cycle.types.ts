@@ -1,3 +1,4 @@
+import type { AggregatedCycleRow } from "@/domain/cycles/models/aggregated-cycle-row.schema";
 import type { CycleBalanceType, CycleFrequency, CycleRange, CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 
 export interface CycleRuleRecord {
@@ -64,26 +65,6 @@ export interface AggregateCyclesParams {
     statuses?: CycleStatus[];
 }
 
-export interface AggregatedCycleRow {
-    from: Date;
-    to: Date;
-    dueDate: Date;
-    closingDate: Date | null;
-    label: string;
-    ruleId: number;
-    movementsCount: number;
-    isConsolidated: boolean;
-    recognizedAmount: number;
-    paidAmount: number;
-    transferredAmount: number;
-    remainingAmount: number;
-    totalAmount: number;
-    settlementDate: Date | null;
-    hasReceipt: boolean;
-    isOverdue: boolean;
-    status: CycleStatus;
-}
-
 export interface CycleDetailOutput {
     balance: {
         id: number;
@@ -125,3 +106,5 @@ export interface CycleDetailOutput {
         next: CycleRange | null;
     };
 }
+
+export type { AggregatedCycleRow };

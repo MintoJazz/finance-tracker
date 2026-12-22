@@ -8,19 +8,19 @@ const day = (date: Date) => format(date, "yyyy-MM-dd");
 
 describe("resolveCycleHorizon", () => {
     it("contrato a termo usa a vigência, sem paginação", () => {
-        const { from, to, horizon } = resolveCycleHorizon({ recurrence: { ...monthly, endsAt: "2026-12-31" }, filters: { offset: 3 }, today });
+        const { from, to, horizon } = resolveCycleHorizon({ agreement: { ...monthly, endsAt: "2026-12-31" }, filters: { offset: 3 }, today });
         expect([day(from), day(to)]).toEqual(["2026-01-01", "2026-12-31"]);
         expect(horizon).toMatchObject({ hasPagination: false, canPrev: false, canNext: false, offset: 0 });
     });
 
     it("período escolhido é marcado como personalizado", () => {
-        const { from, to, horizon } = resolveCycleHorizon({ recurrence: monthly, filters: { from: "2026-03-01", to: "2026-05-31" }, today });
+        const { from, to, horizon } = resolveCycleHorizon({ agreement: monthly, filters: { from: "2026-03-01", to: "2026-05-31" }, today });
         expect([day(from), day(to)]).toEqual(["2026-03-01", "2026-05-31"]);
         expect(horizon).toMatchObject({ isCustom: true, from: "2026-03-01", to: "2026-05-31", hasPagination: true });
     });
 
     it("sem filtro usa o ano civil", () => {
-        const { horizon } = resolveCycleHorizon({ recurrence: monthly, filters: {}, today });
+        const { horizon } = resolveCycleHorizon({ agreement: monthly, filters: {}, today });
         expect(horizon).toMatchObject({ label: "2026", offset: 0, canPrev: true, canNext: true, hasPagination: true });
     });
 
@@ -32,7 +32,7 @@ describe("resolveCycleHorizon", () => {
         ["2026-11-17", 1, "1º Tri 2027 (jan–mar)", "2027-01-01"],
         ["2026-02-10", -1, "4º Tri 2025 (out–dez)", "2025-10-01"],
     ])("semanal: %s offset %i => %s", (at, offset, label, start) => {
-        const { from, horizon } = resolveCycleHorizon({ recurrence: { ...monthly, frequency: "WEEKLY" }, filters: { offset }, today: new Date(`${at}T12:00:00`) });
+        const { from, horizon } = resolveCycleHorizon({ agreement: { ...monthly, frequency: "WEEKLY" }, filters: { offset }, today: new Date(`${at}T12:00:00`) });
         expect(horizon).toMatchObject({ label, prevOffset: offset - 1, nextOffset: offset + 1 });
         expect(day(from)).toBe(start);
     });
