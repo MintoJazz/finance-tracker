@@ -1,6 +1,6 @@
 # Migração: `auth`
 
-- **Status:** em validação (falta a conferência manual de login, cadastro com avatar e sidebar)
+- **Status:** concluído (telas conferidas à mão em 22/12/2026)
 - **Ordem:** 11
 - **Depende de:** fase 0 (leitura de sessão em `lib/server/`)
 
@@ -22,7 +22,7 @@
 - [x] **5. Transporte.** `loginAction` (sessão gravada na action, navegação no cliente), `signupAction`, `updateAvatarAction` (`safeParse` + `revalidatePath` do layout), `logoutAction`; pages com `safeParse` de `callbackUrl` (signup) e layout privado pela factory de `user-sidebar`; `proxy` em `lib/server/proxy-guard.ts`. Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
 - [x] **6. UI.** Sem `@modal` nem `default.tsx` novos (a doc do Next não foi consultada). Árvore final na seção "Execução". Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
 - [x] **7. Fechamento.** `modules/auth/` apagado; allowlist sem entradas de `auth`; `auth` fora de "Legado que viola". Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** Falta só a conferência manual (ver "Execução"). `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
 
@@ -398,4 +398,4 @@ Igual à árvore aprovada. `view/` de `login` e `signup` é única (sem `desktop
 
 - `typecheck`, `check:rules`, `npm test` (212 legados + 626 Vitest), `test:integration` (175), `build`, `db:seed:reset`, `check:seed` e `check:db` verdes. `lint`: 124 problemas contra 129 antes (nenhum novo; os do módulo saíram com os arquivos).
 - Smoke com o servidor de dev: `/` sem sessão redireciona (307) para `/login`; `/login` e `/signup` respondem 200; `callbackUrl=https://mal.com` chega ao hook como `"/"`.
-- **Falta conferir à mão**, em desktop e mobile: login com credencial certa e errada, cadastro completo (3 passos) e o envio da foto (precisa do MinIO), sidebar (troca de espaço, avatar e sair).
+- **Conferido à mão em 22/12/2026**, em desktop e mobile: login com credencial certa e errada, cadastro completo (3 passos) e o envio da foto (precisa do MinIO), sidebar (troca de espaço, avatar e sair).

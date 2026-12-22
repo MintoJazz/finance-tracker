@@ -1,6 +1,6 @@
 # Migração: `agreements`
 
-- **Status:** etapa 1 concluída (mapa aprovado)
+- **Status:** concluído (telas conferidas à mão em 22/12/2026)
 - **Ordem:** 5
 - **Depende de:** `space` e `auth` (legados, até o fim)
 
