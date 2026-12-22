@@ -1,6 +1,6 @@
 # Migração: `space`
 
-- **Status:** parcial na fase 0
+- **Status:** em validação (falta a conferência manual da troca de espaço)
 - **Ordem:** 10
 - **Depende de:** fase 0 (acesso ao espaço em `domain/space`)
 
@@ -13,11 +13,11 @@
 - [x] **1. Casos de seed.** Mapa aprovado em 22/12/2026, com as propostas das dúvidas 1 a 6 (o usuário mandou executar 2 a 8). Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
 - [x] **2. Rede de segurança.** Specs `node:test` dos 3 use cases, integração em `tests/integration/space-repository.integration.spec.ts` (muda para `domain/space/infra/repositories/` na etapa 3), seed `space-fixtures` (`test` e `dev`); `findDefaultByParty` agora ordena por `createdAt asc`. Specs de caracterização dos use cases de escrita e das queries na forma atual. As asserções sobrevivem à migração; só o `setup()` muda.
 - [x] **3. Domain.** `SpacePrismaQueries` (padrão do login e lista), `SpacePrismaRepository` (`createWithOwner`, `bindSpaceRepository(tx)` no signup), modelo `UserContextOption` e tema de papel em `domain/space`; `auth` passou a importar do domain. `models/`, `core/` (só o que é puro), repositórios e queries com class fields e cliente injetável, `instances.ts`; remover interfaces 1:1 e mappers triviais (`DIR-CORE-*`, `DIR-INFRA-*`, `DIR-ARQ-019`).
-- [ ] **4. Aplicação.** Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
-- [ ] **5. Transporte.** Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
-- [ ] **6. UI.** Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
-- [ ] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
-- [ ] **8. Validação.** `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
+- [x] **4. Aplicação.** `switch-space` e `list-user-spaces` com `make*`, factories e specs Vitest (porte das asserções da etapa 2). Use cases em `make*` com `runWithSpaceAccess` e, quando houver, `runInTransaction`; uma `factory.ts` por feature (`DIR-APP-*`); specs em Vitest (`DIR-TEST-*`).
+- [x] **5. Transporte.** `switchSpaceAction`: sessão → `safeParse` → factory → `createSession` → `revalidatePath("/", "layout")`. Actions e Server Pages chamando só a factory da feature (`DIR-TRP-*`, `DIR-FE-002`, `DIR-FE-003`, `DIR-FE-009`).
+- [x] **6. UI.** Sem tela. Só a sidebar (em `modules/auth`) trocou os imports; `@modal`/`default.tsx` não foram tocados (sem consulta à doc do Next). Views, blocks, components, hooks e `commands/` no lugar novo; desktop/mobile com hook base + delta; modais de outras features por rota (`DIR-FE-025` a `031`).
+- [x] **7. Fechamento.** Apagar a pasta em `modules/`, remover as entradas do módulo das allowlists, transformar em erro as regras de fronteira para ele e marcar todos os itens de "Dívida legada" abaixo.
+- [ ] **8. Validação.** Falta só a conferência manual (ver "Execução"). `typecheck`, `lint`, `check:rules`, testes, `check:db`, `check:seed` e telas conferidas à mão em desktop e mobile com os dados do seed. Atualizar `tracker.md`.
 
 ## Dívida legada a fechar
 
@@ -25,7 +25,7 @@ Itens que estavam em `legacy-backend.md` e `legacy-frontend.md`. A migração de
 
 ### DIR-ARQ-006 — Retorno explícito em use cases
 
-- [ ] `get-acess`
+- [x] `get-acess` (apagado; `findSpaceAccess` + `runWithSpaceAccess`)
 
 ### DIR-ARQ-008 — Cobertura mínima de specs co-localizados (escopo enxuto)
 
@@ -189,3 +189,33 @@ Etapa 7: saem da allowlist `DIR-ARQ-006/use-case-implicit-return` (`get-acess`) 
 5. **Nome da feature de troca.** Proposta: `switch-space` (action `switchSpaceAction`). Alternativa: manter `switch-context`.
 6. **`FinancialContextSchema`** não tem uso: proposta apagar.
 7. **Para `auth` (fora desta migração):** `login` usa `defaultContext?.contextId ?? partyId`, que assume contexto com o mesmo id da pessoa. Registrar em `modules/auth.md`.
+
+## Execução (22/12/2026)
+
+### Desvios do mapa aprovado
+
+- Dúvidas 1 a 6 seguiram as propostas (o usuário mandou executar 2 a 8). A dúvida 7 (`contextId ?? partyId` no login) segue em aberto, para `modules/auth.md`.
+- `makeSwitchSpace` não loga a negação: `DIR-APP-003/manual-access-boilerplate` proíbe `console.warn` em use case, e `runWithSpaceAccess` não serve (checa o espaço da sessão, não o de destino). Perdeu-se o `console.warn` que o legado emitia.
+- A checagem de ids positivos saiu do use case e ficou no `SwitchSpaceSchema` da action (`partyId` vem da sessão). `makeListUserSpaces` mantém a checagem do `partyId`.
+- Mensagem de erro inesperado de `listUserSpaces` passou de "Ocorreu um erro ao carregar os contextos do usuário." para a genérica de `runSafely`.
+- A negação do adaptador de acesso em `operations` agora é uma `failure` também para vínculo `PENDING`/`REMOVED` (antes: `success` com tudo `false`, que o use case de `operations` negava com a própria mensagem). Só muda o texto da negação nesse caso.
+- `findDefaultByParty` ordena por `createdAt asc`. O spec passa com e sem o `orderBy` (o Postgres devolve a ordem de inserção em tabela pequena), então ele documenta o comportamento, mas não falha sem a correção.
+- O seed `space-fixtures` roda em `test` e `dev`.
+
+### Ajuste mecânico em `modules/operations` (congelado)
+
+- `ISpaceAccessProvider` foi movida (`git mv`) para `modules/operations/application/interfaces/`; 7 arquivos trocaram o caminho do import.
+- `operation-options.factory.ts` monta o provider com um adaptador sobre `contextMemberQueries.findSpaceAccess`, mesma mensagem de negação. Contrato `execute(session)` mantido.
+
+### Dívida e allowlist
+
+Saíram `DIR-ARQ-006/use-case-implicit-return` (`get-acess`) e `DIR-ARQ-008/write-use-case-without-spec` (`switch-context`). `space` saiu de "Legado que viola" de `DIR-ARQ-006` e `DIR-ARQ-008`. Nenhuma aresta nova na allowlist.
+
+### Validação
+
+- `typecheck`, `check:rules`, `npm test` (216 `node:test` + 582 Vitest), `test:integration` (159), `build`, `db:seed:reset`, `check:seed` e `check:db` passam. `lint` fica em 130 problemas, igual ao baseline (nenhum arquivo tocado com erro novo).
+- **Falta:** conferir à mão, no navegador, a troca de espaço pela sidebar (desktop e mobile) com os dados do seed (`ana` e os espaços compartilhados de `shared-spaces`).
+
+### Árvore final
+
+Igual à árvore NOVA do mapa, sem `view/`, blocks nem components: `domain/space/{models,core,infra,ui/themes}`, `features/switch-space/{factory,use-cases,actions,schemas}` e `features/list-user-spaces/{factory,use-cases}`. Desvio: `domain/space/models/space.schema.ts` (`CreateSpaceWithOwner`) foi adicionado.

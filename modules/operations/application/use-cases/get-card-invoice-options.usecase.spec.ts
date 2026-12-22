@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
+import type { ISpaceAccessProvider } from "../interfaces/space-access-provider.interface";
 import type { AggregateCyclesParams } from "@/domain/cycles/core/cycle.types";
 import { GetCardInvoiceOptionsUseCase } from "./get-card-invoice-options.usecase";
 import type { CycleReader } from "./get-card-invoice-options.usecase";

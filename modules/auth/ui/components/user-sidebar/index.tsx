@@ -6,7 +6,8 @@ import type { SidebarUserProfile, SwitcherOption } from "@/components/sidebar/ty
 import { toast } from "@/components/ui/toast";
 import type { UserContextData } from "@/modules/auth/models/user-context.schema";
 import { onLogout } from "@/modules/auth/ui/actions/logout.action";
-import { getRoleLabel, switchContextAction } from "@/modules/space/ui";
+import { getRoleLabel } from "@/domain/space/ui/themes/role.theme";
+import { switchSpaceAction } from "@/features/switch-space/actions/switch-space.action";
 import { runWithFeedback } from "@/lib/result-feedback";
 
 interface UserSidebarProps {
@@ -39,7 +40,7 @@ export function UserSidebar({ userContext }: UserSidebarProps) {
 
   // A action revalida o layout inteiro; a tela atualiza sozinha.
   const handleSwitch = React.useCallback(async (option: SwitcherOption) => {
-    const outcome = await runWithFeedback(() => switchContextAction(Number(option.id)), {
+    const outcome = await runWithFeedback(() => switchSpaceAction({ targetContextId: Number(option.id) }), {
       successTitle: `Espaço alterado para ${option.title}`,
       errorTitle: "Não foi possível trocar de espaço",
     });

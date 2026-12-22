@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface"
+import type { ISpaceAccessProvider } from "../interfaces/space-access-provider.interface"
 import { failure, success } from "@/types/result.types"
 import type { IOperationPlanExecutor } from "../interfaces/operation-plan-executor.interface"
 import { resolveEntityRef } from "../plan/compiler"

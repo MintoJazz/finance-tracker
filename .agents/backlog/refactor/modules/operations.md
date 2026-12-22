@@ -4,6 +4,8 @@
 - **Ordem:** último
 - **Depende de:** todos os módulos que ele escreve ou lê
 
+> Ajuste mecânico da migração de `space` (22/12/2026): `ISpaceAccessProvider` passou a morar em `modules/operations/application/interfaces/` e `operation-options.factory.ts` monta o provider sobre `contextMemberQueries.findSpaceAccess`.
+>
 > Este arquivo guarda a dívida legada do módulo, que continua valendo como insumo do redesenho. O plano, as perguntas de desenho e a inbox estão em `.agents/backlog/operations/`. Até o redesenho, `modules/operations/**` só recebe ajuste mecânico (`operations/README.md`, "Congelamento").
 
 ## Destino previsto

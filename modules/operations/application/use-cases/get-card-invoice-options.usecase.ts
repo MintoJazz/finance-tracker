@@ -1,6 +1,6 @@
 import { startOfDay } from "date-fns";
 import type { SessionPayload } from "@/modules/auth/models/session.schema";
-import { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface";
+import { ISpaceAccessProvider } from "../interfaces/space-access-provider.interface";
 import { failure, Result, success } from "@/types/result.types";
 import { CycleOption } from "@/domain/cycles/models/cycle-option.schema";
 import { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";

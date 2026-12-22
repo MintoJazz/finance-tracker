@@ -4,7 +4,7 @@ import { IPasswordHasher } from "@/modules/auth/application/interfaces/password-
 import { ISignupUnitOfWork } from "@/modules/auth/application/interfaces/signup-uow.interface";
 import { GetProfileUseCase } from "@/modules/auth/application/use-cases/get-profile.use-case";
 import { GetUserContextUseCase } from "@/modules/auth/application/use-cases/get-user-context.use-case";
-import { GetUserContextsUseCase } from "@/modules/space/application/use-cases/get-user-contexts.use-case";
+import { listUserSpaces } from "@/features/list-user-spaces/factory";
 import { LoginUseCase } from "@/modules/auth/application/use-cases/login.use-case";
 import { SignupUseCase } from "@/modules/auth/application/use-cases/singup.use-case";
 import { UpdateAvatarUseCase } from "@/modules/auth/application/use-cases/update-avatar.use-case";
@@ -29,7 +29,7 @@ export class AuthFactory {
   public static readonly makeGetUserContext = () =>
     new GetUserContextUseCase(
       this.makeGetProfile(),
-      new GetUserContextsUseCase(spaceQueries)
+      { execute: ({ partyId }) => listUserSpaces(partyId) }
     );
 
   public static readonly makeLogIn = () =>

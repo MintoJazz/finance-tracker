@@ -18,8 +18,7 @@
   "DIR-ARQ-006/use-case-implicit-return": {
     "reason": "legado conhecido",
     "refs": [
-      "modules/auth/application/use-cases/login.use-case.ts",
-      "modules/space/application/use-cases/get-acess.use-case.ts"
+      "modules/auth/application/use-cases/login.use-case.ts"
     ]
   },
   "DIR-ARQ-008/write-use-case-without-spec": {

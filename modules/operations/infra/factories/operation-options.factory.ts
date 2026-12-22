@@ -1,7 +1,6 @@
-import { GetSpaceAccessUseCase } from "@/modules/space/application/use-cases/get-acess.use-case"
-import type { ISpaceAccessProvider } from "@/modules/space/application/interfaces/space-access-provider.interface"
-import type { IContextMemberRepository } from "@/modules/space/application/interfaces/context-member-repository.interface"
-import { PrismaContextMembersRepository } from "@/modules/space/infra/repositories/context-members-prisma.repository"
+import { contextMemberQueries } from "@/domain/space/infra/instances"
+import { failure, success } from "@/types/result.types"
+import type { ISpaceAccessProvider } from "../../application/interfaces/space-access-provider.interface"
 import type {
   ICategoryOptionsProvider,
   ICustodyOptionsProvider,
@@ -24,10 +23,21 @@ import { ExecuteOperationUseCase } from "../../application/use-cases/execute-ope
 const walletQueries = makeWalletQueries(balanceAmountQueries.sumByBalance)
 
 export class OperationOptionsFactory {
-  private static readonly memberRepository: IContextMemberRepository =
-    new PrismaContextMembersRepository()
-  private static readonly spaceAccessProvider: ISpaceAccessProvider =
-    new GetSpaceAccessUseCase(this.memberRepository)
+  private static readonly spaceAccessProvider: ISpaceAccessProvider = {
+    execute: async ({ contextId, partyId }) => {
+      try {
+        const access = await contextMemberQueries.findSpaceAccess(contextId, partyId)
+        if (!access) {
+          console.warn(`[SpaceAccess] Acesso negado: sem vínculo ativo para contextId=${contextId} e partyId=${partyId}`)
+          return failure("Sem permissão para acessar este contexto!")
+        }
+        return success(access)
+      } catch (error) {
+        console.error("[SpaceAccess] Falha crítica:", error)
+        return failure("Ocorreu um erro interno. Tente novamente mais tarde.")
+      }
+    },
+  }
 
   private static readonly custodyOptionsProvider =
     new CustodyOptionsService(walletQueries, makeCardQueries(balanceAmountQueries.sumByBalance))

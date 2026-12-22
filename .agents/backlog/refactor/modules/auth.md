@@ -8,6 +8,11 @@
 
 - A leitura de sessão usada por actions e pages vai para `lib/server/` na fase 0. Login, cadastro e avatar migram pela pipeline normal.
 
+## Notas vindas da migração de `space`
+
+- `login.use-case.ts` usa `defaultContext?.contextId ?? partyId`: assume que o espaço de fallback tem o mesmo id da pessoa, o que não é garantido. Decidir na etapa 1 de `auth`.
+- `auth` já importa de `domain/space` (`spaceQueries`, `bindSpaceRepository`, `UserContextOption`, `getRoleLabel`) e de `features/list-user-spaces` e `features/switch-space`. O tipo `UserContextOption` mantém o nome; avaliar o vocabulário "espaço" (`DIR-ARQ-015`) na migração.
+
 ## Pipeline
 
 - [ ] **1. Casos de seed.** Módulo de seed cobrindo os estados que as telas precisam mostrar (vazio, arquivado, casos de borda) e fixtures no perfil `test` para os specs de queries (`DIR-SEED-004`, `DIR-TEST-003`). Mapear aqui também o destino de cada arquivo.
