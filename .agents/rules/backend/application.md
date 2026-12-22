@@ -43,10 +43,10 @@ Nível: **orquestração** de cada feature: `features/<feature>/use-cases/` e `f
 - **Escopo:** `features/*/use-cases/*.use-case.ts`, `types/transaction.types.ts`, `lib/server/run-in-transaction.ts`, `domain/*/infra/instances.ts`
 - **Invariante:** Escritas atômicas usam o port `RunInTransaction<TTx>` (de `types/`), recebido nas `Deps`. O use case declara um tipo local com as funções que precisam rodar dentro da transação (ex.: `SettleCycleTx`) e recebe essas funções já ligadas a ela no callback. O tipo do cliente de transação do Prisma só aparece em `lib/server/run-in-transaction.ts` (`makeRunInTransaction`) e em `domain/*/infra`.
 - **Gatilho (WHEN):** Ao implementar escrita que altera mais de uma tabela ou exige atomicidade.
-- **Ação obrigatória (THEN):** Declarar `runInTransaction: RunInTransaction<XTx>` nas `Deps`, executar as escritas dependentes só pelo objeto `tx` recebido e lançar `DomainError` dentro do callback para desfazer a transação. Na factory, montar o port com `makeRunInTransaction((client) => ({ ...funções de bind<Entidade>Repository(client) }))`.
+- **Ação obrigatória (THEN):** Declarar `runInTransaction: RunInTransaction<XTx>` nas `Deps`, executar as escritas dependentes só pelo objeto `tx` recebido e lançar `DomainError` dentro do callback para desfazer a transação. Na factory, montar o port com `makeRunInTransaction((client) => ({ ...funções de bind<Entidade>Repository(client) }))`; operação longa passa `{ maxWait, timeout }` como segundo argumento. A factory nunca importa `lib/server/prisma` (o cliente é o padrão de `makeRunInTransaction`).
 - **Antipadrão (NEVER):** `Prisma.TransactionClient` ou qualquer tipo do Prisma em use case; `prisma.$transaction` fora de `lib/server/`; escrever fora do `tx` dentro de um fluxo transacional; retornar `failure(...)` de dentro do callback; transação implícita via `AsyncLocalStorage`.
 - **Por quê:** A atomicidade fica explícita no fluxo de aplicação, sem acoplar o use case ao ORM, e o teste usa um fake trivial: `runInTransaction: (work) => work(fakeTx)`.
-- **Verificação:** lint bloqueando `@prisma/*` e `prisma/generated` em `features/*/use-cases/**` (fase 0); specs dos fluxos multi-escrita.
+- **Verificação:** lint bloqueando `@prisma/*` e `prisma/generated` em `features/*/use-cases/**` (fase 0); `check:rules` (`factory-imports-prisma-client`: `features/*/factory.ts` não importa `lib/server/prisma`); specs dos fluxos multi-escrita.
 - **Status:** confirmada
 - **Origem:** work-tracker.api `DIR-APP-004`, adaptada; substitui o UoW de `DIR-ARQ-003` no código novo (12/2026), `DEC-005`
 
@@ -67,8 +67,8 @@ Nível: **orquestração** de cada feature: `features/<feature>/use-cases/` e `f
 - **Escopo:** `features/*/use-cases/**`, `features/*/factory.ts`
 - **Invariante:** Uma leitura usada por mais de uma tela é composta na própria feature de cada tela quando é só consulta mais checagem de acesso. Quando tem regra de acesso ou de negócio própria, vira uma feature de capacidade (só `factory.ts` e `use-cases/`, sem UI), injetada nas telas pela factory.
 - **Gatilho (WHEN):** Ao perceber que duas telas precisam do mesmo dado.
-- **Ação obrigatória (THEN):** Aplicar o critério acima; a parte pura de uma orquestração compartilhada vai para `domain/*/core`.
-- **Antipadrão (NEVER):** Uma feature de tela importar o use case de outra tela; criar use case que chama outro use case para reaproveitar fluxo.
+- **Ação obrigatória (THEN):** Aplicar o critério acima; a parte pura de uma orquestração compartilhada vai para `domain/*/core`. Duas coisas repetidas entre features são aceitas e não se extraem (`DEC-029`): (1) a leitura trivial, isto é, acesso, busca e "não encontrado" em torno de uma consulta única (`get-card`, `get-recurrence`, `get-installment`, o extrato de carteira e o de cartão); (2) a cola de transação em torno de um plano puro do `core` (abrir a transação, ler, chamar o plano, gravar), como nos ajustes de limite, prazos e valor.
+- **Antipadrão (NEVER):** Uma feature de tela importar o use case de outra tela; criar use case que chama outro use case para reaproveitar fluxo; extrair a leitura trivial ou a cola de transação para um use case ou helper comum só para tirar a repetição (a regra repetida é que vai para o `core`).
 - **Por quê:** Evita dependência entre telas sem forçar uma capacidade para toda consulta trivial.
 - **Verificação:** revisão.
 - **Status:** confirmada

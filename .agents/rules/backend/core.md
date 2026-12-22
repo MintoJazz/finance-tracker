@@ -33,7 +33,7 @@ Prefixo `DIR-CORE` (as regras de negócio usam `DIR-DOM`).
 - **Escopo:** `domain/*/core/**/*.ts`
 - **Invariante:** Todo código em `core/` (regras, cálculos, políticas, motores de ciclo) é feito de funções puras e síncronas: sem I/O, sem `async`, sem efeitos colaterais e sem ler o relógio. O domínio não recebe parâmetro que nomeie o consumidor (`scope`, `kind`, `variant`): o que varia entra como dado ou função (`DEC-026`).
 - **Gatilho (WHEN):** Quando uma regra, cálculo ou validação puder ser expressa só com dados já carregados.
-- **Ação obrigatória (THEN):** Extrair a lógica para `domain/<entidade>/core/`, recebendo tipos de `models/` ou primitivos. Quando a data de hoje importa, recebê-la como parâmetro.
+- **Ação obrigatória (THEN):** Extrair a lógica para `domain/<entidade>/core/`, recebendo tipos de `models/` ou primitivos. Quando a data de hoje importa, recebê-la como parâmetro. Função pura usada por um use case (plano, projeção, cálculo de janela) mora no `core` do domínio dono, nunca na pasta `use-cases/` da feature; a feature só guarda mapeamento de exibição exclusivo da tela. Os laços que montam o que o use case vai gravar (atualizações, cancelamentos, datas novas) são regra e ficam no `core`; o use case faz acesso, leitura, chamada ao `core` e gravação.
 - **Antipadrão (NEVER):** `async`, `Promise`, Prisma, `fetch`, `new Date()` sem argumento ou import de `infra/`, `features/` ou `lib/server/` dentro de `core/`.
 - **Por quê:** Separa decisão de negócio de orquestração e permite testes determinísticos sem mock.
 - **Verificação:** grep em `check:rules` bloqueando `async`, `new Date()` e imports de `infra`/`lib/server` em `domain/*/core/**` (fase 0).
