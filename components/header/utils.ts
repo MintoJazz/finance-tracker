@@ -1,10 +1,5 @@
 import { Crumb, RouteDefinition, RouteMap } from "./types"
 
-/** Só checa em tempo de compilação que `parent` aponta para uma chave existente. */
-export function defineRoutes<const T extends Record<string, RouteDefinition<Extract<keyof T, string>>>>(r: T) {
-  return r
-}
-
 export function buildHref(pattern: string, params: Record<string, string | number> = {}) {
   return pattern.replace(/\[([^\]]+)\]/g, (_, name) => encodeURIComponent(String(params[name])))
 }

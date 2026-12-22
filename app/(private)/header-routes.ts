@@ -1,4 +1,4 @@
-import { defineRoutes } from "@/components/header"
+import { defineRoutes } from "@/components/header/define-routes"
 
 /**
  * Rotas do cabeçalho (breadcrumb e título mobile), com os rótulos de cada tela.

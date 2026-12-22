@@ -35,6 +35,6 @@ export function AppHeader() {
 }
 
 export { HeaderProvider, useBreadcrumbLabel } from "./context"
-export { buildHref, defineRoutes } from "./utils"
+export { buildHref } from "./utils"
 export type { RouteDefinition, RouteMap } from "./types"
 export { useCurrentTitle } from "./use-current-title"
