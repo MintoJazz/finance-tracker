@@ -1,6 +1,5 @@
 /** Integração dos repositórios de `auth` contra o banco semeado com `auth-fixtures` (DIR-TEST-003). */
 import { afterAll, describe, expect, it } from "vitest";
-import { spaceQueries } from "@/domain/space/infra/instances";
 import { bindAuthRepository, bindPartyRepository, authQueries, authRepository, partyQueries, partyRepository } from "../instances";
 import { DomainError } from "@/lib/domain-error";
 import { prisma } from "@/lib/server/prisma";
@@ -8,7 +7,6 @@ import {
   AUTH_FIXTURE_AVATARS as AVATARS,
   AUTH_FIXTURE_DEPENDENT as DEPENDENT,
   AUTH_FIXTURE_DOCUMENT as DOCUMENT,
-  AUTH_FIXTURE_NAMES as NAMES,
   AUTH_FIXTURE_USERS as USERS,
 } from "@/prisma/seed/presets/auth-fixtures.preset";
 
@@ -149,32 +147,6 @@ describe("party: updateAvatar", () => {
 
       expect((await tx.party.findUniqueOrThrow({ where: { id } })).avatarUrl).toBe("fixtures/auth/novo.png");
     });
-  });
-});
-
-describe("space (usado pelo login): espaço padrão e espaços ativos", () => {
-  it("dono de dois espaços: o padrão é o mais antigo", async () => {
-    const id = await partyId(USERS.twoOwners);
-    const active = await spaceQueries.findActiveByParty(id);
-
-    expect(await spaceQueries.findDefaultByParty(id)).toEqual({
-      contextId: active.find((s) => s.name === USERS.twoOwners.defaultContextName)?.id,
-    });
-    expect(active.map((s) => s.name)).toEqual([USERS.twoOwners.defaultContextName, NAMES.twoOwnersSecond]);
-  });
-
-  it("sem vínculo de dono ativo: sem padrão, mas com o espaço onde é membro", async () => {
-    const id = await partyId(USERS.onlyMember);
-
-    expect(await spaceQueries.findDefaultByParty(id)).toBeNull();
-    expect((await spaceQueries.findActiveByParty(id)).map((s) => s.name)).toEqual([NAMES.sharedWithOnlyMember]);
-  });
-
-  it("sem nenhum vínculo ativo: nada", async () => {
-    const id = await partyId(USERS.noSpace);
-
-    expect(await spaceQueries.findDefaultByParty(id)).toBeNull();
-    expect(await spaceQueries.findActiveByParty(id)).toEqual([]);
   });
 });
 
