@@ -18,11 +18,13 @@ export interface TransactionRunner {
 /**
  * Monta o port `RunInTransaction` (DIR-APP-004). `bind` recebe o cliente da transação e devolve
  * as funções que o use case vai usar dentro dela. Um erro lançado no callback desfaz tudo.
+ * `options` ajusta espera e prazo (operações com muitos lançamentos); `db` só troca o cliente em
+ * teste: a factory não importa o Prisma.
  */
 export function makeRunInTransaction<TTx>(
   bind: (client: Prisma.TransactionClient) => TTx,
-  db: TransactionRunner = prisma,
   options?: TransactionOptions,
+  db: TransactionRunner = prisma,
 ): RunInTransaction<TTx> {
   return (work) => db.$transaction((client) => work(bind(client)), options);
 }

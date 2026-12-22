@@ -112,6 +112,13 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     violates: importsAny(INFRA),
   },
   {
+    rule: "DIR-APP-004",
+    id: "factory-imports-prisma-client",
+    description: "`factory.ts` importa o cliente `lib/server/prisma` (a transação vem de `makeRunInTransaction`)",
+    include: ["features/*/factory.ts"],
+    violates: importsAny(/^lib\/server\/prisma$/),
+  },
+  {
     rule: "DIR-APP-001",
     id: "use-case-imports-infra",
     description: "Use case importa `domain/*/infra` (nem `import type`)",

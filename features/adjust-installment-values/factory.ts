@@ -2,7 +2,6 @@ import "server-only";
 import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { bindInstallmentRepository, installmentQueries } from "@/domain/installments/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
-import { prisma } from "@/lib/server/prisma";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
 import { makeAdjustInstallmentValues } from "./use-cases/adjust-installment-values.use-case";
 import { makeGetInstallment } from "./use-cases/get-installment.use-case";
@@ -31,7 +30,6 @@ export const adjustInstallmentValues = makeAdjustInstallmentValues({
                 addAmountEntry: agreements.addAmountEntry,
             };
         },
-        prisma,
         TRANSACTION_OPTIONS,
     ),
 });

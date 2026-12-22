@@ -43,6 +43,8 @@ describe("fronteiras do código novo", () => {
   const cases: [key: string, path: string, content: string, expected: boolean][] = [
     ["DIR-ARQ-018/domain-imports-feature", "domain/w/core/a.ts", from("@/features/x/factory"), true],
     ["DIR-ARQ-018/feature-imports-infra", "features/x/actions/a.ts", from("@/domain/w/infra/instances"), true],
+    ["DIR-APP-004/factory-imports-prisma-client", "features/x/factory.ts", from("@/lib/server/prisma"), true],
+    ["DIR-APP-004/factory-imports-prisma-client", "features/x/factory.ts", from("@/lib/server/run-in-transaction"), false],
     ["DIR-ARQ-018/feature-imports-infra", "features/x/factory.ts", from("@/domain/w/infra/instances"), false],
     ["DIR-ARQ-018/cross-domain-import", "domain/w/core/a.ts", typeFrom("@/domain/c/models/c"), false],
     ["DIR-ARQ-018/cross-domain-import", "domain/w/core/a.ts", from("@/domain/c/models/c"), true],

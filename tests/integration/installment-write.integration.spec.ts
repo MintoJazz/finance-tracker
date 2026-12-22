@@ -1018,7 +1018,7 @@ describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - inte
 
 describe("transação da criação de parcelamento", () => {
     it("é desfeita por inteiro quando o trabalho falha (opções de tempo válidas)", async () => {
-        const runInTransaction = makeRunInTransaction(bindInstallmentRepository, prisma, { maxWait: 10_000, timeout: 30_000 });
+        const runInTransaction = makeRunInTransaction(bindInstallmentRepository, { maxWait: 10_000, timeout: 30_000 }, prisma);
         const context = await prisma.financialContext.create({ data: { name: "spec-uow-rollback" } });
         try {
             const category = await prisma.balance.create({

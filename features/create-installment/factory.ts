@@ -4,7 +4,6 @@ import { cardQueries } from "@/domain/cards/infra/instances";
 import { bindCategoryRepository, categoryQueries } from "@/domain/categories/infra/instances";
 import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
-import { prisma } from "@/lib/server/prisma";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
 import { makeCreateInstallment } from "./use-cases/create-installment.use-case";
 import { makeGetFormOptions } from "./use-cases/get-form-options.use-case";
@@ -31,7 +30,6 @@ export const createInstallment = makeCreateInstallment({
                 saveSettlementRule: bindAgreementRepository(client).saveSettlementRule,
             };
         },
-        prisma,
         TRANSACTION_OPTIONS,
     ),
 });
