@@ -5,9 +5,8 @@ export interface SessionContext {
   contextId?: number | null;
 }
 
-// AJUSTE para os nomes reais das permissões devolvidas pelo GetSpaceAccessUseCase.
-// "canViewBalances" existe hoje; "canEditEntries" é um palpite para lançamentos.
-export type SpacePermission = "canViewBalances" | "canEditEntries";
+/** Permissões que o acesso ao espaço devolve (GetSpaceAccessUseCase). */
+export type SpacePermission = "canViewBalances" | "canManageBalances";
 
 export interface UploadPolicy {
   allowedMimeTypes: string[];
@@ -36,7 +35,7 @@ export const UPLOAD_POLICIES: Record<AttachmentPurpose, UploadPolicy> = {
     allowedMimeTypes: ["image/png", "image/jpeg", "image/webp", "application/pdf"],
     maxSize: 10 * 1024 * 1024, // 10MB
     requiresContextAccess: true,
-    requiredPermission: "canEditEntries",
+    requiredPermission: "canManageBalances",
     keyPrefix: (session) => `contexts/${session.contextId}/receipts`,
   },
 };

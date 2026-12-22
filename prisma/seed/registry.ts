@@ -19,6 +19,7 @@ import { recurrenceFixturesModule } from "./modules/recurrence-fixtures";
 import { sharedSpacesModule } from "./modules/shared-spaces";
 import { statementEdgeCasesModule } from "./modules/statement-edge-cases";
 import { statementFixturesModule } from "./modules/statement-fixtures";
+import { storageFixturesModule } from "./modules/storage-fixtures";
 import { walletEdgeCasesModule } from "./modules/wallet-edge-cases";
 import { walletFixturesModule } from "./modules/wallet-fixtures";
 import type { SeedModule, SeedProfile } from "./types";
@@ -50,6 +51,7 @@ export const SEED_MODULES: readonly SeedModule[] = [
   categoryFixturesModule,
   recurrenceFixturesModule,
   installmentFixturesModule,
+  storageFixturesModule,
   archiveBalancesModule,
 ];
 
