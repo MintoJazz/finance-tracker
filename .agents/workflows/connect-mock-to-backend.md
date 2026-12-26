@@ -1,7 +1,7 @@
 # Conectar mock ao backend
 
 Leia quando: uma ou mais funções da `factory.ts` de uma feature devolvem mock (com ou sem UI pronta), ou uma tela/rota usa dados mockados (action mockada, fallback `MOCK_*`) e precisa ser ligada ao backend real.
-Não se aplica a: criar feature nova do zero ou só ajustes visuais. Não se aplica a `modules/operations`: congelado até o redesenho (`DEC-023`; use `.agents/backlog/operations/inbox.md`).
+Não se aplica a: criar feature nova do zero ou só ajustes visuais.
 
 > Atualizado para a estrutura `domain/` + `features/` em 22/12/2026. Ainda não executado nesta forma.
 

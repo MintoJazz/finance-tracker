@@ -180,7 +180,7 @@ A experiência atual cabe no bloco. Ficam para a migração os itens 1 a 4 de "O
 ## A extensão da fatura
 
 - **Regra** (`domain/operations/core/intents/choose-card-invoice.ts`): fatia `{ from, to, dueDate, label }`; exige conta de cartão; o `plan` preenche a competência do lançamento com a data da fatura, sem nó novo.
-- **Feature** (`features/operation-choose-card-invoice/`): `presentation.ts` (passo da fatura; oferta nos passos conta, fatura e valor quando a conta é cartão; resumo com fatura e vencimento); `blocks/steps/invoice/` com o navegador de anos e a linha de ciclo de `domain/cycles/ui`, com seleção; leitura das faturas por use case, action e factory próprios. Absorve o `OPS-001`.
+- **Feature** (`features/operation-choose-card-invoice/`): `presentation.ts` (passo da fatura; oferta nos passos conta, fatura e valor quando a conta é cartão; resumo com fatura e vencimento); `blocks/steps/invoice/` com o navegador de anos e o seletor global `components/entity-picker`, que mantém a aparência que o passo já tinha; leitura das faturas por use case, action e factory próprios. Absorve o `OPS-001`.
 
 ## Limites
 
@@ -206,7 +206,7 @@ A experiência atual cabe no bloco. Ficam para a migração os itens 1 a 4 de "O
 
 ## Resultado da prova (fase D, 22/12/2026)
 
-Rota `/operations-proof/new` (modal e acesso direto), sem item de menu; link temporário em `app/(private)/wallets/layout.tsx`. Tamanho em linhas (código / specs): `domain/operations` 931 / 522; anfitriã 775 / 483; extensão da fatura 238 / 49; rota 45. Donos: `movements` (modelo, `buildDirectEntry`, mapper, `createEntry`), `wallets` e `cards` (regra de conta que aceita lançamento), `cycles` (fatura como `CycleListItem`, fatura padrão, seleção na linha). Paridade com o legado em `features/record-operation/use-cases/execute-operation.parity.integration.spec.ts` (19 casos, banco real, tudo desfeito no fim).
+Registro histórico; o que valeu no fim está em "Resultado da migração". Rota de prova `/operations-proof/new` (apagada). Tamanho em linhas (código / specs): `domain/operations` 931 / 522; anfitriã 775 / 483; extensão da fatura 238 / 49; rota 45. Donos: `movements` (modelo, `buildDirectEntry`, mapper, `createEntry`), `wallets` e `cards` (regra de conta que aceita lançamento), `cycles` (fatura como `CycleListItem`, fatura padrão, seleção na linha). Paridade com o legado em `features/record-operation/use-cases/execute-operation.parity.integration.spec.ts` (19 casos, banco real, tudo desfeito no fim).
 
 ### Os três pontos em aberto
 
@@ -235,6 +235,17 @@ Permitidas: subcategoria obrigatória (só a categoria, ou só a nova categoria,
 - **Reaproveitar:** os donos (`movements`, `wallets`, `cards`, `cycles`), o núcleo de `domain/operations` (`compiler`, `schema`, `flow`, `summary`, `pointers`), `makeNodeHandlers` e a factory com o registro, o passo da fatura e os specs de paridade.
 - **Refazer:** a exceção no `check:rules` (vira regra), `execute-plan` conforme a decisão sobre `async` no core, a saída própria de `CycleOption`, o link temporário e a rota de prova.
 - **Não validado nesta prova:** o fluxo em tela, desktop e mobile (sem navegador no ambiente; só se confirmou que a rota compila e redireciona para `/login` sem sessão).
+
+## Resultado da migração (fase E, 26/12/2026)
+
+- **Rota real.** `/operations/new` usa a anfitriã e as extensões; a rota de prova, a tela de testes (`/operations/playground`) e `modules/operations` saíram.
+- **Passo da fatura.** Voltou a usar o `EntityPicker` em vez da linha de ciclo com seleção: a linha mudava a aparência da tela, e uma migração não muda o que o usuário vê sem aprovação.
+- **`CycleOption` saiu.** `toCardInvoiceCycle` recebe a linha agregada de `cycles` (`AggregatedCycleRow`) e devolve um `CycleListItem`.
+- **Domínio do topo** está na `DIR-ARQ-018`; extensões e ponto de composição, na `DIR-FE-028`; as duas com checagem.
+- **`execute-plan` fica no core**, encadeando promessas sem `async`: só orquestra portas recebidas, sem I/O próprio.
+- **Regra de conta de `cards`** continua em `cards`; tornar `cards` domínio base só se justifica se a segunda etapa precisar dela em `installments`.
+- **Fatia inativa é `null`** no rascunho, porque a mescla do assistente ignora `undefined`.
+- **Falta** um `resetOn` na declaração de fluxo, para invalidar uma fatia quando a entrada dela muda; hoje o passo da fatura resolve com `key` por cartão. Entra quando a segunda intenção precisar.
 
 ## Em aberto
 

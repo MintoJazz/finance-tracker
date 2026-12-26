@@ -19,24 +19,25 @@ A migração dos outros módulos terminou em 22/12/2026. Os itens recebidos est�
 - [x] Intenções compõem os donos; porta única de escrita; spec de paridade (`DEC-031`).
 - [x] Perguntas respondidas (`questions.md`).
 - [x] Passos base na anfitriã, registro de handlers na anfitriã, subcategoria obrigatória e quatro correções de comportamento (`DEC-032`).
-- [ ] Pontos que restam em `design.md` (nomes, formato da classificação no rascunho, contrato de passos no desktop): decididos na prova.
-- [ ] Regras: domínio do topo (`DIR-ARQ-018`), feature de extensão e ponto de composição em `app/` (`DIR-FE-028`, anatomia em `frontend/structure.md`), checagens no `check:rules`.
+- [x] Pontos que restavam em `design.md` (nomes, formato da classificação no rascunho, contrato de passos no desktop): decididos na prova.
+- [x] Regras: domínio do topo (`DIR-ARQ-018`), extensões e ponto de composição (`DIR-FE-028`), com checagem no `check:rules`.
 
-## D. Prova
+## D. Prova: concluída
 
-- [ ] Numa branch separada, uma rota de protótipo com a anfitriã mínima e a extensão da fatura, sem tocar no `operations` atual. Serve para ver o desenho funcionando e medir o tamanho real das peças.
-- [ ] Ajustar `design.md` e as `DEC` com o que a prova mostrar, antes de migrar.
+- [x] Rota de protótipo com a anfitriã mínima e a extensão da fatura, sem tocar no `operations` antigo.
+- [x] Ajustar `design.md` com o que a prova mostrou.
 
-## E. Migração (primeira etapa)
+## E. Migração (primeira etapa): concluída em 26/12/2026
 
-- [ ] Preencher as lacunas dos donos apontadas no levantamento da fase B (só as da primeira etapa).
-- [ ] Pipeline adaptada ao desenho: o mapa da etapa 1 sai de `design.md`, não do inventário.
-- [ ] Apagar `modules/operations/`, limpar as allowlists e fechar a dívida legada de `../refactor/modules/operations.md`.
+- [x] Preencher as lacunas dos donos da primeira etapa (`owners.md`).
+- [x] Levar a rota real (`/operations/new`) para a anfitriã e as extensões; `CycleOption` saiu.
+- [x] Apagar `modules/operations/`, limpar as allowlists e fechar a dívida legada de `../refactor/modules/operations.md`.
 
 ## F. Validação
 
-- [ ] Validação completa (`npm run verify`, `test:integration`, `check:db`, `check:seed`) e o comportamento atual conferido à mão em desktop e mobile.
+- [x] Validação completa em 26/12/2026: `typecheck`, `lint`, `check:rules`, `npm test`, `test:integration`, `check:db`, `check:seed` e `build`. No navegador, em desktop e mobile, uma compra no cartão com fatura escolhida; em desktop, um pagamento em carteira com categoria e subcategoria novas, aberto da lista de carteiras. O que foi gravado foi conferido no banco.
 - [ ] Conferir as propriedades de `properties.md` uma a uma.
+- [ ] Conferência à mão pelo dono do projeto, em desktop e mobile.
 
 ## Segunda etapa (depois)
 

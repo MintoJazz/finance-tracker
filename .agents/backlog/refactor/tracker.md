@@ -18,6 +18,6 @@ Estado de cada módulo por etapa da pipeline (`plan.md`). Marque `x` ao concluir
 | 9 | [`storage`](modules/storage.md) | concluído (telas conferidas à mão em 22/12/2026) | x | x | x | x | x | x | x | x |
 | 10 | [`space`](modules/space.md) | concluído (telas conferidas à mão em 22/12/2026) | x | x | x | x | x | x | x | x |
 | 11 | [`auth`](modules/auth.md) | concluído (telas conferidas à mão em 22/12/2026) | x | x | x | x | x | x | x | x |
-| 12 | [`operations`](modules/operations.md) | fora da pipeline: trilha de redesenho em [`../operations/`](../operations/README.md) (`DEC-023`) | | | | | | | | |
+| 12 | [`operations`](modules/operations.md) | concluído em 26/12/2026 pela trilha própria em [`../operations/`](../operations/README.md) (`DEC-023`, `DEC-030`); falta a conferência à mão | | | | | | | | |
 
-**Migração concluída em 22/12/2026.** Todos os módulos estão em `domain/` e `features/`; só `modules/operations` segue legado, congelado até o redesenho (`DEC-023`). Ajuste de regras e allowlist ao fim da migração: [`closing.md`](closing.md).
+**Migração concluída em 26/12/2026.** Todos os módulos estão em `domain/` e `features/`; `operations`, o último, saiu de `modules/` nessa data (os outros, em 22/12/2026). Ajuste de regras e allowlist ao fim da migração: [`closing.md`](closing.md).

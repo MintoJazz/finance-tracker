@@ -1,10 +1,10 @@
 # Backlog
 
-A migração para a estrutura nova (`domain/` + `features/`) terminou em 22/12/2026. O trabalho ativo é o redesenho de `operations`, o único módulo que sobrou em `modules/` (`DEC-023`). `refactor/` ficou como histórico da migração.
+A migração para a estrutura nova (`domain/` + `features/`) terminou em 26/12/2026, com `operations`, o último módulo. `refactor/` ficou como histórico da migração.
 
 ## Arquivos
 
-- **`operations/`** (trilha ativa): redesenho de `operations`, fora da pipeline (`DEC-023`). Premissa, regras de congelamento, plano, arquitetura atual, perguntas de desenho, cenários-guia e a inbox de tudo o que toca `operations`. Comece pelo `README.md` de lá.
+- **`operations/`**: desenho de `operations`, com a primeira etapa concluída e a segunda (parcelar, criar recorrência, pagar ciclos) por fazer. Premissa, plano, contratos, perguntas de desenho e a inbox. Comece pelo `README.md` de lá.
 - **`refactor/`** (histórico): registro da migração.
   - **`refactor/plan.md`**: estratégia, fases, pipeline de 8 etapas, ordem dos módulos, regras de convivência e retrospectiva do piloto. Comece por aqui.
   - **`refactor/tracker.md`**: estado de cada módulo por etapa.
@@ -19,4 +19,4 @@ As regras ficam em `.agents/rules/` (índice em `.agents/rules/README.md`), e o 
 
 ## Catraca
 
-O legado que resta (`modules/operations` e três pendências fora dele) está na allowlist, com o motivo em cada `reason`. Ao fechar um item, marque-o em `refactor/modules/operations.md` (se for dele) e remova a entrada correspondente das allowlists (`scripts/check-rules/allowlist.json` ou `prisma/invariants/allowlist.json`). As allowlists só encolhem: código novo com violação falha, e entrada que não ocorre mais também falha.
+As três pendências que restam estão na allowlist, com o motivo em cada `reason`. Ao fechar uma, remova a entrada correspondente das allowlists (`scripts/check-rules/allowlist.json` ou `prisma/invariants/allowlist.json`). As allowlists só encolhem: código novo com violação falha, e entrada que não ocorre mais também falha.
