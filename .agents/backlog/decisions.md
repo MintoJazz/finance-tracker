@@ -288,3 +288,31 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Por quê:** a ligação por injeção na factory só protegia a direção de dependência; com `movements` e `categories` sem dependências de volta, ela virou repetição sem ganho. Já a cola dos ajustes e das leituras simples é fina, e extraí-la acoplaria features ou domínios.
 - **Impacto:** `DIR-ARQ-018` e `DIR-ARQ-024` (lista de domínios base e o que cada um expõe); `check:rules` (`cross-domain-import`, `instances-cross-domain`); `backend/application.md` (leitura trivial repetida é aceita). A ligação na factory continua sendo o padrão para domínios que não são base.
 - **Nota:** o pedido numerava esta decisão como `DEC-028`, número já usado ("Em atraso" em `movements`); por isso é `DEC-029`.
+
+### [DEC-030] Desenho de `operations`: domínio do topo, anfitriã e extensões
+
+- **Status:** decidida (22/12/2026)
+- **Responsável:** eu
+- **Pergunta:** como organizar `operations` para que as intenções cresçam sem teto, sem virar uma feature enorme nem um módulo escondido?
+- **Decisão:** `domain/operations` é o domínio do topo: rascunho, plano, motor genérico (ponteiros, schema composto, compilador, execução do plano com handlers injetados, interpretador de fluxo, dados da revisão), a regra de cada intenção e, em `ui/`, o contrato das extensões, a moldura e o `operationHref`. Pode importar `models` e `core` de qualquer domínio; nenhum domínio importa `operations`. `features/record-operation` é a anfitriã, de tamanho fixo (executar, opções iniciais, passos base, moldura, rascunho). Cada intenção tem a parte de tela e de leitura numa feature de extensão `features/operation-<intenção>/` (`presentation.ts`, passos, leituras próprias), que não roda sozinha, não importa a anfitriã nem outras extensões. A rota em `app/` (`wizard.tsx`, cliente) é o único ponto que junta anfitriã e extensões. Categoria escolhida ou criada no caminho deixa de ser intenção e vira o passo base de classificação, com o mecanismo de `domain/categories`. Descartadas: uma feature única com pastas por intenção (cresce sem limite) e declarações inteiras no domínio (o domínio carregaria o assistente).
+- **Por quê:** o critério são as propriedades de `operations/properties.md`; a divisão mantém a anfitriã e o motor fixos e põe o crescimento em features pequenas e independentes, sem exceção à regra de que uma feature não importa a tela de outra.
+- **Impacto:** `operations/design.md` (desenho completo, com o que segue em aberto); `DIR-ARQ-018` (domínio do topo), `DIR-FE-028` (extensões e ponto de composição) e `check:rules`, na migração; `OPS-001`, `OPS-002`, `OPS-005` e `OPS-007` absorvidos.
+
+### [DEC-031] Intenções compõem os donos; porta única de escrita
+
+- **Status:** decidida (22/12/2026)
+- **Responsável:** eu
+- **Pergunta:** como evitar que intenções de `operations` (hoje e na segunda etapa: parcelar, criar recorrência, pagar ciclos) repitam o que as features dos donos já fazem?
+- **Decisão:** uma intenção nunca reimplementa o que tem dono; ela compõe quatro níveis do dono: (1) formato dos dados: a fatia é o schema do dono em `domain/<dono>/models` ou deriva dele; (2) regra: chama o `core` do dono; (3) escrita: o handler do nó chama a mesma porta que o use case da feature do dono, uma porta única por escrita, utilizável numa transação aberta por outro; (4) tela: o passo envolve blocks de `domain/<dono>/ui`, promovidos da feature do dono no segundo uso (`DIR-FE-027`). O que se repete é só a cola (acesso, chamar regra, chamar escrita). Toda intenção que cria registro de outro dono tem um spec de paridade: criar pelo assistente e pela feature do dono, com a mesma entrada, grava os mesmos registros.
+- **Por quê:** dois caminhos para a mesma escrita divergem na primeira mudança; tipos compartilhados, porta única e paridade mantêm os dois em sincronia.
+- **Impacto:** levantamento das portas dos donos (`operations/plan.md`, fase B); quando a porta de um dono faz várias gravações (ex.: criar parcelamento com classificação e regra de baixa), o dono expõe uma função só, montada com os domínios base.
+
+### [DEC-032] `operations`: decisões da fase B
+
+- **Status:** decidida (22/12/2026)
+- **Responsável:** eu
+- **Pergunta:** o que a fase B (retrato do módulo, caracterização, portas dos donos e conferência da classificação) muda no desenho?
+- **Decisão:** (1) os passos base (conta, valor, detalhes, categoria) ficam na anfitriã; (2) o registro de handlers fica na factory da anfitriã, uma linha por tipo de nó; (3) a subcategoria passa a ser obrigatória, como em recorrências e parcelamentos, e as cinco diferenças visíveis da classificação estão aprovadas; (4) quatro comportamentos atuais são corrigidos de propósito, cada um com teste: o servidor confere conta e contrapartida pelo dono; o servidor recalcula a fatura a partir do cartão e da data; o vencimento padrão é a data local; erros chegam ao usuário em português, com o detalhe técnico só no log.
+- **Por quê:** (1) e (2) mantêm o caso mínimo e as escritas visíveis num lugar só; (3) deixa uma regra de classificação só no sistema (`DEC-031`); (4) são integridade de dados (conta, contrapartida, fatura) e bugs visíveis (fuso, mensagens).
+- **Impacto:** `operations/design.md` ("Decisões da fase B"), `operations/architecture.md` (destino de cada estranheza), specs de caracterização que mudam de asserção na migração; `BUG-008` (nome de categoria repetido) registrado à parte.
+

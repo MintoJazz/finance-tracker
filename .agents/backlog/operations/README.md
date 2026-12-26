@@ -6,7 +6,7 @@
 
 Uma operação é uma **ação universal**. "Pagar" abre a mesma operação de qualquer tela, inclusive de uma tela sem relação com o que vai ser pago, e o que a operação vira depende só das intenções escolhidas dentro dela. Uma operação pode ser **muita coisa**: um lançamento simples, uma compra no cartão com a fatura escolhida, uma conta paga com cobrança para outro espaço, parcelada e rateada entre membros que pagam cada um no próprio cartão, ou combinações que ainda não existem. Ela pode tocar qualquer domínio do sistema.
 
-Nenhum exemplo resume o problema. O desenho tem de ser avaliado contra o conjunto de cenários em `scenarios.md`, nunca contra um caso só.
+Nenhum exemplo resume o problema. O desenho é avaliado contra as propriedades de `properties.md`, nunca contra casos.
 
 ## Congelamento enquanto o redesenho não começa
 
@@ -21,8 +21,10 @@ Esta é a trilha ativa do projeto depois do fim da migração (22/12/2026). A re
 
 - **`plan.md`**: fases da trilha, do recolhimento à migração.
 - **`architecture.md`**: como o módulo funciona hoje, onde está acoplado e o que já é bom.
-- **`questions.md`**: perguntas de desenho em aberto, com o que já foi discutido. Cada resposta vira uma `DEC`.
-- **`scenarios.md`**: cenários-guia que o desenho precisa suportar.
+- **`owners.md`**: o que cada domínio dono já oferece a uma operação (modelo, regra, escrita, tela) e as lacunas, por etapa (`DEC-031`).
+- **`design.md`**: o desenho aprovado (`DEC-030`, `DEC-031`), com contratos, caminho de uma operação e o que segue em aberto.
+- **`properties.md`**: o critério do desenho (escopo da primeira etapa e propriedades). Substitui `scenarios.md`.
+- **`questions.md`**: perguntas de desenho, com a resposta de cada uma.
 - **`inbox.md`**: itens recebidos de outros trabalhos porque tocam `operations`.
 - **`../refactor/modules/operations.md`**: dívida legada do módulo (continua valendo como insumo).
 

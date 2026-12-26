@@ -15,11 +15,12 @@ Não se aplica a: criar feature nova do zero ou só ajustes visuais. Não se apl
 
 ## Fase 1: Análise (sem escrever código)
 
-1. Inspecionar as funções mockadas em `features/<f>/factory.ts`, os tipos/schemas e o `mocks.ts`.
+1. Inspecionar as funções mockadas em `features/<f>/factory.ts`, os tipos/schemas e o `mocks.ts`, começando pelo comentário do topo, que lista o que o mock finge.
 2. Levantar as regras `DIR-ARQ`, `DIR-DB` e `DIR-DOM` aplicáveis (somente as citadas em `Implementa:`).
 3. Mapear:
    - Funções necessárias nos repositórios e queries de `domain/<entidade>/infra/` (e o que já existe lá, para reusar).
    - Use cases `make*` a criar e os casos de borda e mensagens `failure("mensagem")` já codificados no mock.
+   - Leituras e comandos que outra feature já tem no real: o contrato deixa tudo mock, mesmo esses. Aqui se decide como compor cada um (`DIR-APP-006`: leitura trivial repetida na feature, capacidade quando há regra própria), sem importar use case de outra tela.
    - Dados de outro domínio: dono e ponto de ligação na factory (`DIR-ARQ-024`, `DIR-APP-006`).
    - **Simplificações do mock que o backend precisa garantir** (ordenação, cálculo derivado, filtros, paginação etc.), levantadas a partir do contrato/mock ou trazidas pelo usuário.
    - Lacunas ou descobertas tardias (ambiguidade de ledger, caso de borda não coberto no mock, necessidade de alterar `models/`, mensagens ou estados visíveis na tela).

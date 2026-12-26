@@ -19,7 +19,7 @@ Itens recebidos de outros trabalhos porque tocam `operations`. Regras e formato 
   - Dúvidas em aberto: "Marcar atrasadas" age no ano visível ou em todos; o que mostrar para ciclos fora da vigência do contrato; "Atrasado" ou "Atrasada" (vocabulário do contexto ou fixo no tema).
   - Dívida ligada: `DIR-FE-019` (o picker busca faturas com `useEffect` no mount) e `DIR-FE-008` (validação manual em `get-card-invoice-options.action.ts`), em `../refactor/modules/operations.md`.
 - **Relação com as perguntas:** Q-01, Q-07, Q-08.
-- **Status:** aguardando.
+- **Status:** absorvido pelo desenho (`DEC-030`): extensão `operation-choose-card-invoice`, com o navegador de anos e a linha de ciclo de `domain/cycles/ui`.
 
 ## OPS-002. Passos de criar categoria duplicam o formulário de `categories`
 
@@ -28,7 +28,7 @@ Itens recebidos de outros trabalhos porque tocam `operations`. Regras e formato 
 - **Por que toca `operations`:** são passos das intenções `CREATE_CATEGORY` e `CREATE_SUBCATEGORY`.
 - **Contexto:** entradas `DIR-FE-020/deep-cross-module-ui` e `DIR-FE-010/schema-shape` na allowlist de `check:rules`. Com a tela de categorias desligada (`DEC-027`), a migração de `categories` leva os seletores de cor e de ícone para `domain/categories/ui` porque `recurrences` e `installments` também os usam; em `operations`, só o import muda (ajuste mecânico). O formulário de categoria da tela sai com ela, então a duplicação do nome e do formulário de desktop fica para o redesenho.
 - **Relação com as perguntas:** Q-01, Q-07.
-- **Status:** aguardando.
+- **Status:** absorvido pelo desenho (`DEC-030`): categoria vira o passo base de classificação, com o mecanismo de `domain/categories`.
 
 ## OPS-003. `EntityPicker` genérico
 
@@ -55,7 +55,7 @@ Itens recebidos de outros trabalhos porque tocam `operations`. Regras e formato 
 - **Por que toca `operations`:** é a porta de entrada universal; a aresta `features/*` → `modules/operations` fica na allowlist até a migração.
 - **Contexto:** a lista completa de telas que abrem a operação é tarefa da fase B.
 - **Relação com as perguntas:** Q-10.
-- **Status:** aguardando.
+- **Status:** absorvido pelo desenho (`DEC-030`): `operationHref` em `domain/operations/ui`.
 
 ## OPS-006. Baixa automática de repasse e reembolso (modo `AUTO`)
 
@@ -73,4 +73,4 @@ Itens recebidos de outros trabalhos porque tocam `operations`. Regras e formato 
 - **Por que toca `operations`:** é o executor da ação `CREATE_CATEGORY_BALANCE`.
 - **Contexto:** hoje só a regra é compartilhada (`domain/categories/core`). No redesenho, gravar por `bindCategoryRepository(tx).create`, ligado pela factory.
 - **Relação com as perguntas:** Q-01.
-- **Status:** aguardando.
+- **Status:** absorvido pelo desenho (`DEC-030`): sem o nó `CREATE_CATEGORY_BALANCE`; a classificação é resolvida por `resolveSubcategoryId` na transação.
