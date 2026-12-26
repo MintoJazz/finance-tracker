@@ -4,13 +4,13 @@ Nível: **formulários e wizards**: schemas por operação, `useFormContext` e e
 
 ## [DIR-FE-010] Schemas dedicados por operação e Wizards com useFormContext e sub-schema por step
 
-- **Escopo:** `features/**`, `domain/*/ui/**`, `features/*/schemas/**`, `domain/*/models/**` e `modules/operations/**` (legado congelado, `DEC-023`) (formulários, wizards e hooks de form) e schemas de entrada associados.
+- **Escopo:** `features/**`, `domain/*/ui/**`, `features/*/schemas/**`, `domain/*/models/**` (formulários, wizards e hooks de form) e schemas de entrada associados.
 - **Invariante:** Cada operação de formulário (`Create`, `Update`, `Adjust`) usa seu próprio schema Zod; wizards multi-step compartilham estado via `FormProvider`/`useFormContext` e validam cada etapa com sub-schema (`.pick()`), nunca acessando `.shape.<campo>` diretamente.
 - **Gatilho (WHEN):** Ao criar ou alterar formulários React Hook Form ou wizards multi-step em um módulo.
 - **Ação obrigatória (THEN):** Declarar schema dedicado por operação (podendo derivar de um schema base via `.pick()`, `.omit()` ou `.extend()`). Em wizards, envolver as etapas em `FormProvider`, consumir via `useFormContext` e validar cada step com sub-schema explícito.
 - **Antipadrão (NEVER):** Reutilizar `Create*Schema` ou schema genérico único em formulários de edição; acessar `schema.shape.<campo>` para validar campos individuais em wizards.
 - **Por quê:** Evita acoplamento acidental entre criação e edição quando os campos divergem e impede quebras em tempo de execução quando schemas passam a usar `.refine()` ou `.superRefine()`.
-- **Legado que viola:** `operations` — ver a seção `DIR-FE-010` em `.agents/backlog/refactor/modules/<módulo>.md`.
+- **Legado que viola:** _sem legado conhecido._
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** média
 - **Verificação:** check:rules + revisão — `DIR-FE-010/schema-shape`. Estado: catraca (mapa em `.agents/rules/verification.md`).
@@ -19,7 +19,7 @@ Nível: **formulários e wizards**: schemas por operação, `useFormContext` e e
 
 ## [DIR-FE-012] Estados de submitting em forms/wizards e Skeleton em carregamentos assíncronos
 
-- **Escopo:** `features/**`, `domain/*/ui/**`, `components/form/**` (formulários, wizards e views com carregamento assíncrono/Suspense); e `modules/operations/**` (legado congelado, `DEC-023`).
+- **Escopo:** `features/**`, `domain/*/ui/**`, `components/form/**` (formulários, wizards e views com carregamento assíncrono/Suspense).
 - **Invariante:** Todo botão de submit (incluindo o passo final de wizards) desabilita e exibe `Loader2` lendo `isSubmitting` do próprio hook (`useWizard` ou `formState.isSubmitting`); carregamentos assíncronos client-side ou via `Suspense`/`loading.tsx` exibem Skeleton dedicado.
 - **Gatilho (WHEN):** Ao implementar formulários, wizards multi-step ou estados de carregamento visíveis em views.
 - **Ação obrigatória (THEN):** Consumir `isSubmitting` diretamente de `useWizard` ou `formState.isSubmitting` para bloquear o botão e exibir `Loader2`. Criar e renderizar um Skeleton dedicado (ex.: `ProfileSkeleton`) sempre que houver carregamento assíncrono no cliente ou boundary de `Suspense`/`loading.tsx`.

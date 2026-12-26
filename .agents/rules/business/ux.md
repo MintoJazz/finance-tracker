@@ -68,7 +68,7 @@ Nível: **o que o usuário percebe em qualquer tela**, independente de como é i
 - **Gatilho (WHEN):** Ao concluir ou falhar uma ação.
 - **Ação obrigatória (THEN):** Diferenciar erro de regra (mensagem específica) de erro inesperado (mensagem genérica).
 - **Antipadrão (NEVER):** Mostrar "erro inesperado" para uma regra de negócio; expor mensagem técnica.
-- **Implementada por:** `DIR-FE-011`, `DIR-ARQ-004`
+- **Implementada por:** `DIR-FE-011`, `DIR-APP-002`
 - **Status:** confirmada
 - **Origem:** `DIR-FE-011`, `DIR-ARQ-004`
 

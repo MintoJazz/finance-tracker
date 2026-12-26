@@ -22,8 +22,9 @@ Nível: **orquestração** de cada feature: `features/<feature>/use-cases/` e `f
 - **Ação obrigatória (THEN):** Declarar o tipo de retorno, deixar o helper converter `DomainError` e erro inesperado, e reservar verbos de persistência (`find*`, `save*`, `insert*`, `sum*`, `count*`) para `domain/*/infra`.
 - **Antipadrão (NEVER):** Verbos genéricos na aplicação (`fetch*`, `retrieve*`, `remove*`, `handle*`); `failure(error.message)` para erro inesperado; deixar `DomainError` escapar sem conversão.
 - **Por quê:** `failure` tem forma única para a UI, mensagens técnicas não vazam, e a nomenclatura é previsível para pessoas e agentes.
-- **Verificação:** tipagem (retorno explícito) e `check:rules` portando `DIR-ARQ-004/failure-raw-error-message` e `DIR-ARQ-006/use-case-implicit-return` para `features/**` (fase 0).
+- **Verificação:** tipagem (retorno explícito) e `check:rules` (`DIR-APP-002/failure-raw-error-message`, `/use-case-implicit-return`).
 - **Status:** confirmada
+- **Implementa:** `DIR-UX-006`
 - **Origem:** work-tracker.api `DIR-APP-002`, adaptada à decisão de capturar erros inesperados (12/2026), `DEC-006`
 
 ## [DIR-APP-003] Concerns transversais via helper `runWithSpaceAccess`
@@ -36,6 +37,7 @@ Nível: **orquestração** de cada feature: `features/<feature>/use-cases/` e `f
 - **Por quê:** Remove o maior bloco de boilerplate do backend e deixa segurança e tratamento de erro idênticos em todo o sistema.
 - **Verificação:** revisão; `check:rules` sinalizando `try {` e `console.warn` manual em `features/*/use-cases/**` (fase 0).
 - **Status:** confirmada
+- **Implementa:** `DIR-DOM-006`
 - **Origem:** work-tracker.api `DIR-APP-003`; absorve `DIR-ARQ-004`, `DIR-ARQ-005` e `DIR-ARQ-006` para o código novo (12/2026)
 
 ## [DIR-APP-004] Transação por port funcional, sem tipos do Prisma

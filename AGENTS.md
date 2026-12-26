@@ -5,23 +5,23 @@
 Aplicação financeira multi-tenant com livro-razão (ledger) isolado por `FinancialContext`.
 Stack: Next.js 16 (App Router), React 19, TypeScript, Prisma 7, PostgreSQL, Zod 4 e Tailwind CSS 4.
 
-**Migração concluída (22/12/2026):** todo o código está em `domain/` + `features/`, exceto `modules/operations`, a única área legada, congelada até o redesenho (`DEC-023`). A trilha ativa é `.agents/backlog/operations/`; `.agents/backlog/refactor/` é histórico.
+**Migração concluída (26/12/2026):** todo o código está em `domain/` + `features/`; a pasta `modules/` da estrutura antiga não existe mais. O desenho de `operations` e a segunda etapa dela estão em `.agents/backlog/operations/`; `.agents/backlog/refactor/` é histórico.
 
 ## Estrutura do código
 
 - `domain/<entidade>/`: o que a entidade é — `models/` (Zod), `core/` (regra pura), `infra/` (repositórios, queries, `instances.ts`), `ui/` (peças reutilizáveis só por props).
 - `features/<feature>/`: o que o usuário faz, uma pasta por operação, tela ou capacidade — `factory.ts` (única porta de entrada), `use-cases/` (`make*`), `actions/`, `view/` (uma por feature, só composição), `blocks/` (seções com estado de interface), `components/` (peças só por props), `hooks/`, `commands/`, `schemas/`. Anatomia de referência no fim de `.agents/rules/frontend/structure.md`.
 - `app/`: rotas; compõe features (modais de outra feature abrem por rota `@modal`).
-- `modules/operations/`: **único legado**, congelado até o redesenho (`DEC-023`). Não crie código novo aqui; o que tocar `operations` vira item em `.agents/backlog/operations/inbox.md`.
+- Operação (`DEC-030`): `domain/operations` é o domínio do topo, `features/record-operation` é a anfitriã do assistente e cada intenção é uma extensão `features/operation-<intenção>`; só o `wizard.tsx` da rota junta as extensões.
 - `types/`, `lib/` (puro), `lib/server/` (I/O), `components/` e `hooks/` (globais, sem vocabulário de domínio).
 
-Regras completas em `.agents/rules/architecture.md` (`DIR-ARQ-017` a `024`).
+Regras completas em `.agents/rules/architecture.md` (`DIR-ARQ-017` a `022` e `024`).
 
 ## Comandos
 
 - Typecheck: `npm run typecheck` (`tsc --noEmit`)
 - Lint: `npm run lint` (`eslint`)
-- Testes (suíte completa): `npm test` (`test:legacy`: `tsx --test` em `modules/`, `lib/` e `scripts/`; `test:unit`: Vitest em `domain/`, `features/`, `lib/server/` e `types/`)
+- Testes (suíte completa): `npm test` (`test:legacy`: `tsx --test` em `lib/` e `scripts/`; `test:unit`: Vitest em `domain/`, `features/`, `lib/server/` e `types/`)
 - Testes de integração (banco real): `npm run test:integration`
 - Regras em catraca (código e vínculos entre regras): `npm run check:rules`
 - Invariantes do banco/razão: `npm run check:db` _(precisa do banco com seed)_
@@ -59,11 +59,7 @@ Regras completas em `.agents/rules/architecture.md` (`DIR-ARQ-017` a `024`).
 - `DIR-FE-002` (`backend/transport.md`): Sem sessão, `redirect("/login")`; `notFound()` só para recurso inexistente; falha de carga = log + `ErrorView`; nunca fallback para mock.
 - `DIR-FE-003` (`backend/transport.md`): Valide `params`/`searchParams` com `safeParse` usando `lib/schemas/route-params.schema.ts`; nunca `.parse()` nem `Number()` manual.
 - `DIR-FE-028` (`frontend/structure.md`): Uma feature nunca importa UI de outra; operações de outra feature abrem por rota `@modal`.
-- `DIR-FE-031` (`frontend/structure.md`): `components/` e `hooks/` globais não importam `@/domain`, `@/features` nem `@/modules`, nem usam vocabulário de domínio.
-
-### Legado (`modules/operations`)
-
-- Código em `modules/operations/**` segue também `.agents/rules/legacy/modules.md` (UoW, factory por módulo, fachada `index.ts`, `node:test`) até o redesenho (`DIR-ARQ-023`, `DEC-023`).
+- `DIR-FE-031` (`frontend/structure.md`): `components/` e `hooks/` globais não importam `@/domain` nem `@/features`, nem usam vocabulário de domínio.
 
 ### Geral
 
@@ -78,11 +74,10 @@ As regras em `.agents/rules/` são atômicas, com ID estável (o ID não muda qu
 | `business/domain.md` | `DIR-DOM` | O que é verdade no negócio | tabela, coluna, enum, arquivo |
 | `business/ux.md` | `DIR-UX` | O que o usuário percebe em qualquer tela | componente, hook, rota, arquivo |
 | `database/` | `DIR-DB`, `DIR-SEED` | Como gravar e apurar (schema, ledger, seed) | — |
-| `architecture.md` | `DIR-ARQ` | Estrutura geral, dependências, fronteira com o legado | — |
+| `architecture.md` | `DIR-ARQ` | Estrutura geral, dependências | — |
 | `backend/` | `DIR-CORE`, `DIR-APP`, `DIR-INFRA`, `DIR-TRP` | Núcleo, use cases e factory, acesso a dados, actions e pages | — |
 | `frontend/` | `DIR-FE` | Estrutura da UI, rotas, dados no cliente, formulários, componentes | — |
 | `testing.md` | `DIR-TEST` | Testes | — |
-| `legacy/modules.md` | `DIR-ARQ`, `DIR-FE` | Regras que só valem para `modules/operations` | — |
 
 Regras de implementação apontam o fato que garantem com `Implementa: DIR-DOM-xxx` / `DIR-UX-xxx`. Regra nova: se mistura níveis, divida — o fato vai para `business/` e a implementação cita o fato.
 
@@ -103,7 +98,7 @@ Regras de implementação apontam o fato que garantem com `Implementa: DIR-DOM-x
 | Tela com listagem, linha de lista mobile ou gaveta de item | `business/ux.md` (`DIR-UX-011`, `DIR-UX-012`), depois `frontend/components.md` (`DIR-FE-023`) _(mapa linha × painel antes da linha)_ |
 | Vínculo entre entidades na gaveta do item | `business/ux.md` (`DIR-UX-013`), depois `backend/core.md` (`DIR-ARQ-016`) e `frontend/components.md` (`DIR-FE-024`) |
 | Teste | `.agents/rules/testing.md` |
-| Redesenhar ou mexer em `operations` | `.agents/backlog/operations/README.md` (congelamento, inbox, plano), regras gerais + `.agents/rules/legacy/modules.md` |
+| Mexer em `operations` ou criar uma intenção nova | `.agents/backlog/operations/README.md` e `design.md` (contratos, limites), depois as regras gerais |
 | Entender como a migração foi feita (histórico) | `.agents/backlog/refactor/plan.md` e `.agents/backlog/refactor/closing.md` |
 | Definir os dados de uma tela nova (contrato e mock) | `.agents/workflows/define-screen-contract.md` _(leia antes de começar)_ |
 | Conectar tela/rota mockada ao backend | `.agents/workflows/connect-mock-to-backend.md` _(leia antes de começar)_ |
@@ -114,27 +109,26 @@ Regras de implementação apontam o fato que garantem com `Implementa: DIR-DOM-x
 ## Referência de estrutura
 
 `domain/wallets` e as features de carteira (`wallets-overview`, `wallet-profile`, `archived-wallets`, `create-wallet`, `update-wallet`, `archive-wallet`, `restore-wallet`) são a referência da estrutura nova, junto com as regras. O extrato de `wallet-profile` é o exemplo de leitura entre domínios; o saldo (`walletQueries`, montado no `instances.ts` com `movements`, domínio base) é o exemplo da `DIR-ARQ-024`.
-Não copie a anatomia de `modules/operations` para código novo: ela é legado.
+Para uma intenção de operação, a referência é `features/operation-choose-card-invoice`.
 
 ## Aviso sobre legado
 
-> **ATENÇÃO:** Não imite cegamente o código vizinho. `modules/operations` ainda viola várias regras; a dívida dele está em `.agents/backlog/refactor/modules/operations.md` e no `reason` de `scripts/check-rules/allowlist.json` (e no campo **"Legado que viola"** de cada regra).
+> **ATENÇÃO:** Não imite cegamente o código vizinho. As violações que restam estão no `reason` de `scripts/check-rules/allowlist.json` e no campo **"Legado que viola"** de cada regra.
 > Ao encontrar um padrão que contradiz uma regra, **siga a regra, não o vizinho**.
-> Não refatore o legado inteiro fora do escopo: `operations` só muda no redesenho (`DEC-023`). Regras marcadas como **"código novo obrigatório, legado em catraca"** aplicam-se apenas ao código que você escrever ou alterar substancialmente.
-> Em UI, os vizinhos violam várias regras FE: não copie `setTimeout` de fechamento de modal, `.parse()`/`Number()` em params, fallback para mock nem `throw` de `result.error`.
+> Regras marcadas como **"código novo obrigatório, legado em catraca"** aplicam-se apenas ao código que você escrever ou alterar substancialmente.
+> Em UI, não use `setTimeout` de fechamento de modal, `.parse()`/`Number()` em params, fallback para mock nem `throw` de `result.error`.
 
 ## Checklist ao terminar
 
 - [ ] `npm run typecheck` e `npm run lint` passam sem erros.
-- [ ] `npm run check:rules` passa: sem violação nova e sem item obsoleto na allowlist (corrigiu legado? remova-o de `scripts/check-rules/allowlist.json` e marque o item em `.agents/backlog/refactor/modules/operations.md`, se for dele).
+- [ ] `npm run check:rules` passa: sem violação nova e sem item obsoleto na allowlist (corrigiu legado? remova-o de `scripts/check-rules/allowlist.json`).
 - [ ] Se mexeu em schema, migração ou escrita no razão, `npm run check:db` passa.
 - [ ] Nenhuma invariante foi violada no código novo ou alterado.
 - [ ] Código novo está em `domain/` ou `features/`, nunca em `modules/` (`DIR-ARQ-017`); imports respeitam `DIR-ARQ-018`.
 - [ ] Se mexeu em SQL cru, `contextId` está obrigatório e filtrado no `WHERE`.
-- [ ] Se criou use case de escrita (ou regra em `core/` / mapper com lógica), criou o `.spec.ts` co-localizado (`DIR-TEST-002`; no legado, `DIR-ARQ-008`).
+- [ ] Se criou use case de escrita (ou regra em `core/` / mapper com lógica), criou o `.spec.ts` co-localizado (`DIR-TEST-002`).
 - [ ] Se criou ou alterou uma lista mobile, escreveu ou atualizou o mapa **Linha × painel** no componente de linha (`DIR-UX-012`/`DIR-FE-023`) e tudo o que está em "Só no painel" aparece na gaveta.
 - [ ] Se criou ou alterou uma leitura de entidade, ela usa `EntityOption`, `XSummary` ou `XDetails` (`DIR-ARQ-015`) e as referências a outras entidades são `EntityOption` (`DIR-ARQ-016`).
-- [ ] Se tocou `modules/operations`, registrou o item em `.agents/backlog/operations/inbox.md` (`DEC-023`).
 
 ---
 

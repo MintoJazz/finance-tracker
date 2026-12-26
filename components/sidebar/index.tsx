@@ -28,7 +28,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   onLogout?: () => void | Promise<void>
 }
 
-/** Sidebar agnóstica de domínio: dados e callbacks chegam por props (`DIR-FE-013`). */
+/** Sidebar agnóstica de domínio: dados e callbacks chegam por props (`DIR-FE-031`). */
 export function AppSidebar({
   switcherOptions,
   activeOptionId,

@@ -1,4 +1,4 @@
-/** Tipos e predicados usados pelas checagens do legado (`checks.ts`) e do código novo. */
+/** Tipos e predicados usados pelas checagens de `checks.ts` e `boundaries.ts`. */
 import path from "node:path";
 
 export interface SourceFile {

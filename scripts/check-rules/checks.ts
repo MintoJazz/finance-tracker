@@ -7,37 +7,12 @@
  * São heurísticas de texto: pegam o padrão óbvio e deixam o resto para revisão.
  */
 import { BOUNDARY_CHECKS } from "./boundaries";
-import {
-  has,
-  hasRawErrorMessageFailure,
-  isWriteUseCase,
-  SPECS_AND_STORIES,
-  type CodeCheck,
-  type SourceFile,
-} from "./shared";
+import { has, SPECS_AND_STORIES, type CodeCheck, type SourceFile } from "./shared";
 
-export { hasRawErrorMessageFailure, isWriteUseCase };
+export { hasRawErrorMessageFailure, isWriteUseCase } from "./shared";
 export type { CheckContext, CodeCheck, SourceFile } from "./shared";
 
-const UI = "{modules/operations/ui,domain/*/ui,features/*/{view,blocks,components,hooks,commands}}/**/*.{ts,tsx}";
-/** Legado congelado (`DEC-023`): só `modules/operations`. Inclui o sufixo `.usecase.ts`. */
-const USE_CASES = "modules/operations/application/use-cases/*.{use-case,usecase}.ts";
-
-/** Módulo dono de um caminho `modules/<m>/...`. */
-export function moduleOf(filePath: string): string | null {
-  const match = /^modules\/([^/]+)\//.exec(filePath);
-  return match ? match[1] : null;
-}
-
-/** Imports de `@/modules/<outro>/ui/<subcaminho>` feitos de dentro de `modules/<m>/ui/`. */
-export function hasDeepCrossModuleUiImport(file: SourceFile): boolean {
-  const own = moduleOf(file.path);
-  const re = /from\s+["']@\/modules\/([^/"']+)\/ui\/[^"']+["']/g;
-  for (const match of file.content.matchAll(re)) {
-    if (match[1] !== own) return true;
-  }
-  return false;
-}
+const UI = "{domain/*/ui,features/*/{view,blocks,components,hooks,commands}}/**/*.{ts,tsx}";
 
 /**
  * `revalidatePath(..., "layout")` sem a justificativa que a `DIR-FE-009` exige
@@ -58,86 +33,28 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-ARQ-002",
     id: "format-date-deprecated",
     description: "Importa `formatDate` (deprecado); use `formatCivilDate`/`formatInstant`",
-    include: ["{app,components,hooks,lib,modules/operations,domain,features}/**/*.{ts,tsx}"],
+    include: ["{app,components,hooks,lib,domain,features}/**/*.{ts,tsx}"],
     exclude: ["lib/formatters.ts", ...SPECS_AND_STORIES],
     violates: has(/import\s*(type\s*)?{[^}]*\bformatDate\b[^}]*}\s*from\s*["']@\/lib\/formatters["']/),
-  },
-  {
-    rule: "DIR-ARQ-004",
-    id: "failure-raw-error-message",
-    description: "Use case devolve `failure(<erro>.message)` fora de `instanceof *DomainError`",
-    include: [USE_CASES],
-    violates: hasRawErrorMessageFailure,
-  },
-  {
-    rule: "DIR-ARQ-005",
-    id: "access-denied-without-warn",
-    description: "Use case que checa acesso ao espaço sem `console.warn` na negação",
-    include: [USE_CASES],
-    violates: (f) => /spaceAccessProvider|getSpaceAccess/.test(f.content) && !/console\.warn\(/.test(f.content),
-  },
-  {
-    rule: "DIR-ARQ-006",
-    id: "use-case-implicit-return",
-    description: "`execute` de use case sem tipo de retorno explícito",
-    include: [USE_CASES],
-    violates: has(/\bexecute\s*\([^)]*\)\s*{/),
-  },
-  {
-    rule: "DIR-ARQ-008",
-    id: "write-use-case-without-spec",
-    description: "Use case de escrita sem `.spec.ts` irmão",
-    include: [USE_CASES],
-    exclude: ["**/*.spec.ts"],
-    violates: (f, ctx) => isWriteUseCase(f.path) && !ctx.exists(f.path.replace(/\.ts$/, ".spec.ts")),
-  },
-  {
-    rule: "DIR-ARQ-008",
-    id: "service-without-spec",
-    description: "Serviço puro de `application/services/` sem `.spec.ts` irmão",
-    include: ["modules/operations/application/services/*.ts"],
-    exclude: ["**/*.spec.ts"],
-    violates: (f, ctx) => !ctx.exists(f.path.replace(/\.ts$/, ".spec.ts")),
-  },
-  {
-    rule: "DIR-ARQ-009",
-    id: "prisma-in-unit-spec",
-    description: "Spec unitário de `application/` importa o cliente Prisma",
-    include: ["modules/operations/application/**/*.spec.ts"],
-    violates: has(/["']@\/lib\/(server\/)?prisma["']/),
-  },
-  {
-    rule: "DIR-ARQ-009",
-    id: "early-return-in-queries-spec",
-    description: "Spec de queries com `return;` precoce (passa sem asserção)",
-    include: ["modules/operations/infra/**/*queries.spec.ts"],
-    violates: has(/\breturn;/),
   },
   {
     rule: "DIR-ARQ-011",
     id: "raw-sql-outside-repositories",
     description: "`$queryRaw`/`$executeRaw` fora de `infra/repositories/`",
-    include: ["{app,components,hooks,lib,modules/operations,domain,features}/**/*.{ts,tsx}"],
-    exclude: ["{modules/operations,domain/*}/infra/repositories/**", ...SPECS_AND_STORIES],
+    include: ["{app,components,hooks,lib,domain,features}/**/*.{ts,tsx}"],
+    exclude: ["domain/*/infra/repositories/**", ...SPECS_AND_STORIES],
     violates: has(/\$(queryRaw|executeRaw)(Unsafe)?\s*[`(<]/),
   },
   {
     rule: "DIR-ARQ-012",
     id: "mock-import",
     description: "Código de produção importa de `infra/mock/`",
-    include: ["{app,components,hooks,lib,modules/operations,domain,features}/**/*.{ts,tsx}"],
+    include: ["{app,components,hooks,lib,domain,features}/**/*.{ts,tsx}"],
     exclude: ["**/infra/mock/**", ...SPECS_AND_STORIES],
     violates: has(/from\s+["'][^"']*\/infra\/mock\/[^"']*["']/),
   },
 
   // ---------------------------------------------------------------- Frontend
-  {
-    rule: "DIR-FE-001",
-    id: "page-imports-action",
-    description: "Page/layout importa `ui/actions` em vez de usar Factory",
-    include: ["app/**/{page,layout}.tsx"],
-    violates: has(/from\s+["']@\/modules\/[^"']+\/ui\/actions\//),
-  },
   {
     rule: "DIR-FE-003",
     id: "page-manual-params",
@@ -148,7 +65,7 @@ export const CODE_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-FE-004",
     id: "settimeout-outside-route-modal",
-    description: "`setTimeout` em UI/hook de módulo ou hook global fora de `useRouteModal`",
+    description: "`setTimeout` em UI/hook de feature ou hook global fora de `useRouteModal`",
     include: [UI, "hooks/*.ts"],
     exclude: ["hooks/use-route-modal.ts", "hooks/use-debounce.ts"],
     violates: has(/\bsetTimeout\(/),
@@ -156,51 +73,16 @@ export const CODE_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-FE-004",
     id: "modal-slot-in-subroute",
-    description: "Slot `@modal` declarado em subrota em vez da raiz do módulo",
+    description: "Slot `@modal` declarado em subrota em vez da raiz da rota",
     include: ["app/(private)/*/*/@modal/**/*.tsx"],
     violates: () => true,
-  },
-  {
-    rule: "DIR-FE-006",
-    id: "views-shared-ts",
-    description: "`shared.ts` em `ui/views/` (lógica comum vai para hooks/)",
-    include: ["modules/operations/ui/views/**/shared.ts"],
-    violates: () => true,
-  },
-  {
-    rule: "DIR-FE-008",
-    id: "action-without-session",
-    description: "Server Action sem `getSession` (o proxy não protege POST)",
-    include: ["modules/operations/ui/actions/**/*.ts"],
-    violates: (f) => /["']use server["']/.test(f.content) && !/getSession\(/.test(f.content),
-  },
-  {
-    rule: "DIR-FE-008",
-    id: "action-try-catch",
-    description: "Server Action com `try/catch` local",
-    include: ["modules/operations/ui/actions/**/*.ts"],
-    violates: has(/\btry\s*{/),
-  },
-  {
-    rule: "DIR-FE-008",
-    id: "action-parse",
-    description: "Server Action usa `.parse()` em vez de `safeParse`",
-    include: ["modules/operations/ui/actions/**/*.ts"],
-    violates: has(/\.parse\(/),
-  },
-  {
-    rule: "DIR-FE-008",
-    id: "action-error-message",
-    description: "Server Action expõe `<erro>.message`",
-    include: ["modules/operations/ui/actions/**/*.ts"],
-    violates: has(/\b(error|err|e)\.message\b/),
   },
   {
     rule: "DIR-FE-009",
     id: "revalidate-layout",
     description:
       "`revalidatePath(..., \"layout\")` sem justificativa `// revalidate-layout: <motivo>` na linha anterior",
-    include: ["{modules/operations/ui,features/*}/actions/**/*.ts"],
+    include: ["features/*/actions/**/*.ts"],
     violates: hasUnjustifiedLayoutRevalidation,
   },
   {
@@ -216,13 +98,6 @@ export const CODE_CHECKS: CodeCheck[] = [
     description: "Converte `!result.success` em `throw new Error(result.error)`",
     include: [UI, "hooks/*.ts"],
     violates: has(/throw\s+new\s+Error\([^)]*\.error\s*\)/),
-  },
-  {
-    rule: "DIR-FE-013",
-    id: "global-imports-module",
-    description: "`components/` ou `hooks/` globais importam `@/modules/**`",
-    include: ["components/**/*.{ts,tsx}", "hooks/**/*.{ts,tsx}"],
-    violates: has(/from\s+["']@\/modules\//),
   },
   {
     rule: "DIR-FE-015",
@@ -242,30 +117,23 @@ export const CODE_CHECKS: CodeCheck[] = [
     rule: "DIR-FE-016",
     id: "archived-literal",
     description: "Rótulo de arquivamento inline fora do componente global",
-    include: ["{modules/operations/ui,domain/*/ui,features}/**/*.tsx", "components/**/*.tsx"],
+    include: ["{domain/*/ui,features}/**/*.tsx", "components/**/*.tsx"],
     exclude: ["components/archived/**"],
     violates: has(/["'>]\s*(Categoria\s+)?[Aa]rquivad[oa]\s*["'<]/),
   },
   {
     rule: "DIR-FE-017",
     id: "date-fns-in-ui",
-    description: "`date-fns` ou `Intl.` direto em views/components de módulo",
-    include: ["{modules/operations/ui,domain/*/ui,features/*}/{views,view,blocks,components}/**/*.{ts,tsx}"],
+    description: "`date-fns` ou `Intl.` direto em views/components",
+    include: ["{domain/*/ui,features/*}/{view,blocks,components}/**/*.{ts,tsx}"],
     violates: has(/from\s+["']date-fns|\bIntl\./),
   },
   {
     rule: "DIR-FE-018",
     id: "client-viewport",
-    description: "Detecção de viewport no cliente (`useIsMobile`/`useMediaQuery`) em UI de módulo",
+    description: "Detecção de viewport no cliente (`useIsMobile`/`useMediaQuery`) em UI",
     include: [UI],
     violates: has(/\buse(IsMobile|MediaQuery)\(/),
-  },
-  {
-    rule: "DIR-FE-020",
-    id: "deep-cross-module-ui",
-    description: "Import profundo de `ui/` de outro módulo (use a fachada `@/modules/<m>/ui`)",
-    include: [UI],
-    violates: hasDeepCrossModuleUiImport,
   },
   {
     rule: "DIR-FE-023",
@@ -284,7 +152,7 @@ export const CODE_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-FE-023",
     id: "actions-drawer-in-module",
-    description: "`ActionsDrawer` em UI de módulo (gaveta de item é `EntityDrawer` + `DrawerHeader`)",
+    description: "`ActionsDrawer` em UI (gaveta de item é `EntityDrawer` + `DrawerHeader`)",
     include: [UI],
     violates: has(/from\s+["']@\/components\/actions\/drawer["']/),
   },

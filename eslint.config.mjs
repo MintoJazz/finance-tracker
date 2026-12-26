@@ -8,7 +8,7 @@ const eslintConfig = defineConfig([
   {
     // DIR-FE-021 / DIR-ARQ-013: a UI recebe a projeção pronta do backend. Registros contábeis
     // (Prisma) e fetchers de leitura são internos da infra e não entram no bundle da UI.
-    files: ["modules/*/ui/**", "app/**"],
+    files: ["domain/*/ui/**", "features/*/{view,blocks,components,hooks,commands}/**", "app/**"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -18,26 +18,6 @@ const eslintConfig = defineConfig([
               group: ["**/infra/registries/*", "**/infra/fetchers/*"],
               message:
                 "UI não importa registros nem fetchers da infra: consuma o contrato projetado (ex.: MovementListItem, typeOptions) via action ou fachada.",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    // A aplicação depende só de portas (interfaces) e models; a infra implementa as portas
-    // e é montada nas factories. Specs ficam de fora: alguns montam a dependência real ou usam mocks.
-    files: ["modules/*/application/**"],
-    ignores: ["**/*.spec.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@/modules/*/infra/**", "**/infra/**"],
-              message:
-                "application/ não importa infra/: dependa de uma porta em application/interfaces ou de um tipo em models/.",
             },
           ],
         },

@@ -22,7 +22,7 @@ Nível: **a borda do servidor**: Server Actions em `features/*/actions/` e Serve
 - **Ação obrigatória (THEN):** Em entrada inválida, devolver `failure` com a mensagem da primeira issue sem chamar a factory.
 - **Antipadrão (NEVER):** `try/catch` local; `.parse(...)`; `failure(error.message)`; entrada não validada passada à factory; regra de negócio na action.
 - **Por quê:** Leitura e escrita com o mesmo molde, sem vazamento de mensagem técnica.
-- **Verificação:** `check:rules` portando as checagens de `DIR-FE-008` (`action-without-session`, `action-try-catch`, `action-parse`, `action-error-message`) para `features/*/actions/**` (fase 0).
+- **Verificação:** `check:rules` (`DIR-TRP-002/action-without-session`, `/action-try-catch`, `/action-parse`, `/action-error-message`).
 - **Status:** confirmada
 - **Origem:** work-tracker.api `DIR-HTTP-003`, adaptada; substitui `DIR-FE-008` no código novo (12/2026)
 
@@ -35,7 +35,7 @@ Nível: **a borda do servidor**: Server Actions em `features/*/actions/` e Serve
 - **Gatilho (WHEN):** Ao tratar falta de sessão ou retorno de falha (`Result`) em qualquer Server Page.
 - **Ação obrigatória (THEN):** Chamar `redirect("/login")` quando não houver sessão. Recurso inexistente chega como `success(null)` na leitura por id (`DIR-APP-003`): chamar `notFound()` só nesse caso. Em qualquer `failure` do dado principal, inclusive em modal, registrar log de erro e renderizar `ErrorView`. Em falha de dado secundário (ex.: movimentos, ciclos, `options`), registrar log de erro e degradar de forma controlada (estado vazio ou aviso na seção) sem derrubar a página.
 - **Antipadrão (NEVER):** Omitir checagem de sessão em rotas privadas; chamar `notFound()` para erro técnico/infra; silenciar falhas de carga (principais ou secundárias) sem log; fazer fallback para `infra/mock` (viola `DIR-ARQ-012`).
-- **Por quê:** Evita mascarar falhas de banco/infra como 404, garante observabilidade uniforme em todas as rotas (complementando `DIR-ARQ-005`) e impede dados fictícios em produção.
+- **Por quê:** Evita mascarar falhas de banco/infra como 404, garante observabilidade uniforme em todas as rotas (complementando `DIR-APP-003`) e impede dados fictícios em produção.
 - **Legado que viola:** nenhum.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta
@@ -47,12 +47,12 @@ Nível: **a borda do servidor**: Server Actions em `features/*/actions/` e Serve
 ## [DIR-FE-003] Validação de params e searchParams com Zod safeParse em Server Pages
 
 - **Escopo:** `app/**/page.tsx` (incluindo rotas dinâmicas `[id]`, slots paralelos e `@modal/*`).
-- **Invariante:** Todo `params` e `searchParams` lido em Server Page é validado via Zod `safeParse` (estendendo `DIR-FE-008`), nunca com `.parse()` nem com conversões manuais isoladas.
+- **Invariante:** Todo `params` e `searchParams` lido em Server Page é validado via Zod `safeParse` (estendendo `DIR-TRP-002`), nunca com `.parse()` nem com conversões manuais isoladas.
 - **Primitiva:** `IdParamSchema` e `PaginationSearchParamsSchema` em `lib/schemas/route-params.schema.ts`.
 - **Gatilho (WHEN):** Ao ler `params` ou `searchParams` em qualquer Server Page.
 - **Ação obrigatória (THEN):** Validar `params` com `safeParse` (usando `IdParamSchema` de `lib/schemas/route-params.schema.ts` quando aplicável) e chamar `notFound()` quando inválido. Validar `searchParams` (filtros, `page`, `pageSize`, `status`) com `safeParse` (usando `PaginationSearchParamsSchema` de `lib/schemas/route-params.schema.ts` para paginação) aplicando defaults seguros em caso de falha ou ausência.
 - **Antipadrão (NEVER):** Usar `.parse()` (que lança exceção em URL manipulada); validar `id`, paginação ou filtros manualmente com `Number()`, `parseInt()`, `Number.isInteger()` ou `Math.floor()`; renderizar `ErrorView` (HTTP 200) para `params` de rota inválidos.
-- **Por quê:** Evita erros 500 por URLs malformadas, garante semântica HTTP correta (404 para identificador inválido) e unifica a estratégia de validação com `DIR-FE-008`.
+- **Por quê:** Evita erros 500 por URLs malformadas, garante semântica HTTP correta (404 para identificador inválido) e unifica a estratégia de validação com `DIR-TRP-002`.
 - **Legado que viola:** `app/(private)/cards/[id]/page.tsx` (`.parse()` nos `searchParams`) — ver a seção `DIR-FE-003` em `.agents/backlog/refactor/modules/<módulo>.md`.
 - **Regime:** código novo obrigatório, legado em catraca
 - **Relevância:** alta

@@ -72,7 +72,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Gatilho (WHEN):** Ao exibir ou executar qualquer operação em um espaço.
 - **Ação obrigatória (THEN):** Negar acesso a quem não é membro ativo do espaço.
 - **Antipadrão (NEVER):** Permitir leitura ou escrita por convidado pendente, membro removido ou pessoa de fora.
-- **Implementada por:** `DIR-ARQ-005` (registro da negação); permissões por papel ainda sem regra de implementação.
+- **Implementada por:** `DIR-APP-003` (checagem e registro da negação); permissões por papel ainda sem regra de implementação.
 - **Status:** `?` permissões por papel não detalhadas
 - **Origem:** `db.md` — "Fora do escopo do banco" (Bloco 1, Perguntas 20 e 22)
 

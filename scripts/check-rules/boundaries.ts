@@ -1,6 +1,6 @@
 /**
- * Checagens do código novo (`domain/`, `features/`): fronteiras entre camadas e porte das
- * regras que substituem as do legado. Regras em `.agents/rules/`.
+ * Checagens de `domain/` e `features/`: fronteiras entre camadas, aplicação, transporte e testes.
+ * Regras em `.agents/rules/`.
  */
 import { importsOf, type ImportRef } from "./imports";
 import {
@@ -43,6 +43,9 @@ const BASE_DOMAINS: Record<string, { exposed: RegExp; instances?: RegExp }> = {
   movements: { exposed: /(?!)/, instances: /^domain\/movements\/infra\/instances$/ },
 };
 
+/** O ponto que junta a anfitriã da operação com as extensões (`DEC-030`). */
+const OPERATION_COMPOSER = "app/(private)/@modal/(.)operations/new/wizard.tsx";
+
 const imports = (predicate: (ref: ImportRef, file: SourceFile) => boolean) => (file: SourceFile) =>
   importsOf(file).some((ref) => predicate(ref, file));
 
@@ -77,8 +80,9 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
       const other = /^domain\/([^/]+)/.exec(target)?.[1];
       const own = file.path.split("/")[1];
       if (!other || other === own) return false;
-      // Domínio do topo (`DEC-030`): `operations` importa `models` e `core` de qualquer domínio.
-      // O contrário não existe: nenhum outro domínio o importa (cai nas regras abaixo).
+      // Domínio do topo (`DEC-030`): `operations` importa `models` e `core` de qualquer domínio, e
+      // nenhum domínio o importa, nem com `import type`.
+      if (other === "operations") return true;
       if (own === "operations") return !/^domain\/[^/]+\/(models|core)(\/|$)/.test(target);
       // Domínios base: só o que a tabela BASE_DOMAINS expõe, e só de um base de ordem menor (sem ciclo).
       const base = BASE_DOMAINS[other];
@@ -98,10 +102,9 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
   {
     rule: "DIR-ARQ-024",
     id: "instances-cross-domain",
-    description: "`instances.ts` de um domínio importa a infra de outro que não é base (`DEC-029`) ou `modules/`",
+    description: "`instances.ts` de um domínio importa a infra de outro que não é base (`DEC-029`)",
     include: ["domain/*/infra/instances.ts"],
     violates: imports(({ target }, file) => {
-      if (/^modules\//.test(target)) return true;
       const other = /^domain\/([^/]+)\/infra(\/|$)/.exec(target)?.[1];
       if (!other || other === file.path.split("/")[1]) return false;
       return !BASE_DOMAINS[other]?.instances?.test(target);
@@ -148,7 +151,7 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     rule: "DIR-ARQ-021",
     id: "client-imports-server",
     description: "Arquivo `\"use client\"` importa `lib/server`",
-    include: ["{app,components,hooks,domain,features,modules/operations}/**/*.{ts,tsx}"],
+    include: ["{app,components,hooks,domain,features}/**/*.{ts,tsx}"],
     violates: (f) => /^\s*["']use client["']/.test(f.content) && importsAny(SERVER)(f),
   },
   {
@@ -201,19 +204,31 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     }),
   },
   {
-    rule: "DIR-ARQ-017",
-    id: "new-file-in-modules",
-    description: "Arquivo em `modules/` fora de `modules/operations` (`DEC-023`)",
-    include: ["modules/**"],
-    exclude: ["modules/operations/**"],
-    violates: () => true,
+    rule: "DIR-FE-028",
+    id: "operation-extension-import",
+    description: "Só o `wizard.tsx` da rota da operação importa uma extensão (`features/operation-*`), e a extensão não importa a anfitriã (`DEC-030`)",
+    include: ["app/**/*.{ts,tsx}", FEATURES],
+    violates: imports(({ target }, file) => {
+      const own = featureOf(file.path);
+      const extension = /^features\/(operation-[^/]+)/.exec(target)?.[1];
+      if (extension) return extension !== own && file.path !== OPERATION_COMPOSER;
+      return !!own?.startsWith("operation-") && /^features\/record-operation(\/|$)/.test(target);
+    }),
   },
   {
-    rule: "DIR-ARQ-023",
-    id: "new-code-imports-legacy",
-    description: "Código novo importa de `modules/`",
-    include: [DOMAIN, FEATURES, "lib/server/**/*.ts", "types/**/*.ts"],
-    violates: importsAny(/^modules\//),
+    rule: "DIR-ARQ-018",
+    id: "intent-imports-intent",
+    description: "A regra de uma intenção importa a de outra (elas só se conhecem por `requires`, `excludes` e `implies`; `DEC-030`)",
+    include: ["domain/operations/core/intents/*.ts"],
+    exclude: ["domain/operations/core/intents/index.ts", ...SPECS_AND_STORIES],
+    violates: importsAny(/^domain\/operations\/core\/intents(\/(?!intent\.types$)|$)/),
+  },
+  {
+    rule: "DIR-ARQ-017",
+    id: "new-file-in-modules",
+    description: "Arquivo em `modules/` (a pasta saiu com a migração de `operations`)",
+    include: ["modules/**"],
+    violates: () => true,
   },
 
   // ---------------------------------------------------------------- Core e infra

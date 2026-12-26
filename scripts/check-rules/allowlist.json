@@ -1,24 +1,8 @@
 {
   "DIR-ARQ-002/format-date-deprecated": {
-    "reason": "refs de modules/operations: legado congelado (DEC-023). Pendência real: components/form/date-picker/date-range.tsx usa o formatDate deprecado (DIR-ARQ-002; ver phase-0.md, legado global)",
+    "reason": "Pendência real: components/form/date-picker/date-range.tsx usa o formatDate deprecado (DIR-ARQ-002; ver phase-0.md, legado global)",
     "refs": [
-      "components/form/date-picker/date-range.tsx",
-      "modules/operations/ui/components/operation-summary/summary-value.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/intents/card-invoice-step/card-invoice-picker.tsx"
-    ]
-  },
-  "DIR-ARQ-005/access-denied-without-warn": {
-    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
-    "refs": [
-      "modules/operations/application/use-cases/execute-operation.use-case.ts",
-      "modules/operations/application/use-cases/get-custody-options.use-case.ts",
-      "modules/operations/application/use-cases/get-operation-options.use-case.ts"
-    ]
-  },
-  "DIR-ARQ-012/mock-import": {
-    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
-    "refs": [
-      "modules/operations/ui/playground/playground-view.tsx"
+      "components/form/date-picker/date-range.tsx"
     ]
   },
   "DIR-FE-003/page-manual-params": {
@@ -28,51 +12,9 @@
     ]
   },
   "DIR-FE-004/settimeout-outside-route-modal": {
-    "reason": "modules/operations: legado congelado (DEC-023). Pendência real: hooks/use-scroll-collapse.ts usa setTimeout de ociosidade do scroll (DIR-FE-004), provável falso positivo da heurística",
+    "reason": "Pendência real: hooks/use-scroll-collapse.ts usa setTimeout de ociosidade do scroll (DIR-FE-004), provável falso positivo da heurística",
     "refs": [
-      "hooks/use-scroll-collapse.ts",
-      "modules/operations/ui/views/operation-wizard-modal/hook.ts"
-    ]
-  },
-  "DIR-FE-008/action-try-catch": {
-    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
-    "refs": [
-      "modules/operations/ui/actions/execute-operation.action.ts"
-    ]
-  },
-  "DIR-FE-008/action-error-message": {
-    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
-    "refs": [
-      "modules/operations/ui/actions/execute-operation.action.ts"
-    ]
-  },
-  "DIR-FE-009/revalidate-layout": {
-    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
-    "refs": [
-      "modules/operations/ui/actions/execute-operation.action.ts"
-    ]
-  },
-  "DIR-FE-010/schema-shape": {
-    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
-    "refs": [
-      "modules/operations/ui/components/operation-wizard/steps/base/amount-step/index.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/base/custody-step/index.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/base/details-step/desktop.step.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/base/details-step/mobile.steps.tsx",
-      "modules/operations/ui/components/operation-wizard/steps/intents/category-creation-steps/index.tsx"
-    ]
-  },
-  "DIR-FE-015/router-refresh": {
-    "reason": "modules/operations: legado congelado até o redesenho (DEC-023)",
-    "refs": [
-      "modules/operations/ui/views/operation-wizard-modal/hook.ts"
-    ]
-  },
-  "DIR-ARQ-023/new-code-imports-legacy": {
-    "reason": "arestas de código novo para modules/operations (operationHref); somem quando o redesenho de operations migrar (DEC-023)",
-    "refs": [
-      "features/card-profile/commands/profile.ts",
-      "features/wallet-profile/commands/profile.ts"
+      "hooks/use-scroll-collapse.ts"
     ]
   }
 }

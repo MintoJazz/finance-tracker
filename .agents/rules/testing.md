@@ -1,6 +1,6 @@
 # Diretrizes de Teste
 
-Nível: **testes automatizados** do código novo (`domain/**`, `features/**`). Os specs de `modules/operations/**` seguem `DIR-ARQ-008` e `DIR-ARQ-009` (`legacy/modules.md`) até o redesenho (`DEC-023`), quando passam para estas regras.
+Nível: **testes automatizados** de `domain/**` e `features/**`.
 
 ## [DIR-TEST-001] Specs co-localizados com Vitest, por camada
 
@@ -10,7 +10,7 @@ Nível: **testes automatizados** do código novo (`domain/**`, `features/**`). O
 - **Ação obrigatória (THEN):** Criar o spec no mesmo diretório, injetando só as funções que o fluxo usa.
 - **Antipadrão (NEVER):** Biblioteca de mock para simular repositório inteiro quando o use case aceita funções inline; spec unitário tocando banco.
 - **Por quê:** Confiança alta com manutenção baixa, e o agente encontra e atualiza o teste junto com o código.
-- **Verificação:** `npm test` (Vitest para `domain/` e `features/`); `check:rules` portando `DIR-ARQ-009/prisma-in-unit-spec` (fase 0).
+- **Verificação:** `npm test` (Vitest para `domain/` e `features/`); `check:rules` (`DIR-TEST-001/infra-in-unit-spec`).
 - **Status:** confirmada
 - **Origem:** work-tracker.api `DIR-TEST-001`, adaptada (12/2026), `DEC-007`
 
@@ -22,7 +22,7 @@ Nível: **testes automatizados** do código novo (`domain/**`, `features/**`). O
 - **Ação obrigatória (THEN):** Criar ou atualizar o spec irmão.
 - **Antipadrão (NEVER):** Entregar mutação, calculadora pura ou mapper com regra de data ou valor sem spec.
 - **Por quê:** Concentra o esforço onde bugs corrompem estado financeiro, sem exigir spec de arquivo trivial.
-- **Verificação:** `check:rules` portando `DIR-ARQ-008/write-use-case-without-spec` e `DIR-ARQ-008/service-without-spec` para `features/**` e `domain/*/core/**` (fase 0).
+- **Verificação:** `check:rules` (`DIR-TEST-002/write-use-case-without-spec`, `/core-without-spec`).
 - **Status:** confirmada
 - **Origem:** `DIR-ARQ-008` adaptada (12/2026)
 
@@ -34,6 +34,6 @@ Nível: **testes automatizados** do código novo (`domain/**`, `features/**`). O
 - **Ação obrigatória (THEN):** Escrever o teste de integração usando as fixtures do perfil `test` e um script próprio (ex.: `test:integration`).
 - **Antipadrão (NEVER):** Mockar o cliente Prisma para testar SQL; `if (!found) return;` antes das asserções; rodar integração no mesmo comando rápido dos unitários.
 - **Por quê:** Valida índices, `select`, agregações e isolamento por contexto sem deixar teste passar verde sem asserção.
-- **Verificação:** script de integração no CI ou no `verify`; `check:rules` portando `DIR-ARQ-009/early-return-in-queries-spec` (fase 0).
+- **Verificação:** script de integração no CI ou no `verify`; `check:rules` (`DIR-TEST-003/early-return-in-integration-spec`).
 - **Status:** confirmada
 - **Origem:** work-tracker.api `DIR-TEST-002` e `DIR-ARQ-009`, adaptadas (12/2026)
