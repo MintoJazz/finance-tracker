@@ -1,3 +1,5 @@
+import type { DbClient } from "@/lib/server/db-client";
+import { MovementPrismaRepository } from "./repositories/movement-prisma.repository";
 import { BalanceAmountPrismaQueries } from "./repositories/balance-amount-prisma.queries";
 import { CardStatementPrismaQueries } from "./repositories/card-statement-prisma.queries";
 import { OverdueBalancePrismaQueries } from "./repositories/overdue-balance-prisma.queries";
@@ -16,3 +18,5 @@ export const makeWalletStatementQueries = (periodFinder: CyclePeriodFinder) =>
 
 export const makeCardStatementQueries = (periodFinder: CyclePeriodFinder) =>
     new CardStatementPrismaQueries(movementStatementFetcher, periodFinder);
+
+export const bindMovementRepository = (client: DbClient) => new MovementPrismaRepository(client);

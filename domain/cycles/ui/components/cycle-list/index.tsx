@@ -16,6 +16,8 @@ export interface CycleListProps {
     onClearFilters?: () => void;
     /** Toque na linha. As ações por ciclo são de quem usa a lista. */
     onSelectItem?: (item: CycleListItem) => void;
+    /** Ciclo escolhido, quando a lista é de seleção. */
+    isSelected?: (item: CycleListItem) => boolean;
     /** Textos de quitação no vocabulário de quem usa. Padrão: "Paga" / "Pago". */
     settlementLabels?: CycleSettlementLabels;
     className?: string;
@@ -31,6 +33,7 @@ export function CycleList({
     hasFilters = false,
     onClearFilters,
     onSelectItem,
+    isSelected,
     settlementLabels,
     className,
 }: CycleListProps) {
@@ -53,6 +56,7 @@ export function CycleList({
                     key={`${item.from}_${item.to}`}
                     item={item}
                     settlementLabels={settlementLabels}
+                    selected={isSelected?.(item)}
                     onSelect={onSelectItem ? () => onSelectItem(item) : undefined}
                 />
             ))}

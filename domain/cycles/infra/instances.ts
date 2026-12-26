@@ -8,3 +8,5 @@ export const cycleAggregationFetcher = new CycleAggregationPrismaFetcher();
 export const cyclePeriodFetcher = new CyclePeriodPrismaFetcher();
 
 export const bindCycleQueries = (client: DbClient) => new CyclePrismaQueries(client);
+
+export const bindCyclePeriodFetcher = (client: DbClient) => new CyclePeriodPrismaFetcher(client);

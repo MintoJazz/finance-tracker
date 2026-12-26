@@ -1,0 +1,53 @@
+import type { ComponentType } from "react";
+import type { LucideIcon } from "lucide-react";
+import type { z } from "zod";
+import type { IntentFlow } from "../core/flow";
+import type { IntentKey, IntentSlices } from "../core/intents";
+import type { SummaryCard } from "../core/summary";
+import type { BaseSlice, PartialOperationDraft } from "../models/operation-draft.schema";
+import type { OperationOptions } from "../models/operation-options.schema";
+
+/** O que um passo recebe: o rascunho, as opções e o jeito de escrever, só na própria fatia. */
+export interface StepProps {
+    draft: PartialOperationDraft;
+    options: OperationOptions;
+    setBase(patch: Partial<BaseSlice>): void;
+    setIntentSlice<K extends IntentKey>(key: K, slice: Partial<NonNullable<IntentSlices[K]>> | null): void;
+    /** Vai para outro passo (a revisão e os atalhos usam). */
+    goTo(stepId: string): void;
+}
+
+export type StepComponent = ComponentType<StepProps>;
+
+/**
+ * Uma tela de um passo. Um passo pode ter mais de uma tela, em qualquer viewport (a classificação
+ * tem a tela de escolher e as de criar); cada tela valida o próprio pedaço do rascunho.
+ */
+export interface StepScreen {
+    id: string;
+    title: string;
+    description?: string;
+    /** Caminho do campo do rascunho que a tela edita (ex.: `intents.CHOOSE_CARD_INVOICE`). */
+    field: string;
+    /** Valida o rascunho inteiro antes de seguir; use só os campos da tela. */
+    schema: z.ZodType;
+    /** A tela só existe quando verdadeiro. */
+    when?: (draft: PartialOperationDraft) => boolean;
+    Component: StepComponent;
+    submitText?: string;
+}
+
+/** As telas de um passo em cada viewport; sem `desktop`, o desktop usa as do mobile. */
+export type StepScreens = { desktop?: StepScreen[]; mobile: StepScreen[] };
+
+/**
+ * A apresentação de uma intenção: tudo que é de tela. A regra de negócio mora em
+ * `core/intents/<intenção>.ts`; a extensão só conhece a chave dela.
+ */
+export interface OperationExtension<K extends IntentKey = IntentKey> {
+    key: K;
+    flow: Omit<IntentFlow, "key">;
+    offer: { label: string; icon: LucideIcon; description?: string };
+    steps: Record<string, StepScreens>;
+    summary?: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard | null;
+}

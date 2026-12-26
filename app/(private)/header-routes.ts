@@ -34,5 +34,6 @@ export const headerRoutes = defineRoutes({
 
   operations: { pattern: "/operations", label: "Operações" },
   operationNew: { pattern: "/operations/new", label: "Nova Operação", parent: "operations" },
+  operationProofNew: { pattern: "/operations-proof/new", label: "Prova de operação", parent: "wallets" },
   operationsPlayground: { pattern: "/operations/playground", label: "Playground de Operações", parent: "operations" },
 })

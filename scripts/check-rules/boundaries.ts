@@ -77,6 +77,9 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
       const other = /^domain\/([^/]+)/.exec(target)?.[1];
       const own = file.path.split("/")[1];
       if (!other || other === own) return false;
+      // Domínio do topo (`DEC-030`): `operations` importa `models` e `core` de qualquer domínio.
+      // O contrário não existe: nenhum outro domínio o importa (cai nas regras abaixo).
+      if (own === "operations") return !/^domain\/[^/]+\/(models|core)(\/|$)/.test(target);
       // Domínios base: só o que a tabela BASE_DOMAINS expõe, e só de um base de ordem menor (sem ciclo).
       const base = BASE_DOMAINS[other];
       if (base) {

@@ -1,0 +1,119 @@
+import type { Pointers } from "../models/operation-plan";
+import type { AnyIntentRule } from "./intents";
+import type { DraftShape } from "./intents/intent.types";
+import { computePointers } from "./pointers";
+
+/** Um passo do fluxo: a posição fixa que ele ocupa entre os outros. */
+export type StepDecl = { id: string; order: number };
+
+/** Rascunho em preenchimento, como o fluxo o lê. */
+export type FlowDraft = Partial<Omit<DraftShape, "intents" | "base">> & {
+    base?: Partial<DraftShape["base"]>;
+    /** Uma intenção desligada vale `null`. */
+    intents?: Record<string, unknown>;
+};
+
+/** O que uma intenção declara sobre o fluxo: passos, onde é oferecida e quando liga ou desliga sozinha. */
+export type IntentFlow = {
+    key: string;
+    addSteps: StepDecl[];
+    removeSteps?: string[];
+    offerAt?: string[];
+    offerWhen?: (draft: FlowDraft, pointers: Pointers) => boolean;
+    autoActivateWhen?: (draft: FlowDraft, pointers: Pointers) => boolean;
+};
+
+export type Flow = {
+    steps: StepDecl[];
+    /** Chaves das intenções ativas. */
+    active: string[];
+    /** Por passo, as intenções que aparecem como opção ali (ativas ou ativáveis). */
+    offers: Record<string, string[]>;
+};
+
+export const activeKeys = (draft: FlowDraft): string[] =>
+    Object.entries(draft.intents ?? {})
+        .filter(([, slice]) => slice != null)
+        .map(([key]) => key)
+        .sort();
+
+function conflictsWith(rule: AnyIntentRule, active: readonly string[], rules: readonly AnyIntentRule[]): boolean {
+    return active.some((other) => other !== rule.key && (rule.excludes?.includes(other) || rules.find((r) => r.key === other)?.excludes?.includes(rule.key)));
+}
+
+/**
+ * Concilia as intenções com o rascunho até não haver mais nada a mudar: liga as implicadas e as
+ * de ativação automática, desliga as que perderam um requisito, entraram em conflito ou deixaram de
+ * ser oferecidas. Devolve o mapa de intenções novo (desligada = `null`) e se algo mudou.
+ */
+export function reconcileIntents(draft: FlowDraft, flows: readonly IntentFlow[], rules: readonly AnyIntentRule[]): { intents: Record<string, unknown>; changed: boolean } {
+    const flowOf = (key: string) => flows.find((flow) => flow.key === key);
+    let intents: Record<string, unknown> = { ...(draft.intents ?? {}) };
+    let changed = false;
+
+    for (let pass = 0; pass < 10; pass++) {
+        const current = { ...draft, intents };
+        const active = activeKeys(current);
+        const pointers = computePointers(current);
+        let touched = false;
+
+        for (const rule of rules) {
+            const isActive = active.includes(rule.key);
+            const flow = flowOf(rule.key);
+            const requiresMet = (rule.requires ?? []).every((key) => active.includes(key));
+            const offered = flow?.offerWhen ? flow.offerWhen(current, pointers) : true;
+
+            if (isActive && (!requiresMet || !offered)) {
+                intents = { ...intents, [rule.key]: null };
+                touched = true;
+                break;
+            }
+
+            if (!isActive && requiresMet && offered && !conflictsWith(rule, active, rules)) {
+                const implied = rules.some((other) => active.includes(other.key) && other.implies?.includes(rule.key));
+                if (implied || flow?.autoActivateWhen?.(current, pointers)) {
+                    intents = { ...intents, [rule.key]: rule.initialSlice?.(current as Partial<DraftShape>) ?? {} };
+                    touched = true;
+                    break;
+                }
+            }
+        }
+
+        if (!touched) break;
+        changed = true;
+    }
+
+    return { intents, changed };
+}
+
+/** Os passos ativos em ordem e as opções oferecidas em cada passo, para o rascunho atual. */
+export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], flows: readonly IntentFlow[], rules: readonly AnyIntentRule[]): Flow {
+    const active = activeKeys(draft);
+    const pointers = computePointers(draft);
+    const activeFlows = flows.filter((flow) => active.includes(flow.key));
+
+    const removed = new Set(activeFlows.flatMap((flow) => flow.removeSteps ?? []));
+    const steps = new Map(baseSteps.map((step) => [step.id, step]));
+    for (const flow of activeFlows) for (const step of flow.addSteps) steps.set(step.id, step);
+    removed.forEach((id) => steps.delete(id));
+
+    const offers: Record<string, string[]> = {};
+    for (const flow of flows) {
+        const rule = rules.find((r) => r.key === flow.key);
+        const isActive = active.includes(flow.key);
+        const available =
+            isActive ||
+            (!!rule &&
+                (rule.requires ?? []).every((key) => active.includes(key)) &&
+                !conflictsWith(rule, active, rules) &&
+                (flow.offerWhen?.(draft, pointers) ?? true));
+        if (!available) continue;
+        for (const stepId of flow.offerAt ?? []) (offers[stepId] ??= []).push(flow.key);
+    }
+
+    return {
+        steps: [...steps.values()].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),
+        active,
+        offers,
+    };
+}

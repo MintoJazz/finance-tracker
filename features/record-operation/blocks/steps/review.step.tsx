@@ -1,0 +1,29 @@
+"use client";
+
+import * as React from "react";
+import { defineCustomStep, useWizard } from "@/components/wizard";
+import { sortSummaryCards, buildBaseSummary, type SummaryCard } from "@/domain/operations/core/summary";
+import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
+import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
+import { OperationReview } from "@/domain/operations/ui/review/operation-review";
+
+type Summaries = (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard[];
+
+function Review({ options, summaries }: { options: OperationOptions; summaries: Summaries }) {
+    const { data, goTo } = useWizard<PartialOperationDraft>();
+    const cards = React.useMemo(() => sortSummaryCards([buildBaseSummary(data, options), ...summaries(data, options)]), [data, options, summaries]);
+    return <OperationReview cards={cards} onEdit={goTo} />;
+}
+
+/** Passo base: a revisão. O cartão da base é do `core`; os das intenções ativas vêm das extensões. */
+export function reviewSteps(options: OperationOptions, summaries: Summaries) {
+    return [
+        defineCustomStep<PartialOperationDraft>({
+            id: "review",
+            title: "Revisão da Operação",
+            description: "Confira o resumo antes de confirmar o lançamento.",
+            submitText: "Confirmar operação",
+            component: () => <Review options={options} summaries={summaries} />,
+        }),
+    ];
+}

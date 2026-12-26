@@ -55,6 +55,8 @@ export interface CycleListRowProps {
     item: CycleListItem;
     settlementLabels?: CycleSettlementLabels;
     onSelect?: () => void;
+    /** Linha escolhida numa lista de seleção (a operação escolhe a fatura). */
+    selected?: boolean;
     className?: string;
 }
 
@@ -67,7 +69,7 @@ export interface CycleListRowProps {
  * - Só no painel: pago × em aberto (resumo), vigência, vencimento completo, transferido
  * - Vínculo: contas ligadas ao ciclo (ex.: a fatura em que a parcela caiu)
  */
-export function CycleListRow({ item, settlementLabels, onSelect, className }: CycleListRowProps) {
+export function CycleListRow({ item, settlementLabels, onSelect, selected, className }: CycleListRowProps) {
     const isProjected = item.status === "PROJECTED";
 
     return (
@@ -79,6 +81,7 @@ export function CycleListRow({ item, settlementLabels, onSelect, className }: Cy
             value={<AmountSpan amount={item.amount} isCancelled={isProjected} />}
             caption={<CycleStatusPill item={item} settlementLabels={settlementLabels} />}
             onSelect={onSelect}
+            selected={selected}
             className={className}
         />
     );

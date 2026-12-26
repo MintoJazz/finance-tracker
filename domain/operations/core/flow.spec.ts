@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { interpretFlow, reconcileIntents, type IntentFlow, type StepDecl } from "./flow";
+import { INTENT_RULES } from "./intents";
+import type { DraftShape } from "./intents/intent.types";
+
+const validDraft = (patch: Partial<DraftShape> = {}): DraftShape => ({
+    nature: "PAY",
+    base: { accountId: 10, accountKind: "WALLET", amount: 4590, dueDate: "2026-03-05", description: "Padaria" },
+    categoryId: 1,
+    subcategoryId: 2,
+    newCategory: null,
+    newSubcategory: null,
+    intents: {},
+    ...patch,
+});
+const cardDraft = (patch: Partial<DraftShape> = {}): DraftShape =>
+    validDraft({ base: { accountId: 20, accountKind: "CREDIT", amount: 4590, dueDate: "2026-03-05", description: "Mercado" }, ...patch });
+const INVOICE = { from: "2026-02-21", to: "2026-03-20", dueDate: "2026-03-28", label: "Março 2026" };
+
+
+const BASE: StepDecl[] = [
+    { id: "details", order: 2000 },
+    { id: "account", order: 3000 },
+    { id: "amount", order: 4000 },
+    { id: "review", order: 9000 },
+];
+
+const invoiceFlow: IntentFlow = {
+    key: "CHOOSE_CARD_INVOICE",
+    addSteps: [{ id: "invoice", order: 3100 }],
+    offerAt: ["account", "invoice", "amount"],
+    offerWhen: (_draft, pointers) => pointers.accountKind === "CREDIT",
+};
+
+describe("interpretFlow", () => {
+    it("sem intenção ativa o fluxo é só a base e nada é oferecido em conta de carteira", () => {
+        const flow = interpretFlow(validDraft(), BASE, [invoiceFlow], INTENT_RULES);
+        expect(flow.steps.map((s) => s.id)).toEqual(["details", "account", "amount", "review"]);
+        expect(flow.offers).toEqual({});
+    });
+
+    it("a fatura é oferecida nos passos declarados quando a conta é cartão", () => {
+        const flow = interpretFlow(cardDraft(), BASE, [invoiceFlow], INTENT_RULES);
+        expect(flow.offers).toEqual({ account: ["CHOOSE_CARD_INVOICE"], invoice: ["CHOOSE_CARD_INVOICE"], amount: ["CHOOSE_CARD_INVOICE"] });
+        expect(flow.steps.map((s) => s.id)).not.toContain("invoice");
+    });
+
+    it("com a intenção ativa, o passo dela entra na posição declarada", () => {
+        const flow = interpretFlow(cardDraft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } }), BASE, [invoiceFlow], INTENT_RULES);
+        expect(flow.steps.map((s) => s.id)).toEqual(["details", "account", "invoice", "amount", "review"]);
+        expect(flow.active).toEqual(["CHOOSE_CARD_INVOICE"]);
+    });
+
+    it("removeSteps tira passos da base", () => {
+        const flow = interpretFlow(cardDraft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } }), BASE, [{ ...invoiceFlow, removeSteps: ["details"] }], INTENT_RULES);
+        expect(flow.steps.map((s) => s.id)).not.toContain("details");
+    });
+});
+
+describe("reconcileIntents", () => {
+    it("desliga a fatura quando a conta deixa de ser cartão", () => {
+        const draft = validDraft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } });
+        const result = reconcileIntents(draft, [invoiceFlow], INTENT_RULES);
+        expect(result.changed).toBe(true);
+        expect(result.intents.CHOOSE_CARD_INVOICE).toBeNull();
+    });
+
+    it("mantém a fatura no cartão", () => {
+        expect(reconcileIntents(cardDraft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } }), [invoiceFlow], INTENT_RULES).changed).toBe(false);
+    });
+
+    it("ativa sozinha quando autoActivateWhen manda, com a fatia inicial", () => {
+        const auto: IntentFlow = { ...invoiceFlow, autoActivateWhen: () => true };
+        const result = reconcileIntents(cardDraft(), [auto], INTENT_RULES);
+        expect(result.intents.CHOOSE_CARD_INVOICE).toEqual({ from: "", to: "", dueDate: "", label: "" });
+    });
+
+    it("ativa as implicadas e respeita requires e excludes (regras hipotéticas)", () => {
+        const make = (key: string, extra: object = {}) => ({ key, slice: INTENT_RULES[0].slice, initialSlice: () => ({}), ...extra });
+        const rules = [make("A", { implies: ["B"] }), make("B"), make("C", { excludes: ["A"] }), make("D", { requires: ["Z"] })];
+        const flows: IntentFlow[] = ["A", "B", "C", "D"].map((key) => ({ key, addSteps: [], autoActivateWhen: () => key === "C" || key === "D" }));
+        const result = reconcileIntents(validDraft({ intents: { A: {} } }), flows, rules);
+        expect(result.intents.B).toEqual({});
+        expect(result.intents.C).toBeUndefined();
+        expect(result.intents.D).toBeUndefined();
+    });
+
+    it("sem intenção e sem ativação automática, nada muda (propriedade 1)", () => {
+        expect(reconcileIntents(validDraft(), [invoiceFlow], INTENT_RULES)).toEqual({ intents: {}, changed: false });
+    });
+});
