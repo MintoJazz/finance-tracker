@@ -1,6 +1,7 @@
 import Link from "next/link"
-import { ArrowDownLeft, ArrowUpRight, Plus, Sparkles } from "lucide-react"
+import { ArrowDownLeft, ArrowUpRight, Plus } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
+import { operationHref } from "@/domain/operations/ui/href"
 
 export default function OperationsPage() {
   return (
@@ -17,7 +18,7 @@ export default function OperationsPage() {
 
         <div className="flex items-center gap-2">
           <Link
-            href="/operations/new"
+            href={operationHref()}
             className={buttonVariants({ size: "sm" })}
           >
             <Plus className="size-4" />
@@ -29,7 +30,7 @@ export default function OperationsPage() {
       {/* Ações Rápidas */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Link
-          href="/operations/new?nature=PAY"
+          href={operationHref({ nature: "PAY" })}
           className="group flex items-center justify-between p-4 rounded-xl border border-border/70 bg-card/60 hover:bg-card hover:border-destructive/40 transition-all shadow-2xs"
         >
           <div className="flex items-center gap-3">
@@ -51,7 +52,7 @@ export default function OperationsPage() {
         </Link>
 
         <Link
-          href="/operations/new?nature=RECEIVE"
+          href={operationHref({ nature: "RECEIVE" })}
           className="group flex items-center justify-between p-4 rounded-xl border border-border/70 bg-card/60 hover:bg-card hover:border-emerald-500/40 transition-all shadow-2xs"
         >
           <div className="flex items-center gap-3">
@@ -70,27 +71,6 @@ export default function OperationsPage() {
           <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
             Receber &rarr;
           </span>
-        </Link>
-      </div>
-
-      {/* Atalho Dev para o Playground Enxuto */}
-      <div className="mt-4 p-4 rounded-xl border border-dashed border-border/80 bg-muted/20 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Sparkles className="size-4 text-primary" />
-          <div>
-            <p className="text-xs font-medium text-foreground">
-              Playground de Desenvolvimento
-            </p>
-            <p className="text-[11px] text-muted-foreground">
-              Inspecione etapas lógicas e simule seeds do Wizard enxuto.
-            </p>
-          </div>
-        </div>
-        <Link
-          href="/operations/playground"
-          className={buttonVariants({ variant: "outline", size: "xs" })}
-        >
-          Abrir Playground
         </Link>
       </div>
     </div>

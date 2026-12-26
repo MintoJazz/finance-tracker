@@ -21,7 +21,7 @@ const byId = (actions: ReturnType<typeof resolve>["actions"], id: string) =>
 describe("CARD_PROFILE_COMMANDS", () => {
   it("Comprar abre a operação com o cartão escolhido", () => {
     expect(byId(resolve(false).actions, "expense")?.href).toBe(
-      "/operations/new?nature=PAY&custodyBalanceId=9&custodyType=CREDIT",
+      "/operations/new?nature=PAY&accountId=9&accountKind=CREDIT",
     );
   });
 

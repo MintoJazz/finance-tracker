@@ -13,7 +13,7 @@ import type { UserContextData } from "@/features/user-sidebar/schemas/user-conte
 import { UserSidebar } from "@/features/user-sidebar/view"
 import { getSession } from "@/lib/server/session"
 import { headerRoutes } from "./header-routes"
-import { OPERATION_GLOBAL_ACTIONS } from "@/modules/operations/ui/global-actions"
+import { OPERATION_GLOBAL_ACTIONS } from "@/features/record-operation/commands/global-actions"
 
 export default async function PrivateLayout({
   children,

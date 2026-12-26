@@ -1,40 +1,33 @@
-import { redirect } from "next/navigation"
-import { ViewContainer } from "@/components/adaptive"
-import { getDeviceViewport } from "@/lib/device"
-import { getSession } from "@/lib/server/session"
-import { parseOperationSeedFromSearchParams } from "@/modules/operations/models/operation-seed.schema"
-import { OperationOptionsFactory } from "@/modules/operations/infra/factories/operation-options.factory"
-import { OperationWizardModalConfig } from "@/modules/operations/ui/views/operation-wizard-modal"
+import { redirect } from "next/navigation";
+import { getInitialOptions } from "@/features/record-operation/factory";
+import { parseOperationSeed } from "@/features/record-operation/schemas/operation-seed-params.schema";
+import { getDeviceViewport } from "@/lib/device";
+import { getSession } from "@/lib/server/session";
+import { OperationWizard } from "./wizard";
 
 export interface NewOperationModalPageProps {
-  searchParams?: Promise<Record<string, string | string[] | undefined>>
+    searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function NewOperationModalPage(
-  props: NewOperationModalPageProps
-) {
-  const session = await getSession()
-  if (!session) redirect("/login")
+/** A operação, aberta de qualquer tela por `operationHref`; a origem só pré-preenche. */
+export default async function NewOperationModalPage(props: NewOperationModalPageProps) {
+    const session = await getSession();
+    if (!session) redirect("/login");
 
-  const rawSearchParams = (await props.searchParams) ?? {}
-  const seed = parseOperationSeedFromSearchParams(rawSearchParams)
+    const seed = parseOperationSeed((await props.searchParams) ?? {});
 
-  const optionsResult =
-    await OperationOptionsFactory.makeGetOperationOptionsUseCase().execute({ session })
+    // Sem as opções não há o que lançar: o modal abre com o erro no lugar do formulário.
+    const options = await getInitialOptions(session);
+    if (!options.success) console.error("[NewOperationModalPage] Falha ao carregar opções:", options.error);
 
-  // Sem as opções não há o que lançar: o modal abre com o erro no lugar do formulário
-  if (!optionsResult.success) {
-    console.error("[NewOperationModalPage] Falha ao carregar opções:", optionsResult.error)
-  }
-
-  const initialViewport = await getDeviceViewport()
-
-  return (
-    <ViewContainer
-      key={`op-modal-${seed.nature ?? "none"}-${seed.custodyBalanceId ?? "0"}`}
-      initialViewport={initialViewport}
-      data={{ seed, options: optionsResult.data, loadError: optionsResult.error }}
-      {...OperationWizardModalConfig}
-    />
-  )
+    const initialViewport = await getDeviceViewport();
+    return (
+        <OperationWizard
+            key={`operation-${seed.nature ?? "none"}-${seed.accountId ?? "0"}`}
+            seed={seed}
+            options={options.success ? options.data : null}
+            loadError={options.success ? null : options.error}
+            initialViewport={initialViewport}
+        />
+    );
 }

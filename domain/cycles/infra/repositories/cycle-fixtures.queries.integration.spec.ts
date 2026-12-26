@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
+import { toCardInvoiceCycle } from "@/domain/cycles/core/card-invoice-cycle";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import { CYCLE_FIXTURE_USERS as USERS, CYCLE_FIXTURES as F } from "@/prisma/seed/presets/cycle-fixtures.preset";
 import { cyclePeriodFetcher, cycleQueries } from "../instances";
@@ -96,21 +97,21 @@ describe("consultas de ciclo sobre as fixtures", () => {
         assert.equal((await semester(F.ended.name)).length, 3);
     });
 
-    it("opções de ciclo saem como CycleOption da própria conta", async () => {
+    it("a fatura do cartão que contém a data sai com as datas do ciclo inteiro", async () => {
         const rules = await queries.findCycleRulesInWindow({
             agreementId: id(F.card.name), contextId, from: new Date(2026, 2, 1), to: new Date(2026, 2, 31),
         });
         const agreement = await queries.findAgreementContext(id(F.card.name), contextId);
         assert.ok(agreement);
         const window = { from: new Date(2026, 2, 1), to: new Date(2026, 2, 10) };
-        const [option] = await queries.aggregateCycleOptions({
+        const [row] = await queries.aggregateCycles({
             balanceId: id(F.card.name), contextId, balanceType: "CREDIT", today, isOnce: false,
             windows: CycleWindowEngine.generateWindows({ agreement, rules, window, anchorMode: "OVERLAP" }),
             includeProjected: true,
         });
-        assert.equal(option.balanceId, id(F.card.name));
-        assert.equal(option.from, "2026-02-21");
-        assert.equal(option.to, "2026-03-20");
+        const invoice = toCardInvoiceCycle(row);
+        assert.equal(invoice.from, "2026-02-21");
+        assert.equal(invoice.to, "2026-03-20");
     });
 
     it("período de uma data: ciclo que a contém, ou nulo para conta sem contrato", async () => {

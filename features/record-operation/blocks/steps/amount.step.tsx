@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ChevronRight } from "lucide-react";
 import { z } from "zod";
 import { EntityIcon, getEntityColorTheme } from "@/components/entity-avatar";
 import { MoneyInput } from "@/components/form";
@@ -34,8 +35,9 @@ function AmountCard({ options, value, onChange }: { options: OperationOptions; v
                             <CardDescription className="truncate text-[11px] leading-tight">{account?.subtitle ?? "Não selecionado"}</CardDescription>
                         </div>
                     </div>
-                    <button type="button" onClick={() => goTo("account")} className="shrink-0 cursor-pointer rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-                        Alterar
+                    <button type="button" onClick={() => goTo("account")} className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                        <span>Alterar</span>
+                        <ChevronRight className="size-3" />
                     </button>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center gap-1.5 px-4 py-5">

@@ -12,7 +12,7 @@
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:legacy && npm run test:unit",
-    "test:legacy": "tsx --test 'modules/**/!(*characterization*).spec.ts' 'lib/*.spec.ts' 'lib/schemas/**/*.spec.ts' 'scripts/**/*.spec.ts'",
+    "test:legacy": "tsx --test 'lib/*.spec.ts' 'lib/schemas/**/*.spec.ts' 'scripts/**/*.spec.ts'",
     "test:unit": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:seed": "tsx prisma/seed/index.ts",

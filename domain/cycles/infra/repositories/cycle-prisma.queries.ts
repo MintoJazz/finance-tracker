@@ -3,8 +3,6 @@ import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import { CycleAggregationPrismaFetcher } from "@/domain/cycles/infra/repositories/cycle-aggregation-prisma.fetcher";
-import { CycleOption } from "@/domain/cycles/models/cycle-option.schema";
-import { CycleMapper } from "@/domain/cycles/infra/mappers/cycle-option.mapper";
 import { AgreementContextRecord, FindCycleRulesInWindowParams, AggregateCyclesParams, AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
 
 export class CyclePrismaQueries {
@@ -159,13 +157,5 @@ export class CyclePrismaQueries {
         params: AggregateCyclesParams
     ): Promise<AggregatedCycleRow[]> => {
         return this.fetcher.aggregate(params);
-    }
-
-    // ========================================================================
-    // 4. AGREGAÇÃO PROJETADA COMO OPÇÃO DE CICLO
-    // ========================================================================
-    aggregateCycleOptions = async (params: AggregateCyclesParams): Promise<CycleOption[]> => {
-        const rows = await this.aggregateCycles(params);
-        return rows.map((row) => CycleMapper.toCycleOption(row, params.balanceId));
     }
 }

@@ -15,11 +15,14 @@ export const flowsOf = (extensions: readonly OperationExtension[]): IntentFlow[]
 
 /**
  * Rodapé do assistente: concilia as intenções com o rascunho (liga as automáticas, desliga as que
- * perderam o requisito) e mostra como opção as intenções oferecidas no passo atual.
+ * perderam o requisito) e mostra como opção as intenções oferecidas no passo atual. Também avisa a
+ * anfitriã de cada mudança do rascunho, num efeito: o `onChange` do `Wizard` roda durante a renderização.
  */
-export function FlowFooter({ extensions }: { extensions: readonly OperationExtension[] }) {
+export function FlowFooter({ extensions, onDraftChange }: { extensions: readonly OperationExtension[]; onDraftChange: (draft: PartialOperationDraft) => void }) {
     const { data, step, update } = useWizard<PartialOperationDraft>();
     const flows = React.useMemo(() => flowsOf(extensions), [extensions]);
+
+    React.useEffect(() => onDraftChange(data as PartialOperationDraft), [data, onDraftChange]);
 
     React.useEffect(() => {
         const { intents, changed } = reconcileIntents(data as FlowDraft, flows, INTENT_RULES);

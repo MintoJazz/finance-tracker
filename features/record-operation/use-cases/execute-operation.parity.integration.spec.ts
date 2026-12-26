@@ -4,9 +4,8 @@ import type { Prisma } from "@/prisma/generated/prisma/client";
 import { CARD_FIXTURE_USERS as USERS, CARD_FIXTURES as F } from "@/prisma/seed/presets/card-fixtures.preset";
 
 /**
- * Paridade com a caracterização do legado
- * (`modules/operations/.../operation-plan-prisma.executor.characterization.integration.spec.ts`):
- * as mesmas combinações, pelo caminho novo (schema composto, compilador, handlers dos donos).
+ * Paridade com a caracterização do módulo antigo de operações (apagado na migração; o spec de
+ * origem está no histórico do git): as mesmas combinações, pelo caminho novo (schema composto, compilador, handlers dos donos).
  * Cada `it` diz se grava igual ao legado ou qual é a DIFERENÇA, e todas as diferenças são
  * as permitidas pela tarefa (subcategoria obrigatória, fatura recalculada, conta conferida)
  * ou correções de mensagem e de data da `DEC-032`.

@@ -1,5 +1,5 @@
 import { Archive, ArchiveRestore, CalendarClock, CreditCard, Edit, SlidersHorizontal } from "lucide-react";
-import { operationHref } from "@/modules/operations/ui";
+import { operationHref } from "@/domain/operations/ui/href";
 import type { CardProfileCommand } from "./types";
 
 export const CARD_PROFILE_COMMANDS: CardProfileCommand[] = [
@@ -9,7 +9,7 @@ export const CARD_PROFILE_COMMANDS: CardProfileCommand[] = [
     icon: CreditCard,
     disabled: (ctx) => ctx.item.isArchived,
     // Compra com o cartão já escolhido
-    href: (ctx) => operationHref({ nature: "PAY", custodyBalanceId: ctx.item.id, custodyType: "CREDIT" }),
+    href: (ctx) => operationHref({ nature: "PAY", accountId: ctx.item.id, accountKind: "CREDIT" }),
   },
   {
     id: "adjust-limit",

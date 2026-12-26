@@ -3,13 +3,17 @@ import { makeGetCardInvoices } from "./get-card-invoices.use-case";
 
 const session = { partyId: 1, contextId: 5 };
 const rule = { id: 1, agreementId: 20, dueDay: 28, dueMonth: null, closingDay: 20, closingMonth: null, effectiveFrom: new Date("2026-01-01T00:00:00Z") };
-const option = { from: "2026-02-21", to: "2026-03-20", dueDate: "2026-03-28", label: "Março 2026", status: "OPEN" as const, totalAmount: 1000, paidAmount: 0, remainingAmount: 1000, isOverdue: false };
+const row = {
+    from: new Date("2026-02-21T00:00:00.000Z"), to: new Date("2026-03-20T00:00:00.000Z"), dueDate: new Date("2026-03-28T00:00:00.000Z"), closingDate: null,
+    label: "Março 2026", status: "OPEN" as const, ruleId: 1, movementsCount: 1, isConsolidated: false, recognizedAmount: 1000, transferredAmount: 0,
+    totalAmount: 1000, paidAmount: 300, remainingAmount: 700, settlementDate: null, hasReceipt: false, isOverdue: false,
+};
 
 function setup(overrides: Partial<Parameters<typeof makeGetCardInvoices>[0]> = {}) {
     const deps = {
         findSpaceAccess: vi.fn(async () => ({ canViewBalances: true })),
         findCycleRulesInWindow: vi.fn(async () => [rule]),
-        aggregateCycleOptions: vi.fn(async () => [option]),
+        aggregateCycles: vi.fn(async () => [row]),
         now: () => new Date(2026, 2, 5),
         ...overrides,
     };
@@ -21,7 +25,7 @@ describe("getCardInvoices", () => {
         const { run, deps } = setup();
         const result = await run(session, { cardId: 20, offset: 0 });
         expect(result).toMatchObject({ success: true, data: { horizon: { label: "2026", offset: 0 }, invoices: [{ title: "Março 2026", amount: 1000, from: "2026-02-21" }] } });
-        expect(deps.aggregateCycleOptions).toHaveBeenCalledWith(expect.objectContaining({ balanceId: 20, contextId: 5, balanceType: "CREDIT", includeProjected: true }));
+        expect(deps.aggregateCycles).toHaveBeenCalledWith(expect.objectContaining({ balanceId: 20, contextId: 5, balanceType: "CREDIT", includeProjected: true }));
     });
 
     it("o deslocamento navega entre anos", async () => {

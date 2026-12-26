@@ -1,10 +1,10 @@
 import { Archive, ArchiveRestore, ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Edit } from "lucide-react";
-import { operationHref } from "@/modules/operations/ui";
+import { operationHref } from "@/domain/operations/ui/href";
 import type { WalletProfileCommand, WalletProfileCommandContext } from "./types";
 
 /** Nova operação com a carteira já escolhida. */
 function walletOperationHref(nature: "PAY" | "RECEIVE", wallet: WalletProfileCommandContext["item"]) {
-  return operationHref({ nature, custodyBalanceId: wallet.id, custodyType: "WALLET" });
+  return operationHref({ nature, accountId: wallet.id, accountKind: "WALLET" });
 }
 
 export const WALLET_PROFILE_COMMANDS: WalletProfileCommand[] = [

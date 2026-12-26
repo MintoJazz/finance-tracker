@@ -20,13 +20,16 @@ import { baseStepDeclsFor, baseWizardSteps } from "../blocks/steps";
 
 export type RecordOperationInput = {
     seed: OperationSeed;
-    options: OperationOptions;
+    /** `null` quando a carga falhou: a tela mostra `loadError` no lugar do formulário. */
+    options: OperationOptions | null;
+    loadError: string | null;
     /** As extensões que a rota montou: a anfitriã não importa nenhuma. */
     extensions: readonly OperationExtension[];
 };
 
 export type RecordOperationProps = {
     isOpen: boolean;
+    loadError: string | null;
     steps: WizardStep<PartialOperationDraft>[];
     initialData: PartialOperationDraft;
     extensions: readonly OperationExtension[];
@@ -36,13 +39,16 @@ export type RecordOperationProps = {
     onDraftChange: (draft: PartialOperationDraft) => void;
 };
 
+const NO_OPTIONS: OperationOptions = { accounts: [], categories: [], subcategories: [] };
+
 const messages = {
     successTitle: "Operação registrada",
     successDescription: "O lançamento foi salvo com sucesso.",
     errorTitle: "Erro ao registrar operação",
 };
 
-function useRecordOperation({ seed, options, extensions }: RecordOperationInput, viewport: "desktop" | "mobile"): RecordOperationProps {
+function useRecordOperation({ seed, options: loadedOptions, loadError, extensions }: RecordOperationInput, viewport: "desktop" | "mobile"): RecordOperationProps {
+    const options = loadedOptions ?? NO_OPTIONS;
     const modal = useRouteFormModal<PartialOperationDraft>({ persist: executeOperationAction, messages });
 
     // O vencimento padrão é o dia local de quem abre, não o dia em UTC.
@@ -68,7 +74,7 @@ function useRecordOperation({ seed, options, extensions }: RecordOperationInput,
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [stepsKey, viewport, options, extensions]);
 
-    return { ...modal, steps, initialData, extensions, onDraftChange };
+    return { ...modal, loadError, steps, initialData, extensions, onDraftChange };
 }
 
 export const useRecordOperationDesktop = (input: RecordOperationInput) => useRecordOperation(input, "desktop");

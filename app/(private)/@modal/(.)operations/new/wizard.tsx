@@ -11,7 +11,14 @@ import type { ViewPort } from "@/types/adaptive.types";
 /** As extensões ligadas ao assistente: uma intenção nova é uma linha aqui (e uma no registro de regras). */
 const EXTENSIONS: readonly OperationExtension[] = [chooseCardInvoiceExtension as OperationExtension];
 
+interface OperationWizardProps {
+    seed: OperationSeed;
+    options: OperationOptions | null;
+    loadError: string | null;
+    initialViewport: ViewPort;
+}
+
 /** O único ponto que junta a anfitriã com as extensões; é cliente porque passa componentes por props. */
-export function OperationWizard({ seed, options, initialViewport }: { seed: OperationSeed; options: OperationOptions; initialViewport: ViewPort }) {
-    return <ViewContainer initialViewport={initialViewport} data={{ seed, options, extensions: EXTENSIONS }} {...RecordOperationConfig} />;
+export function OperationWizard({ seed, options, loadError, initialViewport }: OperationWizardProps) {
+    return <ViewContainer initialViewport={initialViewport} data={{ seed, options, loadError, extensions: EXTENSIONS }} {...RecordOperationConfig} />;
 }

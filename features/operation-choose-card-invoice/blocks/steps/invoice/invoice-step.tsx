@@ -1,16 +1,39 @@
 "use client";
 
 import * as React from "react";
+import { EntityPicker, type EntityPickerItem } from "@/components/entity-picker";
 import { pickDefaultInvoice } from "@/domain/cycles/core/pick-default-invoice";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
-import { HorizonNavigatorDesktop, HorizonNavigatorMobile } from "@/domain/cycles/ui/blocks/horizon-navigator";
-import { CycleList } from "@/domain/cycles/ui/components/cycle-list";
+import { CYCLE_STATUS_THEME, resolveCycleStatusLabel, STATUS_BADGE_CLASSES } from "@/domain/cycles/ui/themes/cycle-status";
 import type { StepProps } from "@/domain/operations/ui/extension.types";
+import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import { cn } from "@/lib/utils";
 import type { Result } from "@/types/result.types";
 import { getCardInvoicesAction } from "../../../actions/get-card-invoices.action";
 import type { CardInvoices } from "../../../schemas/card-invoices.schema";
 
 const toSlice = (item: CycleListItem) => ({ from: item.from, to: item.to, dueDate: item.dueDate ?? item.to, label: item.title });
+
+const dayMonth = (civil: string) => formatCivilDate(civil).slice(0, 5);
+
+/** A fatura como opção do seletor: nome e situação, período e vencimento, valor. */
+function toPickerItem(invoice: CycleListItem, cardColor: string | null | undefined): EntityPickerItem<string> {
+    const statusLabel = resolveCycleStatusLabel(invoice.status);
+    return {
+        id: invoice.from,
+        color: cardColor,
+        titleText: invoice.title,
+        title: (
+            <div className="flex min-w-0 items-center gap-2">
+                <span className="truncate">{invoice.title}</span>
+                <span className={cn("shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-medium leading-none transition-colors", STATUS_BADGE_CLASSES[CYCLE_STATUS_THEME[invoice.status].tone])}>{statusLabel}</span>
+            </div>
+        ),
+        subtitle: `${dayMonth(invoice.from)} a ${dayMonth(invoice.to)} • Venc. ${formatCivilDate(invoice.dueDate ?? invoice.to)}`,
+        extra: <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">{formatMoney(invoice.amount)}</span>,
+        keywords: [invoice.title, statusLabel],
+    };
+}
 
 /** Quantos anos separam o ano da referência do ano de hoje: a fatura da compra de outro ano abre nele. */
 function yearOffset(reference: string | undefined, currentYear: number): number {
@@ -21,11 +44,10 @@ function yearOffset(reference: string | undefined, currentYear: number): number 
 type Loaded = { key: string; result: Result<CardInvoices> };
 
 /**
- * Passo da fatura: o navegador de anos e a lista de ciclos do cartão, com a fatura escolhida
- * destacada. Escreve só na própria fatia. Na primeira leitura, se não há fatura válida para este
+ * Passo da fatura: o seletor com as faturas de um ano do cartão e a navegação entre anos. Escreve só na própria fatia. Na primeira leitura, se não há fatura válida para este
  * cartão, a que contém a data da compra vem pré-escolhida.
  */
-function InvoiceStep({ draft, setIntentSlice, variant }: StepProps & { variant: "desktop" | "mobile" }) {
+function InvoiceStep({ draft, options, setIntentSlice, variant }: StepProps & { variant: "carousel" | "grid" }) {
     const cardId = draft.base?.accountId;
     const dueDate = draft.base?.dueDate;
     const slice = draft.intents?.CHOOSE_CARD_INVOICE;
@@ -79,25 +101,39 @@ function InvoiceStep({ draft, setIntentSlice, variant }: StepProps & { variant: 
     const current = loaded?.key === key ? loaded.result : null;
     const loading = key !== null && current === null;
     const invoices = current?.success ? current.data.invoices : [];
-    const horizon = current?.success ? current.data.horizon : null;
+    const displayYear = String(currentYear + offset);
     const error = !cardId ? "Selecione um cartão de crédito primeiro." : current && !current.success ? current.error : null;
-
-    const Navigator = variant === "desktop" ? HorizonNavigatorDesktop : HorizonNavigatorMobile;
+    const cardColor = options.accounts.find((account) => account.id === cardId)?.color;
 
     return (
-        <div className="flex flex-col gap-3">
-            {horizon && <Navigator horizon={horizon} isLoading={loading} onPrev={() => setOffset((value) => value - 1)} onNext={() => setOffset((value) => value + 1)} />}
-            {error ? (
-                <p className="py-6 text-center text-sm text-muted-foreground">{error}</p>
-            ) : (
-                <div className="max-h-64 overflow-y-auto rounded-lg border border-border">
-                    <CycleList items={invoices} isLoading={loading} isSelected={(item) => item.from === selectedFrom} onSelectItem={(item) => setIntentSlice("CHOOSE_CARD_INVOICE", toSlice(item))} />
-                </div>
-            )}
-        </div>
+        <EntityPicker<string>
+            hideIcon
+            items={invoices.map((invoice) => toPickerItem(invoice, cardColor))}
+            value={selectedFrom}
+            onChange={(from) => {
+                const invoice = invoices.find((candidate) => candidate.from === from);
+                if (invoice) setIntentSlice("CHOOSE_CARD_INVOICE", toSlice(invoice));
+            }}
+            variant={variant}
+            searchable={false}
+            allowDeselect={false}
+            loading={loading}
+            listClassName="max-h-[210px] sm:max-h-[240px]"
+            emptyMessage={error ?? `Nenhuma fatura encontrada em ${displayYear}`}
+            navigator={{
+                title: displayYear,
+                canPrev: true,
+                canNext: true,
+                onPrev: () => setOffset((value) => value - 1),
+                onNext: () => setOffset((value) => value + 1),
+                isLoading: loading,
+                prevLabel: "Ano anterior",
+                nextLabel: "Próximo ano",
+            }}
+        />
     );
 }
 
-/** Desktop e mobile diferem só no navegador de anos. Trocar de cartão recomeça o passo (`key`). */
-export const InvoiceStepDesktop = (props: StepProps) => <InvoiceStep key={props.draft.base?.accountId} {...props} variant="desktop" />;
-export const InvoiceStepMobile = (props: StepProps) => <InvoiceStep key={props.draft.base?.accountId} {...props} variant="mobile" />;
+/** Desktop e mobile diferem só na forma do seletor. Trocar de cartão recomeça o passo (`key`). */
+export const InvoiceStepDesktop = (props: StepProps) => <InvoiceStep key={props.draft.base?.accountId} {...props} variant="grid" />;
+export const InvoiceStepMobile = (props: StepProps) => <InvoiceStep key={props.draft.base?.accountId} {...props} variant="carousel" />;

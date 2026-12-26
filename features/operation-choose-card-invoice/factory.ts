@@ -6,5 +6,5 @@ import { makeGetCardInvoices } from "./use-cases/get-card-invoices.use-case";
 export const getCardInvoices = makeGetCardInvoices({
     findSpaceAccess: contextMemberQueries.findSpaceAccess,
     findCycleRulesInWindow: cycleQueries.findCycleRulesInWindow,
-    aggregateCycleOptions: cycleQueries.aggregateCycleOptions,
+    aggregateCycles: cycleQueries.aggregateCycles,
 });
