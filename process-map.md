@@ -7,18 +7,40 @@
 Mapear os ciclos de desenvolvimento do projeto e classificar cada etapa como:
 **workflow** (agente local, segue passos), **exportável** (chatbot web, sem repo) ou **rule** (invariante).
 
-## Esboço do ciclo de tela (só o formato, sem validar)
+## Fluxos que existem hoje (levantado em 26/12/2026)
+
+| Fluxo | Onde está | Situação |
+| --- | --- | --- |
+| Definir o contrato de uma tela | `.agents/workflows/define-screen-contract.md` | candidato; 1 execução (perfil do parcelamento, 12/12, estrutura antiga) |
+| Construir a UI de uma tela | só o rascunho abaixo, "Etapa de frontend" | executado 1 vez (perfil do parcelamento, estrutura antiga); atritos em `pilot/installment-profile.frontend-atritos.md`, ainda não incorporados |
+| Conectar o mock ao backend | `.agents/workflows/connect-mock-to-backend.md` | o caminho que parte do mock na factory nunca foi executado |
+| Migrar um módulo (8 etapas, com checkpoint no mapa) | `.agents/backlog/refactor/plan.md` e `module-migration.prompt.md` | usado na migração dos módulos; encerrado em 22/12, histórico |
+| Redesenhar `operations` (fases A a F) | `.agents/backlog/operations/plan.md` | em andamento |
+| Registrar decisão, bug e item de `operations` | `.agents/backlog/decisions.md`, `bugs.md`, `operations/inbox.md` | em uso |
+| Verificar o que foi feito | checklist do `AGENTS.md`; `npm run verify`, `check:db`, `check:seed`, `test:integration` | em uso; `check:rules` funciona em catraca |
+
+**Feito à mão, sem fluxo escrito:** idealização e design (entrada, showcase e decisões em `pilot/`), componente comum (lista de ciclos, `pilot/cycle-list.brief.md` e `cycle-list.refactor.md`), conferência das telas no app.
+
+**Nunca feito como fluxo:** entidade nova, lacuna de domínio, bug → regra.
+
+## Ciclo de tela, com o que existe
 
 ```text
-idealização/design ❓ → contrato ─┬→ frontend (rascunho)
-                                  └→ connect-backend
+idealização/design (à mão) → contrato ─┬→ frontend (rascunho)
+                                       └→ connect-backend
 ```
 
-- **Idealização e design:** o agente local levanta o que é padrão no projeto e monta um brief → o chatbot web faz o design → volta para o repo. Ainda não está definida.
-- **Contrato:** `.agents/workflows/define-screen-contract.md`.
-- **Frontend:** a UI consome a factory e não sabe que está falando com um mock. Entradas: o contrato, parte do design e os padrões de arquitetura, UX e UI do projeto.
-- **Connect:** troca o mock pelo use case real na factory (com checkpoint obrigatório entre análise e execução). O caminho legado já foi validado; o caminho que parte do mock na factory foi escrito em `v3` e ainda aguarda validação em execuções reais.
+- **Idealização e design:** no piloto, a entrada foi escrita à mão, o chatbot web fez o design e as correções voltaram num arquivo de decisões.
+- **Contrato:** entrega tipos e mock na `factory.ts` da feature.
+- **Frontend:** consome a factory e não sabe que está falando com um mock.
+- **Connect:** troca o mock pelo use case real, com checkpoint entre análise e execução.
+- O perfil do parcelamento é a única tela que passou por contrato e frontend. A lista real de parcelas entrou em 21/12, dentro da migração, e não pelo connect.
 - `build-mock-screen.md` e a ficha de `.agents/handoff/` nunca foram executados e foram removidos: misturavam contrato e frontend.
+
+## O que está desatualizado nos fluxos
+
+- `define-screen-contract.md` manda conferir carregando e erro em `app/(private)/playground/`, apagado na migração.
+- O rascunho de frontend abaixo é anterior à estrutura `domain/` + `features/`.
 
 ## Etapa de contrato (consolidada em 12/12)
 
@@ -93,4 +115,4 @@ Arquivar parcelamento ficou fora desta iteração.
 
 ## Próximo passo
 
-Rodar a etapa de frontend no perfil do parcelamento, em sessão nova. Entradas: `pilot/showcase/`, `pilot/installment-profile.decisoes.md` e `InstallmentFactory` (`makeGetInstallmentByIdUseCase`, `makeGetInstallmentCyclesUseCase` e os métodos de ajuste). Atritos em `pilot/installment-profile.frontend-atritos.md`. Os ajustes comuns em `cycles` (navegador de ano, cabeçalho da coluna e gaveta) já foram feitos.
+Nenhum fluxo novo por enquanto: este arquivo só registra o que existe. O próximo é decisão do usuário.
