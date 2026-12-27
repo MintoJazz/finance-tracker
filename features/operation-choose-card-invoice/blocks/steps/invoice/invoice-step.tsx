@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { EntityPicker, type EntityPickerItem } from "@/components/entity-picker";
-import { pickDefaultInvoice } from "@/domain/cycles/core/pick-default-invoice";
+import { locateDefaultInvoice } from "@/domain/cycles/core/locate-default-invoice";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { CYCLE_STATUS_THEME, resolveCycleStatusLabel, STATUS_BADGE_CLASSES } from "@/domain/cycles/ui/themes/cycle-status";
 import type { StepProps } from "@/domain/operations/ui/extension.types";
@@ -57,6 +57,7 @@ function InvoiceStep({ draft, options, setIntentSlice, variant }: StepProps & { 
     const [offset, setOffset] = React.useState(() => yearOffset(selectedFrom ? slice?.dueDate : dueDate, currentYear));
     const [loaded, setLoaded] = React.useState<Loaded | null>(null);
     const checked = React.useRef(false);
+    const nextYearChecked = React.useRef(false);
 
     const key = cardId ? `${cardId}:${offset}` : null;
 
@@ -68,15 +69,21 @@ function InvoiceStep({ draft, options, setIntentSlice, variant }: StepProps & { 
         const stillValid = selectedFrom !== null && result.data.invoices.some((invoice) => invoice.from === selectedFrom);
         if (stillValid) return;
 
-        // Sem fatura válida para este cartão: vai para o ano da compra e escolhe a fatura da data.
-        const target = yearOffset(dueDate, currentYear);
-        if (offset !== target) {
+        // Sem fatura válida para este cartão: procura a da data da compra, que pode vencer no ano seguinte.
+        const location = locateDefaultInvoice({
+            items: result.data.invoices,
+            date: dueDate,
+            year: currentYear + offset,
+            dateYear: currentYear + yearOffset(dueDate, currentYear),
+            nextYearChecked: nextYearChecked.current,
+        });
+        if (location.kind === "open-year") {
             checked.current = false;
-            setOffset(target);
+            nextYearChecked.current = location.nextYearChecked;
+            setOffset(location.year - currentYear);
             return;
         }
-        const chosen = pickDefaultInvoice(result.data.invoices, dueDate);
-        if (chosen) setIntentSlice("CHOOSE_CARD_INVOICE", toSlice(chosen));
+        if (location.invoice) setIntentSlice("CHOOSE_CARD_INVOICE", toSlice(location.invoice));
     });
 
     React.useEffect(() => {
