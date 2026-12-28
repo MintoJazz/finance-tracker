@@ -151,11 +151,16 @@ levantamento inicial → design → sincronização → contrato → ...
 
 **Detalhamento proposto pelo agente (28/12, aguarda validação):**
 
-| Etapa | O que faz | Saída |
+| Etapa | Entra | Sai |
 | --- | --- | --- |
-| Levantamento inicial | objetivo da tela, o que já existe no projeto, o que ela precisa fazer | requisitos iniciais e briefing |
-| Design | cria a tela com o briefing e os documentos de padrões; pode inventar mecânica; não precisa do repositório | design |
-| Sincronização | compara o design com os requisitos e com o que existe no projeto; precisa do repositório | requisitos e design dizendo a mesma coisa |
+| Levantamento inicial | ideia do dono e o que já existe no projeto | requisitos iniciais e briefing |
+| Design | briefing e documentos de padrões; não precisa do repositório | protótipo e lista de decisões |
+| Sincronização | requisitos, protótipo, decisões e o repositório | documento da tela, sem diferenças em aberto |
+| Contrato | documento da tela | tipos e mock na `factory.ts` |
+| Frontend | design e contrato | tela funcionando com o mock |
+| Connect | contrato | tela funcionando com o use case real |
+
+O planner de acordos está na sincronização, feita à mão. O documento dele (`.agents/screens/agreements-planner.md`, branch local) é o primeiro exemplo de documento da tela.
 
 A sincronização procura três diferenças:
 
