@@ -13,7 +13,7 @@ Trabalhe em duas fases. Na primeira, só leia e apresente o checkpoint. **Não c
 
 1. `AGENTS.md`: estrutura, invariantes e checklist.
 2. `.agents/workflows/define-screen-contract.md`: é o processo desta tarefa. Siga os passos dele; este prompt só acrescenta o que é específico.
-3. `.agents/screens/agreements-planner.md`: é a entrada. A seção "Decisões" diz o que já está resolvido: não reabra. O protótipo é só apoio; se divergir do documento, vale o documento.
+3. `.agents/screens/agreements-planner.md`: é a entrada. A seção "Decisões" diz o que já está resolvido: não reabra. A seção "Em aberto" diz o que vale enquanto não há resposta. O protótipo é só apoio; se divergir do documento, vale o documento.
 4. Em `.agents/rules/`, as regras citadas pelo workflow e pelo documento, mais a `DIR-ARQ-013`. O `README.md` da pasta diz em que arquivo está cada ID.
 
 ## Confira as pré-condições
@@ -31,21 +31,26 @@ O contrato cobre só a feature `agreements-planner`:
 
 - **Ciclos do período**, com os três grupos, a busca e os filtros.
 - **Totais do período**, com o que fica à parte deles.
-- **Recorrências desativadas.**
-- **Ativar e desativar recorrência**, ação direta e sem período.
+- **Recorrências na projeção**: todas as não arquivadas, ativadas ou não.
+- **Ligar e desligar recorrência**, ação direta e sem período.
+- **Simulação**: o que os ciclos escolhidos mudam em cada conta e categoria, com os lançamentos já feitos e os previstos, e a soma das carteiras. É uma leitura à parte, só dos ciclos escolhidos: não acrescente esses dados ao `CycleListItem`.
 
 Fica fora, e só entra no registro do inventário:
 
 - "Ainda vou pagar", "Não houve cobrança" e desfazer a dispensa; criar, editar e cancelar pontual. São as outras duas features do documento, cada uma com o próprio contrato. Aqui, cada ciclo só precisa trazer os dados para a tela saber quais dessas ações oferecer.
 - Pagamento e recebimento.
 - Aviso de atrasados de antes do período (A8), a não ser que o documento já o registre como decidido.
+- Seleção na tabela e na lista de ciclos (A9) e componente de filtros (A11): são de tela, não de contrato.
+- Carteira padrão por acordo e simulação por carteira.
 
 ## Pontos de partida
 
 São pistas para o passo 2 do workflow. Confira no código antes de adotar:
 
-- Lista de ciclos por período: `features/recurrence-profile/use-cases/get-recurrence-cycles.use-case.ts` e `MacroHorizonInfo`, em `domain/cycles/models/cycle-horizon.schema.ts`. O horizonte de um mês ainda não existe no cálculo; no contrato interessa só se o formato o comporta.
-- Lista de recorrências desativadas: `features/recurrences-overview` e `RecurrenceSummary`.
+- Lista de ciclos por período: `features/recurrence-profile/use-cases/get-recurrence-cycles.use-case.ts` e `MacroHorizonInfo`, em `domain/cycles/models/cycle-horizon.schema.ts`. O horizonte de um mês e o deslocamento de um intervalo próprio ainda não existem no cálculo; no contrato interessa só se o formato os comporta.
+- Recorrências na projeção: `features/recurrences-overview` e `RecurrenceSummary`. Atenção: o `isActive` dali é calculado e fica falso também na recorrência que ainda não começou ou já terminou.
+- Lançamentos da simulação: `MovementListItem`, em `domain/movements/models/movement-list-item.schema.ts`, descreve um lançamento já feito, na perspectiva de uma conta. Avalie se serve de referência; o previsto não tem lançamento nem id.
+- Soma das carteiras: `WalletSummary` e `listActiveWallets`, em `domain/wallets`.
 - Ativar e desativar: `features/set-recurrence-active`.
 - Filtros vindos da URL: `features/recurrence-profile/schemas/recurrence-profile-search-params.schema.ts`.
 
@@ -55,6 +60,9 @@ São pistas para o passo 2 do workflow. Confira no código antes de adotar:
 - Busca e filtros não mudam os totais.
 - O valor esperado de um ciclo "Não registrada" é referência e fica fora dos quatro totais. O `CycleListItem` não tem campo para ele: proponha no checkpoint onde ele entra, sem confundi-lo com o valor do ciclo.
 - No planner, `agreement` vem sempre preenchido (só é nulo nos perfis). Um ciclo se identifica por `agreement.type` + `agreement.target.id` + `from`, nunca pelo nome: a recorrência semanal repete o nome no mesmo período.
+- A simulação não grava nada, usa o restante do ciclo pago em parte e aceita ciclos de períodos diferentes. A diferença, o total a receber e o total a pagar não dependem de carteira.
+- Na simulação da fatura, a conta afetada é o cartão. As compras dela não somam de novo nas categorias.
+- Desligar a recorrência usa o que `set-recurrence-active` já faz, no app todo, enquanto a A10 não for respondida. Repita isso nas dúvidas do checkpoint.
 - O pontual aparece na lista, mas não tem página para abrir.
 - Não crie `domain/` para o pontual: ele fica em `agreements`.
 
@@ -66,6 +74,7 @@ Nos casos de borda, inclua os da tabela do documento e estes:
 
 - A situação "Transferido" existe na `DIR-DOM-037`, mas a entrada não diz em qual dos três grupos ela fica nem se soma nos totais.
 - Período sem nenhum ciclo, e busca ou filtro sem resultado.
+- Simulação sem nenhum ciclo escolhido, e ciclo escolhido que mudou ou sumiu entre a lista e a leitura.
 - Ciclo com valor zero e nome no limite de 100 caracteres.
 
 Termine pedindo a minha aprovação e pare.
