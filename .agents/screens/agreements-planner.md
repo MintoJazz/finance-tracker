@@ -197,7 +197,7 @@ Conferido no schema e no código em 28/12/2026, de novo depois do design final. 
 | Período de um mês, como padrão | O cálculo tem trimestre, ano e 12 meses corridos | Mudança de código |
 | Período livre | Existe no seletor e no cálculo (`HorizonNavigator`, `resolveCycleHorizon`) | Nada |
 | Atalhos de período | Não existem | Peça nova no seletor |
-| Avançar e voltar um intervalo próprio | As setas trocam só o `offset`, que aponta para blocos do calendário, e não deslocam o intervalo | Mudança de código |
+| Avançar e voltar um intervalo próprio | Existe no perfil da recorrência (`use-cycle-filters`), que desloca o intervalo pelo número de dias | Reaproveitar: hoje está dentro da feature do perfil |
 | Aviso de atrasados de antes do período **(A8)** | Há consulta de atraso, sem fatura nem parcelamento e só pela data de hoje | Leitura nova |
 | Fora os vencidos antes do cadastro | `Agreement.createdAt` existe | Filtro na leitura |
 | Busca, filtros e totais do período | Não existem para vários acordos | Leitura nova |

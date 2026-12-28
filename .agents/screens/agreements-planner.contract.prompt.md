@@ -47,7 +47,7 @@ Fica fora, e só entra no registro do inventário:
 
 São pistas para o passo 2 do workflow. Confira no código antes de adotar:
 
-- Lista de ciclos por período: `features/recurrence-profile/use-cases/get-recurrence-cycles.use-case.ts` e `MacroHorizonInfo`, em `domain/cycles/models/cycle-horizon.schema.ts`. O horizonte de um mês e o deslocamento de um intervalo próprio ainda não existem no cálculo; no contrato interessa só se o formato os comporta.
+- Lista de ciclos por período: `features/recurrence-profile/use-cases/get-recurrence-cycles.use-case.ts` e `MacroHorizonInfo`, em `domain/cycles/models/cycle-horizon.schema.ts`. O horizonte de um mês ainda não existe no cálculo; no contrato interessa só se o formato o comporta.
 - Recorrências na projeção: `features/recurrences-overview` e `RecurrenceSummary`. Atenção: o `isActive` dali é calculado e fica falso também na recorrência que ainda não começou ou já terminou.
 - Lançamentos da simulação: `MovementListItem`, em `domain/movements/models/movement-list-item.schema.ts`, descreve um lançamento já feito, na perspectiva de uma conta. Avalie se serve de referência; o previsto não tem lançamento nem id.
 - Soma das carteiras: `WalletSummary` e `listActiveWallets`, em `domain/wallets`.
