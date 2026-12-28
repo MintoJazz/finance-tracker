@@ -24,7 +24,7 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
   - **Precisa de atenção:** atrasados e vencidos sem registro;
   - **A vencer:** projetados, abertos, pendentes e parciais;
   - **Concluídos:** pagos, recebidos e dispensados.
-- Fatura de cartão é um ciclo só. As parcelas do cartão ficam dentro dela e não aparecem como ciclos próprios **(A3)**.
+- Fatura de cartão é um ciclo só. As parcelas que caem nela não aparecem no planner, nem na linha nem na gaveta do mobile: quem quiser vê-las usa "Abrir fatura" **(A3)**. Parcelas mês a mês, pagas pela carteira, são ciclos próprios.
 - Permite, conforme o ciclo:
   - abrir o acordo, ou a fatura;
   - no vencido sem registro: "Ainda vou pagar" (ou receber) e "Não houve cobrança" (ou recebimento);
@@ -83,17 +83,18 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
 9. O pagamento de ciclos vem depois do planner.
 10. Nos perfis de recorrência e de parcelamento, a situação também perde a etiqueta e o valor ganha cor, como no planner (28/12/2026, antiga A5).
 11. O pontual já nasce lançado, como dívida ou direito. Por isso o cadastro pede a categoria, e dá para cancelar um plano que não aconteceu (28/12/2026, antiga A2). O dono respondeu só "sim" a uma pergunta com duas opções; esta é a leitura da opção recomendada, salvo correção dele.
+12. A fatura de cartão aparece como uma linha (28/12/2026: "acho que da de mostrar a fatura").
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
 Foram apresentadas ao dono, que seguiu adiante sem comentar. Valem até ele dizer o contrário.
 
-12. O planner anda por mês, e o mês atual puxa as pendências de meses anteriores.
-13. "Não registrada" fica fora dos totais, com o valor esperado como referência.
-14. A pausa vale pelos **vencimentos** que caem nela, e não pelo início do ciclo.
-15. As desativadas ficam em um grupo próprio, no fim da lista.
-16. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
-17. O ícone da linha é o do acordo, e não o da situação.
+13. O planner anda por mês, e o mês atual puxa as pendências de meses anteriores.
+14. "Não registrada" fica fora dos totais, com o valor esperado como referência.
+15. A pausa vale pelos **vencimentos** que caem nela, e não pelo início do ciclo.
+16. As desativadas ficam em um grupo próprio, no fim da lista.
+17. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
+18. O ícone da linha é o do acordo, e não o da situação.
 
 ## Em aberto
 
@@ -102,7 +103,7 @@ Cada item muda o contrato ou uma tela que já existe.
 | # | Pergunta | Recomendação | O que muda |
 | --- | --- | --- | --- |
 | A1 | Os pontuais têm domínio próprio, separado de recorrências? | Sim, só com o que é da entidade. O pontual é um acordo, e a parte de acordo continua em `domain/agreements`. Ver "Pontual e acordo". | Onde moram o cadastro e a edição do pontual. |
-| A3 | A fatura de cartão entra como uma linha, com as parcelas dentro? | Sim. O que se paga é a fatura. | Tipos de acordo, totais e filtro. |
+| A3 | O planner precisa mostrar as parcelas que estão dentro da fatura? | Não. O que se paga é a fatura, e "Abrir fatura" leva ao perfil do cartão no período dela, que já existe e lista as parcelas entre os lançamentos (conferido no código em 28/12/2026). A linha única da fatura já está decidida (12). | Contrato da fatura e gaveta do mobile: sem lista de parcelas. O protótipo que as mostrar fica desatualizado. |
 | A4 | O "Desativar" do perfil da recorrência também abre o período da pausa? | Sim, para funcionar igual nos dois lugares. | Perfil: hoje a ação é direta, e a `DIR-UX-001` a cita como exemplo de alternância sem formulário. |
 | A6 | O número da parcela sai da linha? | Sim no desktop. No mobile, continua na linha e na gaveta, como está no protótipo. | O dado vem no contrato nos dois casos. |
 | A7 | "Ainda vou pagar" pede o valor? | Sim, já preenchido com o esperado. A própria `DIR-DOM-042` diz que o valor pode ter mudado, e o protótipo lança o esperado sem perguntar. | Uma etapa a mais nessa ação. |
