@@ -149,10 +149,10 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-013] Término planejado × interrupção
 
 - **Conceitos:** contrato, ciclo
-- **Invariante:** O término planejado é a data em que o contrato acaba; interromper (pausar ou encerrar antes) só impede ciclos novos e não altera o histórico. Toda pausa tem **período**: o dia em que começou e, quando o contrato é reativado, o dia em que terminou. Ciclo que começa dentro de uma pausa não é cobrado nem esperado, mesmo depois da reativação; ciclo que já tinha começado antes da pausa continua valendo.
+- **Invariante:** O término planejado é a data em que o contrato acaba; interromper (pausar ou encerrar antes) só impede ciclos novos e não altera o histórico. Toda pausa tem **período**: primeiro dia e, quando houver, último dia (sem último dia, dura até a reativação). Um contrato pode ter várias pausas, sem sobreposição. O período é **ajustável** a qualquer momento, inclusive no passado e no futuro. Ciclo cujo **vencimento** cai numa pausa não é cobrado nem esperado, a menos que já tenha algo registrado: o registro sempre vale. Reativar encerra a pausa na véspera.
 - **Gatilho (WHEN):** Ao definir prazo, pausar ou encerrar antecipadamente um contrato.
-- **Ação obrigatória (THEN):** Usar término planejado para o fim previsto e interrupção para parada antecipada. Registrar o dia ao pausar e ao reativar.
-- **Antipadrão (NEVER):** Apagar ou reescrever ciclos passados ao interromper; confundir pausa com término; tratar como esquecido um ciclo que começou durante uma pausa.
+- **Ação obrigatória (THEN):** Usar término planejado para o fim previsto e interrupção para parada antecipada. Guardar o período de cada pausa e recalcular os ciclos quando ele for ajustado.
+- **Antipadrão (NEVER):** Apagar ou reescrever ciclos passados ao interromper; confundir pausa com término; tratar como esquecido um ciclo que venceu durante uma pausa; esconder ou alterar um ciclo com lançamentos por causa de uma pausa.
 - **Implementada por:** `DIR-DB-013`
 - **Status:** confirmada
 - **Origem:** `DIR-DB-013` (Pergunta 4); período da pausa decidido em 27/12/2026 (`DEC-033`)
@@ -509,8 +509,8 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 
 - **Conceitos:** ciclo, compromisso, planner, dispensa
 - **Invariante:** Um ciclo vencido em que nada foi registrado (`DIR-DOM-037`, Não registrado) pode ser só um esquecimento. No planner, ele é uma **pendência a confirmar**: aparece com o valor esperado como referência, separado dos totais, até a pessoa escolher uma saída.
-  - **É pendência** quando as três condições valem: o compromisso é conta a pagar ou a receber (fatura de cartão sem compras não é pendência); o vencimento é igual ou posterior ao dia em que o compromisso foi cadastrado; e o ciclo não começou durante uma pausa (`DIR-DOM-013`).
-  - **Meses anteriores:** a visão do mês atual inclui também as pendências a confirmar de meses anteriores.
+  - **É pendência** quando as três condições valem: o compromisso é conta a pagar ou a receber (fatura de cartão sem compras não é pendência); o vencimento é igual ou posterior ao dia em que o compromisso foi cadastrado; e o vencimento não cai numa pausa (`DIR-DOM-013`).
+  - **Meses anteriores:** a visão do mês atual inclui também as pendências a confirmar e os ciclos atrasados de meses anteriores.
   - **Saídas:** *ainda vou pagar* (ou receber) registra a despesa ou a receita naquele ciclo, que passa a Atrasado; *já paguei* (ou recebi) registra a despesa ou a receita e o pagamento juntos, com a data real (`DIR-DOM-024`); *não houve cobrança* dispensa o ciclo.
   - **Dispensar** é registrar um ajuste de valor zero na competência do ciclo (`DIR-DOM-028`). Vale só para aquele ciclo. Lançar depois uma despesa ou um pagamento no ciclo faz a situação voltar a ser calculada por eles; estornar a dispensa devolve o ciclo a Não registrado.
 - **Gatilho (WHEN):** Ao listar ciclos no planner ou ao resolver um ciclo vencido sem registro.
