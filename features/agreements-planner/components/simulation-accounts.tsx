@@ -1,5 +1,4 @@
 import { ChevronDown } from "lucide-react";
-import { EntityDrawer } from "@/components/entity-drawer";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 import {
@@ -36,7 +35,7 @@ export function SimulationAccounts({ accounts, steps }: Pick<PlannerSimulation, 
     );
 
     return (
-        <EntityDrawer.Section label="Por conta e categoria">
+        <>
             {accounts.map((account) => {
                 // Na fatura, o que se move é o pagamento, que ainda não existe.
                 const entries = account.cycles.flatMap((ref) => {
@@ -90,6 +89,6 @@ export function SimulationAccounts({ accounts, steps }: Pick<PlannerSimulation, 
                     </Collapsible>
                 );
             })}
-        </EntityDrawer.Section>
+        </>
     );
 }

@@ -6,12 +6,11 @@ import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/compon
 import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
+import { SimulationSkeleton } from "@/features/agreements-planner/components/simulation-skeleton";
 import { formatDifference, SimulationTotal } from "@/features/agreements-planner/components/simulation-total";
 import { cn } from "@/lib/utils";
-import { SimulationContent, SimulationSkeleton } from "./content";
-import type { SimulationSlice } from "./types";
-
-const EMPTY_HINT = "Toque nos ciclos para somar. Nada é gravado.";
+import { SimulationSections } from "./sections";
+import { SIMULATION_EMPTY_MOBILE, type SimulationSlice } from "./types";
 
 const differenceTone = (value: number): DrawerHeaderValueTone =>
     value > 0 ? "success" : value < 0 ? "danger" : "neutral";
@@ -35,7 +34,7 @@ export function SimulationMobile({ simulation }: { simulation: SimulationSlice }
             ) : (
                 <SimulationSkeleton />
             )}
-            {!hasChosen && <p className="text-xs text-muted-foreground">{EMPTY_HINT}</p>}
+            {!hasChosen && <p className="text-xs text-muted-foreground">{SIMULATION_EMPTY_MOBILE}</p>}
 
             <div className="flex gap-2">
                 <Button type="button" variant="outline" size="lg" onClick={onExit} className="flex-1">
@@ -68,11 +67,10 @@ export function SimulationMobile({ simulation }: { simulation: SimulationSlice }
                             </DrawerHeader.Badge>
                         </DrawerHeader.Meta>
                     </DrawerHeader>
-                    <SimulationContent
+                    <SimulationSections
                         simulation={simulation}
                         isComparing={isComparing}
                         onCompareChange={setIsComparing}
-                        emptyHint={EMPTY_HINT}
                     />
                 </EntityDrawer>
             </div>

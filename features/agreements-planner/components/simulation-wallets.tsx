@@ -19,7 +19,7 @@ export function SimulationWallets({ simulation, isComparing, onCompareChange }: 
     const firstNegative = steps.find(({ walletsAfter }) => walletsAfter < 0)?.cycle;
 
     return (
-        <EntityDrawer.Section label="Carteiras">
+        <>
             <div className="flex min-h-11 items-center justify-between gap-3 px-3">
                 <span id={labelId} className="text-[12.5px] font-medium">
                     Comparar com as carteiras
@@ -44,6 +44,6 @@ export function SimulationWallets({ simulation, isComparing, onCompareChange }: 
                     {firstNegative.dueDate && `, em ${formatCivilDate(firstNegative.dueDate)}`}.
                 </p>
             )}
-        </EntityDrawer.Section>
+        </>
     );
 }

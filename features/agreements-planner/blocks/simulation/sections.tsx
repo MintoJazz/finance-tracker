@@ -1,24 +1,23 @@
 "use client";
 
 import { EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
-import { Skeleton } from "@/components/ui/skeleton";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { SimulationAccounts } from "@/features/agreements-planner/components/simulation-accounts";
+import { SimulationSkeleton } from "@/features/agreements-planner/components/simulation-skeleton";
 import { SimulationSteps } from "@/features/agreements-planner/components/simulation-steps";
 import { SimulationWallets } from "@/features/agreements-planner/components/simulation-wallets";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import type { SimulationSlice } from "./types";
+import { SIMULATION_EMPTY_MOBILE, type SimulationSlice } from "./types";
 
 interface Props {
     simulation: SimulationSlice;
     isComparing: boolean;
     onCompareChange: (isComparing: boolean) => void;
-    emptyHint: string;
 }
 
-/** As seções da simulação, abaixo da diferença: na lateral do desktop e na gaveta "Detalhes" do mobile. */
-export function SimulationContent({ simulation, isComparing, onCompareChange, emptyHint }: Props) {
+/** As seções da gaveta "Detalhes" do mobile, abaixo da diferença. */
+export function SimulationSections({ simulation, isComparing, onCompareChange }: Props) {
     const { data, error, isLoading, hasChosen, selection, onClear, onRetry } = simulation;
 
     if (error) return <SectionError message={error} onRetry={onRetry} />;
@@ -45,20 +44,15 @@ export function SimulationContent({ simulation, isComparing, onCompareChange, em
                     onClear={onClear}
                 />
             )}
-            {!hasChosen && <p className="text-xs text-muted-foreground">{emptyHint}</p>}
-            <SimulationWallets simulation={data} isComparing={isComparing} onCompareChange={onCompareChange} />
-            {accounts.length > 0 && <SimulationAccounts accounts={accounts} steps={steps} />}
-        </div>
-    );
-}
-
-export function SimulationSkeleton() {
-    return (
-        <div aria-busy className="flex flex-col gap-3">
-            <Skeleton className="h-3 w-16" />
-            <Skeleton className="h-7 w-36" />
-            <Skeleton className="h-3 w-full" />
-            <Skeleton className="h-3 w-full" />
+            {!hasChosen && <p className="text-xs text-muted-foreground">{SIMULATION_EMPTY_MOBILE}</p>}
+            <EntityDrawer.Section label="Carteiras">
+                <SimulationWallets simulation={data} isComparing={isComparing} onCompareChange={onCompareChange} />
+            </EntityDrawer.Section>
+            {accounts.length > 0 && (
+                <EntityDrawer.Section label="Por conta e categoria">
+                    <SimulationAccounts accounts={accounts} steps={steps} />
+                </EntityDrawer.Section>
+            )}
         </div>
     );
 }
