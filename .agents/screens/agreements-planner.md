@@ -2,7 +2,7 @@
 
 > **Situação:** rascunho de 28/12/2026, aguardando as respostas de "Em aberto". É a entrada da etapa de contrato (`.agents/workflows/define-screen-contract.md`).
 > **Protótipo:** [Planner de acordos](https://claude.ai/artifact/MSBbsjwKVRxUPrU7xSWuG5), desktop e mobile. Onde o protótipo e este arquivo divergirem, vale este arquivo.
-> **Regras:** `DEC-033`, `DIR-DOM-013`, `DIR-DOM-018`, `DIR-DOM-037` e `DIR-DOM-042`, na versão da branch local `claude/project-thread-3vdubo` (ainda sem merge).
+> **Regras:** `DEC-033`, `DIR-DOM-013`, `DIR-DOM-018`, `DIR-DOM-037` e `DIR-DOM-042`, corrigidas em 28/12/2026 e já presentes nesta branch.
 
 Tela onde a pessoa resolve os ciclos de **todos** os acordos: recorrências, parcelamentos e pontuais (pagamentos planejados e recebimentos esperados). O perfil de cada acordo mostra o histórico; o planner mostra o que falta resolver.
 
@@ -35,7 +35,7 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
 - Estados desta tela:
   - só entram ciclos que vencem no período escolhido; atrasados lançados de antes dele viram um aviso com atalho **(A8)**;
   - ficam de fora os sem registro que venceram antes do cadastro do acordo;
-  - recorrência desativada só mostra ciclos com lançamento (proposta).
+  - recorrência desativada só mostra ciclos com lançamento (`DIR-DOM-013`).
 
 ### Totais do período
 
@@ -98,7 +98,7 @@ Cada item muda o contrato ou uma tela que já existe.
 | A1 | Os pontuais têm domínio próprio, separado de recorrências? | Sim, só com o que é da entidade. O pontual é um acordo, e a parte de acordo continua em `domain/agreements`. Ver "Pontual e acordo". | Onde moram o cadastro e a edição do pontual. |
 | A3 | O planner precisa mostrar as parcelas que estão dentro da fatura? | Não. O que se paga é a fatura, e "Abrir fatura" leva ao perfil do cartão no período dela, que já existe e lista as parcelas entre os lançamentos (conferido no código em 28/12/2026). A linha única da fatura já está decidida (12). | Contrato da fatura e gaveta do mobile: sem lista de parcelas. O protótipo que as mostrar fica desatualizado. |
 | A7 | "Ainda vou pagar" pede o valor? | Sim, já preenchido com o esperado. A própria `DIR-DOM-042` diz que o valor pode ter mudado, e o protótipo lança o esperado sem perguntar. | Uma etapa a mais nessa ação. |
-| A8 | Atrasados **já lançados** de antes do período ganham um aviso no topo ("1 conta atrasada antes deste período"), com atalho? | Sim. Sem ele, uma dívida de fevereiro não aparece para quem olha março. | Uma leitura nova, fora dos totais. |
+| A8 | Atrasados **já lançados** de antes do período ganham um aviso no topo ("1 conta atrasada antes deste período"), com atalho? | Sim. Sem ele, uma dívida de fevereiro não aparece para quem olha março. | Uma leitura nova, fora dos totais. A `DIR-DOM-042` diz hoje que atrasados de fora do período não aparecem; o aviso pediria uma exceção nela. |
 
 ### Título por tipo de acordo
 
@@ -170,7 +170,7 @@ Conferido no schema e no código em 28/12/2026. **Nada aqui exige campo, tabela 
 
 | Pré-condição | Estado em 28/12/2026 |
 | --- | --- |
-| Regras do planner na branch de trabalho | **Falta rever e juntar.** Estão só em `claude/project-thread-3vdubo` e ainda descrevem a pausa com período e o mês atual puxando pendências, que o dono rejeitou. |
+| Regras do planner na branch de trabalho | **Falta juntar.** Corrigidas (sem período de pausa, só o período escolhido) e presentes na branch deste documento, mas não na `refat/backlog-base`. |
 | `CycleListItem` com o que o planner mostra | **Falta.** Não tem subtítulo, acordo nem direção. É contrato comum: muda antes, em trabalho próprio, junto com os perfis e a escolha de fatura nas operações. A5 já respondida: vale para o planner e para os perfis. |
 | Regra que permita o subtítulo pronto | **Falta ajustar.** O comentário do `CycleListItem` diz que ele não carrega subtítulo pronto. A decisão 8 prevalece, e o texto precisa acompanhar. A `DIR-ARQ-013` já manda o rótulo vir do contexto, no backend. |
 | Situação "Dispensada" | **Falta no código.** Existe só na regra. |
