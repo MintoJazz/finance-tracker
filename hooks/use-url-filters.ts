@@ -31,7 +31,7 @@ export function useUrlFilters<TFilters extends { q?: string }>({
   const searchParams = useSearchParams()
   const [isPending, startTransition] = useTransition()
 
-  // `searchParams` só muda quando o servidor responde. Até lá vale a última escolha, para a pílula
+  // `searchParams` só muda quando o servidor responde. Até lá vale a última escolha, para a etiqueta
   // reagir na hora e uma segunda escolha não apagar a primeira.
   const [query, setQuery] = useOptimistic(searchParams.toString())
 

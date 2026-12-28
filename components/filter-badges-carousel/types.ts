@@ -14,8 +14,12 @@ export interface FilterBadgeOption<TKey extends string = string> {
     prefix?: ReactNode;
     icon?: FilterBadgeIcon;
     variant?: VariantProps<typeof badgeVariants>["variant"];
-    onRemove: () => void;
+    /** Sem ela, a etiqueta não tem "x" (filtro ainda não aplicado). */
+    onRemove?: () => void;
     removeAriaLabel?: string;
+    /** Toque na etiqueta: abre a escolha do filtro. */
+    onSelect?: () => void;
+    selectAriaLabel?: string;
 }
 
 export interface FilterBadgesCount {

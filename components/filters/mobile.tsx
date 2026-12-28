@@ -1,7 +1,13 @@
 "use client"
 
-import { useState, type ReactElement } from "react"
+import { useState } from "react"
 import { ChevronRight, SlidersHorizontal } from "lucide-react"
+import {
+  DrawerList,
+  DrawerListIcon,
+  drawerListItemClassName,
+} from "@/components/drawer-list"
+import { FilterBadgesCarousel } from "@/components/filter-badges-carousel"
 import { SearchInput } from "@/components/search-input"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -18,36 +24,54 @@ import { InputGroupButton } from "@/components/ui/input-group"
 import { cn } from "@/lib/utils"
 import type { FiltersControl, ResolvedFilter } from "@/types/url-filters.types"
 import { FilterContent } from "./filter-content"
-import { FilterPill } from "./filter-pill"
+import { filterAriaLabel, toFilterBadge } from "./filter-badge"
 import type { FilterBarProps } from "./types"
+
+interface FilterSectionDrawerProps {
+  filter: ResolvedFilter
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
 
 /** Gaveta de um filtro. Dentro do conteúdo de outra gaveta, empilha sobre ela. */
 function FilterSectionDrawer({
   filter,
-  trigger,
-}: {
-  filter: ResolvedFilter
-  trigger: ReactElement
-}) {
-  const [open, setOpen] = useState(false)
-
+  open,
+  onOpenChange,
+}: FilterSectionDrawerProps) {
   return (
-    <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
-      <DrawerTrigger render={trigger} />
+    <Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle>
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>{filter.label}</DrawerTitle>
         </DrawerHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <FilterContent
             filter={filter}
-            close={() => setOpen(false)}
-            itemClassName="h-11"
+            close={() => onOpenChange(false)}
+            variant="list"
           />
         </div>
       </DrawerContent>
     </Drawer>
   )
+}
+
+/** Uma gaveta por filtro, com uma só aberta. */
+function useSectionDrawers(filters: ResolvedFilter[]) {
+  const [openName, setOpenName] = useState<string | null>(null)
+
+  return {
+    openSection: setOpenName,
+    sections: filters.map((filter) => (
+      <FilterSectionDrawer
+        key={filter.name}
+        filter={filter}
+        open={openName === filter.name}
+        onOpenChange={(open) => setOpenName(open ? filter.name : null)}
+      />
+    )),
+  }
 }
 
 /** Gaveta central: uma linha por filtro, e cada linha empilha a gaveta da sua seção. */
@@ -57,6 +81,8 @@ function FiltersDrawer({
   hasAny,
   clear,
 }: Pick<FiltersControl, "filters" | "activeCount" | "hasAny" | "clear">) {
+  const { openSection, sections } = useSectionDrawers(filters)
+
   return (
     <Drawer showSwipeHandle>
       <DrawerTrigger
@@ -68,7 +94,7 @@ function FiltersDrawer({
             aria-label={
               activeCount > 0 ? `Filtros, ${activeCount} em uso` : "Filtros"
             }
-            className="text-muted-foreground"
+            className="h-6 gap-1 px-1.5 text-xs text-muted-foreground hover:text-foreground"
           >
             <SlidersHorizontal className="size-3.5" />
             {activeCount > 0 && (
@@ -87,19 +113,21 @@ function FiltersDrawer({
           <DrawerTitle>Filtros</DrawerTitle>
         </DrawerHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-          {filters.map((filter) => (
-            <FilterSectionDrawer
-              key={filter.name}
-              filter={filter}
-              trigger={<FilterRow filter={filter} />}
-            />
-          ))}
+          <DrawerList>
+            {filters.map((filter) => (
+              <FilterRow
+                key={filter.name}
+                filter={filter}
+                onClick={() => openSection(filter.name)}
+              />
+            ))}
+          </DrawerList>
+          {sections}
         </div>
-        <DrawerFooter className="flex-row pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <DrawerFooter className="flex-row gap-2 border-t pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <Button
             type="button"
             variant="outline"
-            size="lg"
             disabled={!hasAny}
             onClick={clear}
             className="flex-1"
@@ -107,7 +135,7 @@ function FiltersDrawer({
             Limpar
           </Button>
           <DrawerClose
-            render={<Button type="button" size="lg" className="flex-1" />}
+            render={<Button type="button" className="flex-1" />}
           >
             Fechar
           </DrawerClose>
@@ -119,33 +147,41 @@ function FiltersDrawer({
 
 function FilterRow({
   filter,
-  ...props
-}: { filter: ResolvedFilter } & React.ComponentProps<typeof Button>) {
+  onClick,
+}: {
+  filter: ResolvedFilter
+  onClick: () => void
+}) {
   const Icon = filter.icon
 
   return (
-    <Button
+    <button
       type="button"
-      variant="ghost"
-      className="h-12 w-full justify-start gap-3 px-2 font-normal"
-      {...props}
+      aria-haspopup="dialog"
+      onClick={onClick}
+      className={drawerListItemClassName}
     >
-      <Icon className="size-4 text-muted-foreground" />
-      <span>{filter.label}</span>
+      <DrawerListIcon>
+        <Icon />
+      </DrawerListIcon>
+      <span className="flex-1 truncate">{filter.label}</span>
       <span
         className={cn(
-          "ml-auto min-w-0 truncate",
-          filter.isActive ? "font-medium" : "text-muted-foreground"
+          "min-w-0 truncate text-xs",
+          !filter.isActive && "font-normal text-muted-foreground"
         )}
       >
         {filter.isActive ? filter.text : filter.allLabel}
       </span>
-      <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
-    </Button>
+      <ChevronRight
+        aria-hidden
+        className="size-4 shrink-0 text-muted-foreground/60"
+      />
+    </button>
   )
 }
 
-/** Busca com o botão da gaveta central e, embaixo, uma pílula por filtro. */
+/** Busca com o botão da gaveta central e, embaixo, uma etiqueta por filtro. */
 export function FilterBarMobile({
   search,
   onSearchChange,
@@ -154,10 +190,13 @@ export function FilterBarMobile({
   activeCount,
   hasAny,
   clear,
+  count,
   className,
 }: FilterBarProps) {
+  const { openSection, sections } = useSectionDrawers(filters)
+
   return (
-    <div className={cn("flex min-w-0 flex-col gap-2", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-3", className)}>
       <SearchInput
         value={search}
         onChange={onSearchChange}
@@ -170,25 +209,18 @@ export function FilterBarMobile({
           clear={clear}
         />
       </SearchInput>
-      <div className="flex [scrollbar-width:none] gap-1.5 overflow-x-auto [&::-webkit-scrollbar]:hidden">
-        {filters.map((filter) => (
-          <FilterSectionDrawer
-            key={filter.name}
-            filter={filter}
-            trigger={<FilterPill filter={filter} className="h-9" />}
-          />
-        ))}
-        {hasAny && (
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={clear}
-            className="h-9 px-2 text-xs text-muted-foreground"
-          >
-            Limpar
-          </Button>
-        )}
-      </div>
+      <FilterBadgesCarousel
+        items={filters.map((filter) => ({
+          key: filter.name,
+          ...toFilterBadge(filter),
+          onSelect: () => openSection(filter.name),
+          selectAriaLabel: filterAriaLabel(filter),
+        }))}
+        onClearAll={clear}
+        clearAllLabel="Limpar"
+        count={count}
+      />
+      {sections}
     </div>
   )
 }

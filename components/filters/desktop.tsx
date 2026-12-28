@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { FilterBadge } from "@/components/filter-badges-carousel"
 import { SearchInput } from "@/components/search-input"
 import { Button } from "@/components/ui/button"
 import {
@@ -11,7 +12,7 @@ import {
 import { cn } from "@/lib/utils"
 import type { ResolvedFilter } from "@/types/url-filters.types"
 import { FilterContent } from "./filter-content"
-import { FilterPill } from "./filter-pill"
+import { filterAriaLabel, toFilterBadge } from "./filter-badge"
 import type { FilterBarProps } from "./types"
 
 function FilterPopover({ filter }: { filter: ResolvedFilter }) {
@@ -19,19 +20,22 @@ function FilterPopover({ filter }: { filter: ResolvedFilter }) {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={<FilterPill filter={filter} />} />
+      <FilterBadge
+        {...toFilterBadge(filter)}
+        trigger={<PopoverTrigger aria-label={filterAriaLabel(filter)} />}
+      />
       <PopoverContent
         align="start"
         aria-label={filter.label}
         className={cn(filter.options && "w-auto min-w-52 p-1")}
       >
-        <FilterContent filter={filter} close={() => setOpen(false)} />
+        <FilterContent filter={filter} close={() => setOpen(false)} variant="menu" />
       </PopoverContent>
     </Popover>
   )
 }
 
-/** Busca com uma pílula por filtro, cada uma com o seu popover. */
+/** Busca com uma etiqueta por filtro, cada uma com o seu popover. */
 export function FilterBarDesktop({
   search,
   onSearchChange,

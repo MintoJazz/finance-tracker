@@ -5,6 +5,11 @@ import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { ActionsDrawer } from "@/components/actions/drawer"
 import { renderActionIcon } from "@/components/actions/menu"
+import {
+  DrawerList,
+  DrawerListIcon,
+  drawerListItemClassName,
+} from "@/components/drawer-list"
 import { useCurrentTitle } from "@/components/header/use-current-title"
 import { cn } from "@/lib/utils"
 import type { ResolvedAction } from "@/types/actions.types"
@@ -77,19 +82,14 @@ function ListItem({
   onSelect: () => void
 }) {
   const className = cn(
-    "flex h-12 w-full items-center gap-3 px-3.5 text-left text-sm font-medium transition-colors hover:bg-muted/60 active:bg-muted disabled:opacity-50",
+    drawerListItemClassName,
     action.variant === "destructive" && "text-destructive"
   )
   const content = (
     <>
-      <span
-        className={cn(
-          "flex size-5 shrink-0 items-center justify-center [&_svg]:size-[18px]",
-          primary ? "text-primary" : "text-foreground/70"
-        )}
-      >
+      <DrawerListIcon className={cn(primary && "text-primary")}>
         {renderActionIcon(action.icon, "size-[18px]")}
-      </span>
+      </DrawerListIcon>
       <span className="flex-1 truncate">{action.label}</span>
       {action.href && (
         <ChevronRight className="size-4 shrink-0 text-muted-foreground/60" />
@@ -160,18 +160,16 @@ export function GlobalActionsMobile() {
             <h3 className="px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
               {title ?? "Nesta tela"}
             </h3>
-            <div className="overflow-hidden rounded-xl border border-border bg-card/60 shadow-xs">
+            <DrawerList>
               {list.map((action, index) => (
-                <React.Fragment key={action.id}>
-                  {index > 0 && <div className="h-px w-full bg-border" />}
-                  <ListItem
-                    action={action}
-                    primary={index === 0}
-                    onSelect={close}
-                  />
-                </React.Fragment>
+                <ListItem
+                  key={action.id}
+                  action={action}
+                  primary={index === 0}
+                  onSelect={close}
+                />
               ))}
-            </div>
+            </DrawerList>
           </section>
         )}
       </ActionsDrawer>

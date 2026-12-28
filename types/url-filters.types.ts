@@ -19,9 +19,9 @@ export interface FilterField<TValue = unknown> {
 interface FilterBase<TName> {
   /** Campo do schema de filtros da tela e parâmetro da URL. */
   name: TName
-  /** Tipo do filtro: texto da pílula enquanto ele não está ativo. */
+  /** Tipo do filtro: texto da etiqueta enquanto ele não está ativo. */
   label: string
-  /** Identifica o filtro também quando o texto da pílula vira o valor. */
+  /** Identifica o filtro também quando o texto da etiqueta vira o valor. */
   icon: FilterIcon
 }
 
@@ -36,7 +36,7 @@ interface OptionsContent<TValue extends string> {
 interface CustomContent<TValue> {
   options?: never
   allLabel?: never
-  /** Texto da pílula com o filtro ativo. */
+  /** Texto da etiqueta com o filtro ativo. */
   display: (value: TValue) => string
   children: (field: FilterField<TValue>) => ReactNode
 }
@@ -61,7 +61,7 @@ export interface ResolvedFilter {
   label: string
   icon: FilterIcon
   isActive: boolean
-  /** Texto da pílula: o valor atual ou, sem filtro, o tipo. */
+  /** Texto da etiqueta: o valor atual ou, sem filtro, o tipo. */
   text: string
   value: unknown
   onChange: (value: unknown) => void

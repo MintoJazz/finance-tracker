@@ -13,7 +13,12 @@ export default function AgreementsPlannerViewMobile({ period, filters, board }: 
                 <HorizonNavigatorMobile {...period} />
             </div>
             <PlannerBoardMobile board={board}>
-                <FilterBarMobile {...filters} searchPlaceholder={PLANNER_SEARCH_PLACEHOLDER} className="px-4 py-3" />
+                <FilterBarMobile
+                    {...filters}
+                    searchPlaceholder={PLANNER_SEARCH_PLACEHOLDER}
+                    count={{ shown: board.cycles.items.length, total: board.cycles.items.length }}
+                    className="px-4 py-3"
+                />
             </PlannerBoardMobile>
         </div>
     );
