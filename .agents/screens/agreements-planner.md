@@ -13,12 +13,12 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
 ### Ciclos do mês
 
 - Mostra, por ciclo:
-  - título: a descrição do acordo;
+  - título: a descrição do acordo, no formato do tipo dele (ver "Título por tipo de acordo");
   - subtítulo: a categoria do acordo;
   - vencimento e situação, juntos;
   - valor e, junto dele, quanto já foi pago ou recebido;
   - direção: a pagar ou a receber;
-  - tipo do acordo e número da parcela, fora da linha do desktop **(A6)**;
+  - tipo do acordo, fora da linha do desktop;
   - no ciclo vencido sem registro, o valor esperado, só como referência.
 - Organiza em três grupos, por vencimento:
   - **Precisa de atenção:** atrasados e vencidos sem registro;
@@ -78,23 +78,24 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
 4. Dá para ativar e desativar recorrências pelo planner, e o período da pausa é ajustável.
 5. No desktop, a lista parte da tabela padrão de ciclos: títulos e subtítulos em colunas, sem badges, ações em um botão lateral que abre um menu.
 6. Vencimento e situação ficam na mesma coluna.
-7. Não há coluna de acordo: o título do ciclo é a descrição do acordo e o subtítulo é a categoria.
+7. Não há coluna de acordo: o título do ciclo traz a descrição do acordo, no formato de cada tipo (13), e o subtítulo é a categoria.
 8. Título e subtítulo são definidos pelo backend. O frontend não recebe escopo nem parâmetro para isso.
 9. O pagamento de ciclos vem depois do planner.
 10. Nos perfis de recorrência e de parcelamento, a situação também perde a etiqueta e o valor ganha cor, como no planner (28/12/2026, antiga A5).
 11. O pontual já nasce lançado, como dívida ou direito. Por isso o cadastro pede a categoria, e dá para cancelar um plano que não aconteceu (28/12/2026, antiga A2). O dono respondeu só "sim" a uma pergunta com duas opções; esta é a leitura da opção recomendada, salvo correção dele.
 12. A fatura de cartão aparece como uma linha (28/12/2026: "acho que da de mostrar a fatura").
+13. Cada tipo de acordo tem a sua formatação de título. No parcelamento, o número da parcela fica no título, junto com o nome (28/12/2026, antiga A6). Vale no desktop e no mobile, porque o título vem pronto do backend (8).
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
 Foram apresentadas ao dono, que seguiu adiante sem comentar. Valem até ele dizer o contrário.
 
-13. O planner anda por mês, e o mês atual puxa as pendências de meses anteriores.
-14. "Não registrada" fica fora dos totais, com o valor esperado como referência.
-15. A pausa vale pelos **vencimentos** que caem nela, e não pelo início do ciclo.
-16. As desativadas ficam em um grupo próprio, no fim da lista.
-17. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
-18. O ícone da linha é o do acordo, e não o da situação.
+14. O planner anda por mês, e o mês atual puxa as pendências de meses anteriores.
+15. "Não registrada" fica fora dos totais, com o valor esperado como referência.
+16. A pausa vale pelos **vencimentos** que caem nela, e não pelo início do ciclo.
+17. As desativadas ficam em um grupo próprio, no fim da lista.
+18. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
+19. O ícone da linha é o do acordo, e não o da situação.
 
 ## Em aberto
 
@@ -105,8 +106,20 @@ Cada item muda o contrato ou uma tela que já existe.
 | A1 | Os pontuais têm domínio próprio, separado de recorrências? | Sim, só com o que é da entidade. O pontual é um acordo, e a parte de acordo continua em `domain/agreements`. Ver "Pontual e acordo". | Onde moram o cadastro e a edição do pontual. |
 | A3 | O planner precisa mostrar as parcelas que estão dentro da fatura? | Não. O que se paga é a fatura, e "Abrir fatura" leva ao perfil do cartão no período dela, que já existe e lista as parcelas entre os lançamentos (conferido no código em 28/12/2026). A linha única da fatura já está decidida (12). | Contrato da fatura e gaveta do mobile: sem lista de parcelas. O protótipo que as mostrar fica desatualizado. |
 | A4 | O "Desativar" do perfil da recorrência também abre o período da pausa? | Sim, para funcionar igual nos dois lugares. | Perfil: hoje a ação é direta, e a `DIR-UX-001` a cita como exemplo de alternância sem formulário. |
-| A6 | O número da parcela sai da linha? | Sim no desktop. No mobile, continua na linha e na gaveta, como está no protótipo. | O dado vem no contrato nos dois casos. |
 | A7 | "Ainda vou pagar" pede o valor? | Sim, já preenchido com o esperado. A própria `DIR-DOM-042` diz que o valor pode ter mudado, e o protótipo lança o esperado sem perguntar. | Uma etapa a mais nessa ação. |
+
+### Título por tipo de acordo
+
+O código já formata o título por tipo, mas só para o perfil, onde o nome do acordo está no topo da tela. No planner, o nome precisa entrar no título. A coluna "No planner" é proposta, exceto o nome com o número no parcelamento, que o dono pediu (13).
+
+| Tipo | Hoje, no perfil | No planner |
+| --- | --- | --- |
+| Parcelamento | "Parcela 3 de 10" (`toInstallmentCycle`) | "Geladeira · Parcela 3 de 10" |
+| Recorrência | "Dezembro 2026" na mensal, "07/12 - 13/12/2026" na semanal, "2026" na anual (rótulo do motor de ciclos) | "Aluguel". O período não entra: o vencimento está na coluna ao lado. |
+| Fatura | "Dezembro 2026" (`toCardInvoiceCycle`) | "Fatura Nubank" |
+| Pontual | não há perfil; o motor de ciclos usa a data de vencimento | "Conserto do carro" |
+
+Os perfis não mudam. O planner monta o próprio título no backend, por tipo, no mesmo campo `title` do `CycleListItem` (`DIR-ARQ-013`). A busca por nome usa o nome do acordo, e não o título montado.
 
 ### Pontual e acordo
 
@@ -175,4 +188,4 @@ Os nomes das três últimas ficam para a etapa de contrato (`DIR-ARQ-017`).
 
 ### Limites dos dados
 
-Nomes de até 100 caracteres, valores de sete dígitos ou mais e vários acordos vencendo no mesmo dia.
+Nomes de até 100 caracteres (no parcelamento, o corte do título não pode esconder o número da parcela), valores de sete dígitos ou mais e vários acordos vencendo no mesmo dia.
