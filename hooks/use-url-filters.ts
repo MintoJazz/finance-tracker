@@ -1,0 +1,88 @@
+"use client"
+
+import { useCallback, useMemo, useOptimistic, useTransition } from "react"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import type { z } from "zod"
+import { patchQuery, resolveFilters, SEARCH_PARAM } from "@/lib/url-filters"
+import type { Filter, FiltersControl } from "@/types/url-filters.types"
+
+interface UseUrlFiltersOptions<TFilters> {
+  /** O mesmo schema com que a page valida os `searchParams`. */
+  schema: z.ZodType<TFilters>
+  /** Declaração da tela; constante fora do componente. */
+  filters: readonly Filter<TFilters>[]
+}
+
+export interface UseUrlFiltersReturn<TFilters> extends FiltersControl {
+  values: Partial<TFilters>
+  /** A lista com os filtros novos ainda está carregando. */
+  isPending: boolean
+}
+
+/** Lê e grava na URL a busca e os filtros declarados pela tela. */
+export function useUrlFilters<TFilters extends { q?: string }>({
+  schema,
+  filters,
+}: UseUrlFiltersOptions<TFilters>): UseUrlFiltersReturn<TFilters> {
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const [isPending, startTransition] = useTransition()
+
+  // `searchParams` só muda quando o servidor responde. Até lá vale a última escolha, para a pílula
+  // reagir na hora e uma segunda escolha não apagar a primeira.
+  const [query, setQuery] = useOptimistic(searchParams.toString())
+
+  const values = useMemo<Partial<TFilters>>(() => {
+    const parsed = schema.safeParse(
+      Object.fromEntries(new URLSearchParams(query))
+    )
+    return parsed.success ? parsed.data : {}
+  }, [schema, query])
+
+  const apply = useCallback(
+    (changes: Record<string, unknown>) => {
+      const next = patchQuery(query, changes)
+      if (next === query) return
+      startTransition(() => {
+        setQuery(next)
+        router.replace(next ? `${pathname}?${next}` : pathname, {
+          scroll: false,
+        })
+      })
+    },
+    [pathname, query, router, setQuery]
+  )
+
+  const onSearchChange = useCallback(
+    (search: string | undefined) => apply({ [SEARCH_PARAM]: search }),
+    [apply]
+  )
+
+  const clear = useCallback(() => {
+    const names = [SEARCH_PARAM, ...filters.map(({ name }) => String(name))]
+    apply(Object.fromEntries(names.map((name) => [name, undefined])))
+  }, [apply, filters])
+
+  const resolved = useMemo(
+    () =>
+      resolveFilters(filters, values, (name, value) =>
+        apply({ [name]: value })
+      ),
+    [apply, filters, values]
+  )
+
+  const search = values.q
+  const activeCount = resolved.filter(({ isActive }) => isActive).length
+
+  return {
+    values,
+    search,
+    onSearchChange,
+    filters: resolved,
+    activeCount,
+    hasAny: Boolean(search) || activeCount > 0,
+    clear,
+    isPending,
+  }
+}

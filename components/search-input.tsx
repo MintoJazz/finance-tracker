@@ -28,16 +28,20 @@ export function SearchInput({
     
     if (value !== prevPropQ) {
         setPrevPropQ(value);
-        setSearch(value ?? "");
+        // Quem recebe apara o texto: o espaço ainda sendo digitado não some do campo.
+        if ((value ?? "") !== search.trim()) setSearch(value ?? "");
     }
     const debouncedSearch = useDebounce(search, 300);
 
     useEffect(() => {
         if (!autoDebounce) return;
-        if (debouncedSearch !== (value ?? "")) {
-            onChange(debouncedSearch || undefined);
+        // Texto em espera já trocado (digitação ou limpeza de fora): não reaplica o antigo.
+        if (debouncedSearch !== search) return;
+        const next = debouncedSearch.trim();
+        if (next !== (value ?? "")) {
+            onChange(next || undefined);
         }
-    }, [debouncedSearch, autoDebounce, value, onChange]);
+    }, [debouncedSearch, search, autoDebounce, value, onChange]);
 
     const handleChange = (val: string) => {
         setSearch(val);
