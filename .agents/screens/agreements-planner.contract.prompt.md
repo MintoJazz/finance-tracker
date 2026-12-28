@@ -1,0 +1,88 @@
+# Prompt: contrato de dados do planner de acordos
+
+> Copie o conteúdo abaixo da linha para o agente de código, aberto na raiz do repositório.
+> **Só use depois** que o ajuste da linha padrão de ciclos (`CycleListItem`) estiver pronto e que a branch de trabalho tiver, juntos, esse ajuste, `.agents/screens/agreements-planner.md` e as regras da `DEC-033`. O próprio agente confere isso e para se faltar algo.
+
+---
+
+Execute a etapa de contrato da tela **planner de acordos**, na feature `features/agreements-planner`. O resultado é o contrato de dados e um mock, entregues pela `factory.ts` da feature. Não é a tela, nem a ligação com o banco.
+
+Trabalhe em duas fases. Na primeira, só leia e apresente o checkpoint. **Não crie nem altere arquivo antes da minha aprovação.** Responda em português do Brasil.
+
+## Leia antes, nesta ordem
+
+1. `AGENTS.md`: estrutura, invariantes e checklist.
+2. `.agents/workflows/define-screen-contract.md`: é o processo desta tarefa. Siga os passos dele; este prompt só acrescenta o que é específico.
+3. `.agents/screens/agreements-planner.md`: é a entrada. A seção "Decisões" diz o que já está resolvido: não reabra. O protótipo é só apoio; se divergir do documento, vale o documento.
+4. Em `.agents/rules/`, as regras citadas pelo workflow e pelo documento, mais a `DIR-ARQ-013`. O `README.md` da pasta diz em que arquivo está cada ID.
+
+## Confira as pré-condições
+
+Se uma das três primeiras faltar, pare e me diga qual. Não faça o ajuste por conta própria.
+
+1. A branch atual não é a `master`, e a árvore de trabalho está limpa.
+2. A `DIR-DOM-042`, em `.agents/rules/business/domain.md`, diz que o planner mostra só os ciclos do período escolhido, e a `DIR-DOM-013` diz que ativar e desativar não tem data nem período.
+3. `CycleListItemSchema`, em `domain/cycles/models/cycle-list-item.schema.ts`, já leva, além do título, o subtítulo, a direção, o tipo e o ícone do acordo. Os nomes dos campos são os que estiverem lá. Identificar o acordo e o início do ciclo também precisa ser possível.
+4. `CycleStatusSchema`, em `domain/cycles/models/cycle-primitives.schema.ts`, tem a situação "Dispensado" da `DIR-DOM-037`. Se não tiver, não pare: leve ao checkpoint, com uma proposta de onde e como incluí-la sem mudar o cálculo do banco.
+
+## Escopo
+
+O contrato cobre só a feature `agreements-planner`:
+
+- **Ciclos do período**, com os três grupos, a busca e os filtros.
+- **Totais do período**, com o que fica à parte deles.
+- **Recorrências desativadas.**
+- **Ativar e desativar recorrência**, ação direta e sem período.
+
+Fica fora, e só entra no registro do inventário:
+
+- "Ainda vou pagar", "Não houve cobrança" e desfazer a dispensa; criar, editar e cancelar pontual. São as outras duas features do documento, cada uma com o próprio contrato. Aqui, cada ciclo só precisa trazer os dados para a tela saber quais dessas ações oferecer.
+- Pagamento e recebimento.
+- Aviso de atrasados de antes do período (A8), a não ser que o documento já o registre como decidido.
+
+## Pontos de partida
+
+São pistas para o passo 2 do workflow. Confira no código antes de adotar:
+
+- Lista de ciclos por período: `features/recurrence-profile/use-cases/get-recurrence-cycles.use-case.ts` e `MacroHorizonInfo`, em `domain/cycles/models/cycle-horizon.schema.ts`. O horizonte de um mês ainda não existe no cálculo; no contrato interessa só se o formato o comporta.
+- Lista de recorrências desativadas: `features/recurrences-overview` e `RecurrenceSummary`.
+- Ativar e desativar: `features/set-recurrence-active`.
+- Filtros vindos da URL: `features/recurrence-profile/schemas/recurrence-profile-search-params.schema.ts`.
+
+## Cuidados desta tela
+
+- Título e subtítulo chegam prontos do backend, no formato de cada tipo de acordo. O contrato não leva parâmetro nem escopo para a tela montá-los.
+- Busca e filtros não mudam os totais.
+- O valor esperado de um ciclo "Não registrada" é referência e fica fora dos quatro totais. Ele não pode se confundir com o valor do ciclo.
+- Um ciclo se identifica pelo acordo e pelo início, nunca pelo nome: a recorrência semanal repete o nome no mesmo período.
+- O pontual aparece na lista, mas não tem página para abrir.
+- Não crie `domain/` para o pontual: ele fica em `agreements`.
+
+## Fase 1: checkpoint
+
+Apresente, de forma curta, o inventário (o que reusa e o que falta) e as quatro partes do passo 4 do workflow: **Copiado de**, **Diferente**, **Casos de borda** e **Dúvidas**. Mostre também os tipos propostos, para eu aprovar o formato.
+
+Nos casos de borda, inclua os da tabela do documento e estes:
+
+- A situação "Transferido" existe na `DIR-DOM-037`, mas a entrada não diz em qual dos três grupos ela fica nem se soma nos totais.
+- Período sem nenhum ciclo, e busca ou filtro sem resultado.
+- Ciclo com valor zero e nome no limite de 100 caracteres.
+
+Termine pedindo a minha aprovação e pare.
+
+## Fase 2: execução, só depois da aprovação
+
+1. Crie uma branch a partir da atual. Não faça push, não abra pull request e não junte a outra branch.
+2. Siga o passo 5 do workflow. O mock cobre todos os tipos de acordo e todas as situações que a tela mostra, além dos casos de borda aprovados.
+3. Rode a validação do passo 6. Se algo falhar, corrija; se a falha já existia antes, mostre a saída e diga isso.
+4. Faça o commit na branch nova.
+
+**Não faça:** componente, rota, tela, consulta ao banco, cálculo no backend, gravação, migração ou mudança em `prisma/`.
+
+## Entrega
+
+Está pronto quando os critérios de "Pronta quando" do workflow forem atendidos. No fim, diga:
+
+- quais arquivos criou e o que cada função da `factory.ts` devolve;
+- o resultado de cada comando da validação;
+- o que ficou de fora e o que a próxima etapa precisa saber.
