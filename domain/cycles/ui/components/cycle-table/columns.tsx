@@ -23,7 +23,7 @@ export function createCycleColumns(titleHeader = "Ciclo"): ColumnDef<CycleListIt
             cell: ({ row }) => {
                 const item = row.original;
                 return (
-                    <div className="flex flex-col items-start gap-0.5 min-w-0 py-0.5">
+                    <div className="flex flex-col items-start min-w-0">
                         <span
                             className={cn(
                                 "truncate tabular-nums",
@@ -46,7 +46,7 @@ export function createCycleColumns(titleHeader = "Ciclo"): ColumnDef<CycleListIt
             cell: ({ row }) => {
                 const item = row.original;
                 return (
-                    <div className="flex items-center gap-3 min-w-0 py-0.5">
+                    <div className="flex items-center gap-3 min-w-0">
                         <span className="shrink-0">
                             <CycleAvatar item={item} />
                         </span>
@@ -79,9 +79,7 @@ export function createCycleColumns(titleHeader = "Ciclo"): ColumnDef<CycleListIt
             id: "amount",
             header: () => <div className="text-right">Valor</div>,
             meta: { width: "25%" },
-            cell: ({ row }) => (
-                <CycleAmounts item={row.original} className="py-0.5" />
-            ),
+            cell: ({ row }) => <CycleAmounts item={row.original} />,
         },
     ];
 }
