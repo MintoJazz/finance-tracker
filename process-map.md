@@ -162,6 +162,19 @@ levantamento inicial → design → sincronização → contrato → ...
 
 O planner de acordos está na sincronização, feita à mão. O documento dele (`.agents/screens/agreements-planner.md`, branch local) é o primeiro exemplo de documento da tela.
 
+**O que cada etapa consulta no que já existe** (não passa de uma etapa para outra; está sempre disponível):
+
+| Etapa | Consulta |
+| --- | --- |
+| Levantamento inicial | regras de negócio (`DIR-DOM`), schema (`prisma/schema/`), telas irmãs (`features/`) |
+| Design | não lê o código; recebe os padrões traduzidos em documentos: componentes canônicos (`DIR-FE-022`), anatomia de linha e gaveta (`DIR-FE-023`), rótulos e cores de situação (`domain/*/ui/themes/`), comportamento (`DIR-UX`) |
+| Sincronização | tudo do levantamento, mais os componentes padrão e os casos de uso prontos |
+| Contrato | tipos em `domain/*/models/` e a referência do mesmo tipo de problema |
+| Frontend | `components/`, `domain/*/ui/`, `hooks/` e regras `DIR-FE` |
+| Connect | repositórios e queries (`domain/*/infra/`), regra pura (`domain/*/core/`), regras `DIR-DB` e `DIR-APP` |
+
+O que já existe vale como ponto de partida; o que falta aparece na sincronização como diferença a decidir.
+
 A sincronização procura três diferenças:
 
 1. **O design tem e o levantamento não previa:** mecânica nova. Mostra o que já existe e o que ela exigiria; o dono decide se entra.
@@ -171,7 +184,7 @@ A sincronização procura três diferenças:
 - Se a tela precisar mudar, volta ao design e passa de novo pela sincronização. O contrato só começa sem diferenças em aberto.
 - Nada que nasceu no design vira regra do projeto antes da sincronização.
 - Da proposta "conferir o que existe antes de desenhar", o passo 1 fica no levantamento, e a classificação e as decisões passam para a sincronização. Com isso, mecânica nova pode aparecer no design antes de ser decidida, mas não chega ao contrato nem às regras.
-- Os documentos de padrões ainda não existem: a parte visual não tem fonte consolidada (ver "Em aberto").
+- Os documentos de padrões ainda não existem, mas boa parte do conteúdo já está no código e nas regras acima. Falta reunir e traduzir para linguagem de design.
 
 ## Em aberto
 
