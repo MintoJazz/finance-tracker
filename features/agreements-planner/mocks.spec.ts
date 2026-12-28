@@ -59,6 +59,14 @@ describe.each(["2026-12-28", "2027-01-01", "2027-03-31", "2028-02-29"])("mock do
         cycles.filter(({ status }) => status === "UNRECORDED").forEach(({ remaining }) => expect(remaining).toBe(0));
     });
 
+    it("o total é o do período, com ou sem filtros", async () => {
+        const { cycles, total } = await list();
+        const filtered = await list({ direction: "DEBIT", group: "DONE" });
+        expect(total).toBe(cycles.length);
+        expect(filtered.cycles.length).toBeLessThan(total);
+        expect(filtered.total).toBe(total);
+    });
+
     it("período sem ciclos e busca sem resultado são sucesso vazio", async () => {
         expect((await list({ offset: "24" })).cycles).toEqual([]);
         expect((await totals({ offset: "24" })).toPay).toBe(0);

@@ -282,6 +282,7 @@ export async function listPlannerCycles(_session: Session, filters: PlannerFilte
 
     return success({
         horizon,
+        total: cycles.length,
         cycles: cycles.filter((cycle) => {
             const names = [cycle.agreement.target.name, findSeed(cycle.agreement)?.category?.name ?? ""];
             return (

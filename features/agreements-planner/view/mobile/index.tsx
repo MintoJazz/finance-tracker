@@ -16,6 +16,7 @@ export default function AgreementsPlannerViewMobile({ period, filters, board }: 
                 <FilterBarMobile
                     {...filters}
                     searchPlaceholder={PLANNER_SEARCH_PLACEHOLDER}
+                    count={{ shown: board.cycles.items.length, total: board.cycles.total }}
                     className="px-4 py-3"
                 />
             </PlannerBoardMobile>

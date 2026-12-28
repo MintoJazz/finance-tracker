@@ -33,7 +33,13 @@ export function useAgreementsPlanner({ planner, totals, recurrences }: Agreement
         period,
         filters,
         board: {
-            cycles: { items: planner.cycles, isLoading: isPending, hasFilters: hasAny, onClearFilters: clear },
+            cycles: {
+                items: planner.cycles,
+                total: planner.total,
+                isLoading: isPending,
+                hasFilters: hasAny,
+                onClearFilters: clear,
+            },
             totals: { data: totals, onRetry: router.refresh },
             recurrences: { items, onSetEnabled, onRetry: router.refresh },
             simulation,
