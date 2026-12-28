@@ -1,9 +1,10 @@
 "use client";
 
+import { DrawerList } from "@/components/drawer-list";
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { RecurrencePicker } from "@/features/agreements-planner/components/recurrence-picker";
+import { RecurrenceList } from "@/features/agreements-planner/components/recurrence-list";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
-import { formatEnabledCount, RECURRENCES_ERROR, type RecurrencesSlice } from "./types";
+import { formatEnabledCount, RECURRENCES_EMPTY, RECURRENCES_ERROR, type RecurrencesSlice } from "./types";
 
 interface Props {
     recurrences: RecurrencesSlice;
@@ -11,7 +12,7 @@ interface Props {
     onOpenChange: (open: boolean) => void;
 }
 
-/** Gaveta com as recorrências para marcar, aberta pelas ações da tela. */
+/** Gaveta com o interruptor de cada recorrência, aberta pelas ações da tela. */
 export function RecurrencesMobile({ recurrences: { items, onSetEnabled, onRetry }, open, onOpenChange }: Props) {
     return (
         <Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle>
@@ -19,14 +20,18 @@ export function RecurrencesMobile({ recurrences: { items, onSetEnabled, onRetry 
                 <DrawerHeader>
                     <DrawerTitle>Recorrências na projeção</DrawerTitle>
                     <DrawerDescription>
-                        {items && `${formatEnabledCount(items)}. `}Desmarcar tira do planner os ciclos ainda não lançados.
+                        {items && `${formatEnabledCount(items)}. `}Desligar tira do planner os ciclos ainda não lançados.
                     </DrawerDescription>
                 </DrawerHeader>
                 <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-                    {items ? (
-                        <RecurrencePicker items={items} onSetEnabled={onSetEnabled} />
-                    ) : (
+                    {!items ? (
                         <SectionError message={RECURRENCES_ERROR} onRetry={onRetry} />
+                    ) : items.length === 0 ? (
+                        <p className="text-xs text-muted-foreground">{RECURRENCES_EMPTY}</p>
+                    ) : (
+                        <DrawerList>
+                            <RecurrenceList items={items} onSetEnabled={onSetEnabled} />
+                        </DrawerList>
                     )}
                 </div>
             </DrawerContent>
