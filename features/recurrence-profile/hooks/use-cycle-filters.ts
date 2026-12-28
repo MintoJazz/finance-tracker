@@ -3,9 +3,10 @@
 import { useCallback, useMemo, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Calendar, CircleDashed, EyeOff } from "lucide-react";
-import { addDays, differenceInCalendarDays, format, parseISO, subDays } from "date-fns";
+import { format, parseISO } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
+import { shiftCivilRange } from "@/lib/civil-date";
 import { formatCivilDate } from "@/lib/formatters";
 import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
 import {
@@ -172,14 +173,10 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
     const onPrevHorizon = useCallback(
         (horizon: MacroHorizonInfo) => {
             if (horizon.isCustom && filters.from && filters.to) {
-                const fromDate = parseISO(filters.from);
-                const toDate = parseISO(filters.to);
-                const diffDays = Math.max(1, differenceInCalendarDays(toDate, fromDate) + 1);
-                const newFrom = subDays(fromDate, diffDays);
-                const newTo = subDays(toDate, diffDays);
+                const { from, to } = shiftCivilRange({ from: filters.from, to: filters.to }, -1);
                 const params = new URLSearchParams(searchParams.toString());
-                params.set("from", format(newFrom, "yyyy-MM-dd"));
-                params.set("to", format(newTo, "yyyy-MM-dd"));
+                params.set("from", from);
+                params.set("to", to);
                 params.delete("offset");
                 navigate(params);
             } else {
@@ -192,14 +189,10 @@ export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
     const onNextHorizon = useCallback(
         (horizon: MacroHorizonInfo) => {
             if (horizon.isCustom && filters.from && filters.to) {
-                const fromDate = parseISO(filters.from);
-                const toDate = parseISO(filters.to);
-                const diffDays = Math.max(1, differenceInCalendarDays(toDate, fromDate) + 1);
-                const newFrom = addDays(fromDate, diffDays);
-                const newTo = addDays(toDate, diffDays);
+                const { from, to } = shiftCivilRange({ from: filters.from, to: filters.to }, 1);
                 const params = new URLSearchParams(searchParams.toString());
-                params.set("from", format(newFrom, "yyyy-MM-dd"));
-                params.set("to", format(newTo, "yyyy-MM-dd"));
+                params.set("from", from);
+                params.set("to", to);
                 params.delete("offset");
                 navigate(params);
             } else {

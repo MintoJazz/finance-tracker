@@ -11,6 +11,7 @@ import {
     CYCLE_SETTLEMENT_LABELS,
     resolveCycleAmountTone,
 } from "../../themes/cycle-status";
+import { toAgreementLink } from "../../themes/cycle-agreement";
 import { CycleAvatar, CycleStatusPill } from "@/domain/cycles/ui/components/cycle-list/item";
 
 export interface CycleItemActionsDrawerProps<TContext = unknown> {
@@ -43,6 +44,8 @@ export function CycleItemActionsDrawer<TContext = unknown>({
         () => (item ? ({ ...context, item } as { item: CycleListItem } & TContext) : undefined),
         [item, context]
     );
+
+    const agreementLink = item && toAgreementLink(item);
 
     return (
         <EntityDrawer open={Boolean(item)} onOpenChange={onOpenChange} trigger={null}>
@@ -99,7 +102,7 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                         <AccountLinkDetails links={item.links} />
                     </EntityDrawer.Details>
 
-                    <AccountLinks links={item.links} />
+                    <AccountLinks links={agreementLink ? [agreementLink, ...item.links] : item.links} />
                 </>
             )}
             <EntityDrawer.Actions actions={actions} context={itemContext} />

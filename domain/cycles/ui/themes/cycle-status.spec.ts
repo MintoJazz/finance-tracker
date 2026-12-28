@@ -25,4 +25,8 @@ describe("resolveCycleAmountTone", () => {
         assert.equal(resolveCycleAmountTone({ status: "PROJECTED", direction: "DEBIT" }), "muted");
         assert.equal(resolveCycleAmountTone({ status: "UNRECORDED", direction: "CREDIT" }), "muted");
     });
+
+    it("fica apagado quando não houve cobrança", () => {
+        assert.equal(resolveCycleAmountTone({ status: "WAIVED", direction: "DEBIT" }), "muted");
+    });
 });

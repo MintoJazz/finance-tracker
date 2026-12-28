@@ -56,7 +56,7 @@ export const CYCLE_AGREEMENT_TYPE_LABELS: Record<CycleAgreementType, string> = {
     CARD_INVOICE: "Fatura",
 };
 
-/** Tom do valor: a direção; apagado enquanto é só previsão (projetada ou vencida sem registro). */
+/** Tom do valor: a direção; apagado quando é só previsão (projetada ou vencida sem registro) ou não houve cobrança. */
 export function resolveCycleAmountTone({
     status,
     direction,
@@ -64,7 +64,7 @@ export function resolveCycleAmountTone({
     status: CycleStatus;
     direction: CycleDirection;
 }): "success" | "danger" | "muted" {
-    if (status === "PROJECTED" || status === "UNRECORDED") return "muted";
+    if (status === "PROJECTED" || status === "UNRECORDED" || status === "WAIVED") return "muted";
     return direction === "CREDIT" ? "success" : "danger";
 }
 

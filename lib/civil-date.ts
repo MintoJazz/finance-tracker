@@ -48,6 +48,20 @@ export function addCivilDays(value: string, days: number): string {
     return utcDateToCivil(new Date(Date.UTC(y, m - 1, d + days)));
 }
 
+/** Dias do período, contando o primeiro e o último. */
+export function countCivilDays({ from, to }: { from: string; to: string }): number {
+    return (civilToUtcDate(to).getTime() - civilToUtcDate(from).getTime()) / 86_400_000 + 1;
+}
+
+/** Período vizinho com a mesma quantidade de dias: o anterior (`-1`) ou o seguinte (`1`). */
+export function shiftCivilRange(
+    range: { from: string; to: string },
+    direction: 1 | -1
+): { from: string; to: string } {
+    const shift = Math.max(1, countCivilDays(range)) * direction;
+    return { from: addCivilDays(range.from, shift), to: addCivilDays(range.to, shift) };
+}
+
 /** Como `toCivilString`, para o valor opcional de um seletor de data. */
 export function toDateString(date: Date | undefined | null): string | null {
     if (!date) return null;

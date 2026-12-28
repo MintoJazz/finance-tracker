@@ -16,6 +16,7 @@ import { toCivilString } from "@/lib/civil-date";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
+import { isPeriodTooLong, PeriodLimitMessage, PeriodShortcuts } from "./period-options";
 import type { HorizonPeriodControl } from "./types";
 
 export interface DateRangePopoverProps {
@@ -31,7 +32,7 @@ export function DateRangePopover({
     isLoading = false,
     className,
 }: DateRangePopoverProps) {
-    const { range: dateRange, onSelect: onSelectDateRange, onReset: onResetDateRange } = period;
+    const { range: dateRange, onSelect: onSelectDateRange, onReset: onResetDateRange, shortcuts, maxDays, lastMonth } = period;
     const [open, setOpen] = useState(false);
     const [tempRange, setTempRange] = useState<DateRange | undefined>(dateRange);
     const [prevDateRange, setPrevDateRange] = useState(dateRange);
@@ -48,8 +49,10 @@ export function DateRangePopover({
         }
     };
 
+    const isTooLong = isPeriodTooLong(tempRange, maxDays);
+
     const handleApply = () => {
-        if (tempRange?.from && tempRange?.to) {
+        if (tempRange?.from && tempRange?.to && !isTooLong) {
             onSelectDateRange(tempRange);
             setOpen(false);
         }
@@ -117,6 +120,8 @@ export function DateRangePopover({
                     </p>
                 </PopoverHeader>
 
+                <PeriodShortcuts shortcuts={shortcuts} onApplied={() => setOpen(false)} className="px-1" />
+
                 <Calendar
                     mode="range"
                     defaultMonth={tempRange?.from ?? new Date()}
@@ -124,8 +129,11 @@ export function DateRangePopover({
                     onSelect={setTempRange}
                     numberOfMonths={2}
                     captionLayout="dropdown"
+                    endMonth={lastMonth}
                     locale={CALENDAR_LOCALE}
                 />
+
+                {isTooLong && <PeriodLimitMessage maxDays={maxDays} />}
 
                 <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2 px-1">
                     {horizon.isCustom ? (
@@ -156,7 +164,7 @@ export function DateRangePopover({
                             type="button"
                             variant="default"
                             size="xs"
-                            disabled={!tempRange?.from || !tempRange?.to}
+                            disabled={!tempRange?.from || !tempRange?.to || isTooLong}
                             onClick={handleApply}
                             className="cursor-pointer text-xs"
                         >
