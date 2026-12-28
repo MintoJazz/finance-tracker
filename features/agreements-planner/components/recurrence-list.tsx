@@ -20,23 +20,21 @@ export function RecurrenceList({ items, onSetEnabled }: Props) {
                         <p className="truncate text-sm font-medium" title={recurrence.name}>
                             {recurrence.name}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">{formatRecurrenceFrequency(recurrence)}</p>
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <AmountSpan
+                                amount={recurrence.currentAmount}
+                                isPositive={isEnabled && recurrence.direction === "CREDIT"}
+                                isNegative={isEnabled && recurrence.direction === "DEBIT"}
+                                isCancelled={!isEnabled}
+                            />
+                            <span className="truncate">• {formatRecurrenceFrequency(recurrence)}</span>
+                        </div>
                     </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1.5">
-                        <AmountSpan
-                            amount={recurrence.currentAmount}
-                            isPositive={isEnabled && recurrence.direction === "CREDIT"}
-                            isNegative={isEnabled && recurrence.direction === "DEBIT"}
-                            isCancelled={!isEnabled}
-                            className="text-xs"
-                        />
-                        <Switch
-                            size="sm"
-                            checked={isEnabled}
-                            onCheckedChange={(checked) => onSetEnabled(recurrence, checked)}
-                            aria-label={`Projetar ${recurrence.name}`}
-                        />
-                    </div>
+                    <Switch
+                        checked={isEnabled}
+                        onCheckedChange={(checked) => onSetEnabled(recurrence, checked)}
+                        aria-label={`Projetar ${recurrence.name}`}
+                    />
                 </li>
             ))}
         </ul>
