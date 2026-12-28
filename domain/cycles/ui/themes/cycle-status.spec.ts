@@ -11,6 +11,7 @@ describe("resolveCycleStatusLabel", () => {
     it("as demais situações não mudam com a direção", () => {
         assert.equal(resolveCycleStatusLabel("OVERDUE", "CREDIT"), "Atrasada");
         assert.equal(resolveCycleStatusLabel("TRANSFERRED", "CREDIT"), "Transferida");
+        assert.equal(resolveCycleStatusLabel("WAIVED", "DEBIT"), "Dispensada");
     });
 });
 

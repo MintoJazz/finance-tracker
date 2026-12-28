@@ -25,6 +25,8 @@ export const CycleStatusSchema = z.enum([
     "SETTLED",
     "TRANSFERRED",
     "UNRECORDED",
+    /** Dispensado: a pessoa confirmou que não houve cobrança (DIR-DOM-042). */
+    "WAIVED",
 ]);
 
 export type CycleStatus = z.infer<typeof CycleStatusSchema>;

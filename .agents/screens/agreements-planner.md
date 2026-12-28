@@ -23,7 +23,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 - Organiza em três grupos, por vencimento:
   - **Precisa de atenção:** atrasados e vencidos sem registro;
   - **A vencer:** projetados, abertos, pendentes e parciais;
-  - **Concluídos:** pagos, recebidos e dispensados.
+  - **Concluídos:** pagos, recebidos, dispensados e transferidos (42).
 - Fatura de cartão é um ciclo só. As parcelas que caem nela não aparecem no planner, nem na linha nem na gaveta do mobile: quem quiser vê-las usa "Abrir fatura" (24). Parcelas mês a mês, pagas pela carteira, são ciclos próprios.
 - Permite, conforme o ciclo:
   - abrir a recorrência, o parcelamento ou a fatura; o pontual não tem essa ação, porque não tem página;
@@ -62,7 +62,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 - Permite: marcar e desmarcar ciclos, um a um ou o grupo todo, e limpar.
 - Percorre: os ciclos escolhidos, que podem ser de períodos diferentes: trocar o período não desfaz a escolha.
 - Estados desta tela:
-  - pagos e dispensados não podem ser escolhidos;
+  - pagos, dispensados e transferidos não podem ser escolhidos;
   - o sem registro pode, com o valor esperado;
   - na fatura, a conta afetada é o cartão, cuja dívida diminui. As compras dela já contaram nas categorias e não somam de novo;
   - a carteira de cada pagamento não é conhecida antes dele, por isso a comparação usa a soma das carteiras.
@@ -115,6 +115,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 39. A tabela e a lista padrão de ciclos ganham a seleção, opcional e desligada por padrão. Os perfis ficam iguais (28/12/2026: "sim", antiga A9).
 40. Ligar e desligar a recorrência no planner grava direto no `isActive` (28/12/2026, antiga A10).
 41. A busca com filtros em pílulas fica só na listagem do planner. O recurso é feito em um ciclo próprio do frontend, antes da tela (28/12/2026, antiga A11). Ver "Trabalho de frontend antes da tela".
+42. Ciclo transferido fica em Concluídos, soma nos totais só o que foi pago e não pode ser simulado (28/12/2026, no checkpoint do contrato).
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
@@ -234,9 +235,9 @@ Não bloqueia o contrato. Onde não há observação, vale este arquivo.
 | Pré-condição | Estado em 28/12/2026 |
 | --- | --- |
 | Regras do planner na branch de trabalho | **Pronto.** Estão na `feat/planner`, a branch desta tela. |
-| `CycleListItem` com o que o planner mostra | **Pronto**, menos o valor esperado do ciclo sem registro, que não tem campo e fica para o checkpoint. Os perfis já perderam a etiqueta e ganharam cor no valor. |
+| `CycleListItem` com o que o planner mostra | **Pronto.** No ciclo sem registro, o valor esperado vem em `amount`, com `remaining` zero. Os perfis já perderam a etiqueta e ganharam cor no valor. |
 | Regra que permita o subtítulo pronto | **Pronto.** O comentário do `CycleListItem` já diz que título e subtítulo chegam prontos. |
-| Situação "Dispensada" | **Falta no código.** Existe só na regra. |
+| Situação "Dispensada" | **Existe no contrato** (`WAIVED`). O cálculo do banco ainda não a produz. |
 | Cadastro do pontual | **Falta.** Usa `agreements` e a mecânica de lançamento em `movements`. |
 | Navegação por período | Existe (`MacroHorizonInfo`), com intervalo livre. O horizonte de um mês ainda não. |
 | Tabela e lista de ciclos | Existem (`CycleTable`, `CycleList`), sem seleção (39). Não impede o contrato, só a tela da simulação. |

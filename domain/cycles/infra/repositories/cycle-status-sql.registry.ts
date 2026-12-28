@@ -167,6 +167,14 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
         postFilterSql: (today) =>
             Prisma.sql`(c.movements_count = 0 AND c.due_date < ${today}::date)`,
     },
+
+    // Ainda não calculada (DIR-DB-046): nunca casa e fica fora de `EVALUATION_ORDER`.
+    WAIVED: {
+        status: "WAIVED",
+        priority: 2,
+        preFilterSql: () => Prisma.sql`FALSE`,
+        postFilterSql: () => Prisma.sql`FALSE`,
+    },
 };
 
 export class CycleStatusSqlBuilder {
