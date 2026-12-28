@@ -84,7 +84,7 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
 10. Nos perfis de recorrência e de parcelamento, a situação também perde a etiqueta e o valor ganha cor, como no planner (28/12/2026, antiga A5).
 11. O pontual já nasce lançado, como dívida ou direito. Por isso o cadastro pede a categoria, e dá para cancelar um plano que não aconteceu (28/12/2026, antiga A2). O dono respondeu só "sim" a uma pergunta com duas opções; esta é a leitura da opção recomendada, salvo correção dele.
 12. A fatura de cartão aparece como uma linha (28/12/2026: "acho que da de mostrar a fatura").
-13. Cada tipo de acordo tem a sua formatação de título. No parcelamento, o número da parcela fica no título, junto com o nome (28/12/2026, antiga A6). Vale no desktop e no mobile, porque o título vem pronto do backend (8).
+13. Cada tipo de acordo tem a sua formatação de título. No parcelamento, o número da parcela fica no título, junto com o nome e sem a palavra "Parcela": "Notebook · 3 de 10" (28/12/2026, antiga A6). Vale no desktop e no mobile, porque o título vem pronto do backend (8).
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
@@ -110,11 +110,11 @@ Cada item muda o contrato ou uma tela que já existe.
 
 ### Título por tipo de acordo
 
-O código já formata o título por tipo, mas só para o perfil, onde o nome do acordo está no topo da tela. No planner, o nome precisa entrar no título. A coluna "No planner" é proposta, exceto o nome com o número no parcelamento, que o dono pediu (13).
+O código já formata o título por tipo, mas só para o perfil, onde o nome do acordo está no topo da tela. No planner, o nome precisa entrar no título. A coluna "No planner" é proposta, exceto o formato do parcelamento, que o dono definiu (13).
 
 | Tipo | Hoje, no perfil | No planner |
 | --- | --- | --- |
-| Parcelamento | "Parcela 3 de 10" (`toInstallmentCycle`) | "Geladeira · Parcela 3 de 10" |
+| Parcelamento | "Parcela 3 de 10" (`toInstallmentCycle`) | "Notebook · 3 de 10" |
 | Recorrência | "Dezembro 2026" na mensal, "07/12 - 13/12/2026" na semanal, "2026" na anual (rótulo do motor de ciclos) | "Aluguel". O período não entra: o vencimento está na coluna ao lado. |
 | Fatura | "Dezembro 2026" (`toCardInvoiceCycle`) | "Fatura Nubank" |
 | Pontual | não há perfil; o motor de ciclos usa a data de vencimento | "Conserto do carro" |
