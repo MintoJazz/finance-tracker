@@ -48,7 +48,7 @@ export function PlannerBoardDesktop({ board, children }: BoardProps) {
                 />
             </main>
 
-            <aside className="flex w-full min-w-0 flex-col gap-5 max-lg:order-first lg:sticky lg:top-6 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:[scrollbar-width:thin]">
+            <aside className="flex w-full min-w-0 flex-col gap-5 max-lg:order-first lg:sticky lg:top-6">
                 <ProfileCard className="shrink-0">
                     {simulation.isActive ? (
                         <SimulationDesktop simulation={simulation} />
