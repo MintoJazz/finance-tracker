@@ -62,12 +62,34 @@ function EntityDrawerRoot({ open, onOpenChange, trigger, children }: EntityDrawe
  * Seções (alinhadas à esquerda, em caixas com borda)
  * ----------------------------------------------------------------------------------------------*/
 
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <p className="mb-1.5 text-[11px] text-muted-foreground">{children}</p>
+function SectionLabel({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="mb-1.5 flex items-center justify-between gap-2">
+      <p className="text-[11px] text-muted-foreground">{children}</p>
+      {action}
+    </div>
+  )
 }
 
 function SectionBox({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("overflow-hidden rounded-lg border border-border", className)} {...props} />
+}
+
+interface EntityDrawerSectionProps {
+  label: string
+  /** Ação sobre a seção inteira, à direita do rótulo (ex.: "Limpar"). */
+  action?: React.ReactNode
+  children: React.ReactNode
+}
+
+/** Seção com rótulo próprio, para o que não é resumo, detalhe, vínculo nem ação. */
+function EntityDrawerSection({ label, action, children }: EntityDrawerSectionProps) {
+  return (
+    <section aria-label={label}>
+      <SectionLabel action={action}>{label}</SectionLabel>
+      <SectionBox>{children}</SectionBox>
+    </section>
+  )
 }
 
 /** Complemento do valor do cabeçalho (ex.: usado × limite, pago × em aberto). Nunca o repete. */
@@ -219,6 +241,7 @@ function EntityDrawerDangerActions<TContext>({ actions, context }: EntityDrawerA
 
 export const EntityDrawer = Object.assign(EntityDrawerRoot, {
   Header: DrawerHeader,
+  Section: EntityDrawerSection,
   Summary: EntityDrawerSummary,
   Details: EntityDrawerDetails,
   Detail: EntityDrawerDetail,

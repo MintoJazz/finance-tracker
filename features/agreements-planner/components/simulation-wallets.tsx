@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { EntityDrawer } from "@/components/entity-drawer";
 import { Switch } from "@/components/ui/switch";
 import type { PlannerSimulation } from "@/features/agreements-planner/types";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
@@ -18,35 +19,31 @@ export function SimulationWallets({ simulation, isComparing, onCompareChange }: 
     const firstNegative = steps.find(({ walletsAfter }) => walletsAfter < 0)?.cycle;
 
     return (
-        <section aria-labelledby={labelId}>
-            <div className="flex min-h-10 items-center justify-between gap-3">
-                <h3 id={labelId} className="text-sm font-medium">
+        <EntityDrawer.Section label="Carteiras">
+            <div className="flex min-h-11 items-center justify-between gap-3 px-3">
+                <span id={labelId} className="text-[12.5px] font-medium">
                     Comparar com as carteiras
-                </h3>
+                </span>
                 <Switch checked={isComparing} onCheckedChange={onCompareChange} aria-labelledby={labelId} />
             </div>
             {isComparing && (
-                <div className="flex flex-col gap-1.5 pb-1 text-xs">
-                    <dl className="flex flex-col gap-1">
-                        <div className="flex justify-between gap-2">
-                            <dt className="text-muted-foreground">Têm hoje</dt>
-                            <dd className="font-mono tabular-nums">{formatMoney(walletsTotal)}</dd>
-                        </div>
-                        <div className="flex justify-between gap-2">
-                            <dt className="text-muted-foreground">Ficariam com</dt>
-                            <dd className={cn("font-mono tabular-nums", after < 0 && "text-destructive")}>
-                                {formatMoney(after)}
-                            </dd>
-                        </div>
-                    </dl>
-                    {firstNegative && (
-                        <p className="text-destructive">
-                            O saldo fica negativo a partir de {firstNegative.title}
-                            {firstNegative.dueDate && `, em ${formatCivilDate(firstNegative.dueDate)}`}.
-                        </p>
-                    )}
-                </div>
+                <dl className="border-t border-border">
+                    <EntityDrawer.Detail label="Têm hoje">
+                        <span className="font-mono tabular-nums">{formatMoney(walletsTotal)}</span>
+                    </EntityDrawer.Detail>
+                    <EntityDrawer.Detail label="Ficariam com">
+                        <span className={cn("font-mono tabular-nums", after < 0 && "text-destructive")}>
+                            {formatMoney(after)}
+                        </span>
+                    </EntityDrawer.Detail>
+                </dl>
             )}
-        </section>
+            {isComparing && firstNegative && (
+                <p className="border-t border-border px-3 py-2 text-xs text-destructive">
+                    O saldo fica negativo a partir de {firstNegative.title}
+                    {firstNegative.dueDate && `, em ${formatCivilDate(firstNegative.dueDate)}`}.
+                </p>
+            )}
+        </EntityDrawer.Section>
     );
 }

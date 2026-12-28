@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { EntityDrawer } from "@/components/entity-drawer";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 import {
@@ -35,65 +36,60 @@ export function SimulationAccounts({ accounts, steps }: Pick<PlannerSimulation, 
     );
 
     return (
-        <Collapsible>
-            <CollapsibleTrigger className={cn(triggerClassName, "min-h-10")}>
-                <span className="flex-1 text-sm font-medium">Por conta e categoria</span>
-                <ChevronDown aria-hidden className={chevronClassName} />
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-                <div className="flex flex-col divide-y divide-border">
-                    {accounts.map((account) => {
-                        // Na fatura, o que se move é o pagamento, que ainda não existe.
-                        const entries = account.cycles.flatMap((ref) => {
-                            const key = plannerCycleRefKey(ref);
-                            const step = stepByKey.get(key);
-                            if (!step) return [];
-                            const isForecast =
-                                account.type === "CREDIT" || FORECAST_STATUSES.includes(step.cycle.status);
-                            return [{ key, step, isForecast }];
-                        });
-                        const forecast = entries.filter(({ isForecast }) => isForecast).length;
+        <EntityDrawer.Section label="Por conta e categoria">
+            {accounts.map((account) => {
+                // Na fatura, o que se move é o pagamento, que ainda não existe.
+                const entries = account.cycles.flatMap((ref) => {
+                    const key = plannerCycleRefKey(ref);
+                    const step = stepByKey.get(key);
+                    if (!step) return [];
+                    const isForecast =
+                        account.type === "CREDIT" || FORECAST_STATUSES.includes(step.cycle.status);
+                    return [{ key, step, isForecast }];
+                });
+                const forecast = entries.filter(({ isForecast }) => isForecast).length;
 
-                        return (
-                            <Collapsible key={`${account.type}:${account.target?.id}:${account.direction}`} className="py-2">
-                                <CollapsibleTrigger className={triggerClassName}>
-                                    <span className="min-w-0 flex-1">
-                                        <span className="block truncate text-xs font-medium">
-                                            {account.target?.name ?? "Sem categoria"}
+                return (
+                    <Collapsible
+                        key={`${account.type}:${account.target?.id}:${account.direction}`}
+                        className="border-b border-border px-3 py-2 last:border-b-0"
+                    >
+                        <CollapsibleTrigger className={triggerClassName}>
+                            <span className="min-w-0 flex-1">
+                                <span className="block truncate text-[12.5px] font-medium">
+                                    {account.target?.name ?? "Sem categoria"}
+                                </span>
+                                <span className="block text-[11px] text-muted-foreground">
+                                    {kindLabel(account)} • {forecastLabel(forecast, entries.length)}
+                                </span>
+                            </span>
+                            <span className="font-mono text-xs tabular-nums">{formatMoney(account.amount)}</span>
+                            <ChevronDown aria-hidden className={chevronClassName} />
+                        </CollapsibleTrigger>
+                        <CollapsibleContent>
+                            <ul className="mt-2 flex flex-col gap-1.5 border-l border-border pl-3">
+                                {entries.map(({ key, step: { cycle, amount }, isForecast }) => (
+                                    <li key={key} className="flex items-start justify-between gap-2 text-[11px]">
+                                        <span className="min-w-0">
+                                            <span
+                                                className={cn("block truncate", isForecast && "italic")}
+                                                title={cycle.title}
+                                            >
+                                                {cycle.title}
+                                            </span>
+                                            <span className="text-muted-foreground">
+                                                {isForecast ? "Previsto" : "Lançado"}
+                                                {cycle.dueDate && ` • ${formatCivilDate(cycle.dueDate)}`}
+                                            </span>
                                         </span>
-                                        <span className="block text-[11px] text-muted-foreground">
-                                            {kindLabel(account)} • {forecastLabel(forecast, entries.length)}
-                                        </span>
-                                    </span>
-                                    <span className="font-mono text-xs tabular-nums">{formatMoney(account.amount)}</span>
-                                    <ChevronDown aria-hidden className={chevronClassName} />
-                                </CollapsibleTrigger>
-                                <CollapsibleContent>
-                                    <ul className="mt-2 flex flex-col gap-1.5 border-l border-border pl-3">
-                                        {entries.map(({ key, step: { cycle, amount }, isForecast }) => (
-                                            <li key={key} className="flex items-start justify-between gap-2 text-[11px]">
-                                                <span className="min-w-0">
-                                                    <span
-                                                        className={cn("block truncate", isForecast && "italic")}
-                                                        title={cycle.title}
-                                                    >
-                                                        {cycle.title}
-                                                    </span>
-                                                    <span className="text-muted-foreground">
-                                                        {isForecast ? "Previsto" : "Lançado"}
-                                                        {cycle.dueDate && ` • ${formatCivilDate(cycle.dueDate)}`}
-                                                    </span>
-                                                </span>
-                                                <span className="shrink-0 font-mono tabular-nums">{formatMoney(amount)}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </CollapsibleContent>
-                            </Collapsible>
-                        );
-                    })}
-                </div>
-            </CollapsibleContent>
-        </Collapsible>
+                                        <span className="shrink-0 font-mono tabular-nums">{formatMoney(amount)}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </CollapsibleContent>
+                    </Collapsible>
+                );
+            })}
+        </EntityDrawer.Section>
     );
 }

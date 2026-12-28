@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { formatDifference } from "@/features/agreements-planner/components/simulation-total";
 import { SimulationContent } from "./content";
 import type { SimulationSlice } from "./types";
 
 /** Simulação na lateral, no lugar dos totais. */
 export function SimulationDesktop({ simulation }: { simulation: SimulationSlice }) {
     const [isComparing, setIsComparing] = useState(false);
+    const { data } = simulation;
 
     return (
         <section aria-label="Simulação" className="flex flex-col gap-4 p-4">
@@ -26,6 +28,14 @@ export function SimulationDesktop({ simulation }: { simulation: SimulationSlice 
                 <h2 className="flex-1 text-sm font-medium">Simular</h2>
                 <span className="text-xs text-muted-foreground">Nada é gravado</span>
             </div>
+            {data && (
+                <div>
+                    <p className="text-xs text-muted-foreground">Diferença</p>
+                    <p aria-live="polite" className="truncate font-mono text-xl font-semibold tabular-nums">
+                        {formatDifference(data.toReceive - data.toPay)}
+                    </p>
+                </div>
+            )}
             <SimulationContent
                 simulation={simulation}
                 isComparing={isComparing}

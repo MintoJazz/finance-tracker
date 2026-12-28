@@ -8,7 +8,7 @@ interface Props {
 }
 
 /** "+R$ 10,00" quando entra mais do que sai. */
-const formatDifference = (value: number) => `${value > 0 ? "+" : ""}${formatMoney(value)}`;
+export const formatDifference = (value: number) => `${value > 0 ? "+" : ""}${formatMoney(value)}`;
 
 /** Diferença entre o que entra e o que sai, com os dois lados. */
 export function SimulationTotal({ toPay, toReceive, className }: Props) {

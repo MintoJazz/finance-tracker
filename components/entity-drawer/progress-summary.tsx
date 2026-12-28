@@ -16,10 +16,12 @@ export interface ProgressSummaryProps {
   /** De 0 a 100. */
   percent: number
   tone?: "primary" | "success"
+  /** O resto da barra também conta (ex.: receber × pagar), em vez de ser o que falta. */
+  restTone?: "danger"
 }
 
 /** Dois extremos e uma barra entre eles (ex.: usado/limite, pago/em aberto). */
-export function ProgressSummary({ start, end, percent, tone = "primary" }: ProgressSummaryProps) {
+export function ProgressSummary({ start, end, percent, tone = "primary", restTone }: ProgressSummaryProps) {
   const width = Math.min(100, Math.max(0, percent))
 
   return (
@@ -28,7 +30,10 @@ export function ProgressSummary({ start, end, percent, tone = "primary" }: Progr
         <span>{start.label}</span>
         <span>{end.label}</span>
       </div>
-      <div className="my-2.5 h-1 rounded-full bg-border" aria-hidden>
+      <div
+        className={cn("my-2.5 h-1 overflow-hidden rounded-full", restTone === "danger" ? "bg-rose-500" : "bg-border")}
+        aria-hidden
+      >
         <div
           className={cn(
             "h-1 rounded-full",

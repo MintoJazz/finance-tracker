@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { AmountSpan } from "@/components/amount-span";
+import { EntityDrawer } from "@/components/entity-drawer";
 import { Button } from "@/components/ui/button";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { CycleAvatar } from "@/domain/cycles/ui/components/cycle-list/item";
@@ -22,24 +23,27 @@ interface Props {
 /** Os ciclos escolhidos, na ordem do vencimento, inclusive os de outros períodos. */
 export function SimulationSteps({ steps, showWallets, onRemove, onClear }: Props) {
     return (
-        <section aria-label="Ciclos selecionados">
-            <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-medium">
-                    {steps.length} {steps.length === 1 ? "ciclo selecionado" : "ciclos selecionados"}
-                </h3>
-                <Button type="button" variant="ghost" size="sm" onClick={onClear} className="-mr-2 text-xs text-muted-foreground">
+        <EntityDrawer.Section
+            label={`${steps.length} ${steps.length === 1 ? "ciclo selecionado" : "ciclos selecionados"}`}
+            action={
+                <button
+                    type="button"
+                    onClick={onClear}
+                    className="relative cursor-pointer rounded-sm text-[11px] font-medium text-foreground outline-none after:absolute after:-inset-x-3 after:-inset-y-2.5 hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+                >
                     Limpar
-                </Button>
-            </div>
-            <ul className="flex flex-col">
+                </button>
+            }
+        >
+            <ul>
                 {steps.map(({ cycle, amount, walletsAfter }) => {
                     const ref = toPlannerCycleRef(cycle);
                     const isCredit = cycle.direction === "CREDIT";
                     return (
-                        <li key={ref ? plannerCycleRefKey(ref) : cycle.from} className="flex items-center gap-2.5 py-1.5">
+                        <li key={ref ? plannerCycleRefKey(ref) : cycle.from} className="flex min-h-11 items-center gap-2.5 border-b border-border py-2 pr-1.5 pl-3 last:border-b-0">
                             <CycleAvatar item={cycle} />
                             <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-medium" title={cycle.title}>
+                                <p className="truncate text-[12.5px] font-medium" title={cycle.title}>
                                     {cycle.title}
                                 </p>
                                 <p className="text-[11px] text-muted-foreground tabular-nums">
@@ -70,7 +74,7 @@ export function SimulationSteps({ steps, showWallets, onRemove, onClear }: Props
                                 size="icon-sm"
                                 onClick={() => onRemove(cycle)}
                                 aria-label={`Tirar ${cycle.title} da simulação`}
-                                className="-mr-1.5 text-muted-foreground max-md:size-9"
+                                className="text-muted-foreground max-md:size-9"
                             >
                                 <X className="size-3.5" />
                             </Button>
@@ -78,6 +82,6 @@ export function SimulationSteps({ steps, showWallets, onRemove, onClear }: Props
                     );
                 })}
             </ul>
-        </section>
+        </EntityDrawer.Section>
     );
 }
