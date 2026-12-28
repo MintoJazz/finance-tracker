@@ -30,7 +30,7 @@ idealização/design (à mão) → contrato ─┬→ frontend (rascunho)
                                        └→ connect-backend
 ```
 
-- **Idealização e design:** no piloto, a entrada foi escrita à mão, o chatbot web fez o design e as correções voltaram num arquivo de decisões.
+- **Idealização e design:** no piloto, a entrada foi escrita à mão, o chatbot web fez o design e as correções voltaram num arquivo de decisões. No planner de acordos (27 e 28/12), o protótipo foi feito na conversa, também sem fluxo escrito; ver a falha em "Achados do piloto" e a proposta logo depois.
 - **Contrato:** entrega tipos e mock na `factory.ts` da feature.
 - **Frontend:** consome a factory e não sabe que está falando com um mock.
 - **Connect:** troca o mock pelo use case real, com checkpoint entre análise e execução.
@@ -106,6 +106,33 @@ Arquivar parcelamento ficou fora desta iteração.
 - **Contradições entre piloto e regras (09/12):** a entrada do design divergia do `domain.md` em dois pontos (quando a parcela de cartão é "paga" e se arquivar parcelamento é reversível). Resolvidos no `DIR-DOM-022` e na nova `DIR-DOM-041`. Lição: antes de rodar o contrato, conferir a entrada do design contra as `DIR-DOM` citadas. Candidato a passo da futura etapa de design.
 
 - **Showcase como saída do design (12/12, 1 execução):** imagens com marcadores numerados e um arquivo de decisões. Com número é decisão da tela; sem número segue o padrão, que o frontend busca nas telas do mesmo tipo e nas regras. O prompt do design precisa levar os limites dos dados (ex.: até 120 parcelas) e os nomes e cores das situações. Correção pequena vai no arquivo de decisões, que vale sobre a imagem.
+
+- **O design supôs o que o banco não tem (28/12, planner de acordos):** o protótipo e as regras ganharam um período de pausa para recorrências, com data de início e fim. O banco só tem `Agreement.isActive`, um booleano. O dono só percebeu quando o documento para o contrato perguntou sobre o "período da pausa", e o período foi descartado.
+  - **O levantamento existiu, mas não virou decisão.** A análise já dizia que a pausa não guarda data. A tabela nova e a migração apareceram numa frase no meio da proposta, sem a opção de ficar com o booleano.
+  - **Uma sugestão não confirmada sustentou outra.** A pausa com data só parecia necessária porque o mês atual puxaria pendências de meses anteriores, e isso o dono não tinha confirmado.
+  - **A regra veio antes da decisão.** O período entrou na `DIR-DOM-013` e na `DEC-033` (branch local) antes de o custo ser decidido.
+  - **Mesma origem, outro sintoma:** a tabela do protótipo copiou as listagens, e não o componente padrão de ciclos. Foi o dono quem apontou.
+  - **As lições de 08/12 e 09/12 acima já pediam esse levantamento**, mas ficaram como anotação, sem um passo que obrigasse a cumpri-las.
+
+## Proposta: conferir o que existe antes de desenhar (28/12, aguarda decisão)
+
+Seria o primeiro passo da idealização e design, e se repete a cada ideia nova. Nada foi mudado nos workflows.
+
+1. **Levantar o que existe**, antes de qualquer desenho: schema, regras `DIR-DOM` e `DIR-UX`, telas irmãs, componentes padrão e leituras ou ações já prontas.
+2. **Classificar cada item do design:**
+
+   | Tipo | Exemplo no planner | O que fazer |
+   | --- | --- | --- |
+   | Já existe | ativar e desativar recorrência | desenhar |
+   | Falta só leitura, ação ou ajuste de componente | ler os ciclos de todos os acordos de uma vez | desenhar e anotar para o contrato |
+   | Pede campo, tabela ou migração | período da pausa | decisão do dono antes do protótipo |
+   | Muda regra de negócio | mostrar o ciclo vencido sem registro | decisão do dono antes do protótipo |
+
+3. **Perguntar uma decisão por vez**, dizendo o que existe hoje, o que mudaria e o que se perde ficando com o que existe. Sem resposta, o protótipo usa o que existe.
+4. **Repetir os passos 2 e 3 a cada ideia que surgir no meio do design.** A pausa surgiu assim: um levantamento feito só no início não a teria barrado.
+5. **Não apoiar uma proposta em outra ainda não confirmada**, e só escrever a regra depois da decisão.
+
+**Saída para o contrato:** o documento da tela traz a lista do que ainda não existe, cada item com a decisão do dono. Item sem decisão impede o contrato de começar.
 
 ## Em aberto
 
