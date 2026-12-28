@@ -136,26 +136,32 @@ Seria o primeiro passo da idealização e design, e se repete a cada ideia nova.
 
 ## Visão do dono para o início do ciclo (28/12)
 
-```text
-levantamento de requisitos → briefing + documentos de padrões → design → contrato → ...
-            ↑__________________ mecânica nova ___________________|
-```
-
 **Definido pelo dono:**
 
 - O levantamento de requisitos vem antes de tudo, e dele saem as diretrizes para o design.
 - O design recebe o briefing junto com documentos prontos e exportáveis sobre os padrões do projeto, em alta abstração: o assunto é design, não código.
 - Requisitos e design estão muito acoplados, porque parte das mecânicas só surge da sincronia entre os dois. Separá-los de fato é o problema em aberto.
 
-**Sugestão do agente, aguarda decisão (a volta no desenho acima faz parte dela):** separar quem decide o quê, e não tentar fazer cada etapa uma vez só.
+- Mecânica pode surgir da própria tela, então os requisitos não ficam prontos antes do design.
 
-- **Requisitos decidem a mecânica:** o que a pessoa pode fazer, quais dados e situações existem, o que fica gravado.
-- **Design decide a forma:** organização, destaque, onde fica cada ação.
-- **Teste da fronteira:** se o visual mudasse por inteiro, isso continuaria valendo? Se sim, é requisito.
-- **O design pode descobrir uma mecânica, mas não decidi-la.** Ela volta como pergunta aos requisitos, passa pela conferência da proposta acima e só entra no design depois da resposta. Enquanto isso, o design segue com o que já foi decidido.
-- **Os documentos de padrões ainda não existem:** a parte visual não tem fonte consolidada (ver "Em aberto").
+**Proposta em discussão (28/12):** uma etapa no meio, que concentra a iteração.
 
-A proposta "conferir o que existe antes de desenhar" passaria a fazer parte do levantamento de requisitos.
+```text
+levantamento inicial → exploração da tela ⟲ → design final → contrato → ...
+                              ↑__ mecânica nova __|
+```
+
+| Etapa | O que faz | Saída |
+| --- | --- | --- |
+| Levantamento inicial | objetivo da tela, o que já existe no projeto, o que ela precisa fazer; curto, sem tentar prever tudo | requisitos iniciais |
+| Exploração da tela | rascunho → lista das mecânicas reveladas, com o que existe e o que exigiriam → decisão do dono → novo rascunho; repete até não surgir mecânica nova | requisitos fechados, cada mecânica decidida |
+| Design final | só a forma, com briefing e documentos de padrões | design para o contrato |
+
+- **Mecânica** é o que continuaria valendo se o visual mudasse por inteiro. O resto é forma.
+- O rascunho da exploração serve para provocar perguntas e não vale como design final.
+- A exploração precisa do repositório, para comparar cada ideia com o que existe. O design final pode ser feito fora dele.
+- A proposta "conferir o que existe antes de desenhar" se divide entre as duas primeiras etapas: o levantamento (passo 1) e a exploração (passos 2 a 5).
+- Os documentos de padrões ainda não existem: a parte visual não tem fonte consolidada (ver "Em aberto").
 
 ## Em aberto
 
