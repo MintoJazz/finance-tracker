@@ -11,7 +11,7 @@ import type { InstallmentsOverviewMobileProps } from "../types";
 export function useInstallmentsOverviewMobile(data: Page<InstallmentSummary>): InstallmentsOverviewMobileProps {
     const { list, ...base } = useInstallmentsOverview();
 
-    const { items, total, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
+    const { items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
         data,
         fetchNextPage: async (pageRequest) => {
             const result = await listInstallmentsAction({ pageRequest, filters: list.filterContext.filters });
@@ -31,5 +31,5 @@ export function useInstallmentsOverviewMobile(data: Page<InstallmentSummary>): I
         },
     });
 
-    return { ...base, list: { ...list, items, total, hasMore, isLoadingMore, sentinelRef } };
+    return { ...base, list: { ...list, items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } };
 }

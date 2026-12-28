@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeListWalletStatementEntries } from "./list-wallet-statement-entries.use-case";
 
 const session = { partyId: 1, contextId: 10 };
-const PAGE = { data: [], total: 0, pageIndex: 1, pageSize: 10, pageCount: 0 };
+const PAGE = { data: [], total: 0, unfilteredTotal: 0, pageIndex: 1, pageSize: 10, pageCount: 0 };
 const OPTIONS = [{ value: "SETTLEMENT" as const, label: "Pagamento" }];
 
 beforeEach(() => {

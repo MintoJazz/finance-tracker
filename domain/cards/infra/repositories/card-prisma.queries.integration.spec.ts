@@ -99,6 +99,10 @@ describe("Cartão contra as fixtures", () => {
         assert.equal(page.total, 5);
         assert.deepEqual(page.data.map((card) => card.name), [F.overLimit.name, F.idle.name]);
 
+        const all = await queries.listCardsByContextId(contextId, { page: 1, pageSize: 10 });
+        const none = await queries.listCardsByContextId(contextId, { page: 1, pageSize: 10 }, { search: "inexistente" });
+        assert.deepEqual([none.total, none.unfilteredTotal], [0, all.total]);
+
         const archived = await queries.listCardsByContextId(contextId, { page: 1, pageSize: 10 }, { archivedOnly: true });
         assert.deepEqual(archived.data.map((card) => card.name), [F.archived.name]);
 

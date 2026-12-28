@@ -14,7 +14,7 @@ beforeEach(() => {
 
 import { makeListArchivedWallets } from "./list-archived-wallets.use-case";
 
-const page = { data: [], total: 0, pageIndex: 0, pageSize: 10, pageCount: 0 };
+const page = { data: [], total: 0, unfilteredTotal: 0, pageIndex: 0, pageSize: 10, pageCount: 0 };
 const pageRequest = { page: 1, pageSize: 10 };
 
 function setup({ access = "ok" as Access, fails = false } = {}) {

@@ -50,17 +50,23 @@ export class RecurrencePrismaQueries {
         const today = new Date();
         const overdueIds = await this.findOverdueIds(contextId, today);
         const where = this.buildWhere(contextId, today, overdueIds, filter);
+        const unfiltered = this.buildWhere(contextId, today, overdueIds, {
+            active: "ALL",
+            archivedOnly: filter?.archivedOnly,
+        });
         const page = Math.max(1, Math.floor(pageRequest.page) || 1);
         const pageSize = Math.max(1, Math.floor(pageRequest.pageSize) || 10);
 
-        const [rows, total] = await Promise.all([
+        const [rows, total, unfilteredTotal] = await Promise.all([
             this.db.balance.findMany({ where, include, orderBy, skip: (page - 1) * pageSize, take: pageSize }),
             this.db.balance.count({ where }),
+            this.db.balance.count({ where: unfiltered }),
         ]);
 
         return {
             data: this.toSummaries(rows, overdueIds, today),
             total,
+            unfilteredTotal,
             pageIndex: page - 1,
             pageSize,
             pageCount: Math.ceil(total / pageSize),

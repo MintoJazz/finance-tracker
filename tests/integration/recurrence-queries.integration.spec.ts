@@ -73,6 +73,16 @@ describe("RecurrencePrismaQueries - Integração com as fixtures", () => {
         assert.deepEqual(await names({ active: "INACTIVE", q: "futura" }), sorted(F.future));
     });
 
+    it("o total sem filtro ignora busca, direção, frequência e situação", async () => {
+        const page = await queries.listRecurrences(
+            contextId,
+            { page: 1, pageSize: 100 },
+            { active: "OVERDUE", direction: "CREDIT", frequency: "MONTHLY", q: "a" },
+        );
+        assert.ok(page.total < 9);
+        assert.equal(page.unfilteredTotal, 9);
+    });
+
     it("monta o resumo com valor, prazos, categoria e situação", async () => {
         const [item] = await list(contextId, { active: "ALL", q: F.yearly.name });
         assert.equal(item.currentAmount, F.yearly.amount);

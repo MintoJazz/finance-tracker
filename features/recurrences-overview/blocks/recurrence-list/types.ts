@@ -14,7 +14,7 @@ export interface RecurrenceListDesktopSlice extends RecurrenceListBaseSlice {
 
 export interface RecurrenceListMobileSlice extends RecurrenceListBaseSlice {
     items: RecurrenceSummary[];
-    total: number;
+    unfilteredTotal: number;
     hasMore: boolean;
     isLoadingMore: boolean;
     sentinelRef: (node: HTMLDivElement | null) => void;

@@ -22,7 +22,7 @@ export function WalletListDesktop({ list }: { list: WalletListDesktopSlice }) {
       />
 
       <p className="text-xs text-muted-foreground">
-        Mostrando {data.data.length} de {data.total} carteiras
+        Mostrando {data.data.length} de {data.unfilteredTotal} carteiras
       </p>
     </>
   );

@@ -18,7 +18,7 @@ export interface WalletListDesktopSlice extends WalletListBaseSlice {
 
 export interface WalletListMobileSlice extends WalletListBaseSlice {
   items: WalletSummary[];
-  total: number;
+  unfilteredTotal: number;
   hasMore: boolean;
   isLoadingMore: boolean;
   sentinelRef: (node: HTMLDivElement | null) => void;

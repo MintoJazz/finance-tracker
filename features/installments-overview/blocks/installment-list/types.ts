@@ -14,7 +14,7 @@ export interface InstallmentListDesktopSlice extends InstallmentListBaseSlice {
 
 export interface InstallmentListMobileSlice extends InstallmentListBaseSlice {
     items: InstallmentSummary[];
-    total: number;
+    unfilteredTotal: number;
     hasMore: boolean;
     isLoadingMore: boolean;
     sentinelRef: (node: HTMLDivElement | null) => void;

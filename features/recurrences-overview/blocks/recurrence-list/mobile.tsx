@@ -27,7 +27,7 @@ export function RecurrenceListMobile({ list }: { list: RecurrenceListMobileSlice
                 <FilterBadgesCarousel
                     items={filterContext.activeFilterBadges}
                     onClearAll={filterContext.clearFilters}
-                    count={{ shown: items.length, total: list.total }}
+                    count={{ shown: items.length, total: list.unfilteredTotal }}
                 />
             </div>
 

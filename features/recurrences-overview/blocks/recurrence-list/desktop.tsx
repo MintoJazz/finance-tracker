@@ -27,7 +27,7 @@ export function RecurrenceListDesktop({ list }: { list: RecurrenceListDesktopSli
             <FilterBadgesCarousel
                 items={filterContext.activeFilterBadges}
                 onClearAll={filterContext.clearFilters}
-                count={{ shown: data.data.length, total: data.total }}
+                count={{ shown: data.data.length, total: data.unfilteredTotal }}
             />
 
             <RecurrenceTable

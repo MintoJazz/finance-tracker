@@ -52,6 +52,7 @@ export type MovementStatementRow = PrismaMovement & {
 export interface MovementStatementRows {
     rows: MovementStatementRow[];
     total: number;
+    unfilteredTotal: number;
     pageIndex: number;
     pageSize: number;
     pageCount: number;
@@ -75,9 +76,11 @@ export class MovementStatementPrismaFetcher {
         filter?: Partial<MovementEntryFilters>
     ): Promise<MovementStatementRows> => {
         const where = this.buildWhere(balanceId, search, filter);
+        // Incluir estornos amplia o extrato em vez de filtrar; sem isso o total passaria do geral
+        const unfiltered = this.buildWhere(balanceId, search, { includeReversed: filter?.includeReversed });
         const { page, pageSize } = this.normalizePage(pageRequest);
 
-        const [rows, total] = await Promise.all([
+        const [rows, total, unfilteredTotal] = await Promise.all([
             this.db.movement.findMany({
                 where,
                 skip: (page - 1) * pageSize,
@@ -131,11 +134,13 @@ export class MovementStatementPrismaFetcher {
                 orderBy: [{ entry: { dueDate: "desc" } }, { id: "desc" }],
             }),
             this.db.movement.count({ where }),
+            this.db.movement.count({ where: unfiltered }),
         ]);
 
         return {
             rows,
             total,
+            unfilteredTotal,
             pageIndex: page - 1,
             pageSize,
             pageCount: Math.ceil(total / pageSize) || 1,

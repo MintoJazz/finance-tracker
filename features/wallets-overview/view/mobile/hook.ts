@@ -11,7 +11,7 @@ import type { WalletsOverviewMobileProps } from "../types";
 export function useWalletsOverviewMobile(data: Page<WalletSummary>): WalletsOverviewMobileProps {
   const { debouncedSearch, ...base } = useWalletsOverview();
 
-  const { items, total, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
+  const { items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
     data,
     fetchNextPage: async (pageRequest) => {
       const result = await listWalletsAction({
@@ -34,5 +34,5 @@ export function useWalletsOverviewMobile(data: Page<WalletSummary>): WalletsOver
     },
   });
 
-  return { ...base, list: { ...base.list, items, total, hasMore, isLoadingMore, sentinelRef } };
+  return { ...base, list: { ...base.list, items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } };
 }

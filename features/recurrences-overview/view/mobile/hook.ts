@@ -11,7 +11,7 @@ import type { RecurrencesOverviewMobileProps } from "../types";
 export function useRecurrencesOverviewMobile(data: Page<RecurrenceSummary>): RecurrencesOverviewMobileProps {
     const { list, ...base } = useRecurrencesOverview();
 
-    const { items, total, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
+    const { items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
         data,
         fetchNextPage: async (pageRequest) => {
             const result = await listRecurrencesAction({ pageRequest, filters: list.filterContext.filters });
@@ -31,5 +31,5 @@ export function useRecurrencesOverviewMobile(data: Page<RecurrenceSummary>): Rec
         },
     });
 
-    return { ...base, list: { ...list, items, total, hasMore, isLoadingMore, sentinelRef } };
+    return { ...base, list: { ...list, items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } };
 }

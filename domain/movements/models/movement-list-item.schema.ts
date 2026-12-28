@@ -51,6 +51,7 @@ export const MovementStatementSchema = z.object({
     page: z.object({
         data: z.array(MovementListItemSchema),
         total: z.number().int().nonnegative(),
+        unfilteredTotal: z.number().int().nonnegative(),
         pageIndex: z.number().int().nonnegative(),
         pageSize: z.number().int().positive(),
         pageCount: z.number().int().positive(),

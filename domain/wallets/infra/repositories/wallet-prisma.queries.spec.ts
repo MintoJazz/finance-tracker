@@ -54,11 +54,13 @@ describe("WalletPrismaQueries", () => {
     it("busca por nome sem diferenciar maiúsculas", async () => {
         const page = await queries.listWalletsByContextId(contextId, { page: 1, pageSize: 10 }, { search: "NEGATIVA" });
         expect(page.data.map((w) => w.name)).toEqual([F.negative.name]);
+        expect([page.total, page.unfilteredTotal]).toEqual([1, activeNames.length]);
     });
 
     it("archivedOnly traz só as arquivadas", async () => {
         const page = await queries.listWalletsByContextId(contextId, { page: 1, pageSize: 10 }, { archivedOnly: true });
         expect(page.data.map((w) => [w.name, w.isArchived])).toEqual([[F.archived.name, true]]);
+        expect(page.unfilteredTotal).toBe(1);
     });
 
     it("saldo vem da soma injetada e a última atividade, do lançamento", async () => {

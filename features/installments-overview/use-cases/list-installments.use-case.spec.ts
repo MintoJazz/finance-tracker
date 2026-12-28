@@ -3,7 +3,7 @@ import { makeListInstallments } from "./list-installments.use-case";
 
 const session = { partyId: 5, contextId: 100 };
 const input = { pageRequest: { page: 2, pageSize: 10 }, filters: { status: "OVERDUE" as const } };
-const page = { data: [], total: 0, pageIndex: 1, pageSize: 10, pageCount: 0 };
+const page = { data: [], total: 0, unfilteredTotal: 0, pageIndex: 1, pageSize: 10, pageCount: 0 };
 
 beforeEach(() => {
     vi.spyOn(console, "warn").mockImplementation(() => {});

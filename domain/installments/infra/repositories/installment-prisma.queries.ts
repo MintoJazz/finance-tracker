@@ -40,12 +40,15 @@ export class InstallmentPrismaQueries {
             JOIN "Balance" b ON b.id = s."balanceId" AND b."contextId" = ${contextId}
             LEFT JOIN "Balance" c ON c.id = s."categoryBalanceId" AND c."parentId" IS NOT NULL`;
 
-        const [ids, [count]] = await Promise.all([
+        const [ids, [count], [unfiltered]] = await Promise.all([
             this.db.$queryRaw<{ balanceId: number }[]>(Prisma.sql`
                 SELECT s."balanceId"::int AS "balanceId" ${from} ${where}
                 ORDER BY s."nextDueDate" ASC NULLS LAST, b.name ASC, b.id ASC
                 LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`),
             this.db.$queryRaw<{ total: number }[]>(Prisma.sql`SELECT COUNT(*)::int AS total ${from} ${where}`),
+            this.db.$queryRaw<{ total: number }[]>(
+                Prisma.sql`SELECT COUNT(*)::int AS total ${from} ${this.buildWhere(contextId)}`,
+            ),
         ]);
 
         const order = ids.map((row) => row.balanceId);
@@ -57,6 +60,7 @@ export class InstallmentPrismaQueries {
         return {
             data: await this.hydrate(rows),
             total: count.total,
+            unfilteredTotal: unfiltered.total,
             pageIndex: page - 1,
             pageSize,
             pageCount: Math.ceil(count.total / pageSize),

@@ -57,7 +57,7 @@ Nível: **acesso a dados** de cada domínio, em `domain/<entidade>/infra/`: repo
 - **Escopo:** `domain/*/infra/repositories/*-prisma.queries.ts`, `features/*/use-cases/**`.
 - **Invariante:** Toda listagem de domínio é paginada no servidor retornando `Page<T>`, exceto séries temporais paginadas por horizonte (`offset` / `from` / `to`). _(Regime: código novo obrigatório, legado em catraca.)_
 - **Gatilho (WHEN):** Ao criar ou estender uma consulta de listagem (`list*`) ou filtro dependente de estado derivado.
-- **Ação obrigatória (THEN):** Aplicar `skip/take/count` na `infra` retornando `Page<T>` e resolver filtros de estado derivado na persistência via predicados locais do módulo ou views SQL.
+- **Ação obrigatória (THEN):** Aplicar `skip/take/count` na `infra` retornando `Page<T>`, com `total` (o que passa na busca e nos filtros, base do `pageCount`) e `unfilteredTotal` (a mesma lista sem busca nem filtros, o "y" da contagem "x de y"), e resolver filtros de estado derivado na persistência via predicados locais do módulo ou views SQL.
 - **Antipadrão (NEVER):** Retornar listas completas sem paginação para filtrar ou paginar no cliente.
 - **Por quê:** Mantém contrato único e escalável para listagens sem vazar regras de banco para fora da `infra` nem empurrar grandes volumes para o cliente.
 - **Legado que viola:** nenhum.

@@ -14,7 +14,7 @@ import { InstallmentSearchBar } from "@/features/installments-overview/component
 import type { InstallmentListMobileSlice } from "./types";
 
 export function InstallmentListMobile({ list }: { list: InstallmentListMobileSlice }) {
-    const { items, total, filterContext } = list;
+    const { items, unfilteredTotal, filterContext } = list;
     const [isFilterOpen, setIsFilterOpen] = useState(false);
     const [activeInstallment, setActiveInstallment] = useState<InstallmentSummary | null>(null);
 
@@ -31,7 +31,7 @@ export function InstallmentListMobile({ list }: { list: InstallmentListMobileSli
                 <FilterBadgesCarousel
                     items={filterContext.activeFilterBadges}
                     onClearAll={filterContext.clearFilters}
-                    count={{ shown: items.length, total }}
+                    count={{ shown: items.length, total: unfilteredTotal }}
                 />
             </div>
 

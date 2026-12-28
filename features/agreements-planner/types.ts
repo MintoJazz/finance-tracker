@@ -17,7 +17,7 @@ export interface PlannerCycles {
     /** Por vencimento. O grupo sai da situação (`PLANNER_GROUP_BY_STATUS`). */
     cycles: PlannerCycle[];
     /** Ciclos do período inteiro: busca e filtros não o mudam. */
-    total: number;
+    unfilteredTotal: number;
 }
 
 /** Totais do período inteiro, em centavos: busca e filtros não os mudam. */

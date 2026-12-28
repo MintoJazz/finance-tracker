@@ -11,7 +11,7 @@ import type { CardsOverviewMobileProps } from "../types";
 export function useCardsOverviewMobile(data: Page<CardSummary>): CardsOverviewMobileProps {
   const { debouncedSearch, ...base } = useCardsOverview();
 
-  const { items, total, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
+  const { items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
     data,
     fetchNextPage: async (pageRequest) => {
       const result = await listCardsAction({
@@ -34,5 +34,5 @@ export function useCardsOverviewMobile(data: Page<CardSummary>): CardsOverviewMo
     },
   });
 
-  return { ...base, list: { ...base.list, items, total, hasMore, isLoadingMore, sentinelRef } };
+  return { ...base, list: { ...base.list, items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } };
 }

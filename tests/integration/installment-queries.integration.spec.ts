@@ -46,6 +46,15 @@ describe("InstallmentPrismaQueries - Integração com Banco", () => {
         assert.deepEqual([page.total, page.pageIndex, page.pageSize, page.pageCount], [5, 1, 2, 3]);
     });
 
+    it("o total sem filtro ignora busca, tipo e situação", async () => {
+        const page = await queries.listInstallments(
+            contextId,
+            { page: 1, pageSize: 10 },
+            { status: "PAID", type: "MONTHLY", q: "quitado" },
+        );
+        assert.deepEqual([page.total, page.unfilteredTotal, page.pageCount], [1, 5, 1]);
+    });
+
     it("curinga digitado na busca é texto, não filtro", async () => {
         assert.deepEqual(await names({ status: "ALL", q: "%" }), []);
         assert.deepEqual(await names({ status: "ALL", q: "_" }), []);

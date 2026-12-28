@@ -51,23 +51,28 @@ export class CardPrismaQueries {
         filter?: BaseFilter,
     ): Promise<Page<CardSummary>> => {
         const { search, archivedOnly } = filter ?? {};
-        const where = {
+        const unfiltered = {
             contextId,
             balanceType: "CREDIT" as const,
             removedAt: archivedOnly ? { not: null } : null,
+        };
+        const where = {
+            ...unfiltered,
             ...(search ? { name: { contains: search, mode: "insensitive" as const } } : {}),
         };
         const page = Math.max(1, Math.floor(pageRequest.page) || 1);
         const pageSize = Math.max(1, Math.floor(pageRequest.pageSize) || 10);
 
-        const [rows, total] = await Promise.all([
+        const [rows, total, unfilteredTotal] = await Promise.all([
             this.db.balance.findMany({ where, include, orderBy, skip: (page - 1) * pageSize, take: pageSize }),
             this.db.balance.count({ where }),
+            this.db.balance.count({ where: unfiltered }),
         ]);
 
         return {
             data: await this.hydrate(rows),
             total,
+            unfilteredTotal,
             pageIndex: page - 1,
             pageSize,
             pageCount: Math.ceil(total / pageSize),

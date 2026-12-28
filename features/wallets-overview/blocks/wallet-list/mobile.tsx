@@ -22,7 +22,7 @@ export function WalletListMobile({ list }: { list: WalletListMobileSlice }) {
 
       <div className="flex items-center justify-between gap-2 px-4">
         <div className="text-sm text-muted-foreground tabular-nums">
-          {items.length} de {list.total}
+          {items.length} de {list.unfilteredTotal}
         </div>
       </div>
 

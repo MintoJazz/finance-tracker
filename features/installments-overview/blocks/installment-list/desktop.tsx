@@ -26,7 +26,7 @@ export function InstallmentListDesktop({ list }: { list: InstallmentListDesktopS
             <FilterBadgesCarousel
                 items={filterContext.activeFilterBadges}
                 onClearAll={filterContext.clearFilters}
-                count={{ shown: data.data.length, total: data.total }}
+                count={{ shown: data.data.length, total: data.unfilteredTotal }}
             />
 
             <InstallmentTable

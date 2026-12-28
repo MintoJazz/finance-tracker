@@ -55,6 +55,13 @@ describe("WalletStatementPrismaQueries", () => {
         assert.deepEqual([page.total, page.pageIndex, page.pageCount], [ALL.length, 1, 3]);
     });
 
+    it("o total sem filtro ignora a busca e acompanha a inclusão de estornos", async () => {
+        const filtered = await list({ q: "RATEADA" });
+        assert.deepEqual([filtered.total, filtered.unfilteredTotal], [1, ALL.length]);
+        const reversed = await list({ includeReversed: true });
+        assert.equal(reversed.unfilteredTotal, reversed.total);
+    });
+
     it("filtra por texto, período e direção", async () => {
         assert.deepEqual(await titles({ q: "RATEADA" }), [e.split.description]);
         assert.deepEqual(await titles({ from: "2026-03-03", to: "2026-03-04" }), [

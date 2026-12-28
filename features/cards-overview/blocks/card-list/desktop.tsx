@@ -22,7 +22,7 @@ export function CardListDesktop({ list }: { list: CardListDesktopSlice }) {
       />
 
       <p className="text-xs text-muted-foreground">
-        Mostrando {data.data.length} de {data.total} cartões
+        Mostrando {data.data.length} de {data.unfilteredTotal} cartões
       </p>
     </>
   );

@@ -22,7 +22,7 @@ export function CardListMobile({ list }: { list: CardListMobileSlice }) {
 
       <div className="flex items-center justify-between gap-2 px-4">
         <span className="text-xs text-muted-foreground tabular-nums">
-          {items.length} de {list.total}
+          {items.length} de {list.unfilteredTotal}
         </span>
       </div>
 

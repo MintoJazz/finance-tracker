@@ -35,7 +35,7 @@ export function useAgreementsPlanner({ planner, totals, recurrences }: Agreement
         board: {
             cycles: {
                 items: planner.cycles,
-                total: planner.total,
+                unfilteredTotal: planner.unfilteredTotal,
                 isLoading: isPending,
                 hasFilters: hasAny,
                 onClearFilters: clear,

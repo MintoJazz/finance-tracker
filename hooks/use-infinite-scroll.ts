@@ -17,6 +17,7 @@ export interface UseInfiniteScrollReturn<T> {
     pageIndex: number;
     pageCount: number;
     total: number;
+    unfilteredTotal: number;
     hasMore: boolean;
     isLoadingMore: boolean;
     loadMore: () => Promise<void>;
@@ -34,6 +35,7 @@ export function useInfiniteScroll<T>({
     const [pageIndex, setPageIndex] = useState<number>(data.pageIndex);
     const [pageCount, setPageCount] = useState<number>(data.pageCount);
     const [total, setTotal] = useState<number>(data.total);
+    const [unfilteredTotal, setUnfilteredTotal] = useState<number>(data.unfilteredTotal);
     const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
 
     const hasMore = pageIndex < pageCount - 1 && items.length < total;
@@ -46,6 +48,7 @@ export function useInfiniteScroll<T>({
         setPageIndex(data.pageIndex);
         setPageCount(data.pageCount);
         setTotal(data.total);
+        setUnfilteredTotal(data.unfilteredTotal);
     }, [data]);
 
     const loadMore = useCallback(async () => {
@@ -65,6 +68,7 @@ export function useInfiniteScroll<T>({
                 setPageIndex(result.pageIndex);
                 setPageCount(result.pageCount);
                 setTotal(result.total);
+                setUnfilteredTotal(result.unfilteredTotal);
             }
         } catch (error) {
             console.error("Falha ao carregar mais itens:", error);
@@ -111,6 +115,7 @@ export function useInfiniteScroll<T>({
         pageIndex,
         pageCount,
         total,
+        unfilteredTotal,
         hasMore,
         isLoadingMore,
         loadMore,

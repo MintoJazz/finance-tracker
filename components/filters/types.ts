@@ -3,7 +3,7 @@ import type { FiltersControl } from "@/types/url-filters.types"
 
 export interface FilterBarProps extends FiltersControl {
   searchPlaceholder?: string
-  /** Itens que passam nos filtros e total sem eles, ao lado das etiquetas (mobile). */
+  /** Itens na tela e total sem busca nem filtros, ao lado das etiquetas (mobile). */
   count?: FilterBadgesCount
   className?: string
 }

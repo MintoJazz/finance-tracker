@@ -18,7 +18,7 @@ export interface CardListDesktopSlice extends CardListBaseSlice {
 
 export interface CardListMobileSlice extends CardListBaseSlice {
   items: CardSummary[];
-  total: number;
+  unfilteredTotal: number;
   hasMore: boolean;
   isLoadingMore: boolean;
   sentinelRef: (node: HTMLDivElement | null) => void;
