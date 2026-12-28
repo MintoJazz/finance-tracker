@@ -1,6 +1,6 @@
 # Planner de acordos (`agreements-planner`)
 
-> **Situação:** rascunho de 27/12/2026, aguardando aprovação da seção "Em aberto". É a entrada da etapa de contrato (`.agents/workflows/define-screen-contract.md`).
+> **Situação:** rascunho de 28/12/2026, aguardando aprovação da seção "Em aberto". É a entrada da etapa de contrato (`.agents/workflows/define-screen-contract.md`).
 > **Protótipo:** [Planner de acordos](https://claude.ai/artifact/MSBbsjwKVRxUPrU7xSWuG5), desktop e mobile. Onde o protótipo e este arquivo divergirem, vale este arquivo.
 > **Regras:** `DEC-033`, `DIR-DOM-013`, `DIR-DOM-018`, `DIR-DOM-037` e `DIR-DOM-042`, na versão da branch local `claude/project-thread-3vdubo` (ainda sem merge).
 
@@ -81,17 +81,18 @@ Os itens marcados com **(A1)**, **(A2)** etc. dependem de uma resposta em "Em ab
 7. Não há coluna de acordo: o título do ciclo é a descrição do acordo e o subtítulo é a categoria.
 8. Título e subtítulo são definidos pelo backend. O frontend não recebe escopo nem parâmetro para isso.
 9. O pagamento de ciclos vem depois do planner.
+10. Nos perfis de recorrência e de parcelamento, a situação também perde a etiqueta e o valor ganha cor, como no planner (28/12/2026, antiga A5).
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
 Foram apresentadas ao dono, que seguiu adiante sem comentar. Valem até ele dizer o contrário.
 
-10. O planner anda por mês, e o mês atual puxa as pendências de meses anteriores.
-11. "Não registrada" fica fora dos totais, com o valor esperado como referência.
-12. A pausa vale pelos **vencimentos** que caem nela, e não pelo início do ciclo.
-13. As desativadas ficam em um grupo próprio, no fim da lista.
-14. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
-15. O ícone da linha é o do acordo, e não o da situação.
+11. O planner anda por mês, e o mês atual puxa as pendências de meses anteriores.
+12. "Não registrada" fica fora dos totais, com o valor esperado como referência.
+13. A pausa vale pelos **vencimentos** que caem nela, e não pelo início do ciclo.
+14. As desativadas ficam em um grupo próprio, no fim da lista.
+15. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
+16. O ícone da linha é o do acordo, e não o da situação.
 
 ## Em aberto
 
@@ -99,13 +100,41 @@ Cada item muda o contrato ou uma tela que já existe.
 
 | # | Pergunta | Recomendação | O que muda |
 | --- | --- | --- | --- |
-| A1 | Os pontuais têm domínio próprio, separado de recorrências? | Sim. As consultas de `domain/recurrences` excluem os pontuais, e quase tudo lá supõe repetição. | Onde moram o cadastro e a edição do pontual. |
+| A1 | Os pontuais têm domínio próprio, separado de recorrências? | Sim, só com o que é da entidade. O pontual é um acordo, e a parte de acordo continua em `domain/agreements`. Ver "Pontual e acordo". | Onde moram o cadastro e a edição do pontual. |
 | A2 | O pontual já nasce lançado como dívida ou direito? | Sim, com duas correções no protótipo: **pedir a categoria** no cadastro e **permitir cancelar**. Sem a categoria não há como lançar. Sem o cancelamento, um plano que não aconteceu ficaria atrasado para sempre, porque "Não houve cobrança" só vale para ciclo sem registro. | Formulário do pontual e uma ação nova. |
 | A3 | A fatura de cartão entra como uma linha, com as parcelas dentro? | Sim. O que se paga é a fatura. | Tipos de acordo, totais e filtro. |
 | A4 | O "Desativar" do perfil da recorrência também abre o período da pausa? | Sim, para funcionar igual nos dois lugares. | Perfil: hoje a ação é direta, e a `DIR-UX-001` a cita como exemplo de alternância sem formulário. |
-| A5 | A situação sem etiqueta e o valor colorido valem também nos perfis? | Sim, no componente. Manter os perfis como estão exigiria um parâmetro por tela. | Perfis de recorrência e de parcelamento no desktop. |
 | A6 | O número da parcela sai da linha? | Sim no desktop. No mobile, continua na linha e na gaveta, como está no protótipo. | O dado vem no contrato nos dois casos. |
 | A7 | "Ainda vou pagar" pede o valor? | Sim, já preenchido com o esperado. A própria `DIR-DOM-042` diz que o valor pode ter mudado, e o protótipo lança o esperado sem perguntar. | Uma etapa a mais nessa ação. |
+
+### Pontual e acordo
+
+O dono perguntou (28/12/2026) se o pontual não é um acordo e quanto de recorrências e parcelamentos iria para acordos. Leitura do código na mesma data, sem alterá-lo:
+
+**É um acordo, como a recorrência, o parcelamento e o cartão.** `domain/agreements` guarda o contrato que os quatro usam e não sabe quem o usa. Ele não importa outro domínio (`DEC-025`), então não pode guardar categoria nem a situação de cada tipo.
+
+| Parte | Onde está | O que fazer |
+| --- | --- | --- |
+| Criar o contrato, valor vigente, prazos com data de vigência, reajuste, regra de baixa | `agreements` | Nada. Já aceita frequência única. |
+| Montagem do contrato da recorrência (`buildAgreementCreate`) | `recurrences`, repetindo `buildNewAgreement` | Trocar pela de `agreements`. Cartão e parcelamento já a usam. |
+| A pagar ou a receber → tipo da conta (`toBalanceType`) | `recurrences` | Vai para `agreements`: recorrência e pontual usam igual. |
+| Validação de dia e mês por frequência | `agreements` e, repetida, no formulário de `recurrences` | Pode ficar uma só, em `agreements`. Não é necessária para o pontual. |
+| Ciclo de conta a pagar ou a receber → linha da lista (`toRecurrenceCycleItem`) | `recurrences` | Vai para `cycles`, porque o pontual usa igual. |
+| Subcategoria do acordo | repetida nos mappers de `recurrences` e `installments` | Vai para `categories`. |
+| Contas em atraso | `movements` | Nada. Já inclui os pontuais. |
+| Próximo vencimento, ativa ou desativada, frequência | `recurrences` | Fica: só existe com repetição. |
+| Divisão em parcelas, cartão, fatura, progresso, consolidação | `installments` | Fica. |
+
+**No domínio do pontual ficam:** cadastro, edição, cancelamento, leitura e situação. Se a A2 for "sim", também o lançamento que nasce com ele, como o parcelamento já faz com as parcelas.
+
+**Alternativa descartada:** pôr o pontual dentro de `agreements`. O domínio base passaria a conhecer categoria e um dos seus usuários, contra a `DEC-025`.
+
+**Ao criar o pontual, ajustar também:**
+
+- o vínculo de conta a pagar ou a receber no extrato (`domain/movements/ui/themes/account-link.ts`) sempre abre a página da recorrência, que não encontra pontuais;
+- o ajuste de prazos (`normalizeDeadlines`) recusa frequência única, então mudar a data do pontual precisa de regra própria.
+
+As mudanças da tabela são feitas junto com o domínio do pontual, quando surge o segundo uso, e não antes.
 
 ## Para a etapa de contrato
 
@@ -114,7 +143,7 @@ Cada item muda o contrato ou uma tela que já existe.
 | Pré-condição | Estado em 27/12/2026 |
 | --- | --- |
 | Regras do planner na branch de trabalho | **Falta juntar.** Estão só em `claude/project-thread-3vdubo`. |
-| `CycleListItem` com o que o planner mostra | **Falta.** Não tem subtítulo, acordo nem direção. É contrato comum: muda antes, em trabalho próprio, junto com os perfis e a escolha de fatura nas operações. Depende da A5. |
+| `CycleListItem` com o que o planner mostra | **Falta.** Não tem subtítulo, acordo nem direção. É contrato comum: muda antes, em trabalho próprio, junto com os perfis e a escolha de fatura nas operações. A5 já respondida: vale para o planner e para os perfis. |
 | Regra que permita o subtítulo pronto | **Falta ajustar.** O comentário do `CycleListItem` diz que ele não carrega subtítulo pronto. A decisão 8 prevalece, e o texto precisa acompanhar. A `DIR-ARQ-013` já manda o rótulo vir do contexto, no backend. |
 | Situação "Dispensada" | **Falta no código.** Existe só na regra. |
 | Domínio dos pontuais | **Falta.** Depende da A1 e da A2, e é o ciclo de entidade nova. |
