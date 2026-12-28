@@ -38,7 +38,7 @@ Regras completas em `.agents/rules/architecture.md` (`DIR-ARQ-017` a `022` e `02
 - `DIR-DB-011` (`database/lifecycle.md`): Use soft delete (`removedAt`) em `Balance`; nunca exclua fisicamente conta com histórico nem aceite novos `Movements` em conta removida.
 - `DIR-DB-018` (`database/lifecycle.md`): Nunca sobrescreva `CycleRule` histórica; crie nova regra com `effectiveFrom` ao alterar vencimento ou fechamento.
 - `DIR-DB-023` (`database/semantics.md`): Armazene `Movement.amount` como inteiro assinado em centavos (`+`/`-`); nunca use ponto flutuante.
-- `DIR-DB-024` (`database/integrity.md`): Para toda `Entry` com `type != ADJUSTMENT`, exija `n >= 2` `Movements` com soma algébrica exatamente igual a `0`.
+- `DIR-DB-024` (`database/integrity.md`): Para toda `Entry` com `type != ADJUSTMENT`, exija `n >= 2` `Movements` com soma algébrica exatamente igual a `0` (exceção: `REVERSAL` de `ADJUSTMENT`, que espelha o único `Movement` da original).
 - `DIR-DB-025` (`database/semantics.md`): Apure saldos exclusivamente via `SUM(Movement.amount)` no ledger; nunca altere saldo fora do razão nem use `Movement.direction` (legado) como fonte da verdade.
 - `DIR-DB-029` (`database/lifecycle.md`): Mantenha o razão append-only: estorne apenas via nova `Entry` `REVERSAL` (`reversesEntryId` único) com `Movements` de sinal invertido, nunca editando ou deletando a original.
 

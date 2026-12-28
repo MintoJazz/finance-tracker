@@ -19,14 +19,14 @@ Ciclos, obrigações, faturas e status calculados a partir de outros registros.
 ## [DIR-DB-019] Valor esperado do ciclo via somatório positivo de `AgreementAmountEntry`
 
 - **Escopo:** `AgreementAmountEntry`, `Agreement`, `BalanceType`
-- **Invariante:** `AgreementAmountEntry.amount` é registrado sempre como valor absoluto positivo em centavos (com semântica de débito/crédito herdada do `BalanceType` associado), e o valor esperado de um ciclo é o somatório de `AgreementAmountEntry.amount` das entradas com `effectiveAt <= data de referência do ciclo`. Na agregação, o esperado só substitui `total_amount`/`remaining_amount` de um ciclo sem movimentos enquanto `due_date >= hoje`; ciclo vencido sem movimentos tem os dois em zero e status `UNRECORDED`, e as listas de ciclos de um compromisso o omitem (`includeUnrecorded: false`).
+- **Invariante:** `AgreementAmountEntry.amount` é registrado sempre como valor absoluto positivo em centavos (com semântica de débito/crédito herdada do `BalanceType` associado), e o valor esperado de um ciclo é o somatório de `AgreementAmountEntry.amount` das entradas com `effectiveAt <= data de referência do ciclo`. Na agregação, o esperado só substitui `total_amount`/`remaining_amount` de um ciclo sem movimentos enquanto `due_date >= hoje`; ciclo vencido sem movimentos tem os dois em zero e status `UNRECORDED`, e as listas de ciclos do perfil de um compromisso o omitem (`includeUnrecorded: false`).
 - **Gatilho (WHEN):** Ao inserir `AgreementAmountEntry` ou calcular o valor esperado de um ciclo de `Agreement`.
 - **Ação obrigatória (THEN):** Gravar `amount` como magnitude positiva em centavos e somar todos os registros do `agreementId` até a data de referência do ciclo.
-- **Antipadrão (NEVER):** Gravar sinal de débito/crédito em `AgreementAmountEntry.amount` ou considerar apenas a última entrada ignorando o somatório acumulado até a data do ciclo; usar o esperado como valor de ciclo vencido sem movimentos.
+- **Antipadrão (NEVER):** Gravar sinal de débito/crédito em `AgreementAmountEntry.amount` ou considerar apenas a última entrada ignorando o somatório acumulado até a data do ciclo; usar o esperado como valor de ciclo vencido sem movimentos (o planner o recebe em campo separado, nunca em `total_amount` ou `remaining_amount`).
 - **Verificação:** check:db + teste — `DIR-DB-019/amount-entry-positive`; soma por data em `domain/agreements/core/agreement-ledger.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Bloco 4, Pergunta 10, Alinhamento arquitetural (item 4)
-- **Implementa:** `DIR-DOM-018`
+- **Implementa:** `DIR-DOM-018`, `DIR-DOM-042`
 
 ## [DIR-DB-040] Obrigação como estado derivado para `PAYABLE`, `RECEIVABLE` e `INSTALLMENT`
 
@@ -72,6 +72,8 @@ Ciclos, obrigações, faturas e status calculados a partir de outros registros.
   - `TRANSFERRED`: quando a baixa ocorre por transferência da obrigação para outra conta ou cobrança (`transferred`, via `TRANSFER` de `INSTALLMENT` para `CREDIT` conforme `DIR-DB-022`/`DIR-DB-026`, ou via `CLAIM_OPENING`), satisfazendo `transferred_amount > 0 AND remaining_amount = 0 AND paid_amount < total_amount`, enquanto a dívida estiver em aberto no destino;
   - `OVERDUE`: além do caso próprio (restante > 0 e vencido), quando o ciclo é `TRANSFERRED` e algum ciclo de destino está `OVERDUE`.
     O ciclo de destino é a janela da conta que recebeu a perna da mesma `Entry`, no mesmo `contextId`, pela competência. Destino sem janela resolvida (sem `Agreement`, ou em outro contexto) mantém `TRANSFERRED`. `paid_amount` e `transferred_amount` nunca mudam por causa do destino.
+  - `WAIVED` _(pendente de implementação)_: em conta `PAYABLE` ou `RECEIVABLE`, quando há movimentos ativos no ciclo e todos são de `ADJUSTMENT` com `amount = 0`. É avaliado logo depois de `UNRECORDED`. Total zero por compensação (`ACCRUAL` mais `ADJUSTMENT` negativo) não é `WAIVED`.
+
     Para os demais status do ciclo (`PROJECTED`, `OVERDUE`, `PARTIAL`, `PENDING`, `OPEN`, `SETTLED`, `UNRECORDED`) e sua ordem de precedência, ver `domain/cycles/infra/repositories/cycle-status-sql.registry.ts`.
 - **Gatilho (WHEN):** Ao derivar o status de um ciclo nas queries, views ou camada de serviço.
 - **Ação obrigatória (THEN):** Distinguir baixas em `paid` (`PAID`) de baixas em `transferred` (`TRANSFERRED`), usando a classificação da `DIR-DB-045`, as condições canônicas de `domain/cycles/infra/repositories/cycle-status-sql.registry.ts` e, para o ciclo transferido, `CycleTransferStatusPolicy` (aplicada por `CycleAggregationPrismaFetcher`).
@@ -79,7 +81,7 @@ Ciclos, obrigações, faturas e status calculados a partir de outros registros.
 - **Verificação:** teste — `domain/cycles/infra/repositories/cycle-prisma.queries.integration.spec.ts`, `domain/cycles/core/cycle-transfer-status.policy.spec.ts`. Estado: parcial (mapa em `.agents/rules/verification.md`).
 - **Status:** pendente de confirmação
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`), `db.md` (Fora do escopo — Bloco 5)
-- **Implementa:** `DIR-DOM-037` (correspondência: Projetado=`PROJECTED`, Pago=`PAID`, Transferido=`TRANSFERRED`, Atrasado=`OVERDUE`, Parcial=`PARTIAL`, Pendente=`PENDING`, Aberto=`OPEN`, Quitado=`SETTLED`, Não registrado=`UNRECORDED`)
+- **Implementa:** `DIR-DOM-037` (correspondência: Projetado=`PROJECTED`, Pago=`PAID`, Transferido=`TRANSFERRED`, Atrasado=`OVERDUE`, Parcial=`PARTIAL`, Pendente=`PENDING`, Aberto=`OPEN`, Quitado=`SETTLED`, Não registrado=`UNRECORDED`, Dispensado=`WAIVED`), `DIR-DOM-042`
 
 ## [DIR-DB-047] Equalização orçamentária via navegação recursiva em `Balance.parentId` no `CLAIM_RECEIPT`
 

@@ -149,13 +149,13 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-013] Término planejado × interrupção
 
 - **Conceitos:** contrato, ciclo
-- **Invariante:** O término planejado é a data em que o contrato acaba; interromper (pausar ou encerrar antes) só impede ciclos novos e não altera o histórico.
+- **Invariante:** O término planejado é a data em que o contrato acaba; interromper (pausar ou encerrar antes) só impede ciclos novos e não altera o histórico. Toda pausa tem **período**: o dia em que começou e, quando o contrato é reativado, o dia em que terminou. Ciclo que começa dentro de uma pausa não é cobrado nem esperado, mesmo depois da reativação; ciclo que já tinha começado antes da pausa continua valendo.
 - **Gatilho (WHEN):** Ao definir prazo, pausar ou encerrar antecipadamente um contrato.
-- **Ação obrigatória (THEN):** Usar término planejado para o fim previsto e interrupção para parada antecipada.
-- **Antipadrão (NEVER):** Apagar ou reescrever ciclos passados ao interromper; confundir pausa com término.
+- **Ação obrigatória (THEN):** Usar término planejado para o fim previsto e interrupção para parada antecipada. Registrar o dia ao pausar e ao reativar.
+- **Antipadrão (NEVER):** Apagar ou reescrever ciclos passados ao interromper; confundir pausa com término; tratar como esquecido um ciclo que começou durante uma pausa.
 - **Implementada por:** `DIR-DB-013`
 - **Status:** confirmada
-- **Origem:** `DIR-DB-013` (Pergunta 4)
+- **Origem:** `DIR-DB-013` (Pergunta 4); período da pausa decidido em 27/12/2026 (`DEC-033`)
 
 ### [DIR-DOM-014] Frequência, intervalo e compromisso pontual
 
@@ -204,13 +204,13 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-018] Valor esperado do ciclo e reajustes
 
 - **Conceitos:** contrato, ciclo, reajuste
-- **Invariante:** O valor esperado de um ciclo é a soma dos valores e reajustes do contrato que já vigoravam na data do ciclo. Um reajuste vale a partir da sua data; ciclos anteriores mantêm o valor antigo. O esperado é **projeção**: só ocupa o lugar dos valores de um ciclo sem lançamentos enquanto o vencimento dele não passou (ciclo futuro, em curso ou fechado aguardando pagamento). Não existe projeção no passado: ciclo vencido mostra só o que foi registrado (`DIR-DOM-036`), e a lista de ciclos de um compromisso não mostra ciclo vencido em que nada foi registrado.
+- **Invariante:** O valor esperado de um ciclo é a soma dos valores e reajustes do contrato que já vigoravam na data do ciclo. Um reajuste vale a partir da sua data; ciclos anteriores mantêm o valor antigo. O esperado é **projeção**: só ocupa o lugar dos valores de um ciclo sem lançamentos enquanto o vencimento dele não passou (ciclo futuro, em curso ou fechado aguardando pagamento). Não existe projeção no passado: ciclo vencido mostra só o que foi registrado (`DIR-DOM-036`), e a lista de ciclos no perfil de um compromisso não mostra ciclo vencido em que nada foi registrado. **Exceção:** no planner, esse ciclo pode ser um esquecimento e aparece como pendência a confirmar, com o valor esperado apenas como referência (`DIR-DOM-042`).
 - **Gatilho (WHEN):** Ao reajustar um contrato ou exibir o valor esperado de um ciclo.
 - **Ação obrigatória (THEN):** Calcular o esperado acumulando os reajustes vigentes até a data do ciclo.
-- **Antipadrão (NEVER):** Usar só o último valor, ou aplicar reajuste retroativamente; projetar o esperado num ciclo vencido (o que transformaria em dívida atrasada um mês em que nada foi registrado, ex.: contrato cadastrado com início retroativo).
+- **Antipadrão (NEVER):** Usar só o último valor, ou aplicar reajuste retroativamente; somar a dívidas ou totais o esperado de um ciclo vencido (o que transformaria em dívida atrasada um mês em que nada foi registrado, ex.: contrato cadastrado com início retroativo).
 - **Implementada por:** `DIR-DB-019`
 - **Status:** confirmada
-- **Origem:** `DIR-DB-019` (Bloco 4, Pergunta 10)
+- **Origem:** `DIR-DB-019` (Bloco 4, Pergunta 10); exceção do planner decidida em 27/12/2026 (`DEC-033`)
 
 ### [DIR-DOM-019] Fatura é calculada, não é um registro
 
@@ -229,7 +229,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Invariante:** Parcelas e ocorrências não são registros próprios: a situação de cada ciclo de um compromisso é calculada pelos lançamentos cuja competência cai na janela do ciclo. Todo compromisso tem um contrato. O contrato define *quando* (vigência, fechamento, vencimento); o valor realizado vem dos lançamentos e o valor esperado vem dos reajustes (`DIR-DOM-018`).
 - **Gatilho (WHEN):** Ao exibir parcelas, ocorrências ou o estado de um compromisso.
 - **Ação obrigatória (THEN):** Derivar a situação dos lançamentos e do contrato (`DIR-DOM-036`, `DIR-DOM-037`).
-- **Antipadrão (NEVER):** Tratar parcela/ocorrência como algo que se marca manualmente; compromisso sem contrato.
+- **Antipadrão (NEVER):** Tratar parcela/ocorrência como algo que se marca manualmente (dispensar um ciclo também é um lançamento, `DIR-DOM-042`); compromisso sem contrato.
 - **Implementada por:** `DIR-DB-040`
 - **Status:** confirmada
 - **Origem:** `DIR-DB-040`, Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
@@ -318,13 +318,13 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-028] Ajuste de saldo
 
 - **Conceitos:** ajuste de saldo, conta
-- **Invariante:** Ajustar o saldo é acertar uma conta ao valor real conferido: registra só a diferença, na própria conta, sem contrapartida em categoria ou outra conta.
+- **Invariante:** Ajustar o saldo é acertar uma conta ao valor real conferido: registra só a diferença, na própria conta, sem contrapartida em categoria ou outra conta. O ajuste de **valor zero** tem um único significado: dispensar um ciclo de uma conta a pagar ou a receber (`DIR-DOM-042`). Conferir um saldo que já está certo não registra nada.
 - **Gatilho (WHEN):** Ao conciliar o saldo de uma conta com o real.
 - **Ação obrigatória (THEN):** Registrar apenas a diferença na conta ajustada.
-- **Antipadrão (NEVER):** Criar categoria ou conta fictícia para "fechar" o ajuste.
+- **Antipadrão (NEVER):** Criar categoria ou conta fictícia para "fechar" o ajuste; registrar ajuste de valor zero com outro significado.
 - **Implementada por:** `DIR-DB-028`
 - **Status:** confirmada
-- **Origem:** `DIR-DB-028` (Pergunta 13)
+- **Origem:** `DIR-DB-028` (Pergunta 13); valor zero decidido em 27/12/2026 (`DEC-033`)
 
 ## Cobranças e rateios
 
@@ -434,22 +434,23 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Conceitos:** ciclo, vencimento
 - **Invariante:** A situação é calculada e avaliada nesta ordem (a primeira que se aplica vence):
   1. **Projetado:** ciclo começa no futuro e nada foi registrado.
-  2. **Não registrado:** o vencimento passou e nada foi registrado no ciclo. Não é dívida: o passado não é projetado (`DIR-DOM-018`). Por isso não aparece na lista de ciclos de um compromisso; só existe ao abrir um ciclo específico (ex.: navegar até uma fatura passada sem compras) ou ao filtrar por ele.
-  3. **Pago:** pago ≥ total (com total > 0), ou a dívida transferida foi toda quitada no destino.
-  4. **Transferido:** algo foi transferido, restante zero, pago < total e a dívida segue em aberto no destino.
-  5. **Atrasado:** há restante e o vencimento passou (só acontece com algo registrado no ciclo), ou a dívida transferida venceu em aberto no destino.
-  6. **Parcial:** algo pago, menos que o total, vencimento ainda não passou.
-  7. **Pendente:** nada pago, há restante, vencimento não passou, e a janela já fechou ou já há valor reconhecido.
-  8. **Aberto:** demais casos (janela em curso, vencimento futuro).
+  2. **Não registrado:** o vencimento passou e nada foi registrado no ciclo. Não é dívida: o passado não é projetado (`DIR-DOM-018`). Por isso não aparece na lista de ciclos do perfil de um compromisso; existe ao abrir um ciclo específico (ex.: navegar até uma fatura passada sem compras), ao filtrar por ele ou como pendência a confirmar no planner (`DIR-DOM-042`).
+  3. **Dispensado:** ciclo de conta a pagar ou a receber em que tudo o que está registrado são ajustes de valor zero: a pessoa confirmou que não houve cobrança (`DIR-DOM-042`). Não é dívida e aparece no perfil do compromisso.
+  4. **Pago:** pago ≥ total (com total > 0), ou a dívida transferida foi toda quitada no destino.
+  5. **Transferido:** algo foi transferido, restante zero, pago < total e a dívida segue em aberto no destino.
+  6. **Atrasado:** há restante e o vencimento passou (só acontece com algo registrado no ciclo), ou a dívida transferida venceu em aberto no destino.
+  7. **Parcial:** algo pago, menos que o total, vencimento ainda não passou.
+  8. **Pendente:** nada pago, há restante, vencimento não passou, e a janela já fechou ou já há valor reconhecido.
+  9. **Aberto:** demais casos (janela em curso, vencimento futuro).
   Variação usada em filtros/assistentes: **Quitado** (= Pago).
 
   **Transferir uma dívida não a paga.** A situação de um ciclo transferido acompanha o ciclo da conta de destino em que a dívida caiu: Pago quando esse ciclo é quitado por inteiro, Atrasado quando ele vence em aberto, Transferido nos demais casos. Com mais de um destino, um destino atrasado basta para Atrasado, e Pago exige todos quitados. Só a situação acompanha o destino: os valores do ciclo não mudam, e o transferido continua não contando como pago (`DIR-DOM-036`). A parcela no cartão é um caso desta regra (`DIR-DOM-022`).
 - **Gatilho (WHEN):** Ao exibir ou filtrar ciclos por situação.
 - **Ação obrigatória (THEN):** Usar exatamente essas situações e essa precedência.
-- **Antipadrão (NEVER):** Mostrar como Pago um ciclo cuja dívida transferida ainda não foi quitada no destino; mostrar como Atrasado um ciclo vencido em que nada foi registrado; criar situação nova na tela sem regra aqui.
+- **Antipadrão (NEVER):** Mostrar como Pago um ciclo cuja dívida transferida ainda não foi quitada no destino; mostrar como Atrasado um ciclo vencido em que nada foi registrado; mostrar como Dispensado um ciclo que só zerou porque uma despesa foi compensada por um ajuste; criar situação nova na tela sem regra aqui.
 - **Implementada por:** `DIR-DB-046`
 - **Status:** pendente de confirmação (extraída do código)
-- **Origem:** `DIR-DB-046`; `domain/cycles/infra/repositories/cycle-status-sql.registry.ts`; "Não registrado" como situação de ciclo vencido sem lançamento decidido em 11/12/2026 (não há projeção no passado); situação do ciclo transferido acompanha o destino, decidido em 12/12/2026
+- **Origem:** `DIR-DB-046`; `domain/cycles/infra/repositories/cycle-status-sql.registry.ts`; "Não registrado" como situação de ciclo vencido sem lançamento decidido em 11/12/2026 (não há projeção no passado); situação do ciclo transferido acompanha o destino, decidido em 12/12/2026; "Dispensado" decidido em 27/12/2026 (`DEC-033`)
 
 ## Escopo e exceções
 
@@ -504,3 +505,17 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Status:** confirmada
 - **Origem:** decisão de 09/12/2026 no piloto do perfil do parcelamento; exceção ao `DIR-DOM-010`
 
+### [DIR-DOM-042] Ciclo vencido sem registro: a confirmar, até a pessoa decidir
+
+- **Conceitos:** ciclo, compromisso, planner, dispensa
+- **Invariante:** Um ciclo vencido em que nada foi registrado (`DIR-DOM-037`, Não registrado) pode ser só um esquecimento. No planner, ele é uma **pendência a confirmar**: aparece com o valor esperado como referência, separado dos totais, até a pessoa escolher uma saída.
+  - **É pendência** quando as três condições valem: o compromisso é conta a pagar ou a receber (fatura de cartão sem compras não é pendência); o vencimento é igual ou posterior ao dia em que o compromisso foi cadastrado; e o ciclo não começou durante uma pausa (`DIR-DOM-013`).
+  - **Meses anteriores:** a visão do mês atual inclui também as pendências a confirmar de meses anteriores.
+  - **Saídas:** *ainda vou pagar* (ou receber) registra a despesa ou a receita naquele ciclo, que passa a Atrasado; *já paguei* (ou recebi) registra a despesa ou a receita e o pagamento juntos, com a data real (`DIR-DOM-024`); *não houve cobrança* dispensa o ciclo.
+  - **Dispensar** é registrar um ajuste de valor zero na competência do ciclo (`DIR-DOM-028`). Vale só para aquele ciclo. Lançar depois uma despesa ou um pagamento no ciclo faz a situação voltar a ser calculada por eles; estornar a dispensa devolve o ciclo a Não registrado.
+- **Gatilho (WHEN):** Ao listar ciclos no planner ou ao resolver um ciclo vencido sem registro.
+- **Ação obrigatória (THEN):** Mostrar a pendência fora dos totais e oferecer as três saídas.
+- **Antipadrão (NEVER):** Registrar a despesa automaticamente no vencimento (o valor pode ter mudado ou a cobrança não ter existido); mostrar a pendência no perfil do compromisso; registrar só o pagamento em *já paguei*, o que faria um valor parcial aparecer como Pago; tratar "a confirmar" como uma situação nova, porque a situação continua sendo Não registrado.
+- **Implementada por:** `DIR-DB-019`, `DIR-DB-028`, `DIR-DB-046`
+- **Status:** confirmada (ainda não implementada)
+- **Origem:** decisão de 27/12/2026 na definição do planner (`DEC-033`)

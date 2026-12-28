@@ -31,9 +31,9 @@ Significado de tipos, valores e campos, incluindo a semântica do motor de ciclo
 ## [DIR-DB-013] Distinção entre `Agreement.endsAt` e `Agreement.isActive`
 
 - **Escopo:** `Agreement`
-- **Invariante:** `endsAt` define a data de término planejado do contrato, enquanto `isActive = false` pausa ou encerra antecipadamente a geração de novos ciclos sem alterar o histórico.
+- **Invariante:** `endsAt` define a data de término planejado do contrato, enquanto `isActive = false` pausa ou encerra antecipadamente a geração de novos ciclos sem alterar o histórico. A pausa registra o período (início e, na reativação, fim), e ciclo cujo início cai num período de pausa não é projetado nem listado como pendência. _(Pendente: hoje só existe `isActive`, sem data, e a geração de janelas não o consulta; a forma de guardar o período será definida antes do planner.)_
 - **Gatilho (WHEN):** Ao configurar prazo de um `Agreement` ou pausar/encerrar antecipadamente sua recorrência.
-- **Ação obrigatória (THEN):** Usar `endsAt` para término planejado e `isActive = false` para interrupção antecipada de novos ciclos.
+- **Ação obrigatória (THEN):** Usar `endsAt` para término planejado e `isActive = false` para interrupção antecipada de novos ciclos; gravar a data ao pausar e ao reativar.
 - **Antipadrão (NEVER):** Sobrescrever ou apagar histórico passado ao definir `isActive = false`, ou confundir término planejado com pausa manual.
 - **Verificação:** revisão — Semântica de `endsAt` × `isActive`. Estado: revisão (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
