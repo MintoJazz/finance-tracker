@@ -142,24 +142,30 @@ Seria o primeiro passo da idealização e design, e se repete a cada ideia nova.
 - O design recebe o briefing junto com documentos prontos e exportáveis sobre os padrões do projeto, em alta abstração: o assunto é design, não código.
 - Requisitos e design estão muito acoplados, porque parte das mecânicas só surge da sincronia entre os dois. Separá-los de fato é o problema em aberto.
 - Mecânica pode surgir da própria tela.
-
-**Proposta em discussão (28/12):** uma etapa no meio, que concentra a iteração.
+- Entre o design e o contrato há uma etapa que sincroniza o levantamento inicial com o design.
 
 ```text
-levantamento inicial → exploração da tela ⟲ → design final → contrato → ...
-                              ↑__ mecânica nova __|
+levantamento inicial → design → sincronização → contrato → ...
+                         ↑____________|
 ```
+
+**Detalhamento proposto pelo agente (28/12, aguarda validação):**
 
 | Etapa | O que faz | Saída |
 | --- | --- | --- |
-| Levantamento inicial | objetivo da tela, o que já existe no projeto, o que ela precisa fazer; curto, sem tentar prever tudo | requisitos iniciais |
-| Exploração da tela | rascunho → lista das mecânicas reveladas, com o que existe e o que exigiriam → decisão do dono → novo rascunho; repete até não surgir mecânica nova | requisitos fechados, cada mecânica decidida |
-| Design final | só a forma, com briefing e documentos de padrões | design para o contrato |
+| Levantamento inicial | objetivo da tela, o que já existe no projeto, o que ela precisa fazer | requisitos iniciais e briefing |
+| Design | cria a tela com o briefing e os documentos de padrões; pode inventar mecânica; não precisa do repositório | design |
+| Sincronização | compara o design com os requisitos e com o que existe no projeto; precisa do repositório | requisitos e design dizendo a mesma coisa |
 
-- **Mecânica** é o que continuaria valendo se o visual mudasse por inteiro. O resto é forma.
-- O rascunho da exploração serve para provocar perguntas e não vale como design final.
-- A exploração precisa do repositório, para comparar cada ideia com o que existe. O design final pode ser feito fora dele.
-- A proposta "conferir o que existe antes de desenhar" se divide entre as duas primeiras etapas: o levantamento (passo 1) e a exploração (passos 2 a 5).
+A sincronização procura três diferenças:
+
+1. **O design tem e o levantamento não previa:** mecânica nova. Mostra o que já existe e o que ela exigiria; o dono decide se entra.
+2. **O levantamento pediu e o design não cobriu:** volta ao design ou sai do escopo.
+3. **Os dois se contradizem:** o dono escolhe qual vale.
+
+- Se a tela precisar mudar, volta ao design e passa de novo pela sincronização. O contrato só começa sem diferenças em aberto.
+- Nada que nasceu no design vira regra do projeto antes da sincronização.
+- Da proposta "conferir o que existe antes de desenhar", o passo 1 fica no levantamento, e a classificação e as decisões passam para a sincronização. Com isso, mecânica nova pode aparecer no design antes de ser decidida, mas não chega ao contrato nem às regras.
 - Os documentos de padrões ainda não existem: a parte visual não tem fonte consolidada (ver "Em aberto").
 
 ## Em aberto
