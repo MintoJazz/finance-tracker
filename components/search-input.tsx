@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { Search, X } from "lucide-react";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { useDebounce } from "@/hooks/use-debounce";
 import { cn } from "@/lib/utils";
+
+const DEBOUNCE_MS = 300;
 
 interface Props {
     value?: string;
@@ -25,23 +26,31 @@ export function SearchInput({
 }: Props) {
     const [search, setSearch] = useState<string>(value ?? "");
     const [prevPropQ, setPrevPropQ] = useState(value);
-    
+    // Buscas enviadas que ainda não voltaram em `value`: na URL, só voltam quando o servidor responde.
+    const [sent, setSent] = useState<string[]>([]);
+
     if (value !== prevPropQ) {
         setPrevPropQ(value);
-        // Quem recebe apara o texto: o espaço ainda sendo digitado não some do campo.
-        if ((value ?? "") !== search.trim()) setSearch(value ?? "");
+        const echo = sent.lastIndexOf(value ?? "");
+        if (echo >= 0) {
+            // Resposta de uma busca que saiu daqui: o campo pode já estar adiante dela.
+            setSent(sent.slice(echo + 1));
+        } else {
+            setSent([]);
+            // Quem recebe apara o texto: o espaço ainda sendo digitado não some do campo.
+            if ((value ?? "") !== search.trim()) setSearch(value ?? "");
+        }
     }
-    const debouncedSearch = useDebounce(search, 300);
 
     useEffect(() => {
-        if (!autoDebounce) return;
-        // Texto em espera já trocado (digitação ou limpeza de fora): não reaplica o antigo.
-        if (debouncedSearch !== search) return;
-        const next = debouncedSearch.trim();
-        if (next !== (value ?? "")) {
+        const next = search.trim();
+        if (!autoDebounce || next === (value ?? "")) return;
+        const timer = setTimeout(() => {
+            setSent((pending) => (pending.at(-1) === next ? pending : [...pending, next]));
             onChange(next || undefined);
-        }
-    }, [debouncedSearch, search, autoDebounce, value, onChange]);
+        }, DEBOUNCE_MS);
+        return () => clearTimeout(timer);
+    }, [search, autoDebounce, value, onChange]);
 
     const handleChange = (val: string) => {
         setSearch(val);
