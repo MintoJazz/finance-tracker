@@ -31,6 +31,7 @@ import { DataTablePagination } from "./pagination"
 import { DataTableViewOptions } from "./view-options"
 import type { DataTableProps } from "./types"
 import { useDataTableColumns } from "./hook"
+import { diffRowSelection } from "./utils"
 
 export function DataTable<TData, TValue, TContext = unknown>({
   columns: userColumns,
@@ -39,7 +40,7 @@ export function DataTable<TData, TValue, TContext = unknown>({
   tableClassName,
   filterColumn,
   filterPlaceholder = "Filtrar...",
-  enableRowSelection = false,
+  rowSelection,
   rowActions,
   actionContext,
   pageSize = 10,
@@ -49,13 +50,11 @@ export function DataTable<TData, TValue, TContext = unknown>({
   pageIndex,
   onPageChange,
   onPageSizeChange,
-  onRowSelectionChange,
   onRowClick,
 }: DataTableProps<TData, TValue, TContext>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
-  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({})
   const [localPagination, setLocalPagination] = React.useState<PaginationState>({
     pageIndex: pageIndex ?? 0,
     pageSize,
@@ -77,6 +76,25 @@ export function DataTable<TData, TValue, TContext = unknown>({
     }
   }
 
+  const canSelect = (item: TData) => rowSelection?.isSelectable?.(item) ?? true
+
+  // A linha é identificada pela posição em `data`, o id padrão da tabela
+  const rowSelectionState: RowSelectionState = {}
+  if (rowSelection) {
+    data.forEach((item, index) => {
+      if (canSelect(item) && rowSelection.isSelected(item)) rowSelectionState[index] = true
+    })
+  }
+
+  const handleRowSelectionChange = (updater: Updater<RowSelectionState>) => {
+    const next = typeof updater === "function" ? updater(rowSelectionState) : updater
+    const { added, removed } = diffRowSelection(rowSelectionState, next)
+    const toItems = (ids: string[]) => ids.map((id) => data[Number(id)])
+
+    if (added.length) rowSelection?.onChange(toItems(added), true)
+    if (removed.length) rowSelection?.onChange(toItems(removed), false)
+  }
+
   // Coluna usada no filtro: a informada ou a primeira com id ou accessorKey
   const activeFilterColumn = React.useMemo(() => {
     if (filterColumn) return filterColumn
@@ -90,7 +108,7 @@ export function DataTable<TData, TValue, TContext = unknown>({
 
   const columns = useDataTableColumns<TData, TValue, TContext>({
     columns: userColumns,
-    enableRowSelection,
+    enableRowSelection: Boolean(rowSelection),
     rowActions,
     actionContext,
   })
@@ -106,24 +124,20 @@ export function DataTable<TData, TValue, TContext = unknown>({
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: handleRowSelectionChange,
     onPaginationChange: handlePaginationChange,
-    enableRowSelection,
+    enableRowSelection: rowSelection ? (row) => canSelect(row.original) : false,
+    meta: { getSelectionLabel: rowSelection?.getLabel },
     manualPagination,
     pageCount: manualPagination ? pageCount : undefined,
     state: {
       sorting,
       columnFilters,
       columnVisibility,
-      rowSelection,
+      rowSelection: rowSelectionState,
       pagination: paginationState,
     },
   })
-
-  // Propaga a seleção para o componente pai
-  React.useEffect(() => {
-    onRowSelectionChange?.(table.getFilteredSelectedRowModel().rows)
-  }, [rowSelection]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const filterCol =
     showHeader && activeFilterColumn ? table.getColumn(activeFilterColumn) : undefined
@@ -182,9 +196,17 @@ export function DataTable<TData, TValue, TContext = unknown>({
                   data-state={row.getIsSelected() && "selected"}
                   onClick={(e) => {
                     if (!e.currentTarget.contains(e.target as Node)) return
+                    if (rowSelection) {
+                      if (row.getCanSelect()) row.toggleSelected()
+                      return
+                    }
                     onRowClick?.(row)
                   }}
-                  className={onRowClick ? "cursor-pointer hover:bg-muted/50" : ""}
+                  className={
+                    (rowSelection ? row.getCanSelect() : onRowClick)
+                      ? "cursor-pointer hover:bg-muted/50"
+                      : ""
+                  }
                 >
                   {row.getVisibleCells().map((cell) => {
                     const meta = cell.column.columnDef.meta

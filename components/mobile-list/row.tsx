@@ -15,10 +15,15 @@ export interface MobileListRowProps {
   caption?: React.ReactNode
   /** Barra de 2px na borda inferior, de 0 a 100. Não ocupa altura. */
   progress?: number | null
+  /** Marcada ou não, numa lista em modo de seleção; ausente fora dele. */
   selected?: boolean
   /** Item fora de uso (arquivado, inativo, quitado): a linha perde contraste. */
   dimmed?: boolean
   onSelect?: () => void
+  /** Toque só no avatar. Sem ele, o avatar faz parte do toque da linha. */
+  onSelectMedia?: () => void
+  /** O que o toque no avatar faz, para leitores de tela. */
+  mediaLabel?: string
   className?: string
 }
 
@@ -34,49 +39,40 @@ export function MobileListRow({
   value,
   caption,
   progress,
-  selected = false,
+  selected,
   dimmed = false,
   onSelect,
+  onSelectMedia,
+  mediaLabel,
   className,
 }: MobileListRowProps) {
   const interactive = Boolean(onSelect)
   const width = progress == null ? null : Math.min(100, Math.max(0, progress))
 
-  return (
-    <div
-      role={interactive ? "button" : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      data-selected={selected || undefined}
-      onClick={
-        interactive
-          ? (e) => {
-              if (!e.currentTarget.contains(e.target as Node)) return
-              onSelect?.()
-            }
-          : undefined
+  const interactionProps: React.HTMLAttributes<HTMLDivElement> = interactive
+    ? {
+        role: "button",
+        tabIndex: 0,
+        "aria-pressed": selected,
+        onClick: (e) => {
+          if (!e.currentTarget.contains(e.target as Node)) return
+          onSelect?.()
+        },
+        onKeyDown: (e) => {
+          if (e.target !== e.currentTarget) return
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault()
+            onSelect?.()
+          }
+        },
       }
-      onKeyDown={
-        interactive
-          ? (e) => {
-              if (e.target !== e.currentTarget) return
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault()
-                onSelect?.()
-              }
-            }
-          : undefined
-      }
-      className={cn(
-        "relative flex items-start gap-2.5 border-b border-border px-3 py-2.5 last:border-b-0",
-        "data-selected:bg-muted",
-        interactive &&
-          "cursor-pointer transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none",
-        dimmed && "opacity-70",
-        className
-      )}
-    >
-      {media && <div className="shrink-0">{media}</div>}
+    : {}
+  const interactiveClasses =
+    interactive &&
+    "cursor-pointer transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
 
+  const content = (
+    <>
       <div className="min-w-0 flex-1">
         <div
           className="truncate text-[13px] font-medium text-foreground"
@@ -100,6 +96,45 @@ export function MobileListRow({
             </div>
           )}
         </div>
+      )}
+    </>
+  )
+
+  return (
+    <div
+      data-selected={selected || undefined}
+      {...(onSelectMedia ? {} : interactionProps)}
+      className={cn(
+        "relative flex border-b border-border last:border-b-0",
+        "data-selected:bg-muted",
+        !onSelectMedia && ["items-start gap-2.5 px-3 py-2.5", interactiveClasses],
+        dimmed && "opacity-70",
+        className
+      )}
+    >
+      {onSelectMedia ? (
+        // Dois alvos lado a lado: um botão dentro do outro não chega aos leitores de tela.
+        <>
+          <button
+            type="button"
+            aria-label={mediaLabel}
+            onClick={onSelectMedia}
+            className="flex shrink-0 cursor-pointer items-start py-2.5 pr-2.5 pl-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+          >
+            {media}
+          </button>
+          <div
+            {...interactionProps}
+            className={cn("flex min-w-0 flex-1 items-start gap-2.5 py-2.5 pr-3", interactiveClasses)}
+          >
+            {content}
+          </div>
+        </>
+      ) : (
+        <>
+          {media && <div className="shrink-0">{media}</div>}
+          {content}
+        </>
       )}
 
       {width !== null && (

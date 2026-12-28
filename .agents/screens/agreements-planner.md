@@ -205,7 +205,7 @@ Conferido no schema e no código em 28/12/2026, de novo depois do design final. 
 | Ligar e desligar a recorrência | Existe (`Agreement.isActive`, `set-recurrence-active`). O efeito hoje é só na listagem e no cartão do perfil: a lista de ciclos do perfil continua projetando a desativada | Filtro na leitura do planner |
 | Interruptor de cada recorrência | `RecurrenceSummary.isActive` é calculado: fica falso também na que ainda não começou e na que já terminou, e ligar essas não teria efeito | O contrato leva o valor gravado (40) |
 | Lista de todas as recorrências, sem página | A listagem é paginada | Leitura nova |
-| Escolher ciclos na tabela e na lista (39) | A `DataTable` tem caixas de seleção, sem uso em nenhuma tela, com estado interno e sem barrar linhas. `CycleTable` e `CycleList` não as expõem | Mudança nos componentes comuns |
+| Escolher ciclos na tabela e na lista (39) | Existe: prop `selection` da `CycleTable` e da `CycleList` (`CycleSelection`) | Nada nos componentes; a tela guarda a escolha |
 | Lançamentos de cada ciclo escolhido, por conta e categoria | Não existe. A leitura do ciclo devolve só somas, e o extrato lê uma conta por vez | Leitura nova, só dos ciclos escolhidos |
 | Lançamentos previstos | Não existem como dado. Saem do valor esperado e da categoria do acordo | Cálculo na leitura, sem gravar |
 | Soma das carteiras | `listActiveWallets` traz as ativas com saldo | Só somar |
@@ -240,7 +240,7 @@ Não bloqueia o contrato. Onde não há observação, vale este arquivo.
 | Situação "Dispensada" | **Existe no contrato** (`WAIVED`). O cálculo do banco ainda não a produz. |
 | Cadastro do pontual | **Falta.** Usa `agreements` e a mecânica de lançamento em `movements`. |
 | Navegação por período | Existe (`MacroHorizonInfo`), com intervalo livre. O horizonte de um mês ainda não. |
-| Tabela e lista de ciclos | Existem (`CycleTable`, `CycleList`), sem seleção (39). Não impede o contrato, só a tela da simulação. |
+| Tabela e lista de ciclos | Existem (`CycleTable`, `CycleList`), com seleção opcional (39). |
 
 ### Divisão em features
 
@@ -262,7 +262,7 @@ Não faz parte do contrato, e o contrato não espera por ele. São dois trabalho
    - um padrão definido antes de ser usado, começando só pela listagem do planner.
 
    Do design: busca acima da lista e as pílulas Tipo, Direção e Situação. Das regras: o recurso é global e não conhece o domínio (`DIR-FE-031`), e os filtros ficam no endereço (`DIR-UX-007`). A definir nesse ciclo: o formato da declaração e como ele serve ao mobile, onde o design usa uma gaveta.
-2. **Seleção de ciclos (39).** `CycleTable` e `CycleList` aceitam a seleção como opção. Quem controla é a tela, porque a escolha passa por grupos e períodos diferentes, e algumas linhas não podem ser marcadas (pagas e dispensadas). No mobile, o ícone da linha marca o ciclo (29).
+2. **Seleção de ciclos (39).** `CycleTable` e `CycleList` aceitam a seleção como opção. Quem controla é a tela, porque a escolha passa por grupos e períodos diferentes, e algumas linhas não podem ser marcadas (pagas e dispensadas). No mobile, o ícone da linha marca o ciclo (29). **Feito em 28/12/2026:** prop `selection` (`domain/cycles/ui/types/cycle-selection.ts`). Com `isActive` falso, só o ícone do mobile escolhe, e a tela liga a seleção ao receber o `onChange`.
 
 ### Casos de borda a levar ao checkpoint
 

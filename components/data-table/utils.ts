@@ -1,3 +1,13 @@
+import type { RowSelectionState } from "@tanstack/react-table"
+
+/** Ids que mudaram entre dois estados de seleção. */
+export function diffRowSelection(previous: RowSelectionState, next: RowSelectionState) {
+  return {
+    added: Object.keys(next).filter((id) => next[id] && !previous[id]),
+    removed: Object.keys(previous).filter((id) => previous[id] && !next[id]),
+  }
+}
+
 export type PaginationItemValue = number | "ellipsis"
 
 export function getPaginationItems(

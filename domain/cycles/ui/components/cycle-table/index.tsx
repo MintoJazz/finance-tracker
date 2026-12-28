@@ -6,6 +6,7 @@ import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schem
 import { cn } from "@/lib/utils";
 import { CycleListEmpty } from "../cycle-list/empty";
 import { CycleTableSkeleton } from "../skeletons/cycle-table-skeleton";
+import type { CycleSelection } from "../../types/cycle-selection";
 import { createCycleColumns } from "./columns";
 
 export interface CycleTableProps<TContext = unknown> {
@@ -15,6 +16,8 @@ export interface CycleTableProps<TContext = unknown> {
     rowActions?: DataTableRowAction<CycleListItem, TContext>[];
     actionContext?: TContext;
     onSelectItem?: (item: CycleListItem) => void;
+    /** Ligada (`isActive`), mostra as caixas de seleção e o clique na linha marca, em vez de `onSelectItem`. */
+    selection?: CycleSelection;
     hasFilters?: boolean;
     onClearFilters?: () => void;
     /** Cabeçalho da coluna do título, no vocabulário de quem usa (ex.: "Parcela"). Padrão: "Ciclo". */
@@ -29,6 +32,7 @@ export function CycleTable<TContext = unknown>({
     rowActions,
     actionContext,
     onSelectItem,
+    selection,
     hasFilters = false,
     onClearFilters,
     titleHeader,
@@ -60,6 +64,11 @@ export function CycleTable<TContext = unknown>({
                 columns={columns}
                 rowActions={rowActions}
                 actionContext={actionContext}
+                rowSelection={
+                    selection?.isActive
+                        ? { ...selection, getLabel: (item) => `Selecionar ${item.title}` }
+                        : undefined
+                }
                 showHeader={false}
                 tableClassName="table-fixed min-w-xl"
                 enablePagination={false}

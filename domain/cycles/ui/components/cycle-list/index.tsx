@@ -4,6 +4,7 @@ import React from "react";
 import { MobileList } from "@/components/mobile-list";
 import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
+import type { CycleSelection } from "../../types/cycle-selection";
 import { CycleListRow } from "./item";
 import { CycleListEmpty } from "./empty";
 import { CycleListSkeleton } from "../skeletons/cycle-list-skeleton";
@@ -15,6 +16,8 @@ export interface CycleListProps {
     onClearFilters?: () => void;
     /** Toque na linha. As ações por ciclo são de quem usa a lista. */
     onSelectItem?: (item: CycleListItem) => void;
+    /** Fora da seleção, o toque no ícone escolhe o ciclo; com ela ligada, a linha inteira marca. */
+    selection?: CycleSelection;
     className?: string;
 }
 
@@ -28,6 +31,7 @@ export function CycleList({
     hasFilters = false,
     onClearFilters,
     onSelectItem,
+    selection,
     className,
 }: CycleListProps) {
     if (isLoading && items.length === 0) {
@@ -49,6 +53,7 @@ export function CycleList({
                     key={`${item.agreement?.type}_${item.agreement?.target.id}_${item.from}_${item.to}`}
                     item={item}
                     onSelect={onSelectItem ? () => onSelectItem(item) : undefined}
+                    selection={selection}
                 />
             ))}
         </MobileList>

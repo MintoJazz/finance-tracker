@@ -9,11 +9,26 @@ declare module "@tanstack/react-table" {
     cellClassName?: string
     width?: string | number
   }
+
+  interface TableMeta<TData extends RowData> {
+    getSelectionLabel?: (item: TData) => string
+  }
 }
 
 export type DataTableRowAction<TData, TContext = unknown> = Action<
   { item: TData } & TContext
 >
+
+/** Seleção controlada por quem usa a tabela: a escolha pode passar por mais de uma tabela. */
+export interface DataTableRowSelection<TData> {
+  isSelected: (item: TData) => boolean
+  /** Linhas que podem ser marcadas. Padrão: todas. */
+  isSelectable?: (item: TData) => boolean
+  /** Só as linhas que mudaram: uma, ou várias pela caixa do cabeçalho. */
+  onChange: (items: TData[], selected: boolean) => void
+  /** Texto da caixa de cada linha para leitores de tela. */
+  getLabel?: (item: TData) => string
+}
 
 export interface DataTableProps<TData, TValue, TContext = unknown> {
   columns: ColumnDef<TData, TValue>[]
@@ -23,7 +38,8 @@ export interface DataTableProps<TData, TValue, TContext = unknown> {
   tableClassName?: string
   filterColumn?: string
   filterPlaceholder?: string
-  enableRowSelection?: boolean
+  /** Quando presente, mostra as caixas de seleção e o clique na linha marca, em vez de `onRowClick`. */
+  rowSelection?: DataTableRowSelection<TData>
   rowActions?: DataTableRowAction<TData, TContext>[]
   actionContext?: TContext
   pageSize?: number
@@ -33,6 +49,5 @@ export interface DataTableProps<TData, TValue, TContext = unknown> {
   pageIndex?: number
   onPageChange?: (page: number) => void
   onPageSizeChange?: (size: number) => void
-  onRowSelectionChange?: (rows: Row<TData>[]) => void
   onRowClick?: (row: Row<TData>) => void
 }

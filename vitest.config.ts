@@ -8,7 +8,7 @@ export default defineConfig({
   test: {
     include: [
       "{domain,features,lib/server,types}/**/*.spec.ts",
-      "components/header/**/*.spec.ts",
+      "components/{data-table,header}/**/*.spec.ts",
     ],
     // Integração (banco real) roda por `test:integration` (DIR-TEST-003).
     exclude: ["**/*.integration.spec.ts", "domain/**/*.queries.spec.ts"],

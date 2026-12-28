@@ -14,7 +14,9 @@ export function getSelectionColumn<TData>(): ColumnDef<TData, unknown> {
       className: "w-10 px-2",
     },
     header: ({ table }) => <SelectAllCheckbox table={table} />,
-    cell: ({ row }) => <SelectRowCheckbox row={row} />,
+    cell: ({ row, table }) => (
+      <SelectRowCheckbox row={row} label={table.options.meta?.getSelectionLabel?.(row.original)} />
+    ),
     enableSorting: false,
     enableHiding: false,
   }

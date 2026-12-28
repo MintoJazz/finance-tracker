@@ -1,12 +1,14 @@
 "use client";
 
 import React from "react";
+import { Check } from "lucide-react";
 import { EntityAvatar } from "@/components/entity-avatar";
 import { MobileListRow } from "@/components/mobile-list";
 import { StatusPill, STATUS_PILL_CLASSES, STATUS_TEXT_TONE_CLASSES } from "@/components/status-pill";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
+import type { CycleSelection } from "../../types/cycle-selection";
 import { CycleAmount } from "./amounts";
 import {
     CYCLE_AGREEMENT_TYPE_LABELS,
@@ -63,9 +65,18 @@ export function CycleStatusText({ item }: { item: CycleListItem }) {
     );
 }
 
+function SelectedMark() {
+    return (
+        <span className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <Check className="size-4" aria-hidden />
+        </span>
+    );
+}
+
 export interface CycleListRowProps {
     item: CycleListItem;
     onSelect?: () => void;
+    selection?: CycleSelection;
     className?: string;
 }
 
@@ -74,24 +85,34 @@ export interface CycleListRowProps {
  * - Meta: vencimento sem o ano ("Vence 18/09") e, na lista de vários acordos, o tipo do acordo
  * - Valor: valor principal (previsto ou realizado); cor pela direção, apagado quando é só previsão
  * - Legenda: situação
- * - Imagem/cor: ícone do acordo, na lista de vários acordos; senão, ícone da situação no tom dela
+ * - Imagem/cor: ícone do acordo, na lista de vários acordos; senão, ícone da situação no tom dela;
+ *   vira um check quando o ciclo está selecionado
  * - Só no painel: pago × em aberto (resumo), vigência, vencimento completo, transferido, subtítulo
  *   (no perfil, é a própria vigência; entre acordos, sai junto do tipo)
  * - Vínculo: contas ligadas ao ciclo (ex.: a fatura em que a parcela caiu)
  */
-export function CycleListRow({ item, onSelect, className }: CycleListRowProps) {
+export function CycleListRow({ item, onSelect, selection, className }: CycleListRowProps) {
     const isProjected = item.status === "PROJECTED";
     const due = item.dueDate ? `Vence ${formatDayMonth(item.dueDate)}` : "Sem vencimento";
 
+    const isSelecting = selection?.isActive ?? false;
+    const isSelectable = selection ? (selection.isSelectable?.(item) ?? true) : false;
+    const isSelected = isSelecting && isSelectable && selection!.isSelected(item);
+    const toggle = selection && isSelectable ? () => selection.onChange([item], !isSelected) : undefined;
+
     return (
         <MobileListRow
-            media={<CycleAvatar item={item} />}
+            media={isSelected ? <SelectedMark /> : <CycleAvatar item={item} />}
+            onSelectMedia={isSelecting ? undefined : toggle}
+            mediaLabel={`Selecionar ${item.title}`}
             title={<span className={cn(isProjected && "font-normal italic")}>{item.title}</span>}
             titleHint={item.title}
             meta={item.agreement ? `${due} • ${CYCLE_AGREEMENT_TYPE_LABELS[item.agreement.type]}` : due}
             value={<CycleAmount item={item} />}
             caption={<CycleStatusPill item={item} />}
-            onSelect={onSelect}
+            selected={isSelecting ? isSelected : undefined}
+            dimmed={isSelecting && !isSelectable}
+            onSelect={isSelecting ? toggle : onSelect}
             className={className}
         />
     );
