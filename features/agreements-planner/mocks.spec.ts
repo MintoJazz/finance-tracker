@@ -21,6 +21,8 @@ const list = async (params: Record<string, string> = {}) =>
     unwrap(await listPlannerCycles(session, PlannerFiltersSchema.parse(params)));
 const totals = async (params: Record<string, string> = {}) =>
     unwrap(await getPlannerTotals(session, PlannerPeriodSchema.parse(params)));
+// Do primeiro ao último mês com ciclos no mock.
+const all = async () => (await Promise.all([-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7].map((o) => list({ offset: `${o}` })))).flatMap((r) => r.cycles);
 const refOf = ({ agreement, from }: PlannerCycle) => ({ type: agreement.type, id: agreement.target.id, from });
 
 // Início, meio, fim de mês e ano bissexto: as situações não podem depender do dia.
@@ -30,8 +32,6 @@ describe.each(["2026-12-28", "2027-01-01", "2027-03-31", "2028-02-29"])("mock do
         vi.setSystemTime(new Date(`${today}T12:00:00`));
     });
     afterEach(() => vi.useRealTimers());
-
-    const all = async () => (await Promise.all([-4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7].map((o) => list({ offset: `${o}` })))).flatMap((r) => r.cycles);
 
     it("cobre todos os tipos e situações, no formato canônico e com identidade única", async () => {
         const cycles = await all();
@@ -126,6 +126,23 @@ describe("filtros e falhas", () => {
     it("ligar recorrência inexistente ou arquivada falha", async () => {
         expect(await setRecurrenceActive(session, { id: 9999, isActive: true })).toEqual({ success: false, error: "Recorrência não encontrada." });
         expect(await setRecurrenceActive(session, { id: 199, isActive: true })).toEqual({ success: false, error: "Não é possível alterar uma recorrência arquivada." });
-        expect(await setRecurrenceActive(session, { id: 101, isActive: false })).toMatchObject({ success: true, data: { id: 101, isActive: false } });
+    });
+
+    it("desligar tira da lista, dos totais e da simulação os ciclos sem lançamento, e ligar os devolve", async () => {
+        const ofGym = (cycles: PlannerCycle[]) => cycles.filter(({ agreement }) => agreement.target.id === 108);
+        const before = ofGym(await all());
+        const recorded = before.filter(({ status }) => status === "PAID");
+        const chosen = before.filter(({ status }) => status !== "PAID").map(refOf);
+
+        try {
+            expect(await setRecurrenceActive(session, { id: 108, isActive: false })).toMatchObject({ success: true, data: { id: 108, isActive: false } });
+            expect(ofGym(await all())).toEqual(recorded);
+            expect(unwrap(await getPlannerSimulation(session, { cycles: chosen })).steps).toEqual([]);
+            const recurrences = unwrap(await listPlannerRecurrences(session));
+            expect(recurrences.find(({ recurrence }) => recurrence.id === 108)?.isEnabled).toBe(false);
+        } finally {
+            await setRecurrenceActive(session, { id: 108, isActive: true });
+        }
+        expect(ofGym(await all())).toEqual(before);
     });
 });

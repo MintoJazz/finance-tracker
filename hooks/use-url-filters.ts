@@ -15,6 +15,8 @@ interface UseUrlFiltersOptions<TFilters> {
 
 export interface UseUrlFiltersReturn<TFilters> extends FiltersControl {
   values: Partial<TFilters>
+  /** Grava outros parâmetros da tela (ex.: o período) pela mesma navegação; `undefined` tira. */
+  patch: (changes: Partial<TFilters>) => void
   /** A lista com os filtros novos ainda está carregando. */
   isPending: boolean
 }
@@ -77,6 +79,7 @@ export function useUrlFilters<TFilters extends { q?: string }>({
 
   return {
     values,
+    patch: apply,
     search,
     onSearchChange,
     filters: resolved,

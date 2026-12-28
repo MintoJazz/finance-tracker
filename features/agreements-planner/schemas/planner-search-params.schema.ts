@@ -1,7 +1,6 @@
-import { differenceInCalendarDays } from "date-fns";
 import { z } from "zod";
 import { CycleAgreementTypeSchema, CycleDirectionSchema } from "@/domain/cycles/models/cycle-list-item.schema";
-import { civilToLocalMidnight } from "@/lib/civil-date";
+import { countCivilDays } from "@/lib/civil-date";
 import { CivilDateSchema } from "@/lib/schemas/civil-date.schema";
 import { PlannerGroupSchema } from "./planner-group.schema";
 
@@ -21,9 +20,8 @@ const PeriodFieldsSchema = z.object({
 function normalizePeriod<T extends z.infer<typeof PeriodFieldsSchema>>(params: T): T {
     const { from, to } = params;
     if (!from && !to) return params;
-    if (from && to && from <= to) {
-        const days = differenceInCalendarDays(civilToLocalMidnight(to), civilToLocalMidnight(from)) + 1;
-        if (days <= MAX_PLANNER_PERIOD_DAYS) return { ...params, offset: 0 };
+    if (from && to && from <= to && countCivilDays({ from, to }) <= MAX_PLANNER_PERIOD_DAYS) {
+        return { ...params, offset: 0 };
     }
     return { ...params, offset: 0, from: undefined, to: undefined };
 }

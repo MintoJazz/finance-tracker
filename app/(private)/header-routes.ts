@@ -18,6 +18,8 @@ export const headerRoutes = defineRoutes({
   cardProfile: { pattern: "/cards/[id]", label: "", parent: "cards" },
   cardEdit: { pattern: "/cards/[id]/edit", label: "Editar", parent: "cardProfile" },
 
+  planner: { pattern: "/planner", label: "Planner" },
+
   recurrences: { pattern: "/recurrences", label: "Recorrências" },
   recurrenceCreate: { pattern: "/recurrences/create", label: "Nova recorrência", parent: "recurrences" },
   recurrenceArchived: { pattern: "/recurrences/archived", label: "Recorrências Arquivadas", parent: "recurrences" },

@@ -15,8 +15,8 @@
  * - Recorrência desligada: só os ciclos com lançamento aparecem.
  * - Horizonte de um mês: o cálculo real ainda não tem.
  * - Categoria e soma das carteiras da simulação: fixas.
- * - Ligar e desligar não guarda estado: devolve sucesso, e as leituras não mudam. Na ligação, a tela
- *   chama a action de `set-recurrence-active` (DIR-FE-028), e a função daqui sai.
+ * - Ligar e desligar guarda a mudança só na memória do servidor, para todos, até ele reiniciar. Na
+ *   ligação, a tela chama a action de `set-recurrence-active` (DIR-FE-028), e a função daqui sai.
  */
 import { addMonths, addYears, endOfMonth, format, startOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -31,7 +31,7 @@ import { failure, success, type Result } from "@/types/result.types";
 import type { Session } from "@/types/session.types";
 import { PLANNER_GROUP_BY_STATUS } from "./schemas/planner-group.schema";
 import type { PlannerFilters, PlannerPeriod } from "./schemas/planner-search-params.schema";
-import type { PlannerCycleRef, PlannerSimulationInput } from "./schemas/planner-simulation.schema";
+import { plannerCycleRefKey, type PlannerCycleRef, type PlannerSimulationInput } from "./schemas/planner-simulation.schema";
 import type {
     PlannerCycle,
     PlannerCycles,
@@ -167,6 +167,12 @@ const SEEDS: AgreementSeed[] = [
     },
 ];
 
+/** Interruptores mexidos na tela. No `globalThis`, para resistir ao recarregamento do código em desenvolvimento. */
+const memory = globalThis as typeof globalThis & { __plannerMockEnabled?: Map<number, boolean> };
+const enabledById = (memory.__plannerMockEnabled ??= new Map());
+
+const isSeedEnabled = (seed: AgreementSeed) => enabledById.get(seed.id) ?? seed.isEnabled ?? true;
+
 const byText = (a: string, b: string) => a.localeCompare(b, "pt-BR");
 const sum = <T,>(items: T[], value: (item: T) => number) => items.reduce((total, item) => total + value(item), 0);
 
@@ -181,7 +187,7 @@ function toCycle(seed: AgreementSeed, n: number, today: string): PlannerCycle | 
     const dueDate = shiftDue(seed, n, today);
     const from = addCivilDays(shiftDue(seed, n - 1, today), 1);
     const recorded = seed.recorded?.[n];
-    if (!recorded && seed.isEnabled === false) return null;
+    if (!recorded && seed.type === "RECURRENCE" && !isSeedEnabled(seed)) return null;
 
     const status: CycleStatus =
         recorded?.status ?? (dueDate < today ? "UNRECORDED" : from > today ? "PROJECTED" : "OPEN");
@@ -268,7 +274,7 @@ const refOf = ({ agreement, from }: PlannerCycle): PlannerCycleRef => ({
     from,
 });
 
-const keyOf = ({ type, id, from }: PlannerCycleRef) => `${type}:${id}:${from}`;
+const keyOf = (cycle: PlannerCycle) => plannerCycleRefKey(refOf(cycle));
 
 export async function listPlannerCycles(_session: Session, filters: PlannerFilters): Promise<Result<PlannerCycles>> {
     const { cycles, horizon } = cyclesInPeriod(filters);
@@ -317,7 +323,7 @@ export const listPlannerRecurrences: (session: Session) => Promise<Result<Planne
         const cycles = Array.from({ length: seed.cycles[1] - seed.cycles[0] + 1 }, (_, i) => seed.cycles[0] + i);
         const startsAt = addCivilDays(shiftDue(seed, seed.cycles[0] - 1, today), 1);
         const due = civilToLocalNoon(shiftDue(seed, 0, today));
-        const isEnabled = seed.isEnabled ?? true;
+        const isEnabled = isSeedEnabled(seed);
         // A anual do mock começa no próprio vencimento, no futuro.
         const hasStarted = seed.frequency !== "YEARLY" && startsAt <= today;
         const isActive = isEnabled && hasStarted;
@@ -362,6 +368,7 @@ export async function setRecurrenceActive(
     if (id === ARCHIVED_RECURRENCE_ID) return failure("Não é possível alterar uma recorrência arquivada.");
     const seed = SEEDS.find((item) => item.type === "RECURRENCE" && item.id === id);
     if (!seed) return failure("Recorrência não encontrada.");
+    enabledById.set(id, isActive);
     return success({ id, name: seed.name, isActive });
 }
 
@@ -369,9 +376,9 @@ export async function getPlannerSimulation(
     _session: Session,
     input: PlannerSimulationInput,
 ): Promise<Result<PlannerSimulation>> {
-    const chosen = new Set(input.cycles.map(keyOf));
+    const chosen = new Set(input.cycles.map(plannerCycleRefKey));
     const cycles = allCycles(toCivilString(new Date())).filter(
-        (cycle) => chosen.has(keyOf(refOf(cycle))) && PLANNER_GROUP_BY_STATUS[cycle.status] !== "DONE",
+        (cycle) => chosen.has(keyOf(cycle)) && PLANNER_GROUP_BY_STATUS[cycle.status] !== "DONE",
     );
 
     let walletsAfter = WALLETS_TOTAL;
