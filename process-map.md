@@ -134,6 +134,29 @@ Seria o primeiro passo da idealização e design, e se repete a cada ideia nova.
 
 **Saída para o contrato:** o documento da tela traz a lista do que ainda não existe, cada item com a decisão do dono. Item sem decisão impede o contrato de começar.
 
+## Visão do dono para o início do ciclo (28/12)
+
+```text
+levantamento de requisitos → briefing + documentos de padrões → design → contrato → ...
+            ↑__________________ mecânica nova ___________________|
+```
+
+**Definido pelo dono:**
+
+- O levantamento de requisitos vem antes de tudo, e dele saem as diretrizes para o design.
+- O design recebe o briefing junto com documentos prontos e exportáveis sobre os padrões do projeto, em alta abstração: o assunto é design, não código.
+- Requisitos e design estão muito acoplados, porque parte das mecânicas só surge da sincronia entre os dois. Separá-los de fato é o problema em aberto.
+
+**Sugestão do agente, aguarda decisão (a volta no desenho acima faz parte dela):** separar quem decide o quê, e não tentar fazer cada etapa uma vez só.
+
+- **Requisitos decidem a mecânica:** o que a pessoa pode fazer, quais dados e situações existem, o que fica gravado.
+- **Design decide a forma:** organização, destaque, onde fica cada ação.
+- **Teste da fronteira:** se o visual mudasse por inteiro, isso continuaria valendo? Se sim, é requisito.
+- **O design pode descobrir uma mecânica, mas não decidi-la.** Ela volta como pergunta aos requisitos, passa pela conferência da proposta acima e só entra no design depois da resposta. Enquanto isso, o design segue com o que já foi decidido.
+- **Os documentos de padrões ainda não existem:** a parte visual não tem fonte consolidada (ver "Em aberto").
+
+A proposta "conferir o que existe antes de desenhar" passaria a fazer parte do levantamento de requisitos.
+
 ## Em aberto
 
 - Padrões de UI (componentes e anatomia de tela) não têm fonte consolidada. `DIR-UX` cobre comportamento e `DIR-FE` cobre implementação, mas nada cobre a parte visual. A etapa de frontend depende disso.
