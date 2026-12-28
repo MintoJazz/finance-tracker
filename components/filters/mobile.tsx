@@ -190,7 +190,6 @@ export function FilterBarMobile({
   activeCount,
   hasAny,
   clear,
-  count,
   className,
 }: FilterBarProps) {
   const { openSection, sections } = useSectionDrawers(filters)
@@ -218,7 +217,6 @@ export function FilterBarMobile({
         }))}
         onClearAll={clear}
         clearAllLabel="Limpar"
-        count={count}
       />
       {sections}
     </div>
