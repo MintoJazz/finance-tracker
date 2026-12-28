@@ -13,7 +13,7 @@ Trabalhe em duas fases. Na primeira, só leia e apresente o checkpoint. **Não c
 
 1. `AGENTS.md`: estrutura, invariantes e checklist.
 2. `.agents/workflows/define-screen-contract.md`: é o processo desta tarefa. Siga os passos dele; este prompt só acrescenta o que é específico.
-3. `.agents/screens/agreements-planner.md`: é a entrada. A seção "Decisões" diz o que já está resolvido: não reabra. A seção "Em aberto" diz o que vale enquanto não há resposta. O protótipo é só apoio; se divergir do documento, vale o documento.
+3. `.agents/screens/agreements-planner.md`: é a entrada. A seção "Decisões" diz o que já está resolvido: não reabra. O protótipo é só apoio; se divergir do documento, vale o documento.
 4. Em `.agents/rules/`, as regras citadas pelo workflow e pelo documento, mais a `DIR-ARQ-013`. O `README.md` da pasta diz em que arquivo está cada ID.
 
 ## Confira as pré-condições
@@ -39,8 +39,8 @@ Fica fora, e só entra no registro do inventário:
 
 - "Ainda vou pagar", "Não houve cobrança" e desfazer a dispensa; criar, editar e cancelar pontual. São as outras duas features do documento, cada uma com o próprio contrato. Aqui, cada ciclo só precisa trazer os dados para a tela saber quais dessas ações oferecer.
 - Pagamento e recebimento.
-- Aviso de atrasados de antes do período (A8), a não ser que o documento já o registre como decidido.
-- Seleção na tabela e na lista de ciclos (A9) e componente de filtros (A11): são de tela, não de contrato.
+- Aviso de atrasados de antes do período: não entra nesta versão.
+- Seleção na tabela e na lista de ciclos e recurso de filtros em pílulas: são trabalhos de frontend, feitos depois e à parte. Aqui, só o schema de entrada dos filtros.
 - Carteira padrão por acordo e simulação por carteira.
 
 ## Pontos de partida
@@ -62,7 +62,7 @@ São pistas para o passo 2 do workflow. Confira no código antes de adotar:
 - No planner, `agreement` vem sempre preenchido (só é nulo nos perfis). Um ciclo se identifica por `agreement.type` + `agreement.target.id` + `from`, nunca pelo nome: a recorrência semanal repete o nome no mesmo período.
 - A simulação não grava nada, usa o restante do ciclo pago em parte e aceita ciclos de períodos diferentes. A diferença, o total a receber e o total a pagar não dependem de carteira.
 - Na simulação da fatura, a conta afetada é o cartão. As compras dela não somam de novo nas categorias.
-- Desligar a recorrência usa o que `set-recurrence-active` já faz, no app todo, enquanto a A10 não for respondida. Repita isso nas dúvidas do checkpoint.
+- Ligar e desligar a recorrência grava direto no `isActive`, como `set-recurrence-active` já faz, e vale no app todo. O interruptor mostra esse valor gravado, e não o `isActive` calculado do `RecurrenceSummary`.
 - O pontual aparece na lista, mas não tem página para abrir.
 - Não crie `domain/` para o pontual: ele fica em `agreements`.
 
