@@ -1,6 +1,6 @@
 # Planner de acordos (`agreements-planner`)
 
-> **Situação:** rascunho de 28/12/2026, aguardando as respostas de "Em revisão" e de "Em aberto". É a entrada da etapa de contrato (`.agents/workflows/define-screen-contract.md`).
+> **Situação:** rascunho de 28/12/2026, aguardando as respostas de "Em aberto". É a entrada da etapa de contrato (`.agents/workflows/define-screen-contract.md`).
 > **Protótipo:** [Planner de acordos](https://claude.ai/artifact/MSBbsjwKVRxUPrU7xSWuG5), desktop e mobile. Onde o protótipo e este arquivo divergirem, vale este arquivo.
 > **Regras:** `DEC-033`, `DIR-DOM-013`, `DIR-DOM-018`, `DIR-DOM-037` e `DIR-DOM-042`, na versão da branch local `claude/project-thread-3vdubo` (ainda sem merge).
 
@@ -8,11 +8,9 @@ Tela onde a pessoa resolve os ciclos de **todos** os acordos: recorrências, par
 
 Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O texto já supõe a recomendação.
 
-> **Em revisão desde 28/12/2026: período do planner (R1) e pausa (R2).** O dono questionou os dois. Os trechos marcados com **(R1)** e **(R2)** ainda descrevem a versão anterior e não valem como entrada do contrato até ele responder. Ver "Em revisão".
-
 ## Entrada
 
-### Ciclos do mês
+### Ciclos do período
 
 - Mostra, por ciclo:
   - título: a descrição do acordo, no formato do tipo dele (ver "Título por tipo de acordo");
@@ -31,33 +29,26 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
   - abrir o acordo, ou a fatura;
   - no vencido sem registro: "Ainda vou pagar" (ou receber) e "Não houve cobrança" (ou recebimento);
   - no dispensado: desfazer a dispensa;
-  - na recorrência: desativar e ajustar ou remover uma pausa **(R2)**;
+  - na recorrência: desativar, com ação direta;
   - no pontual: editar e cancelar.
-- Percorre: um mês por vez **(R1)**, pelo vencimento, com busca por nome ou categoria e filtros por tipo de acordo, direção e grupo.
+- Percorre: o período escolhido (mês ou trimestre), pelo vencimento, com busca por nome ou categoria e filtros por tipo de acordo, direção e grupo.
 - Estados desta tela:
-  - o mês atual traz também os atrasados e os sem registro de meses anteriores **(R1)**;
-  - ficam de fora os sem registro que venceram antes do cadastro do acordo ou durante uma pausa **(R2)**;
-  - ciclo com lançamento aparece mesmo que o vencimento caia numa pausa **(R2)**.
+  - só entram ciclos que vencem no período escolhido; atrasados lançados de antes dele viram um aviso com atalho **(A8)**;
+  - ficam de fora os sem registro que venceram antes do cadastro do acordo;
+  - recorrência desativada só mostra ciclos com lançamento (proposta).
 
-### Totais do mês
+### Totais do período
 
 - Mostra: falta pagar, falta receber, já pago e já recebido.
-- Mostra à parte: a soma esperada dos sem registro, que fica **fora** dos quatro totais; e quantos ciclos do mês ainda são projetados, que ficam **dentro** deles.
-- Os atrasados de meses anteriores entram em "falta pagar" ou "falta receber" do mês atual **(R1)**.
+- Mostra à parte: a soma esperada dos sem registro, que fica **fora** dos quatro totais; e quantos ciclos do período ainda são projetados, que ficam **dentro** deles.
+- Atrasados de antes do período não entram nos totais.
 - Busca e filtros não mudam os totais.
 
-### Recorrências desativadas (R2)
+### Recorrências desativadas
 
-- Mostra: descrição, categoria, valor e período da pausa. Inclui as pausas agendadas que ainda não começaram.
-- Permite: ativar (ou cancelar a pausa agendada), ajustar o período e abrir a recorrência.
-- Percorre: tudo de uma vez. Não depende do mês nem entra nos totais.
-
-### Período da pausa (R2)
-
-- Mostra: a recorrência, o primeiro dia e o último dia (opcional). Antes de salvar, mostra quais vencimentos saem do planner e quais continuam por já terem lançamento.
-- Permite: desativar, ajustar e remover a pausa, com datas no passado ou no futuro.
-- Estados: último dia antes do primeiro e período que se sobrepõe a outra pausa são recusados.
-- Parcelamentos e pontuais não têm pausa.
+- Mostra: descrição, categoria e valor.
+- Permite: ativar, com ação direta, e abrir a recorrência.
+- Percorre: tudo de uma vez. Não depende do período nem entra nos totais.
 
 ### Novo acordo pontual
 
@@ -77,7 +68,7 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
 1. O planner é a tela operacional dos ciclos de todos os acordos. Pontuais são pagamentos planejados e recebimentos que a pessoa sabe que vai receber.
 2. O ciclo projetado que venceu sem registro não aparece no perfil do acordo, mas aparece no planner, dentro do horizonte.
 3. Dispensar um ciclo é um lançamento de ajuste (valor zero, na competência do ciclo), sem tabela própria.
-4. Dá para ativar e desativar recorrências pelo planner, e o período da pausa é ajustável. O ajuste do período está em revisão **(R2)**.
+4. Dá para ativar e desativar recorrências pelo planner, com ação direta, sobre o ativa/desativada que já existe. Não há período de pausa: o dono o rejeitou em 28/12/2026 ("isso nem existe em persistencia").
 5. No desktop, a lista parte da tabela padrão de ciclos: títulos e subtítulos em colunas, sem badges, ações em um botão lateral que abre um menu.
 6. Vencimento e situação ficam na mesma coluna.
 7. Não há coluna de acordo: o título do ciclo traz a descrição do acordo, no formato de cada tipo (13), e o subtítulo é a categoria.
@@ -87,31 +78,16 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
 11. O pontual já nasce lançado, como dívida ou direito. Por isso o cadastro pede a categoria, e dá para cancelar um plano que não aconteceu (28/12/2026, antiga A2). O dono respondeu só "sim" a uma pergunta com duas opções; esta é a leitura da opção recomendada, salvo correção dele.
 12. A fatura de cartão aparece como uma linha (28/12/2026: "acho que da de mostrar a fatura").
 13. Cada tipo de acordo tem a sua formatação de título. No parcelamento, o número da parcela fica no título, junto com o nome e sem a palavra "Parcela": "Notebook · 3 de 10" (28/12/2026, antiga A6). Vale no desktop e no mobile, porque o título vem pronto do backend (8).
+14. O planner mostra só os ciclos do período escolhido, que pode ser um trimestre, sem puxar pendências de fora dele (28/12/2026: "por que ele iria pegar coisas de fora do periodo planejado??").
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
 Foram apresentadas ao dono, que seguiu adiante sem comentar. Valem até ele dizer o contrário.
 
-14. O planner anda por mês, e o mês atual puxa as pendências de meses anteriores. **Contestada pelo dono (R1).**
 15. "Não registrada" fica fora dos totais, com o valor esperado como referência.
-16. A pausa vale pelos **vencimentos** que caem nela, e não pelo início do ciclo. **Em revisão (R2).**
-17. As desativadas ficam em um grupo próprio, no fim da lista.
-18. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
-19. O ícone da linha é o do acordo, e não o da situação.
-
-## Em revisão
-
-O dono questionou estes pontos em 28/12/2026. As falas são dele. A leitura ainda precisa da confirmação dele, e nenhuma regra foi reescrita.
-
-| # | O que ele disse | Leitura | Falta confirmar |
-| --- | --- | --- | --- |
-| R1 | "por que ele iria pegar coisas de fora do periodo planejado??" e "apenas se eu pegar o trimestre janeiro, fevereiro e março é que ele deveria fazer isso nao??" | O planner mostra só os ciclos do período escolhido, que pode ser maior que um mês, e não puxa pendências de fora dele. | Se os atrasados **já lançados** de antes do período ganham algum aviso. |
-| R2 | "isso nao é um boleano hoje no sistema??" e "isso seria só pra ativar e desativar recorrencias entende??" | Ativar e desativar é só isso, sem período de pausa. | Se fica mesmo sem período. Em 27/12/2026 ele disse que "o periodo ainda precisa ser ajustavel". |
-
-Se a leitura valer:
-
-- **R1** muda as decisões 14 e 2 (o "horizonte" passa a ser o período escolhido), os totais, os casos de borda e as regras `DIR-DOM-042` e `DEC-033` (item 3). O cálculo de horizonte já tem trimestre e ano; falta o de um mês.
-- **R2** retira a tabela de pausas, a migração, a feature de pausa e a A4, e muda a `DIR-DOM-013`, a `DIR-DB-013`, a `DIR-DOM-042` e a `DEC-033` (item 2). `Agreement.isActive` já existe, e `set-recurrence-active` continua como está. Efeito a aceitar: o sistema não guarda quando a recorrência ficou desativada. Depois de reativada, os vencimentos daquele intervalo aparecem como "Não registrada" para quem abrir um período que os inclua.
+16. As desativadas ficam em um grupo próprio, no fim da lista.
+17. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
+18. O ícone da linha é o do acordo, e não o da situação.
 
 ## Em aberto
 
@@ -121,8 +97,8 @@ Cada item muda o contrato ou uma tela que já existe.
 | --- | --- | --- | --- |
 | A1 | Os pontuais têm domínio próprio, separado de recorrências? | Sim, só com o que é da entidade. O pontual é um acordo, e a parte de acordo continua em `domain/agreements`. Ver "Pontual e acordo". | Onde moram o cadastro e a edição do pontual. |
 | A3 | O planner precisa mostrar as parcelas que estão dentro da fatura? | Não. O que se paga é a fatura, e "Abrir fatura" leva ao perfil do cartão no período dela, que já existe e lista as parcelas entre os lançamentos (conferido no código em 28/12/2026). A linha única da fatura já está decidida (12). | Contrato da fatura e gaveta do mobile: sem lista de parcelas. O protótipo que as mostrar fica desatualizado. |
-| A4 **(suspensa pela R2)** | O "Desativar" do perfil da recorrência também abre o período da pausa? | Sim, para funcionar igual nos dois lugares. | Perfil: hoje a ação é direta, e a `DIR-UX-001` a cita como exemplo de alternância sem formulário. |
 | A7 | "Ainda vou pagar" pede o valor? | Sim, já preenchido com o esperado. A própria `DIR-DOM-042` diz que o valor pode ter mudado, e o protótipo lança o esperado sem perguntar. | Uma etapa a mais nessa ação. |
+| A8 | Atrasados **já lançados** de antes do período ganham um aviso no topo ("1 conta atrasada antes deste período"), com atalho? | Sim. Sem ele, uma dívida de fevereiro não aparece para quem olha março. | Uma leitura nova, fora dos totais. |
 
 ### Título por tipo de acordo
 
@@ -166,30 +142,51 @@ O dono perguntou (28/12/2026) se o pontual não é um acordo e quanto de recorr�
 
 As mudanças da tabela são feitas junto com o domínio do pontual, quando surge o segundo uso, e não antes.
 
+## O que o design supõe e o que existe hoje
+
+Conferido no schema e no código em 28/12/2026. **Nada aqui exige campo, tabela ou migração:** a única parte que exigia era o período de pausa, retirado.
+
+| O design supõe | Hoje | O que exige |
+| --- | --- | --- |
+| Ciclos de todos os acordos juntos | A agregação lê **uma conta por vez** (`CycleAggregationPrismaFetcher`), e o parcelamento tem consulta própria (`listParcelsStatus`), também um por vez | Leitura nova, para vários acordos |
+| Situação Paga, Parcial e "já pago / já recebido" | A leitura calcula, mas **nenhuma tela grava pagamento** (`SETTLEMENT`); só o seed tem | Escrita, na etapa de pagamento. Até lá, com dados reais, esses totais ficam em zero e "Concluídos" só tem dispensados |
+| Recorrência Atrasada ou Pendente | **Nenhuma tela lança a despesa da recorrência** (`ACCRUAL`); só o parcelamento lança | "Ainda vou pagar" será a primeira. Até ela existir, toda recorrência vencida aparece como "Não registrada" |
+| Valor esperado no vencido sem registro | A consulta calcula, mas devolve zero | Mudança de leitura |
+| "Não houve cobrança" e desfazer | O banco aceita ajuste de valor zero. Nenhuma tela grava ajuste, e a situação "Dispensada" não existe (hoje sairia como "Aberta") | Ação nova e situação nova no código |
+| Criar, editar e cancelar pontual | O schema aceita (`frequency = ONCE`), e o motor gera o ciclo único. Não há tela nem ação. O estorno só existe dentro do parcelamento | Ações novas |
+| "Abrir o acordo" no pontual | **Não existe página** de pontual | Tela nova, ou retirar a ação do pontual |
+| Subtítulo com a categoria | Existe em recorrência e parcelamento. **Fatura não tem categoria** | Definir o subtítulo da fatura |
+| Título e subtítulo prontos, direção, tipo e ícone do acordo | O `CycleListItem` só tem título | Mudança de contrato |
+| Período de um mês | O cálculo tem trimestre, ano e 12 meses corridos | Mudança de código |
+| Aviso de atrasados de antes do período **(A8)** | Há consulta de atraso, sem fatura nem parcelamento e só pela data de hoje | Leitura nova |
+| Fora os vencidos antes do cadastro | `Agreement.createdAt` existe | Filtro na leitura |
+| Busca, filtros e totais do período | Não existem para vários acordos | Leitura nova |
+| Ativar e desativar; lista das desativadas | Existem (`Agreement.isActive`, `set-recurrence-active`, filtro da listagem). Os ciclos do perfil não olham o `isActive` | Só o filtro na leitura do planner |
+| Abrir recorrência, parcelamento e fatura | Existem | Nada |
+
 ## Para a etapa de contrato
 
 ### Pré-condições
 
-| Pré-condição | Estado em 27/12/2026 |
+| Pré-condição | Estado em 28/12/2026 |
 | --- | --- |
-| Regras do planner na branch de trabalho | **Falta juntar.** Estão só em `claude/project-thread-3vdubo`. |
+| Regras do planner na branch de trabalho | **Falta rever e juntar.** Estão só em `claude/project-thread-3vdubo` e ainda descrevem a pausa com período e o mês atual puxando pendências, que o dono rejeitou. |
 | `CycleListItem` com o que o planner mostra | **Falta.** Não tem subtítulo, acordo nem direção. É contrato comum: muda antes, em trabalho próprio, junto com os perfis e a escolha de fatura nas operações. A5 já respondida: vale para o planner e para os perfis. |
 | Regra que permita o subtítulo pronto | **Falta ajustar.** O comentário do `CycleListItem` diz que ele não carrega subtítulo pronto. A decisão 8 prevalece, e o texto precisa acompanhar. A `DIR-ARQ-013` já manda o rótulo vir do contexto, no backend. |
 | Situação "Dispensada" | **Falta no código.** Existe só na regra. |
 | Domínio dos pontuais | **Falta.** Depende da A1, e é o ciclo de entidade nova. |
-| Navegação por período | Existe (`MacroHorizonInfo`). O horizonte de um mês ainda não. O período do planner está em revisão (R1). |
+| Navegação por período | Existe (`MacroHorizonInfo`). O horizonte de um mês ainda não. |
 | Tabela e lista de ciclos | Existem (`CycleTable`, `CycleList`). |
 
 ### Divisão em features
 
 | Feature | O que cobre | Pode começar |
 | --- | --- | --- |
-| `agreements-planner` | ciclos do mês, totais e desativadas | depois da R1, da R2 e do ajuste do `CycleListItem`; o mock já pode trazer pontuais |
-| pausa da recorrência **(R2)** | desativar, ajustar, remover, ativar e a prévia dos vencimentos | depois da R2; decide o destino de `set-recurrence-active` |
+| `agreements-planner` | ciclos do período, totais, desativadas e o ativar/desativar que já existe em `set-recurrence-active` | depois do ajuste do `CycleListItem`; o mock já pode trazer pontuais |
 | ciclo sem registro | "Ainda vou pagar", dispensar e desfazer | depois da A7 |
 | acordo pontual | criar, editar e cancelar | depois do domínio dos pontuais |
 
-Os nomes das três últimas ficam para a etapa de contrato (`DIR-ARQ-017`).
+Os nomes das duas últimas ficam para a etapa de contrato (`DIR-ARQ-017`).
 
 ### Casos de borda a levar ao checkpoint
 
@@ -197,10 +194,9 @@ Os nomes das três últimas ficam para a etapa de contrato (`DIR-ARQ-017`).
 | --- | --- |
 | Ciclo pago em parte | "Falta pagar" soma o restante, e "já pago" soma o que foi pago. O protótipo não tem esse caso. |
 | Fatura sem compras | Não aparece: não há o que pagar, e a `DIR-DOM-042` já a exclui das pendências. |
-| Acordo arquivado com ciclo no mês | Sai da lista (`DIR-UX-008`). Efeito a confirmar: o que foi pago nele também sai de "já pago". |
-| Recorrência semanal | Várias linhas com o mesmo nome no mês. O ciclo se identifica pelo acordo e pelo início, nunca pelo nome. |
-| Ativar no mesmo dia em que desativou | A pausa é removida, porque terminaria antes de começar. **(R2)** |
-| Mês passado ou futuro | Mostra só os ciclos daquele mês. As pendências antigas aparecem apenas no mês atual. **(R1)** |
+| Acordo arquivado com ciclo no período | Sai da lista (`DIR-UX-008`). Efeito a confirmar: o que foi pago nele também sai de "já pago". |
+| Recorrência semanal | Várias linhas com o mesmo nome no período. O ciclo se identifica pelo acordo e pelo início, nunca pelo nome. |
+| Recorrência reativada | Os vencimentos do intervalo parado aparecem como "Não registrada" se o período escolhido os incluir, porque o sistema não guarda quando ela ficou desativada. "Não houve cobrança" os resolve. |
 
 ### Limites dos dados
 
