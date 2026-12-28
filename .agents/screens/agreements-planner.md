@@ -14,7 +14,7 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
 
 - Mostra, por ciclo:
   - título: a descrição do acordo, no formato do tipo dele (ver "Título por tipo de acordo");
-  - subtítulo: a categoria do acordo;
+  - subtítulo: a categoria do acordo; na fatura, "Fatura de {mês de referência}";
   - vencimento e situação, juntos;
   - valor e, junto dele, quanto já foi pago ou recebido;
   - direção: a pagar ou a receber;
@@ -26,7 +26,7 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
   - **Concluídos:** pagos, recebidos e dispensados.
 - Fatura de cartão é um ciclo só. As parcelas que caem nela não aparecem no planner, nem na linha nem na gaveta do mobile: quem quiser vê-las usa "Abrir fatura" **(A3)**. Parcelas mês a mês, pagas pela carteira, são ciclos próprios.
 - Permite, conforme o ciclo:
-  - abrir o acordo, ou a fatura;
+  - abrir a recorrência, o parcelamento ou a fatura; o pontual não tem essa ação, porque não tem página;
   - no vencido sem registro: "Ainda vou pagar" (ou receber) e "Não houve cobrança" (ou recebimento);
   - no dispensado: desfazer a dispensa;
   - na recorrência: desativar, com ação direta;
@@ -79,15 +79,19 @@ Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O 
 12. A fatura de cartão aparece como uma linha (28/12/2026: "acho que da de mostrar a fatura").
 13. Cada tipo de acordo tem a sua formatação de título. No parcelamento, o número da parcela fica no título, junto com o nome e sem a palavra "Parcela": "Notebook · 3 de 10" (28/12/2026, antiga A6). Vale no desktop e no mobile, porque o título vem pronto do backend (8).
 14. O planner mostra só os ciclos do período escolhido, que pode ser um trimestre, sem puxar pendências de fora dele (28/12/2026: "por que ele iria pegar coisas de fora do periodo planejado??").
+15. Com a recorrência desativada, os ciclos sem lançamento somem do planner, e os que têm lançamento continuam (28/12/2026: "isso mesmo").
+16. O pontual não tem "Abrir o acordo", porque não tem página (28/12/2026: "por enquanto vai ser isso").
+17. Na fatura, o título é o nome do cartão e o subtítulo é "Fatura de {mês de referência}" (28/12/2026).
+18. "Ainda vou pagar" pede o valor, já preenchido com o esperado (28/12/2026, antiga A7).
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
 Foram apresentadas ao dono, que seguiu adiante sem comentar. Valem até ele dizer o contrário.
 
-15. "Não registrada" fica fora dos totais, com o valor esperado como referência.
-16. As desativadas ficam em um grupo próprio, no fim da lista.
-17. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
-18. O ícone da linha é o do acordo, e não o da situação.
+19. "Não registrada" fica fora dos totais, com o valor esperado como referência.
+20. As desativadas ficam em um grupo próprio, no fim da lista.
+21. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
+22. O ícone da linha é o do acordo, e não o da situação.
 
 ## Em aberto
 
@@ -97,18 +101,17 @@ Cada item muda o contrato ou uma tela que já existe.
 | --- | --- | --- | --- |
 | A1 | Os pontuais têm domínio próprio, separado de recorrências? | Sim, só com o que é da entidade. O pontual é um acordo, e a parte de acordo continua em `domain/agreements`. Ver "Pontual e acordo". | Onde moram o cadastro e a edição do pontual. |
 | A3 | O planner precisa mostrar as parcelas que estão dentro da fatura? | Não. O que se paga é a fatura, e "Abrir fatura" leva ao perfil do cartão no período dela, que já existe e lista as parcelas entre os lançamentos (conferido no código em 28/12/2026). A linha única da fatura já está decidida (12). | Contrato da fatura e gaveta do mobile: sem lista de parcelas. O protótipo que as mostrar fica desatualizado. |
-| A7 | "Ainda vou pagar" pede o valor? | Sim, já preenchido com o esperado. A própria `DIR-DOM-042` diz que o valor pode ter mudado, e o protótipo lança o esperado sem perguntar. | Uma etapa a mais nessa ação. |
 | A8 | Atrasados **já lançados** de antes do período ganham um aviso no topo ("1 conta atrasada antes deste período"), com atalho? | Sim. Sem ele, uma dívida de fevereiro não aparece para quem olha março. | Uma leitura nova, fora dos totais. A `DIR-DOM-042` diz hoje que atrasados de fora do período não aparecem; o aviso pediria uma exceção nela. |
 
 ### Título por tipo de acordo
 
-O código já formata o título por tipo, mas só para o perfil, onde o nome do acordo está no topo da tela. No planner, o nome precisa entrar no título. A coluna "No planner" é proposta, exceto o formato do parcelamento, que o dono definiu (13).
+O código já formata o título por tipo, mas só para o perfil, onde o nome do acordo está no topo da tela. No planner, o nome precisa entrar no título. A coluna "No planner" é proposta, exceto os formatos do parcelamento (13) e da fatura (17), que o dono definiu.
 
 | Tipo | Hoje, no perfil | No planner |
 | --- | --- | --- |
 | Parcelamento | "Parcela 3 de 10" (`toInstallmentCycle`) | "Notebook · 3 de 10" |
 | Recorrência | "Dezembro 2026" na mensal, "07/12 - 13/12/2026" na semanal, "2026" na anual (rótulo do motor de ciclos) | "Aluguel". O período não entra: o vencimento está na coluna ao lado. |
-| Fatura | "Dezembro 2026" (`toCardInvoiceCycle`) | "Fatura Nubank" |
+| Fatura | "Dezembro 2026" (`toCardInvoiceCycle`) | título "Nubank" e subtítulo "Fatura de dezembro" (17). O mês é o do vencimento, como já sai no perfil do cartão. |
 | Pontual | não há perfil; o motor de ciclos usa a data de vencimento | "Conserto do carro" |
 
 Os perfis não mudam. O planner monta o próprio título no backend, por tipo, no mesmo campo `title` do `CycleListItem` (`DIR-ARQ-013`). A busca por nome usa o nome do acordo, e não o título montado.
@@ -154,8 +157,8 @@ Conferido no schema e no código em 28/12/2026. **Nada aqui exige campo, tabela 
 | Valor esperado no vencido sem registro | A consulta calcula, mas devolve zero | Mudança de leitura |
 | "Não houve cobrança" e desfazer | O banco aceita ajuste de valor zero. Nenhuma tela grava ajuste, e a situação "Dispensada" não existe (hoje sairia como "Aberta") | Ação nova e situação nova no código |
 | Criar, editar e cancelar pontual | O schema aceita (`frequency = ONCE`), e o motor gera o ciclo único. Não há tela nem ação. O estorno só existe dentro do parcelamento | Ações novas |
-| "Abrir o acordo" no pontual | **Não existe página** de pontual | Tela nova, ou retirar a ação do pontual |
-| Subtítulo com a categoria | Existe em recorrência e parcelamento. **Fatura não tem categoria** | Definir o subtítulo da fatura |
+| "Abrir o acordo" no pontual | **Não existe página** de pontual | Nada: a ação fica de fora (16) |
+| Subtítulo com a categoria | Existe em recorrência e parcelamento. **Fatura não tem categoria** | Nada além do contrato: a fatura usa "Fatura de {mês}" (17) |
 | Título e subtítulo prontos, direção, tipo e ícone do acordo | O `CycleListItem` só tem título | Mudança de contrato |
 | Período de um mês | O cálculo tem trimestre, ano e 12 meses corridos | Mudança de código |
 | Aviso de atrasados de antes do período **(A8)** | Há consulta de atraso, sem fatura nem parcelamento e só pela data de hoje | Leitura nova |
@@ -183,7 +186,7 @@ Conferido no schema e no código em 28/12/2026. **Nada aqui exige campo, tabela 
 | Feature | O que cobre | Pode começar |
 | --- | --- | --- |
 | `agreements-planner` | ciclos do período, totais, desativadas e o ativar/desativar que já existe em `set-recurrence-active` | depois do ajuste do `CycleListItem`; o mock já pode trazer pontuais |
-| ciclo sem registro | "Ainda vou pagar", dispensar e desfazer | depois da A7 |
+| ciclo sem registro | "Ainda vou pagar", dispensar e desfazer | logo depois da listagem do planner |
 | acordo pontual | criar, editar e cancelar | depois do domínio dos pontuais |
 
 Os nomes das duas últimas ficam para a etapa de contrato (`DIR-ARQ-017`).
