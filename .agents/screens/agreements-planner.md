@@ -99,7 +99,7 @@ Cada item muda o contrato ou uma tela que já existe.
 
 | # | Pergunta | Recomendação | O que muda |
 | --- | --- | --- | --- |
-| A1 | Os pontuais têm domínio próprio, separado de recorrências? | Sim, só com o que é da entidade. O pontual é um acordo, e a parte de acordo continua em `domain/agreements`. Ver "Pontual e acordo". | Onde moram o cadastro e a edição do pontual. |
+| A1 | Onde mora o pontual? | **Em `agreements`, sem domínio próprio** (recomendação mudada em 28/12/2026). Ele é o acordo de um ciclo só, sem regra que os outros não tenham. O lançamento comum aos três mora em `movements`. Ver "Pontual e acordo". | Onde moram o cadastro, a edição e o cancelamento. |
 | A3 | O planner precisa mostrar as parcelas que estão dentro da fatura? | Não. O que se paga é a fatura, e "Abrir fatura" leva ao perfil do cartão no período dela, que já existe e lista as parcelas entre os lançamentos (conferido no código em 28/12/2026). A linha única da fatura já está decidida (12). | Contrato da fatura e gaveta do mobile: sem lista de parcelas. O protótipo que as mostrar fica desatualizado. |
 | A8 | Atrasados **já lançados** de antes do período ganham um aviso no topo ("1 conta atrasada antes deste período"), com atalho? | Sim. Sem ele, uma dívida de fevereiro não aparece para quem olha março. | Uma leitura nova, fora dos totais. A `DIR-DOM-042` diz hoje que atrasados de fora do período não aparecem; o aviso pediria uma exceção nela. |
 
@@ -118,32 +118,31 @@ Os perfis não mudam. O planner monta o próprio título no backend, por tipo, n
 
 ### Pontual e acordo
 
-O dono perguntou (28/12/2026) se o pontual não é um acordo e quanto de recorrências e parcelamentos iria para acordos. Leitura do código na mesma data, sem alterá-lo:
+O dono perguntou (28/12/2026) o que o pontual precisa além de `agreements` e se a mecânica não é comum aos três tipos. É. Leitura do código na mesma data, sem alterá-lo:
 
-**É um acordo, como a recorrência, o parcelamento e o cartão.** `domain/agreements` guarda o contrato que os quatro usam e não sabe quem o usa. Ele não importa outro domínio (`DEC-025`), então não pode guardar categoria nem a situação de cada tipo.
+| Mecânica | Parcelamento | Recorrência | Pontual | Onde fica |
+| --- | --- | --- | --- | --- |
+| Conta com contrato: nome, categoria, datas e valor | Grava conta e contrato juntos | Igual | Igual, com `frequency = ONCE` | `agreements`. Hoje cada um repete a gravação da conta. |
+| Lançar a despesa ou a receita de um ciclo na categoria (`ACCRUAL`) | Existe (`buildSingleInstallmentEntries`), só para o sentido a pagar | Não existe; é o "Ainda vou pagar" | Não existe; é o cadastro | `movements`, dono do razão, ao lado de `buildDirectEntry`, nos dois sentidos. |
+| Desfazer o lançamento (`REVERSAL`) | Existe, escrito duas vezes (`changeCard` e `adjustValues`) | Não existe | Não existe; é o cancelamento | `movements`. |
+| Mudar o valor lançado (estorno e lançamento novo) | Existe (`adjustValues`) | Não existe | Não existe; é a edição | `movements`. |
+| Resolver ou criar a categoria | Feature usa `categories` | Igual | Igual | `categories`, como hoje. |
+| Repetição, próximo vencimento, ativar e desativar | não tem | `recurrences` | não tem | Fica. |
+| Divisão, cartão, fatura e progresso | `installments` | não tem | não tem | Fica. |
 
-| Parte | Onde está | O que fazer |
-| --- | --- | --- |
-| Criar o contrato, valor vigente, prazos com data de vigência, reajuste, regra de baixa | `agreements` | Nada. Já aceita frequência única. |
-| Montagem do contrato da recorrência (`buildAgreementCreate`) | `recurrences`, repetindo `buildNewAgreement` | Trocar pela de `agreements`. Cartão e parcelamento já a usam. |
-| A pagar ou a receber → tipo da conta (`toBalanceType`) | `recurrences` | Vai para `agreements`: recorrência e pontual usam igual. |
-| Validação de dia e mês por frequência | `agreements` e, repetida, no formulário de `recurrences` | Pode ficar uma só, em `agreements`. Não é necessária para o pontual. |
-| Ciclo de conta a pagar ou a receber → linha da lista (`toRecurrenceCycleItem`) | `recurrences` | Vai para `cycles`, porque o pontual usa igual. |
-| Subcategoria do acordo | repetida nos mappers de `recurrences` e `installments` | Vai para `categories`. |
-| Contas em atraso | `movements` | Nada. Já inclui os pontuais. |
-| Próximo vencimento, ativa ou desativada, frequência | `recurrences` | Fica: só existe com repetição. |
-| Divisão em parcelas, cartão, fatura, progresso, consolidação | `installments` | Fica. |
+**O que sobra só do pontual:** o formulário (direção, nome, valor, data e categoria), a condição de cancelar (por exemplo, recusar se já houve pagamento) e a mudança da data. Ele não tem página, listagem nem situação próprias. Isso cabe nas features de criar, editar e cancelar, e não justifica uma pasta em `domain/`.
 
-**No domínio do pontual ficam:** cadastro, edição, cancelamento, leitura e situação. Também fica o lançamento que nasce com ele, como o parcelamento já faz com as parcelas.
+**Por que a recomendação mudou:** a anterior dizia que `agreements` precisaria conhecer a categoria. Não precisa: a feature resolve a categoria em `categories`, e a conta guarda só a ligação. "Acordo de ciclo único" também é uma característica do contrato, e não de quem o usa (`DEC-025`, `DEC-026`).
 
-**Alternativa descartada:** pôr o pontual dentro de `agreements`. O domínio base passaria a conhecer categoria e um dos seus usuários, contra a `DEC-025`.
+**Quando rever:** se o pontual ganhar página, listagem ou regra própria.
 
-**Ao criar o pontual, ajustar também:**
+**O que muda no código, na etapa do pontual:**
 
-- o vínculo de conta a pagar ou a receber no extrato (`domain/movements/ui/themes/account-link.ts`) sempre abre a página da recorrência, que não encontra pontuais;
-- o ajuste de prazos (`normalizeDeadlines`) recusa frequência única, então mudar a data do pontual precisa de regra própria.
-
-As mudanças da tabela são feitas junto com o domínio do pontual, quando surge o segundo uso, e não antes.
+- `movements` ganha lançar, estornar e trocar o valor de um ciclo. O repositório dele hoje só grava lançamento direto. O parcelamento passa a usar o mesmo, depois que a branch de arquivamento dele (`claude/project-thread-59m9ms`) for juntada, porque ela também altera esse repositório.
+- `agreements` ganha a gravação da conta com o contrato e a conversão de "a pagar / a receber" no tipo da conta (`toBalanceType`, hoje em `recurrences`). A recorrência passa a usar `buildNewAgreement`, que ela repete.
+- O ciclo de conta a pagar ou a receber como linha da lista (`toRecurrenceCycleItem`) vai para `cycles`.
+- O ajuste de prazos (`normalizeDeadlines`) recusa frequência única, então a mudança de data do pontual precisa ser tratada.
+- O vínculo do extrato (`account-link.ts`) sempre abre a página da recorrência, que não encontra pontuais.
 
 ## O que o design supõe e o que existe hoje
 
@@ -177,7 +176,7 @@ Conferido no schema e no código em 28/12/2026. **Nada aqui exige campo, tabela 
 | `CycleListItem` com o que o planner mostra | **Falta.** Não tem subtítulo, acordo nem direção. É contrato comum: muda antes, em trabalho próprio, junto com os perfis e a escolha de fatura nas operações. A5 já respondida: vale para o planner e para os perfis. |
 | Regra que permita o subtítulo pronto | **Falta ajustar.** O comentário do `CycleListItem` diz que ele não carrega subtítulo pronto. A decisão 8 prevalece, e o texto precisa acompanhar. A `DIR-ARQ-013` já manda o rótulo vir do contexto, no backend. |
 | Situação "Dispensada" | **Falta no código.** Existe só na regra. |
-| Domínio dos pontuais | **Falta.** Depende da A1, e é o ciclo de entidade nova. |
+| Cadastro do pontual | **Falta.** Depende da A1. Usa `agreements` e a mecânica de lançamento em `movements`. |
 | Navegação por período | Existe (`MacroHorizonInfo`). O horizonte de um mês ainda não. |
 | Tabela e lista de ciclos | Existem (`CycleTable`, `CycleList`). |
 
@@ -187,7 +186,7 @@ Conferido no schema e no código em 28/12/2026. **Nada aqui exige campo, tabela 
 | --- | --- | --- |
 | `agreements-planner` | ciclos do período, totais, desativadas e o ativar/desativar que já existe em `set-recurrence-active` | depois do ajuste do `CycleListItem`; o mock já pode trazer pontuais |
 | ciclo sem registro | "Ainda vou pagar", dispensar e desfazer | logo depois da listagem do planner |
-| acordo pontual | criar, editar e cancelar | depois do domínio dos pontuais |
+| acordo pontual | criar, editar e cancelar | depois da mecânica de lançamento em `movements`, que o ciclo sem registro também usa |
 
 Os nomes das duas últimas ficam para a etapa de contrato (`DIR-ARQ-017`).
 
