@@ -126,7 +126,7 @@ Foram apresentadas ao dono, que seguiu adiante sem comentar. Valem até ele dize
 22. ~~O desktop não tem janela de detalhe.~~ Substituída pela 32. No mobile, o toque abre a gaveta do ciclo.
 23. O ícone da linha é o do acordo, e não o da situação.
 24. O planner não mostra as parcelas que estão dentro da fatura (antiga A3). "Abrir fatura" leva ao perfil do cartão no período dela, que já existe e as lista entre os lançamentos. O protótipo final ainda mostra as parcelas e as "Compras à vista" no detalhe: vale este item.
-31. Todas as recorrências ficam em uma lista com interruptores, na lateral do desktop e em uma gaveta no mobile. Ela substitui o grupo de desativadas.
+31. Todas as recorrências ficam em uma lista: na lateral do desktop, sempre aberta, com valor, interruptor e o atalho "Ver todas as recorrências"; no mobile, em uma gaveta, com caixas de marcar (28/12/2026, modelos enviados pelo dono). Ela substitui o grupo de desativadas.
 32. No desktop, clicar na linha abre o detalhe do ciclo na lateral, no lugar dos totais. O menu da linha continua.
 33. A comparação com as carteiras começa desligada e usa a soma de todas.
 34. Os atalhos de período são este mês e próximos 30, 60 e 90 dias.
