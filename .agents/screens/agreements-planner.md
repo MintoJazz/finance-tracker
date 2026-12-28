@@ -2,7 +2,7 @@
 
 > **Situação:** fechado em 28/12/2026, com um ponto opcional em "Em aberto" (A8), que não impede a etapa de contrato. É a entrada da etapa de contrato (`.agents/workflows/define-screen-contract.md`).
 > **Protótipo:** [Planner de acordos](https://claude.ai/artifact/MSBbsjwKVRxUPrU7xSWuG5), desktop e mobile. Onde o protótipo e este arquivo divergirem, vale este arquivo.
-> **Regras:** `DEC-033`, `DIR-DOM-013`, `DIR-DOM-018`, `DIR-DOM-037` e `DIR-DOM-042`, corrigidas em 28/12/2026 e já presentes nesta branch.
+> **Regras:** `DEC-033`, `DIR-DOM-013`, `DIR-DOM-018`, `DIR-DOM-037` e `DIR-DOM-042`, corrigidas em 28/12/2026 e presentes na `feat/planner`, a branch desta tela.
 
 Tela onde a pessoa resolve os ciclos de **todos** os acordos: recorrências, parcelamentos e pontuais (pagamentos planejados e recebimentos esperados). O perfil de cada acordo mostra o histórico; o planner mostra o que falta resolver.
 
@@ -158,7 +158,7 @@ Conferido no schema e no código em 28/12/2026. **Nada aqui exige campo, tabela 
 | Criar, editar e cancelar pontual | O schema aceita (`frequency = ONCE`), e o motor gera o ciclo único. Não há tela nem ação. O estorno só existe dentro do parcelamento | Ações novas |
 | "Abrir o acordo" no pontual | **Não existe página** de pontual | Nada: a ação fica de fora (16) |
 | Subtítulo com a categoria | Existe em recorrência e parcelamento. **Fatura não tem categoria** | Nada além do contrato: a fatura usa "Fatura de {mês}" (17) |
-| Título e subtítulo prontos, direção, tipo e ícone do acordo | O `CycleListItem` só tem título | Mudança de contrato |
+| Título e subtítulo prontos, direção, tipo e ícone do acordo | O `CycleListItem` já leva tudo isso (`subtitle`, `direction` e `agreement`) | Só montar os textos do planner, por tipo |
 | Período de um mês | O cálculo tem trimestre, ano e 12 meses corridos | Mudança de código |
 | Aviso de atrasados de antes do período **(A8)** | Há consulta de atraso, sem fatura nem parcelamento e só pela data de hoje | Leitura nova |
 | Fora os vencidos antes do cadastro | `Agreement.createdAt` existe | Filtro na leitura |
@@ -172,9 +172,9 @@ Conferido no schema e no código em 28/12/2026. **Nada aqui exige campo, tabela 
 
 | Pré-condição | Estado em 28/12/2026 |
 | --- | --- |
-| Regras do planner na branch de trabalho | **Falta juntar.** Corrigidas (sem período de pausa, só o período escolhido) e presentes na branch deste documento, mas não na `refat/backlog-base`. |
-| `CycleListItem` com o que o planner mostra | **Falta.** Não tem subtítulo, acordo nem direção. É contrato comum: muda antes, em trabalho próprio, junto com os perfis e a escolha de fatura nas operações. A5 já respondida: vale para o planner e para os perfis. |
-| Regra que permita o subtítulo pronto | **Falta ajustar.** O comentário do `CycleListItem` diz que ele não carrega subtítulo pronto. A decisão 8 prevalece, e o texto precisa acompanhar. A `DIR-ARQ-013` já manda o rótulo vir do contexto, no backend. |
+| Regras do planner na branch de trabalho | **Pronto.** Estão na `feat/planner`, a branch desta tela. |
+| `CycleListItem` com o que o planner mostra | **Pronto**, menos o valor esperado do ciclo sem registro, que não tem campo e fica para o checkpoint. Os perfis já perderam a etiqueta e ganharam cor no valor. |
+| Regra que permita o subtítulo pronto | **Pronto.** O comentário do `CycleListItem` já diz que título e subtítulo chegam prontos. |
 | Situação "Dispensada" | **Falta no código.** Existe só na regra. |
 | Cadastro do pontual | **Falta.** Usa `agreements` e a mecânica de lançamento em `movements`. |
 | Navegação por período | Existe (`MacroHorizonInfo`). O horizonte de um mês ainda não. |
@@ -184,7 +184,7 @@ Conferido no schema e no código em 28/12/2026. **Nada aqui exige campo, tabela 
 
 | Feature | O que cobre | Pode começar |
 | --- | --- | --- |
-| `agreements-planner` | ciclos do período, totais, desativadas e o ativar/desativar que já existe em `set-recurrence-active` | depois do ajuste do `CycleListItem`; o mock já pode trazer pontuais |
+| `agreements-planner` | ciclos do período, totais, desativadas e o ativar/desativar que já existe em `set-recurrence-active` | já; o mock já pode trazer pontuais |
 | ciclo sem registro | "Ainda vou pagar", dispensar e desfazer | logo depois da listagem do planner |
 | acordo pontual | criar, editar e cancelar | depois da mecânica de lançamento em `movements`, que o ciclo sem registro também usa |
 

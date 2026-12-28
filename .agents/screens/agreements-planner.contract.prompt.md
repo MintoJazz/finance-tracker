@@ -1,7 +1,7 @@
 # Prompt: contrato de dados do planner de acordos
 
 > Copie o conteúdo abaixo da linha para o agente de código, aberto na raiz do repositório.
-> **Só use depois** que o ajuste da linha padrão de ciclos (`CycleListItem`) estiver pronto e que a branch de trabalho tiver, juntos, esse ajuste, `.agents/screens/agreements-planner.md` e as regras da `DEC-033`. O próprio agente confere isso e para se faltar algo.
+> Use na branch `feat/planner`, que já tem o ajuste da linha padrão de ciclos (`CycleListItem`), o documento do planner e as regras da `DEC-033`. O próprio agente confere isso e para se faltar algo.
 
 ---
 
@@ -20,9 +20,9 @@ Trabalhe em duas fases. Na primeira, só leia e apresente o checkpoint. **Não c
 
 Se uma das três primeiras faltar, pare e me diga qual. Não faça o ajuste por conta própria.
 
-1. A branch atual não é a `master`, e a árvore de trabalho está limpa.
+1. A branch atual é a `feat/planner`, e a árvore de trabalho está limpa. Se houver algo não commitado, não mexa e me diga o que é.
 2. A `DIR-DOM-042`, em `.agents/rules/business/domain.md`, diz que o planner mostra só os ciclos do período escolhido, e a `DIR-DOM-013` diz que ativar e desativar não tem data nem período.
-3. `CycleListItemSchema`, em `domain/cycles/models/cycle-list-item.schema.ts`, já leva, além do título, o subtítulo, a direção, o tipo e o ícone do acordo. Os nomes dos campos são os que estiverem lá. Identificar o acordo e o início do ciclo também precisa ser possível.
+3. `CycleListItemSchema`, em `domain/cycles/models/cycle-list-item.schema.ts`, tem `title`, `subtitle`, `direction` (`"DEBIT"` ou `"CREDIT"`) e `agreement` (`type` e `target`, com id, nome, ícone e cor).
 4. `CycleStatusSchema`, em `domain/cycles/models/cycle-primitives.schema.ts`, tem a situação "Dispensado" da `DIR-DOM-037`. Se não tiver, não pare: leve ao checkpoint, com uma proposta de onde e como incluí-la sem mudar o cálculo do banco.
 
 ## Escopo
@@ -53,8 +53,8 @@ São pistas para o passo 2 do workflow. Confira no código antes de adotar:
 
 - Título e subtítulo chegam prontos do backend, no formato de cada tipo de acordo. O contrato não leva parâmetro nem escopo para a tela montá-los.
 - Busca e filtros não mudam os totais.
-- O valor esperado de um ciclo "Não registrada" é referência e fica fora dos quatro totais. Ele não pode se confundir com o valor do ciclo.
-- Um ciclo se identifica pelo acordo e pelo início, nunca pelo nome: a recorrência semanal repete o nome no mesmo período.
+- O valor esperado de um ciclo "Não registrada" é referência e fica fora dos quatro totais. O `CycleListItem` não tem campo para ele: proponha no checkpoint onde ele entra, sem confundi-lo com o valor do ciclo.
+- No planner, `agreement` vem sempre preenchido (só é nulo nos perfis). Um ciclo se identifica por `agreement.type` + `agreement.target.id` + `from`, nunca pelo nome: a recorrência semanal repete o nome no mesmo período.
 - O pontual aparece na lista, mas não tem página para abrir.
 - Não crie `domain/` para o pontual: ele fica em `agreements`.
 
@@ -72,10 +72,10 @@ Termine pedindo a minha aprovação e pare.
 
 ## Fase 2: execução, só depois da aprovação
 
-1. Crie uma branch a partir da atual. Não faça push, não abra pull request e não junte a outra branch.
+1. Trabalhe na própria `feat/planner`, sem criar outra branch. Não faça push, não abra pull request e não junte a branch a outra.
 2. Siga o passo 5 do workflow. O mock cobre todos os tipos de acordo e todas as situações que a tela mostra, além dos casos de borda aprovados.
 3. Rode a validação do passo 6. Se algo falhar, corrija; se a falha já existia antes, mostre a saída e diga isso.
-4. Faça o commit na branch nova.
+4. Faça o commit na `feat/planner`.
 
 **Não faça:** componente, rota, tela, consulta ao banco, cálculo no backend, gravação, migração ou mudança em `prisma/`.
 
