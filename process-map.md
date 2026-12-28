@@ -141,8 +141,7 @@ Seria o primeiro passo da idealização e design, e se repete a cada ideia nova.
 - O levantamento de requisitos vem antes de tudo, e dele saem as diretrizes para o design.
 - O design recebe o briefing junto com documentos prontos e exportáveis sobre os padrões do projeto, em alta abstração: o assunto é design, não código.
 - Requisitos e design estão muito acoplados, porque parte das mecânicas só surge da sincronia entre os dois. Separá-los de fato é o problema em aberto.
-
-- Mecânica pode surgir da própria tela, então os requisitos não ficam prontos antes do design.
+- Mecânica pode surgir da própria tela.
 
 **Proposta em discussão (28/12):** uma etapa no meio, que concentra a iteração.
 
