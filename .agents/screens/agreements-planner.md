@@ -6,7 +6,7 @@
 
 Tela onde a pessoa resolve os ciclos de **todos** os acordos: recorrências, parcelamentos e pontuais (pagamentos planejados e recebimentos esperados). O perfil de cada acordo mostra o histórico; o planner mostra o que falta resolver.
 
-Os itens marcados com **(A1)**, **(A2)** etc. dependem de uma resposta em "Em aberto". O texto já supõe a recomendação.
+Os itens marcados com **(A1)**, etc. dependem de uma resposta em "Em aberto". O texto já supõe a recomendação.
 
 ## Entrada
 
@@ -30,7 +30,7 @@ Os itens marcados com **(A1)**, **(A2)** etc. dependem de uma resposta em "Em ab
   - no vencido sem registro: "Ainda vou pagar" (ou receber) e "Não houve cobrança" (ou recebimento);
   - no dispensado: desfazer a dispensa;
   - na recorrência: desativar e ajustar ou remover uma pausa;
-  - no pontual: editar e cancelar **(A2)**.
+  - no pontual: editar e cancelar.
 - Percorre: um mês por vez, pelo vencimento, com busca por nome ou categoria e filtros por tipo de acordo, direção e grupo.
 - Estados desta tela:
   - o mês atual traz também os atrasados e os sem registro de meses anteriores;
@@ -59,7 +59,7 @@ Os itens marcados com **(A1)**, **(A2)** etc. dependem de uma resposta em "Em ab
 
 ### Novo acordo pontual
 
-- Mostra: direção (pagamento planejado ou recebimento esperado), nome, valor, data prevista e **categoria (A2)**.
+- Mostra: direção (pagamento planejado ou recebimento esperado), nome, valor, data prevista e **categoria**.
 - Permite: criar e editar.
 
 ## Fora desta iteração
@@ -82,17 +82,18 @@ Os itens marcados com **(A1)**, **(A2)** etc. dependem de uma resposta em "Em ab
 8. Título e subtítulo são definidos pelo backend. O frontend não recebe escopo nem parâmetro para isso.
 9. O pagamento de ciclos vem depois do planner.
 10. Nos perfis de recorrência e de parcelamento, a situação também perde a etiqueta e o valor ganha cor, como no planner (28/12/2026, antiga A5).
+11. O pontual já nasce lançado, como dívida ou direito. Por isso o cadastro pede a categoria, e dá para cancelar um plano que não aconteceu (28/12/2026, antiga A2). O dono respondeu só "sim" a uma pergunta com duas opções; esta é a leitura da opção recomendada, salvo correção dele.
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
 Foram apresentadas ao dono, que seguiu adiante sem comentar. Valem até ele dizer o contrário.
 
-11. O planner anda por mês, e o mês atual puxa as pendências de meses anteriores.
-12. "Não registrada" fica fora dos totais, com o valor esperado como referência.
-13. A pausa vale pelos **vencimentos** que caem nela, e não pelo início do ciclo.
-14. As desativadas ficam em um grupo próprio, no fim da lista.
-15. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
-16. O ícone da linha é o do acordo, e não o da situação.
+12. O planner anda por mês, e o mês atual puxa as pendências de meses anteriores.
+13. "Não registrada" fica fora dos totais, com o valor esperado como referência.
+14. A pausa vale pelos **vencimentos** que caem nela, e não pelo início do ciclo.
+15. As desativadas ficam em um grupo próprio, no fim da lista.
+16. O desktop não tem janela de detalhe. No mobile, o toque abre a gaveta do ciclo.
+17. O ícone da linha é o do acordo, e não o da situação.
 
 ## Em aberto
 
@@ -101,7 +102,6 @@ Cada item muda o contrato ou uma tela que já existe.
 | # | Pergunta | Recomendação | O que muda |
 | --- | --- | --- | --- |
 | A1 | Os pontuais têm domínio próprio, separado de recorrências? | Sim, só com o que é da entidade. O pontual é um acordo, e a parte de acordo continua em `domain/agreements`. Ver "Pontual e acordo". | Onde moram o cadastro e a edição do pontual. |
-| A2 | O pontual já nasce lançado como dívida ou direito? | Sim, com duas correções no protótipo: **pedir a categoria** no cadastro e **permitir cancelar**. Sem a categoria não há como lançar. Sem o cancelamento, um plano que não aconteceu ficaria atrasado para sempre, porque "Não houve cobrança" só vale para ciclo sem registro. | Formulário do pontual e uma ação nova. |
 | A3 | A fatura de cartão entra como uma linha, com as parcelas dentro? | Sim. O que se paga é a fatura. | Tipos de acordo, totais e filtro. |
 | A4 | O "Desativar" do perfil da recorrência também abre o período da pausa? | Sim, para funcionar igual nos dois lugares. | Perfil: hoje a ação é direta, e a `DIR-UX-001` a cita como exemplo de alternância sem formulário. |
 | A6 | O número da parcela sai da linha? | Sim no desktop. No mobile, continua na linha e na gaveta, como está no protótipo. | O dado vem no contrato nos dois casos. |
@@ -125,7 +125,7 @@ O dono perguntou (28/12/2026) se o pontual não é um acordo e quanto de recorr�
 | Próximo vencimento, ativa ou desativada, frequência | `recurrences` | Fica: só existe com repetição. |
 | Divisão em parcelas, cartão, fatura, progresso, consolidação | `installments` | Fica. |
 
-**No domínio do pontual ficam:** cadastro, edição, cancelamento, leitura e situação. Se a A2 for "sim", também o lançamento que nasce com ele, como o parcelamento já faz com as parcelas.
+**No domínio do pontual ficam:** cadastro, edição, cancelamento, leitura e situação. Também fica o lançamento que nasce com ele, como o parcelamento já faz com as parcelas.
 
 **Alternativa descartada:** pôr o pontual dentro de `agreements`. O domínio base passaria a conhecer categoria e um dos seus usuários, contra a `DEC-025`.
 
@@ -146,7 +146,7 @@ As mudanças da tabela são feitas junto com o domínio do pontual, quando surge
 | `CycleListItem` com o que o planner mostra | **Falta.** Não tem subtítulo, acordo nem direção. É contrato comum: muda antes, em trabalho próprio, junto com os perfis e a escolha de fatura nas operações. A5 já respondida: vale para o planner e para os perfis. |
 | Regra que permita o subtítulo pronto | **Falta ajustar.** O comentário do `CycleListItem` diz que ele não carrega subtítulo pronto. A decisão 8 prevalece, e o texto precisa acompanhar. A `DIR-ARQ-013` já manda o rótulo vir do contexto, no backend. |
 | Situação "Dispensada" | **Falta no código.** Existe só na regra. |
-| Domínio dos pontuais | **Falta.** Depende da A1 e da A2, e é o ciclo de entidade nova. |
+| Domínio dos pontuais | **Falta.** Depende da A1, e é o ciclo de entidade nova. |
 | Navegação por período | Existe (`MacroHorizonInfo`). O horizonte de um mês ainda não. |
 | Tabela e lista de ciclos | Existem (`CycleTable`, `CycleList`). |
 
