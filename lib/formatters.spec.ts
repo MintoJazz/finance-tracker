@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   formatCivilDate,
   formatCivilDateLabel,
+  formatCivilPeriod,
   formatDate,
   formatInstant,
   formatMoneyShort,
@@ -120,5 +121,11 @@ describe("formatRelativeInstant", () => {
 
   it("retorna vazio para data inválida", () => {
     assert.equal(formatRelativeInstant(new Date("x")), "");
+  });
+});
+
+describe("formatCivilPeriod", () => {
+  it("escreve as duas datas por extenso", () => {
+    assert.equal(formatCivilPeriod("2026-12-01", "2026-12-31"), "01/12/2026 a 31/12/2026");
   });
 });

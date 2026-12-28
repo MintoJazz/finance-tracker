@@ -4,7 +4,6 @@ import React, { useMemo } from "react";
 import { DataTable, type DataTableRowAction } from "@/components/data-table";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { cn } from "@/lib/utils";
-import type { CycleSettlementLabels } from "../../themes/cycle-status";
 import { CycleListEmpty } from "../cycle-list/empty";
 import { CycleTableSkeleton } from "../skeletons/cycle-table-skeleton";
 import { createCycleColumns } from "./columns";
@@ -18,8 +17,6 @@ export interface CycleTableProps<TContext = unknown> {
     onSelectItem?: (item: CycleListItem) => void;
     hasFilters?: boolean;
     onClearFilters?: () => void;
-    /** Textos de quitação no vocabulário de quem usa. Padrão: "Paga" / "Pago". */
-    settlementLabels?: CycleSettlementLabels;
     /** Cabeçalho da coluna do título, no vocabulário de quem usa (ex.: "Parcela"). Padrão: "Ciclo". */
     titleHeader?: string;
     className?: string;
@@ -34,14 +31,10 @@ export function CycleTable<TContext = unknown>({
     onSelectItem,
     hasFilters = false,
     onClearFilters,
-    settlementLabels,
     titleHeader,
     className,
 }: CycleTableProps<TContext>) {
-    const columns = useMemo(
-        () => createCycleColumns(settlementLabels, titleHeader),
-        [settlementLabels, titleHeader]
-    );
+    const columns = useMemo(() => createCycleColumns(titleHeader), [titleHeader]);
 
     if (isLoading && items.length === 0) {
         return <CycleTableSkeleton className={className} />;
@@ -68,6 +61,7 @@ export function CycleTable<TContext = unknown>({
                 rowActions={rowActions}
                 actionContext={actionContext}
                 showHeader={false}
+                tableClassName="table-fixed min-w-xl"
                 enablePagination={false}
                 onRowClick={onSelectItem ? (row) => onSelectItem(row.original) : undefined}
             />

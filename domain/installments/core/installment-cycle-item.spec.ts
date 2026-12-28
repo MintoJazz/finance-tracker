@@ -21,7 +21,8 @@ describe("toInstallmentCycle", () => {
     it("o período é o mês de referência da parcela", () => {
         const cycle = toInstallmentCycle(parcel, 2, 3, "2026-01-01");
 
-        assert.deepEqual([cycle.from, cycle.to, cycle.title], ["2026-01-01", "2026-01-31", "Parcela 2 de 3"]);
+        assert.deepEqual([cycle.from, cycle.to, cycle.title, cycle.subtitle, cycle.direction],
+            ["2026-01-01", "2026-01-31", "Parcela 2 de 3", "01/01/2026 a 31/01/2026", "DEBIT"]);
     });
 
     it("em fatura, atrasada só depois do vencimento; paga vence a data", () => {

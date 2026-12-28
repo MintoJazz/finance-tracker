@@ -19,6 +19,8 @@ export interface DataTableProps<TData, TValue, TContext = unknown> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
   showHeader?: boolean
+  /** Classes da `<table>` (ex.: `table-fixed`, para respeitar as larguras das colunas). */
+  tableClassName?: string
   filterColumn?: string
   filterPlaceholder?: string
   enableRowSelection?: boolean

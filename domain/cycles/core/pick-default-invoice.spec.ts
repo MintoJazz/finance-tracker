@@ -3,7 +3,7 @@ import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schem
 import { pickDefaultInvoice } from "./pick-default-invoice";
 
 const invoice = (from: string, to: string, status: CycleListItem["status"] = "PAID"): CycleListItem => ({
-    from, to, dueDate: to, title: from, status, amount: 0, paid: 0, transferred: null, remaining: 0, links: [],
+    from, to, dueDate: to, title: from, subtitle: null, agreement: null, direction: "DEBIT", status, amount: 0, paid: 0, transferred: null, remaining: 0, links: [],
 });
 
 const items = [invoice("2026-01-21", "2026-02-20"), invoice("2026-02-21", "2026-03-20", "OPEN"), invoice("2026-03-21", "2026-04-20", "PROJECTED")];

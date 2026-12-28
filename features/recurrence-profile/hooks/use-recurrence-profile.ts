@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { useBreadcrumbLabel } from "@/components/header";
 import { toast } from "@/components/ui/toast";
-import { PAYMENT_LABELS, RECEIPT_LABELS } from "@/domain/cycles/ui/themes/cycle-status";
 import type { RecurrenceDetails } from "@/domain/recurrences/models/recurrence.schema";
 import {
     ARCHIVE_RECURRENCE_MESSAGES,
@@ -66,11 +65,7 @@ export function useRecurrenceProfile({ profile, cycles: data }: RecurrenceProfil
         [profile, modalHref, onSetActive, onArchive, onRestore],
     );
 
-    const cycles = {
-        ...cycleFilters,
-        data,
-        settlementLabels: profile.direction === "CREDIT" ? RECEIPT_LABELS : PAYMENT_LABELS,
-    };
+    const cycles = { ...cycleFilters, data };
 
     return { profile, cycles, commandContext, archiveContext, restoreContext };
 }

@@ -26,11 +26,14 @@ const row = (overrides: Partial<AggregatedCycleRow> = {}): AggregatedCycleRow =>
 
 describe("toRecurrenceCycleItem", () => {
     it("projeta o ciclo no contrato canônico, com datas civis sem deslocar o dia", () => {
-        expect(toRecurrenceCycleItem(row())).toEqual({
+        expect(toRecurrenceCycleItem(row(), "DEBIT")).toEqual({
             from: "2026-01-01",
             to: "2026-01-31",
             dueDate: "2026-01-12",
             title: "Janeiro 2026",
+            subtitle: "01/01/2026 a 31/01/2026",
+            agreement: null,
+            direction: "DEBIT",
             status: "PARTIAL",
             amount: 12990,
             paid: 5000,
@@ -40,12 +43,16 @@ describe("toRecurrenceCycleItem", () => {
         });
     });
 
+    it("a direção é a da recorrência", () => {
+        expect(toRecurrenceCycleItem(row(), "CREDIT").direction).toBe("CREDIT");
+    });
+
     it("mantém a situação resolvida pela agregação", () => {
-        expect(toRecurrenceCycleItem(row({ status: "OVERDUE" })).status).toBe("OVERDUE");
+        expect(toRecurrenceCycleItem(row({ status: "OVERDUE" }), "DEBIT").status).toBe("OVERDUE");
     });
 
     it("conta a pagar/receber não transfere dívida nem tem ciclo relacionado", () => {
-        const item = toRecurrenceCycleItem(row({ transferredAmount: 300 }));
+        const item = toRecurrenceCycleItem(row({ transferredAmount: 300 }), "DEBIT");
         expect(item.transferred).toBeNull();
         expect(item.links).toEqual([]);
     });

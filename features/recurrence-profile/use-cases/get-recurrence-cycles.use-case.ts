@@ -77,6 +77,6 @@ export function makeGetRecurrenceCycles({
                 statuses: STATUS_FILTERS[filters.status ?? "ALL"],
             });
 
-            return success({ horizon, cycles: rows.map(toRecurrenceCycleItem) });
+            return success({ horizon, cycles: rows.map((row) => toRecurrenceCycleItem(row, recurrence.direction)) });
         });
 }

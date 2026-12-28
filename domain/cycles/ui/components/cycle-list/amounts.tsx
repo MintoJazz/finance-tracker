@@ -3,7 +3,21 @@ import { AmountSpan } from "@/components/amount-span";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
-import { PAYMENT_LABELS, type CycleSettlementLabels } from "../../themes/cycle-status";
+import { CYCLE_SETTLEMENT_LABELS, resolveCycleAmountTone } from "../../themes/cycle-status";
+
+/** Valor principal, na cor da direção. */
+export function CycleAmount({ item, className }: { item: CycleListItem; className?: string }) {
+    const tone = resolveCycleAmountTone(item);
+    return (
+        <AmountSpan
+            className={className}
+            amount={item.amount}
+            isPositive={tone === "success"}
+            isNegative={tone === "danger"}
+            isCancelled={tone === "muted"}
+        />
+    );
+}
 
 /**
  * Valor principal + valores secundários que se aplicam ao contexto.
@@ -11,23 +25,17 @@ import { PAYMENT_LABELS, type CycleSettlementLabels } from "../../themes/cycle-s
  */
 export function CycleAmounts({
     item,
-    settlementLabels = PAYMENT_LABELS,
     className,
 }: {
     item: CycleListItem;
-    settlementLabels?: CycleSettlementLabels;
     className?: string;
 }) {
     return (
         <div className={cn("flex flex-col items-end min-w-0", className)}>
-            <AmountSpan
-                className="text-right"
-                amount={item.amount}
-                isCancelled={item.status === "PROJECTED"}
-            />
+            <CycleAmount item={item} className="text-right" />
             {item.paid !== null && (
                 <span className="truncate text-xs text-muted-foreground tabular-nums">
-                    {settlementLabels.amount}: {formatMoney(item.paid)}
+                    {CYCLE_SETTLEMENT_LABELS[item.direction].amount}: {formatMoney(item.paid)}
                 </span>
             )}
             {item.transferred !== null && (

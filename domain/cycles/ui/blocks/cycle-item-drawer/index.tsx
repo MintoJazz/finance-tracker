@@ -6,8 +6,12 @@ import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { Action } from "@/types/actions.types";
 import { AccountLinkDetails, AccountLinks } from "@/domain/movements/ui/references/account-links";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
-import { PAYMENT_LABELS, type CycleSettlementLabels } from "../../themes/cycle-status";
-import { CycleStatusAvatar, CycleStatusPill } from "@/domain/cycles/ui/components/cycle-list/item";
+import {
+    CYCLE_AGREEMENT_TYPE_LABELS,
+    CYCLE_SETTLEMENT_LABELS,
+    resolveCycleAmountTone,
+} from "../../themes/cycle-status";
+import { CycleAvatar, CycleStatusPill } from "@/domain/cycles/ui/components/cycle-list/item";
 
 export interface CycleItemActionsDrawerProps<TContext = unknown> {
     item: CycleListItem | null;
@@ -16,8 +20,6 @@ export interface CycleItemActionsDrawerProps<TContext = unknown> {
     context?: TContext;
     /** Rótulo do valor principal no vocabulário de quem usa (ex.: "Valor previsto"). */
     amountLabel?: string;
-    /** Textos de quitação no vocabulário de quem usa. Padrão: "Paga" / "Pago". */
-    settlementLabels?: CycleSettlementLabels;
     onOpenChange: (open: boolean) => void;
 }
 
@@ -35,7 +37,6 @@ export function CycleItemActionsDrawer<TContext = unknown>({
     actions = [],
     context,
     amountLabel = "Valor",
-    settlementLabels = PAYMENT_LABELS,
     onOpenChange,
 }: CycleItemActionsDrawerProps<TContext>) {
     const itemContext = React.useMemo(
@@ -49,10 +50,10 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                 <>
                     <DrawerHeader>
                         <DrawerHeader.Leading>
-                            <CycleStatusAvatar item={item} size="xl" />
+                            <CycleAvatar item={item} size="xl" />
                         </DrawerHeader.Leading>
                         <DrawerHeader.Title>{item.title}</DrawerHeader.Title>
-                        <DrawerHeader.Value tone={item.status === "PROJECTED" ? "muted" : "neutral"}>
+                        <DrawerHeader.Value tone={resolveCycleAmountTone(item)}>
                             {formatMoney(item.amount)}
                         </DrawerHeader.Value>
                         <DrawerHeader.Meta>
@@ -60,7 +61,7 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                                 {item.dueDate ? `Venc. ${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
                             </DrawerHeader.Context>
                             <DrawerHeader.Badge>
-                                <CycleStatusPill item={item} settlementLabels={settlementLabels} />
+                                <CycleStatusPill item={item} />
                             </DrawerHeader.Badge>
                         </DrawerHeader.Meta>
                     </DrawerHeader>
@@ -68,7 +69,7 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                     {item.paid !== null && (
                         <EntityDrawer.Summary>
                             <ProgressSummary
-                                start={{ label: settlementLabels.amount, value: formatMoney(item.paid) }}
+                                start={{ label: CYCLE_SETTLEMENT_LABELS[item.direction].amount, value: formatMoney(item.paid) }}
                                 end={{ label: "Em aberto", value: formatMoney(item.remaining) }}
                                 percent={toPercent(item.paid, item.amount)}
                                 tone="success"
@@ -77,6 +78,13 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                     )}
 
                     <EntityDrawer.Details>
+                        {item.agreement && (
+                            <EntityDrawer.Detail label="Acordo">
+                                {[CYCLE_AGREEMENT_TYPE_LABELS[item.agreement.type], item.subtitle]
+                                    .filter(Boolean)
+                                    .join(" • ")}
+                            </EntityDrawer.Detail>
+                        )}
                         <EntityDrawer.Detail label={amountLabel}>
                             <Money value={item.amount} />
                         </EntityDrawer.Detail>

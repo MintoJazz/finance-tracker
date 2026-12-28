@@ -7,7 +7,6 @@ import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schem
 import { CycleListRow } from "./item";
 import { CycleListEmpty } from "./empty";
 import { CycleListSkeleton } from "../skeletons/cycle-list-skeleton";
-import type { CycleSettlementLabels } from "../../themes/cycle-status";
 
 export interface CycleListProps {
     items: CycleListItem[];
@@ -16,8 +15,6 @@ export interface CycleListProps {
     onClearFilters?: () => void;
     /** Toque na linha. As ações por ciclo são de quem usa a lista. */
     onSelectItem?: (item: CycleListItem) => void;
-    /** Textos de quitação no vocabulário de quem usa. Padrão: "Paga" / "Pago". */
-    settlementLabels?: CycleSettlementLabels;
     className?: string;
 }
 
@@ -31,7 +28,6 @@ export function CycleList({
     hasFilters = false,
     onClearFilters,
     onSelectItem,
-    settlementLabels,
     className,
 }: CycleListProps) {
     if (isLoading && items.length === 0) {
@@ -50,9 +46,8 @@ export function CycleList({
         <MobileList className={className}>
             {items.map((item) => (
                 <CycleListRow
-                    key={`${item.from}_${item.to}`}
+                    key={`${item.agreement?.type}_${item.agreement?.target.id}_${item.from}_${item.to}`}
                     item={item}
-                    settlementLabels={settlementLabels}
                     onSelect={onSelectItem ? () => onSelectItem(item) : undefined}
                 />
             ))}

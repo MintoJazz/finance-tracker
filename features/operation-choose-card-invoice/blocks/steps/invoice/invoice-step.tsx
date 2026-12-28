@@ -18,7 +18,7 @@ const dayMonth = (civil: string) => formatCivilDate(civil).slice(0, 5);
 
 /** A fatura como opção do seletor: nome e situação, período e vencimento, valor. */
 function toPickerItem(invoice: CycleListItem, cardColor: string | null | undefined): EntityPickerItem<string> {
-    const statusLabel = resolveCycleStatusLabel(invoice.status);
+    const statusLabel = resolveCycleStatusLabel(invoice.status, invoice.direction);
     return {
         id: invoice.from,
         color: cardColor,

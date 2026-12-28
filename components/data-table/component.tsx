@@ -36,6 +36,7 @@ export function DataTable<TData, TValue, TContext = unknown>({
   columns: userColumns,
   data,
   showHeader = true,
+  tableClassName,
   filterColumn,
   filterPlaceholder = "Filtrar...",
   enableRowSelection = false,
@@ -144,7 +145,7 @@ export function DataTable<TData, TValue, TContext = unknown>({
       )}
 
       <div className="overflow-x-auto rounded-md border">
-        <Table>
+        <Table className={tableClassName}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

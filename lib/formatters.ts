@@ -47,6 +47,11 @@ export function formatCivilDate(date: string): string {
   return `${match[3]}/${match[2]}/${match[1]}`;
 }
 
+/** Período entre duas datas civis: "01/12/2026 a 31/12/2026". */
+export function formatCivilPeriod(from: string, to: string): string {
+  return `${formatCivilDate(from)} a ${formatCivilDate(to)}`;
+}
+
 /**
  * Rótulo de um dia para cabeçalhos de grupo: "Seg, 5 de outubro", com o ano quando não é o
  * de `today`. A data civil é lida por partes, sem fuso.

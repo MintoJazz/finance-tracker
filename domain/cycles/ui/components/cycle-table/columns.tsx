@@ -6,22 +6,20 @@ import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { AccountLinksInline } from "@/domain/movements/ui/references/account-links/inline";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
-import type { CycleSettlementLabels } from "../../themes/cycle-status";
 import { CycleAmounts } from "../cycle-list/amounts";
-import { CycleStatusAvatar, CycleStatusPill } from "../cycle-list/item";
+import { CycleAvatar, CycleStatusText } from "../cycle-list/item";
 
 /**
  * Colunas da lista de ciclos: as mesmas para qualquer contexto (DIR-FE-021). O título identifica
- * a linha, como no extrato; vigência, vencimento e contas ligadas são o apoio.
+ * a linha, como no extrato; subtítulo, vencimento e contas ligadas são o apoio. As larguras são
+ * fixas, para as colunas se alinharem entre tabelas da mesma tela.
  */
-export function createCycleColumns(
-    settlementLabels?: CycleSettlementLabels,
-    titleHeader = "Ciclo"
-): ColumnDef<CycleListItem>[] {
+export function createCycleColumns(titleHeader = "Ciclo"): ColumnDef<CycleListItem>[] {
     return [
         {
             id: "dueDate",
             header: "Vencimento",
+            meta: { width: "25%" },
             cell: ({ row }) => {
                 const item = row.original;
                 return (
@@ -36,7 +34,7 @@ export function createCycleColumns(
                         >
                             {item.dueDate ? `${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
                         </span>
-                        <CycleStatusPill item={item} settlementLabels={settlementLabels} />
+                        <CycleStatusText item={item} />
                     </div>
                 );
             },
@@ -44,12 +42,13 @@ export function createCycleColumns(
         {
             id: "cycle",
             header: titleHeader,
+            meta: { width: "50%" },
             cell: ({ row }) => {
                 const item = row.original;
                 return (
                     <div className="flex items-center gap-3 min-w-0 py-0.5">
                         <span className="shrink-0">
-                            <CycleStatusAvatar item={item} />
+                            <CycleAvatar item={item} />
                         </span>
                         <div className="flex flex-col min-w-0">
                             <span
@@ -62,9 +61,14 @@ export function createCycleColumns(
                             >
                                 {item.title}
                             </span>
-                            <span className="truncate text-xs text-muted-foreground tabular-nums">
-                                {formatCivilDate(item.from)} a {formatCivilDate(item.to)}
-                            </span>
+                            {item.subtitle && (
+                                <span
+                                    className="truncate text-xs text-muted-foreground tabular-nums"
+                                    title={item.subtitle}
+                                >
+                                    {item.subtitle}
+                                </span>
+                            )}
                             <AccountLinksInline links={item.links} />
                         </div>
                     </div>
@@ -74,12 +78,9 @@ export function createCycleColumns(
         {
             id: "amount",
             header: () => <div className="text-right">Valor</div>,
+            meta: { width: "25%" },
             cell: ({ row }) => (
-                <CycleAmounts
-                    item={row.original}
-                    settlementLabels={settlementLabels}
-                    className="py-0.5"
-                />
+                <CycleAmounts item={row.original} className="py-0.5" />
             ),
         },
     ];

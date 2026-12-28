@@ -33,7 +33,6 @@ export function RecurrenceCyclesDesktop({ cycles }: { cycles: CyclesSlice }) {
                     isLoading={isPending}
                     hasFilters={activeFilterBadges.length > 0}
                     onClearFilters={clearFilters}
-                    settlementLabels={cycles.settlementLabels}
                 />
             </div>
         </>

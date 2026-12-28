@@ -13,7 +13,7 @@ import type { CyclesSlice } from "./types";
 export function RecurrenceCyclesMobile({ cycles }: { cycles: CyclesSlice }) {
     const [activeCycle, setActiveCycle] = useState<CycleListItem | null>(null);
     const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
-    const { data, activeFilterBadges, clearFilters, isPending, settlementLabels } = cycles;
+    const { data, activeFilterBadges, clearFilters, isPending } = cycles;
 
     if (!data) {
         return (
@@ -51,14 +51,12 @@ export function RecurrenceCyclesMobile({ cycles }: { cycles: CyclesSlice }) {
                     hasFilters={cycles.hasAnyFilter}
                     onClearFilters={clearFilters}
                     onSelectItem={setActiveCycle}
-                    settlementLabels={settlementLabels}
                 />
             </div>
 
             <CycleItemActionsDrawer
                 item={activeCycle}
                 amountLabel="Valor previsto"
-                settlementLabels={settlementLabels}
                 onOpenChange={(open) => {
                     if (!open) setActiveCycle(null);
                 }}

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { BADGE_TONE_CLASSES } from "@/components/badge-tones";
 import type { StatusTone } from "@/components/status-pill";
+import type { CycleAgreementType, CycleDirection } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 
 /**
@@ -36,25 +37,33 @@ export const CYCLE_STATUS_THEME: Record<CycleStatus, CycleStatusTheme> = {
     SETTLED: { label: "Quitada", tone: "emerald", icon: CheckCircle2 },
 };
 
-/**
- * Textos de quitação, passados por quem usa a lista: todos os ciclos de um contrato têm a mesma
- * direção, então não é dado do item. A situação é a mesma; só o texto muda.
- */
-export interface CycleSettlementLabels {
-    /** Situação quitada ("Paga"). */
-    status: string;
-    /** Valor já quitado ("Pago"). */
-    amount: string;
+/** Textos de quitação, pela direção do ciclo. A situação é a mesma; só o texto muda. */
+export const CYCLE_SETTLEMENT_LABELS: Record<CycleDirection, { status: string; amount: string }> = {
+    DEBIT: { status: "Paga", amount: "Pago" },
+    CREDIT: { status: "Recebida", amount: "Recebido" },
+};
+
+export function resolveCycleStatusLabel(status: CycleStatus, direction: CycleDirection): string {
+    return status === "PAID" ? CYCLE_SETTLEMENT_LABELS[direction].status : CYCLE_STATUS_THEME[status].label;
 }
 
-export const PAYMENT_LABELS: CycleSettlementLabels = { status: "Paga", amount: "Pago" };
-export const RECEIPT_LABELS: CycleSettlementLabels = { status: "Recebida", amount: "Recebido" };
+export const CYCLE_AGREEMENT_TYPE_LABELS: Record<CycleAgreementType, string> = {
+    RECURRENCE: "Recorrência",
+    INSTALLMENT: "Parcelamento",
+    ONE_TIME: "Pontual",
+    CARD_INVOICE: "Fatura",
+};
 
-export function resolveCycleStatusLabel(
-    status: CycleStatus,
-    settlementLabels: CycleSettlementLabels = PAYMENT_LABELS
-): string {
-    return status === "PAID" ? settlementLabels.status : CYCLE_STATUS_THEME[status].label;
+/** Tom do valor: a direção; apagado enquanto é só previsão (projetada ou vencida sem registro). */
+export function resolveCycleAmountTone({
+    status,
+    direction,
+}: {
+    status: CycleStatus;
+    direction: CycleDirection;
+}): "success" | "danger" | "muted" {
+    if (status === "PROJECTED" || status === "UNRECORDED") return "muted";
+    return direction === "CREDIT" ? "success" : "danger";
 }
 
 /** Selo (fundo + borda + texto) por tom. */

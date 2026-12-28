@@ -107,7 +107,7 @@ describe("getRecurrenceCycles", () => {
 
     it("conta a receber e projeção desligada chegam à agregação", async () => {
         const { aggregations, run } = setup({ stored: { ...recurrence, direction: "CREDIT" } });
-        await run({ includeProjected: false });
+        expect(await run({ includeProjected: false })).toMatchObject({ data: { cycles: [{ direction: "CREDIT" }] } });
         expect(aggregations[0]).toMatchObject({ balanceType: "RECEIVABLE", includeProjected: false, statuses: undefined });
     });
 

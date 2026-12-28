@@ -1,17 +1,18 @@
 "use client";
 
 import React from "react";
-import { AmountSpan } from "@/components/amount-span";
+import { EntityAvatar } from "@/components/entity-avatar";
 import { MobileListRow } from "@/components/mobile-list";
-import { StatusPill, STATUS_PILL_CLASSES } from "@/components/status-pill";
+import { StatusPill, STATUS_PILL_CLASSES, STATUS_TEXT_TONE_CLASSES } from "@/components/status-pill";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
+import { CycleAmount } from "./amounts";
 import {
+    CYCLE_AGREEMENT_TYPE_LABELS,
     CYCLE_STATUS_THEME,
     CYCLE_TONE_TO_STATUS_TONE,
     resolveCycleStatusLabel,
-    type CycleSettlementLabels,
 } from "../../themes/cycle-status";
 
 /** "18/09/2026" → "18/09": na lista o ano fica implícito. */
@@ -19,8 +20,10 @@ function formatDayMonth(date: string): string {
     return formatCivilDate(date).slice(0, 5);
 }
 
-/** Ícone da situação no tom dela. `size="xl"` é o da gaveta (48px). */
-export function CycleStatusAvatar({ item, size = "md" }: { item: CycleListItem; size?: "md" | "xl" }) {
+/** Imagem do ciclo: a do acordo, quando a lista mistura acordos; senão, a situação no tom dela. `size="xl"` é o da gaveta (48px). */
+export function CycleAvatar({ item, size = "md" }: { item: CycleListItem; size?: "md" | "xl" }) {
+    if (item.agreement) return <EntityAvatar {...item.agreement.target} size={size} />;
+
     const theme = CYCLE_STATUS_THEME[item.status];
     const Icon = theme.icon;
 
@@ -37,47 +40,57 @@ export function CycleStatusAvatar({ item, size = "md" }: { item: CycleListItem; 
     );
 }
 
-export function CycleStatusPill({
-    item,
-    settlementLabels,
-}: {
-    item: CycleListItem;
-    settlementLabels?: CycleSettlementLabels;
-}) {
+/** Situação em etiqueta: linha mobile e gaveta (DIR-FE-023). */
+export function CycleStatusPill({ item }: { item: CycleListItem }) {
     return (
         <StatusPill tone={CYCLE_TONE_TO_STATUS_TONE[CYCLE_STATUS_THEME[item.status].tone]}>
-            {resolveCycleStatusLabel(item.status, settlementLabels)}
+            {resolveCycleStatusLabel(item.status, item.direction)}
         </StatusPill>
+    );
+}
+
+/** Situação em texto colorido, sem etiqueta: tabela. */
+export function CycleStatusText({ item }: { item: CycleListItem }) {
+    return (
+        <span
+            className={cn(
+                "truncate text-xs",
+                STATUS_TEXT_TONE_CLASSES[CYCLE_TONE_TO_STATUS_TONE[CYCLE_STATUS_THEME[item.status].tone]]
+            )}
+        >
+            {resolveCycleStatusLabel(item.status, item.direction)}
+        </span>
     );
 }
 
 export interface CycleListRowProps {
     item: CycleListItem;
-    settlementLabels?: CycleSettlementLabels;
     onSelect?: () => void;
     className?: string;
 }
 
 /**
  * Linha × painel (DIR-UX-012)
- * - Meta: vencimento sem o ano ("Vence 18/09")
- * - Valor: valor principal (previsto ou realizado)
+ * - Meta: vencimento sem o ano ("Vence 18/09") e, na lista de vários acordos, o tipo do acordo
+ * - Valor: valor principal (previsto ou realizado); cor pela direção, apagado quando é só previsão
  * - Legenda: situação
- * - Imagem/cor: ícone da situação no tom dela
- * - Só no painel: pago × em aberto (resumo), vigência, vencimento completo, transferido
+ * - Imagem/cor: ícone do acordo, na lista de vários acordos; senão, ícone da situação no tom dela
+ * - Só no painel: pago × em aberto (resumo), vigência, vencimento completo, transferido, subtítulo
+ *   (no perfil, é a própria vigência; entre acordos, sai junto do tipo)
  * - Vínculo: contas ligadas ao ciclo (ex.: a fatura em que a parcela caiu)
  */
-export function CycleListRow({ item, settlementLabels, onSelect, className }: CycleListRowProps) {
+export function CycleListRow({ item, onSelect, className }: CycleListRowProps) {
     const isProjected = item.status === "PROJECTED";
+    const due = item.dueDate ? `Vence ${formatDayMonth(item.dueDate)}` : "Sem vencimento";
 
     return (
         <MobileListRow
-            media={<CycleStatusAvatar item={item} />}
+            media={<CycleAvatar item={item} />}
             title={<span className={cn(isProjected && "font-normal italic")}>{item.title}</span>}
             titleHint={item.title}
-            meta={item.dueDate ? `Vence ${formatDayMonth(item.dueDate)}` : "Sem vencimento"}
-            value={<AmountSpan amount={item.amount} isCancelled={isProjected} />}
-            caption={<CycleStatusPill item={item} settlementLabels={settlementLabels} />}
+            meta={item.agreement ? `${due} • ${CYCLE_AGREEMENT_TYPE_LABELS[item.agreement.type]}` : due}
+            value={<CycleAmount item={item} />}
+            caption={<CycleStatusPill item={item} />}
             onSelect={onSelect}
             className={className}
         />
