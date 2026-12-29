@@ -1,5 +1,5 @@
 import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.schema";
-import type { CycleAgreement, CycleDirection, CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
+import type { CycleAgreement, CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import type { EntityOption } from "@/types/entity.types";
 import type { PlannerCycleRef } from "./schemas/planner-simulation.schema";
@@ -10,7 +10,18 @@ import type { PlannerCycleRef } from "./schemas/planner-simulation.schema";
  * No vencido sem registro (`UNRECORDED`), `amount` é o valor esperado, só como referência, e
  * `remaining` é zero, porque não há dívida registrada (`DIR-DOM-042`).
  */
-export type PlannerCycle = CycleListItem & { agreement: CycleAgreement };
+export type PlannerCycle = CycleListItem & {
+    agreement: CycleAgreement;
+    /** `null` no acordo do próprio espaço. */
+    claim: PlannerClaim | null;
+};
+
+/** A outra pessoa da cobrança: quem recebe, no ciclo a pagar, ou quem paga, no ciclo a receber. Nunca o saldo dela. */
+export interface PlannerClaim {
+    party: EntityOption;
+    /** O recebimento do credor é gravado junto com o pagamento (`AUTO`) ou espera a confirmação dele (`MANUAL`). */
+    mode: "AUTO" | "MANUAL";
+}
 
 export interface PlannerCycles {
     horizon: MacroHorizonInfo;
@@ -56,18 +67,27 @@ export interface PlannerSimulationBalance {
     after: number;
 }
 
-/** Conta com saldo que os escolhidos mudam. Hoje só o cartão da fatura escolhida, cuja dívida diminui. */
+/**
+ * Conta com saldo que os escolhidos mudam: o cartão da fatura ou a conta a pagar ou a receber de uma
+ * cobrança. A conta a pagar comum, sem outra pessoa, não tem linha.
+ */
 export interface PlannerSimulationAccountBalance extends PlannerSimulationBalance {
+    type: "CREDIT" | "PAYABLE" | "RECEIVABLE";
+    /** `null` no cartão. */
+    party: EntityOption | null;
     target: EntityOption;
     /** Os ciclos que formam a mudança, um por linha; os dados deles estão em `steps`. */
     cycles: PlannerCycleRef[];
 }
 
-/** Quanto os escolhidos mudam numa categoria, numa direção. */
+/** Quanto os escolhidos mudam numa categoria, por efeito e momento. As linhas da mesma categoria vêm juntas. */
 export interface PlannerSimulationCategory {
     /** `null` quando o acordo não tem categoria. */
     target: EntityOption | null;
-    direction: CycleDirection;
+    /** `RELIEF` é o reembolso que alivia o gasto na categoria de origem; não é receita. */
+    effect: "EXPENSE" | "INCOME" | "RELIEF";
+    /** `ON_RECEIPT`: o gasto só entra na categoria quando o credor confirmar o recebimento. */
+    timing: "NOW" | "ON_RECEIPT";
     amount: number;
     /** Os ciclos que formam o valor, um por linha; os dados deles estão em `steps`. */
     cycles: PlannerCycleRef[];

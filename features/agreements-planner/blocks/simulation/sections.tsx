@@ -49,7 +49,7 @@ export function SimulationSections({ simulation, showBalances, onShowBalancesCha
                 <SimulationWallets simulation={data} showBalances={showBalances} onShowBalancesChange={onShowBalancesChange} />
             </EntityDrawer.Section>
             {balances.length + categories.length > 0 && (
-                <EntityDrawer.Section label="Por cartão e categoria">
+                <EntityDrawer.Section label="Por conta e categoria">
                     <SimulationAccounts
                         balances={balances}
                         categories={categories}

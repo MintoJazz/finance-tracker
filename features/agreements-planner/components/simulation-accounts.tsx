@@ -1,12 +1,18 @@
 import { ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
+import { claimModeLabel, claimPartyLabel } from "@/features/agreements-planner/components/claim-labels";
 import {
     plannerCycleRefKey,
     toPlannerCycleRef,
     type PlannerCycleRef,
 } from "@/features/agreements-planner/schemas/planner-simulation.schema";
-import type { PlannerSimulation, PlannerSimulationStep } from "@/features/agreements-planner/types";
+import type {
+    PlannerSimulation,
+    PlannerSimulationAccountBalance,
+    PlannerSimulationCategory,
+    PlannerSimulationStep,
+} from "@/features/agreements-planner/types";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -26,12 +32,39 @@ const chevronClassName =
 /** A dívida é negativa no contrato; o nome já diz o que ela é, então aparece sem o sinal. */
 const formatDebt = (balance: number) => formatMoney(balance === 0 ? 0 : -balance);
 
+function balanceKind({ type, party }: PlannerSimulationAccountBalance): string {
+    if (type === "CREDIT") return "Cartão, a dívida diminui";
+    return type === "PAYABLE" ? `Dívida com ${party?.name}, diminui` : `A receber de ${party?.name}, diminui`;
+}
+
+const balanceLines = ({ type, before, after }: PlannerSimulationAccountBalance) =>
+    type === "RECEIVABLE"
+        ? [`A receber hoje ${formatMoney(before)}`, `Depois ${formatMoney(after)}`]
+        : [`Dívida hoje ${formatDebt(before)}`, `Depois ${formatDebt(after)}`];
+
+const EFFECT_LABELS: Record<PlannerSimulationCategory["effect"], string> = {
+    EXPENSE: "Gasto",
+    INCOME: "Receita",
+    RELIEF: "Reembolso, alivia o gasto",
+};
+
+/** Avisos da categoria: o gasto que espera confirmação e, no alívio, quanto sobra com os gastos escolhidos nela. */
+function categoryLines(category: PlannerSimulationCategory, categories: PlannerSimulationCategory[]): string[] {
+    if (category.timing === "ON_RECEIPT") return ["Só entra quando o recebimento for confirmado"];
+
+    const now = categories.filter(({ target, timing }) => target?.id === category.target?.id && timing === "NOW");
+    if (category.effect !== "RELIEF" || now.length === 1) return [];
+
+    const result = now.reduce((total, { effect, amount }) => total + (effect === "EXPENSE" ? -amount : amount), 0);
+    return [`Resultado na categoria: ${formatMoney(result)}`];
+}
+
 interface Props extends Pick<PlannerSimulation, "balances" | "categories" | "steps"> {
-    /** Mostra a dívida do cartão antes e depois. */
+    /** Mostra cada conta antes e depois. */
     showBalances: boolean;
 }
 
-/** Quanto os escolhidos mudam em cada cartão ou categoria, com o que já foi lançado e o que é previsto. */
+/** Quanto os escolhidos mudam em cada conta ou categoria, com o que já foi lançado e o que é previsto. */
 export function SimulationAccounts({ balances, categories, steps, showBalances }: Props) {
     const stepByKey = new Map(
         steps.flatMap((step) => {
@@ -42,28 +75,32 @@ export function SimulationAccounts({ balances, categories, steps, showBalances }
 
     return (
         <>
-            {balances.map(({ target, before, change, after, cycles }) => (
+            {balances.map((balance) => (
                 <AccountRow
-                    key={`card:${target.id}`}
-                    name={target.name}
-                    kind="Cartão, a dívida diminui"
-                    balance={showBalances ? [`Dívida hoje ${formatDebt(before)}`, `Depois ${formatDebt(after)}`] : []}
-                    amount={change}
-                    cycles={cycles}
+                    key={`${balance.type}:${balance.target.id}`}
+                    name={balance.target.name}
+                    kind={balanceKind(balance)}
+                    lines={showBalances ? balanceLines(balance) : []}
+                    // O tipo já diz que diminui.
+                    amount={Math.abs(balance.change)}
+                    cycles={balance.cycles}
+                    showMode
                     stepByKey={stepByKey}
-                    // Na fatura, o que se move é o pagamento, que ainda não existe.
+                    // O que se move é o pagamento ou o recebimento, que ainda não existe.
                     isForecast={() => true}
                 />
             ))}
-            {categories.map(({ target, direction, amount, cycles }) => (
+            {categories.map((category) => (
                 <AccountRow
-                    key={`category:${target?.id}:${direction}`}
-                    name={target?.name ?? "Sem categoria"}
-                    kind={direction === "CREDIT" ? "Receita" : "Gasto"}
-                    amount={amount}
-                    cycles={cycles}
+                    key={`category:${category.target?.id}:${category.effect}:${category.timing}`}
+                    name={category.target?.name ?? "Sem categoria"}
+                    kind={EFFECT_LABELS[category.effect]}
+                    lines={categoryLines(category, categories)}
+                    amount={category.amount}
+                    cycles={category.cycles}
                     stepByKey={stepByKey}
-                    isForecast={({ cycle }) => FORECAST_STATUSES.includes(cycle.status)}
+                    // Na cobrança, a categoria só muda com o recebimento.
+                    isForecast={({ cycle }) => cycle.claim !== null || FORECAST_STATUSES.includes(cycle.status)}
                 />
             ))}
         </>
@@ -73,15 +110,17 @@ export function SimulationAccounts({ balances, categories, steps, showBalances }
 interface AccountRowProps {
     name: string;
     kind: string;
-    /** Saldo antes e depois, um por linha, quando a pessoa pede. */
-    balance?: string[];
+    /** Apoio abaixo do tipo: saldo antes e depois ou aviso, um por linha. */
+    lines: string[];
     amount: number;
     cycles: PlannerCycleRef[];
     stepByKey: ReadonlyMap<string, PlannerSimulationStep>;
     isForecast: (step: PlannerSimulationStep) => boolean;
+    /** Explica, em cada ciclo de cobrança, quando o recebimento é registrado. */
+    showMode?: boolean;
 }
 
-function AccountRow({ name, kind, balance = [], amount, cycles, stepByKey, isForecast }: AccountRowProps) {
+function AccountRow({ name, kind, lines, amount, cycles, stepByKey, isForecast, showMode }: AccountRowProps) {
     const entries = cycles.flatMap((ref) => {
         const key = plannerCycleRefKey(ref);
         const step = stepByKey.get(key);
@@ -97,7 +136,7 @@ function AccountRow({ name, kind, balance = [], amount, cycles, stepByKey, isFor
                     <span className="block text-[11px] text-muted-foreground">
                         {kind} • {forecastLabel(forecast, entries.length)}
                     </span>
-                    {balance.map((line) => (
+                    {lines.map((line) => (
                         <span key={line} className="block text-[11px] text-muted-foreground tabular-nums">
                             {line}
                         </span>
@@ -117,7 +156,13 @@ function AccountRow({ name, kind, balance = [], amount, cycles, stepByKey, isFor
                                 <span className="text-muted-foreground">
                                     {isEntryForecast ? "Previsto" : "Lançado"}
                                     {cycle.dueDate && ` • ${formatCivilDate(cycle.dueDate)}`}
+                                    {cycle.claim && ` • ${claimPartyLabel(cycle.claim, cycle.direction)}`}
                                 </span>
+                                {showMode && cycle.claim && (
+                                    <span className="block text-muted-foreground">
+                                        {claimModeLabel(cycle.claim, cycle.direction)}
+                                    </span>
+                                )}
                             </span>
                             <span className="shrink-0 font-mono tabular-nums">{formatMoney(moved)}</span>
                         </li>

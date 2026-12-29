@@ -85,7 +85,7 @@ export function SimulationDesktop({ simulation, isListed }: Props) {
                     {data.balances.length + data.categories.length > 0 && (
                         <Collapsible>
                             <CollapsibleTrigger className="group flex min-h-11 w-full cursor-pointer items-center gap-3 px-3 text-left outline-none hover:bg-muted/30 focus-visible:bg-muted/50">
-                                <span className="flex-1 text-[12.5px] font-medium">Por cartão e categoria</span>
+                                <span className="flex-1 text-[12.5px] font-medium">Por conta e categoria</span>
                                 <ChevronDown
                                     aria-hidden
                                     className="size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-180"

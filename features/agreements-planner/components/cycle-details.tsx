@@ -3,11 +3,12 @@ import { ArrowLeft } from "lucide-react";
 import { renderActionIcon } from "@/components/actions/menu";
 import { EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
 import { Button } from "@/components/ui/button";
-import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 import { CycleAmount } from "@/domain/cycles/ui/components/cycle-list/amounts";
 import { CycleAvatar, CycleStatusText } from "@/domain/cycles/ui/components/cycle-list/item";
 import { CYCLE_AGREEMENT_TYPE_LABELS, CYCLE_SETTLEMENT_LABELS } from "@/domain/cycles/ui/themes/cycle-status";
+import { claimModeLabel } from "@/features/agreements-planner/components/claim-labels";
+import type { PlannerCycle } from "@/features/agreements-planner/types";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { ResolvedAction } from "@/types/actions.types";
 
@@ -18,14 +19,14 @@ const STATUS_NOTES: Partial<Record<CycleStatus, string>> = {
 };
 
 interface Props {
-    item: CycleListItem;
+    item: PlannerCycle;
     actions: ResolvedAction[];
     onBack: () => void;
 }
 
 /** Detalhe do ciclo na lateral do desktop, no lugar dos totais. No mobile, é a gaveta do ciclo. */
 export function CycleDetails({ item, actions, onBack }: Props) {
-    const { agreement, subtitle, paid, transferred } = item;
+    const { agreement, claim, subtitle, paid, transferred } = item;
     const note = STATUS_NOTES[item.status];
     const hasPayment = paid !== null && item.status !== "UNRECORDED" && item.status !== "WAIVED";
 
@@ -67,6 +68,11 @@ export function CycleDetails({ item, actions, onBack }: Props) {
                         {subtitle}
                     </EntityDrawer.Detail>
                 )}
+                {claim && (
+                    <EntityDrawer.Detail label={item.direction === "DEBIT" ? "Para" : "De"}>
+                        {claim.party.name}
+                    </EntityDrawer.Detail>
+                )}
                 <EntityDrawer.Detail label="Vigência">
                     {formatCivilDate(item.from)} a {formatCivilDate(item.to)}
                 </EntityDrawer.Detail>
@@ -75,6 +81,7 @@ export function CycleDetails({ item, actions, onBack }: Props) {
                 )}
             </EntityDrawer.Details>
 
+            {claim && <p className="text-xs text-muted-foreground">{claimModeLabel(claim, item.direction)}.</p>}
             {note && <p className="text-xs text-muted-foreground">{note}</p>}
 
             {actions.length > 0 && (

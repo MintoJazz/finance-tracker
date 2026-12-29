@@ -15,6 +15,8 @@
  * - Recorrência desligada: só os ciclos com lançamento aparecem.
  * - Horizonte de um mês: o cálculo real ainda não tem.
  * - Categoria, soma das carteiras e dívida do cartão na simulação: fixas.
+ * - Cobranças: exemplos escritos à mão. Dependem de regras ainda pendentes de confirmação
+ *   (`DIR-DOM-030` e `DIR-DOM-031`), e nenhuma tela grava cobrança. Todas já aceitas, com categoria.
  * - Ligar e desligar guarda a mudança só na memória do servidor, para todos, até ele reiniciar. Na
  *   ligação, a tela chama a action de `set-recurrence-active` (DIR-FE-028), e a função daqui sai.
  */
@@ -33,6 +35,7 @@ import { PLANNER_GROUP_BY_STATUS } from "./schemas/planner-group.schema";
 import type { PlannerFilters, PlannerPeriod } from "./schemas/planner-search-params.schema";
 import { plannerCycleRefKey, type PlannerCycleRef, type PlannerSimulationInput } from "./schemas/planner-simulation.schema";
 import type {
+    PlannerClaim,
     PlannerCycle,
     PlannerCycles,
     PlannerRecurrence,
@@ -55,8 +58,8 @@ interface AgreementSeed {
     direction: CycleDirection;
     amount: number;
     frequency: RecurrenceFrequency | "ONCE";
-    /** Dias entre hoje e o vencimento do ciclo 0. */
-    dueIn: number;
+    /** Dias entre hoje e o vencimento do ciclo 0, ou o último dia deste mês, que nunca está vencido. */
+    dueIn: number | "MONTH_END";
     /** Primeiro e último ciclo, contados a partir do ciclo 0. */
     cycles: [first: number, last: number];
     /** Ciclos com lançamento; os demais saem do calendário. */
@@ -67,6 +70,8 @@ interface AgreementSeed {
     parcels?: { first: number; total: number };
     /** Só cartão: saldo de hoje, negativo na dívida. Cobre as faturas em aberto e as parcelas que ainda vão entrar. */
     cardBalance?: number;
+    /** Só cobrança: a outra pessoa e como o recebimento é gravado. */
+    claim?: PlannerClaim;
 }
 
 const category = (id: number, name: string, icon: string, color: string): EntityOption => ({ id, name, icon, color });
@@ -77,6 +82,13 @@ const HEALTH = category(903, "Saúde", "HeartPulse", "#DC2626");
 const LEISURE = category(904, "Lazer", "Tv", "#9333EA");
 const ELECTRONICS = category(905, "Eletrônicos", "Laptop", "#0891B2");
 const TRANSPORT = category(906, "Transporte", "Car", "#EA580C");
+const GROCERIES = category(907, "Mercado", "ShoppingCart", "#65A30D");
+const EVENTS = category(908, "Eventos", "Ticket", "#DB2777");
+
+const claim = (id: number, name: string, mode: PlannerClaim["mode"]): PlannerClaim => ({
+    party: { id, name, icon: null, color: null },
+    mode,
+});
 
 /** 100 caracteres, o limite do cadastro. */
 const LONG_NAME = "Plano de saúde familiar com cobertura nacional, odontologia e reembolso de consultas e exames particulares".slice(0, 100);
@@ -159,6 +171,33 @@ const SEEDS: AgreementSeed[] = [
         recorded: { 0: { status: "TRANSFERRED" } },
     },
     {
+        // Cobrança a pagar: o gasto só entra na categoria quando Marina confirmar.
+        type: "ONE_TIME", id: 311, name: "Presente em grupo", icon: LEISURE.icon, color: LEISURE.color, category: LEISURE,
+        direction: "DEBIT", amount: 9_000, frequency: "ONCE", dueIn: "MONTH_END", cycles: [0, 0],
+        claim: claim(801, "Marina", "MANUAL"),
+        recorded: { 0: { status: "PENDING" } },
+    },
+    {
+        // Cobrança a receber: alivia a categoria da compra, sem virar receita.
+        type: "ONE_TIME", id: 312, name: "Compras divididas", icon: GROCERIES.icon, color: GROCERIES.color, category: GROCERIES,
+        direction: "CREDIT", amount: 6_400, frequency: "ONCE", dueIn: "MONTH_END", cycles: [0, 0],
+        claim: claim(802, "Tiago", "MANUAL"),
+        recorded: { 0: { status: "PENDING" } },
+    },
+    {
+        // Repasse: este e o próximo, juntos, zeram a categoria de passagem.
+        type: "ONE_TIME", id: 313, name: "Ingressos do festival", icon: EVENTS.icon, color: EVENTS.color, category: EVENTS,
+        direction: "DEBIT", amount: 24_000, frequency: "ONCE", dueIn: "MONTH_END", cycles: [0, 0],
+        claim: claim(803, "Rafael", "AUTO"),
+        recorded: { 0: { status: "PENDING" } },
+    },
+    {
+        type: "ONE_TIME", id: 314, name: "Repasse dos ingressos", icon: EVENTS.icon, color: EVENTS.color, category: EVENTS,
+        direction: "CREDIT", amount: 24_000, frequency: "ONCE", dueIn: "MONTH_END", cycles: [0, 0],
+        claim: claim(804, "Beatriz", "AUTO"),
+        recorded: { 0: { status: "PENDING" } },
+    },
+    {
         // Fatura não tem categoria. Só aparece quando há compras.
         type: "CARD_INVOICE", id: 401, name: "Nubank", icon: null, color: null, category: null,
         direction: "DEBIT", amount: 238_045, frequency: "MONTHLY", dueIn: 8, cycles: [-2, 1],
@@ -168,6 +207,17 @@ const SEEDS: AgreementSeed[] = [
             [-1]: { status: "PAID", amount: 205_700 },
             0: { status: "PENDING" },
             1: { status: "PENDING", amount: 64_900 },
+        },
+    },
+    {
+        // Segundo cartão: fatura atrasada e paga em parte, e outra a vencer.
+        type: "CARD_INVOICE", id: 402, name: "Inter", icon: null, color: null, category: null,
+        direction: "DEBIT", amount: 91_250, frequency: "MONTHLY", dueIn: -3, cycles: [-1, 1],
+        cardBalance: -128_400,
+        recorded: {
+            [-1]: { status: "PAID", amount: 74_600 },
+            0: { status: "OVERDUE", paid: 30_000 },
+            1: { status: "PENDING", amount: 42_300 },
         },
     },
 ];
@@ -188,7 +238,10 @@ const toBalance = (before: number, change: number): PlannerSimulationBalance => 
 });
 
 function shiftDue(seed: AgreementSeed, n: number, today: string): string {
-    const base = addCivilDays(today, seed.dueIn);
+    const base =
+        seed.dueIn === "MONTH_END"
+            ? toCivilString(endOfMonth(civilToLocalNoon(today)))
+            : addCivilDays(today, seed.dueIn);
     if (seed.frequency === "WEEKLY") return addCivilDays(base, n * 7);
     if (seed.frequency === "YEARLY") return toCivilString(addYears(civilToLocalNoon(base), n));
     return toCivilString(addMonths(civilToLocalNoon(base), n));
@@ -225,6 +278,7 @@ function toCycle(seed: AgreementSeed, n: number, today: string): PlannerCycle | 
         transferred: isTransferred ? amount : null,
         remaining: isTransferred || status === "UNRECORDED" ? 0 : amount - paid,
         links: [],
+        claim: seed.claim ?? null,
     };
 }
 
@@ -400,35 +454,47 @@ export async function getPlannerSimulation(
         return { cycle, amount, walletsAfter };
     });
 
-    const balances = new Map<number, PlannerSimulationAccountBalance>();
+    const balances = new Map<string, PlannerSimulationAccountBalance>();
     const categories = new Map<string, PlannerSimulationCategory>();
     for (const { cycle, amount } of steps) {
-        const { agreement, direction } = cycle;
+        const { agreement, claim, direction } = cycle;
         const seed = findSeed(agreement);
+        const isInvoice = agreement.type === "CARD_INVOICE";
+        const isDebit = direction === "DEBIT";
 
-        if (agreement.type === "CARD_INVOICE") {
-            const before = seed?.cardBalance ?? 0;
-            const balance = balances.get(agreement.target.id);
-            // Pagar a fatura diminui a dívida, que é negativa.
-            const change = (balance?.change ?? 0) + (direction === "DEBIT" ? amount : -amount);
-            balances.set(agreement.target.id, {
+        if (isInvoice || claim) {
+            const type = isInvoice ? "CREDIT" : isDebit ? "PAYABLE" : "RECEIVABLE";
+            const key = `${type}:${agreement.target.id}`;
+            const current = balances.get(key);
+            const claimBalance = isDebit ? -cycle.remaining : cycle.remaining;
+            const before = current?.before ?? (isInvoice ? (seed?.cardBalance ?? 0) : claimBalance);
+            // Pagar diminui a dívida, que é negativa; receber diminui o que há a receber.
+            const change = (current?.change ?? 0) + (isDebit ? amount : -amount);
+            balances.set(key, {
+                type,
                 target: agreement.target,
+                party: claim?.party ?? null,
                 ...toBalance(before, change),
-                cycles: [...(balance?.cycles ?? []), refOf(cycle)],
+                cycles: [...(current?.cycles ?? []), refOf(cycle)],
             });
-            continue;
         }
+        // As compras da fatura já contaram nas categorias.
+        if (isInvoice) continue;
 
         const target = seed?.category ?? null;
-        const key = `${target?.id ?? "none"}:${direction}`;
+        const effect = isDebit ? "EXPENSE" : claim ? "RELIEF" : "INCOME";
+        const timing = isDebit && claim?.mode === "MANUAL" ? "ON_RECEIPT" : "NOW";
+        const key = `${target?.id ?? "none"}:${effect}:${timing}`;
         const current = categories.get(key);
         categories.set(key, {
             target,
-            direction,
+            effect,
+            timing,
             amount: (current?.amount ?? 0) + amount,
             cycles: [...(current?.cycles ?? []), refOf(cycle)],
         });
     }
+    const categoryOrder = [...new Set([...categories.values()].map(({ target }) => target?.id))];
 
     const totalOf = (direction: CycleDirection) =>
         sum(steps.filter(({ cycle }) => cycle.direction === direction), ({ amount }) => amount);
@@ -442,6 +508,8 @@ export async function getPlannerSimulation(
         wallets: toBalance(WALLETS_TOTAL, toReceive - toPay),
         steps,
         balances: [...balances.values()],
-        categories: [...categories.values()],
+        categories: [...categories.values()].sort(
+            (a, b) => categoryOrder.indexOf(a.target?.id) - categoryOrder.indexOf(b.target?.id),
+        ),
     });
 }

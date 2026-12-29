@@ -24,3 +24,9 @@ export const toPlannerCycleRef = ({ agreement, from }: CycleListItem): PlannerCy
 
 /** Texto único de cada ciclo, para comparar referências. */
 export const plannerCycleRefKey = ({ type, id, from }: PlannerCycleRef) => `${type}:${id}:${from}`;
+
+/** O mesmo texto, a partir do ciclo da lista. */
+export const plannerCycleKey = (item: CycleListItem) => {
+    const ref = toPlannerCycleRef(item);
+    return ref && plannerCycleRefKey(ref);
+};

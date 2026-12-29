@@ -9,14 +9,30 @@ import { RecurrencesMobile } from "@/features/agreements-planner/blocks/recurren
 import { SimulationMobile } from "@/features/agreements-planner/blocks/simulation/mobile";
 import { PLANNER_CYCLE_DRAWER_COMMANDS } from "@/features/agreements-planner/commands/cycle";
 import { PLANNER_COMMANDS } from "@/features/agreements-planner/commands/planner";
+import { claimModeLabel, claimPartyLabel } from "@/features/agreements-planner/components/claim-labels";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { Totals } from "@/features/agreements-planner/components/totals";
+import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-simulation.schema";
+import type { PlannerCycle } from "@/features/agreements-planner/types";
 import { TOTALS_ERROR, type BoardProps } from "./types";
+
+/** A gaveta canônica não conhece cobrança: a pessoa e o recebimento entram no apoio do título, junto da categoria. */
+const withClaim = (item: PlannerCycle): CycleListItem =>
+    item.claim
+        ? {
+              ...item,
+              subtitle: [item.subtitle, claimPartyLabel(item.claim, item.direction), claimModeLabel(item.claim, item.direction)]
+                  .filter(Boolean)
+                  .join(" • "),
+          }
+        : item;
 
 /** Resumo ou simulação, filtros e lista. O ciclo e as recorrências abrem em gavetas. */
 export function PlannerBoardMobile({ board, children }: BoardProps) {
     const { cycles, totals, recurrences, simulation, commandContext } = board;
     const [activeCycle, setActiveCycle] = useState<CycleListItem | null>(null);
+    const activeKey = activeCycle && plannerCycleKey(activeCycle);
+    const activeItem = cycles.items.find((item) => plannerCycleKey(item) === activeKey);
     const [isRecurrencesOpen, setIsRecurrencesOpen] = useState(false);
 
     useGlobalActions(PLANNER_COMMANDS, {
@@ -48,7 +64,7 @@ export function PlannerBoardMobile({ board, children }: BoardProps) {
             <CycleGroupsMobile cycles={cycles} selection={simulation.selection} onSelectItem={setActiveCycle} />
 
             <CycleItemActionsDrawer
-                item={activeCycle}
+                item={activeItem ? withClaim(activeItem) : activeCycle}
                 actions={PLANNER_CYCLE_DRAWER_COMMANDS}
                 context={commandContext}
                 onOpenChange={(open) => {

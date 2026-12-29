@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface Props {
     simulation: PlannerSimulation;
-    /** Vale para todos os saldos da simulação, inclusive a dívida do cartão, que aparece na linha dele. */
+    /** Vale para todos os saldos da simulação, inclusive os do cartão e das cobranças, que aparecem na linha de cada um. */
     showBalances: boolean;
     onShowBalancesChange: (showBalances: boolean) => void;
 }

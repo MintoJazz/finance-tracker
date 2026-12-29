@@ -57,8 +57,8 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 - Mostra:
   - a diferença entre o que entra e o que sai, o total a receber e o total a pagar dos escolhidos;
   - os ciclos escolhidos: no mobile, a lista na ordem do vencimento; no desktop, só quantos são e quantos estão fora da tabela, que já os mostra marcados;
-  - só se a pessoa pedir, os saldos (44): quanto a soma das carteiras tem hoje e com quanto ficaria, quanto sobra depois de cada ciclo (só no mobile), a partir de qual o saldo fica negativo e a dívida do cartão antes e depois;
-  - por cartão e categoria, sempre: quanto os escolhidos mudam em cada um e os lançamentos que formam o valor, separando **lançado** de **previsto**.
+  - só se a pessoa pedir, os saldos (44): quanto a soma das carteiras tem hoje e com quanto ficaria, quanto sobra depois de cada ciclo (só no mobile), a partir de qual o saldo fica negativo e, antes e depois, a dívida do cartão e a conta de cada cobrança (45);
+  - por conta e categoria, sempre: quanto os escolhidos mudam em cada cartão, cobrança e categoria e os lançamentos que formam o valor, separando **lançado** de **previsto**.
 - Permite: marcar e desmarcar ciclos, um a um ou o grupo todo, e limpar.
 - Percorre: os ciclos escolhidos, que podem ser de períodos diferentes: trocar o período não desfaz a escolha.
 - Estados desta tela:
@@ -75,7 +75,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 ## Fora desta iteração
 
 - Registrar pagamento ou recebimento e "Já paguei" / "Já recebi": vêm na etapa seguinte, com as ações do formulário de operações.
-- Cobranças e rateios: núcleo social.
+- Criar, aceitar, pagar ou confirmar cobranças e rateios: núcleo social. O planner só mostra e simula, com dados de exemplo (45).
 - Criar recorrência ou parcelamento a partir do planner.
 - Carteira padrão por acordo e simulação por carteira: ficam para a etapa de pagamento.
 - Gráfico de saldo projetado: foi uma das direções descartadas.
@@ -118,6 +118,12 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 42. Ciclo transferido fica em Concluídos, soma nos totais só o que foi pago e não pode ser simulado (28/12/2026, no checkpoint do contrato).
 43. No desktop, a simulação não repete a lista de ciclos escolhidos: mostra a contagem, com "Limpar", e avisa dos que estão fora da tabela (28/12/2026: "sim").
 44. Na simulação, a diferença (quanto muda) aparece sempre, e o saldo (antes e depois) é opcional, porque quem não controla os saldos com rigor veria um número sem valor (29/12/2026: "a ideia é ter os dois, a diferença e o saldo se eu quiser"). Um interruptor só, "Mostrar saldos", desligado por padrão, vale para as carteiras e para a dívida do cartão. Amplia a 26 e a 33.
+45. O planner mostra e simula acordos com outra pessoa (29/12/2026: "pode incluir"). Por enquanto são só exemplos: dependem de regras ainda pendentes de confirmação (`DIR-DOM-030`, `DIR-DOM-031`, `DIR-DB-043`, `DIR-DB-044` e `DIR-DB-047`), e não há escrita de cobrança em produção. O detalhe abaixo é a leitura dessas regras, e não palavra do dono:
+    - o ciclo diz para quem se paga ou de quem se recebe, e se o recebimento é registrado junto com o pagamento ou espera confirmação. Nunca mostra carteira ou saldo da outra pessoa;
+    - quem paga zera a própria dívida. Se o recebimento espera confirmação, o gasto só entra na categoria depois dela, e a simulação avisa;
+    - quem recebe alivia a categoria da compra: é reembolso, e não receita;
+    - no repasse, com os dois ciclos escolhidos, o resultado da categoria é zero;
+    - editar e cancelar pontual (11) não valem para cobrança.
 
 ### No protótipo ou nas regras, sem confirmação expressa
 

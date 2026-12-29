@@ -5,7 +5,6 @@ import { Calculator } from "lucide-react";
 import { resolveActions } from "@/components/actions/resolve";
 import { ProfileCard } from "@/components/profile-card";
 import { Button } from "@/components/ui/button";
-import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { CycleGroupsDesktop } from "@/features/agreements-planner/blocks/cycle-groups/desktop";
 import { RecurrencesDesktop } from "@/features/agreements-planner/blocks/recurrences/desktop";
 import { SimulationDesktop } from "@/features/agreements-planner/blocks/simulation/desktop";
@@ -13,25 +12,17 @@ import { PLANNER_CYCLE_COMMANDS } from "@/features/agreements-planner/commands/c
 import { CycleDetails } from "@/features/agreements-planner/components/cycle-details";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { Totals } from "@/features/agreements-planner/components/totals";
-import {
-    plannerCycleRefKey,
-    toPlannerCycleRef,
-} from "@/features/agreements-planner/schemas/planner-simulation.schema";
+import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-simulation.schema";
 import { TOTALS_ERROR, type BoardProps } from "./types";
-
-const keyOf = (item: CycleListItem) => {
-    const ref = toPlannerCycleRef(item);
-    return ref && plannerCycleRefKey(ref);
-};
 
 /** Lista e lateral: a lateral mostra os totais, o ciclo clicado ou a simulação. */
 export function PlannerBoardDesktop({ board, children }: BoardProps) {
     const { cycles, totals, recurrences, simulation, commandContext } = board;
     const [openKey, setOpenKey] = useState<string | null>(null);
     // Pela chave, o detalhe acompanha os dados novos e fecha quando o ciclo sai da lista.
-    const openItem = openKey ? cycles.items.find((item) => keyOf(item) === openKey) : undefined;
+    const openItem = openKey ? cycles.items.find((item) => plannerCycleKey(item) === openKey) : undefined;
 
-    const listedKeys = new Set(cycles.items.map(keyOf));
+    const listedKeys = new Set(cycles.items.map(plannerCycleKey));
 
     const onSimulate = () => {
         setOpenKey(null);
@@ -46,7 +37,7 @@ export function PlannerBoardDesktop({ board, children }: BoardProps) {
                     cycles={cycles}
                     selection={simulation.selection}
                     commandContext={commandContext}
-                    onSelectItem={(item) => setOpenKey(keyOf(item))}
+                    onSelectItem={(item) => setOpenKey(plannerCycleKey(item))}
                 />
             </main>
 
@@ -55,7 +46,7 @@ export function PlannerBoardDesktop({ board, children }: BoardProps) {
                     {simulation.isActive ? (
                         <SimulationDesktop
                             simulation={simulation}
-                            isListed={(cycle) => listedKeys.has(keyOf(cycle))}
+                            isListed={(cycle) => listedKeys.has(plannerCycleKey(cycle))}
                         />
                     ) : openItem ? (
                         <CycleDetails
