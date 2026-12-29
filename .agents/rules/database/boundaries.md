@@ -10,7 +10,7 @@ Isolamento por espaço financeiro e limites do que o banco decide. Escopo de ten
 - **Invariante:** Todo `Balance` pertence a exatamente um `FinancialContext`, que delimita a fronteira do livro-razão.
 - **Gatilho (WHEN):** Ao criar ou associar contas (`Balance`) e membros (`ContextMember`).
 - **Ação obrigatória (THEN):** Vincular toda conta e participação de membro a um `FinancialContext` explícito.
-- **Exceção:** `Entries` de cobrança entre espaços (`CLAIM_OPENING`, `CLAIM_PAYMENT`, `CLAIM_RECEIPT`) podem ter `Movements` em contas de contextos diferentes (credor e devedor), conforme `DIR-DB-043` e `DIR-DB-044`. Cada `Balance` continua pertencendo a um único contexto.
+- **Exceção:** `Entries` de cobrança entre espaços (`CLAIM_OPENING`, `CLAIM_PAYMENT`, `CLAIM_RECEIPT`) podem ter `Movements` em contas de contextos diferentes (credor e devedor), conforme `DIR-DB-043` e `DIR-DB-044`. A regra de baixa de uma cobrança liga a conta a pagar do devedor à conta a receber do credor, em outro contexto (`DIR-DB-050`). Cada `Balance` continua pertencendo a um único contexto.
 - **Antipadrão (NEVER):** Criar `Balance` sem `contextId` ou misturar livros-razão fora da fronteira de `FinancialContext`.
 - **Verificação:** check:db + check:rules + teste — `DIR-DB-003/entry-single-context`; SQL cru coberto por `DIR-ARQ-011`. Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada

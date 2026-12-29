@@ -168,7 +168,7 @@ export const sharedSpacesModule: SeedModule = {
     });
 
     // =========================================================================
-    // CENÁRIO 3: "República & Rateio" (Diego OWNER -> Ana PENDING)
+    // CENÁRIO 3: "República & Rateio" (Diego ADMIN -> Ana PENDING)
     // =========================================================================
     const repSpace = await createSharedContext(prisma, diegoId, "República & Rateio");
 

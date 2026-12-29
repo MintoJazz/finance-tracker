@@ -29,7 +29,7 @@ export const authFixturesModule: SeedModule = {
     });
 
     const twoOwners = await mk(USERS.twoOwners);
-    await createSharedContext(prisma, twoOwners.ownerPartyId, NAMES.twoOwnersSecond);
+    await createSharedContext(prisma, twoOwners.ownerPartyId, NAMES.twoOwnersSecond, ContextMemberRole.OWNER);
 
     // O espaço de quem perde o vínculo de dono passa para o `login`, para nenhum espaço ficar sem gestor (DIR-DB-005).
     const handOver = async (scope: { contextId: number; ownerPartyId: number }) => {

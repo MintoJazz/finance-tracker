@@ -144,13 +144,15 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
   {
     rule: "DIR-DB-003",
     id: "settlement-rule-single-context",
-    description: "O destino de uma regra de baixa pertence ao mesmo FinancialContext do dono",
+    description:
+      "O destino de uma regra de baixa pertence ao mesmo FinancialContext do dono, exceto de conta a pagar para conta a receber (cobrança entre espaços)",
     sql: `
       SELECT 'settlementRule:' || r.id AS ref
       FROM "SettlementRule" r
       JOIN "Balance" owner ON owner.id = r."agreementId"
       JOIN "Balance" dest  ON dest.id = r."destinationBalanceId"
-      WHERE owner."contextId" <> dest."contextId"`,
+      WHERE owner."contextId" <> dest."contextId"
+        AND NOT (owner."balanceType" = 'PAYABLE' AND dest."balanceType" = 'RECEIVABLE')`,
   },
   {
     rule: "DIR-DB-050",

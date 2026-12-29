@@ -46,6 +46,6 @@ export const spaceFixturesModule: SeedModule = {
       status: ContextMemberStatus.REMOVED,
     });
 
-    await createSharedContext(prisma, twoOwners.ownerPartyId, NAMES.twoOwnersSecond);
+    await createSharedContext(prisma, twoOwners.ownerPartyId, NAMES.twoOwnersSecond, ContextMemberRole.OWNER);
   },
 };

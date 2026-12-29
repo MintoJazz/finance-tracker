@@ -45,7 +45,7 @@ Estados:
 | `DIR-ARQ-016` | revisão | Referências só como `EntityOption`, sem rota no contrato | revisão |
 | `DIR-DB-001` | schema | `Auth.partyId` é FK única e `Party.auth` é opcional no schema Prisma | ativo |
 | `DIR-DB-002` | revisão | Permissões de dependente dependem de regra de papel ainda sem implementação | revisão |
-| `DIR-DB-003` | check:db + check:rules + teste | `DIR-DB-003/entry-single-context`; SQL cru coberto por `DIR-ARQ-011` | ativo |
+| `DIR-DB-003` | check:db + check:rules + teste | `DIR-DB-003/entry-single-context` e `DIR-DB-003/settlement-rule-single-context` (exceto cobrança entre espaços); SQL cru coberto por `DIR-ARQ-011` | ativo |
 | `DIR-DB-004` | revisão | Semântica de papéis | revisão |
 | `DIR-DB-005` | check:db | `DIR-DB-005/context-has-manager` | ativo |
 | `DIR-DB-006` | check:db | `DIR-DB-006/member-status-dates` | ativo |

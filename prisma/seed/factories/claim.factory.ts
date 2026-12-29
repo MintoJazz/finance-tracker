@@ -1,5 +1,5 @@
 /** Cobrança entre contextos: par RECEIVABLE/PAYABLE e os passos dela no razão. */
-import { BalanceType, EntryType } from "../../generated/prisma/enums";
+import { BalanceType, EntryType, SettlementMode } from "../../generated/prisma/enums";
 import type { SeedPrisma } from "../types";
 import { ensurePunctualAgreement } from "./agreement.factory";
 import { createEntry, credit, debit, type MovementLine } from "./entry.factory";
@@ -50,9 +50,14 @@ interface OpeningInput {
   amount: number;
   description: string;
   date: string;
+  /** Como o credor registra o recebimento (DIR-DB-051). Padrão: `MANUAL`. */
+  settlementMode?: SettlementMode;
 }
 
-/** CLAIM_OPENING: ancora o RECEIVABLE em `parentId` e debita o PAYABLE contra ele. */
+/**
+ * CLAIM_OPENING: ancora o RECEIVABLE em `parentId`, debita o PAYABLE contra ele e grava o vínculo
+ * de baixa do PAYABLE do devedor para o RECEIVABLE do credor (DIR-DB-050).
+ */
 async function openClaim(
   prisma: SeedPrisma,
   input: OpeningInput & { payableId: number; receivableId: number; parentId: number }
@@ -66,6 +71,14 @@ async function openClaim(
   });
   await ensurePunctualAgreement(prisma, input.receivableId, amount, date);
   await ensurePunctualAgreement(prisma, input.payableId, amount, date);
+  await prisma.settlementRule.create({
+    data: {
+      agreementId: input.payableId,
+      destinationBalanceId: input.receivableId,
+      mode: input.settlementMode ?? SettlementMode.MANUAL,
+      effectiveFrom: date,
+    },
+  });
 
   return createClaimEntry(prisma, EntryType.CLAIM_OPENING, input, [
     debit(input.payableId, amount),

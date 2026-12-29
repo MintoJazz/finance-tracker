@@ -1,4 +1,4 @@
-import { MovementDirection } from "../../generated/prisma/enums";
+import { MovementDirection, SettlementMode } from "../../generated/prisma/enums";
 import {
   acceptClaim,
   createClaimAccounts,
@@ -312,6 +312,7 @@ export const claimsModule: SeedModule = {
       anchorCategoryId: bruno.categories.sub.supermercado.id,
       amount: 12000,
       description: "Cobrança Churrasco Domingo (Bruno -> Ana)",
+      settlementMode: SettlementMode.AUTO,
       date: "2026-09-20T12:00:00Z",
     });
 

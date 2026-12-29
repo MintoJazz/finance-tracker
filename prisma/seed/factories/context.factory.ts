@@ -7,18 +7,25 @@ export interface MemberInput {
   partyId: number;
   role?: ContextMemberRole;
   status?: ContextMemberStatus;
-  /** Padrão: o dono do contexto. */
+  /** Padrão: quem criou o contexto. */
   invitedByPartyId?: number;
   invitedAt?: Date;
 }
 
-export function buildSharedContext(ownerPartyId: number, name: string) {
+/** Papel de quem cria um espaço compartilhado: `OWNER` só existe no espaço pessoal (DIR-DB-004). */
+type CreatorRole = typeof ContextMemberRole.OWNER | typeof ContextMemberRole.ADMIN;
+
+export function buildSharedContext(
+  creatorPartyId: number,
+  name: string,
+  creatorRole: CreatorRole = ContextMemberRole.ADMIN
+) {
   return {
     name,
     members: {
       create: {
-        partyId: ownerPartyId,
-        role: ContextMemberRole.OWNER,
+        partyId: creatorPartyId,
+        role: creatorRole,
         status: ContextMemberStatus.ACTIVE,
         joinedAt: new Date(),
       },
@@ -29,10 +36,12 @@ export function buildSharedContext(ownerPartyId: number, name: string) {
 export async function createSharedContext(
   prisma: SeedPrisma,
   ownerPartyId: number,
-  name: string
+  name: string,
+  /** `OWNER` só nas fixtures que testam a escolha do espaço padrão entre dois donos. */
+  creatorRole?: CreatorRole
 ): Promise<ContextScope> {
   const context = await prisma.financialContext.create({
-    data: buildSharedContext(ownerPartyId, name),
+    data: buildSharedContext(ownerPartyId, name, creatorRole),
   });
 
   console.log(
