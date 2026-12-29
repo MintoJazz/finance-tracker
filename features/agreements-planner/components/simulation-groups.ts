@@ -1,0 +1,113 @@
+import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
+import {
+    plannerCycleKey,
+    plannerCycleRefKey,
+    type PlannerCycleRef,
+} from "@/features/agreements-planner/schemas/planner-simulation.schema";
+import type {
+    PlannerSimulation,
+    PlannerSimulationAccountBalance,
+    PlannerSimulationCategory,
+    PlannerSimulationStep,
+} from "@/features/agreements-planner/types";
+import type { EntityOption } from "@/types/entity.types";
+
+/** Sem lançamento no ciclo, o valor é só o previsto. */
+const FORECAST_STATUSES: readonly CycleStatus[] = ["PROJECTED", "OPEN", "UNRECORDED"];
+
+export interface SimulationEntry {
+    key: string;
+    step: PlannerSimulationStep;
+    isForecast: boolean;
+}
+
+/** Um cartão ou tudo o que corre com a mesma pessoa no mesmo sentido. */
+export interface SimulationAccountGroup {
+    key: string;
+    type: PlannerSimulationAccountBalance["type"];
+    /** O cartão ou a pessoa. */
+    target: EntityOption;
+    before: number;
+    change: number;
+    after: number;
+    entries: SimulationEntry[];
+}
+
+export interface SimulationCategoryEntry extends SimulationEntry {
+    effect: PlannerSimulationCategory["effect"];
+    /** Com sinal: gasto é negativo; receita e alívio são positivos. */
+    amount: number;
+    isOnReceipt: boolean;
+}
+
+export interface SimulationCategoryGroup {
+    key: string;
+    target: EntityOption | null;
+    /** Soma dos efeitos, sem o que espera a confirmação do recebimento. */
+    result: number;
+    /** O que ainda entra quando o recebimento for confirmado, com sinal. */
+    onReceipt: number;
+    entries: SimulationCategoryEntry[];
+}
+
+/** Junta o efeito dos escolhidos por cartão, por pessoa e sentido e por categoria, na ordem em que aparecem. */
+export function groupSimulation({
+    balances,
+    categories,
+    steps,
+}: Pick<PlannerSimulation, "balances" | "categories" | "steps">): {
+    accounts: SimulationAccountGroup[];
+    categories: SimulationCategoryGroup[];
+} {
+    const stepByKey = new Map(steps.map((step) => [plannerCycleKey(step.cycle), step]));
+    const stepsOf = (cycles: PlannerCycleRef[]) =>
+        cycles.flatMap((ref) => {
+            const key = plannerCycleRefKey(ref);
+            const step = stepByKey.get(key);
+            return step ? [{ key, step }] : [];
+        });
+
+    const accountGroups = new Map<string, SimulationAccountGroup>();
+    for (const { type, target, party, before, change, after, cycles } of balances) {
+        const owner = party ?? target;
+        // O tipo na chave mantém separado o que se deve do que se tem a receber da mesma pessoa.
+        const key = `${type}:${owner.id}`;
+        const group = accountGroups.get(key);
+        // O que se move é o pagamento ou o recebimento, que ainda não existe.
+        const entries = stepsOf(cycles).map((entry) => ({ ...entry, isForecast: true }));
+        accountGroups.set(key, {
+            key,
+            type,
+            target: owner,
+            before: (group?.before ?? 0) + before,
+            change: (group?.change ?? 0) + change,
+            after: (group?.after ?? 0) + after,
+            entries: [...(group?.entries ?? []), ...entries],
+        });
+    }
+
+    const categoryGroups = new Map<string, SimulationCategoryGroup>();
+    for (const { target, effect, timing, amount, cycles } of categories) {
+        const key = `CATEGORY:${target?.id ?? "none"}`;
+        const group = categoryGroups.get(key);
+        const signed = (value: number) => (effect === "EXPENSE" && value !== 0 ? -value : value);
+        const entries = stepsOf(cycles).map(({ key: entryKey, step }) => ({
+            key: entryKey,
+            step,
+            effect,
+            amount: signed(step.amount),
+            isOnReceipt: timing === "ON_RECEIPT",
+            // Na cobrança, a categoria só muda com o recebimento.
+            isForecast: step.cycle.claim !== null || FORECAST_STATUSES.includes(step.cycle.status),
+        }));
+        categoryGroups.set(key, {
+            key,
+            target,
+            result: (group?.result ?? 0) + (timing === "NOW" ? signed(amount) : 0),
+            onReceipt: (group?.onReceipt ?? 0) + (timing === "ON_RECEIPT" ? signed(amount) : 0),
+            entries: [...(group?.entries ?? []), ...entries],
+        });
+    }
+
+    return { accounts: [...accountGroups.values()], categories: [...categoryGroups.values()] };
+}

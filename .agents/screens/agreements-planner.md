@@ -58,7 +58,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
   - a diferença entre o que entra e o que sai, o total a receber e o total a pagar dos escolhidos;
   - os ciclos escolhidos: no mobile, a lista na ordem do vencimento; no desktop, só quantos são e quantos estão fora da tabela, que já os mostra marcados;
   - só se a pessoa pedir, os saldos (44): quanto a soma das carteiras tem hoje e com quanto ficaria, quanto sobra depois de cada ciclo (só no mobile), a partir de qual o saldo fica negativo e, antes e depois, a dívida do cartão e a conta de cada cobrança (45);
-  - por conta e categoria, sempre: quanto os escolhidos mudam em cada cartão, cobrança e categoria e os lançamentos que formam o valor, separando **lançado** de **previsto**.
+  - por conta e categoria, sempre: quanto os escolhidos mudam em cada cartão, pessoa e categoria (46) e os lançamentos que formam o valor, separando **lançado** de **previsto**.
 - Permite: marcar e desmarcar ciclos, um a um ou o grupo todo, e limpar.
 - Percorre: os ciclos escolhidos, que podem ser de períodos diferentes: trocar o período não desfaz a escolha.
 - Estados desta tela:
@@ -124,6 +124,11 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
     - quem recebe alivia a categoria da compra: é reembolso, e não receita;
     - no repasse, com os dois ciclos escolhidos, o resultado da categoria é zero;
     - editar e cancelar pontual (11) não valem para cobrança.
+46. Na simulação, cada categoria e cada pessoa aparecem uma vez, e não por efeito nem por cobrança. O dono estranhou, em 29/12/2026, a categoria repetida e a dívida com o nome da cobrança no título. O formato abaixo foi proposto a ele e ainda não foi validado:
+    - a seção "Por conta e categoria" tem os grupos Cartões, Pessoas e Categorias;
+    - a linha da pessoa diz "Você paga" (valor negativo) ou "Você recebe" (positivo), e as cobranças aparecem ao abrir. Cobranças no mesmo sentido somam; sentidos opostos nunca se compensam;
+    - a linha da categoria traz o resultado: gasto é negativo, receita e reembolso são positivos. Ao abrir, cada lançamento mostra o seu efeito. O que espera a confirmação do recebimento fica fora do resultado, com aviso na linha;
+    - no cartão, o valor não tem sinal, e o texto diz que a dívida diminui.
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
