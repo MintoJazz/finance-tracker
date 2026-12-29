@@ -3,6 +3,8 @@ import type { MacroHorizonInfo } from "@/domain/cycles/models/cycle-horizon.sche
 
 export interface HorizonShortcut {
     label: string;
+    /** É o período aplicado agora. */
+    isActive: boolean;
     onSelect: () => void;
 }
 

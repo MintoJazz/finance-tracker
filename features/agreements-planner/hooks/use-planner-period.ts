@@ -24,15 +24,15 @@ interface Options {
 
 /** Período na URL: um mês por vez ou um intervalo próprio, que anda pela quantidade de dias dele. */
 export function usePlannerPeriod({ values, patch, horizon, isPending }: Options): HorizonNavigatorProps {
-    const { from, to } = values;
+    const { from, to, offset } = values;
 
     return useMemo(() => {
         const custom = from && to ? { from, to } : null;
         const goToMonth = (offset: number) => patch({ offset: offset || undefined, from: undefined, to: undefined });
         const goToRange = (range: { from: string; to: string }) => patch({ ...range, offset: undefined });
-        const goToNextDays = (days: number) => {
+        const nextDays = (days: number) => {
             const today = toCivilString(new Date());
-            goToRange({ from: today, to: addCivilDays(today, days - 1) });
+            return { from: today, to: addCivilDays(today, days - 1) };
         };
         const onSelect = (range: DateRange | undefined) => {
             if (range?.from && range.to) goToRange({ from: toCivilString(range.from), to: toCivilString(range.to) });
@@ -50,13 +50,17 @@ export function usePlannerPeriod({ values, patch, horizon, isPending }: Options)
                 lastMonth: new Date(new Date().getFullYear() + CALENDAR_YEARS_AHEAD, 11),
                 maxDays: MAX_PLANNER_PERIOD_DAYS,
                 shortcuts: [
-                    { label: "Este mês", onSelect: () => goToMonth(0) },
-                    ...SHORTCUT_DAYS.map((days) => ({
-                        label: `Próximos ${days} dias`,
-                        onSelect: () => goToNextDays(days),
-                    })),
+                    { label: "Este mês", isActive: !custom && !offset, onSelect: () => goToMonth(0) },
+                    ...SHORTCUT_DAYS.map((days) => {
+                        const range = nextDays(days);
+                        return {
+                            label: `Próximos ${days} dias`,
+                            isActive: custom?.from === range.from && custom.to === range.to,
+                            onSelect: () => goToRange(nextDays(days)),
+                        };
+                    }),
                 ],
             },
         };
-    }, [from, to, patch, horizon, isPending]);
+    }, [from, to, offset, patch, horizon, isPending]);
 }

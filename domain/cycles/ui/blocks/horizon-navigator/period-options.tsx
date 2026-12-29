@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { CalendarDays, Clock } from "lucide-react";
 import type { DateRange } from "react-day-picker";
+import { OptionPills } from "@/components/option-pills";
 import { Button } from "@/components/ui/button";
 import { countCivilDays, toCivilString } from "@/lib/civil-date";
 import { cn } from "@/lib/utils";
@@ -25,10 +28,10 @@ interface PeriodShortcutsProps {
     /** Chamado depois de aplicar, para fechar o seletor. */
     onApplied: () => void;
     className?: string;
-    buttonClassName?: string;
 }
 
-export function PeriodShortcuts({ shortcuts, onApplied, className, buttonClassName }: PeriodShortcutsProps) {
+/** Períodos prontos no seletor do desktop. */
+export function PeriodShortcuts({ shortcuts, onApplied, className }: PeriodShortcutsProps) {
     if (!shortcuts?.length) return null;
 
     return (
@@ -39,7 +42,6 @@ export function PeriodShortcuts({ shortcuts, onApplied, className, buttonClassNa
                     type="button"
                     variant="outline"
                     size="xs"
-                    className={buttonClassName}
                     onClick={() => {
                         onSelect();
                         onApplied();
@@ -49,5 +51,42 @@ export function PeriodShortcuts({ shortcuts, onApplied, className, buttonClassNa
                 </Button>
             ))}
         </div>
+    );
+}
+
+interface PeriodPillsProps extends PeriodShortcutsProps {
+    /** As datas do calendário já não são as aplicadas: nenhum atalho aparece marcado. */
+    isEdited: boolean;
+}
+
+/** Períodos prontos no rodapé da gaveta (mobile), em uma linha de pílulas. */
+export function PeriodPills({ shortcuts = [], onApplied, isEdited, className }: PeriodPillsProps) {
+    const ref = useRef<HTMLDivElement>(null);
+
+    // Ao abrir, o atalho marcado pode estar fora da parte visível da linha.
+    useEffect(() => {
+        const row = ref.current;
+        const active = row?.querySelector<HTMLElement>("[aria-pressed=true]");
+        if (row && active) row.scrollLeft = active.offsetLeft - row.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+    }, []);
+
+    return (
+        <OptionPills
+            ref={ref}
+            options={shortcuts.map(({ label, isActive }) => ({
+                key: label,
+                label,
+                icon: CalendarDays,
+                active: isActive && !isEdited,
+            }))}
+            onSelect={(key) => {
+                shortcuts.find(({ label }) => label === key)?.onSelect();
+                onApplied();
+            }}
+            label="Atalhos:"
+            labelIcon={Clock}
+            ariaLabel="Períodos prontos"
+            className={className}
+        />
     );
 }

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/drawer";
 import { toCivilString } from "@/lib/civil-date";
 import { formatCivilDate } from "@/lib/formatters";
-import { isPeriodTooLong, PeriodLimitMessage, PeriodShortcuts } from "./period-options";
+import { isPeriodTooLong, PeriodLimitMessage, PeriodPills } from "./period-options";
 import type { HorizonPeriodControl } from "./types";
 
 export interface DateRangeDrawerProps {
@@ -77,12 +77,6 @@ export function DateRangeDrawer({
                 </DrawerHeader>
 
                 <div className="flex flex-col items-center gap-4 px-4 py-2 min-h-0 overflow-y-auto">
-                    <PeriodShortcuts
-                        shortcuts={shortcuts}
-                        onApplied={() => onOpenChange(false)}
-                        className="w-full justify-center"
-                        buttonClassName="h-9 px-3"
-                    />
                     <Calendar
                         mode="range"
                         defaultMonth={tempRange?.from ?? new Date()}
@@ -97,23 +91,30 @@ export function DateRangeDrawer({
                     {isTooLong && <PeriodLimitMessage maxDays={maxDays} />}
                 </div>
 
-                <DrawerFooter className="flex-row gap-2 border-t pt-3">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleClear}
-                        className="flex-1 cursor-pointer"
-                    >
-                        Limpar
-                    </Button>
-                    <Button
-                        type="button"
-                        disabled={!tempRange?.from || !tempRange?.to || isTooLong}
-                        onClick={handleApply}
-                        className="flex-1 cursor-pointer"
-                    >
-                        Aplicar período
-                    </Button>
+                <DrawerFooter className="gap-2 border-t pt-2.5">
+                    <PeriodPills
+                        shortcuts={shortcuts}
+                        onApplied={() => onOpenChange(false)}
+                        isEdited={tempRange !== dateRange}
+                    />
+                    <div className="flex gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={handleClear}
+                            className="flex-1 cursor-pointer"
+                        >
+                            Limpar
+                        </Button>
+                        <Button
+                            type="button"
+                            disabled={!tempRange?.from || !tempRange?.to || isTooLong}
+                            onClick={handleApply}
+                            className="flex-1 cursor-pointer"
+                        >
+                            Aplicar período
+                        </Button>
+                    </div>
                 </DrawerFooter>
             </DrawerContent>
         </Drawer>
