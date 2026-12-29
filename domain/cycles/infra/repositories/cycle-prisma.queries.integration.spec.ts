@@ -402,6 +402,8 @@ describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
             assert.equal(c.status, "UNRECORDED");
             assert.equal(c.totalAmount, 0);
             assert.equal(c.remainingAmount, 0);
+            // O previsto vem à parte, só como referência.
+            assert.ok(c.expectedAmount > 0);
             assert.equal(c.isOverdue, false);
         }));
 

@@ -59,7 +59,7 @@ const aggregated: AggregatedCycleRow = {
     paidAmount: 12990,
     transferredAmount: 0,
     remainingAmount: 0,
-    totalAmount: 12990,
+    totalAmount: 12990, expectedAmount: 0,
     settlementDate: null,
     hasReceipt: false,
     isOverdue: false,

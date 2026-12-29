@@ -81,6 +81,31 @@ export class RecurrencePrismaQueries {
         return this.toSummaries(rows, overdueIds, today);
     };
 
+    /**
+     * Todas as que ainda valem ou vão valer, sem paginação: a futura entra, a terminada não. `isEnabled` é o
+     * interruptor gravado, e não o `isActive` do resumo, que é falso também antes do início.
+     */
+    listAllRecurrences = async (contextId: number): Promise<{ recurrence: RecurrenceSummary; isEnabled: boolean }[]> => {
+        const today = new Date();
+        const rows = await this.db.balance.findMany({
+            where: {
+                contextId,
+                removedAt: null,
+                balanceType: { in: ["PAYABLE", "RECEIVABLE"] },
+                agreement: {
+                    is: {
+                        frequency: { not: "ONCE" },
+                        OR: [{ endsAt: null }, { endsAt: { gte: civilToUtcDate(toCivilString(today)) } }],
+                    },
+                },
+            },
+            include,
+            orderBy,
+        });
+        const summaries = this.toSummaries(rows, await this.findOverdueIds(contextId, today), today);
+        return summaries.map((recurrence, index) => ({ recurrence, isEnabled: rows[index].agreement?.isActive ?? false }));
+    };
+
     /** Inclui arquivadas e terminadas, com `isArchived` (DIR-ARQ-010). */
     findRecurrenceById = async (id: number, contextId: number): Promise<RecurrenceSummary | null> => {
         const row = await this.db.balance.findFirst({

@@ -77,6 +77,18 @@ describe("SpacePrismaQueries.findDefaultByParty", () => {
   });
 });
 
+describe("SpacePrismaQueries.findSpaceIdentities", () => {
+  it("usa o nome do dono ativo e, sem dono, o do espaço", async () => {
+    const personal = await contextId(USERS.outsider.defaultContextName);
+    const shared = await contextId(NAMES.adminOf);
+
+    const found = await spaceQueries.findSpaceIdentities([personal, shared]);
+
+    expect(found).toEqual(new Map([[personal, USERS.outsider.name], [shared, NAMES.adminOf]]));
+    expect(await spaceQueries.findSpaceIdentities([])).toEqual(new Map());
+  });
+});
+
 describe("SpacePrismaRepository.createWithOwner", () => {
   it("cria o espaço com o dono como OWNER ativo", async () => {
     const ownerPartyId = await partyId(USERS.outsider);

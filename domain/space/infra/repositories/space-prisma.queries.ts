@@ -29,4 +29,27 @@ export class SpacePrismaQueries {
       isDefault: role === "OWNER",
     }));
   };
+
+  /**
+   * Como chamar cada espaço para quem está fora dele: o nome do dono ativo ou, sem dono, o do espaço.
+   * Não checa acesso: peça só os espaços ligados a uma conta de quem consulta.
+   */
+  findSpaceIdentities = async (contextIds: number[]): Promise<Map<number, string>> => {
+    if (contextIds.length === 0) return new Map();
+    const rows = await this.db.financialContext.findMany({
+      where: { id: { in: contextIds } },
+      select: {
+        id: true,
+        name: true,
+        members: {
+          where: { role: "OWNER", status: "ACTIVE" },
+          orderBy: { createdAt: "asc" },
+          take: 1,
+          select: { party: { select: { name: true } } },
+        },
+      },
+    });
+
+    return new Map(rows.map(({ id, name, members }) => [id, members[0]?.party.name ?? name]));
+  };
 }

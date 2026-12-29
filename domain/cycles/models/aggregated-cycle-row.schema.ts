@@ -16,6 +16,8 @@ export const AggregatedCycleRowSchema = z.object({
     transferredAmount: z.number().int(),
     remainingAmount: z.number().int(),
     totalAmount: z.number().int(),
+    /** Valor previsto pelo contrato no vencimento, haja ou não lançamento; no cartão, zero (DIR-DB-019). */
+    expectedAmount: z.number().int(),
     settlementDate: z.date().nullable(),
     hasReceipt: z.boolean(),
     isOverdue: z.boolean(),

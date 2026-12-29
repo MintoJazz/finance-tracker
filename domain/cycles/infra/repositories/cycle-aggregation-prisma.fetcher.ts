@@ -322,7 +322,7 @@ export class CycleAggregationPrismaFetcher {
                         WHERE e.type IN ('SETTLEMENT'::"EntryType", 'CLAIM_PAYMENT'::"EntryType", 'CLAIM_RECEIPT'::"EntryType")
                     ), false) AS has_settlement_receipt,
 
-                    -- Valor projetado do contrato (somente quando movements_count = 0 e não é cartão de crédito)
+                    -- Valor previsto do contrato no vencimento (cartão de crédito não tem)
                     CASE
                         WHEN ${balanceType}::"BalanceType" = 'CREDIT'::"BalanceType" THEN 0
                         ELSE COALESCE((
@@ -376,6 +376,7 @@ export class CycleAggregationPrismaFetcher {
                     r.transferred_amount,
                     r.latest_settlement_date,
                     r.has_settlement_receipt,
+                    r.expected_amount,
                     -- Projeção só existe enquanto o vencimento não passou (ciclo futuro, em curso ou
                     -- fechado aguardando pagamento). Ciclo vencido mostra só o que foi registrado
                     -- (DIR-DOM-018 / DIR-DOM-036): sem lançamento, os valores são zero.
@@ -409,6 +410,7 @@ export class CycleAggregationPrismaFetcher {
                     c.transferred_amount AS "transferredAmount",
                     c.remaining_amount AS "remainingAmount",
                     c.total_amount AS "totalAmount",
+                    c.expected_amount AS "expectedAmount",
                     c.latest_settlement_date AS "settlementDate",
                     c.has_settlement_receipt AS "hasReceipt",
                     (c.remaining_amount > 0 AND c.due_date < ${today}::date) AS "isOverdue",

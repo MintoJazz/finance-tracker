@@ -36,6 +36,12 @@ export function formatCivilMonthYear(date: string | null | undefined): string {
   return match ? `${match[2]}/${match[1]}` : "—";
 }
 
+/** "dezembro" para uma data civil "YYYY-MM-DD"; vazio quando inválida. */
+export function formatCivilMonthName(date: string): string {
+  const match = CIVIL_DATE_REGEX.exec(date);
+  return match ? format(new Date(Number(match[1]), Number(match[2]) - 1, 1), "MMMM", { locale: ptBR }) : "";
+}
+
 export function formatCivilDate(date: string): string {
   const match = CIVIL_DATE_REGEX.exec(date);
   if (!match) return "";

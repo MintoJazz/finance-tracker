@@ -22,7 +22,7 @@ function setup({ canViewBalances = true, found = true } = {}) {
             windows.map(({ label, dueDate }) => ({
                 from: day, to: day, dueDate, label, ruleId: 1, closingDate: null, settlementDate: null,
                 movementsCount: 0, isConsolidated: false, recognizedAmount: 0, paidAmount: 0, transferredAmount: 0,
-                remainingAmount: 0, totalAmount: 0, hasReceipt: false, isOverdue: false, status: "OPEN",
+                remainingAmount: 0, totalAmount: 0, expectedAmount: 0, hasReceipt: false, isOverdue: false, status: "OPEN",
             })),
         now: () => new Date(2026, 11, 12),
     });

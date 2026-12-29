@@ -6,7 +6,7 @@ const rule = { id: 1, agreementId: 20, dueDay: 28, dueMonth: null, closingDay: 2
 const row = {
     from: new Date("2026-02-21T00:00:00.000Z"), to: new Date("2026-03-20T00:00:00.000Z"), dueDate: new Date("2026-03-28T00:00:00.000Z"), closingDate: null,
     label: "Março 2026", status: "OPEN" as const, ruleId: 1, movementsCount: 1, isConsolidated: false, recognizedAmount: 1000, transferredAmount: 0,
-    totalAmount: 1000, paidAmount: 300, remainingAmount: 700, settlementDate: null, hasReceipt: false, isOverdue: false,
+    totalAmount: 1000, expectedAmount: 0, paidAmount: 300, remainingAmount: 700, settlementDate: null, hasReceipt: false, isOverdue: false,
 };
 
 function setup(overrides: Partial<Parameters<typeof makeGetCardInvoices>[0]> = {}) {

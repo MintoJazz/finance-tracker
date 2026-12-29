@@ -16,7 +16,7 @@ const row = (overrides: Partial<AggregatedCycleRow> = {}): AggregatedCycleRow =>
     paidAmount: 5000,
     transferredAmount: 0,
     remainingAmount: 7990,
-    totalAmount: 12990,
+    totalAmount: 12990, expectedAmount: 0,
     settlementDate: null,
     hasReceipt: false,
     isOverdue: false,
