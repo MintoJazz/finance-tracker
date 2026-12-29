@@ -31,6 +31,8 @@ export function PlannerBoardDesktop({ board, children }: BoardProps) {
     // Pela chave, o detalhe acompanha os dados novos e fecha quando o ciclo sai da lista.
     const openItem = openKey ? cycles.items.find((item) => keyOf(item) === openKey) : undefined;
 
+    const listedKeys = new Set(cycles.items.map(keyOf));
+
     const onSimulate = () => {
         setOpenKey(null);
         simulation.onStart();
@@ -51,7 +53,10 @@ export function PlannerBoardDesktop({ board, children }: BoardProps) {
             <aside className="flex w-full min-w-0 flex-col gap-5 max-lg:order-first lg:sticky lg:top-6">
                 <ProfileCard className="shrink-0">
                     {simulation.isActive ? (
-                        <SimulationDesktop simulation={simulation} />
+                        <SimulationDesktop
+                            simulation={simulation}
+                            isListed={(cycle) => listedKeys.has(keyOf(cycle))}
+                        />
                     ) : openItem ? (
                         <CycleDetails
                             item={openItem}

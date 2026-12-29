@@ -56,8 +56,8 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 - A pessoa escolhe ciclos e vê o efeito de liquidá-los. Nada é gravado.
 - Mostra:
   - a diferença entre o que entra e o que sai, o total a receber e o total a pagar dos escolhidos;
-  - os ciclos escolhidos, na ordem do vencimento;
-  - só se a pessoa pedir, a comparação com as carteiras: quanto a soma delas tem hoje, com quanto ficaria, quanto sobra depois de cada ciclo e a partir de qual o saldo fica negativo;
+  - os ciclos escolhidos: no mobile, a lista na ordem do vencimento; no desktop, só quantos são e quantos estão fora da tabela, que já os mostra marcados;
+  - só se a pessoa pedir, a comparação com as carteiras: quanto a soma delas tem hoje, com quanto ficaria, quanto sobra depois de cada ciclo (só no mobile) e a partir de qual o saldo fica negativo;
   - por conta e categoria: quanto os escolhidos mudam em cada uma e os lançamentos que formam o valor, separando **lançado** de **previsto**.
 - Permite: marcar e desmarcar ciclos, um a um ou o grupo todo, e limpar.
 - Percorre: os ciclos escolhidos, que podem ser de períodos diferentes: trocar o período não desfaz a escolha.
@@ -116,6 +116,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 40. Ligar e desligar a recorrência no planner grava direto no `isActive` (28/12/2026, antiga A10).
 41. A busca com filtros em pílulas fica só na listagem do planner. O recurso é feito em um ciclo próprio do frontend, antes da tela (28/12/2026, antiga A11). Ver "Trabalho de frontend antes da tela".
 42. Ciclo transferido fica em Concluídos, soma nos totais só o que foi pago e não pode ser simulado (28/12/2026, no checkpoint do contrato).
+43. No desktop, a simulação não repete a lista de ciclos escolhidos: mostra a contagem, com "Limpar", e avisa dos que estão fora da tabela (28/12/2026: "sim").
 
 ### No protótipo ou nas regras, sem confirmação expressa
 

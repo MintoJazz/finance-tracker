@@ -4,22 +4,30 @@ import { useState } from "react";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { SimulationAccounts } from "@/features/agreements-planner/components/simulation-accounts";
 import { SimulationSkeleton } from "@/features/agreements-planner/components/simulation-skeleton";
-import { SimulationStepList } from "@/features/agreements-planner/components/simulation-step-list";
 import { SimulationTotal } from "@/features/agreements-planner/components/simulation-total";
 import { SimulationWallets } from "@/features/agreements-planner/components/simulation-wallets";
 import { cn } from "@/lib/utils";
 import type { SimulationSlice } from "./types";
 
+interface Props {
+    simulation: SimulationSlice;
+    /** O ciclo está na tabela ao lado; o de outro período ou escondido pelo filtro, não. */
+    isListed: (cycle: CycleListItem) => boolean;
+}
+
 /**
  * Simulação na lateral, no lugar dos totais: faixas de ponta a ponta, como o cartão de recorrências.
- * Os ciclos ficam por último, porque a seleção já aparece na tabela e a lista pode ser longa.
+ * Os ciclos escolhidos já aparecem marcados na tabela, então aqui há só a contagem, que avisa dos que não estão nela.
  */
-export function SimulationDesktop({ simulation }: { simulation: SimulationSlice }) {
+export function SimulationDesktop({ simulation, isListed }: Props) {
     const [isComparing, setIsComparing] = useState(false);
-    const { data, error, isLoading, hasChosen, selection, onExit, onClear, onRetry } = simulation;
+    const { data, error, isLoading, hasChosen, onExit, onClear, onRetry } = simulation;
+    const count = data?.steps.length ?? 0;
+    const unlistedCount = data?.steps.filter(({ cycle }) => !isListed(cycle)).length ?? 0;
 
     return (
         <section aria-label="Simulação">
@@ -58,6 +66,18 @@ export function SimulationDesktop({ simulation }: { simulation: SimulationSlice 
                         )}
                     </div>
 
+                    {count > 0 && (
+                        <div className="flex min-h-11 items-center justify-between gap-2 pr-1.5 pl-3">
+                            <p className="text-xs text-muted-foreground">
+                                {count} {count === 1 ? "ciclo selecionado" : "ciclos selecionados"}
+                                {unlistedCount > 0 && <span className="block">{unlistedCount} fora desta lista</span>}
+                            </p>
+                            <Button type="button" variant="ghost" size="sm" onClick={onClear} className="text-xs">
+                                Limpar
+                            </Button>
+                        </div>
+                    )}
+
                     <div>
                         <SimulationWallets simulation={data} isComparing={isComparing} onCompareChange={setIsComparing} />
                     </div>
@@ -75,25 +95,6 @@ export function SimulationDesktop({ simulation }: { simulation: SimulationSlice 
                                 <SimulationAccounts accounts={data.accounts} steps={data.steps} />
                             </CollapsibleContent>
                         </Collapsible>
-                    )}
-
-                    {data.steps.length > 0 && (
-                        <section aria-label="Ciclos selecionados">
-                            <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/30 py-1 pr-1.5 pl-3">
-                                <h3 className="text-xs text-muted-foreground">
-                                    {data.steps.length}{" "}
-                                    {data.steps.length === 1 ? "ciclo selecionado" : "ciclos selecionados"}
-                                </h3>
-                                <Button type="button" variant="ghost" size="sm" onClick={onClear} className="text-xs">
-                                    Limpar
-                                </Button>
-                            </div>
-                            <SimulationStepList
-                                steps={data.steps}
-                                showWallets={isComparing}
-                                onRemove={(item) => selection.onChange([item], false)}
-                            />
-                        </section>
                     )}
                 </div>
             )}
