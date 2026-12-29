@@ -19,7 +19,9 @@ interface Props {
 export function SimulationWallets({ simulation, showBalances, onShowBalancesChange }: Props) {
     const labelId = useId();
     const { wallets, steps } = simulation;
-    const firstNegative = steps.find(({ walletsAfter }) => walletsAfter < 0)?.cycle;
+    // Se a soma já começa negativa, nenhum ciclo é o que a deixou assim.
+    const firstNegative =
+        wallets.before < 0 ? undefined : steps.find(({ walletsAfter }) => walletsAfter < 0)?.cycle;
 
     return (
         <>
