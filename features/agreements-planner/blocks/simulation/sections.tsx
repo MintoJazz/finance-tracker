@@ -12,18 +12,18 @@ import { SIMULATION_EMPTY_MOBILE, type SimulationSlice } from "./types";
 
 interface Props {
     simulation: SimulationSlice;
-    isComparing: boolean;
-    onCompareChange: (isComparing: boolean) => void;
+    showBalances: boolean;
+    onShowBalancesChange: (showBalances: boolean) => void;
 }
 
 /** As seções da gaveta "Detalhes" do mobile, abaixo da diferença. */
-export function SimulationSections({ simulation, isComparing, onCompareChange }: Props) {
+export function SimulationSections({ simulation, showBalances, onShowBalancesChange }: Props) {
     const { data, error, isLoading, hasChosen, selection, onClear, onRetry } = simulation;
 
     if (error) return <SectionError message={error} onRetry={onRetry} />;
     if (!data) return <SimulationSkeleton />;
 
-    const { steps, accounts, toPay, toReceive } = data;
+    const { steps, balances, categories, toPay, toReceive } = data;
 
     return (
         <div aria-busy={isLoading} className={cn("flex flex-col gap-3 transition-opacity", isLoading && "opacity-60")}>
@@ -39,18 +39,23 @@ export function SimulationSections({ simulation, isComparing, onCompareChange }:
             {steps.length > 0 && (
                 <SimulationSteps
                     steps={steps}
-                    showWallets={isComparing}
+                    showWallets={showBalances}
                     onRemove={(item) => selection.onChange([item], false)}
                     onClear={onClear}
                 />
             )}
             {!hasChosen && <p className="text-xs text-muted-foreground">{SIMULATION_EMPTY_MOBILE}</p>}
-            <EntityDrawer.Section label="Carteiras">
-                <SimulationWallets simulation={data} isComparing={isComparing} onCompareChange={onCompareChange} />
+            <EntityDrawer.Section label="Saldos">
+                <SimulationWallets simulation={data} showBalances={showBalances} onShowBalancesChange={onShowBalancesChange} />
             </EntityDrawer.Section>
-            {accounts.length > 0 && (
-                <EntityDrawer.Section label="Por conta e categoria">
-                    <SimulationAccounts accounts={accounts} steps={steps} />
+            {balances.length + categories.length > 0 && (
+                <EntityDrawer.Section label="Por cartão e categoria">
+                    <SimulationAccounts
+                        balances={balances}
+                        categories={categories}
+                        steps={steps}
+                        showBalances={showBalances}
+                    />
                 </EntityDrawer.Section>
             )}
         </div>

@@ -14,7 +14,7 @@
  *   fatura sem compras, vencido sem registro anterior ao cadastro e recorrência terminada.
  * - Recorrência desligada: só os ciclos com lançamento aparecem.
  * - Horizonte de um mês: o cálculo real ainda não tem.
- * - Categoria e soma das carteiras da simulação: fixas.
+ * - Categoria, soma das carteiras e dívida do cartão na simulação: fixas.
  * - Ligar e desligar guarda a mudança só na memória do servidor, para todos, até ele reiniciar. Na
  *   ligação, a tela chama a action de `set-recurrence-active` (DIR-FE-028), e a função daqui sai.
  */
@@ -37,7 +37,9 @@ import type {
     PlannerCycles,
     PlannerRecurrence,
     PlannerSimulation,
-    PlannerSimulationAccount,
+    PlannerSimulationAccountBalance,
+    PlannerSimulationBalance,
+    PlannerSimulationCategory,
     PlannerTotals,
 } from "./types";
 
@@ -63,6 +65,8 @@ interface AgreementSeed {
     isEnabled?: boolean;
     /** Só parcelamento: número da parcela do primeiro ciclo e total de parcelas. */
     parcels?: { first: number; total: number };
+    /** Só cartão: saldo de hoje, negativo na dívida. Cobre as faturas em aberto e as parcelas que ainda vão entrar. */
+    cardBalance?: number;
 }
 
 const category = (id: number, name: string, icon: string, color: string): EntityOption => ({ id, name, icon, color });
@@ -158,6 +162,7 @@ const SEEDS: AgreementSeed[] = [
         // Fatura não tem categoria. Só aparece quando há compras.
         type: "CARD_INVOICE", id: 401, name: "Nubank", icon: null, color: null, category: null,
         direction: "DEBIT", amount: 238_045, frequency: "MONTHLY", dueIn: 8, cycles: [-2, 1],
+        cardBalance: -351_200,
         recorded: {
             [-2]: { status: "PAID", amount: 198_310 },
             [-1]: { status: "PAID", amount: 205_700 },
@@ -175,6 +180,12 @@ const isSeedEnabled = (seed: AgreementSeed) => enabledById.get(seed.id) ?? seed.
 
 const byText = (a: string, b: string) => a.localeCompare(b, "pt-BR");
 const sum = <T,>(items: T[], value: (item: T) => number) => items.reduce((total, item) => total + value(item), 0);
+
+const toBalance = (before: number, change: number): PlannerSimulationBalance => ({
+    before,
+    change,
+    after: before + change,
+});
 
 function shiftDue(seed: AgreementSeed, n: number, today: string): string {
     const base = addCivilDays(today, seed.dueIn);
@@ -389,28 +400,48 @@ export async function getPlannerSimulation(
         return { cycle, amount, walletsAfter };
     });
 
-    const accounts = new Map<string, PlannerSimulationAccount>();
+    const balances = new Map<number, PlannerSimulationAccountBalance>();
+    const categories = new Map<string, PlannerSimulationCategory>();
     for (const { cycle, amount } of steps) {
-        const isInvoice = cycle.agreement.type === "CARD_INVOICE";
-        const type = isInvoice ? "CREDIT" : "CATEGORY";
-        const target = isInvoice ? cycle.agreement.target : (findSeed(cycle.agreement)?.category ?? null);
-        const key = `${type}:${target?.id ?? "none"}:${cycle.direction}`;
-        const account = accounts.get(key) ?? { type, target, direction: cycle.direction, amount: 0, cycles: [] };
-        accounts.set(key, {
-            ...account,
-            amount: account.amount + amount,
-            cycles: [...account.cycles, refOf(cycle)],
+        const { agreement, direction } = cycle;
+        const seed = findSeed(agreement);
+
+        if (agreement.type === "CARD_INVOICE") {
+            const before = seed?.cardBalance ?? 0;
+            const balance = balances.get(agreement.target.id);
+            // Pagar a fatura diminui a dívida, que é negativa.
+            const change = (balance?.change ?? 0) + (direction === "DEBIT" ? amount : -amount);
+            balances.set(agreement.target.id, {
+                target: agreement.target,
+                ...toBalance(before, change),
+                cycles: [...(balance?.cycles ?? []), refOf(cycle)],
+            });
+            continue;
+        }
+
+        const target = seed?.category ?? null;
+        const key = `${target?.id ?? "none"}:${direction}`;
+        const current = categories.get(key);
+        categories.set(key, {
+            target,
+            direction,
+            amount: (current?.amount ?? 0) + amount,
+            cycles: [...(current?.cycles ?? []), refOf(cycle)],
         });
     }
 
     const totalOf = (direction: CycleDirection) =>
         sum(steps.filter(({ cycle }) => cycle.direction === direction), ({ amount }) => amount);
 
+    const toPay = totalOf("DEBIT");
+    const toReceive = totalOf("CREDIT");
+
     return success({
-        toPay: totalOf("DEBIT"),
-        toReceive: totalOf("CREDIT"),
-        walletsTotal: WALLETS_TOTAL,
+        toPay,
+        toReceive,
+        wallets: toBalance(WALLETS_TOTAL, toReceive - toPay),
         steps,
-        accounts: [...accounts.values()],
+        balances: [...balances.values()],
+        categories: [...categories.values()],
     });
 }

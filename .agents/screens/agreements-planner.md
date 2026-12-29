@@ -57,15 +57,15 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 - Mostra:
   - a diferença entre o que entra e o que sai, o total a receber e o total a pagar dos escolhidos;
   - os ciclos escolhidos: no mobile, a lista na ordem do vencimento; no desktop, só quantos são e quantos estão fora da tabela, que já os mostra marcados;
-  - só se a pessoa pedir, a comparação com as carteiras: quanto a soma delas tem hoje, com quanto ficaria, quanto sobra depois de cada ciclo (só no mobile) e a partir de qual o saldo fica negativo;
-  - por conta e categoria: quanto os escolhidos mudam em cada uma e os lançamentos que formam o valor, separando **lançado** de **previsto**.
+  - só se a pessoa pedir, os saldos (44): quanto a soma das carteiras tem hoje e com quanto ficaria, quanto sobra depois de cada ciclo (só no mobile), a partir de qual o saldo fica negativo e a dívida do cartão antes e depois;
+  - por cartão e categoria, sempre: quanto os escolhidos mudam em cada um e os lançamentos que formam o valor, separando **lançado** de **previsto**.
 - Permite: marcar e desmarcar ciclos, um a um ou o grupo todo, e limpar.
 - Percorre: os ciclos escolhidos, que podem ser de períodos diferentes: trocar o período não desfaz a escolha.
 - Estados desta tela:
   - pagos, dispensados e transferidos não podem ser escolhidos;
   - o sem registro pode, com o valor esperado;
   - na fatura, a conta afetada é o cartão, cuja dívida diminui. As compras dela já contaram nas categorias e não somam de novo;
-  - a carteira de cada pagamento não é conhecida antes dele, por isso a comparação usa a soma das carteiras.
+  - a carteira de cada pagamento não é conhecida antes dele, por isso o saldo é o da soma das carteiras.
 
 ### Novo acordo pontual
 
@@ -117,6 +117,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 41. A busca com filtros em pílulas fica só na listagem do planner. O recurso é feito em um ciclo próprio do frontend, antes da tela (28/12/2026, antiga A11). Ver "Trabalho de frontend antes da tela".
 42. Ciclo transferido fica em Concluídos, soma nos totais só o que foi pago e não pode ser simulado (28/12/2026, no checkpoint do contrato).
 43. No desktop, a simulação não repete a lista de ciclos escolhidos: mostra a contagem, com "Limpar", e avisa dos que estão fora da tabela (28/12/2026: "sim").
+44. Na simulação, a diferença (quanto muda) aparece sempre, e o saldo (antes e depois) é opcional, porque quem não controla os saldos com rigor veria um número sem valor (29/12/2026: "a ideia é ter os dois, a diferença e o saldo se eu quiser"). Um interruptor só, "Mostrar saldos", desligado por padrão, vale para as carteiras e para a dívida do cartão. Amplia a 26 e a 33.
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
@@ -129,7 +130,7 @@ Foram apresentadas ao dono, que seguiu adiante sem comentar. Valem até ele dize
 24. O planner não mostra as parcelas que estão dentro da fatura (antiga A3). "Abrir fatura" leva ao perfil do cartão no período dela, que já existe e as lista entre os lançamentos. O protótipo final ainda mostra as parcelas e as "Compras à vista" no detalhe: vale este item.
 31. Todas as recorrências ficam em uma lista: na lateral do desktop, sempre aberta, com valor, interruptor e o atalho "Ver todas as recorrências"; no mobile, a mesma lista em uma gaveta (28/12/2026; o dono rejeitou caixas de marcar para ligar e desligar). Ela substitui o grupo de desativadas.
 32. No desktop, clicar na linha abre o detalhe do ciclo na lateral, no lugar dos totais. O menu da linha continua.
-33. A comparação com as carteiras começa desligada e usa a soma de todas.
+33. A comparação com as carteiras começa desligada e usa a soma de todas. Desde 29/12/2026, o mesmo interruptor mostra também a dívida do cartão (44).
 34. Os atalhos de período são este mês e próximos 30, 60 e 90 dias.
 35. A escolha dos ciclos continua ao trocar o período. Pagos e dispensados não podem ser escolhidos.
 36. No desktop, "Simular" fica no cartão dos totais e as caixas de seleção só aparecem durante a simulação. No mobile, "Simular" e "Recorrências na projeção" ficam na gaveta "Ações".
@@ -210,6 +211,7 @@ Conferido no schema e no código em 28/12/2026, de novo depois do design final. 
 | Lançamentos de cada ciclo escolhido, por conta e categoria | Não existe. A leitura do ciclo devolve só somas, e o extrato lê uma conta por vez | Leitura nova, só dos ciclos escolhidos |
 | Lançamentos previstos | Não existem como dado. Saem do valor esperado e da categoria do acordo | Cálculo na leitura, sem gravar |
 | Soma das carteiras | `listActiveWallets` traz as ativas com saldo | Só somar |
+| Dívida do cartão antes e depois (44) | O saldo da conta do cartão já é apurado para o limite usado (`cardBalance`) | Só ler o saldo dos cartões das faturas escolhidas |
 | Carteira de um pagamento futuro | Nenhum acordo guarda. A `SettlementRule` aceitaria, mas só o parcelamento no cartão a grava | Nada agora (33) |
 | Busca com pílulas (41) | Há `SearchInput` e `Popover`; as outras telas filtram por lateral, janela ou gaveta | Componente novo |
 | Ações que somem pelo contexto | Existem (`hidden` recebe o contexto) | Nada |

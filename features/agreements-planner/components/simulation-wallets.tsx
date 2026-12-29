@@ -7,38 +7,41 @@ import { cn } from "@/lib/utils";
 
 interface Props {
     simulation: PlannerSimulation;
-    isComparing: boolean;
-    onCompareChange: (isComparing: boolean) => void;
+    /** Vale para todos os saldos da simulação, inclusive a dívida do cartão, que aparece na linha dele. */
+    showBalances: boolean;
+    onShowBalancesChange: (showBalances: boolean) => void;
 }
 
-/** Comparação opcional com a soma das carteiras: a carteira de cada pagamento não é conhecida antes dele. */
-export function SimulationWallets({ simulation, isComparing, onCompareChange }: Props) {
+/**
+ * Interruptor dos saldos, opcionais porque só servem a quem os mantém em dia, e a soma das carteiras:
+ * a carteira de cada pagamento não é conhecida antes dele.
+ */
+export function SimulationWallets({ simulation, showBalances, onShowBalancesChange }: Props) {
     const labelId = useId();
-    const { walletsTotal, toPay, toReceive, steps } = simulation;
-    const after = walletsTotal + toReceive - toPay;
+    const { wallets, steps } = simulation;
     const firstNegative = steps.find(({ walletsAfter }) => walletsAfter < 0)?.cycle;
 
     return (
         <>
             <div className="flex min-h-11 items-center justify-between gap-3 px-3">
                 <span id={labelId} className="text-[12.5px] font-medium">
-                    Comparar com as carteiras
+                    Mostrar saldos
                 </span>
-                <Switch checked={isComparing} onCheckedChange={onCompareChange} aria-labelledby={labelId} />
+                <Switch checked={showBalances} onCheckedChange={onShowBalancesChange} aria-labelledby={labelId} />
             </div>
-            {isComparing && (
+            {showBalances && (
                 <dl className="border-t border-border">
-                    <EntityDrawer.Detail label="Têm hoje">
-                        <span className="font-mono tabular-nums">{formatMoney(walletsTotal)}</span>
+                    <EntityDrawer.Detail label="Carteiras hoje">
+                        <span className="font-mono tabular-nums">{formatMoney(wallets.before)}</span>
                     </EntityDrawer.Detail>
-                    <EntityDrawer.Detail label="Ficariam com">
-                        <span className={cn("font-mono tabular-nums", after < 0 && "text-destructive")}>
-                            {formatMoney(after)}
+                    <EntityDrawer.Detail label="Carteiras depois">
+                        <span className={cn("font-mono tabular-nums", wallets.after < 0 && "text-destructive")}>
+                            {formatMoney(wallets.after)}
                         </span>
                     </EntityDrawer.Detail>
                 </dl>
             )}
-            {isComparing && firstNegative && (
+            {showBalances && firstNegative && (
                 <p className="border-t border-border px-3 py-2 text-xs text-destructive">
                     O saldo fica negativo a partir de {firstNegative.title}
                     {firstNegative.dueDate && `, em ${formatCivilDate(firstNegative.dueDate)}`}.

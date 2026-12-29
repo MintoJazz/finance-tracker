@@ -49,10 +49,22 @@ export interface PlannerSimulationStep {
     walletsAfter: number;
 }
 
-/** Quanto os escolhidos mudam numa conta, numa direção. */
-export interface PlannerSimulationAccount {
-    /** Categoria ou, na fatura, o cartão, cuja dívida diminui. */
-    type: "CATEGORY" | "CREDIT";
+/** Saldo antes e depois dos escolhidos, em centavos: `after` é `before + change`. Dívida é negativa. */
+export interface PlannerSimulationBalance {
+    before: number;
+    change: number;
+    after: number;
+}
+
+/** Conta com saldo que os escolhidos mudam. Hoje só o cartão da fatura escolhida, cuja dívida diminui. */
+export interface PlannerSimulationAccountBalance extends PlannerSimulationBalance {
+    target: EntityOption;
+    /** Os ciclos que formam a mudança, um por linha; os dados deles estão em `steps`. */
+    cycles: PlannerCycleRef[];
+}
+
+/** Quanto os escolhidos mudam numa categoria, numa direção. */
+export interface PlannerSimulationCategory {
     /** `null` quando o acordo não tem categoria. */
     target: EntityOption | null;
     direction: CycleDirection;
@@ -64,9 +76,10 @@ export interface PlannerSimulationAccount {
 export interface PlannerSimulation {
     toPay: number;
     toReceive: number;
-    /** Soma das carteiras ativas hoje; pode ser negativa. */
-    walletsTotal: number;
+    /** Soma das carteiras ativas; pode ser negativa. */
+    wallets: PlannerSimulationBalance;
     /** Por vencimento. Ciclo pedido que não está aqui sumiu ou não pode mais ser simulado. */
     steps: PlannerSimulationStep[];
-    accounts: PlannerSimulationAccount[];
+    balances: PlannerSimulationAccountBalance[];
+    categories: PlannerSimulationCategory[];
 }

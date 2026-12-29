@@ -86,18 +86,40 @@ describe.each(["2026-12-28", "2027-01-01", "2027-03-31", "2028-02-29"])("mock do
         expect(amountOf(101, "OVERDUE")).toBe(100_000);
         expect(amountOf(109, "UNRECORDED")).toBe(30_000);
         expect(sim.steps.some(({ cycle }) => ["PAID", "WAIVED", "TRANSFERRED"].includes(cycle.status))).toBe(false);
-        expect(sim.accounts.filter(({ direction }) => direction === "DEBIT").reduce((s, a) => s + a.amount, 0)).toBe(sim.toPay);
-        expect(sim.accounts.filter(({ direction }) => direction === "CREDIT").reduce((s, a) => s + a.amount, 0)).toBe(sim.toReceive);
-        expect(sim.accounts.filter(({ type }) => type === "CREDIT").map(({ target }) => target?.name)).toEqual(["Nubank"]);
-        expect(sim.accounts.some(({ target }) => target === null)).toBe(true);
-        expect(sim.steps.at(-1)?.walletsAfter).toBe(sim.walletsTotal + sim.toReceive - sim.toPay);
+        const inCategories = (side: string) =>
+            sim.categories.filter(({ direction }) => direction === side).reduce((s, { amount }) => s + amount, 0);
+        const inCards = sim.balances.reduce((s, { change }) => s + change, 0);
+        expect(inCategories("DEBIT") + inCards).toBe(sim.toPay);
+        expect(inCategories("CREDIT")).toBe(sim.toReceive);
+        expect(sim.balances.map(({ target }) => target.name)).toEqual(["Nubank"]);
+        expect(sim.categories.some(({ target }) => target === null)).toBe(true);
+        expect(sim.wallets.change).toBe(sim.toReceive - sim.toPay);
+        expect(sim.steps.at(-1)?.walletsAfter).toBe(sim.wallets.after);
+        [sim.wallets, ...sim.balances].forEach(({ before, change, after }) => expect(after).toBe(before + change));
         expect(sim.steps.some(({ walletsAfter }) => walletsAfter < 0)).toBe(true);
+    });
+
+    it("soma as faturas do mesmo cartão numa linha, e a dívida dele cobre todas", async () => {
+        const invoices = (await all()).filter(
+            ({ agreement, remaining }) => agreement.type === "CARD_INVOICE" && remaining > 0,
+        );
+        const total = invoices.reduce((s, { remaining }) => s + remaining, 0);
+        const sim = unwrap(await getPlannerSimulation(session, { cycles: invoices.map(refOf) }));
+
+        expect(invoices.length).toBeGreaterThan(1);
+        expect(sim.balances).toHaveLength(1);
+        expect(sim.balances[0]).toMatchObject({ change: total, cycles: invoices.map(refOf) });
+        expect(sim.balances[0].before).toBeLessThan(0);
+        expect(sim.balances[0].after).toBe(sim.balances[0].before + total);
+        expect(sim.balances[0].after).toBeLessThanOrEqual(0);
+        expect(sim.categories).toEqual([]);
     });
 
     it("simulação sem ciclos mantém a soma das carteiras", async () => {
         const sim = unwrap(await getPlannerSimulation(session, { cycles: [] }));
-        expect(sim).toMatchObject({ toPay: 0, toReceive: 0, steps: [], accounts: [] });
-        expect(sim.walletsTotal).toBeGreaterThan(0);
+        expect(sim).toMatchObject({ toPay: 0, toReceive: 0, steps: [], balances: [], categories: [] });
+        expect(sim.wallets.before).toBeGreaterThan(0);
+        expect(sim.wallets).toEqual({ before: sim.wallets.before, change: 0, after: sim.wallets.before });
     });
 
     it("recorrências: desligada e futura têm interruptores diferentes", async () => {

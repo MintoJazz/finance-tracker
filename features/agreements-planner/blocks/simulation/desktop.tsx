@@ -24,7 +24,7 @@ interface Props {
  * Os ciclos escolhidos já aparecem marcados na tabela, então aqui há só a contagem, que avisa dos que não estão nela.
  */
 export function SimulationDesktop({ simulation, isListed }: Props) {
-    const [isComparing, setIsComparing] = useState(false);
+    const [showBalances, setShowBalances] = useState(false);
     const { data, error, isLoading, hasChosen, onExit, onClear, onRetry } = simulation;
     const count = data?.steps.length ?? 0;
     const unlistedCount = data?.steps.filter(({ cycle }) => !isListed(cycle)).length ?? 0;
@@ -79,20 +79,25 @@ export function SimulationDesktop({ simulation, isListed }: Props) {
                     )}
 
                     <div>
-                        <SimulationWallets simulation={data} isComparing={isComparing} onCompareChange={setIsComparing} />
+                        <SimulationWallets simulation={data} showBalances={showBalances} onShowBalancesChange={setShowBalances} />
                     </div>
 
-                    {data.accounts.length > 0 && (
+                    {data.balances.length + data.categories.length > 0 && (
                         <Collapsible>
                             <CollapsibleTrigger className="group flex min-h-11 w-full cursor-pointer items-center gap-3 px-3 text-left outline-none hover:bg-muted/30 focus-visible:bg-muted/50">
-                                <span className="flex-1 text-[12.5px] font-medium">Por conta e categoria</span>
+                                <span className="flex-1 text-[12.5px] font-medium">Por cartão e categoria</span>
                                 <ChevronDown
                                     aria-hidden
                                     className="size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-180"
                                 />
                             </CollapsibleTrigger>
                             <CollapsibleContent className="border-t border-border">
-                                <SimulationAccounts accounts={data.accounts} steps={data.steps} />
+                                <SimulationAccounts
+                                    balances={data.balances}
+                                    categories={data.categories}
+                                    steps={data.steps}
+                                    showBalances={showBalances}
+                                />
                             </CollapsibleContent>
                         </Collapsible>
                     )}

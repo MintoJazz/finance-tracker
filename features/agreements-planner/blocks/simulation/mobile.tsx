@@ -17,7 +17,7 @@ const differenceTone = (value: number): DrawerHeaderValueTone =>
 
 /** Diferença no lugar do resumo do período; o restante abre em "Detalhes". */
 export function SimulationMobile({ simulation }: { simulation: SimulationSlice }) {
-    const [isComparing, setIsComparing] = useState(false);
+    const [showBalances, setShowBalances] = useState(false);
     const { data, error, isLoading, hasChosen, onExit, onRetry } = simulation;
     const difference = data && data.toReceive - data.toPay;
 
@@ -69,8 +69,8 @@ export function SimulationMobile({ simulation }: { simulation: SimulationSlice }
                     </DrawerHeader>
                     <SimulationSections
                         simulation={simulation}
-                        isComparing={isComparing}
-                        onCompareChange={setIsComparing}
+                        showBalances={showBalances}
+                        onShowBalancesChange={setShowBalances}
                     />
                 </EntityDrawer>
             </div>
