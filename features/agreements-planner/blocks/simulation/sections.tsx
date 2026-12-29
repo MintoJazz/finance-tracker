@@ -51,6 +51,7 @@ export function SimulationSections({ simulation, showBalances, onShowBalancesCha
             {balances.length + categories.length > 0 && (
                 <EntityDrawer.Section label="Por conta e categoria">
                     <SimulationAccounts
+                        layout="drawer"
                         balances={balances}
                         categories={categories}
                         steps={steps}

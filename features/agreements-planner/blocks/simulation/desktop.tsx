@@ -93,6 +93,7 @@ export function SimulationDesktop({ simulation, isListed }: Props) {
                             </CollapsibleTrigger>
                             <CollapsibleContent className="border-t border-border">
                                 <SimulationAccounts
+                                    layout="sidebar"
                                     balances={data.balances}
                                     categories={data.categories}
                                     steps={data.steps}

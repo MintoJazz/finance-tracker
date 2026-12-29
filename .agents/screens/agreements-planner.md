@@ -124,11 +124,12 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
     - quem recebe alivia a categoria da compra: é reembolso, e não receita;
     - no repasse, com os dois ciclos escolhidos, o resultado da categoria é zero;
     - editar e cancelar pontual (11) não valem para cobrança.
-46. Na simulação, cada categoria e cada pessoa aparecem uma vez, e não por efeito nem por cobrança. O dono estranhou, em 29/12/2026, a categoria repetida e a dívida com o nome da cobrança no título. O formato abaixo foi proposto a ele e ainda não foi validado:
-    - a seção "Por conta e categoria" tem os grupos Cartões, Pessoas e Categorias;
-    - a linha da pessoa diz "Você paga" (valor negativo) ou "Você recebe" (positivo), e as cobranças aparecem ao abrir. Cobranças no mesmo sentido somam; sentidos opostos nunca se compensam;
-    - a linha da categoria traz o resultado: gasto é negativo, receita e reembolso são positivos. Ao abrir, cada lançamento mostra o seu efeito. O que espera a confirmação do recebimento fica fora do resultado, com aviso na linha;
-    - no cartão, o valor não tem sinal, e o texto diz que a dívida diminui.
+46. Na simulação, cada categoria e cada pessoa aparecem uma vez, e não por efeito nem por cobrança. O dono estranhou, em 29/12/2026, a categoria repetida e a dívida com o nome da cobrança no título, e depois pediu que a lista seguisse o padrão das listagens do projeto. O formato abaixo ainda não foi validado por ele:
+    - a seção "Por conta e categoria" tem os grupos Cartões, Pessoas e Categorias, separados por faixas;
+    - a linha segue a lista de recorrências, no desktop, e a dos ciclos escolhidos, no mobile, mas sem imagem, que custa espaço: nome e um texto curto à esquerda, valor à direita, sem quebrar linha. O texto é "Você paga" (valor negativo), "Você recebe" (positivo), "Resultado", na categoria, ou "A dívida diminui", no cartão, que não tem sinal;
+    - ao abrir, aparecem as cobranças ou os lançamentos, com efeito, previsto ou lançado e vencimento. Com "Mostrar saldos" ligado, também o saldo de hoje e o de depois;
+    - cobranças no mesmo sentido somam; sentidos opostos com a mesma pessoa nunca se compensam;
+    - o que espera a confirmação do recebimento fica fora do resultado, e a linha diz "Aguarda confirmação". Quando o recebimento é registrado (45) só aparece no detalhe do ciclo.
 
 ### No protótipo ou nas regras, sem confirmação expressa
 

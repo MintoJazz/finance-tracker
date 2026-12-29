@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { claimModeLabel } from "@/features/agreements-planner/components/claim-labels";
 import { formatDifference } from "@/features/agreements-planner/components/simulation-total";
 import type { PlannerSimulation, PlannerSimulationCategory } from "@/features/agreements-planner/types";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
@@ -9,158 +8,147 @@ import { cn } from "@/lib/utils";
 import {
     groupSimulation,
     type SimulationAccountGroup,
-    type SimulationCategoryEntry,
     type SimulationCategoryGroup,
     type SimulationEntry,
 } from "./simulation-groups";
 
-const triggerClassName =
-    "group flex w-full cursor-pointer items-center gap-2 rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
-const chevronClassName =
-    "size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-180";
+/** Tamanhos da lista de recorrências, na lateral do desktop, ou da lista dos ciclos escolhidos, na gaveta do mobile. */
+type Layout = "sidebar" | "drawer";
 
-function forecastLabel(entries: SimulationEntry[]): string {
-    const forecast = entries.filter(({ isForecast }) => isForecast).length;
-    if (forecast === 0) return "já lançado";
-    return forecast === entries.length ? "previsto" : `${forecast} de ${entries.length} previstos`;
-}
+const AWAITING_RECEIPT = "Aguarda confirmação";
 
-/** "Você paga • Ingressos do festival"; com várias cobranças, a quantidade. */
-function personKind({ type, entries }: SimulationAccountGroup): string {
-    const what = entries.length === 1 ? entries[0].step.cycle.title : `${entries.length} cobranças`;
-    return `${type === "PAYABLE" ? "Você paga" : "Você recebe"} • ${what}`;
-}
-
-/** A dívida é negativa no contrato; o nome já diz o que ela é, então aparece sem o sinal. */
-const formatDebt = (balance: number) => formatMoney(balance === 0 ? 0 : -balance);
-
-const balanceLines = ({ type, before, after }: SimulationAccountGroup) =>
-    type === "RECEIVABLE"
-        ? [`A receber hoje ${formatMoney(before)}`, `Depois ${formatMoney(after)}`]
-        : [`Dívida hoje ${formatDebt(before)}`, `Depois ${formatDebt(after)}`];
+const ACCOUNT_LABELS: Record<SimulationAccountGroup["type"], string> = {
+    CREDIT: "A dívida diminui",
+    PAYABLE: "Você paga",
+    RECEIVABLE: "Você recebe",
+};
 
 const EFFECT_LABELS: Record<PlannerSimulationCategory["effect"], string> = {
     EXPENSE: "Gasto",
     INCOME: "Receita",
-    RELIEF: "Reembolso, alivia o gasto",
+    RELIEF: "Reembolso",
 };
 
-/** O efeito da categoria ou, com mais de um, quanto há de cada: "Gasto R$ 240,00 • Reembolso R$ 240,00". */
-function categoryKind({ entries }: SimulationCategoryGroup): string {
-    const now = entries.filter(({ isOnReceipt }) => !isOnReceipt);
-    const effects = [...new Set(now.map(({ effect }) => effect))];
-    if (effects.length === 0) return "Ainda sem efeito";
-    if (effects.length === 1) return `${EFFECT_LABELS[effects[0]]} • ${forecastLabel(now)}`;
+/** A dívida é negativa no contrato; o nome já diz o que ela é, então aparece sem o sinal. */
+const formatDebt = (balance: number) => formatMoney(balance === 0 ? 0 : -balance);
 
-    const amounts = effects.map((effect) => {
-        const total = now.reduce((sum, entry) => sum + (entry.effect === effect ? Math.abs(entry.amount) : 0), 0);
-        return `${effect === "RELIEF" ? "Reembolso" : EFFECT_LABELS[effect]} ${formatMoney(total)}`;
-    });
-    return [...amounts, forecastLabel(now)].join(" • ");
-}
-
-const receiptLines = ({ onReceipt }: SimulationCategoryGroup) =>
-    onReceipt === 0
-        ? []
-        : [`Gasto de ${formatMoney(Math.abs(onReceipt))} só entra quando o recebimento for confirmado`];
+/** "Gasto • Previsto • 31/12/2026". */
+const entrySupport = ({ step, isForecast }: SimulationEntry, effect?: string, isOnReceipt = false) =>
+    [
+        effect,
+        isOnReceipt ? AWAITING_RECEIPT : isForecast ? "Previsto" : "Lançado",
+        step.cycle.dueDate && formatCivilDate(step.cycle.dueDate),
+    ]
+        .filter(Boolean)
+        .join(" • ");
 
 interface Props extends Pick<PlannerSimulation, "balances" | "categories" | "steps"> {
-    /** Mostra cada conta antes e depois. */
+    /** Mostra cada conta antes e depois, ao abrir a linha. */
     showBalances: boolean;
+    layout: Layout;
 }
 
-/** Quanto os escolhidos mudam em cada cartão, pessoa e categoria, com o que já foi lançado e o que é previsto. */
-export function SimulationAccounts({ showBalances, ...simulation }: Props) {
+/**
+ * Quanto os escolhidos mudam em cada cartão, pessoa e categoria.
+ *
+ * Linha × painel (DIR-UX-012); o painel é a própria linha aberta
+ * - Meta: "Você paga", "Você recebe", "A dívida diminui" ou "Resultado"
+ * - Valor: a mudança; sinal pelo sentido, exceto no cartão
+ * - Imagem/cor: sem imagem, para o nome caber; cor do valor pelo sentido
+ * - Cabeçalho do grupo: cartão, pessoa ou categoria
+ * - Só exceção: gasto que aguarda a confirmação do recebimento
+ * - Só no painel: cobranças e lançamentos, efeito, previsto ou lançado, vencimento e saldo antes e depois
+ */
+export function SimulationAccounts({ showBalances, layout, ...simulation }: Props) {
     const { accounts, categories } = groupSimulation(simulation);
-    const cards = accounts.filter(({ type }) => type === "CREDIT");
-    const people = accounts.filter(({ type }) => type !== "CREDIT");
+    const isCard = ({ type }: SimulationAccountGroup) => type === "CREDIT";
+    const people = accounts.filter((group) => !isCard(group));
+
+    const accountRow = (group: SimulationAccountGroup) => (
+        <AccountRow key={group.key} group={group} showBalances={showBalances} layout={layout} />
+    );
 
     return (
         <>
-            {cards.length > 0 && (
-                <GroupSection label="Cartões">
-                    {cards.map((group) => (
-                        <GroupRow
-                            key={group.key}
-                            name={group.target.name}
-                            kind={`A dívida diminui • ${forecastLabel(group.entries)}`}
-                            lines={showBalances ? balanceLines(group) : []}
-                            value={formatMoney(group.change)}
-                        >
-                            {group.entries.map((entry) => (
-                                <EntryItem key={entry.key} entry={entry} value={formatMoney(entry.step.amount)} />
-                            ))}
-                        </GroupRow>
-                    ))}
-                </GroupSection>
-            )}
-            {people.length > 0 && (
-                <GroupSection label="Pessoas">
-                    {people.map((group) => (
-                        <GroupRow
-                            key={group.key}
-                            name={group.target.name}
-                            kind={personKind(group)}
-                            lines={showBalances ? balanceLines(group) : []}
-                            // Pagar diminui a dívida, mas tira dinheiro: o sinal é o do dinheiro.
-                            value={<SignedMoney value={-group.change} />}
-                        >
-                            {group.entries.map((entry) => (
-                                <PersonEntryItem key={entry.key} entry={entry} />
-                            ))}
-                        </GroupRow>
-                    ))}
-                </GroupSection>
-            )}
-            {categories.length > 0 && (
-                <GroupSection label="Categorias">
-                    {categories.map((group) => (
-                        <GroupRow
-                            key={group.key}
-                            name={group.target?.name ?? "Sem categoria"}
-                            kind={categoryKind(group)}
-                            lines={receiptLines(group)}
-                            value={<SignedMoney value={group.result} />}
-                        >
-                            {group.entries.map((entry) => (
-                                <CategoryEntryItem key={entry.key} entry={entry} />
-                            ))}
-                        </GroupRow>
-                    ))}
-                </GroupSection>
-            )}
+            <GroupSection label="Cartões">{accounts.filter(isCard).map(accountRow)}</GroupSection>
+            <GroupSection label="Pessoas">{people.map(accountRow)}</GroupSection>
+            <GroupSection label="Categorias">
+                {categories.map((group) => (
+                    <CategoryRow key={group.key} group={group} layout={layout} />
+                ))}
+            </GroupSection>
         </>
     );
 }
 
-function GroupSection({ label, children }: { label: string; children: ReactNode }) {
+function GroupSection({ label, children }: { label: string; children: ReactNode[] }) {
+    if (children.length === 0) return null;
+
     return (
         <section aria-label={label} className="border-b border-border last:border-b-0">
-            <h3 className="px-3 pt-2.5 text-[11px] text-muted-foreground">{label}</h3>
-            {children}
+            <h3 className="border-b border-border bg-muted/30 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                {label}
+            </h3>
+            <div className="divide-y divide-border">{children}</div>
         </section>
     );
 }
 
-function PersonEntryItem({ entry }: { entry: SimulationEntry }) {
-    const { cycle, amount } = entry.step;
+interface AccountRowProps {
+    group: SimulationAccountGroup;
+    showBalances: boolean;
+    layout: Layout;
+}
+
+function AccountRow({ group, showBalances, layout }: AccountRowProps) {
+    const { type, target, before, change, after, entries } = group;
+    const isCard = type === "CREDIT";
+    const isReceivable = type === "RECEIVABLE";
+    const format = isReceivable ? formatMoney : formatDebt;
+    // Pagar diminui a dívida, mas tira dinheiro: na pessoa, o sinal é o do dinheiro.
+    const signed = (value: number) => (isCard ? formatMoney(value) : <SignedMoney value={value} />);
+
     return (
-        <EntryItem
-            entry={entry}
-            note={cycle.claim && claimModeLabel(cycle.claim, cycle.direction)}
-            value={<SignedMoney value={cycle.direction === "DEBIT" ? -amount : amount} />}
-        />
+        <Row name={target.name} label={ACCOUNT_LABELS[type]} value={signed(isCard ? change : -change)} layout={layout}>
+            {showBalances && (
+                <Item
+                    title={isReceivable ? "A receber hoje" : "Dívida hoje"}
+                    value={format(before)}
+                    support="Depois"
+                    supportValue={format(after)}
+                />
+            )}
+            {entries.map((entry) => (
+                <Item
+                    key={entry.key}
+                    title={entry.step.cycle.title}
+                    value={signed(isCard || isReceivable ? entry.step.amount : -entry.step.amount)}
+                    support={entrySupport(entry)}
+                />
+            ))}
+        </Row>
     );
 }
 
-function CategoryEntryItem({ entry }: { entry: SimulationCategoryEntry }) {
+function CategoryRow({ group, layout }: { group: SimulationCategoryGroup; layout: Layout }) {
+    const { target, result, entries } = group;
+
     return (
-        <EntryItem
-            entry={entry}
-            effect={EFFECT_LABELS[entry.effect]}
-            note={entry.isOnReceipt && "Só entra quando o recebimento for confirmado"}
-            value={<SignedMoney value={entry.amount} />}
-        />
+        <Row
+            name={target?.name ?? "Sem categoria"}
+            label={entries.some(({ isOnReceipt }) => isOnReceipt) ? AWAITING_RECEIPT : "Resultado"}
+            value={<SignedMoney value={result} />}
+            layout={layout}
+        >
+            {entries.map((entry) => (
+                <Item
+                    key={entry.key}
+                    title={entry.step.cycle.title}
+                    value={<SignedMoney value={entry.amount} />}
+                    support={entrySupport(entry, EFFECT_LABELS[entry.effect], entry.isOnReceipt)}
+                />
+            ))}
+        </Row>
     );
 }
 
@@ -172,64 +160,70 @@ function SignedMoney({ value }: { value: number }) {
     );
 }
 
-interface GroupRowProps {
+interface RowProps {
     name: string;
-    kind: string;
-    /** Apoio abaixo do tipo: saldo antes e depois ou aviso, um por linha. */
-    lines: string[];
+    label: string;
     value: ReactNode;
+    layout: Layout;
     children: ReactNode;
 }
 
-function GroupRow({ name, kind, lines, value, children }: GroupRowProps) {
+/** Linha que abre no lugar. O foco é o fundo da linha inteira, como nas outras listas. */
+function Row({ name, label, value, layout, children }: RowProps) {
+    const isSidebar = layout === "sidebar";
+
     return (
-        <Collapsible className="border-b border-border px-3 py-2 last:border-b-0">
-            <CollapsibleTrigger className={triggerClassName}>
-                <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-medium" title={name}>
+        <Collapsible>
+            <CollapsibleTrigger className="group flex min-h-11 w-full cursor-pointer items-center gap-2 px-3 py-2 text-left transition-colors outline-none hover:bg-muted/30 focus-visible:bg-muted/50">
+                <span className="block min-w-0 flex-1">
+                    <span className={cn("block truncate font-medium", isSidebar ? "text-sm" : "text-[12.5px]")} title={name}>
                         {name}
                     </span>
-                    <span className="block text-[11px] text-muted-foreground">{kind}</span>
-                    {lines.map((line) => (
-                        <span key={line} className="block text-[11px] text-muted-foreground tabular-nums">
-                            {line}
-                        </span>
-                    ))}
+                    <span
+                        className={cn("block truncate text-muted-foreground", isSidebar ? "text-xs" : "text-[11px]")}
+                        title={label}
+                    >
+                        {label}
+                    </span>
                 </span>
-                <span className="shrink-0 font-mono text-xs tabular-nums">{value}</span>
-                <ChevronDown aria-hidden className={chevronClassName} />
+                <span className="shrink-0 font-mono text-xs font-medium tabular-nums">{value}</span>
+                <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-data-panel-open:rotate-180"
+                />
             </CollapsibleTrigger>
-            <CollapsibleContent>
-                <ul className="mt-2 flex flex-col gap-1.5 border-l border-border pl-3">{children}</ul>
+            <CollapsibleContent className="border-t border-border bg-muted/30">
+                <ul className="divide-y divide-border">{children}</ul>
             </CollapsibleContent>
         </Collapsible>
     );
 }
 
-interface EntryItemProps {
-    entry: SimulationEntry;
-    effect?: string;
-    note?: ReactNode;
+interface ItemProps {
+    title: string;
     value: ReactNode;
+    support: string;
+    supportValue?: string;
 }
 
-function EntryItem({ entry: { step, isForecast }, effect, note, value }: EntryItemProps) {
-    const { title, dueDate } = step.cycle;
-
+/** Item da linha aberta: o fundo o separa dela, e o nome fica alinhado ao dela. */
+function Item({ title, value, support, supportValue }: ItemProps) {
     return (
-        <li className="flex items-start justify-between gap-2 text-[11px]">
-            <span className="min-w-0">
-                <span className={cn("block truncate", isForecast && "italic")} title={title}>
+        <li className="px-3 py-2">
+            <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate text-[12.5px]" title={title}>
                     {title}
                 </span>
-                {effect && <span className="block text-muted-foreground">{effect}</span>}
-                <span className="block text-muted-foreground">
-                    {isForecast ? "Previsto" : "Lançado"}
-                    {dueDate && ` • ${formatCivilDate(dueDate)}`}
+                <span className="shrink-0 font-mono text-xs tabular-nums">{value}</span>
+            </div>
+            <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                <span className="min-w-0 flex-1 truncate" title={support}>
+                    {support}
                 </span>
-                {note && <span className="block text-muted-foreground">{note}</span>}
-            </span>
-            <span className="shrink-0 font-mono tabular-nums">{value}</span>
+                {supportValue && (
+                    <span className="shrink-0 font-mono text-xs text-foreground tabular-nums">{supportValue}</span>
+                )}
+            </div>
         </li>
     );
 }
