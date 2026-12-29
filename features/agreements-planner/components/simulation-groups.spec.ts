@@ -30,7 +30,7 @@ function step(id: number, amount: number, extra: Partial<PlannerCycle> = {}): Pl
         transferred: null,
         remaining: amount,
         links: [],
-        claim: null,
+        counterparty: null,
         ...extra,
     };
     return { cycle, amount, walletsAfter: 0 };
@@ -55,8 +55,8 @@ describe("groupSimulation", () => {
             balances: [payable(1, RAFAEL, 24_000), receivable(2, BEATRIZ, 24_000)],
             categories: [inEvents(1, "EXPENSE", 24_000), inEvents(2, "RELIEF", 24_000)],
             steps: [
-                step(1, 24_000, { claim: { party: RAFAEL, mode: "AUTO" } }),
-                step(2, 24_000, { claim: { party: BEATRIZ, mode: "AUTO" }, direction: "CREDIT" }),
+                step(1, 24_000, { counterparty: { party: RAFAEL, mode: "AUTO" } }),
+                step(2, 24_000, { counterparty: { party: BEATRIZ, mode: "AUTO" }, direction: "CREDIT" }),
             ],
         });
         expect(accounts.map(({ target }) => target.name)).toEqual(["Rafael", "Beatriz"]);
@@ -83,7 +83,7 @@ describe("groupSimulation", () => {
         const { categories } = groupSimulation({
             balances: [],
             categories: [inEvents(1, "EXPENSE", 1_000), inEvents(2, "EXPENSE", 500, "ON_RECEIPT")],
-            steps: [step(1, 1_000), step(2, 500, { claim: { party: RAFAEL, mode: "MANUAL" } })],
+            steps: [step(1, 1_000), step(2, 500, { counterparty: { party: RAFAEL, mode: "MANUAL" } })],
         });
         expect(categories[0]).toMatchObject({ result: -1_000, onReceipt: -500 });
         expect(categories[0].entries.map(({ isOnReceipt }) => isOnReceipt)).toEqual([false, true]);
@@ -97,6 +97,19 @@ describe("groupSimulation", () => {
         });
         expect(accounts).toMatchObject([{ type: "PAYABLE", target: RAFAEL, before: -1_500, change: 1_500, after: 0 }]);
         expect(accounts[0].entries.map(({ step: { cycle } }) => cycle.title)).toEqual(["Acordo 1", "Acordo 2"]);
+    });
+
+    it("cartão: a fatura diminui a dívida, e o acordo pago nele aumenta", () => {
+        const card = option(20, "Nubank");
+        const { accounts } = groupSimulation({
+            balances: [{
+                type: "CREDIT", target: card, party: null, before: -5_000, change: 2_000, after: -3_000,
+                cycles: [{ type: "CARD_INVOICE", id: 20, from: FROM }, ref(1)],
+            }],
+            categories: [],
+            steps: [step(20, 3_000, { agreement: { type: "CARD_INVOICE", target: card } }), step(1, 1_000)],
+        });
+        expect(accounts[0].entries.map(({ change }) => change)).toEqual([3_000, -1_000]);
     });
 
     it("nunca compensa o que se deve com o que se tem a receber da mesma pessoa", () => {

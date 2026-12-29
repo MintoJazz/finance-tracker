@@ -13,8 +13,12 @@ import {
     type PlannerSimulationInput,
 } from "@/features/agreements-planner/schemas/planner-simulation.schema";
 import type { PlannerRecurrence, PlannerSimulation } from "@/features/agreements-planner/types";
+import { useDebounce } from "@/hooks/use-debounce";
 import { UNEXPECTED_ERROR_DESCRIPTION } from "@/lib/result-feedback";
 import { failure, type Result } from "@/types/result.types";
+
+/** Espera depois do último clique: marcações seguidas fazem uma busca só. */
+const SIMULATION_DELAY_MS = 300;
 
 const NO_CYCLES: PlannerCycleRef[] = [];
 
@@ -41,8 +45,11 @@ export function usePlannerSimulation(recurrences: PlannerRecurrence[] | null): S
         [chosen, recurrences, attempt],
     );
 
+    // A resposta anterior continua na tela, marcada como carregando, até a nova chegar.
+    const settled = useDebounce(request, SIMULATION_DELAY_MS);
+
     useEffect(() => {
-        if (!request) return;
+        if (!request || settled !== request) return;
         let isStale = false;
 
         const simulate = async () => {
@@ -60,7 +67,7 @@ export function usePlannerSimulation(recurrences: PlannerRecurrence[] | null): S
         return () => {
             isStale = true;
         };
-    }, [request]);
+    }, [request, settled]);
 
     const start = useCallback((cycles: PlannerCycleRef[]) => {
         setAnswer(null);

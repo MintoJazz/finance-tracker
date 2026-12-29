@@ -4,7 +4,7 @@ import { EntityDrawer } from "@/components/entity-drawer";
 import { Button } from "@/components/ui/button";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { CycleAvatar } from "@/domain/cycles/ui/components/cycle-list/item";
-import { claimPartyLabel } from "@/features/agreements-planner/components/claim-labels";
+import { counterpartyLabel } from "@/features/agreements-planner/components/counterparty-labels";
 import {
     plannerCycleRefKey,
     toPlannerCycleRef,
@@ -49,7 +49,7 @@ export function SimulationSteps({ steps, showWallets, onRemove, onClear }: Props
                                 </p>
                                 <p className="text-[11px] text-muted-foreground tabular-nums">
                                     {cycle.dueDate ? formatCivilDate(cycle.dueDate) : "Sem vencimento"}
-                                    {cycle.claim && ` • ${claimPartyLabel(cycle.claim, cycle.direction)}`}
+                                    {cycle.counterparty && ` • ${counterpartyLabel(cycle.counterparty, cycle.direction)}`}
                                 </p>
                             </div>
                             <div className="shrink-0 text-right">

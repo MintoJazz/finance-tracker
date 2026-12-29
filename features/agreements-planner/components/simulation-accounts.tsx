@@ -17,11 +17,13 @@ type Layout = "sidebar" | "drawer";
 
 const AWAITING_RECEIPT = "Aguarda confirmação";
 
-const ACCOUNT_LABELS: Record<SimulationAccountGroup["type"], string> = {
-    CREDIT: "A dívida diminui",
+const ACCOUNT_LABELS: Record<Exclude<SimulationAccountGroup["type"], "CREDIT">, string> = {
     PAYABLE: "Você paga",
     RECEIVABLE: "Você recebe",
 };
+
+const cardLabel = (change: number) =>
+    change === 0 ? "A dívida não muda" : change > 0 ? "A dívida diminui" : "A dívida aumenta";
 
 const EFFECT_LABELS: Record<PlannerSimulationCategory["effect"], string> = {
     EXPENSE: "Gasto",
@@ -52,12 +54,12 @@ interface Props extends Pick<PlannerSimulation, "balances" | "categories" | "ste
  * Quanto os escolhidos mudam em cada cartão, pessoa e categoria.
  *
  * Linha × painel (DIR-UX-012); o painel é a própria linha aberta
- * - Meta: "Você paga", "Você recebe", "A dívida diminui" ou "Resultado"
+ * - Meta: "Você paga", "Você recebe", o sentido da dívida do cartão ou "Resultado"
  * - Valor: a mudança; sinal pelo sentido, exceto no cartão
  * - Imagem/cor: sem imagem, para o nome caber; cor do valor pelo sentido
  * - Cabeçalho do grupo: cartão, pessoa ou categoria
  * - Só exceção: gasto que aguarda a confirmação do recebimento
- * - Só no painel: cobranças e lançamentos, efeito, previsto ou lançado, vencimento e saldo antes e depois
+ * - Só no painel: cobranças e lançamentos, efeito, previsto ou lançado, vencimento, saldo antes e depois e, no cartão, se o ciclo paga ou aumenta a dívida
  */
 export function SimulationAccounts({ showBalances, layout, ...simulation }: Props) {
     const { accounts, categories } = groupSimulation(simulation);
@@ -109,7 +111,7 @@ function AccountRow({ group, showBalances, layout }: AccountRowProps) {
     const signed = (value: number) => (isCard ? formatMoney(value) : <SignedMoney value={value} />);
 
     return (
-        <Row name={target.name} label={ACCOUNT_LABELS[type]} value={signed(isCard ? change : -change)} layout={layout}>
+        <Row name={target.name} label={type === "CREDIT" ? cardLabel(change) : ACCOUNT_LABELS[type]} value={signed(isCard ? Math.abs(change) : -change)} layout={layout}>
             {showBalances && (
                 <Item
                     title={isReceivable ? "A receber hoje" : "Dívida hoje"}
@@ -122,8 +124,8 @@ function AccountRow({ group, showBalances, layout }: AccountRowProps) {
                 <Item
                     key={entry.key}
                     title={entry.step.cycle.title}
-                    value={signed(isCard || isReceivable ? entry.step.amount : -entry.step.amount)}
-                    support={entrySupport(entry)}
+                    value={signed(isCard ? entry.step.amount : -entry.change)}
+                    support={entrySupport(entry, isCard ? (entry.change < 0 ? "Aumenta a dívida" : "Paga a fatura") : undefined)}
                 />
             ))}
         </Row>

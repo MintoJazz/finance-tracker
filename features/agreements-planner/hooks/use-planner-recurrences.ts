@@ -3,8 +3,8 @@
 import { startTransition, useCallback, useOptimistic } from "react";
 import { toast } from "@/components/ui/toast";
 import { setActiveFeedback } from "@/domain/recurrences/ui/messages";
-import { setPlannerRecurrenceActiveAction } from "@/features/agreements-planner/actions/set-planner-recurrence-active.action";
 import type { PlannerRecurrence } from "@/features/agreements-planner/types";
+import { setRecurrenceActiveAction } from "@/features/set-recurrence-active/actions/set-recurrence-active.action";
 import { runWithFeedback } from "@/lib/result-feedback";
 
 /** Interruptores das recorrências: mudam na hora e voltam sozinhos se a gravação falhar. */
@@ -20,7 +20,7 @@ export function usePlannerRecurrences(recurrences: PlannerRecurrence[] | null) {
             startTransition(async () => {
                 setItem({ id, isEnabled });
                 const outcome = await runWithFeedback(
-                    () => setPlannerRecurrenceActiveAction({ id, isActive: isEnabled }),
+                    () => setRecurrenceActiveAction({ id, isActive: isEnabled }),
                     setActiveFeedback(name, isEnabled),
                 );
                 toast.add(outcome.feedback);

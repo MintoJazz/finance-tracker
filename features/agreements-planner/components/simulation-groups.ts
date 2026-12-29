@@ -21,6 +21,11 @@ export interface SimulationEntry {
     isForecast: boolean;
 }
 
+export interface SimulationAccountEntry extends SimulationEntry {
+    /** Com o sinal da mudança no saldo da conta. */
+    change: number;
+}
+
 /** Um cartão ou tudo o que corre com a mesma pessoa no mesmo sentido. */
 export interface SimulationAccountGroup {
     key: string;
@@ -30,7 +35,7 @@ export interface SimulationAccountGroup {
     before: number;
     change: number;
     after: number;
-    entries: SimulationEntry[];
+    entries: SimulationAccountEntry[];
 }
 
 export interface SimulationCategoryEntry extends SimulationEntry {
@@ -49,6 +54,10 @@ export interface SimulationCategoryGroup {
     onReceipt: number;
     entries: SimulationCategoryEntry[];
 }
+
+/** Pagar diminui a dívida, que é negativa. O acordo pago no cartão a aumenta, e receber diminui o que há a receber. */
+const raisesBalance = (type: SimulationAccountGroup["type"], { cycle }: PlannerSimulationStep) =>
+    type === "CREDIT" ? cycle.agreement.type === "CARD_INVOICE" : type === "PAYABLE";
 
 /** Junta o efeito dos escolhidos por cartão, por pessoa e sentido e por categoria, na ordem em que aparecem. */
 export function groupSimulation({
@@ -74,7 +83,11 @@ export function groupSimulation({
         const key = `${type}:${owner.id}`;
         const group = accountGroups.get(key);
         // O que se move é o pagamento ou o recebimento, que ainda não existe.
-        const entries = stepsOf(cycles).map((entry) => ({ ...entry, isForecast: true }));
+        const entries = stepsOf(cycles).map((entry) => ({
+            ...entry,
+            isForecast: true,
+            change: raisesBalance(type, entry.step) || entry.step.amount === 0 ? entry.step.amount : -entry.step.amount,
+        }));
         accountGroups.set(key, {
             key,
             type,
@@ -97,8 +110,8 @@ export function groupSimulation({
             effect,
             amount: signed(step.amount),
             isOnReceipt: timing === "ON_RECEIPT",
-            // Na cobrança, a categoria só muda com o recebimento.
-            isForecast: step.cycle.claim !== null || FORECAST_STATUSES.includes(step.cycle.status),
+            // Com outra pessoa, a categoria só muda com o recebimento.
+            isForecast: step.cycle.counterparty !== null || FORECAST_STATUSES.includes(step.cycle.status),
         }));
         categoryGroups.set(key, {
             key,

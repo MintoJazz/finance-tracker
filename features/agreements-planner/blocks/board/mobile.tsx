@@ -9,7 +9,7 @@ import { RecurrencesMobile } from "@/features/agreements-planner/blocks/recurren
 import { SimulationMobile } from "@/features/agreements-planner/blocks/simulation/mobile";
 import { PLANNER_CYCLE_DRAWER_COMMANDS } from "@/features/agreements-planner/commands/cycle";
 import { PLANNER_COMMANDS } from "@/features/agreements-planner/commands/planner";
-import { claimModeLabel, claimPartyLabel } from "@/features/agreements-planner/components/claim-labels";
+import { counterpartyModeLabel, counterpartyLabel } from "@/features/agreements-planner/components/counterparty-labels";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { Totals } from "@/features/agreements-planner/components/totals";
 import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-simulation.schema";
@@ -18,10 +18,10 @@ import { TOTALS_ERROR, type BoardProps } from "./types";
 
 /** A gaveta canônica não conhece cobrança: a pessoa e o recebimento entram no apoio do título, junto da categoria. */
 const withClaim = (item: PlannerCycle): CycleListItem =>
-    item.claim
+    item.counterparty
         ? {
               ...item,
-              subtitle: [item.subtitle, claimPartyLabel(item.claim, item.direction), claimModeLabel(item.claim, item.direction)]
+              subtitle: [item.subtitle, counterpartyLabel(item.counterparty, item.direction), counterpartyModeLabel(item.counterparty, item.direction)]
                   .filter(Boolean)
                   .join(" • "),
           }

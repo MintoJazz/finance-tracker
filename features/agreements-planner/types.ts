@@ -12,12 +12,13 @@ import type { PlannerCycleRef } from "./schemas/planner-simulation.schema";
  */
 export type PlannerCycle = CycleListItem & {
     agreement: CycleAgreement;
-    /** `null` no acordo do próprio espaço. */
-    claim: PlannerClaim | null;
+    /** `null` quando a baixa fica no próprio espaço: na carteira ou no cartão. */
+    counterparty: PlannerCounterparty | null;
 };
 
-/** A outra pessoa da cobrança: quem recebe, no ciclo a pagar, ou quem paga, no ciclo a receber. Nunca o saldo dela. */
-export interface PlannerClaim {
+/** O outro lado, em outro espaço: quem recebe, no ciclo a pagar, ou quem paga, no ciclo a receber. Nunca o saldo dele. */
+export interface PlannerCounterparty {
+    /** Identificado pelo espaço (`id`). O nome é o do dono dele ou, sem dono, o do próprio espaço. */
     party: EntityOption;
     /** O recebimento do credor é gravado junto com o pagamento (`AUTO`) ou espera a confirmação dele (`MANUAL`). */
     mode: "AUTO" | "MANUAL";
@@ -68,8 +69,8 @@ export interface PlannerSimulationBalance {
 }
 
 /**
- * Conta com saldo que os escolhidos mudam: o cartão da fatura ou a conta a pagar ou a receber de uma
- * cobrança. A conta a pagar comum, sem outra pessoa, não tem linha.
+ * Conta com saldo que os escolhidos mudam: o cartão, que a fatura paga e o acordo pago nele aumenta, ou a
+ * conta a pagar ou a receber ligada a outro espaço. A conta baixada pela carteira não tem linha.
  */
 export interface PlannerSimulationAccountBalance extends PlannerSimulationBalance {
     type: "CREDIT" | "PAYABLE" | "RECEIVABLE";

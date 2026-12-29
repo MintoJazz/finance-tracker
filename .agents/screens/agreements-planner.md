@@ -75,7 +75,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 ## Fora desta iteração
 
 - Registrar pagamento ou recebimento e "Já paguei" / "Já recebi": vêm na etapa seguinte, com as ações do formulário de operações.
-- Criar, aceitar, pagar ou confirmar cobranças e rateios: núcleo social. O planner só mostra e simula, com dados de exemplo (45).
+- Criar, aceitar, pagar ou confirmar cobranças e rateios: núcleo social. O planner só mostra e simula os que já existem (45, 47).
 - Criar recorrência ou parcelamento a partir do planner.
 - Carteira padrão por acordo e simulação por carteira: ficam para a etapa de pagamento.
 - Gráfico de saldo projetado: foi uma das direções descartadas.
@@ -118,7 +118,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 42. Ciclo transferido fica em Concluídos, soma nos totais só o que foi pago e não pode ser simulado (28/12/2026, no checkpoint do contrato).
 43. No desktop, a simulação não repete a lista de ciclos escolhidos: mostra a contagem, com "Limpar", e avisa dos que estão fora da tabela (28/12/2026: "sim").
 44. Na simulação, a diferença (quanto muda) aparece sempre, e o saldo (antes e depois) é opcional, porque quem não controla os saldos com rigor veria um número sem valor (29/12/2026: "a ideia é ter os dois, a diferença e o saldo se eu quiser"). Um interruptor só, "Mostrar saldos", desligado por padrão, vale para as carteiras e para a dívida do cartão. Amplia a 26 e a 33.
-45. O planner mostra e simula acordos com outra pessoa (29/12/2026: "pode incluir"). Por enquanto são só exemplos: dependem de regras ainda pendentes de confirmação (`DIR-DOM-030`, `DIR-DOM-031`, `DIR-DB-043`, `DIR-DB-044` e `DIR-DB-047`), e não há escrita de cobrança em produção. O detalhe abaixo é a leitura dessas regras, e não palavra do dono:
+45. O planner mostra e simula acordos com outra pessoa (29/12/2026: "pode incluir"). Dependem de regras ainda pendentes de confirmação (`DIR-DOM-030`, `DIR-DOM-031`, `DIR-DB-043`, `DIR-DB-044` e `DIR-DB-047`), e não há escrita de cobrança em produção. O detalhe abaixo é a leitura dessas regras, e não palavra do dono:
     - o ciclo diz para quem se paga ou de quem se recebe, e se o recebimento é registrado junto com o pagamento ou espera confirmação. Nunca mostra carteira ou saldo da outra pessoa;
     - quem paga zera a própria dívida. Se o recebimento espera confirmação, o gasto só entra na categoria depois dela, e a simulação avisa;
     - quem recebe alivia a categoria da compra: é reembolso, e não receita;
@@ -126,10 +126,16 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
     - editar e cancelar pontual (11) não valem para cobrança.
 46. Na simulação, cada categoria e cada pessoa aparecem uma vez, e não por efeito nem por cobrança. O dono estranhou, em 29/12/2026, a categoria repetida e a dívida com o nome da cobrança no título, e depois pediu que a lista seguisse o padrão das listagens do projeto. O formato abaixo ainda não foi validado por ele:
     - a seção "Por conta e categoria" tem os grupos Cartões, Pessoas e Categorias, separados por faixas;
-    - a linha segue a lista de recorrências, no desktop, e a dos ciclos escolhidos, no mobile, mas sem imagem, que custa espaço: nome e um texto curto à esquerda, valor à direita, sem quebrar linha. O texto é "Você paga" (valor negativo), "Você recebe" (positivo), "Resultado", na categoria, ou "A dívida diminui", no cartão, que não tem sinal;
+    - a linha segue a lista de recorrências, no desktop, e a dos ciclos escolhidos, no mobile, mas sem imagem, que custa espaço: nome e um texto curto à esquerda, valor à direita, sem quebrar linha. O texto é "Você paga" (valor negativo), "Você recebe" (positivo), "Resultado", na categoria, ou, no cartão, que não tem sinal, "A dívida diminui" ou "A dívida aumenta" (47);
     - ao abrir, aparecem as cobranças ou os lançamentos, com efeito, previsto ou lançado e vencimento. Com "Mostrar saldos" ligado, também o saldo de hoje e o de depois;
     - cobranças no mesmo sentido somam; sentidos opostos com a mesma pessoa nunca se compensam;
     - o que espera a confirmação do recebimento fica fora do resultado, e a linha diz "Aguarda confirmação". Quando o recebimento é registrado (45) só aparece no detalhe do ciclo.
+47. Ligação ao backend, em 29/12/2026. O planner não lê cobranças: a simulação percorre os vínculos de baixa (`SettlementRule`, `DIR-DB-050`) e decide pelo tipo da outra conta e pelo espaço dela.
+    - sem vínculo, ou com carteira do mesmo espaço: muda a soma das carteiras;
+    - cartão do mesmo espaço: a dívida do cartão aumenta e a carteira não muda, o que só acontece ao pagar a fatura;
+    - conta a pagar ou a receber do mesmo espaço (repasse): segue para o próximo vínculo;
+    - qualquer conta de outro espaço: entra em Pessoas, e o caminho para. O nome é o de quem tem o papel `OWNER` naquele espaço ou, sem dono, o do espaço;
+    - a busca é no servidor, uma só para cliques seguidos (300 ms depois do último), para a tela não misturar estados.
 
 ### No protótipo ou nas regras, sem confirmação expressa
 

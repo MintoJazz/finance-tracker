@@ -7,7 +7,7 @@ import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema
 import { CycleAmount } from "@/domain/cycles/ui/components/cycle-list/amounts";
 import { CycleAvatar, CycleStatusText } from "@/domain/cycles/ui/components/cycle-list/item";
 import { CYCLE_AGREEMENT_TYPE_LABELS, CYCLE_SETTLEMENT_LABELS } from "@/domain/cycles/ui/themes/cycle-status";
-import { claimModeLabel } from "@/features/agreements-planner/components/claim-labels";
+import { counterpartyModeLabel } from "@/features/agreements-planner/components/counterparty-labels";
 import type { PlannerCycle } from "@/features/agreements-planner/types";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { ResolvedAction } from "@/types/actions.types";
@@ -26,7 +26,7 @@ interface Props {
 
 /** Detalhe do ciclo na lateral do desktop, no lugar dos totais. No mobile, é a gaveta do ciclo. */
 export function CycleDetails({ item, actions, onBack }: Props) {
-    const { agreement, claim, subtitle, paid, transferred } = item;
+    const { agreement, counterparty, subtitle, paid, transferred } = item;
     const note = STATUS_NOTES[item.status];
     const hasPayment = paid !== null && item.status !== "UNRECORDED" && item.status !== "WAIVED";
 
@@ -68,9 +68,9 @@ export function CycleDetails({ item, actions, onBack }: Props) {
                         {subtitle}
                     </EntityDrawer.Detail>
                 )}
-                {claim && (
+                {counterparty && (
                     <EntityDrawer.Detail label={item.direction === "DEBIT" ? "Para" : "De"}>
-                        {claim.party.name}
+                        {counterparty.party.name}
                     </EntityDrawer.Detail>
                 )}
                 <EntityDrawer.Detail label="Vigência">
@@ -81,7 +81,7 @@ export function CycleDetails({ item, actions, onBack }: Props) {
                 )}
             </EntityDrawer.Details>
 
-            {claim && <p className="text-xs text-muted-foreground">{claimModeLabel(claim, item.direction)}.</p>}
+            {counterparty && <p className="text-xs text-muted-foreground">{counterpartyModeLabel(counterparty, item.direction)}.</p>}
             {note && <p className="text-xs text-muted-foreground">{note}</p>}
 
             {actions.length > 0 && (

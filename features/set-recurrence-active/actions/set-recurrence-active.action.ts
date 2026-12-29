@@ -18,6 +18,8 @@ export async function setRecurrenceActiveAction(input: SetRecurrenceActiveInput)
     if (result.success) {
         revalidatePath("/recurrences");
         revalidatePath(`/recurrences/${parsed.data.id}`);
+        // Desligar tira os ciclos projetados do planner, que também tem este interruptor.
+        revalidatePath("/planner");
     }
 
     return result;
