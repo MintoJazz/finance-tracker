@@ -8,7 +8,7 @@ const cycle: CycleToPay = {
     ref, to: "2026-12-31", dueDate: "2026-12-10", description: "Streaming", direction: "DEBIT",
     hasEntries: false, remaining: 0, expected: 2190, categoryId: 7, competence: null,
 };
-const input: SettleCycleInput = { cycle: ref, remaining: 0, amount: 2190, paidOn: "2026-12-30", payer: { kind: "WALLET", id: 3 } };
+const input: SettleCycleInput = { cycle: ref, remaining: 0, total: 2190, amount: 2190, paidOn: "2026-12-30", payer: { kind: "WALLET", id: 3 } };
 
 function setup(deps: Partial<SettleCycleTx> = {}) {
     const calls: string[] = [];
@@ -17,7 +17,7 @@ function setup(deps: Partial<SettleCycleTx> = {}) {
         lockBalance: async (_, id) => void calls.push(`trava ${id}`),
         loadCycleToPay: async () => {
             calls.push("lê");
-            return { cycle, period: null, cardId: null };
+            return { cycle, period: null, agreement: { id: 40, name: "Streaming", icon: null, color: null }, parcel: null, cardId: null };
         },
         findWallet: async (id) => ({ id, name: "Carteira", contextId: 1, isArchived: false }),
         findCard: async (id) => ({ id, name: "Cartão", contextId: 1, isArchived: false }),
@@ -38,6 +38,12 @@ describe("makeSettleCycle", () => {
         expect(await settle(1, input)).toEqual({ id: 102 });
         expect(calls).toEqual(["trava 40", "lê"]);
         expect(created.map(({ type }) => type)).toEqual(["ACCRUAL", "SETTLEMENT"]);
+    });
+
+    it("paga em parte: a conta grava o total e a baixa o que foi pago", async () => {
+        const { settle, created } = setup();
+        await settle(1, { ...input, total: 300000, amount: 200000 });
+        expect(created.map(({ type, movements }) => [type, Math.abs(movements[0].amount)])).toEqual([["ACCRUAL", 300000], ["SETTLEMENT", 200000]]);
     });
 
     it("no cartão, busca a fatura do dia do pagamento", async () => {

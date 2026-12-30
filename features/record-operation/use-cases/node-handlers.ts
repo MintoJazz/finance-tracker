@@ -15,6 +15,7 @@ import { z } from "zod";
 type CyclePaymentRequest = {
     cycle: CycleRef;
     remaining: number;
+    total: number;
     amount: number;
     paidOn: string;
     payer: { kind: AccountKind; id: number };
@@ -45,6 +46,7 @@ const EntryInputSchema = z.object({
 const PayCycleInputSchema = z.object({
     cycle: CycleRefSchema,
     remaining: z.number(),
+    total: z.number(),
     amount: z.number(),
     paidOn: CivilDateSchema,
     accountKind: AccountKindSchema,

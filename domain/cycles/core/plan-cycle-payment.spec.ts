@@ -21,7 +21,7 @@ const cycle = (patch: Partial<CycleToPay> = {}): CycleToPay => ({
     ...patch,
 });
 const recorded = (patch: Partial<CycleToPay> = {}) => cycle({ hasEntries: true, remaining: 2190, ...patch });
-const pay = (patch: Partial<CyclePayment> = {}): CyclePayment => ({ amount: 2190, paidOn: TODAY, payer: WALLET, ...patch });
+const pay = (patch: Partial<CyclePayment> = {}): CyclePayment => ({ total: 2190, amount: 2190, paidOn: TODAY, payer: WALLET, ...patch });
 const entry = (type: string, outOf: number, into: number, dueDate: string, competenceDate: string, amount = 2190) => ({
     type, outOf, into, dueDate, competenceDate, amount, description: "Streaming",
 });
@@ -71,8 +71,25 @@ describe("planCyclePayment: o que grava", () => {
         expect(planCyclePayment(invoice, pay({ amount: 80000 }), TODAY)).toEqual([entry("SETTLEMENT", 3, 40, "2026-12-30", "2026-12-25", 80000)]);
     });
 
-    it("sem lançamento, o valor digitado é o da conta e pode ser diferente do esperado", () => {
-        expect(planCyclePayment(cycle(), pay({ amount: 3000 }), TODAY).map(({ amount }) => amount)).toEqual([3000, 3000]);
+    it.each([
+        ["conta de 3.000 paga em 2.000", 300000, 200000],
+        ["conta que veio menor que o previsto", 1500, 1500],
+    ])("sem lançamento, a conta grava o total e a baixa o que foi pago: %s", (_, total, amount) => {
+        expect(planCyclePayment(cycle(), pay({ total, amount }), TODAY).map((entry) => [entry.type, entry.amount])).toEqual([
+            ["ACCRUAL", total],
+            ["SETTLEMENT", amount],
+        ]);
+    });
+
+    it("a receber em parte: a conta também grava o total", () => {
+        expect(planCyclePayment(cycle({ direction: "CREDIT" }), pay({ amount: 1000 }), TODAY).map(({ amount }) => amount)).toEqual([2190, 1000]);
+    });
+
+    it("já lançado, o total enviado é ignorado: vale o que falta", () => {
+        expect(planCyclePayment(recorded(), pay({ total: 999999, amount: 1000 }), TODAY)).toEqual([
+            entry("SETTLEMENT", 3, 40, "2026-12-30", "2026-12-10", 1000),
+        ]);
+        expect(() => planCyclePayment(recorded(), pay({ total: 999999, amount: 2191 }), TODAY)).toThrow(/que falta/);
     });
 
     it("no cartão, a competência é o dia comum mais próximo do dia da conta", () => {
@@ -97,6 +114,10 @@ describe("planCyclePayment: o que recusa", () => {
         ["restante zero", recorded({ remaining: 0 }), pay(), /já foi pago/],
         ["restante zero, a receber", recorded({ remaining: 0, direction: "CREDIT" }), pay(), /já foi recebido/],
         ["valor maior que o restante", recorded(), pay({ amount: 2191 }), /maior/],
+        ["valor maior que a conta", cycle(), pay({ amount: 2191 }), /valor da conta/],
+        ["conta sem valor", cycle(), pay({ total: 0, amount: 0 }), /valor da conta/],
+        ["nada pago", cycle(), pay({ amount: 0 }), /valor do pagamento/],
+        ["cartão com valor parcial, sem lançamento", cycle(), pay({ amount: 1000, payer: card() }), /valor inteiro/],
         ["cartão em parcela", recorded({ ref: ref("INSTALLMENT") }), pay({ payer: card() }), /cartão só pode/],
         ["cartão em fatura", recorded({ ref: ref("CARD_INVOICE") }), pay({ payer: card() }), /cartão só pode/],
         ["cartão em ciclo a receber", cycle({ direction: "CREDIT" }), pay({ payer: card() }), /cartão só pode/],

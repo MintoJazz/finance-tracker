@@ -39,6 +39,8 @@ describe("makeLoadCycleToPay", () => {
     it("recorrência sem lançamento: restante zero, com o esperado só para a tela", async () => {
         expect(await loader({ aggregateCycles: async () => [row({ remainingAmount: 2190, status: "PROJECTED" })] })("RECURRENCE")).toEqual({
             period: { from: "2026-12-01", to: "2026-12-31" },
+            agreement: { id: 40, name: "Streaming", icon: null, color: null },
+            parcel: null,
             cardId: null,
             cycle: {
                 ref: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, to: "2026-12-31", dueDate: "2026-12-10", description: "Streaming",
@@ -61,6 +63,7 @@ describe("makeLoadCycleToPay", () => {
     it("parcela: data e janela dela; a do cartão não tem restante", async () => {
         const accounts = { listAgreementAccounts: async () => [account({ type: "INSTALLMENT" })] };
         const monthly = await loader({ ...accounts, listParcelsStatus: async () => [parcel()] })("INSTALLMENT");
+        expect(monthly.parcel).toBe("Parcela 1 de 1");
         expect(monthly.cycle).toMatchObject({ hasEntries: true, remaining: 7000, competence: "2026-12-07" });
         const onCard = await loader({ ...accounts, listParcelsStatus: async () => [parcel({ cardId: 9, settledAmount: 0 })] })("INSTALLMENT");
         expect(onCard.cycle.remaining).toBe(0);

@@ -27,6 +27,8 @@ export interface SettleCycleInput {
     cycle: CycleRef;
     /** O restante que a tela mostrava, só para comparar. */
     remaining: number;
+    /** Valor da conta, quando ela nasce com o pagamento. */
+    total: number;
     amount: number;
     paidOn: string;
     payer: { kind: "WALLET" | "CREDIT"; id: number };
@@ -45,7 +47,7 @@ export function makeSettleCycle({
     createEntry,
     now = () => new Date(),
 }: SettleCycleTx) {
-    return async (contextId: number, { cycle: ref, remaining, amount, paidOn, payer }: SettleCycleInput): Promise<{ id: number }> => {
+    return async (contextId: number, { cycle: ref, remaining, total, amount, paidOn, payer }: SettleCycleInput): Promise<{ id: number }> => {
         const today = now();
         await lockBalance(contextId, ref.id);
         const { cycle } = await loadCycleToPay(contextId, ref, today);
@@ -59,6 +61,7 @@ export function makeSettleCycle({
         const entries = planCyclePayment(
             cycle,
             {
+                total,
                 amount,
                 paidOn,
                 payer:

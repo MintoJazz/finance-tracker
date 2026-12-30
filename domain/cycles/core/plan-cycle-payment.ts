@@ -3,6 +3,7 @@ import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema"
 import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import type { NewEntry } from "@/domain/movements/models/entry.schema";
 import { DomainError } from "@/lib/domain-error";
+import { paymentAmountsRefusal } from "./cycle-payment-amounts";
 
 /** O pagamento guarda o dia em que o dinheiro saiu ou entrou, então a tela e a gravação recusam o futuro. */
 export const FUTURE_PAYMENT_DATE_MESSAGE = "A data do pagamento não pode ser futura.";
@@ -28,6 +29,9 @@ export interface CycleToPay {
 }
 
 export interface CyclePayment {
+    /** Valor da conta que nasce com o pagamento. O ciclo já lançado o ignora: nele vale o que falta. */
+    total: number;
+    /** O que foi pago agora: a conta inteira ou uma parte dela. */
     amount: number;
     /** Dia em que o dinheiro saiu ou entrou, ou o da compra no cartão. */
     paidOn: string;
@@ -57,8 +61,8 @@ export function cyclePaymentBlocker({ ref, hasEntries, remaining, categoryId, di
 
 /**
  * Decide se o ciclo pode ser pago assim e quais lançamentos nascem. O ciclo sem lançamento ganha dois:
- * a conta (`ACCRUAL`) e a baixa dela; só a baixa faria um valor parcial aparecer como pago
- * (`DIR-DOM-042`). A baixa é `SETTLEMENT` na carteira e `TRANSFER` no cartão, com a data real no caixa e
+ * a conta inteira (`ACCRUAL`) e a baixa do que foi pago; só a baixa faria um valor parcial aparecer
+ * como pago (`DIR-DOM-042`). A baixa é `SETTLEMENT` na carteira e `TRANSFER` no cartão, com a data real no caixa e
  * a competência dentro do ciclo (`DIR-DB-041`).
  */
 export function planCyclePayment(cycle: CycleToPay, payment: CyclePayment, today: string): NewEntry[] {
@@ -68,30 +72,28 @@ export function planCyclePayment(cycle: CycleToPay, payment: CyclePayment, today
     if (paidOn > today) throw new DomainError(FUTURE_PAYMENT_DATE_MESSAGE);
     const blocker = cyclePaymentBlocker(cycle);
     if (blocker) throw new DomainError(blocker);
-    if (hasEntries && amount > remaining) throw new DomainError("O valor é maior do que o que falta neste ciclo.");
-    if (payer.kind === "CREDIT") {
-        if (!cycleAcceptsCard(cycle)) {
-            throw new DomainError("O cartão só pode pagar recorrências e acordos avulsos a pagar. Escolha uma carteira.");
-        }
-        if (hasEntries && amount !== remaining) throw new DomainError("No cartão, o pagamento precisa ser do valor inteiro que falta.");
+    if (payer.kind === "CREDIT" && !cycleAcceptsCard(cycle)) {
+        throw new DomainError("O cartão só pode pagar recorrências e acordos avulsos a pagar. Escolha uma carteira.");
     }
+    const total = hasEntries ? remaining : payment.total;
+    const refusal = paymentAmountsRefusal({ total, amount }, { hasEntries, onCard: payer.kind === "CREDIT" });
+    if (refusal) throw new DomainError(refusal);
 
     const range = { from: ref.from, to: cycle.to };
     const billDay = cycle.competence ?? clamp(dueDate, range);
     const competenceDate = payer.kind === "CREDIT" ? cardCompetence(ref, range, billDay, payer.invoice) : billDay;
     const isToPay = direction === "DEBIT";
-    const base = { amount, description };
     const entries: NewEntry[] = [];
 
     if (!hasEntries && categoryId !== null) {
         const [outOf, into] = isToPay ? [ref.id, categoryId] : [categoryId, ref.id];
         // A conta nunca fica depois da baixa: quem apura o atraso liga a baixa à conta anterior a ela.
         const accrualDay = competenceDate < billDay ? competenceDate : billDay;
-        entries.push({ ...base, type: "ACCRUAL", outOf, into, dueDate: billDay, competenceDate: accrualDay });
+        entries.push({ amount: total, description, type: "ACCRUAL", outOf, into, dueDate: billDay, competenceDate: accrualDay });
     }
 
     const [outOf, into] = isToPay ? [payer.id, ref.id] : [ref.id, payer.id];
-    entries.push({ ...base, type: payer.kind === "CREDIT" ? "TRANSFER" : "SETTLEMENT", outOf, into, dueDate: paidOn, competenceDate });
+    entries.push({ amount, description, type: payer.kind === "CREDIT" ? "TRANSFER" : "SETTLEMENT", outOf, into, dueDate: paidOn, competenceDate });
     return entries;
 }
 

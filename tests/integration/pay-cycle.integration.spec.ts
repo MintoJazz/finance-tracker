@@ -99,20 +99,20 @@ async function setup(tx: Prisma.TransactionClient) {
     } satisfies Record<string, CycleRef>;
 
     const settle = (cycle: CycleRef, patch: Partial<Omit<SettleCycleInput, "cycle">> = {}) =>
-        factory.bindSettleCycle(tx)(contextId, { cycle, remaining: 0, amount: 2190, paidOn: TODAY, payer: { kind: "WALLET", id: wallet }, ...patch });
+        factory.bindSettleCycle(tx)(contextId, { cycle, remaining: 0, total: 2190, amount: 2190, paidOn: TODAY, payer: { kind: "WALLET", id: wallet }, ...patch });
     const undo = (ref: CycleRef) => factory.undoCyclePayment({ contextId, partyId }, ref);
     /** O caminho da tela: o ciclo lido ao abrir vira o rascunho, e a operação grava. */
     const open = (ref: CycleRef) => factory.getCycleToPay({ contextId, partyId }, ref);
-    const operate = async (ref: CycleRef, base: Record<string, unknown> = {}) => {
+    const operate = async (ref: CycleRef, base: Record<string, unknown> = {}, slice: Record<string, unknown> = {}) => {
         const opened = await open(ref);
         if (!opened.success) throw new Error(opened.error);
-        const { nature, suggestedAmount, remaining } = opened.data;
+        const { nature, agreement, parcel, dueDate, suggestedAmount, remaining } = opened.data;
         return executeOperation(
             { contextId, partyId },
             {
                 nature,
                 base: { accountId: wallet, accountKind: "WALLET", amount: suggestedAmount, dueDate: TODAY, description: "", ...base },
-                intents: { PAY_CYCLE: { cycle: ref, remaining } },
+                intents: { PAY_CYCLE: { cycle: ref, remaining, total: suggestedAmount, preview: { agreement, parcel, dueDate, expected: suggestedAmount }, ...slice } },
             },
         );
     };
@@ -358,10 +358,37 @@ describe("pagar pela operação", () => {
         expect(await read(refs.installment)).toMatchObject({ remaining: 7000 });
     }));
 
+    it("conta paga em parte, sem lançamento: fica o restante, o resto se paga depois e desfazer volta ao início", inWorld(async ({ operate, read, ledger, undo, refs, recurrence, wallet, category }) => {
+        const before = await read(refs.recurrence);
+        expect(await operate(refs.recurrence, { amount: 200000 }, { total: 300000 })).toMatchObject({ success: true });
+        expect(await ledger(recurrence)).toEqual([
+            ["ACCRUAL", "2026-12-10", "2026-12-10", [recurrence, -300000], [category, 300000]],
+            ["SETTLEMENT", "2026-12-30", "2026-12-10", [wallet, -200000], [recurrence, 200000]],
+        ]);
+        expect(await read(refs.recurrence)).toMatchObject({ hasEntries: true, remaining: 100000 });
+
+        expect(await operate(refs.recurrence, { amount: 40000 }, { total: 999999 })).toMatchObject({ success: true });
+        expect(await read(refs.recurrence)).toMatchObject({ remaining: 60000 });
+        expect(await undo(refs.recurrence)).toMatchObject({ success: true });
+        expect(await read(refs.recurrence)).toEqual(before);
+        expect(await ledger(wallet)).toEqual([]);
+    }));
+
+    it("recebimento em parte: o ciclo guarda o que ainda falta entrar", inWorld(async ({ operate, read, refs }) => {
+        expect(await operate(refs.income, { amount: 1000 })).toMatchObject({ success: true });
+        expect(await read(refs.income)).toMatchObject({ hasEntries: true, remaining: 1190 });
+    }));
+
+    it("sem lançamento: parte no cartão e pago acima da conta são recusados", inWorld(async ({ operate, ledger, refs, card, recurrence }) => {
+        expect(await operate(refs.recurrence, { accountId: card, accountKind: "CREDIT", amount: 1000 })).toMatchObject({ success: false, error: expect.stringMatching(/valor inteiro/) });
+        expect(await operate(refs.recurrence, { amount: 2191 })).toMatchObject({ success: false, error: expect.stringMatching(/valor da conta/) });
+        expect(await ledger(recurrence)).toEqual([]);
+    }));
+
     it("abrir: sugere valor e cartão, e diz por que não dá para pagar", inWorld(async ({ tx, contextId, open, operate, refs, recurrence, card, installment }) => {
-        expect(await open(refs.recurrence)).toMatchObject({ success: true, data: { nature: "PAY", description: "Streaming", remaining: 0, suggestedAmount: 2190, cardId: null } });
+        expect(await open(refs.recurrence)).toMatchObject({ success: true, data: { nature: "PAY", agreement: { name: "Streaming" }, parcel: null, dueDate: "2026-12-10", remaining: 0, suggestedAmount: 2190, cardId: null } });
         expect(await open(refs.income)).toMatchObject({ data: { nature: "RECEIVE" } });
-        expect(await open(refs.installment)).toMatchObject({ data: { remaining: 12000, suggestedAmount: 12000 } });
+        expect(await open(refs.installment)).toMatchObject({ data: { parcel: "Parcela 1 de 2", remaining: 12000, suggestedAmount: 12000 } });
 
         await tx.settlementRule.create({ data: { agreementId: recurrence, destinationBalanceId: card, mode: "MANUAL", effectiveFrom: new Date("2026-01-01") } });
         expect(await open(refs.recurrence)).toMatchObject({ data: { cardId: card } });
@@ -373,7 +400,7 @@ describe("pagar pela operação", () => {
         expect(await open(refs.income)).toMatchObject({ success: false, error: expect.stringMatching(/Sem permissão/) });
     }));
 
-    it("rascunho adulterado: cartão numa parcela, restante velho e valor acima são recusados", inWorld(async ({ operate, settle, ledger, refs, installment, card, contextId, wallet }) => {
+    it("rascunho adulterado: cartão numa parcela, restante velho e valor acima são recusados", inWorld(async ({ operate, settle, ledger, refs, installment, card }) => {
         const before = await ledger(installment);
         expect(await operate(refs.installment, { accountId: card, accountKind: "CREDIT" })).toMatchObject({ success: false, error: expect.stringMatching(/não serve para esta operação/) });
         expect(await operate(refs.installment, { accountId: card, accountKind: "WALLET" })).toMatchObject({ success: false });
@@ -381,14 +408,7 @@ describe("pagar pela operação", () => {
         expect(await ledger(installment)).toEqual(before);
 
         await settle(refs.installment, { remaining: 12000, amount: 5000 });
-        const stale = await executeOperation(
-            { contextId, partyId },
-            {
-                nature: "PAY",
-                base: { accountId: wallet, accountKind: "WALLET", amount: 5000, dueDate: TODAY, description: "" },
-                intents: { PAY_CYCLE: { cycle: refs.installment, remaining: 12000 } },
-            },
-        );
+        const stale = await operate(refs.installment, { amount: 5000 }, { remaining: 12000 });
         expect(stale).toMatchObject({ success: false, error: expect.stringMatching(/mudou enquanto/) });
     }));
 });

@@ -8,8 +8,9 @@ const cycle: CycleToPay = {
     ref, to: "2026-12-31", dueDate: "2026-12-10", description: "Streaming", direction: "DEBIT",
     hasEntries: false, remaining: 0, expected: 2190, categoryId: 7, competence: null,
 };
+const agreement = { id: 40, name: "Streaming", icon: null, color: null };
 const get = (patch: Partial<CycleToPay> = {}, canManageBalances = true) => {
-    const loadCycleToPay = vi.fn(async () => ({ cycle: { ...cycle, ...patch }, period: null, cardId: 9 }));
+    const loadCycleToPay = vi.fn(async () => ({ cycle: { ...cycle, ...patch }, period: null, agreement, parcel: null, cardId: 9 }));
     const run = makeGetCycleToPay({ findSpaceAccess: async () => ({ canManageBalances }), loadCycleToPay });
     return { loadCycleToPay, result: run(session, ref) };
 };
@@ -18,7 +19,7 @@ describe("getCycleToPay", () => {
     it("sem lançamento, sugere o previsto e o cartão do acordo", async () => {
         expect(await get().result).toEqual({
             success: true,
-            data: { nature: "PAY", description: "Streaming", remaining: 0, suggestedAmount: 2190, cardId: 9 },
+            data: { nature: "PAY", agreement, parcel: null, dueDate: "2026-12-10", remaining: 0, suggestedAmount: 2190, cardId: 9 },
         });
     });
 

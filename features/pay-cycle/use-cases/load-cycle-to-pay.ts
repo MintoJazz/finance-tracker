@@ -9,6 +9,7 @@ import { toInstallmentCycle } from "@/domain/installments/core/installment-cycle
 import type { InstallmentParcelRecord } from "@/domain/installments/models/installment-records";
 import { civilToLocalMidnight, toCivilString, utcDateToCivil } from "@/lib/civil-date";
 import { DomainError } from "@/lib/domain-error";
+import type { EntityOption } from "@/types/entity.types";
 
 export type LoadCycleToPayDeps = {
     listAgreementAccounts: (contextId: number) => Promise<AgreementAccount[]>;
@@ -21,6 +22,10 @@ export interface LoadedCycleToPay {
     cycle: CycleToPay;
     /** Competências que pertencem ao ciclo; `null` no acordo avulso, em que todas pertencem. */
     period: CycleRange | null;
+    /** Identidade do acordo, para a tela. */
+    agreement: EntityOption;
+    /** "Parcela 3 de 10"; nulo fora do parcelamento. */
+    parcel: string | null;
     /** Cartão que paga o acordo, quando há um ativo. */
     cardId: number | null;
 }
@@ -39,6 +44,7 @@ export function makeLoadCycleToPay({ listAgreementAccounts, listSettlementLinks,
             const item = toInstallmentCycle({ ...parcel, card: null }, index + 1, parcels.length, toCivilString(today));
             if (item.from !== ref.from) continue;
             return {
+                parcel: item.title,
                 period: { from: parcel.windowFrom, to: parcel.windowTo },
                 cycle: {
                     to: item.to,
@@ -82,6 +88,7 @@ export function makeLoadCycleToPay({ listAgreementAccounts, listSettlementLinks,
         const to = utcDateToCivil(row.to);
         const hasEntries = row.movementsCount > 0;
         return {
+            parcel: null,
             period: isOnce ? null : { from: ref.from, to },
             cycle: {
                 to,
@@ -106,7 +113,7 @@ export function makeLoadCycleToPay({ listAgreementAccounts, listSettlementLinks,
             throw new DomainError("Este acordo é com outra pessoa. O pagamento dele ainda não pode ser registrado por aqui.");
         }
 
-        const { period, cycle } =
+        const { period, parcel, cycle } =
             ref.type === "INSTALLMENT"
                 ? await loadParcel(account, ref, contextId, today)
                 : await loadAggregated(account, ref, contextId, today);
@@ -116,6 +123,8 @@ export function makeLoadCycleToPay({ listAgreementAccounts, listSettlementLinks,
         const card = route.kind === "CARD" ? accounts.find(({ id }) => id === route.cardId) : undefined;
         return {
             period,
+            parcel,
+            agreement: { id: account.id, name: account.name, icon: account.icon, color: account.color },
             cardId: card?.id ?? null,
             cycle: {
                 ...cycle,

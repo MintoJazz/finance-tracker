@@ -1,0 +1,50 @@
+"use client";
+
+import * as React from "react";
+import { changeBillTotal, resolvePaymentState } from "@/domain/cycles/core/cycle-payment-amounts";
+import type { StepProps } from "@/domain/operations/ui/extension.types";
+import { paymentWording } from "../payment-wording";
+
+/** O pagamento como as telas dele leem e escrevem: a conta fica na fatia da intenção; o pago e a data, na base. */
+export function useCyclePayment({ draft, options, setBase, setIntentSlice }: StepProps) {
+    const { base, nature } = draft;
+    const slice = draft.intents?.PAY_CYCLE;
+    const total = slice?.total ?? 0;
+    const amount = base?.amount ?? 0;
+    const onCard = base?.accountKind === "CREDIT";
+
+    // Quem digitou uma parte e depois trocou para o cartão volta ao valor inteiro.
+    const payWhole = React.useEffectEvent(() => setBase({ amount: total }));
+    React.useEffect(() => {
+        if (onCard && amount !== total) payWhole();
+    }, [onCard, amount, total]);
+
+    if (!slice) return null;
+
+    const setTotal = (next: number) => {
+        setIntentSlice("PAY_CYCLE", { total: next });
+        setBase({ amount: changeBillTotal({ total, amount }, next, onCard).amount });
+    };
+
+    return {
+        cycle: slice.cycle,
+        preview: slice.preview,
+        wording: paymentWording(nature),
+        account: options.accounts.find(({ id }) => id === base?.accountId),
+        dueDate: base?.dueDate,
+        total,
+        amount,
+        onCard,
+        /** O ciclo já lançado tem o valor da conta no razão. */
+        isTotalFixed: slice.remaining > 0,
+        state: resolvePaymentState({ total, amount }, onCard),
+        setTotal,
+        setAmount: (next: number) => setBase({ amount: next }),
+        settleAll: () => setBase({ amount: total }),
+        /** A conta sobe até o que foi pago. */
+        raiseTotal: () => setIntentSlice("PAY_CYCLE", { total: amount }),
+        setDueDate: (next: string) => setBase({ dueDate: next }),
+    };
+}
+
+export type CyclePaymentForm = NonNullable<ReturnType<typeof useCyclePayment>>;

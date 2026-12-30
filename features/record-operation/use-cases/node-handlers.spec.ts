@@ -88,14 +88,14 @@ describe("PAY_CYCLE", () => {
     const node: PlanNode = {
         id: "payCycle.payment",
         action: "PAY_CYCLE",
-        input: { cycle, remaining: 0, amount: 2190, paidOn: "2026-12-30", accountKind: "CREDIT" },
+        input: { cycle, remaining: 0, total: 3000, amount: 2190, paidOn: "2026-12-30", accountKind: "CREDIT" },
         refs: {},
     };
 
     it("entrega o pagamento a pay-cycle, sem gravar nada por conta própria", async () => {
         const p = ports();
         expect(await makeNodeHandlers(p).PAY_CYCLE({ node, contextId: 1, ref: () => 20 })).toEqual({ id: 900 });
-        expect(p.settleCycle).toHaveBeenCalledWith(1, { cycle, remaining: 0, amount: 2190, paidOn: "2026-12-30", payer: { kind: "CREDIT", id: 20 } });
+        expect(p.settleCycle).toHaveBeenCalledWith(1, { cycle, remaining: 0, total: 3000, amount: 2190, paidOn: "2026-12-30", payer: { kind: "CREDIT", id: 20 } });
         expect(p.createEntry).not.toHaveBeenCalled();
     });
 });
