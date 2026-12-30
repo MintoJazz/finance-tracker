@@ -28,6 +28,8 @@ export interface LoadedCycleToPay {
     parcel: string | null;
     /** Cartão que paga o acordo, quando há um ativo. */
     cardId: number | null;
+    /** Carteira sugerida no acordo; pode estar arquivada. */
+    walletId: number | null;
 }
 
 const notFound = () => new DomainError("Este ciclo não existe mais. Atualize a página e tente de novo.");
@@ -126,6 +128,7 @@ export function makeLoadCycleToPay({ listAgreementAccounts, listSettlementLinks,
             parcel,
             agreement: { id: account.id, name: account.name, icon: account.icon, color: account.color },
             cardId: card?.id ?? null,
+            walletId: route.kind === "WALLET" ? route.walletId : null,
             cycle: {
                 ...cycle,
                 ref,

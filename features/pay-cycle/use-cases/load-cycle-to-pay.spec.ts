@@ -42,6 +42,7 @@ describe("makeLoadCycleToPay", () => {
             agreement: { id: 40, name: "Streaming", icon: null, color: null },
             parcel: null,
             cardId: null,
+            walletId: null,
             cycle: {
                 ref: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, to: "2026-12-31", dueDate: "2026-12-10", description: "Streaming",
                 direction: "DEBIT", hasEntries: false, remaining: 0, expected: 2190, categoryId: 7, competence: null,
@@ -75,6 +76,11 @@ describe("makeLoadCycleToPay", () => {
         const card = account({ id: 9, type: "CREDIT" });
         expect((await loader({ listSettlementLinks, listAgreementAccounts: async () => [account(), card] })("RECURRENCE")).cardId).toBe(9);
         expect((await loader({ listSettlementLinks })("RECURRENCE")).cardId).toBeNull();
+    });
+
+    it("traz a carteira sugerida no acordo", async () => {
+        const link = { balanceId: 40, direction: "OUT" as const, mode: "AUTO" as const, other: { balanceId: 10, contextId: 1, type: "WALLET" as const } };
+        expect(await loader({ listSettlementLinks: async () => [link] })("RECURRENCE")).toMatchObject({ cardId: null, walletId: 10 });
     });
 
     it("recusa acordo com outro espaço, ciclo que não existe e acordo desativado sem lançamento", async () => {

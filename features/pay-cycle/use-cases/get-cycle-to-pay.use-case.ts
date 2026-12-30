@@ -9,6 +9,7 @@ import type { LoadCycleToPay } from "./load-cycle-to-pay";
 export type GetCycleToPayDeps = {
     findSpaceAccess: FindSpaceAccess<"canManageBalances">;
     loadCycleToPay: LoadCycleToPay;
+    findWallet: (id: number, contextId: number) => Promise<{ isArchived: boolean } | null>;
     now?: () => Date;
 };
 
@@ -25,10 +26,12 @@ export interface CyclePaymentPreview {
     suggestedAmount: number;
     /** Cartão que paga o acordo, quando há um. */
     cardId: number | null;
+    /** Carteira sugerida no acordo, quando há uma ativa. */
+    walletId: number | null;
 }
 
 /** Lê o ciclo para abrir o pagamento, ou diz por que ele não pode ser pago. Nada aqui vale ao gravar. */
-export function makeGetCycleToPay({ findSpaceAccess, loadCycleToPay, now = () => new Date() }: GetCycleToPayDeps) {
+export function makeGetCycleToPay({ findSpaceAccess, loadCycleToPay, findWallet, now = () => new Date() }: GetCycleToPayDeps) {
     return (session: Session, ref: CycleRef): Promise<Result<CyclePaymentPreview>> =>
         runWithSpaceAccess(
             session,
@@ -39,9 +42,10 @@ export function makeGetCycleToPay({ findSpaceAccess, loadCycleToPay, now = () =>
             },
             findSpaceAccess,
             async () => {
-                const { cycle, agreement, parcel, cardId } = await loadCycleToPay(session.contextId, ref, now());
+                const { cycle, agreement, parcel, cardId, walletId } = await loadCycleToPay(session.contextId, ref, now());
                 const blocker = cyclePaymentBlocker(cycle);
                 if (blocker) return failure(blocker);
+                const wallet = walletId === null ? null : await findWallet(walletId, session.contextId);
                 return success({
                     nature: cycle.direction === "CREDIT" ? "RECEIVE" : "PAY",
                     agreement,
@@ -50,6 +54,7 @@ export function makeGetCycleToPay({ findSpaceAccess, loadCycleToPay, now = () =>
                     remaining: cycle.remaining,
                     suggestedAmount: cycle.hasEntries ? cycle.remaining : cycle.expected,
                     cardId,
+                    walletId: wallet && !wallet.isArchived ? walletId : null,
                 });
             },
         );
