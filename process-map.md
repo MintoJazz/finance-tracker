@@ -7,18 +7,40 @@
 Mapear os ciclos de desenvolvimento do projeto e classificar cada etapa como:
 **workflow** (agente local, segue passos), **exportável** (chatbot web, sem repo) ou **rule** (invariante).
 
-## Esboço do ciclo de tela (só o formato, sem validar)
+## Fluxos que existem hoje (levantado em 26/12/2026)
+
+| Fluxo | Onde está | Situação |
+| --- | --- | --- |
+| Definir o contrato de uma tela | `.agents/workflows/define-screen-contract.md` | candidato; 1 execução (perfil do parcelamento, 12/12, estrutura antiga) |
+| Construir a UI de uma tela | só o rascunho abaixo, "Etapa de frontend" | executado 1 vez (perfil do parcelamento, estrutura antiga); atritos em `pilot/installment-profile.frontend-atritos.md`, ainda não incorporados |
+| Conectar o mock ao backend | `.agents/workflows/connect-mock-to-backend.md` | o caminho que parte do mock na factory nunca foi executado |
+| Migrar um módulo (8 etapas, com checkpoint no mapa) | `.agents/backlog/refactor/plan.md` e `module-migration.prompt.md` | usado na migração dos módulos; encerrado em 22/12, histórico |
+| Redesenhar `operations` (fases A a F) | `.agents/backlog/operations/plan.md` | em andamento |
+| Registrar decisão, bug e item de `operations` | `.agents/backlog/decisions.md`, `bugs.md`, `operations/inbox.md` | em uso |
+| Verificar o que foi feito | checklist do `AGENTS.md`; `npm run verify`, `check:db`, `check:seed`, `test:integration` | em uso; `check:rules` funciona em catraca |
+
+**Feito à mão, sem fluxo escrito:** idealização e design (entrada, showcase e decisões em `pilot/`), componente comum (lista de ciclos, `pilot/cycle-list.brief.md` e `cycle-list.refactor.md`), conferência das telas no app.
+
+**Nunca feito como fluxo:** entidade nova, lacuna de domínio, bug → regra.
+
+## Ciclo de tela, com o que existe
 
 ```text
-idealização/design ❓ → contrato ─┬→ frontend (rascunho)
-                                  └→ connect-backend
+idealização/design (à mão) → contrato ─┬→ frontend (rascunho)
+                                       └→ connect-backend
 ```
 
-- **Idealização e design:** o agente local levanta o que é padrão no projeto e monta um brief → o chatbot web faz o design → volta para o repo. Ainda não está definida.
-- **Contrato:** `.agents/workflows/define-screen-contract.md`.
-- **Frontend:** a UI consome a factory e não sabe que está falando com um mock. Entradas: o contrato, parte do design e os padrões de arquitetura, UX e UI do projeto.
-- **Connect:** troca o mock pelo use case real na factory (com checkpoint obrigatório entre análise e execução). O caminho legado já foi validado; o caminho que parte do mock na factory foi escrito em `v3` e ainda aguarda validação em execuções reais.
+- **Idealização e design:** no piloto, a entrada foi escrita à mão, o chatbot web fez o design e as correções voltaram num arquivo de decisões. No planner de acordos (27 e 28/12), o protótipo foi feito na conversa, também sem fluxo escrito; ver a falha em "Achados do piloto" e a proposta logo depois.
+- **Contrato:** entrega tipos e mock na `factory.ts` da feature.
+- **Frontend:** consome a factory e não sabe que está falando com um mock.
+- **Connect:** troca o mock pelo use case real, com checkpoint entre análise e execução.
+- O perfil do parcelamento é a única tela que passou por contrato e frontend. A lista real de parcelas entrou em 21/12, dentro da migração, e não pelo connect.
 - `build-mock-screen.md` e a ficha de `.agents/handoff/` nunca foram executados e foram removidos: misturavam contrato e frontend.
+
+## O que está desatualizado nos fluxos
+
+- `define-screen-contract.md` manda conferir carregando e erro em `app/(private)/playground/`, apagado na migração.
+- O rascunho de frontend abaixo é anterior à estrutura `domain/` + `features/`.
 
 ## Etapa de contrato (consolidada em 12/12)
 
@@ -85,6 +107,85 @@ Arquivar parcelamento ficou fora desta iteração.
 
 - **Showcase como saída do design (12/12, 1 execução):** imagens com marcadores numerados e um arquivo de decisões. Com número é decisão da tela; sem número segue o padrão, que o frontend busca nas telas do mesmo tipo e nas regras. O prompt do design precisa levar os limites dos dados (ex.: até 120 parcelas) e os nomes e cores das situações. Correção pequena vai no arquivo de decisões, que vale sobre a imagem.
 
+- **O design supôs o que o banco não tem (28/12, planner de acordos):** o protótipo e as regras ganharam um período de pausa para recorrências, com data de início e fim. O banco só tem `Agreement.isActive`, um booleano. O dono só percebeu quando o documento para o contrato perguntou sobre o "período da pausa", e o período foi descartado.
+  - **O levantamento existiu, mas não virou decisão.** A análise já dizia que a pausa não guarda data. A tabela nova e a migração apareceram numa frase no meio da proposta, sem a opção de ficar com o booleano.
+  - **Uma sugestão não confirmada sustentou outra.** A pausa com data só parecia necessária porque o mês atual puxaria pendências de meses anteriores, e isso o dono não tinha confirmado.
+  - **A regra veio antes da decisão.** O período entrou na `DIR-DOM-013` e na `DEC-033` (branch local) antes de o custo ser decidido.
+  - **Mesma origem, outro sintoma:** a tabela do protótipo copiou as listagens, e não o componente padrão de ciclos. Foi o dono quem apontou.
+  - **As lições de 08/12 e 09/12 acima já pediam esse levantamento**, mas ficaram como anotação, sem um passo que obrigasse a cumpri-las.
+
+## Proposta: conferir o que existe antes de desenhar (28/12, aguarda decisão)
+
+Seria o primeiro passo da idealização e design, e se repete a cada ideia nova. Nada foi mudado nos workflows.
+
+1. **Levantar o que existe**, antes de qualquer desenho: schema, regras `DIR-DOM` e `DIR-UX`, telas irmãs, componentes padrão e leituras ou ações já prontas.
+2. **Classificar cada item do design:**
+
+   | Tipo | Exemplo no planner | O que fazer |
+   | --- | --- | --- |
+   | Já existe | ativar e desativar recorrência | desenhar |
+   | Falta só leitura, ação ou ajuste de componente | ler os ciclos de todos os acordos de uma vez | desenhar e anotar para o contrato |
+   | Pede campo, tabela ou migração | período da pausa | decisão do dono antes do protótipo |
+   | Muda regra de negócio | mostrar o ciclo vencido sem registro | decisão do dono antes do protótipo |
+
+3. **Perguntar uma decisão por vez**, dizendo o que existe hoje, o que mudaria e o que se perde ficando com o que existe. Sem resposta, o protótipo usa o que existe.
+4. **Repetir os passos 2 e 3 a cada ideia que surgir no meio do design.** A pausa surgiu assim: um levantamento feito só no início não a teria barrado.
+5. **Não apoiar uma proposta em outra ainda não confirmada**, e só escrever a regra depois da decisão.
+
+**Saída para o contrato:** o documento da tela traz a lista do que ainda não existe, cada item com a decisão do dono. Item sem decisão impede o contrato de começar.
+
+## Visão do dono para o início do ciclo (28/12)
+
+**Definido pelo dono:**
+
+- O levantamento de requisitos vem antes de tudo, e dele saem as diretrizes para o design.
+- O design recebe o briefing junto com documentos prontos e exportáveis sobre os padrões do projeto, em alta abstração: o assunto é design, não código.
+- Requisitos e design estão muito acoplados, porque parte das mecânicas só surge da sincronia entre os dois. Separá-los de fato é o problema em aberto.
+- Mecânica pode surgir da própria tela.
+- Entre o design e o contrato há uma etapa que sincroniza o levantamento inicial com o design.
+
+```text
+levantamento inicial → design → sincronização → contrato → ...
+                         ↑____________|
+```
+
+**Detalhamento proposto pelo agente (28/12, aguarda validação):**
+
+| Etapa | Entra | Sai |
+| --- | --- | --- |
+| Levantamento inicial | ideia do dono e o que já existe no projeto | requisitos iniciais e briefing |
+| Design | briefing e documentos de padrões; não precisa do repositório | protótipo e lista de decisões |
+| Sincronização | requisitos, protótipo, decisões e o repositório | documento da tela, sem diferenças em aberto |
+| Contrato | documento da tela | tipos e mock na `factory.ts` |
+| Frontend | design e contrato | tela funcionando com o mock |
+| Connect | contrato | tela funcionando com o use case real |
+
+O planner de acordos está na sincronização, feita à mão. O documento dele (`.agents/screens/agreements-planner.md`, branch local) é o primeiro exemplo de documento da tela.
+
+**O que cada etapa consulta no que já existe** (não passa de uma etapa para outra; está sempre disponível):
+
+| Etapa | Consulta |
+| --- | --- |
+| Levantamento inicial | regras de negócio (`DIR-DOM`), schema (`prisma/schema/`), telas irmãs (`features/`) |
+| Design | não lê o código; recebe os padrões traduzidos em documentos: componentes canônicos (`DIR-FE-022`), anatomia de linha e gaveta (`DIR-FE-023`), rótulos e cores de situação (`domain/*/ui/themes/`), comportamento (`DIR-UX`) |
+| Sincronização | tudo do levantamento, mais os componentes padrão e os casos de uso prontos |
+| Contrato | tipos em `domain/*/models/` e a referência do mesmo tipo de problema |
+| Frontend | `components/`, `domain/*/ui/`, `hooks/` e regras `DIR-FE` |
+| Connect | repositórios e queries (`domain/*/infra/`), regra pura (`domain/*/core/`), regras `DIR-DB` e `DIR-APP` |
+
+O que já existe vale como ponto de partida; o que falta aparece na sincronização como diferença a decidir.
+
+A sincronização procura três diferenças:
+
+1. **O design tem e o levantamento não previa:** mecânica nova. Mostra o que já existe e o que ela exigiria; o dono decide se entra.
+2. **O levantamento pediu e o design não cobriu:** volta ao design ou sai do escopo.
+3. **Os dois se contradizem:** o dono escolhe qual vale.
+
+- Se a tela precisar mudar, volta ao design e passa de novo pela sincronização. O contrato só começa sem diferenças em aberto.
+- Nada que nasceu no design vira regra do projeto antes da sincronização.
+- Da proposta "conferir o que existe antes de desenhar", o passo 1 fica no levantamento, e a classificação e as decisões passam para a sincronização. Com isso, mecânica nova pode aparecer no design antes de ser decidida, mas não chega ao contrato nem às regras.
+- Os documentos de padrões ainda não existem, mas boa parte do conteúdo já está no código e nas regras acima. Falta reunir e traduzir para linguagem de design.
+
 ## Em aberto
 
 - Padrões de UI (componentes e anatomia de tela) não têm fonte consolidada. `DIR-UX` cobre comportamento e `DIR-FE` cobre implementação, mas nada cobre a parte visual. A etapa de frontend depende disso.
@@ -93,4 +194,4 @@ Arquivar parcelamento ficou fora desta iteração.
 
 ## Próximo passo
 
-Rodar a etapa de frontend no perfil do parcelamento, em sessão nova. Entradas: `pilot/showcase/`, `pilot/installment-profile.decisoes.md` e `InstallmentFactory` (`makeGetInstallmentByIdUseCase`, `makeGetInstallmentCyclesUseCase` e os métodos de ajuste). Atritos em `pilot/installment-profile.frontend-atritos.md`. Os ajustes comuns em `cycles` (navegador de ano, cabeçalho da coluna e gaveta) já foram feitos.
+Nenhum fluxo novo por enquanto: este arquivo só registra o que existe. O próximo é decisão do usuário.
