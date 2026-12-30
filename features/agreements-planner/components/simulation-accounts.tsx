@@ -29,6 +29,9 @@ const EFFECT_LABELS: Record<PlannerSimulationCategory["effect"], string> = {
 
 const cardEffect = ({ change }: SimulationAccountEntry) => (change < 0 ? "Aumenta a dívida" : "Paga a fatura");
 
+/** Explica por que o ciclo não diminui o que está em aberto. */
+const personEffect = ({ isRecorded }: SimulationAccountEntry) => (isRecorded ? undefined : "Ainda não lançada");
+
 interface Props {
     simulation: PlannerSimulation;
     /** Mostra em cada linha o que fica e o valor de hoje; sem isso, só a mudança. A categoria não tem saldo. */
@@ -67,8 +70,7 @@ export function SimulationAccounts({ simulation, showBalances, layout }: Props) 
                     <AccountRow key={group.key} group={group} {...rowProps} />
                 ))}
             </Section>
-            {/* O contrato só traz as cobranças escolhidas: a pessoa pode ter outras em aberto. */}
-            <Section label="Pessoas" note={showBalances ? "só as cobranças selecionadas" : undefined}>
+            <Section label="Pessoas">
                 {accounts
                     .filter((group) => !isCard(group))
                     .map((group) => (
@@ -88,32 +90,28 @@ export function SimulationAccounts({ simulation, showBalances, layout }: Props) 
 
 interface SectionProps {
     label: string;
-    note?: string;
     children: ReactNode[];
 }
 
 /** Gaveta: caixa com o rótulo fora, como as outras seções dela. */
-function EntitySection({ label, note, children }: SectionProps) {
+function EntitySection({ label, children }: SectionProps) {
     if (children.length === 0) return null;
 
     return (
-        <EntityDrawer.Section label={note ? `${label} • ${note}` : label}>
+        <EntityDrawer.Section label={label}>
             <div className="divide-y divide-border">{children}</div>
         </EntityDrawer.Section>
     );
 }
 
 /** Lateral: faixa de ponta a ponta. */
-function BandSection({ label, note, children }: SectionProps) {
+function BandSection({ label, children }: SectionProps) {
     if (children.length === 0) return null;
 
     return (
         <section aria-label={label} className="border-b border-border last:border-b-0">
             <CardHeader className="px-(--row-px,0.75rem)">
-                <h3 className="text-xs font-medium text-muted-foreground">
-                    {label}
-                    {note && <span className="font-normal"> • {note}</span>}
-                </h3>
+                <h3 className="text-xs font-medium text-muted-foreground">{label}</h3>
             </CardHeader>
             <div className="divide-y divide-border">{children}</div>
         </section>
@@ -136,7 +134,7 @@ function AccountRow({ group, showBalances, layout }: AccountRowProps) {
                     key={entry.key}
                     title={entry.step.cycle.title}
                     value={formatMoney(entry.step.amount)}
-                    support={entrySupport(entry, isCard ? cardEffect(entry) : undefined)}
+                    support={entrySupport(entry, isCard ? cardEffect(entry) : personEffect(entry))}
                 />
             ))}
         </SimulationRow>

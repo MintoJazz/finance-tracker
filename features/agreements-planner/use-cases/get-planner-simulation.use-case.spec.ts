@@ -21,6 +21,7 @@ async function simulate(cycles: LoadedPlannerCycle[], balances: Record<number, n
         listActiveWallets: async () => [wallet(1, 1500), wallet(2, -500)],
         listActiveCards: async () => cards,
         sumByBalance: async (ids) => new Map(ids.map((id) => [id, balances[id] ?? 0])),
+        loadOpenWithPeople: async (_, partyIds) => partyIds.map((partyId) => ({ partyId, type: "PAYABLE", open: 1000 })),
     });
     const result = await run(session, { cycles: [] });
     if (!result.success) throw new Error(result.error);
@@ -30,7 +31,7 @@ async function simulate(cycles: LoadedPlannerCycle[], balances: Record<number, n
 describe("makeGetPlannerSimulation", () => {
     it("sem ciclos, mantém a soma das carteiras", async () => {
         expect(await simulate([])).toEqual({
-            toPay: 0, toReceive: 0, steps: [], balances: [], categories: [],
+            toPay: 0, toReceive: 0, steps: [], balances: [], openWithPeople: [], categories: [],
             wallets: { before: 1000, change: 0, after: 1000 },
         });
     });
@@ -112,6 +113,8 @@ describe("makeGetPlannerSimulation", () => {
             ],
             { 1: -700, 2: -200, 3: 400 },
         );
+        // Uma busca por pessoa, mesmo com várias cobranças.
+        expect(sim.openWithPeople).toEqual([{ partyId: BRUNO.id, type: "PAYABLE", open: 1000 }]);
         expect(sim.balances.map(({ type, party, before, after }) => [type, party?.name, before, after])).toEqual([
             ["PAYABLE", "Bruno", -700, 0],
             ["PAYABLE", "Bruno", -200, 0],
@@ -145,7 +148,7 @@ describe("makeGetPlannerSimulation", () => {
         const loadPlannerCycles = vi.fn();
         const run = makeGetPlannerSimulation({
             findSpaceAccess: async () => null, loadPlannerCycles,
-            listActiveWallets: vi.fn(), listActiveCards: vi.fn(), sumByBalance: vi.fn(),
+            listActiveWallets: vi.fn(), listActiveCards: vi.fn(), sumByBalance: vi.fn(), loadOpenWithPeople: vi.fn(),
         });
         expect((await run(session, { cycles: [] })).success).toBe(false);
         expect(loadPlannerCycles).not.toHaveBeenCalled();

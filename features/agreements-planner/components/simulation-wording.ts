@@ -146,19 +146,19 @@ const PERSON_LABELS = {
 
 const OPEN_AFTER = "Em aberto depois";
 
-/** Pessoa: quem ainda deve a quem. O sentido vai em palavras, e nenhum valor leva sinal. */
-export function personText({ type, before, entries }: SimulationAccountGroup, showBalances: boolean): SimulationRowText {
+/** Pessoa: quem ainda deve a quem, somando tudo o que está em aberto com ela. O sentido vai em palavras, e nenhum valor leva sinal. */
+export function personText({ type, openToday: today, entries }: SimulationAccountGroup, showBalances: boolean): SimulationRowText {
     const labels = PERSON_LABELS[type === "PAYABLE" ? "PAYABLE" : "RECEIVABLE"];
     // Sem lançamento, o valor ainda não está na dívida: pagá-lo não diminui o que já está em aberto.
     const recorded = entries.reduce((total, entry) => total + (entry.isRecorded ? Math.abs(entry.change) : 0), 0);
-    const today = Math.abs(before);
     const open = Math.max(0, today - recorded);
     const { change, amount, tone, phrase } = debtChange(today, open);
     if (!showBalances) {
         return { label: change === 0 ? `${labels.owes} • ${phrase}` : labels.owesLess, value: amount, valueTone: tone };
     }
 
-    const isSettled = open === 0;
+    // Só o que estava em aberto pode ser quitado.
+    const isSettled = open === 0 && today > 0;
     return {
         label: isSettled ? `${labels.owed} ${formatMoney(today)}` : `${labels.owes} • ${phrase}`,
         value: isSettled ? "Quitado" : formatMoney(open),

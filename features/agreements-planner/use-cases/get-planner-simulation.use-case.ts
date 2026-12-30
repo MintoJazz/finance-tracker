@@ -15,6 +15,7 @@ import type {
     PlannerSimulationCategory,
     PlannerSimulationLimit,
 } from "../types";
+import type { LoadOpenWithPeople } from "./load-open-with-people";
 import type { LoadedPlannerCycle, LoadPlannerCycles } from "./load-planner-cycles";
 
 export type GetPlannerSimulationDeps = {
@@ -23,6 +24,7 @@ export type GetPlannerSimulationDeps = {
     listActiveWallets: (contextId: number) => Promise<WalletSummary[]>;
     listActiveCards: (contextId: number) => Promise<CardSummary[]>;
     sumByBalance: (balanceIds: number[]) => Promise<Map<number, number>>;
+    loadOpenWithPeople: LoadOpenWithPeople;
     now?: () => Date;
 };
 
@@ -44,6 +46,7 @@ export function makeGetPlannerSimulation({
     listActiveWallets,
     listActiveCards,
     sumByBalance,
+    loadOpenWithPeople,
     now = () => new Date(),
 }: GetPlannerSimulationDeps) {
     return (session: Session, { cycles: refs }: PlannerSimulationInput): Promise<Result<PlannerSimulation>> =>
@@ -55,9 +58,10 @@ export function makeGetPlannerSimulation({
                 .map((item) => ({ ...item, amount: item.cycle.status === "UNRECORDED" ? item.cycle.amount : item.cycle.remaining }));
 
             const changes = chosen.flatMap(toAccountChange);
-            const [before, cards] = await Promise.all([
+            const [before, cards, openWithPeople] = await Promise.all([
                 sumByBalance([...new Set(changes.map(({ target }) => target.id))]),
                 changes.some(({ type }) => type === "CREDIT") ? listActiveCards(contextId) : [],
+                loadOpenWithPeople(contextId, [...new Set(changes.flatMap(({ party }) => (party ? [party.id] : [])))]),
             ]);
             const limits = new Map(cards.map(({ id, limit }) => [id, limit]));
 
@@ -79,6 +83,7 @@ export function makeGetPlannerSimulation({
                     ...balance,
                     limit: balance.type === "CREDIT" ? toLimit(limits.get(balance.target.id) ?? 0, balance) : null,
                 })),
+                openWithPeople,
                 categories: groupCategories(chosen),
             });
         });

@@ -150,13 +150,19 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 51. Na simulação, cada tipo de conta tem a sua seção, porque cada um responde a uma pergunta (30/12/2026: "o tipo de informação que eu preciso é diferente pra cada tipo de balance"). Substitui o texto das linhas e a seção "Por conta e categoria" (46), o formato das linhas no desktop (48) e a ordem da gaveta (49). A seção só aparece quando tem linha:
     - **Carteiras** (quanto sobra): a soma das carteiras, com o saldo de hoje e a mudança com sinal. O aviso de saldo negativo fica dentro dela, só com "Mostrar saldos";
     - **Cartões** (quanto limite fica: "e nao vale mais a pena colocar ali o novo limite??"): "Libera R$ X" ou "Usa R$ X" abaixo do nome e, à direita, o que fica disponível, com a legenda "Limite disponível". Acima do limite, o valor é o excesso, com a legenda "Acima do limite". A conta é a da tela de cartões (`cardBalance`): desconta a dívida inteira, com as parcelas futuras já lançadas, e não só a fatura atual. Cartão sem limite cadastrado (zero) ou arquivado mostra a dívida: "Diminui R$ X", "Aumenta R$ X" e "Dívida depois";
-    - **Pessoas** (quem ainda deve a quem): "Você deve" ou "Deve a você", com o que fica em aberto, ou "Quitado", com "Você devia" ou "Devia a você". Nenhum valor leva sinal. Vale só para as cobranças escolhidas, o que o rótulo da seção diz com os saldos ligados: a pessoa pode ter outras em aberto, que a simulação não lê. O ciclo sem lançamento não diminui o que está em aberto;
+    - **Pessoas** (quem ainda deve a quem): "Você deve" ou "Deve a você", com o que fica em aberto, ou "Quitado", com "Você devia" ou "Devia a você". Nenhum valor leva sinal. O valor soma tudo o que está em aberto com a pessoa naquele sentido, e não só as cobranças escolhidas (52);
     - **Categorias** (quanto entra ou sai): só o resultado, com sinal;
     - com "Mostrar saldos" desligado, as mesmas seções mostram só a mudança: "Mudança no saldo", "Libera limite", "Usa limite", "Você deve menos" e "Deve menos a você";
     - nos cartões e nas pessoas, a mudança em palavras fica abaixo do nome, e à direita só o valor ou "Quitado", com uma legenda pequena, para o nome ter mais largura ("o diminui deixa o titulo dos cartoes mais truncado");
     - a cor segue o significado, e não o sinal, e nunca aparece sem palavra ou sinal;
     - no mobile, cada seção é uma caixa com o rótulo fora ("vamos fazer cada sessao ser um container"), "Mostrar saldos" fica no Resumo, e a linha empilha outra gaveta, como nos filtros, em vez de abrir no lugar. "N fora desta lista" também. No desktop, as seções são faixas e a linha abre no lugar;
     - a gaveta empilhada e a linha aberta mostram a conta inteira (hoje, mudança, depois e, no cartão, a dívida total depois) e os ciclos.
+52. **Provisório, aguardando o dono** (30/12/2026): o que conta como em aberto com uma pessoa, na simulação. Não havia esse cálculo no projeto:
+    - conta tudo o que já foi lançado e não foi pago, de qualquer data, mesmo fora do período e dos escolhidos. Assim "Quitado" só aparece quando não sobra nada com a pessoa naquele sentido;
+    - o ciclo previsto não conta. Escolhê-lo mostra "não muda", e o ciclo aparece como "Ainda não lançada • Previsto";
+    - o pagamento que o credor ainda não confirmou continua em "Deve a você", como na `DIR-DOM-030`, também pendente de confirmação;
+    - cobrança arquivada fica fora, como no resto do planner;
+    - a alternativa era somar também o previsto do período, com um total que mudaria conforme o período aberto.
 
 ### No protótipo ou nas regras, sem confirmação expressa
 

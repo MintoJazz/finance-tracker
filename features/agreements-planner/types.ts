@@ -98,6 +98,15 @@ export interface PlannerSimulationAccountBalance extends PlannerSimulationBalanc
     cycles: PlannerCycleRef[];
 }
 
+/** Tudo o que está em aberto hoje com a pessoa num sentido, com ou sem ciclo escolhido. */
+export interface PlannerSimulationPersonOpen {
+    /** O `id` de `party`. */
+    partyId: number;
+    type: "PAYABLE" | "RECEIVABLE";
+    /** Nunca negativo: o sentido está em `type`. */
+    open: number;
+}
+
 /** Quanto os escolhidos mudam numa categoria, por efeito e momento. As linhas da mesma categoria vêm juntas. */
 export interface PlannerSimulationCategory {
     /** `null` quando o acordo não tem categoria. */
@@ -119,5 +128,7 @@ export interface PlannerSimulation {
     /** Por vencimento. Ciclo pedido que não está aqui sumiu ou não pode mais ser simulado. */
     steps: PlannerSimulationStep[];
     balances: PlannerSimulationAccountBalance[];
+    /** Só das pessoas que aparecem em `balances`. */
+    openWithPeople: PlannerSimulationPersonOpen[];
     categories: PlannerSimulationCategory[];
 }

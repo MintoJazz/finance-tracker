@@ -13,7 +13,7 @@ const balance = (before: number, change: number) => ({ before, change, after: be
 /** A linha da pessoa, passando pelo agrupamento, com um ciclo por valor. */
 function person(
     type: "PAYABLE" | "RECEIVABLE",
-    before: number,
+    openToday: number,
     cycles: { amount: number; status?: CycleStatus }[],
     showBalances = true,
 ) {
@@ -25,7 +25,7 @@ function person(
         target,
         party: option(9, "Bruno"),
         limit: null,
-        ...balance(before, type === "PAYABLE" ? total : -total),
+        ...balance(type === "PAYABLE" ? -total : total, type === "PAYABLE" ? total : -total),
         cycles: cycles.map((_, index) => ({ type: "RECURRENCE", id: 1, from: from(index) })),
     };
     const steps: PlannerSimulation["steps"] = cycles.map(({ amount, status = "PENDING" }, index) => ({
@@ -38,7 +38,7 @@ function person(
             counterparty: { party: option(9, "Bruno"), mode: "AUTO" },
         },
     }));
-    return personText(groupSimulation({ balances: [row], categories: [], steps }).accounts[0], showBalances);
+    return personText(groupSimulation({ balances: [row], openWithPeople: [{ partyId: 9, type, open: openToday }], categories: [], steps }).accounts[0], showBalances);
 }
 
 describe("walletsText", () => {
@@ -126,7 +126,7 @@ describe("cardText", () => {
 
 describe("personText", () => {
     it("a pagar em parte: diz que você deve, quanto diminui e quanto ainda fica", () => {
-        expect(person("PAYABLE", -30_000, [{ amount: 10_000 }])).toEqual({
+        expect(person("PAYABLE", 30_000, [{ amount: 10_000 }])).toEqual({
             label: `Você deve • diminui ${money(10_000)}`,
             value: money(20_000),
             valueTone: "neutral",
@@ -147,7 +147,7 @@ describe("personText", () => {
     });
 
     it.each([
-        ["PAYABLE", -5_000, "Você devia"],
+        ["PAYABLE", 5_000, "Você devia"],
         ["RECEIVABLE", 5_000, "Devia a você"],
     ] as const)("%s que zera fica quitado", (type, before, label) => {
         expect(person(type, before, [{ amount: 5_000 }])).toMatchObject({
@@ -156,15 +156,33 @@ describe("personText", () => {
     });
 
     it.each([
-        ["PAYABLE", -5_000, "Você deve menos"],
+        ["PAYABLE", 5_000, "Você deve menos"],
         ["RECEIVABLE", 5_000, "Deve menos a você"],
     ] as const)("%s sem os saldos: o sentido e só a mudança", (type, before, label) => {
         expect(person(type, before, [{ amount: 5_000 }], false)).toEqual({ label, value: money(5_000), valueTone: "good" });
     });
 
-    it("ciclo ainda sem lançamento não quita o que já está em aberto", () => {
-        expect(person("PAYABLE", -5_000, [{ amount: 5_000, status: "PROJECTED" }])).toMatchObject({
-            label: "Você deve • não muda", value: money(5_000),
+    it("com outra cobrança em aberto, não fica quitado; com as duas, fica", () => {
+        expect(person("PAYABLE", 17_000, [{ amount: 10_000 }])).toMatchObject({
+            label: `Você deve • diminui ${money(10_000)}`, value: money(7_000),
+        });
+        expect(person("PAYABLE", 17_000, [{ amount: 10_000 }, { amount: 7_000 }])).toMatchObject({
+            label: `Você devia ${money(17_000)}`, value: "Quitado",
+        });
+    });
+
+    it.each([
+        [5_000, "com algo em aberto"],
+        [0, "sem nada em aberto"],
+    ])("ciclo previsto não muda o total nem fica quitado (%i, %s)", (openToday) => {
+        expect(person("PAYABLE", openToday, [{ amount: 5_000, status: "PROJECTED" }])).toMatchObject({
+            label: "Você deve • não muda", value: money(openToday), caption: { text: "Em aberto depois" },
+        });
+    });
+
+    it("previsto e lançado juntos: só o lançado diminui", () => {
+        expect(person("RECEIVABLE", 8_000, [{ amount: 3_000 }, { amount: 5_000, status: "PROJECTED" }])).toMatchObject({
+            label: `Deve a você • diminui ${money(3_000)}`, value: money(5_000),
         });
     });
 });

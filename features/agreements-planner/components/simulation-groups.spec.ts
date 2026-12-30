@@ -52,6 +52,7 @@ const inEvents = (
 describe("groupSimulation", () => {
     it("repasse: a categoria aparece uma vez, com resultado zero e os dois lançamentos", () => {
         const { accounts, categories } = groupSimulation({
+            openWithPeople: [],
             balances: [payable(1, RAFAEL, 24_000), receivable(2, BEATRIZ, 24_000)],
             categories: [inEvents(1, "EXPENSE", 24_000), inEvents(2, "RELIEF", 24_000)],
             steps: [
@@ -70,6 +71,7 @@ describe("groupSimulation", () => {
 
     it("soma gasto e receita da categoria com sinal, e separa lançado de previsto", () => {
         const { categories } = groupSimulation({
+            openWithPeople: [],
             balances: [],
             categories: [inEvents(1, "EXPENSE", 10_000), inEvents(2, "INCOME", 3_000)],
             steps: [step(1, 10_000), step(2, 3_000, { direction: "CREDIT", status: "OPEN" })],
@@ -81,6 +83,7 @@ describe("groupSimulation", () => {
 
     it("o que espera confirmação fica fora do resultado, e o lançamento fica marcado", () => {
         const { categories } = groupSimulation({
+            openWithPeople: [],
             balances: [],
             categories: [inEvents(1, "EXPENSE", 1_000), inEvents(2, "EXPENSE", 500, "ON_RECEIPT")],
             steps: [step(1, 1_000), step(2, 500, { counterparty: { party: RAFAEL, mode: "MANUAL" } })],
@@ -91,6 +94,7 @@ describe("groupSimulation", () => {
 
     it("soma as cobranças da mesma pessoa no mesmo sentido", () => {
         const { accounts } = groupSimulation({
+            openWithPeople: [],
             balances: [payable(1, RAFAEL, 1_000), payable(2, RAFAEL, 500)],
             categories: [],
             steps: [step(1, 1_000), step(2, 500)],
@@ -102,6 +106,7 @@ describe("groupSimulation", () => {
     it("cartão: a fatura diminui a dívida, e o acordo pago nele aumenta", () => {
         const card = option(20, "Nubank");
         const { accounts } = groupSimulation({
+            openWithPeople: [],
             balances: [{
                 type: "CREDIT", target: card, party: null, limit: null, before: -5_000, change: 2_000, after: -3_000,
                 cycles: [{ type: "CARD_INVOICE", id: 20, from: FROM }, ref(1)],
@@ -114,6 +119,7 @@ describe("groupSimulation", () => {
 
     it("nunca compensa o que se deve com o que se tem a receber da mesma pessoa", () => {
         const { accounts } = groupSimulation({
+            openWithPeople: [],
             balances: [payable(1, RAFAEL, 1_000), receivable(2, RAFAEL, 1_000)],
             categories: [],
             steps: [step(1, 1_000), step(2, 1_000, { direction: "CREDIT" })],

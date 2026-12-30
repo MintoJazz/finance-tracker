@@ -11,6 +11,7 @@ import { makeGetPlannerSimulation } from "./use-cases/get-planner-simulation.use
 import { makeGetPlannerTotals } from "./use-cases/get-planner-totals.use-case";
 import { makeListPlannerCycles } from "./use-cases/list-planner-cycles.use-case";
 import { makeListPlannerRecurrences } from "./use-cases/list-planner-recurrences.use-case";
+import { makeLoadOpenWithPeople } from "./use-cases/load-open-with-people";
 import { makeLoadPlannerCycles } from "./use-cases/load-planner-cycles";
 
 const { findSpaceAccess } = contextMemberQueries;
@@ -38,4 +39,9 @@ export const getPlannerSimulation = makeGetPlannerSimulation({
     listActiveWallets: walletQueries.listActiveWallets,
     listActiveCards: cardQueries.listActiveCards,
     sumByBalance: balanceAmountQueries.sumByBalance,
+    loadOpenWithPeople: makeLoadOpenWithPeople({
+        listAgreementAccounts: agreementQueries.listAgreementAccounts,
+        listSettlementLinks: agreementQueries.listSettlementLinks,
+        sumByBalance: balanceAmountQueries.sumByBalance,
+    }),
 });

@@ -40,6 +40,8 @@ export interface SimulationAccountGroup {
     change: number;
     after: number;
     limit: PlannerSimulationAccountBalance["limit"];
+    /** Tudo o que está em aberto com a pessoa neste sentido, além dos escolhidos; zero no cartão. */
+    openToday: number;
     entries: SimulationAccountEntry[];
 }
 
@@ -81,9 +83,10 @@ const raisesBalance = (type: SimulationAccountGroup["type"], { cycle }: PlannerS
 /** Junta o efeito dos escolhidos por cartão, por pessoa e sentido e por categoria, na ordem em que aparecem. */
 export function groupSimulation({
     balances,
+    openWithPeople,
     categories,
     steps,
-}: Pick<PlannerSimulation, "balances" | "categories" | "steps">): {
+}: Pick<PlannerSimulation, "balances" | "openWithPeople" | "categories" | "steps">): {
     accounts: SimulationAccountGroup[];
     categories: SimulationCategoryGroup[];
 } {
@@ -116,6 +119,7 @@ export function groupSimulation({
             change: (group?.change ?? 0) + change,
             after: (group?.after ?? 0) + after,
             limit,
+            openToday: openWithPeople.find((person) => person.type === type && person.partyId === owner.id)?.open ?? 0,
             entries: [...(group?.entries ?? []), ...entries],
         });
     }
