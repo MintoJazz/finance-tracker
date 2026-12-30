@@ -333,3 +333,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** (1) uma operação parte de uma base, que diz o que é pedido e o que é gravado; por enquanto são duas, lançamento simples e liquidar ciclo; (2) a intenção complementa uma base e diz em quais entra; (3) cada base declara as próprias etapas no computador e no celular, e `removeSteps` sai; (4) no computador, o lançamento simples junta descrição, data e categoria numa etapa e meio de pagamento e valor em outra; no celular, a categoria passa para antes do meio de pagamento.
 - **Por quê:** com uma base só, cada caso novo removia passos dos outros. Com as etapas na base, reagrupar as do lançamento simples não toca em liquidar.
 - **Impacto:** `operations/design.md` ("Base"); o endereço de liquidar passa de `intent=` para `kind=`. O que é gravado não muda.
+
+### [DEC-035] Acordo pontual é uma opção do lançamento simples
+
+- **Status:** decidida (30/12/2026)
+- **Responsável:** eu
+- **Pergunta:** criar um acordo pontual precisa de um formulário no planner, de uma base nova ou cabe na operação?
+- **Decisão:** é uma intenção do lançamento simples (`CREATE_ONE_TIME`), sem etapa nem campo próprio. Com ela, a operação cria a conta e o contrato de vencimento único e lança a despesa ou a receita na categoria (`ACCRUAL`), no lugar do lançamento comum. O meio de pagamento fica opcional e vira a sugestão do acordo (`SettlementRule`), usada ao marcar o pagamento. Ligar o pontual desliga a escolha de fatura. O planner só abre a operação com a opção ligada.
+- **Por quê:** os dados são os do lançamento simples; só muda o que é gravado. Um formulário à parte repetiria todas as telas.
+- **Impacto:** `operations/design.md`, `.agents/screens/agreements-planner.md`. Desfazer o pagamento do pontual mantém a dívida em aberto. Não exige migração.

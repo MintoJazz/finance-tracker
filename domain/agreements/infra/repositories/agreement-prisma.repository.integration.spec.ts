@@ -3,6 +3,7 @@ import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import type { Prisma } from "@/prisma/generated/prisma/client";
 import { AGREEMENT_FIXTURE_USERS as USERS, AGREEMENT_FIXTURES as F } from "@/prisma/seed/presets/agreement-fixtures.preset";
+import { buildOneTimeAccount } from "../../core/one-time-agreement";
 import { AgreementPrismaRepository } from "./agreement-prisma.repository";
 
 afterAll(() => prisma.$disconnect());
@@ -48,6 +49,25 @@ describe("contrato: leitura para ajuste", () => {
 });
 
 describe("contrato: gravações", () => {
+    it("cria a conta com o contrato, a regra e o valor numa escrita só", async () => {
+        const { contextId } = await fixture(F.scheduled.name);
+        await rolledBack(async (tx) => {
+            const { id: parentId } = await tx.balance.create({ data: { contextId, name: "Categoria do pontual", balanceType: "CATEGORY" } });
+            const account = buildOneTimeAccount({ nature: "RECEIVE", name: "Reembolso", amount: 12000, dueDate: "2027-01-31" });
+            const { id } = await new AgreementPrismaRepository(tx).createAccount({ ...account, contextId, parentId });
+            const saved = await tx.balance.findUniqueOrThrow({ where: { id } });
+            assert.deepEqual([saved.name, saved.balanceType, saved.parentId], ["Reembolso", "RECEIVABLE", parentId]);
+            const contract = await read(tx, id, contextId);
+            assert.ok(contract);
+            const [rule] = contract.rules;
+            assert.deepEqual(contract, {
+                balanceId: id, frequency: "ONCE", interval: 1, startsAt: "2027-01-31", endsAt: "2027-01-31",
+                rules: [{ id: rule.id, dueDay: 31, dueMonth: null, closingDay: null, closingMonth: null, effectiveFrom: "2027-01-31" }],
+                amountEntries: [{ amount: 12000, effectiveAt: "2027-01-31" }],
+            });
+        });
+    });
+
     it("uma regra por dia de vigência: a segunda no mesmo dia atualiza", async () => {
         const { id, contextId } = await fixture(F.scheduled.name);
         await rolledBack(async (tx) => {

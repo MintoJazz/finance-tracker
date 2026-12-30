@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useGlobalActions } from "@/components/global-actions";
 import type { CycleSelection } from "@/domain/cycles/ui/types/cycle-selection";
 import { CycleGroupsDesktop } from "@/features/agreements-planner/blocks/cycle-groups/desktop";
 import { PlannerPanelDesktop } from "@/features/agreements-planner/blocks/panel/desktop";
 import type { PanelTab } from "@/features/agreements-planner/blocks/panel/types";
+import { PLANNER_DESKTOP_COMMANDS } from "@/features/agreements-planner/commands/planner";
 import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import type { BoardProps } from "./types";
 
@@ -15,6 +17,8 @@ export function PlannerBoardDesktop({ board, children }: BoardProps) {
     const [openKey, setOpenKey] = useState<string | null>(null);
     // Pela chave, o detalhe acompanha os dados novos e fecha quando o ciclo sai da lista.
     const openItem = openKey ? cycles.items.find((item) => plannerCycleKey(item) === openKey) : undefined;
+
+    useGlobalActions(PLANNER_DESKTOP_COMMANDS);
 
     const listedKeys = new Set(cycles.items.map(plannerCycleKey));
 

@@ -15,6 +15,8 @@ function ports(overrides: Partial<NodePorts> = {}): NodePorts {
         createEntry: vi.fn(async () => ({ id: 500 })),
         findCyclePeriod: vi.fn(async () => ({ from: "2026-02-21", to: "2026-03-20" })),
         settleCycle: vi.fn(async () => ({ id: 900 })),
+        createAgreementAccount: vi.fn(async () => ({ id: 60 })),
+        saveSettlementRule: vi.fn(async () => undefined),
         ...overrides,
     };
 }
@@ -97,5 +99,45 @@ describe("PAY_CYCLE", () => {
         expect(await makeNodeHandlers(p).PAY_CYCLE({ node, contextId: 1, ref: () => 20 })).toEqual({ id: 900 });
         expect(p.settleCycle).toHaveBeenCalledWith(1, { cycle, remaining: 0, total: 3000, amount: 2190, paidOn: "2026-12-30", payer: { kind: "CREDIT", id: 20 } });
         expect(p.createEntry).not.toHaveBeenCalled();
+    });
+});
+
+describe("CREATE_ONE_TIME_AGREEMENT", () => {
+    const run = (p: NodePorts, accountKind: "WALLET" | "CREDIT" | null, nature = "PAY") => {
+        const node: PlanNode = {
+            id: "createOneTime.agreement",
+            action: "CREATE_ONE_TIME_AGREEMENT",
+            input: { nature, name: "Conserto", amount: 85000, dueDate: "2027-01-15", accountKind },
+            refs: { category: { kind: "existing", id: 77 }, ...(accountKind && { account: { kind: "existing", id: 10 } }) },
+        };
+        return makeNodeHandlers(p).CREATE_ONE_TIME_AGREEMENT({ node, contextId: 1, ref: (name) => (name === "account" ? 10 : 77) });
+    };
+
+    it("cria a conta na categoria, guarda a sugestão e lança a dívida, sem pagamento", async () => {
+        const p = ports();
+        expect(await run(p, "WALLET")).toEqual({ id: 500 });
+        expect(p.createAgreementAccount).toHaveBeenCalledWith(expect.objectContaining({ contextId: 1, parentId: 77, name: "Conserto", type: "PAYABLE" }));
+        expect(p.saveSettlementRule).toHaveBeenCalledWith({ agreementId: 60, destinationBalanceId: 10, mode: "AUTO", effectiveFrom: "2027-01-15" });
+        expect(p.createEntry).toHaveBeenCalledOnce();
+        expect(p.createEntry).toHaveBeenCalledWith(1, expect.objectContaining({
+            type: "ACCRUAL", dueDate: "2027-01-15", competenceDate: "2027-01-15",
+            movements: [expect.objectContaining({ balanceId: 60, amount: -85000 }), expect.objectContaining({ balanceId: 77, amount: 85000 })],
+        }));
+    });
+
+    it("sem meio de pagamento não guarda sugestão", async () => {
+        const p = ports();
+        await run(p, null);
+        expect(p.saveSettlementRule).not.toHaveBeenCalled();
+        expect(p.findWallet).not.toHaveBeenCalled();
+        expect(p.createEntry).toHaveBeenCalledOnce();
+    });
+
+    it("confere a conta sugerida antes de gravar qualquer coisa", async () => {
+        for (const [kind, port, value] of [["WALLET", "findWallet", null], ["CREDIT", "findCard", { ...card, isArchived: true }]] as const) {
+            const p = ports({ [port]: vi.fn(async () => value) });
+            await expect(run(p, kind)).rejects.toThrow();
+            expect(p.createAgreementAccount).not.toHaveBeenCalled();
+        }
     });
 });

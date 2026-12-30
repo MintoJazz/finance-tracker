@@ -125,6 +125,13 @@ Uma intenção também pode assumir partes da base (`"entry" | "classification" 
 - `optionalAccount`: a conta continua sendo perguntada, mas dá para seguir sem escolher. O schema aceita a conta vazia só com ela ativa, e o plano recebe `pointers.account` nulo.
 - `refusesFutureDate`: a mensagem de quem só aceita data até hoje. O passo da data bloqueia os dias futuros no calendário e recusa o que for digitado; sem o campo, a data é livre. Quem grava confere de novo.
 
+Intenções registradas:
+
+| Intenção | O que faz | Etapas próprias |
+| --- | --- | --- |
+| `CHOOSE_CARD_INVOICE` | O lançamento do cartão cai na fatura escolhida | fatura |
+| `CREATE_ONE_TIME` | No lugar do lançamento, cria uma conta a pagar ou a receber de vencimento único, já lançada na categoria (`DEC-035`) | nenhuma |
+
 Uma intenção com `seed` pode abrir já ligada pelo endereço (`intent={"key","slice"}` em JSON), como a base com `kind`. Sem ele, ou numa base que ela não complementa, o endereço é ignorado e a operação abre sem ela.
 
 ### Extensão (`domain/operations/ui/extension.types.ts`)

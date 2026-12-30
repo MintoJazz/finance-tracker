@@ -71,8 +71,10 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 
 ### Novo acordo pontual
 
-- Mostra: direção (pagamento planejado ou recebimento esperado), nome, valor, data prevista e **categoria**.
-- Permite: criar e editar.
+- "Novo acordo pontual" abre a **operação** com a opção "Acordo pontual" ligada (`DEC-035`). Não há formulário próprio: as etapas são as do lançamento simples, e a mesma opção aparece em qualquer lançamento.
+- Pergunta: direção (pagamento planejado ou recebimento esperado), descrição, data prevista, **categoria**, meio de pagamento e valor. A data pode ser passada: o acordo nasce atrasado.
+- O meio de pagamento é opcional e só sugere: vem marcado em "Marcar pagamento" e não movimenta nada antes disso.
+- Permite: criar. Editar ainda não existe.
 
 ## Fora desta iteração
 
@@ -81,7 +83,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 - "Desfazer pagamento" existe desde 30/12/2026, no menu da linha, no detalhe e na gaveta. Estorna juntos todos os pagamentos do ciclo, e cada valor volta para o meio de onde saiu. Na recorrência, a conta que nasceu com o pagamento sai junto; na parcela, na fatura e no pontual, ela continua em aberto. Não aparece sem pagamento nem no acordo com outra pessoa. O ciclo pago no cartão só se desfaz depois do pagamento da fatura em que caiu, também pelo planner.
 - Criar, aceitar, pagar ou confirmar cobranças e rateios: núcleo social. O planner só mostra e simula os que já existem (45, 47).
 - Criar recorrência ou parcelamento a partir do planner.
-- Carteira padrão por acordo e simulação por carteira: ficam para a etapa de pagamento.
+- Simulação por carteira. O pontual já guarda a carteira sugerida (30/12/2026), mas a simulação continua usando a soma das carteiras.
 - Gráfico de saldo projetado: foi uma das direções descartadas.
 - Aviso de contas atrasadas de antes do período (38).
 - Filtros em pílulas nas outras listagens (41).

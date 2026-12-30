@@ -4,7 +4,7 @@
  */
 
 /** Tipos de nó. Um tipo novo é uma linha no registro de handlers da anfitriã. */
-export const NODE_ACTIONS = ["RESOLVE_CLASSIFICATION", "CREATE_DIRECT_ENTRY", "PAY_CYCLE"] as const;
+export const NODE_ACTIONS = ["RESOLVE_CLASSIFICATION", "CREATE_DIRECT_ENTRY", "PAY_CYCLE", "CREATE_ONE_TIME_AGREEMENT"] as const;
 export type NodeAction = (typeof NODE_ACTIONS)[number];
 
 export type EntityRef =
