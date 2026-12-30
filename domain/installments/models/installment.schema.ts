@@ -19,7 +19,7 @@ export const InstallmentSummarySchema = EntityOptionSchema.extend({
     installmentAmount: z.number().int().nonnegative(),
     totalInstallments: z.number().int().nonnegative(),
     paidInstallments: z.number().int().nonnegative(),
-    /** Soma real das parcelas efetivamente pagas, em centavos. */
+    /** O que já foi pago, em centavos: as parcelas pagas e, no mês a mês, também o que foi pago em parte. */
     paidAmount: z.number().int().nonnegative(),
     /** Parcelas imutáveis para edição (pagas no mês a mês; pagas ou fatura fechada no cartão). */
     consolidatedInstallments: z.number().int().nonnegative(),

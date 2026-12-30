@@ -197,6 +197,30 @@ describe("vw_installment_summary - mês a mês", () => {
             assert.equal(day(row.nextDueDate as Date), "2030-12-15");
         }));
 
+    it("pagamento em parte entra no valor pago, sem contar como parcela paga; o estornado sai", () =>
+        inRollback(async (tx) => {
+            const { ids, entry, parcela, summary } = await setup(tx);
+            await parcela(400, NOV, false);
+            await parcela(400, DEC, false);
+            const pay = (amount: number, date: Date) => entry("SETTLEMENT", date, [debit(ids.wallet, amount), credit(ids.installment, amount)]);
+            const numbers = async () => {
+                const row = await summary();
+                return [row.paidAmount, row.paidInstallments, row.consolidatedAmount, row.totalAmount];
+            };
+
+            assert.deepEqual(await numbers(), [0, 0, 0, 800]);
+            const first = await pay(100, NOV);
+            await pay(200, DEC);
+            assert.deepEqual(await numbers(), [300, 0, 0, 800]);
+            await pay(200, DEC);
+            assert.deepEqual(await numbers(), [500, 1, 400, 800]);
+            await pay(300, NOV);
+            assert.deepEqual(await numbers(), [800, 2, 800, 800]);
+
+            await entry("REVERSAL", NOV, [credit(ids.wallet, 100), debit(ids.installment, 100)], { reversesEntryId: first.id });
+            assert.deepEqual(await numbers(), [700, 1, 400, 800]);
+        }));
+
     it("liquidação que AUMENTA o parcelamento não conta como pagamento", () =>
         inRollback(async (tx) => {
             const { ids, entry, parcela, summary } = await setup(tx);
@@ -280,6 +304,16 @@ describe("vw_installment_summary - mês a mês", () => {
 });
 
 describe("vw_installment_summary - fatura (TRANSFER para o cartão)", () => {
+    it("fatura paga em parte não muda o valor pago das parcelas", () =>
+        inRollback(async (tx) => {
+            const { ids, entry, parcela, summary } = await setup(tx);
+            await parcela(100, NOV, true);
+            await entry("SETTLEMENT", NOV, [debit(ids.wallet, 40), credit(ids.card, 40)]);
+
+            const row = await summary();
+            assert.deepEqual([row.paidAmount, row.paidInstallments], [0, 0]);
+        }));
+
     it("tipo derivado do cartão; vencimento efetivo vem do ciclo do cartão", () =>
         inRollback(async (tx) => {
             const { ids, parcela, summary } = await setup(tx);
