@@ -10,6 +10,7 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { sidebarConfig } from "./config"
 import type { SwitcherOption, SidebarUserProfile } from "./types"
@@ -38,6 +39,7 @@ export function AppSidebar({
   ...props
 }: AppSidebarProps) {
   const [, startTransition] = React.useTransition()
+  const { setOpenMobile } = useSidebar()
   const { navMain, navSecondary, switcher, user } = sidebarConfig
 
   const options = switcherOptions && switcherOptions.length > 0 ? switcherOptions : switcher.options
@@ -45,11 +47,12 @@ export function AppSidebar({
   const handleValueChange = React.useCallback(
     (option: SwitcherOption) => {
       if (!onSwitchOption || option.id === activeOptionId) return
+      setOpenMobile(false)
       startTransition(async () => {
         await onSwitchOption(option)
       })
     },
-    [onSwitchOption, activeOptionId]
+    [onSwitchOption, activeOptionId, setOpenMobile]
   )
 
   return (
@@ -65,7 +68,7 @@ export function AppSidebar({
       <SidebarContent>
         <NavMain {...navMain} />
         {/* <NavProjects {...projects} /> */}
-        <NavSecondary {...navSecondary} className="mt-auto"/>
+        {navSecondary.items.length > 0 && <NavSecondary {...navSecondary} className="mt-auto" />}
       </SidebarContent>
       <SidebarFooter>
         <UserMenu

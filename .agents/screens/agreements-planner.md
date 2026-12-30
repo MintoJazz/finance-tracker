@@ -146,6 +146,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
     - tocar no rodapé abre a gaveta da simulação; os totais do período continuam no topo da tela;
     - não há "Simular", "Sair" nem "Detalhes": tocar no ícone de um ciclo começa, e tirar o último ou "Limpar" encerra;
     - a gaveta não repete os ciclos escolhidos: mostra a diferença, os saldos, as contas e categorias, a contagem com "Limpar" e a linha dos que estão fora da lista. Quanto sobra depois de cada ciclo deixou de aparecer.
+50. O planner é a tela inicial do espaço (29/12/2026: "isso daí vai ser a home do contexto"). Entrar no app e trocar de espaço levam a ele, e ele é o primeiro item do menu.
 
 ### No protótipo ou nas regras, sem confirmação expressa
 

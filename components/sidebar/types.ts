@@ -15,14 +15,14 @@ export interface SwitcherOption {
 export interface NavCollapsibleSubItem {
   title: string
   url: string
-  isActive?: boolean
 }
 
 export interface NavCollapsibleItem {
   title: string
   url?: string
   icon?: SidebarIcon
-  isActive?: boolean
+  /** Grupo já aberto na carga. O item atual vem do endereço, não daqui. */
+  defaultOpen?: boolean
   items?: NavCollapsibleSubItem[]
   actions?: SidebarAction<NavCollapsibleItem>[]
 }

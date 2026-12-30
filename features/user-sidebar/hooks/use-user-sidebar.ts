@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import type { SidebarUserProfile, SwitcherOption } from "@/components/sidebar/types";
 import { toast } from "@/components/ui/toast";
@@ -11,6 +12,8 @@ import { runWithFeedback } from "@/lib/result-feedback";
 
 /** Liga a sidebar global ao usuário logado: espaços, perfil, troca de espaço e logout. */
 export function useUserSidebar({ userContext }: UserSidebarViewInput): UserSidebarViewProps {
+    const router = useRouter();
+
     const switcherOptions = useMemo<SwitcherOption[] | undefined>(
         () =>
             userContext?.contexts.map((ctx) => ({
@@ -32,14 +35,15 @@ export function useUserSidebar({ userContext }: UserSidebarViewInput): UserSideb
         };
     }, [userContext?.profile]);
 
-    // A action revalida o layout inteiro; a tela atualiza sozinha.
+    // A tela aberta pode não existir no outro espaço: a troca sempre termina na tela inicial.
     const onSwitchOption = useCallback(async (option: SwitcherOption) => {
         const outcome = await runWithFeedback(() => switchSpaceAction({ targetContextId: Number(option.id) }), {
             successTitle: `Espaço alterado para ${option.title}`,
             errorTitle: "Não foi possível trocar de espaço",
         });
-        if (!outcome.ok) toast.add(outcome.feedback);
-    }, []);
+        toast.add(outcome.feedback);
+        if (outcome.ok) router.replace("/");
+    }, [router]);
 
     return {
         switcherOptions,

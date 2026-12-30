@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function PrivateRootPage() {
-  redirect("/wallets");
+  redirect("/planner");
 }

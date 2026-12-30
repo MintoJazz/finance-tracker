@@ -2,7 +2,6 @@ import {
   ArrowRightIcon,
   BadgeCheckIcon,
   BellIcon,
-  Calendar,
   CalendarClock,
   FolderIcon,
   Handshake,
@@ -10,7 +9,6 @@ import {
   LogOutIcon,
   PlusIcon,
   Trash2Icon,
-  UsersIcon,
 } from "lucide-react"
 import type {
   NavCollapsibleItem,
@@ -34,26 +32,25 @@ export const sidebarConfig = {
   navMain: {
     label: "Navegação",
     items: [
+      { title: "Planner", url: "/planner", icon: CalendarClock },
       {
-        title: "Contas",
-        url: "#",
-        icon: Landmark,
-        isActive: true,
-        items: [
-          { title: "Carteiras", url: "/wallets" },
-          { title: "Cartões", url: "/cards" },
-          // { title: "Reservas", url: "#" },
-        ],
-      },
-      {
-        title: "Planejamento",
-        url: "#",
-        icon: CalendarClock,
-        isActive: true,
+        title: "Acordos",
+        icon: Handshake,
+        defaultOpen: true,
         items: [
           { title: "Recorrências", url: "/recurrences" },
           { title: "Parcelamentos", url: "/installments" },
           // { title: "Compromissos", url: "#" }
+        ],
+      },
+      {
+        title: "Contas",
+        icon: Landmark,
+        defaultOpen: true,
+        items: [
+          { title: "Carteiras", url: "/wallets" },
+          { title: "Cartões", url: "/cards" },
+          // { title: "Reservas", url: "#" },
         ],
       },
     ] satisfies NavCollapsibleItem[],
@@ -103,11 +100,7 @@ export const sidebarConfig = {
   },
 
   navSecondary: {
-    items: [
-      { title: "Meus Compromissos", url: "/commitments", icon: Calendar },
-      { title: "Solicitações", url: "#", icon: Handshake },
-      { title: "Amigos", url: "#", icon: UsersIcon },
-    ] satisfies NavOptionItem[],
+    items: [] satisfies NavOptionItem[],
   },
   user: {
     profile: {

@@ -14,7 +14,6 @@ interface Props {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-// Fora do menu até a tela ser validada (DIR-UX-005).
 export default async function PlannerPage(props: Props) {
     const session = await getSession();
     if (!session) redirect("/login");
