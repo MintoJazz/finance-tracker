@@ -83,7 +83,7 @@ Estados:
 | `DIR-DB-038` | revisão | Amizade sem escrita em produção | revisão |
 | `DIR-DB-039` | revisão | Convites e `CLAIM_OPENING` sem escrita em produção | revisão |
 | `DIR-DB-040` | check:db + teste | `DIR-DB-040/commitment-has-agreement`; leitura em `installment-summary.view.spec.ts` | ativo |
-| `DIR-DB-041` | revisão | `SETTLEMENT` sem escrita em produção (seed e views) | revisão |
+| `DIR-DB-041` | teste | `domain/cycles/core/plan-cycle-payment.spec.ts`; `tests/integration/pay-cycle.integration.spec.ts` | ativo |
 | `DIR-DB-042` | teste | `recurrences/infra/repositories/recurrence-prisma.queries.spec.ts` (exclusão de `ONCE`); falta spec do motor gerando 1 ciclo | parcial |
 | `DIR-DB-043` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
 | `DIR-DB-044` | revisão | Cobranças sem escrita em produção; virar `check:db` quando houver | revisão |
@@ -154,4 +154,4 @@ Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente vale
 
 ## Notas de auditoria removidas das regras
 - **`DIR-DB-040`**: não há tabela física de parcelas/obrigações em `prisma/schema/*.prisma` (`vw_installment_summary` é `view`). A obrigatoriedade de `Agreement` para `PAYABLE`/`RECEIVABLE`/`INSTALLMENT` não possui constraint de banco (`Balance.agreement` é opcional em `prisma/schema/account.prisma`), sendo garantida apenas na camada de aplicação/seed.
-- **`DIR-DB-041`**: confirmada na leitura/views (`domain/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/factories/agreement.factory.ts`, `prisma/seed/modules/ana-transactions.ts`); escrita de `SETTLEMENT` em produção ainda não implementada.
+- **`DIR-DB-041`**: confirmada na leitura/views (`domain/cycles/infra/repositories/cycle-prisma.queries.ts`, `vw_entry_cycle_rule`, `vw_installment_summary`) e no seed (`prisma/seed/factories/agreement.factory.ts`, `prisma/seed/modules/ana-transactions.ts`); escrita em `features/pay-cycle`.

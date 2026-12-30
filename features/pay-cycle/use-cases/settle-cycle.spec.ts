@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import type { CycleToPay } from "@/domain/cycles/core/plan-cycle-payment";
+import type { EntryRecord } from "@/domain/movements/models/entry.schema";
+import { makeSettleCycle, type SettleCycleInput, type SettleCycleTx } from "./settle-cycle";
+
+const ref = { type: "RECURRENCE", id: 40, from: "2026-12-01" } as const;
+const cycle: CycleToPay = {
+    ref, to: "2026-12-31", dueDate: "2026-12-10", description: "Streaming", direction: "DEBIT",
+    hasEntries: false, remaining: 0, expected: 2190, categoryId: 7, competence: null,
+};
+const input: SettleCycleInput = { cycle: ref, remaining: 0, amount: 2190, paidOn: "2026-12-30", payer: { kind: "WALLET", id: 3 } };
+
+function setup(deps: Partial<SettleCycleTx> = {}) {
+    const calls: string[] = [];
+    const created: EntryRecord[] = [];
+    const settle = makeSettleCycle({
+        lockBalance: async (_, id) => void calls.push(`trava ${id}`),
+        loadCycleToPay: async () => {
+            calls.push("lê");
+            return { cycle, period: null, cardId: null };
+        },
+        findWallet: async (id) => ({ id, name: "Carteira", contextId: 1, isArchived: false }),
+        findCard: async (id) => ({ id, name: "Cartão", contextId: 1, isArchived: false }),
+        findInvoicePeriod: async (_, date) => {
+            calls.push(`fatura de ${date}`);
+            return { from: "2026-12-26", to: "2027-01-25" };
+        },
+        createEntry: async (_, entry) => ({ id: 100 + created.push(entry) }),
+        now: () => new Date(2026, 11, 30, 23, 30),
+        ...deps,
+    });
+    return { settle, calls, created };
+}
+
+describe("makeSettleCycle", () => {
+    it("trava antes de ler, grava a conta e a baixa e devolve a baixa", async () => {
+        const { settle, calls, created } = setup();
+        expect(await settle(1, input)).toEqual({ id: 102 });
+        expect(calls).toEqual(["trava 40", "lê"]);
+        expect(created.map(({ type }) => type)).toEqual(["ACCRUAL", "SETTLEMENT"]);
+    });
+
+    it("no cartão, busca a fatura do dia do pagamento", async () => {
+        const { settle, calls, created } = setup();
+        await settle(1, { ...input, paidOn: "2026-12-28", payer: { kind: "CREDIT", id: 9 } });
+        expect(calls).toContain("fatura de 2026-12-28");
+        expect(created[1]).toMatchObject({ type: "TRANSFER", competenceDate: "2026-12-26" });
+    });
+
+    it("recusa, sem gravar, quando o restante não é o que a tela mostrava", async () => {
+        const { settle, created } = setup();
+        await expect(settle(1, { ...input, remaining: 2190 })).rejects.toThrow(/mudou enquanto/);
+        expect(created).toEqual([]);
+    });
+
+    it("recusa a conta que não aceita lançamento", async () => {
+        const wallet = setup({ findWallet: async (id) => ({ id, name: "Carteira", contextId: 1, isArchived: true }) });
+        await expect(wallet.settle(1, input)).rejects.toThrow(/arquivada/);
+        const card = setup({ findCard: async () => null });
+        await expect(card.settle(1, { ...input, payer: { kind: "CREDIT", id: 9 } })).rejects.toThrow(/não encontrado/);
+    });
+});

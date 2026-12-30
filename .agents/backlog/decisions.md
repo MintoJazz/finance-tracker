@@ -220,7 +220,7 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 
 ### [DEC-024] Regra de baixa: destino declarado da baixa de uma obrigação
 
-- **Status:** direção decidida (18/12/2026) em `DIR-DB-050` e `DIR-DB-051`; tabela e escrita nos parcelamentos implementadas ([`refactor/settlement-rule.md`](refactor/settlement-rule.md)). Seguem abertos b (adiado), a e f (`recurrences`).
+- **Status:** direção decidida (18/12/2026) em `DIR-DB-050` e `DIR-DB-051`; tabela e escrita nos parcelamentos implementadas ([`refactor/settlement-rule.md`](refactor/settlement-rule.md)). Seguem abertos b (adiado) e a (`recurrences`).
 - **Responsável:** eu
 - **Pergunta:** como declarar, na obrigação, quem extingue o ciclo (carteira, fatura de cartão, cobrança de outro contexto), em vez de reconstruir esse vínculo por lançamento?
 - **Problema de origem:**
@@ -239,7 +239,7 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
   - **d. Escopo (decidido em 18/12/2026):** vira tarefa própria, logo depois da migração de `agreements`, com os cenários de seed, a caracterização e o schema dela.
   - **e. Nomes (decidido em 18/12/2026):** `SettlementRule` e `SettlementMode { AUTO, MANUAL }`. Um destino por vez em cada obrigação; um cartão recebe quantas obrigações quiser.
   - **g. Leituras:** o cartão e o tipo do parcelamento continuam deduzidos dos `TRANSFER` (inclusive `vw_installment_summary`); passam a ler a regra na migração de `installments`.
-  - **f. Recorrência no cartão:** quem grava o fato de cada ciclo quando ele acontece, com quais `EntryType`, e como esse lançamento fica ligado ao ciclo da recorrência (é ele que tira o ciclo da projeção). Hipótese levantada, não decidida: o mesmo par do parcelamento (`ACCRUAL` + `TRANSFER`), um ciclo por vez, quando o ciclo acontece.
+  - **f. Recorrência no cartão (decidido em 30/12/2026):** o fato é gravado quando a pessoa registra o pagamento do ciclo no cartão (`features/pay-cycle`), com o par `ACCRUAL` + `TRANSFER`, ou só o `TRANSFER` se o ciclo já foi lançado. A competência dentro do ciclo é o que liga o lançamento a ele (`DIR-DB-041`). Vale também para o acordo avulso a pagar.
 - **Impacto:** `DIR-DB-020` (leitura complementar de previstos ao lado da fatura derivada), `DIR-DB-021`, `DIR-DB-022` (fonte do cartão e do tipo), `DIR-DB-027`, `DIR-DB-044`, `DIR-DB-046`; novas `DIR-DB-050` e `DIR-DB-051`; `refactor/settlement-rule.md`, `installments.md`, `recurrences.md`, `cycles.md` (se a = sim); `operations/inbox.md` (`OPS-006`, `DEC-023`).
 
 ### [DEC-025] `agreements` é domínio base

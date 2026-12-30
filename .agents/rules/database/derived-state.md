@@ -43,12 +43,12 @@ Ciclos, obrigações, faturas e status calculados a partir de outros registros.
 ## [DIR-DB-041] Ancoragem de `competanceDate` em `SETTLEMENT` na janela do ciclo pago
 
 - **Escopo:** `Entry`, `EntryType`, `CycleRule`
-- **Invariante:** Em complemento à `DIR-DB-030`, todo lançamento `SETTLEMENT` que liquida um ciclo (inclusive parcelas de `INSTALLMENT` mês a mês, conforme `DIR-DB-022`) registra em `dueDate` a data efetiva do pagamento/recebimento no caixa e mantém `competanceDate` obrigatoriamente dentro da janela `[start_date, end_date]` do ciclo alvo, independentemente de atraso ou adiantamento.
+- **Invariante:** Em complemento à `DIR-DB-030`, todo lançamento `SETTLEMENT` que liquida um ciclo (inclusive parcelas de `INSTALLMENT` mês a mês, conforme `DIR-DB-022`) registra em `dueDate` a data efetiva do pagamento/recebimento no caixa e mantém `competanceDate` obrigatoriamente dentro da janela `[start_date, end_date]` do ciclo alvo, independentemente de atraso ou adiantamento. O dia é o vencimento trazido para dentro da janela ou, na parcela, a data dela. O `TRANSFER` que baixa um ciclo no cartão tem uma competência só para o ciclo e para a fatura: o dia comum às duas janelas mais próximo desse dia; sem dia em comum, a baixa é recusada. Exceção: contrato `ONCE`, em que a competência segue a fatura, porque todo lançamento pertence ao ciclo único (`DIR-DB-042`).
 - **Gatilho (WHEN):** Ao registrar uma `Entry` com `type = SETTLEMENT` para liquidar um ciclo.
 - **Ação obrigatória (THEN):** Preencher `dueDate` com a data real da movimentação na carteira e ancorar `competanceDate` dentro da janela de competência do ciclo liquidado para que a soma algébrica do ciclo chegue a zero.
 - **Antipadrão (NEVER):** Definir `competanceDate = dueDate` em `SETTLEMENT` pago fora da janela do ciclo alvo (atrasado ou adiantado), deslocando a liquidação para outro ciclo.
-- **Verificação:** revisão — `SETTLEMENT` sem escrita em produção (seed e views). Estado: revisão (mapa em `.agents/rules/verification.md`).
-- **Status:** confirmada (dia exato de ancoragem dentro da janela não fixado)
+- **Verificação:** teste — `domain/cycles/core/plan-cycle-payment.spec.ts` e `tests/integration/pay-cycle.integration.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Status:** confirmada
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`)
 - **Implementa:** `DIR-DOM-024`
 

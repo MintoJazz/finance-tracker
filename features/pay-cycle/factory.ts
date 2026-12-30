@@ -1,0 +1,54 @@
+import "server-only";
+import { bindAgreementQueries } from "@/domain/agreements/infra/instances";
+import { bindCardRepository } from "@/domain/cards/infra/instances";
+import { bindCyclePeriodFetcher, bindCycleQueries } from "@/domain/cycles/infra/instances";
+import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
+import { bindMovementRepository } from "@/domain/movements/infra/instances";
+import { contextMemberQueries } from "@/domain/space/infra/instances";
+import { bindWalletRepository } from "@/domain/wallets/infra/instances";
+import { civilToLocalMidnight } from "@/lib/civil-date";
+import type { DbClient } from "@/lib/server/db-client";
+import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
+import { makeLoadCycleToPay } from "./use-cases/load-cycle-to-pay";
+import { makeSettleCycle } from "./use-cases/settle-cycle";
+import { makeUndoCyclePayment } from "./use-cases/undo-cycle-payment.use-case";
+
+const bindLoadCycleToPay = (client: DbClient) => {
+    const { listAgreementAccounts, listSettlementLinks } = bindAgreementQueries(client);
+    return makeLoadCycleToPay({
+        listAgreementAccounts,
+        listSettlementLinks,
+        aggregateCycles: bindCycleQueries(client).aggregateCycles,
+        listParcelsStatus: bindInstallmentRepository(client).listParcelsStatus,
+    });
+};
+
+const bindFindInvoicePeriod = (client: DbClient) => async (cardId: number, date: string) => {
+    const lookup = await bindCyclePeriodFetcher(client).lookup([cardId]);
+    return lookup({ balanceId: cardId, date: civilToLocalMidnight(date) });
+};
+
+/** Grava o pagamento na transação de quem chama (a operação), que também checa o acesso. */
+export const bindSettleCycle = (client: DbClient) =>
+    makeSettleCycle({
+        lockBalance: bindMovementRepository(client).lockBalance,
+        loadCycleToPay: bindLoadCycleToPay(client),
+        findWallet: bindWalletRepository(client).findByIdAndContextId,
+        findCard: bindCardRepository(client).findByIdAndContextId,
+        findInvoicePeriod: bindFindInvoicePeriod(client),
+        createEntry: bindMovementRepository(client).createEntry,
+    });
+
+export const undoCyclePayment = makeUndoCyclePayment({
+    findSpaceAccess: contextMemberQueries.findSpaceAccess,
+    runInTransaction: makeRunInTransaction((client) => {
+        const { lockBalance, listLiveEntries, createReversal } = bindMovementRepository(client);
+        return {
+            lockBalance,
+            listLiveEntries,
+            createReversal,
+            loadCycleToPay: bindLoadCycleToPay(client),
+            findInvoicePeriod: bindFindInvoicePeriod(client),
+        };
+    }),
+});

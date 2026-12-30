@@ -79,7 +79,7 @@ Entidades e relações do schema.
 ## [DIR-DB-021] Estrutura de despesas futuras recorrentes e obrigações pontuais
 
 - **Escopo:** `Balance`, `BalanceType`, `Agreement`, `CycleRule`, `AgreementAmountEntry`
-- **Invariante:** Despesas futuras recorrentes e obrigações pontuais utilizam `Balance` do tipo `PAYABLE`/`RECEIVABLE` com `Agreement`, `CycleRule` e `AgreementAmountEntry` (com `endsAt` preenchido quando houver prazo definido e liquidação via `SETTLEMENT` na `WALLET`); parcelamentos (tanto em fatura quanto mês a mês) utilizam `BalanceType.INSTALLMENT` (`DIR-DB-022`).
+- **Invariante:** Despesas futuras recorrentes e obrigações pontuais utilizam `Balance` do tipo `PAYABLE`/`RECEIVABLE` com `Agreement`, `CycleRule` e `AgreementAmountEntry` (com `endsAt` preenchido quando houver prazo definido). A baixa de cada ciclo é um `SETTLEMENT` na `WALLET` ou, só em `PAYABLE`, um `TRANSFER` para o `CREDIT` (`CREDIT -v / PAYABLE +v`). O ciclo sem lançamento grava antes, na mesma transação, o `ACCRUAL` dele (`PAYABLE -v / CATEGORY +v`, invertido em `RECEIVABLE`); parcelamentos (tanto em fatura quanto mês a mês) utilizam `BalanceType.INSTALLMENT` (`DIR-DB-022`).
 - **Gatilho (WHEN):** Ao registrar uma despesa futura recorrente ou obrigação pontual fora de parcelamento.
 - **Ação obrigatória (THEN):** Criar `Balance` (`PAYABLE`/`RECEIVABLE`) associado a `Agreement`, `CycleRule` e `AgreementAmountEntry`, preenchendo `endsAt` quando houver término planejado.
 - **Antipadrão (NEVER):** Modelar despesas recorrentes ou obrigações pontuais como `INSTALLMENT`, ou modelar parcelamentos (fatura ou mês a mês) como `PAYABLE`/`RECEIVABLE`.

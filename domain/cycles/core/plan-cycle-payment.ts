@@ -1,0 +1,113 @@
+import type { CycleDirection } from "@/domain/cycles/models/cycle-list-item.schema";
+import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
+import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
+import type { NewEntry } from "@/domain/movements/models/entry.schema";
+import { DomainError } from "@/lib/domain-error";
+
+/** O ciclo como está no razão, no que o pagamento precisa. Valores em centavos, datas civis. */
+export interface CycleToPay {
+    ref: CycleRef;
+    /** Último dia do ciclo; o primeiro é `ref.from`. */
+    to: string;
+    dueDate: string;
+    /** Nome do acordo, que vira a descrição dos lançamentos. */
+    description: string;
+    /** A pagar (`DEBIT`) ou a receber (`CREDIT`). */
+    direction: CycleDirection;
+    hasEntries: boolean;
+    /** O que falta quitar do que já foi lançado; zero no ciclo sem lançamento. */
+    remaining: number;
+    /** Valor previsto pelo contrato, só para preencher a tela. */
+    expected: number;
+    categoryId: number | null;
+    /** Só na parcela: a data dela no parcelamento. */
+    competence: string | null;
+}
+
+export interface CyclePayment {
+    amount: number;
+    /** Dia em que o dinheiro saiu ou entrou, ou o da compra no cartão. */
+    paidOn: string;
+    payer:
+        | { kind: "WALLET"; id: number }
+        /** `invoice`: a fatura do cartão que contém `paidOn`. */
+        | { kind: "CREDIT"; id: number; invoice: CycleRange | null };
+}
+
+/** Só a recorrência e o acordo avulso a pagar podem ir para a fatura de um cartão (`DIR-DOM-021`). */
+export const cycleAcceptsCard = ({ ref, direction }: Pick<CycleToPay, "ref" | "direction">): boolean =>
+    direction === "DEBIT" && (ref.type === "RECURRENCE" || ref.type === "ONE_TIME");
+
+const clamp = (day: string, { from, to }: CycleRange) => (day < from ? from : day > to ? to : day);
+
+/** O que impede o ciclo de ser pago, qualquer que seja o pagamento; `null` quando ele pode. */
+export function cyclePaymentBlocker({ ref, hasEntries, remaining, categoryId, direction }: CycleToPay): string | null {
+    if (hasEntries) {
+        if (remaining > 0) return null;
+        return direction === "CREDIT"
+            ? "Não há nada a receber neste ciclo: ele já foi recebido ou dispensado."
+            : "Não há nada a pagar neste ciclo: ele já foi pago, transferido ou dispensado.";
+    }
+    if (ref.type === "INSTALLMENT" || ref.type === "CARD_INVOICE") return "Não há nada lançado neste ciclo para pagar.";
+    return categoryId === null ? "Este acordo não tem categoria. Escolha uma categoria para ele antes de registrar o pagamento." : null;
+}
+
+/**
+ * Decide se o ciclo pode ser pago assim e quais lançamentos nascem. O ciclo sem lançamento ganha dois:
+ * a conta (`ACCRUAL`) e a baixa dela; só a baixa faria um valor parcial aparecer como pago
+ * (`DIR-DOM-042`). A baixa é `SETTLEMENT` na carteira e `TRANSFER` no cartão, com a data real no caixa e
+ * a competência dentro do ciclo (`DIR-DB-041`).
+ */
+export function planCyclePayment(cycle: CycleToPay, payment: CyclePayment, today: string): NewEntry[] {
+    const { ref, direction, hasEntries, remaining, categoryId, description, dueDate } = cycle;
+    const { amount, paidOn, payer } = payment;
+
+    if (paidOn > today) throw new DomainError("A data do pagamento não pode ser futura.");
+    const blocker = cyclePaymentBlocker(cycle);
+    if (blocker) throw new DomainError(blocker);
+    if (hasEntries && amount > remaining) throw new DomainError("O valor é maior do que o que falta neste ciclo.");
+    if (payer.kind === "CREDIT") {
+        if (!cycleAcceptsCard(cycle)) {
+            throw new DomainError("O cartão só pode pagar recorrências e acordos avulsos a pagar. Escolha uma carteira.");
+        }
+        if (hasEntries && amount !== remaining) throw new DomainError("No cartão, o pagamento precisa ser do valor inteiro que falta.");
+    }
+
+    const range = { from: ref.from, to: cycle.to };
+    const billDay = cycle.competence ?? clamp(dueDate, range);
+    const competenceDate = payer.kind === "CREDIT" ? cardCompetence(ref, range, billDay, payer.invoice) : billDay;
+    const isToPay = direction === "DEBIT";
+    const base = { amount, description };
+    const entries: NewEntry[] = [];
+
+    if (!hasEntries && categoryId !== null) {
+        const [outOf, into] = isToPay ? [ref.id, categoryId] : [categoryId, ref.id];
+        // A conta nunca fica depois da baixa: quem apura o atraso liga a baixa à conta anterior a ela.
+        const accrualDay = competenceDate < billDay ? competenceDate : billDay;
+        entries.push({ ...base, type: "ACCRUAL", outOf, into, dueDate: billDay, competenceDate: accrualDay });
+    }
+
+    const [outOf, into] = isToPay ? [payer.id, ref.id] : [ref.id, payer.id];
+    entries.push({ ...base, type: payer.kind === "CREDIT" ? "TRANSFER" : "SETTLEMENT", outOf, into, dueDate: paidOn, competenceDate });
+    return entries;
+}
+
+/**
+ * A transferência tem uma competência só, que vale para o ciclo e para a fatura: o dia comum aos dois
+ * mais próximo do dia da conta. O acordo avulso tem um ciclo só, então basta estar na fatura.
+ */
+function cardCompetence(ref: CycleRef, range: CycleRange, billDay: string, invoice: CycleRange | null): string {
+    if (!invoice) throw new DomainError("O cartão não tem fatura na data do pagamento.");
+    if (ref.type === "ONE_TIME") return clamp(billDay, invoice);
+
+    const common = {
+        from: invoice.from > range.from ? invoice.from : range.from,
+        to: invoice.to < range.to ? invoice.to : range.to,
+    };
+    if (common.from > common.to) {
+        throw new DomainError(
+            "A fatura do cartão nesta data não tem nenhum dia em comum com o ciclo. Pague pela carteira ou confira a data.",
+        );
+    }
+    return clamp(billDay, common);
+}

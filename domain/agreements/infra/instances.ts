@@ -6,3 +6,4 @@ export const agreementRepository = new AgreementPrismaRepository();
 export const agreementQueries = new AgreementPrismaQueries();
 
 export const bindAgreementRepository = (client: DbClient) => new AgreementPrismaRepository(client);
+export const bindAgreementQueries = (client: DbClient) => new AgreementPrismaQueries(client);

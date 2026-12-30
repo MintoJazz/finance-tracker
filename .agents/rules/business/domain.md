@@ -237,7 +237,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-021] Tipos de compromisso
 
 - **Conceitos:** conta a pagar, conta a receber, parcelamento
-- **Invariante:** Despesas/receitas recorrentes e obrigações pontuais são **contas a pagar ou a receber** com contrato (com término quando houver prazo) e são pagas pela carteira. **Parcelamentos** (no cartão ou mês a mês) são um tipo próprio (`DIR-DOM-022`).
+- **Invariante:** Despesas/receitas recorrentes e obrigações pontuais são **contas a pagar ou a receber** com contrato (com término quando houver prazo). As a pagar podem ser pagas pela carteira ou no cartão, caso em que a dívida do ciclo vai para a fatura (`DIR-DOM-037`, Transferido); as a receber entram na carteira. **Parcelamentos** (no cartão ou mês a mês) são um tipo próprio (`DIR-DOM-022`).
 - **Gatilho (WHEN):** Ao registrar um compromisso futuro.
 - **Ação obrigatória (THEN):** Escolher o tipo pela natureza: recorrência/pontual × parcelamento.
 - **Antipadrão (NEVER):** Tratar parcelamento como conta a pagar, ou recorrência como parcelamento.
