@@ -45,6 +45,11 @@ export class AgreementPrismaRepository {
             select: { id: true },
         });
 
+    /** Arquiva a conta; o contrato e o razão ficam como estão. */
+    archiveAccount = async (balanceId: number, contextId: number): Promise<void> => {
+        await this.db.balance.update({ where: { id: balanceId, contextId }, data: { removedAt: new Date() }, select: { id: true } });
+    };
+
     findContract = async (balanceId: number, contextId: number): Promise<AgreementContract | null> => {
         const agreement = await this.db.agreement.findFirst({
             where: { balanceId, balance: { contextId } },

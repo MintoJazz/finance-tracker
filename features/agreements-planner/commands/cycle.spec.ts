@@ -6,7 +6,7 @@ import { option, plannerCycle } from "../use-cases/planner-fixtures";
 import { PLANNER_CYCLE_COMMANDS, PLANNER_CYCLE_DRAWER_COMMANDS } from "./cycle";
 
 const contextOf = (cycle: PlannerCycle) => ({
-    item: cycle, findCycle: () => cycle, onUndoPayment: vi.fn(), isRecurrenceEnabled: () => null, onSetRecurrenceEnabled: vi.fn(),
+    item: cycle, findCycle: () => cycle, onUndoPayment: vi.fn(), onCancelOneTime: vi.fn(), isRecurrenceEnabled: () => null, onSetRecurrenceEnabled: vi.fn(),
 });
 const payment = (patch: Partial<PlannerCycle> = {}, commands = PLANNER_CYCLE_COMMANDS) =>
     resolveActions(commands, contextOf(plannerCycle(7, 1000, patch))).find(({ id }) => id === "pay-cycle");
@@ -82,5 +82,31 @@ describe("Desfazer pagamento", () => {
         ["acordo com outra pessoa", { ...PAID, counterparty: { party: option(2, "Bruno"), mode: "AUTO" } }],
     ])("não aparece em %s", (_name, patch) => {
         expect(undo(patch).action).toBeUndefined();
+    });
+});
+
+describe("Cancelar acordo", () => {
+    const cancel = (patch: Partial<PlannerCycle>, commands = PLANNER_CYCLE_COMMANDS) => {
+        const context = contextOf(plannerCycle(7, 1000, { agreement: { type: "ONE_TIME", target: option(7, "Conserto") }, ...patch }));
+        return { context, action: resolveActions(commands, context).find(({ id }) => id === "cancel-one-time") };
+    };
+
+    it("aparece no pontual sem pagamento, no menu e na gaveta, e recebe o ciclo", () => {
+        for (const patch of [{}, { status: "OVERDUE" }, { direction: "CREDIT" }] as const) {
+            expect(cancel(patch, PLANNER_CYCLE_DRAWER_COMMANDS).action).toBeDefined();
+            const { context, action } = cancel(patch);
+            void action?.onClick?.();
+            expect(context.onCancelOneTime).toHaveBeenCalledWith(context.item);
+        }
+    });
+
+    it.each<[string, Partial<PlannerCycle>]>([
+        ["pago", { status: "PAID", paid: 1000, remaining: 0 }],
+        ["pago em parte", { status: "PARTIAL", paid: 400, remaining: 600 }],
+        ["enviado para a fatura", { status: "TRANSFERRED", paid: 0, transferred: 1000, remaining: 0 }],
+        ["com outra pessoa", { counterparty: { party: option(2, "Bruno"), mode: "MANUAL" } }],
+        ["de recorrência", { agreement: { type: "RECURRENCE", target: option(7, "Aluguel") } }],
+    ])("não aparece no ciclo %s", (_name, patch) => {
+        expect(cancel(patch).action).toBeUndefined();
     });
 });
