@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { renderActionIcon } from "@/components/actions/menu";
-import { EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
+import { EntityDrawer } from "@/components/entity-drawer";
 import { Button } from "@/components/ui/button";
 import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 import { CycleAmount } from "@/domain/cycles/ui/components/cycle-list/amounts";
 import { CycleAvatar, CycleStatusText } from "@/domain/cycles/ui/components/cycle-list/item";
-import { CYCLE_AGREEMENT_TYPE_LABELS, CYCLE_SETTLEMENT_LABELS } from "@/domain/cycles/ui/themes/cycle-status";
+import { CyclePaymentSummary } from "@/domain/cycles/ui/components/cycle-list/payment-summary";
+import { CYCLE_AGREEMENT_TYPE_LABELS, resolveCycleMainAmount } from "@/domain/cycles/ui/themes/cycle-status";
 import { counterpartyModeLabel } from "@/features/agreements-planner/components/counterparty-labels";
 import { PanelBody } from "@/features/agreements-planner/components/panel-section";
 import type { PlannerCycle } from "@/features/agreements-planner/types";
@@ -50,18 +51,12 @@ export function CycleDetails({ item, actions, onBack }: Props) {
             <PanelBody>
                 <CardContent className="flex flex-col gap-4">
 
-                    <CycleAmount item={item} className="text-xl font-semibold" />
+                    <div>
+                        <CycleAmount item={item} className="text-xl font-semibold" />
+                        {resolveCycleMainAmount(item).total !== null && <p className="text-xs text-muted-foreground">Em aberto</p>}
+                    </div>
 
-                    {hasPayment && (
-                        <EntityDrawer.Summary>
-                            <ProgressSummary
-                                start={{ label: CYCLE_SETTLEMENT_LABELS[item.direction].amount, value: formatMoney(paid) }}
-                                end={{ label: "Em aberto", value: formatMoney(item.remaining) }}
-                                percent={toPercent(paid, item.amount)}
-                                tone="success"
-                            />
-                        </EntityDrawer.Summary>
-                    )}
+                    {hasPayment && <CyclePaymentSummary item={item} paid={paid} />}
 
                     <EntityDrawer.Details>
                         {agreement && (

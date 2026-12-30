@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { BADGE_TONE_CLASSES } from "@/components/badge-tones";
 import type { StatusTone } from "@/components/status-pill";
-import type { CycleAgreementType, CycleDirection } from "@/domain/cycles/models/cycle-list-item.schema";
+import type { CycleAgreementType, CycleDirection, CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 
 /**
@@ -66,6 +66,19 @@ export function resolveCycleAmountTone({
 }): "success" | "danger" | "muted" {
     if (status === "PROJECTED" || status === "UNRECORDED" || status === "WAIVED") return "muted";
     return direction === "CREDIT" ? "success" : "danger";
+}
+
+/**
+ * O valor em destaque: o do ciclo ou, quando ele foi pago em parte, o que ainda falta. `total` só vem
+ * nesse caso, para quem mostra o destaque dizer de quanto ele é parte.
+ */
+export function resolveCycleMainAmount({
+    amount,
+    paid,
+    remaining,
+}: Pick<CycleListItem, "amount" | "paid" | "remaining">): { amount: number; total: number | null } {
+    const isPartlyPaid = (paid ?? 0) > 0 && remaining > 0;
+    return isPartlyPaid ? { amount: remaining, total: amount } : { amount, total: null };
 }
 
 /** Selo (fundo + borda + texto) por tom. */

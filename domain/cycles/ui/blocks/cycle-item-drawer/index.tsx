@@ -1,17 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
+import { DrawerHeader, EntityDrawer } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { Action } from "@/types/actions.types";
 import { AccountLinkDetails, AccountLinks } from "@/domain/movements/ui/references/account-links";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import {
     CYCLE_AGREEMENT_TYPE_LABELS,
-    CYCLE_SETTLEMENT_LABELS,
     resolveCycleAmountTone,
+    resolveCycleMainAmount,
 } from "../../themes/cycle-status";
 import { toAgreementLink } from "../../themes/cycle-agreement";
+import { CyclePaymentSummary } from "@/domain/cycles/ui/components/cycle-list/payment-summary";
 import { CycleAvatar, CycleStatusPill } from "@/domain/cycles/ui/components/cycle-list/item";
 
 export interface CycleItemActionsDrawerProps<TContext = unknown> {
@@ -29,8 +30,8 @@ function Money({ value }: { value: number }) {
 }
 
 /**
- * Gaveta do ciclo tocado na lista (mobile). O cabeçalho mostra o valor do ciclo; o resumo
- * complementa com pago × em aberto (DIR-DOM-036: pago e transferido nunca se somam). Sem pagamento
+ * Gaveta do ciclo tocado na lista (mobile). O cabeçalho mostra o valor do ciclo ou, no pago em parte,
+ * o que falta; o resumo complementa com o pago (DIR-DOM-036: pago e transferido nunca se somam). Sem pagamento
  * por ciclo (`paid` nulo), o em aberto também não aparece: a dívida está na conta ligada.
  */
 export function CycleItemActionsDrawer<TContext = unknown>({
@@ -46,10 +47,11 @@ export function CycleItemActionsDrawer<TContext = unknown>({
     );
 
     const agreementLink = item && toAgreementLink(item);
+    const main = item && resolveCycleMainAmount(item);
 
     return (
         <EntityDrawer open={Boolean(item)} onOpenChange={onOpenChange} trigger={null}>
-            {item && (
+            {item && main && (
                 <>
                     <DrawerHeader>
                         <DrawerHeader.Leading>
@@ -57,10 +59,11 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                         </DrawerHeader.Leading>
                         <DrawerHeader.Title>{item.title}</DrawerHeader.Title>
                         <DrawerHeader.Value tone={resolveCycleAmountTone(item)}>
-                            {formatMoney(item.amount)}
+                            {formatMoney(main.amount)}
                         </DrawerHeader.Value>
                         <DrawerHeader.Meta>
                             <DrawerHeader.Context>
+                                {main.total !== null && "Em aberto · "}
                                 {item.dueDate ? `Venc. ${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
                             </DrawerHeader.Context>
                             <DrawerHeader.Badge>
@@ -69,16 +72,7 @@ export function CycleItemActionsDrawer<TContext = unknown>({
                         </DrawerHeader.Meta>
                     </DrawerHeader>
 
-                    {item.paid !== null && (
-                        <EntityDrawer.Summary>
-                            <ProgressSummary
-                                start={{ label: CYCLE_SETTLEMENT_LABELS[item.direction].amount, value: formatMoney(item.paid) }}
-                                end={{ label: "Em aberto", value: formatMoney(item.remaining) }}
-                                percent={toPercent(item.paid, item.amount)}
-                                tone="success"
-                            />
-                        </EntityDrawer.Summary>
-                    )}
+                    {item.paid !== null && <CyclePaymentSummary item={item} paid={item.paid} />}
 
                     <EntityDrawer.Details>
                         {item.agreement && (
