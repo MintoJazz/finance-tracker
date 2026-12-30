@@ -30,6 +30,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
   - abrir a recorrência, o parcelamento ou a fatura; o pontual não tem essa ação, porque não tem página;
   - no vencido sem registro: "Ainda vou pagar" (ou receber) e "Não houve cobrança" (ou recebimento);
   - no dispensado: desfazer a dispensa;
+  - no ciclo com pagamento, mesmo em parte ou atrasado: "Desfazer pagamento", com confirmação;
   - na recorrência: desativar, com ação direta;
   - no pontual: editar e cancelar.
 - Percorre: o período escolhido, pelo vencimento, com busca por nome ou categoria e filtros por tipo de acordo, direção e grupo.
@@ -76,6 +77,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 ## Fora desta iteração
 
 - ~~Registrar pagamento ou recebimento e "Já paguei" / "Já recebi": vêm na etapa seguinte, com as ações do formulário de operações.~~ Desde 30/12/2026, "Marcar pagamento", no menu da linha, no detalhe e na gaveta, abre a operação já com o ciclo. Não aparece no ciclo concluído nem no acordo com outra pessoa.
+- "Desfazer pagamento" existe desde 30/12/2026, no menu da linha, no detalhe e na gaveta. Estorna juntos todos os pagamentos do ciclo, e cada valor volta para o meio de onde saiu. Na recorrência e no pontual, a conta que nasceu com o pagamento sai junto; na parcela e na fatura, ela continua em aberto. Não aparece sem pagamento nem no acordo com outra pessoa. O ciclo pago no cartão só se desfaz depois do pagamento da fatura em que caiu, também pelo planner.
 - Criar, aceitar, pagar ou confirmar cobranças e rateios: núcleo social. O planner só mostra e simula os que já existem (45, 47).
 - Criar recorrência ou parcelamento a partir do planner.
 - Carteira padrão por acordo e simulação por carteira: ficam para a etapa de pagamento.
