@@ -26,6 +26,10 @@ export interface FieldsStep<
   context?: TContext
   /** Layout padrão para os campos deste passo */
   layout?: ComponentType<FieldLayoutProps>
+  /** Desliga o botão de avançar enquanto os dados não passam no `schema`; a tela já diz o que falta. */
+  requireValid?: boolean
+  /** O `autoFocus` de um campo vale ao trocar de passo; sem isto, o foco vai para a seção. */
+  keepFieldFocus?: boolean
   component?: never
 }
 
@@ -84,7 +88,7 @@ export interface WizardContextValue<TData> {
   next: (patch?: Partial<TData>) => Promise<void> | void
   /** Retorna para o passo ativo anterior */
   back: () => void
-  /** Navega diretamente para um passo ativo específico */
+  /** Navega para uma tela ativa, para a primeira tela do passo ou, se a tela não existe neste layout, para o passo dela */
   goTo: (stepId: string) => void
   /** Atualiza dados sem avançar de passo */
   update: (patch: Partial<TData>) => void

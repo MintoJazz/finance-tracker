@@ -65,14 +65,16 @@ function useRecordOperation({ extensions, ...input }: RecordOperationInput, view
     const futureRefusal = futureDateRefusal(draft, INTENT_RULES);
 
     // As telas só mudam quando muda o conjunto de passos, não a cada tecla.
-    const stepsKey = [...flow.steps.map((step) => step.id), ...flow.replaced, futureRefusal].join("|");
+    const stepsKey = [...flow.steps.map((step) => step.id), ...flow.replaced, ...flow.active, futureRefusal].join("|");
     const steps = useMemo(() => {
         const summaries = (current: PartialOperationDraft, opts: OperationOptions): SummaryCard[] =>
             extensions.flatMap((extension) => (current.intents?.[extension.key] ? [extension.summary?.(current, opts) ?? null] : [])).filter((card): card is SummaryCard => !!card);
 
+        const editAt = Object.assign({}, ...extensions.map((extension) => (flow.active.includes(extension.key) ? extension.editAt : null)));
+
         return flow.steps.flatMap(({ id }) => {
             const extension = extensions.find((candidate) => candidate.steps[id]);
-            if (!extension) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, futureRefusal });
+            if (!extension) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, editAt, futureRefusal });
             const screens = extension.steps[id];
             return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, options);
         });

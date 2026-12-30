@@ -38,9 +38,14 @@ describe("sortSummaryCards", () => {
 });
 
 describe("buildBaseSummary com partes substituídas", () => {
+    it("o valor e a data são editados no passo da intenção que tem o próprio", () => {
+        const card = buildBaseSummary({ base: {} }, options, new Set(), { amount: "payment.amount", dueDate: "payment.date" });
+        expect(card.rows.map((r) => [r.id, r.stepId]).slice(0, 2)).toEqual([["amount", "payment.amount"], ["dueDate", "payment.date"]]);
+    });
+
     it("tira as linhas do que a base não faz", () => {
         const draft = { nature: "PAY" as const, base: { accountId: 10, amount: 100, dueDate: "2026-03-05", description: "" }, categoryId: 1, subcategoryId: 2 };
         const card = buildBaseSummary(draft, options, new Set(["entry", "classification", "description"] as const));
-        expect(card.rows.map((r) => [r.id, r.label])).toEqual([["amount", "Valor Total"], ["dueDate", "Data da operação"], ["account", "Meio de Pagamento"]]);
+        expect(card.rows.map((r) => [r.id, r.label])).toEqual([["amount", "Valor"], ["dueDate", "Data da operação"], ["account", "Meio de Pagamento"]]);
     });
 });

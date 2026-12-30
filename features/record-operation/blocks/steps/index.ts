@@ -2,7 +2,7 @@ import type { WizardStep } from "@/components/wizard";
 import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
 import type { StepDecl } from "@/domain/operations/core/flow";
 import type { BasePart } from "@/domain/operations/core/intents";
-import type { SummaryCard } from "@/domain/operations/core/summary";
+import type { BaseEditSteps, SummaryCard } from "@/domain/operations/core/summary";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import type { OperationSeed } from "@/domain/operations/models/operation-seed.schema";
@@ -33,11 +33,13 @@ export type BaseStepContext = {
     replaced: ReadonlySet<BasePart>;
     /** Mensagem da intenção ativa que não aceita data futura; `null` quando a data é livre. */
     futureRefusal: string | null;
+    /** Onde a revisão edita o valor e a data de quem tem passo próprio. */
+    editAt: BaseEditSteps;
     summaries: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard[];
 };
 
 /** As telas de um passo base no viewport: uma ou mais, e o desktop e o mobile podem diferir. */
-export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries, replaced, futureRefusal }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
+export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries, replaced, editAt, futureRefusal }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
     const variant = viewport === "desktop" ? "grid" : "carousel";
     switch (stepId) {
         case "nature":
@@ -51,7 +53,7 @@ export function baseWizardSteps(stepId: string, { viewport, options, searchToken
         case "classification":
             return classificationSteps(options, searchTokens, viewport);
         case "review":
-            return reviewSteps(options, summaries, replaced);
+            return reviewSteps({ options, summaries, replaced, editAt });
         default:
             return [];
     }

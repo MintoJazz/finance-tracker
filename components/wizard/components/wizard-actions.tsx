@@ -47,8 +47,10 @@ export function WizardNext({
   className,
   ...props
 }: WizardNextProps) {
-  const { step, isLast, isSubmitting, next, instanceId } = useWizard()
+  const { step, data, isLast, isSubmitting, next, instanceId } = useWizard()
   const hasForm = "fields" in step && Boolean(step.fields)
+
+  const isBlocked = "requireValid" in step && Boolean(step.requireValid) && !step.schema.safeParse(data).success
 
   const defaultLabel = step.submitText ?? submitText ?? (isLast ? "Concluir" : "Continuar")
 
@@ -57,7 +59,7 @@ export function WizardNext({
       type={hasForm ? "submit" : "button"}
       form={hasForm ? wizardFormId(step.id, instanceId) : undefined}
       onClick={hasForm ? undefined : () => next()}
-      disabled={disabled ?? isSubmitting}
+      disabled={disabled ?? (isSubmitting || isBlocked)}
       variant={variant}
       className={className}
       {...props}

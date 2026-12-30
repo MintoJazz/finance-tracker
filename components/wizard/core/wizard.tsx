@@ -186,7 +186,8 @@ export function Wizard<TData = any>({
     (stepId: string) => {
       const targetStep =
         activeSteps.find((s) => s.id === stepId) ??
-        activeSteps.find((s) => s.id.startsWith(`${stepId}.`))
+        activeSteps.find((s) => s.id.startsWith(`${stepId}.`)) ??
+        activeSteps.find((s) => stepId.startsWith(`${s.id}.`))
       if (targetStep) {
         const draft = draftRef.current?.()
         const merged = draft ? deepMergeWizardData(data, draft) : data

@@ -3,7 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import type { z } from "zod";
 import type { IntentFlow } from "../core/flow";
 import type { IntentKey, IntentSlices } from "../core/intents";
-import type { SummaryCard } from "../core/summary";
+import type { BaseEditSteps, SummaryCard } from "../core/summary";
 import type { BaseSlice, PartialOperationDraft } from "../models/operation-draft.schema";
 import type { OperationOptions } from "../models/operation-options.schema";
 
@@ -31,6 +31,10 @@ export interface StepScreen {
     field: string;
     /** Valida o rascunho inteiro antes de seguir; use só os campos da tela. */
     schema: z.ZodType;
+    /** Desliga o "Continuar" enquanto o `schema` recusa; para a tela que já mostra o motivo. */
+    requireValid?: boolean;
+    /** O campo com `autoFocus` recebe o foco ao chegar na tela; sem isto, ele vai para a seção. */
+    keepFieldFocus?: boolean;
     /** A tela só existe quando verdadeiro. */
     when?: (draft: PartialOperationDraft) => boolean;
     Component: StepComponent;
@@ -50,5 +54,7 @@ export interface OperationExtension<K extends IntentKey = IntentKey> {
     /** Como a opção aparece nos passos de `offerAt`; quem só abre pelo endereço não tem. */
     offer?: { label: string; icon: LucideIcon; description?: string };
     steps: Record<string, StepScreens>;
+    /** Onde a revisão edita o valor e a data, quando a intenção tira da base os passos deles. */
+    editAt?: BaseEditSteps;
     summary?: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard | null;
 }

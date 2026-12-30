@@ -68,6 +68,7 @@ export function WizardStepContent({ className, ...props }: WizardStepContentProp
     useWizard()
   const sectionRef = useRef<HTMLElement>(null)
   const isFirstMountRef = useRef(true)
+  const keepFieldFocus = "keepFieldFocus" in step && Boolean(step.keepFieldFocus)
 
   // Move o foco para o container da seção nas trocas de passo, ignorando a montagem inicial
   useEffect(() => {
@@ -75,8 +76,9 @@ export function WizardStepContent({ className, ...props }: WizardStepContentProp
       isFirstMountRef.current = false
       return
     }
+    if (keepFieldFocus && sectionRef.current?.contains(document.activeElement)) return
     sectionRef.current?.focus({ preventScroll: true })
-  }, [step.id])
+  }, [step.id, keepFieldFocus])
 
   return (
     <section

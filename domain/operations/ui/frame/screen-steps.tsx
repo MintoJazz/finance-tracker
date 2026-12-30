@@ -30,6 +30,8 @@ export function screensToWizardSteps(screens: readonly StepScreen[], options: Op
         submitText: screen.submitText,
         when: screen.when,
         schema: screen.schema,
+        requireValid: screen.requireValid,
+        keepFieldFocus: screen.keepFieldFocus,
         fields: [{ name: screen.field, children: () => <ScreenHost screen={screen} options={options} /> }],
     })) as WizardStep<PartialOperationDraft>[];
 }

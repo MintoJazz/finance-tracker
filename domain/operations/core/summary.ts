@@ -22,13 +22,16 @@ export type SummaryCard = {
     footer?: SummaryRow[];
 };
 
+/** Passo que edita cada linha da base que tem passo próprio numa intenção. */
+export type BaseEditSteps = { amount?: string; dueDate?: string };
+
 export const BASE_SUMMARY_ORDER = 1000;
 
 /**
  * O cartão da base na revisão: o lançamento em si, sem as linhas do que uma intenção substitui. As
- * intenções acrescentam os próprios cartões.
+ * intenções acrescentam os próprios cartões, e `editAt` troca o passo de quem tem um próprio.
  */
-export function buildBaseSummary(draft: FlowDraft, options: OperationOptions, replaced: ReadonlySet<BasePart> = new Set()): SummaryCard {
+export function buildBaseSummary(draft: FlowDraft, options: OperationOptions, replaced: ReadonlySet<BasePart> = new Set(), editAt: BaseEditSteps = {}): SummaryCard {
     const isPay = draft.nature !== "RECEIVE";
     const amount = typeof draft.base?.amount === "number" && draft.base.amount > 0 ? draft.base.amount : null;
     const account = options.accounts.find((a) => a.id === draft.base?.accountId);
@@ -39,8 +42,8 @@ export function buildBaseSummary(draft: FlowDraft, options: OperationOptions, re
     const categoryText = [classification.category, classification.subcategory].filter(Boolean).join(" > ");
 
     const rows: SummaryRow[] = [
-        { id: "amount", label: "Valor Total", value: amount ? { kind: "money", cents: amount } : null, stepId: "amount" },
-        { id: "dueDate", label: replaced.has("entry") ? "Data da operação" : "Vencimento", value: draft.base?.dueDate ? { kind: "date", iso: draft.base.dueDate } : null, stepId: "details" },
+        { id: "amount", label: replaced.has("entry") ? "Valor" : "Valor Total", value: amount ? { kind: "money", cents: amount } : null, stepId: editAt.amount ?? "amount" },
+        { id: "dueDate", label: replaced.has("entry") ? "Data da operação" : "Vencimento", value: draft.base?.dueDate ? { kind: "date", iso: draft.base.dueDate } : null, stepId: editAt.dueDate ?? "details" },
         ...(replaced.has("description") ? [] : [{ id: "description", label: "Descrição", value: { kind: "text", text: draft.base?.description?.trim() || "Sem descrição" }, stepId: "details" } satisfies SummaryRow]),
         ...(replaced.has("account") ? [] : [{ id: "account", label: "Meio de Pagamento", value: { kind: "text", text: account?.name ?? "Não selecionado" }, stepId: "account" } satisfies SummaryRow]),
     ];
@@ -56,7 +59,7 @@ export function buildBaseSummary(draft: FlowDraft, options: OperationOptions, re
         icon: isPay ? "ArrowUpRight" : "ArrowDownLeft",
         badge: { label: isPay ? "Saída" : "Entrada", tone: isPay ? "danger" : "success" },
         rows,
-        footer: [{ id: "total", label: "Total", value: amount ? { kind: "money", cents: amount } : null, stepId: "amount" }],
+        footer: [{ id: "total", label: "Total", value: amount ? { kind: "money", cents: amount } : null }],
     };
 }
 
