@@ -1,25 +1,26 @@
 import { resolveCategorySelection } from "@/domain/categories/core/resolve-category-selection";
 import type { OperationOptions } from "../models/operation-options.schema";
 import type { OperationSeed } from "../models/operation-seed.schema";
-import { acceptsAccount, replacedParts } from "./base-parts";
+import { acceptsAccount, replacedParts, rulesOf } from "./base-parts";
 import type { FlowDraft } from "./flow";
 import type { AnyIntentRule } from "./intents";
 
 /**
  * O rascunho de abertura a partir do que a tela de origem pré-preencheu. A data de hoje chega de
  * fora, no dia local de quem abre (`DIR-ARQ-002`): o core não lê o relógio. A base do seed
- * já vem escolhida, sem a classificação que ela não usa e sem uma conta que ela não aceita.
+ * já vem escolhida, sem a classificação que ela não usa e sem uma conta que ela não aceita. A intenção do
+ * seed nasce ligada, se complementa essa base.
  */
 export function buildInitialDraft(seed: OperationSeed, options: OperationOptions, today: string, rules: readonly AnyIntentRule[]): FlowDraft {
     const nature = seed.nature ?? "PAY";
-    const { kind } = seed;
-    const intents = {};
-    const replaced = replacedParts({ kind }, rules);
+    const { kind, intent } = seed;
+    const intents = intent && rulesOf({ kind }, rules).some(({ key }) => key === intent.key) ? { [intent.key]: intent.slice } : {};
+    const replaced = replacedParts({ kind, intents }, rules);
 
     const account = seed.accountId ? options.accounts.find((a) => a.id === seed.accountId) : undefined;
     // O tipo da conta vem da opção; o do seed só vale quando a conta não está nas opções.
     const accountKind = account?.kind ?? seed.accountKind;
-    const usesAccount = !replaced.has("account") && (!accountKind || acceptsAccount({ nature, kind }, accountKind, rules));
+    const usesAccount = !replaced.has("account") && (!accountKind || acceptsAccount({ nature, kind, intents }, accountKind, rules));
     const selection = resolveCategorySelection(replaced.has("classification") ? null : (seed.subcategoryId ?? seed.categoryId ?? null), options);
 
     return {

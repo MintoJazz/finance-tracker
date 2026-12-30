@@ -40,6 +40,10 @@ export type BaseStepContext = {
     searchTokens: SearchTokens;
     /** Partes da base que as intenções ativas substituem. */
     replaced: ReadonlySet<BasePart>;
+    /** Uma intenção ativa deixa seguir sem escolher a conta. */
+    optionalAccount: boolean;
+    /** Uma intenção ativa mostra o próprio cartão no lugar do da base. */
+    hidesBase: boolean;
     /** Mensagem da intenção ativa que não aceita data futura; `null` quando a data é livre. */
     futureRefusal: string | null;
     /** Onde a revisão edita o valor e a data de quem tem passo próprio. */
@@ -50,7 +54,7 @@ export type BaseStepContext = {
 };
 
 /** As telas de um passo base no viewport: uma ou mais, e o desktop e o mobile podem diferir. */
-export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries, replaced, editAt, futureRefusal, stepOf }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
+export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries, replaced, optionalAccount, hidesBase, editAt, futureRefusal, stepOf }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
     const variant = viewport === "desktop" ? "grid" : "carousel";
     switch (stepId) {
         case "nature":
@@ -58,7 +62,7 @@ export function baseWizardSteps(stepId: string, { viewport, options, searchToken
         case "details":
             return detailsSteps(!replaced.has("description"), futureRefusal);
         case "account":
-            return accountSteps(options, variant);
+            return accountSteps(options, variant, optionalAccount);
         case "amount":
             return amountSteps(options);
         case "classification":
@@ -66,9 +70,9 @@ export function baseWizardSteps(stepId: string, { viewport, options, searchToken
         case IDENTITY_STEP_ID:
             return identitySteps(options, searchTokens, !replaced.has("description"), futureRefusal);
         case FUNDING_STEP_ID:
-            return fundingSteps(options);
+            return fundingSteps(options, optionalAccount);
         case "review":
-            return reviewSteps({ options, summaries, replaced, editAt, stepOf });
+            return reviewSteps({ options, summaries, replaced, editAt, hidesBase, stepOf });
         default:
             return [];
     }

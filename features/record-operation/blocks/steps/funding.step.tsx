@@ -11,8 +11,6 @@ import { amountSchema } from "./amount.step";
 
 export const FUNDING_STEP_ID = "funding";
 
-const schema = accountSchema.and(amountSchema);
-
 /** O valor numa linha, com o saldo ou o limite da conta escolhida à direita. */
 function AmountField({ options, value, onChange, ...a11y }: { id?: string; "aria-invalid"?: boolean; options: OperationOptions; value?: number; onChange: (value: number | undefined) => void }) {
     const { data } = useWizard<PartialOperationDraft>();
@@ -32,7 +30,8 @@ function AmountField({ options, value, onChange, ...a11y }: { id?: string; "aria
 }
 
 /** Passo base do computador: de onde sai (ou onde entra) o dinheiro e quanto. */
-export function fundingSteps(options: OperationOptions) {
+export function fundingSteps(options: OperationOptions, isOptional: boolean) {
+    const schema = accountSchema(isOptional).and(amountSchema);
     return [
         defineStep<typeof schema, PartialOperationDraft>({
             id: FUNDING_STEP_ID,
@@ -43,7 +42,7 @@ export function fundingSteps(options: OperationOptions) {
                 {
                     name: "base.accountId",
                     label: "Meio de pagamento",
-                    children: (_ctx, field) => <AccountPicker accounts={options.accounts} variant="grid" value={field.value as number | undefined} onChange={field.onChange} />,
+                    children: (_ctx, field) => <AccountPicker accounts={options.accounts} variant="grid" isOptional={isOptional} value={field.value as number | undefined} onChange={field.onChange} />,
                 },
                 {
                     name: "base.amount",

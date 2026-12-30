@@ -117,12 +117,15 @@ export const INTENT_RULES = [/* ... */] as const;   // os tipos são inferidos d
 
 A regra não tem texto de tela, ícone nem passo.
 
-Uma intenção também pode assumir partes da base (`"entry" | "classification" | "description" | "account"`), com quatro campos opcionais lidos por `core/base-parts.ts`:
+Uma intenção também pode assumir partes da base (`"entry" | "classification" | "description" | "account"`), com cinco campos opcionais lidos por `core/base-parts.ts`:
 
 - `replaces`: o que ela substitui. O plano não cria o nó, o schema não exige o campo, o passo some e a revisão não mostra a linha. Quem substitui a classificação ou a conta substitui o lançamento também.
 - `changes`: o que ela só ajusta. Não convive com quem substitui a mesma parte.
 - `acceptsAccount`: restringe os tipos de conta, além da regra da base.
+- `optionalAccount`: a conta continua sendo perguntada, mas dá para seguir sem escolher. O schema aceita a conta vazia só com ela ativa, e o plano recebe `pointers.account` nulo.
 - `refusesFutureDate`: a mensagem de quem só aceita data até hoje. O passo da data bloqueia os dias futuros no calendário e recusa o que for digitado; sem o campo, a data é livre. Quem grava confere de novo.
+
+Uma intenção com `seed` pode abrir já ligada pelo endereço (`intent={"key","slice"}` em JSON), como a base com `kind`. Sem ele, ou numa base que ela não complementa, o endereço é ignorado e a operação abre sem ela.
 
 ### Extensão (`domain/operations/ui/extension.types.ts`)
 
@@ -134,9 +137,11 @@ interface OperationExtension<K extends IntentKey = IntentKey> {
     offerAt?: StepId[];
     offerWhen?: (draft: OperationDraft, pointers: Pointers) => boolean;
     autoActivateWhen?: (draft: OperationDraft, pointers: Pointers) => boolean;
+    takesOver?: boolean;            // aparece mesmo em conflito com outra ativa; ligar esta desliga a outra
   };
   offer: { label: string; icon: LucideIcon; description?: string };
   steps: Record<StepId, { desktop?: StepComponent; mobile: StepComponent[] }>;
+  replacesBaseSummary?: boolean;    // o cartão dela entra no lugar do da base na revisão
   summary?: (draft: OperationDraft) => SummaryCard | null;
 }
 interface StepProps {

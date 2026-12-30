@@ -127,3 +127,33 @@ describe("composeDraftSchema com partes substituídas", () => {
         expect(composeDraftSchema([noAccount]).safeParse({ ...validDraft(), base: { amount, dueDate, description }, intents: { NO_ACCOUNT: {} } }).success).toBe(true);
     });
 });
+
+describe("composeDraftSchema com a conta opcional", () => {
+    const optional: IntentRule = { key: "OPTIONAL_ACCOUNT", slice: z.object({}), replaces: ["entry"], optionalAccount: true };
+    const extended = composeDraftSchema([...INTENT_RULES, optional]);
+    const parse = (account: object, patch: Partial<DraftShape> = {}) => {
+        const { amount, dueDate, description } = validDraft().base;
+        return extended.safeParse({ ...validDraft({ intents: { OPTIONAL_ACCOUNT: {} }, ...patch }), base: { amount, dueDate, description, ...account } });
+    };
+    const messageOf = (result: ReturnType<typeof parse>) => result.error?.issues[0]?.message;
+
+    it.each([["ausente", {}], ["desmarcada", { accountId: null, accountKind: null }]])("aceita a conta %s", (_name, account) => {
+        const result = parse(account);
+        expect(result.success).toBe(true);
+        expect([result.data?.base.accountId, result.data?.base.accountKind]).toEqual([undefined, undefined]);
+    });
+
+    it("sem a intenção, a conta continua obrigatória, inclusive ao liquidar um ciclo", () => {
+        const slice = { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 4590, preview: { agreement: { id: 40, name: "x", icon: null, color: null }, parcel: null, dueDate: "2026-12-10", expected: 4590 } };
+        expect(messageOf(parse({}, { intents: { OPTIONAL_ACCOUNT: null } }))).toBe("Selecione onde a operação será registrada");
+        expect(messageOf(parse({}, { intents: {}, kind: { key: "PAY_CYCLE", slice } }))).toBe("Selecione onde a operação será registrada");
+        expect(parse({}, { kind: { key: "PAY_CYCLE", slice } }).success).toBe(false);
+    });
+
+    it("escolhida, passa pelas mesmas conferências; pela metade, é recusada", () => {
+        expect(parse({ accountId: 10, accountKind: "WALLET" }).success).toBe(true);
+        expect(messageOf(parse({ accountId: 20, accountKind: "CREDIT" }, { nature: "RECEIVE" }))).toMatch(/não é permitido/);
+        expect(parse({ accountId: 10 }).success).toBe(false);
+        expect(parse({ accountKind: "WALLET" }).success).toBe(false);
+    });
+});

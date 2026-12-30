@@ -1,5 +1,5 @@
+import type { PartialBaseSlice } from "../models/operation-draft.schema";
 import type { EntityRef, Pointers } from "../models/operation-plan";
-import type { DraftShape } from "./intents/intent.types";
 
 /** Nó que resolve a classificação: a contrapartida do lançamento é a saída dele. */
 export const CLASSIFICATION_NODE_ID = "base.classification";
@@ -7,7 +7,7 @@ export const CLASSIFICATION_NODE_ID = "base.classification";
 export const ENTRY_NODE_ID = "base.entry";
 
 /** Os ponteiros do rascunho: a conta escolhida e o que o lançamento usa de contrapartida. */
-export function computePointers(draft: { base?: Partial<DraftShape["base"]> }): Pointers {
+export function computePointers(draft: { base?: PartialBaseSlice }): Pointers {
     const accountId = draft.base?.accountId;
     const account: EntityRef | null = typeof accountId === "number" && accountId > 0 ? { kind: "existing", id: accountId } : null;
 

@@ -2,7 +2,7 @@ import type { OperationSeed } from "../models/operation-seed.schema";
 
 const OPERATION_NEW_PATH = "/operations/new";
 
-/** O endereço que abre a operação de qualquer tela; o seed só pré-preenche. A intenção vai como JSON. */
+/** O endereço que abre a operação de qualquer tela; o seed só pré-preenche. A base e a intenção vão como JSON. */
 export function operationHref(seed?: OperationSeed): string {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(seed ?? {})) {

@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useWizard } from "@/components/wizard";
-import { interpretFlow, reconcileIntents, type FlowDraft, type IntentFlow, type StepDecl } from "@/domain/operations/core/flow";
+import { interpretFlow, reconcileIntents, stepOf, toggleIntent, type FlowDraft, type IntentFlow, type StepDecl } from "@/domain/operations/core/flow";
+import { isAccountOptional } from "@/domain/operations/core/base-parts";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationExtension } from "@/domain/operations/ui/extension.types";
@@ -19,7 +20,7 @@ export const flowsOf = (extensions: readonly OperationExtension[]): IntentFlow[]
  * anfitriã de cada mudança do rascunho, num efeito: o `onChange` do `Wizard` roda durante a renderização.
  */
 export function FlowFooter({ baseSteps, extensions, onDraftChange }: { baseSteps: readonly StepDecl[]; extensions: readonly OperationExtension[]; onDraftChange: (draft: PartialOperationDraft) => void }) {
-    const { data, step, update } = useWizard<PartialOperationDraft>();
+    const { data, step, goTo, update } = useWizard<PartialOperationDraft>();
     const flows = React.useMemo(() => flowsOf(extensions), [extensions]);
 
     React.useEffect(() => onDraftChange(data as PartialOperationDraft), [data, onDraftChange]);
@@ -36,9 +37,14 @@ export function FlowFooter({ baseSteps, extensions, onDraftChange }: { baseSteps
     });
 
     const toggle = (key: string) => {
-        const rule = INTENT_RULES.find((candidate) => candidate.key === key);
-        const next = flow.active.includes(key) ? null : (rule as { initialSlice?: (draft: FlowDraft) => unknown } | undefined)?.initialSlice?.(data as FlowDraft) ?? {};
-        update({ intents: { [key]: next } } as Partial<PartialOperationDraft>);
+        const intents = toggleIntent(data as FlowDraft, key, INTENT_RULES);
+        // A conta que era opcional volta a ser exigida: quem já passou por ela sem escolher volta para lá.
+        const orderOf = (id: string) => flow.steps.find((candidate) => candidate.id === id)?.order ?? 0;
+        const accountStep = stepOf(baseSteps, "account");
+        const isRequired = !isAccountOptional({ ...data, intents: { ...data.intents, ...intents } }, INTENT_RULES);
+        // Antes do `update`: `goTo` grava o que está na tela por cima do rascunho.
+        if (isRequired && !data.base?.accountId && orderOf(logicalStepId(step.id)) > orderOf(accountStep)) goTo(accountStep);
+        update({ intents } as Partial<PartialOperationDraft>);
     };
 
     return <IntentOffers offers={offers} onToggle={toggle} />;

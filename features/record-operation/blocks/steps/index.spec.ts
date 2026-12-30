@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { z } from "zod";
+import { isAccountOptional } from "@/domain/operations/core/base-parts";
 import { interpretFlow, stepOf, type FlowDraft, type IntentFlow } from "@/domain/operations/core/flow";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
@@ -12,7 +13,7 @@ const invoiceFlow: IntentFlow = { key: "CHOOSE_CARD_INVOICE", addSteps: [{ id: "
 
 function screens(viewport: "desktop" | "mobile", current = draft()) {
     const flow = interpretFlow(current as FlowDraft, simpleBaseView.steps[viewport], [invoiceFlow], INTENT_RULES);
-    const context = { viewport, options: { accounts: [], categories: [], subcategories: [] }, searchTokens: async () => ({ success: true as const, data: [] }), replaced: flow.replaced, futureRefusal: null, editAt: {}, stepOf: (id: string) => id, summaries: () => [] };
+    const context = { viewport, options: { accounts: [], categories: [], subcategories: [] }, searchTokens: async () => ({ success: true as const, data: [] }), replaced: flow.replaced, optionalAccount: isAccountOptional(current, INTENT_RULES), hidesBase: false, futureRefusal: null, editAt: {}, stepOf: (id: string) => id, summaries: () => [] };
     const steps = flow.steps.flatMap(({ id }) => (id === "invoice" ? [{ id }] : baseWizardSteps(id, context)));
     return { offers: Object.keys(flow.offers), steps: steps.filter((step) => (step as { when?: (data: PartialOperationDraft) => boolean }).when?.(current) ?? true) };
 }
