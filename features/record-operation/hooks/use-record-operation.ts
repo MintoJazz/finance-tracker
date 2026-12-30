@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { WizardStep } from "@/components/wizard";
 import { futureDateRefusal } from "@/domain/operations/core/base-parts";
 import { buildInitialDraft } from "@/domain/operations/core/initial-draft";
-import { interpretFlow, type FlowDraft } from "@/domain/operations/core/flow";
+import { interpretFlow, stepOf, type FlowDraft, type StepDecl } from "@/domain/operations/core/flow";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
 import type { SummaryCard } from "@/domain/operations/core/summary";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
@@ -34,6 +34,8 @@ export type RecordOperationProps = {
     isOpen: boolean;
     loadError: string | null;
     steps: WizardStep<PartialOperationDraft>[];
+    /** As etapas da base: o rodapé precisa delas para saber onde cada opção aparece. */
+    baseSteps: readonly StepDecl[];
     initialData: PartialOperationDraft;
     extensions: readonly OperationExtension[];
     onSubmit: (draft: PartialOperationDraft) => Promise<void>;
@@ -75,15 +77,17 @@ function useRecordOperation({ bases, extensions, ...input }: RecordOperationInpu
         const summaries = (current: PartialOperationDraft, opts: OperationOptions): SummaryCard[] =>
             [base.summary?.(current, opts), ...extensions.map((extension) => (current.intents?.[extension.key] ? extension.summary?.(current, opts) : null))].filter((card): card is SummaryCard => !!card);
 
+        const stepIn = (subject: string) => stepOf(baseSteps, subject);
+
         return flow.steps.flatMap(({ id }) => {
             const screens = base.screens?.[id] ?? extensions.find((candidate) => candidate.steps[id])?.steps[id];
-            if (!screens) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, editAt: base.editAt ?? {}, futureRefusal });
-            return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, options);
+            if (!screens) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, editAt: base.editAt ?? {}, futureRefusal, stepOf: stepIn });
+            return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, options, stepIn);
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [stepsKey, viewport, options, base, extensions]);
+    }, [stepsKey, viewport, options, base, baseSteps, extensions]);
 
-    return { ...modal, loadError, steps, initialData, extensions, onDraftChange };
+    return { ...modal, loadError, steps, baseSteps, initialData, extensions, onDraftChange };
 }
 
 export const useRecordOperationDesktop = (input: RecordOperationInput) => useRecordOperation(input, "desktop");

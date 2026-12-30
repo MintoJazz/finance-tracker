@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useWizard } from "@/components/wizard";
-import { interpretFlow, reconcileIntents, type FlowDraft, type IntentFlow } from "@/domain/operations/core/flow";
+import { interpretFlow, reconcileIntents, type FlowDraft, type IntentFlow, type StepDecl } from "@/domain/operations/core/flow";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationExtension } from "@/domain/operations/ui/extension.types";
@@ -18,7 +18,7 @@ export const flowsOf = (extensions: readonly OperationExtension[]): IntentFlow[]
  * perderam o requisito) e mostra como opção as intenções oferecidas no passo atual. Também avisa a
  * anfitriã de cada mudança do rascunho, num efeito: o `onChange` do `Wizard` roda durante a renderização.
  */
-export function FlowFooter({ extensions, onDraftChange }: { extensions: readonly OperationExtension[]; onDraftChange: (draft: PartialOperationDraft) => void }) {
+export function FlowFooter({ baseSteps, extensions, onDraftChange }: { baseSteps: readonly StepDecl[]; extensions: readonly OperationExtension[]; onDraftChange: (draft: PartialOperationDraft) => void }) {
     const { data, step, update } = useWizard<PartialOperationDraft>();
     const flows = React.useMemo(() => flowsOf(extensions), [extensions]);
 
@@ -29,7 +29,7 @@ export function FlowFooter({ extensions, onDraftChange }: { extensions: readonly
         if (changed) update({ intents } as Partial<PartialOperationDraft>);
     }, [data, flows, update]);
 
-    const flow = interpretFlow(data as FlowDraft, [], flows, INTENT_RULES);
+    const flow = interpretFlow(data as FlowDraft, baseSteps, flows, INTENT_RULES);
     const offers = (flow.offers[logicalStepId(step.id)] ?? []).flatMap((key) => {
         const extension = extensions.find((candidate) => candidate.key === key);
         return extension?.offer ? [{ key, ...extension.offer, active: flow.active.includes(key) }] : [];

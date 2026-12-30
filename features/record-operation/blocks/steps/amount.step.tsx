@@ -12,7 +12,7 @@ import type { OperationOptions } from "@/domain/operations/models/operation-opti
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
-const schema = z.object({ base: BaseSliceSchema.pick({ amount: true }) });
+export const amountSchema = z.object({ base: BaseSliceSchema.pick({ amount: true }) });
 
 function AmountCard({ options, value, onChange }: { options: OperationOptions; value?: number; onChange: (value: number | undefined) => void }) {
     const { data, goTo, steps } = useWizard<PartialOperationDraft>();
@@ -63,14 +63,14 @@ function AmountCard({ options, value, onChange }: { options: OperationOptions; v
     );
 }
 
-/** Passo base: o valor, com o saldo ou o limite da conta escolhida ao lado. */
+/** Passo base do celular: o valor, com o saldo ou o limite da conta escolhida ao lado. */
 export function amountSteps(options: OperationOptions) {
     return [
-        defineStep<typeof schema, PartialOperationDraft>({
+        defineStep<typeof amountSchema, PartialOperationDraft>({
             id: "amount",
             title: "Valor da Operação",
             description: "Qual é o valor desta movimentação?",
-            schema,
+            schema: amountSchema,
             fields: [{ name: "base.amount", children: (_ctx, field) => <AmountCard options={options} value={field.value as number | undefined} onChange={field.onChange} /> }],
         }),
     ];

@@ -7,7 +7,7 @@ import { OperationFrameMobile } from "@/domain/operations/ui/frame/frame-mobile"
 import { FlowFooter } from "../../blocks/flow-footer";
 import type { RecordOperationProps } from "../../hooks/use-record-operation";
 
-export default function RecordOperationViewMobile({ isOpen, loadError, steps, initialData, extensions, onSubmit, onClose, onOpenChangeComplete, onDraftChange }: RecordOperationProps) {
+export default function RecordOperationViewMobile({ isOpen, loadError, steps, baseSteps, initialData, extensions, onSubmit, onClose, onOpenChangeComplete, onDraftChange }: RecordOperationProps) {
     return (
         <OperationFrameMobile open={isOpen} onClose={onClose} onOpenChangeComplete={onOpenChangeComplete}>
             {loadError ? (
@@ -20,7 +20,7 @@ export default function RecordOperationViewMobile({ isOpen, loadError, steps, in
                     onClose={onClose}
                     className="flex min-h-0 flex-1 flex-col"
                 >
-                    <WizardDrawerLayout onClose={onClose} showBack footerExtra={<FlowFooter extensions={extensions} onDraftChange={onDraftChange} />} />
+                    <WizardDrawerLayout onClose={onClose} showBack footerExtra={<FlowFooter baseSteps={baseSteps} extensions={extensions} onDraftChange={onDraftChange} />} />
                 </Wizard>
             )}
         </OperationFrameMobile>

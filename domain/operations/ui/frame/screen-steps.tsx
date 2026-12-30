@@ -7,7 +7,7 @@ import type { OperationOptions } from "../../models/operation-options.schema";
 import type { StepProps, StepScreen } from "../extension.types";
 
 /** Liga a tela de um passo ao assistente: lê o rascunho do `Wizard` e escreve nele, só na fatia dela. */
-function ScreenHost({ screen, options }: { screen: StepScreen; options: OperationOptions }) {
+function ScreenHost({ screen, options, stepOf }: { screen: StepScreen; options: OperationOptions; stepOf: (subject: string) => string }) {
     const { data, update, goTo } = useWizard<PartialOperationDraft>();
 
     const props: StepProps = {
@@ -16,14 +16,14 @@ function ScreenHost({ screen, options }: { screen: StepScreen; options: Operatio
         setBase: (patch) => update({ base: patch }),
         setIntentSlice: (key, slice) => update({ intents: { [key]: slice } } as Partial<PartialOperationDraft>),
         setKindSlice: (slice) => update({ kind: { slice } } as Partial<PartialOperationDraft>),
-        goTo,
+        goTo: (subject) => goTo(stepOf(subject)),
     };
 
     return <screen.Component {...props} />;
 }
 
 /** As telas de um passo viram passos do `Wizard`: um campo só, validado pelo schema da tela. */
-export function screensToWizardSteps(screens: readonly StepScreen[], options: OperationOptions): WizardStep<PartialOperationDraft>[] {
+export function screensToWizardSteps(screens: readonly StepScreen[], options: OperationOptions, stepOf: (subject: string) => string): WizardStep<PartialOperationDraft>[] {
     return screens.map((screen) => ({
         id: screen.id,
         title: screen.title,
@@ -33,6 +33,6 @@ export function screensToWizardSteps(screens: readonly StepScreen[], options: Op
         schema: screen.schema,
         requireValid: screen.requireValid,
         keepFieldFocus: screen.keepFieldFocus,
-        fields: [{ name: screen.field, children: () => <ScreenHost screen={screen} options={options} /> }],
+        fields: [{ name: screen.field, children: () => <ScreenHost screen={screen} options={options} stepOf={stepOf} /> }],
     })) as WizardStep<PartialOperationDraft>[];
 }

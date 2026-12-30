@@ -22,6 +22,7 @@ domain/operations/
 │   ├── execute-plan.ts    chama o handler do tipo de cada nó (handlers injetados)
 │   ├── flow.ts            interpretador: passos ativos, ofertas, ativação automática
 │   ├── summary.ts         dados da revisão da base
+│   ├── bases/<base>.ts         de onde a operação parte: o que pede e o que grava + registro (index.ts)
 │   └── intents/<intenção>.ts   regra de cada intenção + registro (index.ts)
 └── ui/
     ├── extension.types.ts contrato entre a anfitriã e as extensões
@@ -56,6 +57,7 @@ app/(private)/@modal/(.)operations/new/
 
 ```ts
 type OperationDraft = {
+  kind?: { key: BaseKey; slice };   // a base; ausente é o lançamento simples
   nature: "PAY" | "RECEIVE";
   base: BaseSlice;                 // conta, valor, datas, descrição, classificação
   intents: Partial<IntentSlices>;  // uma fatia por intenção ativa
@@ -71,6 +73,33 @@ type PlanNode = {
 type EntityRef = { kind: "existing"; id: number } | { kind: "node"; nodeId: string; port?: string };
 ```
 
+### Base (`domain/operations/core/bases/<base>.ts`, `DEC-034`)
+
+A base é de onde a operação parte; a intenção é o que a complementa. São duas: `SIMPLE` (lançamento simples) e `PAY_CYCLE` (liquidar ciclo).
+
+```ts
+interface OperationBase<K extends string, S> {
+  key: K;
+  slice: z.ZodType<S>;             // o que só ela guarda, em `kind.slice`
+  seed?: z.ZodType;                // o que o endereço traz (`kind={"key","slice"}` em JSON); sem ele, não abre por endereço
+  parts: BasePart[];               // "entry" | "classification" | "description" | "account": o resto não é pedido, mostrado nem gravado
+  acceptsAccount?(kind, slice): boolean;
+  refusesFutureDate?: string;
+  plan(ctx: PlanContext, slice: S): void;
+}
+```
+
+Cada intenção diz em quais bases entra (`IntentRule.bases`; sem o campo, só no lançamento simples). Numa base onde ela não entra, a intenção não é oferecida nem ativada, e o servidor recusa a fatia. Uma base que não existe é recusada: nunca vira um lançamento simples.
+
+A apresentação (`OperationBaseView`, em `ui/extension.types.ts`) traz as etapas de cada tamanho de tela, as telas que só ela tem, o cartão da revisão e `editAt`. A do lançamento simples é da anfitriã; a de liquidar vem de `features/operation-pay-cycle`, ligada em `wizard.tsx`.
+
+| Base | Computador | Celular |
+| --- | --- | --- |
+| Lançamento simples | descrição e categoria → meio de pagamento e valor → revisão | descrição → data → categoria → subcategoria → meio de pagamento → valor → revisão |
+| Liquidar ciclo | meio de pagamento → valores e data → revisão | meio de pagamento → valor → data → revisão |
+
+O tipo (pagar ou receber) é a primeira etapa do lançamento simples quando a origem não o trouxe. Uma etapa que reúne assuntos os declara em `covers`; as intenções (`offerAt`) e a revisão (`stepId`) falam do assunto, e `stepOf` acha a etapa. Assim nenhuma extensão sabe como a base agrupa as telas.
+
 ### Regra de uma intenção (`domain/operations/core/intents/<intenção>.ts`)
 
 ```ts
@@ -78,6 +107,7 @@ interface IntentRule<K extends string, S> {
   key: K;
   slice: z.ZodType<S>;             // de preferência o schema do dono (DEC-031)
   initialSlice?: (draft: OperationDraft) => S;
+  bases?: BaseKey[];               // padrão: só SIMPLE
   requires?: IntentKey[]; excludes?: IntentKey[]; implies?: IntentKey[];
   validate?: (draft: OperationDraft, slice: S) => Issue[];
   plan?: (ctx: PlanContext, slice: S) => void;   // usa o core do dono
@@ -87,13 +117,12 @@ export const INTENT_RULES = [/* ... */] as const;   // os tipos são inferidos d
 
 A regra não tem texto de tela, ícone nem passo.
 
-Uma intenção também pode assumir partes da base (`"entry" | "classification" | "description" | "account"`), com cinco campos opcionais lidos por `core/base-parts.ts`:
+Uma intenção também pode assumir partes da base (`"entry" | "classification" | "description" | "account"`), com quatro campos opcionais lidos por `core/base-parts.ts`:
 
 - `replaces`: o que ela substitui. O plano não cria o nó, o schema não exige o campo, o passo some e a revisão não mostra a linha. Quem substitui a classificação ou a conta substitui o lançamento também.
 - `changes`: o que ela só ajusta. Não convive com quem substitui a mesma parte.
 - `acceptsAccount`: restringe os tipos de conta, além da regra da base.
 - `refusesFutureDate`: a mensagem de quem só aceita data até hoje. O passo da data bloqueia os dias futuros no calendário e recusa o que for digitado; sem o campo, a data é livre. Quem grava confere de novo.
-- `seed`: o que o endereço pode trazer para abrir com ela ligada (`intent={"key","slice"}` em JSON). Sem ele, a intenção não abre por endereço. A extensão que só abre assim não declara `offer`.
 
 ### Extensão (`domain/operations/ui/extension.types.ts`)
 
@@ -102,7 +131,6 @@ interface OperationExtension<K extends IntentKey = IntentKey> {
   key: K;
   flow: {
     addSteps: StepId[];
-    removeSteps?: StepId[];
     offerAt?: StepId[];
     offerWhen?: (draft: OperationDraft, pointers: Pointers) => boolean;
     autoActivateWhen?: (draft: OperationDraft, pointers: Pointers) => boolean;
@@ -119,9 +147,9 @@ interface StepProps {
 }
 ```
 
-Uma extensão também pode tomar passos inteiros da base. `PAY_CYCLE` faz isso: tira a etapa inicial e a de valor com `removeSteps` e traz a própria (`payment`). O fluxo fica "meio de pagamento → valores e data → revisão" no computador e quatro passos no celular, um para o valor e um para a data. Três campos opcionais servem a esse caso:
+Uma extensão só acrescenta passos. Quem precisa de outras etapas é outra base. Três campos opcionais servem às telas próprias:
 
-- `editAt`: para onde vai o lápis da revisão em cada linha da base que o passo novo passou a editar. Aponta a tela do celular (`payment.amount`); no computador, o assistente cai no passo que a contém.
+- `editAt` (na base): para onde vai o lápis da revisão no valor e na data. Aponta a tela do celular (`payment.amount`); no computador, o assistente cai no passo que a contém.
 - `requireValid` (na tela): "Continuar" fica desligado enquanto o schema da tela recusa.
 - `keepFieldFocus` (na tela): o `autoFocus` do campo vale ao trocar de passo; sem ele, o foco vai para a seção.
 

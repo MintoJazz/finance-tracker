@@ -9,9 +9,9 @@ import { INTENT_RULES } from "@/domain/operations/core/intents";
 import { BaseSliceSchema, type PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { AccountOption, OperationOptions } from "@/domain/operations/models/operation-options.schema";
 
-const schema = z.object({ base: BaseSliceSchema.pick({ accountId: true }) });
+export const accountSchema = z.object({ base: BaseSliceSchema.pick({ accountId: true }) });
 
-function AccountPicker({ accounts, variant, value, onChange }: { accounts: readonly AccountOption[]; variant: "carousel" | "grid"; value?: number | null; onChange: (id: number) => void }) {
+export function AccountPicker({ accounts, variant, value, onChange }: { accounts: readonly AccountOption[]; variant: "carousel" | "grid"; value?: number | null; onChange: (id: number) => void }) {
     const { data, update } = useWizard<PartialOperationDraft>();
     const { kind: operation, nature, intents } = data;
     // Só as contas que servem: receber num cartão não existe, e uma intenção pode restringir mais.
@@ -52,11 +52,11 @@ function AccountPicker({ accounts, variant, value, onChange }: { accounts: reado
 /** Passo base: a conta (carteira ou cartão). O tipo vem da opção, nunca digitado. */
 export function accountSteps(options: OperationOptions, variant: "carousel" | "grid") {
     return [
-        defineStep<typeof schema, PartialOperationDraft>({
+        defineStep<typeof accountSchema, PartialOperationDraft>({
             id: "account",
             title: "Meio de Pagamento",
             description: "Escolha o meio de pagamento desta operação.",
-            schema,
+            schema: accountSchema,
             fields: [
                 {
                     name: "base.accountId",

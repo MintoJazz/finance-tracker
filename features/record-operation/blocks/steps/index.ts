@@ -10,20 +10,29 @@ import { accountSteps } from "./account.step";
 import { amountSteps } from "./amount.step";
 import { classificationSteps } from "./classification.step";
 import { detailsSteps } from "./details.step";
+import { FUNDING_STEP_ID, fundingSteps } from "./funding.step";
+import { IDENTITY_STEP_ID, identitySteps } from "./identity.step";
 import { natureSteps } from "./nature.step";
 import { reviewSteps } from "./review.step";
 
-const SIMPLE_STEPS: readonly StepDecl[] = [
-    { id: "nature", order: 1000 },
+const NATURE: StepDecl = { id: "nature", order: 1000 };
+const REVIEW: StepDecl = { id: "review", order: 9000 };
+
+/** No computador, o que é a operação numa tela e o meio de pagamento com o valor na outra. */
+const DESKTOP_STEPS: readonly StepDecl[] = [NATURE, { id: IDENTITY_STEP_ID, order: 2000, covers: ["details", "classification"] }, { id: FUNDING_STEP_ID, order: 3000, covers: ["account", "amount"] }, REVIEW];
+
+/** No celular, a mesma ordem, um assunto por tela. */
+const MOBILE_STEPS: readonly StepDecl[] = [
+    NATURE,
     { id: "details", order: 2000 },
+    { id: "classification", order: 2500, part: "classification" },
     { id: "account", order: 3000, part: "account" },
     { id: "amount", order: 4000 },
-    { id: "classification", order: 5000, part: "classification" },
-    { id: "review", order: 9000 },
+    REVIEW,
 ];
 
 /** O lançamento simples, a base que a anfitriã traz; as outras chegam pela rota. */
-export const simpleBaseView: OperationBaseView<"SIMPLE"> = { key: "SIMPLE", steps: { desktop: SIMPLE_STEPS, mobile: SIMPLE_STEPS } };
+export const simpleBaseView: OperationBaseView<"SIMPLE"> = { key: "SIMPLE", steps: { desktop: DESKTOP_STEPS, mobile: MOBILE_STEPS } };
 
 export type BaseStepContext = {
     viewport: "desktop" | "mobile";
@@ -35,25 +44,31 @@ export type BaseStepContext = {
     futureRefusal: string | null;
     /** Onde a revisão edita o valor e a data de quem tem passo próprio. */
     editAt: BaseEditSteps;
+    /** O passo onde um assunto é preenchido nesta base. */
+    stepOf: (subject: string) => string;
     summaries: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard[];
 };
 
 /** As telas de um passo base no viewport: uma ou mais, e o desktop e o mobile podem diferir. */
-export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries, replaced, editAt, futureRefusal }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
+export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries, replaced, editAt, futureRefusal, stepOf }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
     const variant = viewport === "desktop" ? "grid" : "carousel";
     switch (stepId) {
         case "nature":
             return natureSteps(variant);
         case "details":
-            return detailsSteps(viewport, !replaced.has("description"), futureRefusal);
+            return detailsSteps(!replaced.has("description"), futureRefusal);
         case "account":
             return accountSteps(options, variant);
         case "amount":
             return amountSteps(options);
         case "classification":
-            return classificationSteps(options, searchTokens, viewport);
+            return classificationSteps(options, searchTokens);
+        case IDENTITY_STEP_ID:
+            return identitySteps(options, searchTokens, !replaced.has("description"), futureRefusal);
+        case FUNDING_STEP_ID:
+            return fundingSteps(options);
         case "review":
-            return reviewSteps({ options, summaries, replaced, editAt });
+            return reviewSteps({ options, summaries, replaced, editAt, stepOf });
         default:
             return [];
     }

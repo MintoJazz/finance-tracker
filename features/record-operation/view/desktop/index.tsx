@@ -7,7 +7,7 @@ import { OperationFrameDesktop } from "@/domain/operations/ui/frame/frame-deskto
 import { FlowFooter } from "../../blocks/flow-footer";
 import type { RecordOperationProps } from "../../hooks/use-record-operation";
 
-export default function RecordOperationViewDesktop({ isOpen, loadError, steps, initialData, extensions, onSubmit, onClose, onOpenChangeComplete, onDraftChange }: RecordOperationProps) {
+export default function RecordOperationViewDesktop({ isOpen, loadError, steps, baseSteps, initialData, extensions, onSubmit, onClose, onOpenChangeComplete, onDraftChange }: RecordOperationProps) {
     return (
         <OperationFrameDesktop open={isOpen} onClose={onClose} onOpenChangeComplete={onOpenChangeComplete}>
             {loadError ? (
@@ -20,7 +20,7 @@ export default function RecordOperationViewDesktop({ isOpen, loadError, steps, i
                     onClose={onClose}
                     className="flex min-h-0 flex-1 flex-col"
                 >
-                    <WizardDialogLayout showBack footerExtra={<FlowFooter extensions={extensions} onDraftChange={onDraftChange} />} />
+                    <WizardDialogLayout showBack footerExtra={<FlowFooter baseSteps={baseSteps} extensions={extensions} onDraftChange={onDraftChange} />} />
                 </Wizard>
             )}
         </OperationFrameDesktop>

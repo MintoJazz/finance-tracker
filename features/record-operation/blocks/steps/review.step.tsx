@@ -10,12 +10,12 @@ import { OperationReview } from "@/domain/operations/ui/review/operation-review"
 
 type Summaries = (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard[];
 
-type ReviewProps = { options: OperationOptions; summaries: Summaries; replaced: ReadonlySet<BasePart>; editAt: BaseEditSteps };
+type ReviewProps = { options: OperationOptions; summaries: Summaries; replaced: ReadonlySet<BasePart>; editAt: BaseEditSteps; stepOf: (subject: string) => string };
 
-function Review({ options, summaries, replaced, editAt }: ReviewProps) {
+function Review({ options, summaries, replaced, editAt, stepOf }: ReviewProps) {
     const { data, goTo } = useWizard<PartialOperationDraft>();
     const cards = React.useMemo(() => sortSummaryCards([buildBaseSummary(data, options, replaced, editAt), ...summaries(data, options)]), [data, options, summaries, replaced, editAt]);
-    return <OperationReview cards={cards} onEdit={goTo} />;
+    return <OperationReview cards={cards} onEdit={(subject) => goTo(stepOf(subject))} />;
 }
 
 /** Passo base: a revisão. O cartão da base é do `core`; os das intenções ativas vêm das extensões. */

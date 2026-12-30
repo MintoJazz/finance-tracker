@@ -32,26 +32,25 @@ const dateField = (label: string, futureRefusal: string | null) => ({
     ),
 });
 
-type DetailsSchema = typeof detailsSchema | typeof descriptionSchema | typeof dateSchema;
+/** Os campos e o schema da tela que pede a descrição e a data juntas. */
+export const detailsForm = (withDescription: boolean, futureRefusal: string | null) => ({
+    fields: withDescription ? [descriptionField, dateField("Data da operação", futureRefusal)] : [dateField("Data da operação", futureRefusal)],
+    schema: (withDescription ? detailsSchema : dateSchema).refine(isDateAllowed(futureRefusal), dateIssue(futureRefusal)),
+});
 
-/** Passo base: descrição e data, ou só a data quando uma intenção assume a descrição. `futureRefusal` é a mensagem de quem não aceita data futura. Uma tela no desktop; duas no mobile. */
-export function detailsSteps(viewport: "desktop" | "mobile", withDescription: boolean, futureRefusal: string | null) {
-    const date = (id: string, label: string) =>
-        defineStep<DetailsSchema, PartialOperationDraft>({ id, title: "Data da Operação", description: "Quando ocorre esta movimentação?", schema: dateSchema.refine(isDateAllowed(futureRefusal), dateIssue(futureRefusal)), fields: [dateField(label, futureRefusal)] as never });
+type DetailsSchema = typeof descriptionSchema | typeof dateSchema;
 
-    if (viewport === "desktop") {
-        if (!withDescription) return [date("details", "Data da operação")];
-        return [
-            defineStep<DetailsSchema, PartialOperationDraft>({
-                id: "details",
-                title: "Descrição e Data",
-                description: "Identifique a operação e informe quando ela ocorre.",
-                schema: detailsSchema.refine(isDateAllowed(futureRefusal), dateIssue(futureRefusal)),
-                fields: [descriptionField, dateField("Data da operação", futureRefusal)] as never,
-            }),
-        ];
-    }
+/** Passo base do celular: a descrição e a data, uma tela cada, ou só a data quando uma intenção assume a descrição. `futureRefusal` é a mensagem de quem não aceita data futura. */
+export function detailsSteps(withDescription: boolean, futureRefusal: string | null) {
+    const date = defineStep<DetailsSchema, PartialOperationDraft>({
+        id: "details.date",
+        title: "Data da Operação",
+        description: "Quando ocorre esta movimentação?",
+        schema: dateSchema.refine(isDateAllowed(futureRefusal), dateIssue(futureRefusal)),
+        fields: [dateField("Data", futureRefusal)] as never,
+    });
+    if (!withDescription) return [date];
 
     const description = defineStep<DetailsSchema, PartialOperationDraft>({ id: "details.description", title: "Descrição", description: "Identifique brevemente esta operação.", schema: descriptionSchema, fields: [{ ...descriptionField, label: "Descrição" }] as never });
-    return withDescription ? [description, date("details.date", "Data")] : [date("details.date", "Data")];
+    return [description, date];
 }

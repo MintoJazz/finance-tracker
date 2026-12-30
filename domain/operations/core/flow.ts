@@ -6,9 +6,13 @@ import { computePointers } from "./pointers";
 
 /**
  * Um passo do fluxo: a posição fixa que ele ocupa entre os outros e, no passo base que só existe para
- * uma parte da base, qual é ela (sem a parte, o passo some).
+ * uma parte da base, qual é ela (sem a parte, o passo some). `covers` são os assuntos que ele reúne
+ * numa tela: as intenções e a revisão falam do assunto, sem saber como cada base o agrupa.
  */
-export type StepDecl = { id: string; order: number; part?: BasePart };
+export type StepDecl = { id: string; order: number; part?: BasePart; covers?: readonly string[] };
+
+/** O passo onde um assunto é preenchido: o que o reúne ou, sem nenhum, o que tem o nome dele. */
+export const stepOf = (steps: readonly StepDecl[], subject: string): string => steps.find(({ covers }) => covers?.includes(subject))?.id ?? subject;
 
 /** Rascunho em preenchimento, como o fluxo o lê. */
 export type FlowDraft = Partial<Omit<DraftShape, "intents" | "base">> & {
@@ -113,7 +117,7 @@ export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], 
                 !conflictsWith(rule, active, rules) &&
                 (flow.offerWhen?.(draft, pointers) ?? true));
         if (!available) continue;
-        for (const stepId of flow.offerAt ?? []) (offers[stepId] ??= []).push(flow.key);
+        for (const stepId of new Set((flow.offerAt ?? []).map((subject) => stepOf(baseSteps, subject)))) (offers[stepId] ??= []).push(flow.key);
     }
 
     return {
