@@ -21,10 +21,10 @@ export function makeListPlannerCycles({ findSpaceAccess, loadPlannerCycles, now 
             const loaded = await loadPlannerCycles(session.contextId, { period }, today);
             const q = filters.q?.toLocaleLowerCase("pt-BR");
 
-            const matches = loaded.filter(
-                ({ cycle, category }) =>
+            const cycles = loaded.filter(
+                (cycle) =>
                     (!q ||
-                        [cycle.agreement.target.name, category?.name ?? ""].some((name) =>
+                        [cycle.agreement.target.name, cycle.category?.name ?? ""].some((name) =>
                             name.toLocaleLowerCase("pt-BR").includes(q),
                         )) &&
                     (!filters.type || cycle.agreement.type === filters.type) &&
@@ -32,6 +32,6 @@ export function makeListPlannerCycles({ findSpaceAccess, loadPlannerCycles, now 
                     (!filters.group || PLANNER_GROUP_BY_STATUS[cycle.status] === filters.group),
             );
 
-            return success({ horizon, unfilteredTotal: loaded.length, cycles: matches.map(({ cycle }) => cycle) });
+            return success({ horizon, unfilteredTotal: loaded.length, cycles });
         });
 }

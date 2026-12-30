@@ -1,9 +1,6 @@
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
-import {
-    plannerCycleKey,
-    plannerCycleRefKey,
-    type PlannerCycleRef,
-} from "@/features/agreements-planner/schemas/planner-simulation.schema";
+import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
+import { plannerCycleKey, plannerCycleRefKey } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import type {
     PlannerSimulation,
     PlannerSimulationAccountBalance,
@@ -91,7 +88,7 @@ export function groupSimulation({
     categories: SimulationCategoryGroup[];
 } {
     const stepByKey = new Map(steps.map((step) => [plannerCycleKey(step.cycle), step]));
-    const stepsOf = (cycles: PlannerCycleRef[]) =>
+    const stepsOf = (cycles: CycleRef[]) =>
         cycles.flatMap((ref) => {
             const key = plannerCycleRefKey(ref);
             const step = stepByKey.get(key);

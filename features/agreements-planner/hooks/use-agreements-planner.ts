@@ -18,7 +18,7 @@ export function useAgreementsPlanner({ planner, totals, recurrences }: Agreement
     const { values, patch, isPending, hasAny, clear } = filters;
 
     const period = usePlannerPeriod({ values, patch, horizon: planner.horizon, isPending });
-    const simulation = usePlannerSimulation(recurrences);
+    const simulation = usePlannerSimulation(planner);
     const { items, onSetEnabled } = usePlannerRecurrences(recurrences);
 
     const commandContext = useMemo<PlannerCycleCommandContext>(

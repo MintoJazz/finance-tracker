@@ -5,7 +5,7 @@ import type { CycleSelection } from "@/domain/cycles/ui/types/cycle-selection";
 import { CycleGroupsDesktop } from "@/features/agreements-planner/blocks/cycle-groups/desktop";
 import { PlannerPanelDesktop } from "@/features/agreements-planner/blocks/panel/desktop";
 import type { PanelTab } from "@/features/agreements-planner/blocks/panel/types";
-import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-simulation.schema";
+import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import type { BoardProps } from "./types";
 
 /** Lista e painel lateral: marcar ciclos os simula no painel, e clicar em um abre o detalhe dele lá. */

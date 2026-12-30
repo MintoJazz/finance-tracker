@@ -1,106 +1,103 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleSelection } from "@/domain/cycles/ui/types/cycle-selection";
-import { getPlannerSimulationAction } from "@/features/agreements-planner/actions/get-planner-simulation.action";
+import { getPlannerBaselineAction } from "@/features/agreements-planner/actions/get-planner-baseline.action";
 import type { SimulationSlice } from "@/features/agreements-planner/blocks/simulation/types";
+import { plannerCycleKey, toPlannerCycleRef } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import { PLANNER_GROUP_BY_STATUS } from "@/features/agreements-planner/schemas/planner-group.schema";
-import {
-    plannerCycleRefKey,
-    toPlannerCycleRef,
-    type PlannerCycleRef,
-    type PlannerSimulationInput,
-} from "@/features/agreements-planner/schemas/planner-simulation.schema";
-import type { PlannerRecurrence, PlannerSimulation } from "@/features/agreements-planner/types";
-import { useDebounce } from "@/hooks/use-debounce";
+import type { PlannerBaseline, PlannerCycle, PlannerCycles } from "@/features/agreements-planner/types";
 import { UNEXPECTED_ERROR_DESCRIPTION } from "@/lib/result-feedback";
 import { failure, type Result } from "@/types/result.types";
-
-/** Espera depois do último clique: marcações seguidas fazem uma busca só. */
-const SIMULATION_DELAY_MS = 300;
+import { simulatePlanner } from "./simulate-planner";
 
 const isSelectable = ({ status }: CycleListItem) => PLANNER_GROUP_BY_STATUS[status] !== "DONE";
 
 interface Answer {
-    request: PlannerSimulationInput;
-    result: Result<PlannerSimulation>;
+    /** O pedido que ela responde: outro pedido na tela quer dizer que os dados mudaram. */
+    request: object;
+    result: Result<{ baseline: PlannerBaseline; reread: Map<string | null, PlannerCycle | null> }>;
 }
 
 /**
- * Ciclos escolhidos e o efeito deles, calculado no servidor. A escolha mora aqui, e não num block,
- * porque define o que se consulta, vale para a lista e para a lateral e continua ao trocar o período.
+ * Ciclos escolhidos e o efeito deles, calculado na tela a partir das contas de hoje. A escolha mora aqui,
+ * e não num block, porque vale para a lista e para a lateral e continua ao trocar o período: por isso
+ * guarda os ciclos inteiros. O servidor só é consultado ao começar e quando os dados da página mudam.
  */
-export function usePlannerSimulation(recurrences: PlannerRecurrence[] | null): SimulationSlice {
+export function usePlannerSimulation(planner: PlannerCycles): SimulationSlice {
     /** `null` fora da simulação; nunca vazio: tirar o último ciclo a encerra. */
-    const [chosen, setChosen] = useState<PlannerCycleRef[] | null>(null);
+    const [chosen, setChosen] = useState<PlannerCycle[] | null>(null);
     const [answer, setAnswer] = useState<Answer | null>(null);
     const [attempt, setAttempt] = useState(0);
+    const isActive = chosen !== null;
 
-    // Ligar ou desligar uma recorrência muda quais ciclos existem, então o efeito é calculado de novo.
-    const request = useMemo(
-        () => (chosen ? { cycles: chosen, recurrences, attempt } : null),
-        [chosen, recurrences, attempt],
-    );
+    // Gravar algo ou ligar uma recorrência entrega outro `planner`: as contas e os ciclos são relidos.
+    const request = useMemo(() => (isActive ? { planner, attempt } : null), [isActive, planner, attempt]);
 
-    // A resposta anterior continua na tela, marcada como carregando, até a nova chegar.
-    const settled = useDebounce(request, SIMULATION_DELAY_MS);
+    const load = useEffectEvent(async (): Promise<Answer["result"]> => {
+        const asked = chosen ?? [];
+        try {
+            const result = await getPlannerBaselineAction({ cycles: asked.map(toPlannerCycleRef) });
+            if (!result.success) return result;
+            const { baseline, cycles } = result.data;
+            // O que não voltou deixou de existir: continua escolhido, mas fora do cálculo.
+            const reread = new Map<string | null, PlannerCycle | null>(asked.map((cycle) => [plannerCycleKey(cycle), null]));
+            for (const cycle of cycles) reread.set(plannerCycleKey(cycle), cycle);
+            return { success: true, data: { baseline, reread } };
+        } catch (error) {
+            console.error("[usePlannerSimulation] Erro ao carregar as contas:", error);
+            return failure(UNEXPECTED_ERROR_DESCRIPTION);
+        }
+    });
 
     useEffect(() => {
-        if (!request || settled !== request) return;
+        if (!request) return;
         let isStale = false;
-
-        const simulate = async () => {
-            let result: Result<PlannerSimulation>;
-            try {
-                result = await getPlannerSimulationAction({ cycles: request.cycles });
-            } catch (error) {
-                console.error("[usePlannerSimulation] Erro ao simular:", error);
-                result = failure(UNEXPECTED_ERROR_DESCRIPTION);
-            }
+        void load().then((result) => {
             if (!isStale) setAnswer({ request, result });
-        };
-        void simulate();
-
+        });
         return () => {
             isStale = true;
         };
-    }, [request, settled]);
-
-    const start = useCallback((cycles: PlannerCycleRef[]) => {
-        setAnswer(null);
-        setChosen(cycles);
-    }, []);
+    }, [request]);
 
     const selection = useMemo<CycleSelection>(() => {
-        const keys = new Set(chosen?.map(plannerCycleRefKey));
+        const keys = new Set(chosen?.map(plannerCycleKey));
+        const listed = new Map(planner.cycles.map((cycle) => [plannerCycleKey(cycle), cycle]));
 
         return {
-            isActive: chosen !== null,
+            isActive,
             isSelectable,
-            isSelected: (item) => {
-                const ref = toPlannerCycleRef(item);
-                return ref !== null && keys.has(plannerCycleRefKey(ref));
-            },
+            isSelected: (item) => keys.has(plannerCycleKey(item)),
             onChange: (items, selected) => {
-                const refs = items.map(toPlannerCycleRef).filter((ref) => ref !== null);
-                if (!chosen) return start(refs);
-
-                const changed = new Set(refs.map(plannerCycleRefKey));
-                const others = chosen.filter((ref) => !changed.has(plannerCycleRefKey(ref)));
-                const next = selected ? [...others, ...refs] : others;
+                const changed = new Set(items.map(plannerCycleKey));
+                const others = chosen?.filter((cycle) => !changed.has(plannerCycleKey(cycle))) ?? [];
+                const added = selected ? [...changed].flatMap((key) => listed.get(key) ?? []) : [];
+                const next = [...others, ...added];
+                if (!chosen) setAnswer(null);
                 setChosen(next.length > 0 ? next : null);
             },
         };
-    }, [chosen, start]);
+    }, [chosen, isActive, planner]);
 
     const isLoading = request !== null && answer?.request !== request;
     const result = answer?.result;
 
+    const data = useMemo(() => {
+        if (!chosen || !result?.success) return null;
+        const { baseline, reread } = result.data;
+        const current = chosen.flatMap((cycle) => {
+            const fresh = reread.get(plannerCycleKey(cycle));
+            return fresh === undefined ? [cycle] : (fresh ?? []);
+        });
+        return simulatePlanner(current, baseline);
+    }, [chosen, result]);
+
     return {
-        isActive: chosen !== null,
+        isActive,
         chosenCount: chosen?.length ?? 0,
-        data: result?.success ? result.data : null,
+        data,
         error: result && !result.success && !isLoading ? result.error : null,
         isLoading,
         selection,

@@ -35,7 +35,7 @@ function person(
             from: from(index), to: "2026-12-31", dueDate: FROM, title: "Cobrança", subtitle: null,
             agreement: { type: "RECURRENCE", target }, direction: type === "PAYABLE" ? "DEBIT" : "CREDIT",
             status, amount, paid: 0, transferred: null, remaining: amount, links: [],
-            counterparty: { party: option(9, "Bruno"), mode: "AUTO" },
+            counterparty: { party: option(9, "Bruno"), mode: "AUTO" }, category: null, card: null, hasEntries: true,
         },
     }));
     return personText(groupSimulation({ balances: [row], openWithPeople: [{ partyId: 9, type, open: openToday }], categories: [], steps }).accounts[0], showBalances);

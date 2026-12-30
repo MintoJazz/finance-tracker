@@ -12,7 +12,7 @@ import { PLANNER_COMMANDS } from "@/features/agreements-planner/commands/planner
 import { counterpartyModeLabel, counterpartyLabel } from "@/features/agreements-planner/components/counterparty-labels";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { Totals } from "@/features/agreements-planner/components/totals";
-import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-simulation.schema";
+import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import type { PlannerCycle } from "@/features/agreements-planner/types";
 import { TOTALS_ERROR, type BoardProps } from "./types";
 

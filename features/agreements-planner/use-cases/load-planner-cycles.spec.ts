@@ -76,7 +76,7 @@ describe("makeLoadPlannerCycles", () => {
                 account(1, "Aluguel", { type: "RECEIVABLE" }),
             ],
         });
-        const cycles = (await load(CONTEXT, december, today)).map(({ cycle }) => cycle);
+        const cycles = await load(CONTEXT, december, today);
 
         expect(cycles.map(({ agreement, subtitle, direction }) => [agreement.type, subtitle, direction])).toEqual([
             ["RECURRENCE", "Moradia", "CREDIT"],
@@ -96,7 +96,7 @@ describe("makeLoadPlannerCycles", () => {
             ],
             rows: { 1: empty, 2: empty, 3: empty },
         });
-        expect((await load(CONTEXT, december, today)).map(({ cycle }) => cycle.title)).toEqual([
+        expect((await load(CONTEXT, december, today)).map((cycle) => cycle.title)).toEqual([
             "Desligada com lançamento",
             "Ligada",
         ]);
@@ -108,8 +108,8 @@ describe("makeLoadPlannerCycles", () => {
             accounts: [account(1, "Antiga"), account(2, "Cadastrada depois", { createdAt: "2026-12-11" })],
             rows: { 1: unrecorded, 2: unrecorded },
         });
-        const cycles = (await load(CONTEXT, december, today)).map(({ cycle }) => cycle);
-        expect(cycles).toMatchObject([{ title: "Antiga", amount: 7000, remaining: 0 }]);
+        const cycles = await load(CONTEXT, december, today);
+        expect(cycles).toMatchObject([{ title: "Antiga", amount: 7000, remaining: 0, hasEntries: false, category: HOME }]);
     });
 
     it("o que foi para a fatura fica como transferido, mesmo com a fatura atrasada", async () => {
@@ -117,7 +117,7 @@ describe("makeLoadPlannerCycles", () => {
             accounts: [account(1, "Internet")],
             rows: { 1: { status: "OVERDUE", transferredAmount: 1000, remainingAmount: 0 } },
         });
-        expect((await load(CONTEXT, december, today))[0].cycle).toMatchObject({ status: "TRANSFERRED", transferred: 1000 });
+        expect((await load(CONTEXT, december, today))[0]).toMatchObject({ status: "TRANSFERRED", transferred: 1000 });
     });
 
     it("parcela no cartão fica só na fatura; a do mês a mês mantém o número dela", async () => {
@@ -125,8 +125,8 @@ describe("makeLoadPlannerCycles", () => {
             accounts: [account(5, "Curso", { type: "INSTALLMENT" })],
             parcels: [parcel("2026-12-05", option(3, "Nubank")), parcel("2026-12-06", null), parcel("2027-01-06", null)],
         });
-        expect((await load(CONTEXT, december, today)).map(({ cycle }) => cycle)).toMatchObject([
-            { title: "Curso · 2 de 3", subtitle: "Moradia", remaining: 300, status: "OVERDUE" },
+        expect(await load(CONTEXT, december, today)).toMatchObject([
+            { title: "Curso · 2 de 3", subtitle: "Moradia", remaining: 300, status: "OVERDUE", hasEntries: true },
         ]);
     });
 
@@ -144,11 +144,11 @@ describe("makeLoadPlannerCycles", () => {
                 { balanceId: 4, direction: "OUT", mode: "AUTO", other: { balanceId: 8, contextId: CONTEXT, type: "CREDIT" } },
             ],
         });
-        const byTitle = new Map((await load(CONTEXT, december, today)).map((item) => [item.cycle.title, item]));
+        const byTitle = new Map((await load(CONTEXT, december, today)).map((item) => [item.title, item]));
 
-        expect(byTitle.get("Churrasco")?.cycle.counterparty).toEqual({ party: option(2, "Bruno"), mode: "MANUAL" });
-        expect(byTitle.get("Internet")).toMatchObject({ card: option(3, "Nubank"), cycle: { counterparty: null } });
-        expect(byTitle.get("No cartão arquivado")).toMatchObject({ card: null, cycle: { counterparty: null } });
+        expect(byTitle.get("Churrasco")?.counterparty).toEqual({ party: option(2, "Bruno"), mode: "MANUAL" });
+        expect(byTitle.get("Internet")).toMatchObject({ card: option(3, "Nubank"), counterparty: null });
+        expect(byTitle.get("No cartão arquivado")).toMatchObject({ card: null, counterparty: null });
         expect(findSpaceIdentities).toHaveBeenCalledWith([2]);
     });
 
@@ -157,7 +157,7 @@ describe("makeLoadPlannerCycles", () => {
         const refs = ["2026-03-01", "2026-12-01"].map((from) => ({ type: "RECURRENCE" as const, id: 1, from }));
         const loaded = await load(CONTEXT, { refs: [...refs, { type: "ONE_TIME", id: 2, from: "2026-12-01" }] }, today);
 
-        expect(loaded.map(({ cycle }) => cycle.from)).toEqual(["2026-03-01", "2026-12-01"]);
+        expect(loaded.map((cycle) => cycle.from)).toEqual(["2026-03-01", "2026-12-01"]);
         expect(aggregateCycles).toHaveBeenCalledTimes(1);
         expect(aggregateCycles.mock.calls[0][0].windows).toHaveLength(2);
         expect(await load(CONTEXT, { refs: [] }, today)).toEqual([]);

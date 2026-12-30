@@ -136,7 +136,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
     - cartão do mesmo espaço: a dívida do cartão aumenta e a carteira não muda, o que só acontece ao pagar a fatura;
     - conta a pagar ou a receber do mesmo espaço (repasse): segue para o próximo vínculo;
     - qualquer conta de outro espaço: entra em Pessoas, e o caminho para. O nome é o de quem tem o papel `OWNER` naquele espaço ou, sem dono, o do espaço;
-    - a busca é no servidor, uma só para cliques seguidos (300 ms depois do último), para a tela não misturar estados.
+    - ~~a busca é no servidor, uma só para cliques seguidos (300 ms depois do último), para a tela não misturar estados.~~ Desde "Pagar ciclos" (30/12/2026), o servidor entrega as contas de hoje ao começar a simulação e quando os dados mudam, e marcar um ciclo calcula na própria tela, sem esperar.
 48. No desktop, a lateral é um painel só, com altura fixa e duas abas no lugar do título, "Resumo" e "Recorrências" (29/12/2026: "vamos fazer estilo drawer usando a label da aba de titulo e com altura fixa"). Substitui a 28 e a 36:
     - não há botão "Simular" nem modo de simulação: as caixas de seleção ficam sempre visíveis, marcar escolhe o ciclo e clicar na linha abre o detalhe, que ocupa o painel inteiro;
     - com ciclos escolhidos, o "Resumo" troca os totais pela simulação; marcar um ciclo volta para ele;

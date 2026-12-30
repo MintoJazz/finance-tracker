@@ -31,6 +31,9 @@ function step(id: number, amount: number, extra: Partial<PlannerCycle> = {}): Pl
         remaining: amount,
         links: [],
         counterparty: null,
+        category: null,
+        card: null,
+        hasEntries: true,
         ...extra,
     };
     return { cycle, amount, walletsAfter: 0 };

@@ -4,10 +4,11 @@ import type { AggregateCyclesParams, AggregatedCycleRow } from "@/domain/cycles/
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import type { CycleAgreementType } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
+import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import { toInstallmentCycle, type InstallmentParcel } from "@/domain/installments/core/installment-cycle-item";
 import { civilToLocalMidnight, toCivilString, utcDateToCivil } from "@/lib/civil-date";
 import { formatCivilMonthName } from "@/lib/formatters";
-import { plannerCycleRefKey, type PlannerCycleRef } from "../schemas/planner-simulation.schema";
+import { comparePlannerCycles, plannerCycleRefKey } from "../schemas/planner-cycle.schema";
 import type { EntityOption } from "@/types/entity.types";
 import type { PlannerCounterparty, PlannerCycle } from "../types";
 
@@ -19,20 +20,13 @@ export type LoadPlannerCyclesDeps = {
     listInstallmentParcels: (id: number, contextId: number) => Promise<InstallmentParcel[]>;
 };
 
-/** O ciclo e o que a simulação precisa saber da conta dele. */
-export interface LoadedPlannerCycle {
-    cycle: PlannerCycle;
-    category: EntityOption | null;
-    /** Cartão que paga o acordo; `null` quando a baixa é pela carteira ou é com outra pessoa. */
-    card: EntityOption | null;
-}
-
 /** Os ciclos que vencem no período ou só os pedidos, de qualquer período. */
-export type PlannerCycleScope = { period: CycleRange } | { refs: PlannerCycleRef[] };
+export type PlannerCycleScope = { period: CycleRange } | { refs: CycleRef[] };
+
+/** O ciclo antes de receber o que é do acordo. */
+type LoadedItem = Omit<PlannerCycle, "agreement" | "counterparty" | "category" | "card">;
 
 const toOption = ({ id, name, icon, color }: EntityOption): EntityOption => ({ id, name, icon, color });
-
-const byText = (a: string, b: string) => a.localeCompare(b, "pt-BR");
 
 function agreementTypeOf({ type, contract }: AgreementAccount): CycleAgreementType {
     if (type === "CREDIT") return "CARD_INVOICE";
@@ -61,6 +55,7 @@ export function makeLoadPlannerCycles({
                       {
                           ...toInstallmentCycle(parcel, index + 1, parcels.length, toCivilString(today)),
                           title: `${account.name} · ${index + 1} de ${parcels.length}`,
+                          hasEntries: true,
                       },
                   ],
         );
@@ -97,7 +92,7 @@ export function makeLoadPlannerCycles({
             isOnce: contract.frequency === "ONCE",
         });
 
-        return rows.flatMap((row): Omit<PlannerCycle, "agreement" | "counterparty">[] => {
+        return rows.flatMap((row): LoadedItem[] => {
             const dueDate = utcDateToCivil(row.dueDate);
             // Sem lançamento, não há fatura, e o acordo desligado não projeta.
             if (row.movementsCount === 0 && (type === "CREDIT" || !account.isEnabled)) return [];
@@ -123,12 +118,13 @@ export function makeLoadPlannerCycles({
                     transferred: isTransferred ? row.transferredAmount : null,
                     remaining: row.remainingAmount,
                     links: [],
+                    hasEntries: row.movementsCount > 0,
                 },
             ];
         });
     };
 
-    return async (contextId: number, scope: PlannerCycleScope, today: Date): Promise<LoadedPlannerCycle[]> => {
+    return async (contextId: number, scope: PlannerCycleScope, today: Date): Promise<PlannerCycle[]> => {
         if ("refs" in scope && scope.refs.length === 0) return [];
 
         const accounts = await listAgreementAccounts(contextId);
@@ -160,9 +156,7 @@ export function makeLoadPlannerCycles({
                             : wanted?.has(plannerCycleRefKey({ type, id: account.id, from })),
                     )
                     .map((item) => ({
-                        item: { ...item, agreement: { type, target } },
-                        category: account.category,
-                        card: card ? toOption(card) : null,
+                        item: { ...item, agreement: { type, target }, category: account.category, card: card ? toOption(card) : null },
                         route,
                     }));
             }),
@@ -179,15 +173,7 @@ export function makeLoadPlannerCycles({
                   }
                 : null;
 
-        return cycles
-            .map(({ item, route, ...rest }) => ({ cycle: { ...item, counterparty: toCounterparty(route) }, ...rest }))
-            .sort(
-                ({ cycle: a }, { cycle: b }) =>
-                    byText(a.dueDate ?? "", b.dueDate ?? "") ||
-                    byText(a.title, b.title) ||
-                    a.agreement.target.id - b.agreement.target.id ||
-                    byText(a.from, b.from),
-            );
+        return cycles.map(({ item, route }) => ({ ...item, counterparty: toCounterparty(route) })).sort(comparePlannerCycles);
     };
 }
 

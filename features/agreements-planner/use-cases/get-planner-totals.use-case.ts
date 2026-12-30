@@ -17,9 +17,8 @@ export function makeGetPlannerTotals({ findSpaceAccess, loadPlannerCycles, now =
         runWithSpaceAccess(session, { useCase: "GetPlannerTotals", permission: "canViewBalances", deniedMessage: "Sem permissão para visualizar o planner deste contexto!" }, findSpaceAccess, async () => {
             const today = now();
             const { from, to } = resolveMonthHorizon({ filters, today });
-            const loaded = await loadPlannerCycles(session.contextId, { period: { from, to } }, today);
+            const cycles = await loadPlannerCycles(session.contextId, { period: { from, to } }, today);
 
-            const cycles = loaded.map(({ cycle }) => cycle);
             const unrecorded = cycles.filter(({ status }) => status === "UNRECORDED");
             const sum = (items: PlannerCycle[], direction: PlannerCycle["direction"], value: (cycle: PlannerCycle) => number) =>
                 items.reduce((total, cycle) => total + (cycle.direction === direction ? value(cycle) : 0), 0);

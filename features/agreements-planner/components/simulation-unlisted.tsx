@@ -7,7 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { ItemActions, ItemContent, ItemDescription } from "@/components/ui/item";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { counterpartyLabel } from "@/features/agreements-planner/components/counterparty-labels";
-import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-simulation.schema";
+import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import type { PlannerSimulationStep } from "@/features/agreements-planner/types";
 import { formatCivilDate } from "@/lib/formatters";
 import { FlushItem, FlushItemTitle } from "./flush-item";

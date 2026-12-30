@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlannerFilters } from "../schemas/planner-search-params.schema";
 import { makeListPlannerCycles } from "./list-planner-cycles.use-case";
-import { loadedCycle, option } from "./planner-fixtures";
+import { plannerCycle, option } from "./planner-fixtures";
 
 const session = { partyId: 5, contextId: 100 };
 const now = () => new Date(2026, 11, 29);
 
 const cycles = [
-    loadedCycle(1, 100, { status: "OVERDUE" }),
-    loadedCycle(2, 100, { direction: "CREDIT" }, { category: option(91, "Salário") }),
-    loadedCycle(3, 100, { agreement: { type: "CARD_INVOICE", target: option(3, "Nubank") } }, { category: null }),
+    plannerCycle(1, 100, { status: "OVERDUE" }),
+    plannerCycle(2, 100, { direction: "CREDIT", category: option(91, "Salário") }),
+    plannerCycle(3, 100, { agreement: { type: "CARD_INVOICE", target: option(3, "Nubank") }, category: null }),
 ];
 
 const setup = (canViewBalances = true) => {
