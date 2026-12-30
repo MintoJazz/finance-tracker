@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LiveEntry } from "@/domain/movements/models/entry.schema";
 import { DomainError } from "@/lib/domain-error";
-import { planCycleUndo } from "./plan-cycle-undo";
+import { hasPaymentToUndo, planCycleUndo } from "./plan-cycle-undo";
 
 const live = (id: number, type: LiveEntry["type"], own: number, other = 3): LiveEntry => ({
     id, type, competenceDate: "2026-12-26", movements: [{ balanceId: 40, amount: own }, { balanceId: other, amount: -own }],
@@ -10,6 +10,20 @@ const target = (type: "RECURRENCE" | "ONE_TIME" | "INSTALLMENT" | "CARD_INVOICE"
     ref: { type, id: 40, from: "2026-12-01" }, direction,
 });
 const idsOf = (...args: Parameters<typeof planCycleUndo>) => planCycleUndo(...args).entries.map(({ id }) => id);
+
+describe("hasPaymentToUndo", () => {
+    it.each([
+        ["RECURRENCE", 500, null, true],
+        ["RECURRENCE", 0, 500, true],
+        ["ONE_TIME", 0, 500, true],
+        ["INSTALLMENT", 200, null, true],
+        ["INSTALLMENT", null, null, false],
+        ["CARD_INVOICE", 0, 500, false],
+        ["RECURRENCE", 0, null, false],
+    ] as const)("%s, pago %s e na fatura %s: %s", (type, paid, transferred, expected) => {
+        expect(hasPaymentToUndo(type, { paid, transferred })).toBe(expected);
+    });
+});
 
 describe("planCycleUndo", () => {
     it.each(["RECURRENCE", "ONE_TIME"] as const)("%s: todos os pagamentos e a conta que nasceu junto", (type) => {

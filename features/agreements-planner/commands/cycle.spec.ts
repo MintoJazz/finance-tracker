@@ -6,7 +6,7 @@ import { option, plannerCycle } from "../use-cases/planner-fixtures";
 import { PLANNER_CYCLE_COMMANDS, PLANNER_CYCLE_DRAWER_COMMANDS } from "./cycle";
 
 const contextOf = (cycle: PlannerCycle) => ({
-    item: cycle, findCycle: () => cycle, isRecurrenceEnabled: () => null, onSetRecurrenceEnabled: vi.fn(),
+    item: cycle, findCycle: () => cycle, onUndoPayment: vi.fn(), isRecurrenceEnabled: () => null, onSetRecurrenceEnabled: vi.fn(),
 });
 const payment = (patch: Partial<PlannerCycle> = {}, commands = PLANNER_CYCLE_COMMANDS) =>
     resolveActions(commands, contextOf(plannerCycle(7, 1000, patch))).find(({ id }) => id === "pay-cycle");
@@ -46,5 +46,41 @@ describe("Marcar pagamento", () => {
         expect(intent.key).toBe("PAY_CYCLE");
         expect(PayCycleSeedSchema.parse(intent.slice)).toEqual({ cycle: { type: "RECURRENCE", id: 7, from: "2026-12-01" } });
         expect([...url.searchParams.keys()]).toEqual(["intent"]);
+    });
+});
+
+describe("Desfazer pagamento", () => {
+    const undo = (patch: Partial<PlannerCycle>, commands = PLANNER_CYCLE_COMMANDS) => {
+        const context = contextOf(plannerCycle(7, 1000, patch));
+        return { context, action: resolveActions(commands, context).find(({ id }) => id === "undo-payment") };
+    };
+    const of = (type: PlannerCycle["agreement"]["type"]) => ({ agreement: { type, target: option(7, "Acordo") } });
+    const PAID = { status: "PAID", paid: 1000, remaining: 0 } as const;
+
+    it.each<[string, Partial<PlannerCycle>]>([
+        ["recorrência paga", { ...of("RECURRENCE"), ...PAID }],
+        ["parcela paga", { ...of("INSTALLMENT"), ...PAID }],
+        ["fatura paga", { ...of("CARD_INVOICE"), ...PAID }],
+        ["pontual pago", { ...of("ONE_TIME"), ...PAID }],
+        ["recebimento", { ...PAID, direction: "CREDIT" }],
+        ["pago em parte", { status: "PARTIAL", paid: 400, remaining: 600 }],
+        ["atrasado e pago em parte", { status: "OVERDUE", paid: 400, remaining: 600 }],
+        ["recorrência na fatura", { ...of("RECURRENCE"), status: "TRANSFERRED", paid: 0, transferred: 1000, remaining: 0 }],
+        ["pontual na fatura", { ...of("ONE_TIME"), status: "TRANSFERRED", paid: 0, transferred: 1000, remaining: 0 }],
+    ])("aparece em %s, no menu e na gaveta, e recebe o ciclo", (_name, patch) => {
+        expect(undo(patch, PLANNER_CYCLE_DRAWER_COMMANDS).action).toBeDefined();
+        const { context, action } = undo(patch);
+        void action?.onClick?.();
+        expect(context.onUndoPayment).toHaveBeenCalledWith(context.item);
+    });
+
+    it.each<[string, Partial<PlannerCycle>]>([
+        ["ciclo sem pagamento", { paid: 0 }],
+        ["ciclo dispensado", { status: "WAIVED", paid: 0, remaining: 0 }],
+        ["parcela lançada no cartão", { ...of("INSTALLMENT"), status: "PAID", paid: null, transferred: null, remaining: 0 }],
+        ["fatura com dívida cedida, sem pagamento", { ...of("CARD_INVOICE"), status: "TRANSFERRED", paid: 0, transferred: 1000, remaining: 0 }],
+        ["acordo com outra pessoa", { ...PAID, counterparty: { party: option(2, "Bruno"), mode: "AUTO" } }],
+    ])("não aparece em %s", (_name, patch) => {
+        expect(undo(patch).action).toBeUndefined();
     });
 });

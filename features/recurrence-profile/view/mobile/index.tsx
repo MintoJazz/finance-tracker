@@ -2,7 +2,8 @@
 
 import { ConfirmDialogMobile } from "@/components/confirm-dialog/mobile";
 import { useGlobalActions } from "@/components/global-actions";
-import { ARCHIVE_RECURRENCE_DIALOG, RESTORE_RECURRENCE_DIALOG, UNDO_CYCLE_PAYMENT_DIALOG } from "@/domain/recurrences/ui/messages";
+import { undoCyclePaymentDialog } from "@/domain/cycles/ui/messages";
+import { ARCHIVE_RECURRENCE_DIALOG, RESTORE_RECURRENCE_DIALOG } from "@/domain/recurrences/ui/messages";
 import { RecurrenceCyclesMobile } from "@/features/recurrence-profile/blocks/cycles/mobile";
 import { RecurrenceProfileCardBlock } from "@/features/recurrence-profile/blocks/profile-card";
 import { RECURRENCE_PROFILE_COMMANDS } from "@/features/recurrence-profile/commands/profile";
@@ -24,7 +25,7 @@ export default function RecurrenceProfileViewMobile({
             <RecurrenceCyclesMobile cycles={cycles} />
             <ConfirmDialogMobile copy={ARCHIVE_RECURRENCE_DIALOG} {...archiveContext} />
             <ConfirmDialogMobile copy={RESTORE_RECURRENCE_DIALOG} {...restoreContext} />
-            <ConfirmDialogMobile copy={UNDO_CYCLE_PAYMENT_DIALOG} {...undoPaymentContext} />
+            <ConfirmDialogMobile copy={undoCyclePaymentDialog("RECURRENCE", profile.direction)} {...undoPaymentContext} />
         </div>
     );
 }

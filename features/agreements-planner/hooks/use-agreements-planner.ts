@@ -11,6 +11,7 @@ import { useUrlFilters } from "@/hooks/use-url-filters";
 import { usePlannerPeriod } from "./use-planner-period";
 import { usePlannerRecurrences } from "./use-planner-recurrences";
 import { usePlannerSimulation } from "./use-planner-simulation";
+import { usePlannerUndoPayment } from "./use-planner-undo-payment";
 
 /** O que desktop e mobile têm em comum: tudo. Ciclos, totais e recorrências vêm da Server Page. */
 export function useAgreementsPlanner({ planner, totals, recurrences }: AgreementsPlannerInput) {
@@ -21,19 +22,22 @@ export function useAgreementsPlanner({ planner, totals, recurrences }: Agreement
     const period = usePlannerPeriod({ values, patch, horizon: planner.horizon, isPending });
     const simulation = usePlannerSimulation(planner);
     const { items, onSetEnabled } = usePlannerRecurrences(recurrences);
+    const { undoPaymentDialog, onUndoPayment } = usePlannerUndoPayment();
 
     const commandContext = useMemo<PlannerCycleCommandContext>(
         () => ({
             findCycle: (item) => planner.cycles.find((cycle) => plannerCycleKey(cycle) === plannerCycleKey(item)),
+            onUndoPayment,
             isRecurrenceEnabled: (id) => items?.find(({ recurrence }) => recurrence.id === id)?.isEnabled ?? null,
             onSetRecurrenceEnabled: onSetEnabled,
         }),
-        [planner, items, onSetEnabled],
+        [planner, items, onSetEnabled, onUndoPayment],
     );
 
     return {
         period,
         filters,
+        undoPaymentDialog,
         board: {
             cycles: {
                 items: planner.cycles,

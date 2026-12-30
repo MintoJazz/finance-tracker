@@ -6,12 +6,12 @@ import { useBreadcrumbLabel } from "@/components/header";
 import { toast } from "@/components/ui/toast";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
+import { UNDO_CYCLE_PAYMENT_MESSAGES } from "@/domain/cycles/ui/messages";
 import type { RecurrenceDetails } from "@/domain/recurrences/models/recurrence.schema";
 import {
     ARCHIVE_RECURRENCE_MESSAGES,
     RESTORE_RECURRENCE_MESSAGES,
     setActiveFeedback,
-    UNDO_CYCLE_PAYMENT_MESSAGES,
 } from "@/domain/recurrences/ui/messages";
 import { archiveRecurrenceAction } from "@/features/archive-recurrence/actions/archive-recurrence.action";
 import { undoCyclePaymentAction } from "@/features/pay-cycle/actions/undo-cycle-payment.action";

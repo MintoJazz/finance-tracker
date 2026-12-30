@@ -1,4 +1,5 @@
-import { CircleCheck, CreditCard, Layers, Power, PowerOff, Repeat } from "lucide-react";
+import { CircleCheck, CreditCard, Layers, Power, PowerOff, Repeat, Undo2 } from "lucide-react";
+import { hasPaymentToUndo } from "@/domain/cycles/core/plan-cycle-undo";
 import type { CycleAgreementType, CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { resolveAgreementHref } from "@/domain/cycles/ui/themes/cycle-agreement";
 import { operationHref } from "@/domain/operations/ui/href";
@@ -31,6 +32,12 @@ function paymentHref({ item, findCycle }: Context): string | null {
     return operationHref({ intent: { key: "PAY_CYCLE", slice: { cycle: toPlannerCycleRef(cycle) } } });
 }
 
+/** O ciclo com pagamento a desfazer; o do acordo com outra pessoa mexe também no espaço dela e não se desfaz por aqui. */
+function paidCycle({ item, findCycle }: Context) {
+    const cycle = findCycle(item);
+    return cycle && !cycle.counterparty && hasPaymentToUndo(cycle.agreement.type, cycle) ? cycle : null;
+}
+
 /** Ações do ciclo na gaveta do mobile, onde o acordo se abre por "Vínculos" (DIR-UX-013). */
 export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
     {
@@ -39,6 +46,16 @@ export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
         icon: CircleCheck,
         hidden: (context) => paymentHref(context) === null,
         href: (context) => paymentHref(context) ?? "",
+    },
+    {
+        id: "undo-payment",
+        label: "Desfazer pagamento",
+        icon: Undo2,
+        hidden: (context) => paidCycle(context) === null,
+        onClick: (context) => {
+            const cycle = paidCycle(context);
+            if (cycle) context.onUndoPayment(cycle);
+        },
     },
     {
         id: "disable-recurrence",

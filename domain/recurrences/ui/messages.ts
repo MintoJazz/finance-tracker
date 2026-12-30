@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, Undo2 } from "lucide-react";
+import { Archive, ArchiveRestore } from "lucide-react";
 import type { ConfirmDialogCopy } from "@/components/confirm-dialog/types";
 import type { ConfirmActionMessages } from "@/hooks/use-confirm-action";
 
@@ -34,22 +34,6 @@ export const RESTORE_RECURRENCE_DIALOG: ConfirmDialogCopy = {
     confirmLabel: "Sim, desarquivar",
     submittingLabel: "Desarquivando...",
     icon: ArchiveRestore,
-    tone: "default",
-};
-
-export const UNDO_CYCLE_PAYMENT_MESSAGES: ConfirmActionMessages<Named> = {
-    successTitle: "Pagamento desfeito",
-    successDescription: (cycle) => `O ciclo "${cycle.name}" voltou a ficar em aberto.`,
-    errorTitle: "Erro ao desfazer pagamento",
-};
-
-export const UNDO_CYCLE_PAYMENT_DIALOG: ConfirmDialogCopy = {
-    title: "Desfazer pagamento",
-    descriptionBefore: "Deseja desfazer o pagamento do ciclo ",
-    descriptionAfter: "? O ciclo volta a ficar em aberto, e o histórico guarda o pagamento e o estorno.",
-    confirmLabel: "Sim, desfazer",
-    submittingLabel: "Desfazendo...",
-    icon: Undo2,
     tone: "default",
 };
 

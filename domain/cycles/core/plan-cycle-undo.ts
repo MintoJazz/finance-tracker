@@ -18,7 +18,8 @@ export function planCycleUndo({ ref, direction }: Pick<CycleToPay, "ref" | "dire
     const payments = entries.filter((entry) => isPayment(ref, direction, entry));
     if (payments.length === 0) throw new DomainError("Não há pagamento para desfazer neste ciclo.");
 
-    const ownsBill = ref.type === "RECURRENCE" || ref.type === "ONE_TIME";
+    // Quem aceita cartão é também quem não tem conta antes do pagamento.
+    const ownsBill = settlesByTransfer(ref.type);
     return {
         entries: [...payments, ...(ownsBill ? entries.filter(({ type }) => type === "ACCRUAL") : [])],
         invoices: payments
@@ -29,9 +30,16 @@ export function planCycleUndo({ ref, direction }: Pick<CycleToPay, "ref" | "dire
     };
 }
 
-/** Baixa é a perna que reduz o ciclo; só a recorrência e o avulso têm baixa por transferência. */
+/** Só a recorrência e o avulso são pagos por transferência, no cartão. */
+const settlesByTransfer = (type: CycleRef["type"]) => type === "RECURRENCE" || type === "ONE_TIME";
+
+/** Há o que desfazer: algo pago ou, em quem aceita cartão, enviado para a fatura. */
+export const hasPaymentToUndo = (type: CycleRef["type"], { paid, transferred }: { paid: number | null; transferred: number | null }) =>
+    Boolean(paid) || (settlesByTransfer(type) && Boolean(transferred));
+
+/** Baixa é a perna que reduz o ciclo. */
 export function isPayment(ref: CycleRef, direction: CycleToPay["direction"], { type, movements }: LiveEntry): boolean {
-    const accepted = type === "SETTLEMENT" || (type === "TRANSFER" && (ref.type === "RECURRENCE" || ref.type === "ONE_TIME"));
+    const accepted = type === "SETTLEMENT" || (type === "TRANSFER" && settlesByTransfer(ref.type));
     const own = movements.find(({ balanceId }) => balanceId === ref.id)?.amount ?? 0;
     return accepted && (direction === "DEBIT" ? own > 0 : own < 0);
 }
