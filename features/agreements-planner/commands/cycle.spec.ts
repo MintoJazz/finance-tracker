@@ -42,10 +42,10 @@ describe("Marcar pagamento", () => {
     it("abre a operação com o acordo e o início do ciclo, sem valor nem conta", () => {
         const url = new URL(payment({ agreement: { type: "RECURRENCE", target: option(7, "Aluguel") } })?.href ?? "", "http://x");
         expect(url.pathname).toBe("/operations/new");
-        const intent = JSON.parse(url.searchParams.get("intent") ?? "");
+        const intent = JSON.parse(url.searchParams.get("kind") ?? "");
         expect(intent.key).toBe("PAY_CYCLE");
         expect(PayCycleSeedSchema.parse(intent.slice)).toEqual({ cycle: { type: "RECURRENCE", id: 7, from: "2026-12-01" } });
-        expect([...url.searchParams.keys()]).toEqual(["intent"]);
+        expect([...url.searchParams.keys()]).toEqual(["kind"]);
     });
 });
 

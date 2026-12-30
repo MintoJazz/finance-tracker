@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { interpretFlow, type FlowDraft, type StepDecl } from "@/domain/operations/core/flow";
+import { interpretFlow, type FlowDraft } from "@/domain/operations/core/flow";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
 import type { BaseSlice, PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { PayCycleSlice } from "@/domain/operations/models/pay-cycle.schema";
 import { addCivilDays, toCivilString } from "@/lib/civil-date";
-import { payCycleExtension } from "./presentation";
+import { payCycleBaseView } from "./presentation";
 
 const options = { accounts: [], categories: [], subcategories: [] };
 const today = toCivilString(new Date());
@@ -14,23 +14,18 @@ const agreement = { id: 40, name: "Aluguel", icon: null, color: null };
 const draft = ({ slice, base, nature = "PAY" }: { slice?: Partial<PayCycleSlice>; base?: Partial<BaseSlice>; nature?: "PAY" | "RECEIVE" } = {}): PartialOperationDraft => ({
     nature,
     base: { accountId: 3, accountKind: "WALLET", amount: 300000, dueDate: today, description: "", ...base },
-    intents: {
-        PAY_CYCLE: { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 300000, preview: { agreement, parcel: null, dueDate: "2026-12-10", expected: 300000 }, ...slice },
+    kind: {
+        key: "PAY_CYCLE",
+        slice: { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 300000, preview: { agreement, parcel: null, dueDate: "2026-12-10", expected: 300000 }, ...slice },
     },
+    intents: {},
 });
 
-const screens = (viewport: "desktop" | "mobile", current = draft()) => (payCycleExtension.steps.payment[viewport] ?? []).filter((screen) => screen.when?.(current) ?? true);
+const screens = (viewport: "desktop" | "mobile", current = draft()) => (payCycleBaseView.screens?.payment[viewport] ?? []).filter((screen) => screen.when?.(current) ?? true);
 
-describe("payCycleExtension: passos", () => {
-    const BASE: StepDecl[] = [
-        { id: "details", order: 2000 },
-        { id: "account", order: 3000, part: "account" },
-        { id: "amount", order: 4000 },
-        { id: "classification", order: 5000, part: "classification" },
-        { id: "review", order: 9000 },
-    ];
+describe("payCycleBaseView: passos", () => {
     const steps = (current: PartialOperationDraft, viewport: "desktop" | "mobile") =>
-        interpretFlow(current as FlowDraft, BASE, [{ key: payCycleExtension.key, ...payCycleExtension.flow }], INTENT_RULES).steps.flatMap(({ id }) =>
+        interpretFlow(current as FlowDraft, payCycleBaseView.steps[viewport], [], INTENT_RULES).steps.flatMap(({ id }) =>
             id === "payment" ? screens(viewport, current).map((screen) => screen.id) : [id],
         );
 
@@ -39,16 +34,12 @@ describe("payCycleExtension: passos", () => {
         expect(steps(draft({ nature }), "mobile")).toEqual(["account", "payment.amount", "payment.date", "review"]);
     });
 
-    it("as outras operações continuam com os passos da base", () => {
-        expect(steps({ nature: "PAY", base: {}, intents: {} }, "desktop")).toEqual(["details", "account", "amount", "classification", "review"]);
-    });
-
     it("no recebimento, os textos mudam", () => {
         expect(screens("mobile", draft({ nature: "RECEIVE" })).map(({ title }) => title)).toEqual(["Valor do recebimento", "Data do recebimento"]);
     });
 });
 
-describe("payCycleExtension: o que deixa continuar", () => {
+describe("payCycleBaseView: o que deixa continuar", () => {
     const accepts = (viewport: "desktop" | "mobile", current: PartialOperationDraft) => screens(viewport).map(({ schema }) => schema.safeParse(current).success);
 
     it.each<[string, PartialOperationDraft, boolean, boolean]>([
@@ -67,8 +58,8 @@ describe("payCycleExtension: o que deixa continuar", () => {
     });
 });
 
-describe("payCycleExtension.summary", () => {
-    const rows = (current: PartialOperationDraft) => payCycleExtension.summary?.(current, options)?.rows.map(({ id, label, value, stepId }) => [id, label, value?.kind === "money" ? value.cents : null, stepId]);
+describe("payCycleBaseView.summary", () => {
+    const rows = (current: PartialOperationDraft) => payCycleBaseView.summary?.(current, options)?.rows.map(({ id, label, value, stepId }) => [id, label, value?.kind === "money" ? value.cents : null, stepId]);
 
     it("conta paga em parte: mostra o total, editável, e o que fica em aberto", () => {
         expect(rows(draft({ base: { amount: 200000 } }))).toEqual([
@@ -85,11 +76,11 @@ describe("payCycleExtension.summary", () => {
 
     it("a receber muda os textos", () => {
         const current = draft({ slice: { remaining: 300000 }, nature: "RECEIVE" });
-        expect(payCycleExtension.summary?.(current, options)?.title).toBe("Recebimento de Ciclo");
+        expect(payCycleBaseView.summary?.(current, options)?.title).toBe("Recebimento de Ciclo");
         expect(rows(current)?.[2][1]).toBe("Falta receber");
     });
 
     it("não aparece em outra operação", () => {
-        expect(payCycleExtension.summary?.({ base: {}, intents: {} }, options)).toBeNull();
+        expect(payCycleBaseView.summary?.({ base: {}, intents: {} }, options)).toBeNull();
     });
 });

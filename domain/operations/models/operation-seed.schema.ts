@@ -13,8 +13,8 @@ export const OperationSeedSchema = z.object({
     amount: z.number().int().positive().optional(),
     description: z.string().trim().max(120).optional(),
     dueDate: CivilDateSchema.optional(),
-    /** Intenção que já abre ligada. Quem confere a fatia é a regra dela (`IntentRule.seed`). */
-    intent: z.object({ key: z.string().min(1), slice: z.unknown() }).optional(),
+    /** De que base a operação parte. Quem confere a fatia é ela (`OperationBase.seed`). */
+    kind: z.object({ key: z.string().min(1), slice: z.unknown() }).optional(),
 });
 
 export type OperationSeed = z.infer<typeof OperationSeedSchema>;

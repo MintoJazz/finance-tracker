@@ -15,6 +15,7 @@ function ScreenHost({ screen, options }: { screen: StepScreen; options: Operatio
         options,
         setBase: (patch) => update({ base: patch }),
         setIntentSlice: (key, slice) => update({ intents: { [key]: slice } } as Partial<PartialOperationDraft>),
+        setKindSlice: (slice) => update({ kind: { slice } } as Partial<PartialOperationDraft>),
         goTo,
     };
 

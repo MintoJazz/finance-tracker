@@ -1,5 +1,5 @@
 import type { Pointers } from "../models/operation-plan";
-import { replacedParts, rulesConflict } from "./base-parts";
+import { replacedParts, rulesConflict, rulesOf } from "./base-parts";
 import type { AnyIntentRule } from "./intents";
 import type { BasePart, DraftShape } from "./intents/intent.types";
 import { computePointers } from "./pointers";
@@ -17,11 +17,10 @@ export type FlowDraft = Partial<Omit<DraftShape, "intents" | "base">> & {
     intents?: Record<string, unknown>;
 };
 
-/** O que uma intenção declara sobre o fluxo: passos, onde é oferecida e quando liga ou desliga sozinha. */
+/** O que uma intenção declara sobre o fluxo: os passos que acrescenta, onde é oferecida e quando liga ou desliga sozinha. */
 export type IntentFlow = {
     key: string;
     addSteps: StepDecl[];
-    removeSteps?: string[];
     offerAt?: string[];
     offerWhen?: (draft: FlowDraft, pointers: Pointers) => boolean;
     autoActivateWhen?: (draft: FlowDraft, pointers: Pointers) => boolean;
@@ -51,7 +50,8 @@ const conflictsWith = (rule: AnyIntentRule, active: readonly string[], rules: re
  * de ativação automática, desliga as que perderam um requisito, entraram em conflito ou deixaram de
  * ser oferecidas. Devolve o mapa de intenções novo (desligada = `null`) e se algo mudou.
  */
-export function reconcileIntents(draft: FlowDraft, flows: readonly IntentFlow[], rules: readonly AnyIntentRule[]): { intents: Record<string, unknown>; changed: boolean } {
+export function reconcileIntents(draft: FlowDraft, flows: readonly IntentFlow[], allRules: readonly AnyIntentRule[]): { intents: Record<string, unknown>; changed: boolean } {
+    const rules = rulesOf(draft, allRules);
     const flowOf = (key: string) => flows.find((flow) => flow.key === key);
     let intents: Record<string, unknown> = { ...(draft.intents ?? {}) };
     let changed = false;
@@ -92,16 +92,15 @@ export function reconcileIntents(draft: FlowDraft, flows: readonly IntentFlow[],
 }
 
 /** Os passos ativos em ordem e as opções oferecidas em cada passo, para o rascunho atual. */
-export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], flows: readonly IntentFlow[], rules: readonly AnyIntentRule[]): Flow {
-    const active = activeKeys(draft);
+export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], flows: readonly IntentFlow[], allRules: readonly AnyIntentRule[]): Flow {
+    const rules = rulesOf(draft, allRules);
+    const active = activeKeys(draft).filter((key) => rules.some((rule) => rule.key === key));
     const pointers = computePointers(draft);
     const activeFlows = flows.filter((flow) => active.includes(flow.key));
 
     const replaced = replacedParts(draft, rules);
-    const removed = new Set(activeFlows.flatMap((flow) => flow.removeSteps ?? []));
     const steps = new Map(baseSteps.filter(({ part }) => !part || !replaced.has(part)).map((step) => [step.id, step]));
     for (const flow of activeFlows) for (const step of flow.addSteps) steps.set(step.id, step);
-    removed.forEach((id) => steps.delete(id));
 
     const offers: Record<string, string[]> = {};
     for (const flow of flows) {

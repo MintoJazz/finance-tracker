@@ -5,7 +5,7 @@ import type { BasePart } from "@/domain/operations/core/intents";
 import type { BaseEditSteps, SummaryCard } from "@/domain/operations/core/summary";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
-import type { OperationSeed } from "@/domain/operations/models/operation-seed.schema";
+import type { OperationBaseView } from "@/domain/operations/ui/extension.types";
 import { accountSteps } from "./account.step";
 import { amountSteps } from "./amount.step";
 import { classificationSteps } from "./classification.step";
@@ -13,8 +13,7 @@ import { detailsSteps } from "./details.step";
 import { natureSteps } from "./nature.step";
 import { reviewSteps } from "./review.step";
 
-/** Os passos base, na ordem fixa em que a anfitriã os conhece. A natureza some quando a origem a trouxe. */
-export const BASE_STEP_DECLS: readonly StepDecl[] = [
+const SIMPLE_STEPS: readonly StepDecl[] = [
     { id: "nature", order: 1000 },
     { id: "details", order: 2000 },
     { id: "account", order: 3000, part: "account" },
@@ -23,7 +22,8 @@ export const BASE_STEP_DECLS: readonly StepDecl[] = [
     { id: "review", order: 9000 },
 ];
 
-export const baseStepDeclsFor = (seed: OperationSeed): StepDecl[] => BASE_STEP_DECLS.filter((step) => step.id !== "nature" || !seed.nature);
+/** O lançamento simples, a base que a anfitriã traz; as outras chegam pela rota. */
+export const simpleBaseView: OperationBaseView<"SIMPLE"> = { key: "SIMPLE", steps: { desktop: SIMPLE_STEPS, mobile: SIMPLE_STEPS } };
 
 export type BaseStepContext = {
     viewport: "desktop" | "mobile";

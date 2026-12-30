@@ -112,7 +112,8 @@ async function setup(tx: Prisma.TransactionClient) {
             {
                 nature,
                 base: { accountId: wallet, accountKind: "WALLET", amount: suggestedAmount, dueDate: TODAY, description: "", ...base },
-                intents: { PAY_CYCLE: { cycle: ref, remaining, total: suggestedAmount, preview: { agreement, parcel, dueDate, expected: suggestedAmount }, ...slice } },
+                kind: { key: "PAY_CYCLE", slice: { cycle: ref, remaining, total: suggestedAmount, preview: { agreement, parcel, dueDate, expected: suggestedAmount }, ...slice } },
+                intents: {},
             },
         );
     };

@@ -53,9 +53,10 @@ describe("interpretFlow", () => {
         expect(flow.active).toEqual(["CHOOSE_CARD_INVOICE"]);
     });
 
-    it("removeSteps tira passos da base", () => {
-        const flow = interpretFlow(cardDraft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } }), BASE, [{ ...invoiceFlow, removeSteps: ["details"] }], INTENT_RULES);
-        expect(flow.steps.map((s) => s.id)).not.toContain("details");
+    it("na base liquidar, a fatura não entra nem é oferecida", () => {
+        const flow = interpretFlow(cardDraft({ kind: { key: "PAY_CYCLE", slice: {} }, intents: { CHOOSE_CARD_INVOICE: INVOICE } }), BASE, [invoiceFlow], INTENT_RULES);
+        expect(flow.steps.map((s) => s.id)).toEqual(["details", "account", "amount", "review"]);
+        expect([flow.active, flow.offers]).toEqual([[], {}]);
     });
 });
 
@@ -96,7 +97,6 @@ describe("reconcileIntents", () => {
 const replacing = {
     key: "REPLACES_ENTRY",
     slice: z.object({ target: z.number() }),
-    seed: z.object({ target: z.number() }),
     replaces: ["entry", "classification", "description"],
     acceptsAccount: (kind) => kind === "WALLET",
 } satisfies IntentRule<string, { target: number }>;

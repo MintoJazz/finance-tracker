@@ -1,7 +1,9 @@
 import type { ComponentType } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { z } from "zod";
-import type { IntentFlow } from "../core/flow";
+import type { ViewPort } from "@/types/adaptive.types";
+import type { BaseKey } from "../core/bases";
+import type { IntentFlow, StepDecl } from "../core/flow";
 import type { IntentKey, IntentSlices } from "../core/intents";
 import type { BaseEditSteps, SummaryCard } from "../core/summary";
 import type { BaseSlice, PartialOperationDraft } from "../models/operation-draft.schema";
@@ -13,6 +15,8 @@ export interface StepProps {
     options: OperationOptions;
     setBase(patch: Partial<BaseSlice>): void;
     setIntentSlice<K extends IntentKey>(key: K, slice: Partial<NonNullable<IntentSlices[K]>> | null): void;
+    /** Muda o que é só da base (`kind.slice`). */
+    setKindSlice(patch: Record<string, unknown>): void;
     /** Vai para outro passo (a revisão e os atalhos usam). */
     goTo(stepId: string): void;
 }
@@ -54,7 +58,15 @@ export interface OperationExtension<K extends IntentKey = IntentKey> {
     /** Como a opção aparece nos passos de `offerAt`; quem só abre pelo endereço não tem. */
     offer?: { label: string; icon: LucideIcon; description?: string };
     steps: Record<string, StepScreens>;
-    /** Onde a revisão edita o valor e a data, quando a intenção tira da base os passos deles. */
+    summary?: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard | null;
+}
+
+/** A apresentação de uma base: as etapas dela em cada tamanho de tela e as telas que só ela tem. */
+export interface OperationBaseView<K extends BaseKey = BaseKey> {
+    key: K;
+    steps: Record<ViewPort, readonly StepDecl[]>;
+    screens?: Record<string, StepScreens>;
+    /** Onde a revisão edita o valor e a data. */
     editAt?: BaseEditSteps;
     summary?: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard | null;
 }

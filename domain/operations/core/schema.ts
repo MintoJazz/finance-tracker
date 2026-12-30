@@ -1,14 +1,15 @@
 import { z } from "zod";
 import { CategoryClassificationBaseSchema, refineClassification } from "@/domain/categories/models/category-classification.schema";
 import { BaseSliceSchema, OperationNatureSchema } from "../models/operation-draft.schema";
-import { acceptsAccount, activeRules, replacedParts, rulesConflict } from "./base-parts";
+import { acceptsAccount, activeRules, replacedParts, rulesConflict, rulesOf } from "./base-parts";
+import { findBase, type AnyOperationBase } from "./bases";
 import type { AnyIntentRule } from "./intents";
 import type { BasePart, DraftShape } from "./intents/intent.types";
 
 /** Chaves das fatias que o servidor ou o cliente mandaram sem a regra existir. */
 const unknownKeyMessage = "Essa opção da operação não existe.";
 
-const IntentsEnvelopeSchema = z.object({ intents: z.record(z.string(), z.unknown()) });
+const EnvelopeSchema = z.object({ kind: z.object({ key: z.string(), slice: z.unknown() }).optional(), intents: z.record(z.string(), z.unknown()).optional() });
 
 /** A fatia base sem exigir o que uma intenção substitui; o que vier num campo substituído é descartado. */
 function baseSliceFor(replaced: ReadonlySet<BasePart>) {
@@ -18,11 +19,12 @@ function baseSliceFor(replaced: ReadonlySet<BasePart>) {
     });
 }
 
-function draftSchemaFor(rules: readonly AnyIntentRule[], replaced: ReadonlySet<BasePart>) {
+function draftSchemaFor(base: AnyOperationBase, rules: readonly AnyIntentRule[], replaced: ReadonlySet<BasePart>) {
     const intentsShape = Object.fromEntries(rules.map((rule) => [rule.key, rule.slice.nullish()]));
 
     return z
         .object({
+            kind: z.object({ key: z.literal(base.key), slice: base.slice }).optional(),
             nature: OperationNatureSchema,
             base: baseSliceFor(replaced),
             ...CategoryClassificationBaseSchema.shape,
@@ -66,8 +68,14 @@ function draftSchemaFor(rules: readonly AnyIntentRule[], replaced: ReadonlySet<B
  */
 export function composeDraftSchema(rules: readonly AnyIntentRule[]) {
     return z.unknown().transform((input, ctx): DraftShape => {
-        const { data } = IntentsEnvelopeSchema.safeParse(input);
-        const parsed = draftSchemaFor(rules, replacedParts(data ?? {}, rules)).safeParse(input);
+        const { data } = EnvelopeSchema.safeParse(input);
+        const base = findBase(data?.kind?.key);
+        if (!base) {
+            ctx.addIssue({ code: "custom", path: ["kind"], message: "Esse tipo de operação não existe." });
+            return z.NEVER;
+        }
+        const draft = data ?? {};
+        const parsed = draftSchemaFor(base, rulesOf(draft, rules), replacedParts(draft, rules)).safeParse(input);
         if (parsed.success) return parsed.data as DraftShape;
 
         for (const issue of parsed.error.issues) ctx.addIssue({ code: "custom", path: issue.path as (string | number)[], message: issue.message });

@@ -1,5 +1,4 @@
-import { z } from "zod";
-import { INTENT_RULES, type IntentRule } from "./intents";
+import { INTENT_RULES } from "./intents";
 import { describe, expect, it } from "vitest";
 import { buildInitialDraft } from "./initial-draft";
 import type { OperationOptions } from "../models/operation-options.schema";
@@ -37,29 +36,23 @@ describe("buildInitialDraft", () => {
     });
 });
 
-/** Intenção fictícia que grava no lugar do lançamento comum e só aceita carteira. */
-const replacing = {
-    key: "REPLACES_ENTRY",
-    slice: z.object({ target: z.number() }),
-    seed: z.object({ target: z.number() }),
-    replaces: ["entry", "classification", "description"],
-    acceptsAccount: (kind) => kind === "WALLET",
-} satisfies IntentRule<string, { target: number }>;
+const CYCLE = { type: "RECURRENCE", id: 40, from: "2026-12-01" } as const;
 
-describe("buildInitialDraft com intenção no seed", () => {
-    const open = (seed: object) => buildInitialDraft({ intent: { key: "REPLACES_ENTRY", slice: { target: 7 } }, ...seed }, options, "2026-12-22", [...INTENT_RULES, replacing]);
+describe("buildInitialDraft com a base no seed", () => {
+    const open = (seed: object, type: string = CYCLE.type) => buildInitialDraft({ kind: { key: "PAY_CYCLE", slice: { cycle: { ...CYCLE, type } } }, ...seed }, options, "2026-12-22", INTENT_RULES);
 
-    it("abre com a intenção ligada e sem a classificação que ela substitui", () => {
+    it("abre na base, sem a classificação que ela não usa", () => {
         expect(open({ subcategoryId: 2, description: "Teste", amount: 500 })).toMatchObject({
+            kind: { key: "PAY_CYCLE", slice: { cycle: CYCLE } },
             base: { amount: 500, description: "Teste" },
             categoryId: null,
             subcategoryId: null,
-            intents: { REPLACES_ENTRY: { target: 7 } },
+            intents: {},
         });
     });
 
-    it("deixa sem conta quando a intenção não aceita a do seed", () => {
-        expect(open({ accountId: 20 }).base).toMatchObject({ accountId: undefined, accountKind: undefined });
-        expect(open({ accountId: 10 }).base).toMatchObject({ accountId: 10, accountKind: "WALLET" });
+    it("deixa sem conta quando a base não aceita a do seed", () => {
+        expect(open({ accountId: 20 }, "SETTLEMENT").base).toMatchObject({ accountId: undefined, accountKind: undefined });
+        expect(open({ accountId: 10 }, "SETTLEMENT").base).toMatchObject({ accountId: 10, accountKind: "WALLET" });
     });
 });

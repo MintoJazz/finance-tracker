@@ -1,16 +1,22 @@
 import type { AccountKind } from "../models/operation-draft.schema";
+import { baseOf } from "./bases";
 import type { AnyIntentRule } from "./intents";
 import type { BasePart } from "./intents/intent.types";
 
-type WithIntents = { intents?: Record<string, unknown> };
+type WithIntents = { kind?: { key: string; slice?: unknown }; intents?: Record<string, unknown> };
+
+const ALL_PARTS: readonly BasePart[] = ["entry", "classification", "description", "account"];
+
+/** As intenções que complementam a base do rascunho. */
+export const rulesOf = (draft: WithIntents, rules: readonly AnyIntentRule[]): AnyIntentRule[] => rules.filter(({ bases = ["SIMPLE"] }) => bases.includes(baseOf(draft).key));
 
 /** As regras das intenções ativas (fatia presente), em ordem de chave. */
 export const activeRules = (draft: WithIntents, rules: readonly AnyIntentRule[]): AnyIntentRule[] =>
-    rules.filter((rule) => draft.intents?.[rule.key] != null).sort((a, b) => a.key.localeCompare(b.key));
+    rulesOf(draft, rules).filter((rule) => draft.intents?.[rule.key] != null).sort((a, b) => a.key.localeCompare(b.key));
 
-/** As partes da base que alguma intenção ativa substitui: a base não as pede, não as mostra nem as grava. */
+/** As partes que a base não usa e as que alguma intenção ativa substitui: a base não as pede, não as mostra nem as grava. */
 export const replacedParts = (draft: WithIntents, rules: readonly AnyIntentRule[]): ReadonlySet<BasePart> =>
-    new Set(activeRules(draft, rules).flatMap((rule) => rule.replaces ?? []));
+    new Set([...ALL_PARTS.filter((part) => !baseOf(draft).parts.includes(part)), ...activeRules(draft, rules).flatMap((rule) => rule.replaces ?? [])]);
 
 const touches = (rule: AnyIntentRule, part: BasePart) => !!rule.replaces?.includes(part) || !!rule.changes?.includes(part);
 
@@ -24,8 +30,9 @@ export const rulesConflict = (a: AnyIntentRule, b: AnyIntentRule): boolean =>
 /** Se o tipo de conta serve à operação: receber não aceita cartão, e cada intenção ativa pode restringir mais. */
 export const acceptsAccount = (draft: WithIntents & { nature?: string }, kind: AccountKind, rules: readonly AnyIntentRule[]): boolean =>
     !(draft.nature === "RECEIVE" && kind === "CREDIT") &&
+    (baseOf(draft).acceptsAccount?.(kind, draft.kind?.slice) ?? true) &&
     activeRules(draft, rules).every((rule) => rule.acceptsAccount?.(kind, draft.intents?.[rule.key]) ?? true);
 
-/** Por que a operação não aceita data depois de hoje, segundo a primeira intenção ativa que a recusa; `null` quando aceita. */
+/** Por que a operação não aceita data depois de hoje, segundo a base ou a primeira intenção ativa que a recusa; `null` quando aceita. */
 export const futureDateRefusal = (draft: WithIntents, rules: readonly AnyIntentRule[]): string | null =>
-    activeRules(draft, rules).find((rule) => rule.refusesFutureDate)?.refusesFutureDate ?? null;
+    baseOf(draft).refusesFutureDate ?? activeRules(draft, rules).find((rule) => rule.refusesFutureDate)?.refusesFutureDate ?? null;

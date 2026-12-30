@@ -85,7 +85,6 @@ describe("composeDraftSchema", () => {
 const replacing = {
     key: "REPLACES_ENTRY",
     slice: z.object({ target: z.number() }),
-    seed: z.object({ target: z.number() }),
     replaces: ["entry", "classification", "description"],
     acceptsAccount: (kind) => kind === "WALLET",
 } satisfies IntentRule<string, { target: number }>;

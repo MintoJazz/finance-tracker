@@ -11,11 +11,11 @@ describe("operationHref", () => {
     });
 });
 
-describe("operationHref com intenção", () => {
-    it("escreve a intenção como JSON num parâmetro só", () => {
-        const intent = { key: "QUALQUER", slice: { alvo: { id: 3, nome: "a&b=c" } } };
-        const url = new URL(operationHref({ nature: "PAY", intent }), "http://localhost");
-        expect([...url.searchParams.keys()]).toEqual(["nature", "intent"]);
-        expect(JSON.parse(url.searchParams.get("intent")!)).toEqual(intent);
+describe("operationHref com base", () => {
+    it("escreve a base como JSON num parâmetro só", () => {
+        const kind = { key: "QUALQUER", slice: { alvo: { id: 3, nome: "a&b=c" } } };
+        const url = new URL(operationHref({ nature: "PAY", kind }), "http://localhost");
+        expect([...url.searchParams.keys()]).toEqual(["nature", "kind"]);
+        expect(JSON.parse(url.searchParams.get("kind")!)).toEqual(kind);
     });
 });

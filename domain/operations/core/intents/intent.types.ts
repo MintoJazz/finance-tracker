@@ -14,6 +14,7 @@ export type BasePart = "entry" | "classification" | "description" | "account";
  * substituída (descrição, classificação, conta) chega vazio.
  */
 export type DraftShape = {
+    kind?: { key: string; slice?: unknown };
     nature: OperationNature;
     base: BaseSlice;
     intents: Record<string, unknown>;
@@ -23,6 +24,8 @@ export type DraftShape = {
 export interface PlanContext {
     readonly draft: DraftShape;
     readonly pointers: Pointers;
+    /** O que a base não usa ou uma intenção ativa assumiu. */
+    readonly replaced: ReadonlySet<BasePart>;
     addNode(node: PlanNode): EntityRef;
     updateInput(nodeId: string, patch: Record<string, unknown>): void;
 }
@@ -36,6 +39,8 @@ export interface IntentRule<K extends string = string, S = unknown> {
     /** A fatia no rascunho; de preferência o schema do dono (`DEC-031`). */
     slice: z.ZodType<S>;
     initialSlice?(draft: Partial<DraftShape>): S;
+    /** As bases que a intenção complementa; sem isto, só o lançamento simples. */
+    bases?: readonly string[];
     requires?: readonly string[];
     excludes?: readonly string[];
     implies?: readonly string[];
@@ -47,8 +52,6 @@ export interface IntentRule<K extends string = string, S = unknown> {
     acceptsAccount?(kind: AccountKind, slice: S): boolean;
     /** A mensagem de quem não aceita data depois de hoje; sem ela, a operação pode ter data futura. */
     refusesFutureDate?: string;
-    /** O que o endereço pode trazer para abrir com a intenção ligada; sem ele, ela não abre por endereço. */
-    seed?: z.ZodType;
     validate?(draft: DraftShape, slice: S): Issue[];
     plan?(ctx: PlanContext, slice: S): void;
 }

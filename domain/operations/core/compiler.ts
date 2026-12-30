@@ -1,8 +1,9 @@
 import type { EntityRef, OperationPlan, PlanNode } from "../models/operation-plan";
 import { activeRules, replacedParts } from "./base-parts";
+import { baseOf } from "./bases";
 import type { AnyIntentRule } from "./intents";
 import type { DraftShape, PlanContext } from "./intents/intent.types";
-import { CLASSIFICATION_NODE_ID, computePointers, ENTRY_NODE_ID } from "./pointers";
+import { computePointers } from "./pointers";
 
 function dependenciesOf(node: PlanNode): string[] {
     return Object.values(node.refs).flatMap((ref) => (ref.kind === "node" && ref.nodeId !== node.id ? [ref.nodeId] : []));
@@ -32,8 +33,8 @@ export function sortNodes(nodes: readonly PlanNode[]): PlanNode[] {
 }
 
 /**
- * Rascunho válido → plano. A base emite a classificação e o lançamento, menos o que uma
- * intenção ativa substitui; cada intenção ativa, em ordem de chave, acrescenta nós ou muda o que a
+ * Rascunho válido → plano. A base grava o que é dela, menos o que uma intenção
+ * ativa substitui; cada intenção ativa, em ordem de chave, acrescenta nós ou muda o que a
  * base emitiu. Pura e determinística.
  */
 export function compileOperation(draft: DraftShape, rules: readonly AnyIntentRule[]): OperationPlan {
@@ -52,35 +53,11 @@ export function compileOperation(draft: DraftShape, rules: readonly AnyIntentRul
     }
 
     pointers.counterpart = null;
-    if (!replaced.has("classification")) {
-        pointers.counterpart = addNode({
-            id: CLASSIFICATION_NODE_ID,
-            action: "RESOLVE_CLASSIFICATION",
-            input: { categoryId: draft.categoryId ?? null, newCategory: draft.newCategory ?? null, subcategoryId: draft.subcategoryId ?? null, newSubcategory: draft.newSubcategory ?? null },
-            refs: {},
-        });
-    }
-
-    if (!replaced.has("entry")) {
-        pointers.mainEntry = addNode({
-            id: ENTRY_NODE_ID,
-            action: "CREATE_DIRECT_ENTRY",
-            input: {
-                nature: draft.nature,
-                accountKind: draft.base.accountKind,
-                amount: draft.base.amount,
-                description: draft.base.description,
-                dueDate: draft.base.dueDate,
-                competenceDate: null,
-                competenceCycleOfAccount: false,
-            },
-            refs: { account: pointers.account!, counterpart: pointers.counterpart! },
-        });
-    }
 
     const ctx: PlanContext = {
         draft,
         pointers,
+        replaced,
         addNode,
         updateInput: (nodeId, patch) => {
             const node = nodes.get(nodeId);
@@ -89,6 +66,7 @@ export function compileOperation(draft: DraftShape, rules: readonly AnyIntentRul
         },
     };
 
+    baseOf(draft).plan(ctx, draft.kind?.slice);
     for (const rule of activeRules(draft, rules)) rule.plan?.(ctx, draft.intents[rule.key]);
 
     return { nodes: sortNodes([...nodes.values()]), pointers };

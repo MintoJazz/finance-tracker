@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import { NewDirectEntrySchema } from "@/domain/movements/models/direct-entry.schema";
+import type { OperationKind } from "../core/bases";
 import type { IntentSlices } from "../core/intents";
 
 /** Sentido da operação: pagar tira da conta, receber coloca nela. */
@@ -27,6 +28,7 @@ export type BaseSlice = z.infer<typeof BaseSliceSchema>;
  * `intents` guarda uma fatia por intenção ativa: a fatia presente é a intenção ativa.
  */
 export type OperationDraft = {
+    kind?: OperationKind;
     nature: OperationNature;
     base: BaseSlice;
     intents: IntentSlices;
@@ -34,6 +36,7 @@ export type OperationDraft = {
 
 /** O rascunho enquanto o usuário preenche: tudo opcional, e uma intenção desligada vale `null`. */
 export type PartialOperationDraft = {
+    kind?: OperationKind;
     nature?: OperationNature;
     base?: Partial<BaseSlice>;
     intents?: { [K in keyof IntentSlices]?: IntentSlices[K] | null };

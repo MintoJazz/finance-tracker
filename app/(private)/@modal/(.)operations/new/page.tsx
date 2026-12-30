@@ -14,8 +14,8 @@ export interface NewOperationModalPageProps {
     searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-const cycleOf = ({ intent }: OperationSeed) =>
-    intent?.key === "PAY_CYCLE" ? PayCycleSeedSchema.safeParse(intent.slice).data?.cycle : undefined;
+const cycleOf = ({ kind }: OperationSeed) =>
+    kind?.key === "PAY_CYCLE" ? PayCycleSeedSchema.safeParse(kind.slice).data?.cycle : undefined;
 
 /** O seed de pagar um ciclo só diz qual é: o resto é lido agora, e o servidor confere de novo ao gravar. */
 async function completeSeed(session: Session, seed: OperationSeed): Promise<Result<OperationSeed>> {
@@ -33,7 +33,7 @@ async function completeSeed(session: Session, seed: OperationSeed): Promise<Resu
             description: agreement.name,
             amount: suggestedAmount > 0 ? suggestedAmount : undefined,
             ...(cardId !== null && { accountId: cardId, accountKind: "CREDIT" as const }),
-            intent: { key: "PAY_CYCLE", slice: { cycle, remaining, total: suggestedAmount, preview: { agreement, parcel, dueDate, expected: suggestedAmount } } },
+            kind: { key: "PAY_CYCLE", slice: { cycle, remaining, total: suggestedAmount, preview: { agreement, parcel, dueDate, expected: suggestedAmount } } },
         },
     };
 }

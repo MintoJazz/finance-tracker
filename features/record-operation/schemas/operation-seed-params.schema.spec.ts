@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { IntentRule } from "@/domain/operations/core/intents";
+import type { AnyOperationBase } from "@/domain/operations/core/bases";
 import { operationHref } from "@/domain/operations/ui/href";
 import { describe, expect, it } from "vitest";
 import { parseOperationSeed } from "./operation-seed-params.schema";
@@ -24,34 +24,34 @@ describe("parseOperationSeed", () => {
     });
 });
 
-describe("parseOperationSeed com intenção", () => {
-    const rule: IntentRule = { key: "QUALQUER", slice: z.unknown(), seed: z.object({ alvo: z.number() }) };
-    const read = (intent: string, rules = [rule]) => parseOperationSeed({ nature: "PAY", intent }, rules);
+describe("parseOperationSeed com base", () => {
+    const rule: AnyOperationBase = { key: "QUALQUER", slice: z.unknown(), parts: [], plan: () => {}, seed: z.object({ alvo: z.number() }) };
+    const read = (kind: string, rules = [rule]) => parseOperationSeed({ nature: "PAY", kind }, rules);
 
     it("lê de volta o que operationHref escreveu", () => {
-        const seed = { nature: "PAY" as const, intent: { key: "QUALQUER", slice: { alvo: 3 } } };
+        const seed = { nature: "PAY" as const, kind: { key: "QUALQUER", slice: { alvo: 3 } } };
         const query = Object.fromEntries(new URL(operationHref(seed), "http://localhost").searchParams);
         expect(parseOperationSeed(query, [rule])).toEqual(seed);
     });
 
     it.each([
         ["JSON quebrado", "{alvo"],
-        ["JSON que não é uma intenção", "null"],
-        ["chave que nenhuma regra tem", JSON.stringify({ key: "OUTRA", slice: { alvo: 3 } })],
+        ["JSON que não é uma base", "null"],
+        ["chave que nenhuma base tem", JSON.stringify({ key: "OUTRA", slice: { alvo: 3 } })],
         ["fatia inválida", JSON.stringify({ key: "QUALQUER", slice: { alvo: "x" } })],
-    ])("ignora %s sem derrubar os outros campos", (_name, intent) => {
-        expect(read(intent)).toEqual({ nature: "PAY" });
+    ])("ignora %s sem derrubar os outros campos", (_name, kind) => {
+        expect(read(kind)).toEqual({ nature: "PAY" });
     });
 
-    it("ignora a intenção que não abre por endereço", () => {
-        const closed: IntentRule = { key: rule.key, slice: rule.slice };
+    it("ignora a base que não abre por endereço", () => {
+        const closed: AnyOperationBase = { key: rule.key, slice: rule.slice, parts: [], plan: rule.plan };
         expect(read(JSON.stringify({ key: "QUALQUER", slice: { alvo: 3 } }), [closed])).toEqual({ nature: "PAY" });
     });
 
-    it("o ciclo a pagar chega inteiro pela regra registrada, e nada além dele", () => {
+    it("o ciclo a pagar chega inteiro pela base registrada, e nada além dele", () => {
         const cycle = { type: "RECURRENCE", id: 40, from: "2026-12-01" };
-        const query = (slice: object) => ({ intent: JSON.stringify({ key: "PAY_CYCLE", slice }) });
-        expect(parseOperationSeed(query({ cycle, remaining: 1 }))).toEqual({ intent: { key: "PAY_CYCLE", slice: { cycle } } });
+        const query = (slice: object) => ({ kind: JSON.stringify({ key: "PAY_CYCLE", slice }) });
+        expect(parseOperationSeed(query({ cycle, remaining: 1 }))).toEqual({ kind: { key: "PAY_CYCLE", slice: { cycle } } });
         expect(parseOperationSeed(query({ cycle: { ...cycle, type: "OUTRO" } }))).toEqual({});
     });
 });

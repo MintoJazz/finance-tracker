@@ -1,6 +1,7 @@
+import type { StepDecl } from "@/domain/operations/core/flow";
 import type { SummaryRow } from "@/domain/operations/core/summary";
 import type { OperationNature } from "@/domain/operations/models/operation-draft.schema";
-import type { OperationExtension, StepScreen } from "@/domain/operations/ui/extension.types";
+import type { OperationBaseView, StepScreen } from "@/domain/operations/ui/extension.types";
 import { PaymentStepDesktop } from "./blocks/steps/payment/payment-desktop";
 import { PaymentAmountMobile, PaymentDateMobile } from "./blocks/steps/payment/payment-mobile";
 import { paymentWording } from "./payment-wording";
@@ -10,26 +11,33 @@ const STEP_ID = "payment";
 const AMOUNT_SCREEN_ID = `${STEP_ID}.amount`;
 const DATE_SCREEN_ID = `${STEP_ID}.date`;
 
+/** O meio de pagamento e a revisão são as telas comuns; a do meio é só daqui. */
+const STEPS: readonly StepDecl[] = [
+    { id: "account", order: 3000 },
+    { id: STEP_ID, order: 4000 },
+    { id: "review", order: 9000 },
+];
+
 const NATURES: readonly OperationNature[] = ["PAY", "RECEIVE"];
 
 /** O título de uma tela é fixo: a mesma tela é declarada uma vez para pagar e outra para receber. */
 const perNature = (screen: (wording: ReturnType<typeof paymentWording>) => Pick<StepScreen, "id" | "title" | "description" | "schema" | "Component">): StepScreen[] =>
     NATURES.map((nature) => ({
         ...screen(paymentWording(nature)),
-        field: "intents.PAY_CYCLE",
+        field: "kind",
         requireValid: true,
         keepFieldFocus: true,
         when: (draft) => (draft.nature ?? "PAY") === nature,
     }));
 
 /**
- * A extensão de pagar um ciclo: tira da base os passos de data e de valor e põe um só, com a conta, o que
- * foi pago e quando. Não é oferecida em nenhum passo: abre pelo endereço. A regra é `core/intents/pay-cycle`.
+ * A base de liquidar um ciclo: meio de pagamento, o que foi pago e quando, revisão. Abre pelo endereço. A
+ * regra é `core/bases/pay-cycle`.
  */
-export const payCycleExtension: OperationExtension<"PAY_CYCLE"> = {
+export const payCycleBaseView: OperationBaseView<"PAY_CYCLE"> = {
     key: "PAY_CYCLE",
-    flow: { addSteps: [{ id: STEP_ID, order: 4000 }], removeSteps: ["details", "amount"] },
-    steps: {
+    steps: { desktop: STEPS, mobile: STEPS },
+    screens: {
         [STEP_ID]: {
             desktop: perNature((wording) => ({ id: STEP_ID, title: "Valores e data", description: wording.stepDescription, schema: PaymentStepSchema, Component: PaymentStepDesktop })),
             mobile: [
@@ -39,8 +47,8 @@ export const payCycleExtension: OperationExtension<"PAY_CYCLE"> = {
         },
     },
     editAt: { amount: AMOUNT_SCREEN_ID, dueDate: DATE_SCREEN_ID },
-    summary: ({ nature, base, intents }) => {
-        const slice = intents?.PAY_CYCLE;
+    summary: ({ kind, nature, base }) => {
+        const slice = kind?.key === "PAY_CYCLE" ? kind.slice : undefined;
         if (!slice) return null;
         const wording = paymentWording(nature);
         const isTotalFixed = slice.remaining > 0;

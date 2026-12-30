@@ -5,10 +5,10 @@ import { changeBillTotal, resolvePaymentState } from "@/domain/cycles/core/cycle
 import type { StepProps } from "@/domain/operations/ui/extension.types";
 import { paymentWording } from "../payment-wording";
 
-/** O pagamento como as telas dele leem e escrevem: a conta fica na fatia da intenção; o pago e a data, na base. */
-export function useCyclePayment({ draft, options, setBase, setIntentSlice }: StepProps) {
+/** O pagamento como as telas dele leem e escrevem: a conta fica na fatia da base liquidar; o pago e a data, na base. */
+export function useCyclePayment({ draft, options, setBase, setKindSlice }: StepProps) {
     const { base, nature } = draft;
-    const slice = draft.intents?.PAY_CYCLE;
+    const slice = draft.kind?.key === "PAY_CYCLE" ? draft.kind.slice : undefined;
     const total = slice?.total ?? 0;
     const amount = base?.amount ?? 0;
     const onCard = base?.accountKind === "CREDIT";
@@ -22,7 +22,7 @@ export function useCyclePayment({ draft, options, setBase, setIntentSlice }: Ste
     if (!slice) return null;
 
     const setTotal = (next: number) => {
-        setIntentSlice("PAY_CYCLE", { total: next });
+        setKindSlice({ total: next });
         setBase({ amount: changeBillTotal({ total, amount }, next, onCard).amount });
     };
 
@@ -42,7 +42,7 @@ export function useCyclePayment({ draft, options, setBase, setIntentSlice }: Ste
         setAmount: (next: number) => setBase({ amount: next }),
         settleAll: () => setBase({ amount: total }),
         /** A conta sobe até o que foi pago. */
-        raiseTotal: () => setIntentSlice("PAY_CYCLE", { total: amount }),
+        raiseTotal: () => setKindSlice({ total: amount }),
         setDueDate: (next: string) => setBase({ dueDate: next }),
     };
 }

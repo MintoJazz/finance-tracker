@@ -10,20 +10,22 @@ import type { SummaryCard } from "@/domain/operations/core/summary";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import type { OperationSeed } from "@/domain/operations/models/operation-seed.schema";
-import type { OperationExtension } from "@/domain/operations/ui/extension.types";
+import type { OperationBaseView, OperationExtension } from "@/domain/operations/ui/extension.types";
 import { screensToWizardSteps } from "@/domain/operations/ui/frame/screen-steps";
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 import { toCivilString } from "@/lib/civil-date";
 import { executeOperationAction } from "../actions/execute-operation.action";
 import { flowsOf } from "../blocks/flow-footer";
-import { baseStepDeclsFor, baseWizardSteps } from "../blocks/steps";
+import { baseWizardSteps, simpleBaseView } from "../blocks/steps";
 
 export type RecordOperationInput = {
     seed: OperationSeed;
     /** `null` quando a carga falhou: a tela mostra `loadError` no lugar do formulário. */
     options: OperationOptions | null;
     loadError: string | null;
+    /** As bases além do lançamento simples, montadas pela rota. */
+    bases: readonly OperationBaseView[];
     /** As extensões que a rota montou: a anfitriã não importa nenhuma. */
     extensions: readonly OperationExtension[];
 };
@@ -48,7 +50,7 @@ const messages = {
     errorTitle: "Erro ao registrar operação",
 };
 
-function useRecordOperation({ extensions, ...input }: RecordOperationInput, viewport: "desktop" | "mobile"): RecordOperationProps {
+function useRecordOperation({ bases, extensions, ...input }: RecordOperationInput, viewport: "desktop" | "mobile"): RecordOperationProps {
     // Vale o que abriu o modal: gravar relê a rota, e o ciclo recém-pago viraria um erro com o modal ainda fechando.
     const [{ seed, options: loadedOptions, loadError }] = useState(input);
     const options = loadedOptions ?? NO_OPTIONS;
@@ -59,8 +61,11 @@ function useRecordOperation({ extensions, ...input }: RecordOperationInput, view
     const [draft, setDraft] = useState<PartialOperationDraft>(initialData);
     const onDraftChange = useCallback((next: PartialOperationDraft) => setDraft(next), []);
 
+    const base = bases.find(({ key }) => key === seed.kind?.key) ?? (simpleBaseView as OperationBaseView);
+    // A natureza some quando a origem a trouxe.
+    const baseSteps = useMemo(() => base.steps[viewport].filter((step) => step.id !== "nature" || !seed.nature), [base, viewport, seed]);
     const flows = useMemo(() => flowsOf(extensions), [extensions]);
-    const flow = useMemo(() => interpretFlow(draft as FlowDraft, baseStepDeclsFor(seed), flows, INTENT_RULES), [draft, seed, flows]);
+    const flow = useMemo(() => interpretFlow(draft as FlowDraft, baseSteps, flows, INTENT_RULES), [draft, baseSteps, flows]);
 
     const futureRefusal = futureDateRefusal(draft, INTENT_RULES);
 
@@ -68,18 +73,15 @@ function useRecordOperation({ extensions, ...input }: RecordOperationInput, view
     const stepsKey = [...flow.steps.map((step) => step.id), ...flow.replaced, ...flow.active, futureRefusal].join("|");
     const steps = useMemo(() => {
         const summaries = (current: PartialOperationDraft, opts: OperationOptions): SummaryCard[] =>
-            extensions.flatMap((extension) => (current.intents?.[extension.key] ? [extension.summary?.(current, opts) ?? null] : [])).filter((card): card is SummaryCard => !!card);
-
-        const editAt = Object.assign({}, ...extensions.map((extension) => (flow.active.includes(extension.key) ? extension.editAt : null)));
+            [base.summary?.(current, opts), ...extensions.map((extension) => (current.intents?.[extension.key] ? extension.summary?.(current, opts) : null))].filter((card): card is SummaryCard => !!card);
 
         return flow.steps.flatMap(({ id }) => {
-            const extension = extensions.find((candidate) => candidate.steps[id]);
-            if (!extension) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, editAt, futureRefusal });
-            const screens = extension.steps[id];
+            const screens = base.screens?.[id] ?? extensions.find((candidate) => candidate.steps[id])?.steps[id];
+            if (!screens) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, editAt: base.editAt ?? {}, futureRefusal });
             return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, options);
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [stepsKey, viewport, options, extensions]);
+    }, [stepsKey, viewport, options, base, extensions]);
 
     return { ...modal, loadError, steps, initialData, extensions, onDraftChange };
 }

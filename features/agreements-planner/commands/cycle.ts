@@ -29,7 +29,7 @@ function paymentHref({ item, findCycle }: Context): string | null {
     if (!cycle || cycle.counterparty || PLANNER_GROUP_BY_STATUS[cycle.status] === "DONE") return null;
     // Sem lançamento, o restante é zero e a conta nasce junto com o pagamento.
     if (cycle.hasEntries && cycle.remaining <= 0) return null;
-    return operationHref({ intent: { key: "PAY_CYCLE", slice: { cycle: toPlannerCycleRef(cycle) } } });
+    return operationHref({ kind: { key: "PAY_CYCLE", slice: { cycle: toPlannerCycleRef(cycle) } } });
 }
 
 /** O ciclo com pagamento a desfazer; o do acordo com outra pessoa mexe também no espaço dela e não se desfaz por aqui. */
