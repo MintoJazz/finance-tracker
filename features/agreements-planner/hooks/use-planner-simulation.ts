@@ -20,8 +20,6 @@ import { failure, type Result } from "@/types/result.types";
 /** Espera depois do último clique: marcações seguidas fazem uma busca só. */
 const SIMULATION_DELAY_MS = 300;
 
-const NO_CYCLES: PlannerCycleRef[] = [];
-
 const isSelectable = ({ status }: CycleListItem) => PLANNER_GROUP_BY_STATUS[status] !== "DONE";
 
 interface Answer {
@@ -34,7 +32,7 @@ interface Answer {
  * porque define o que se consulta, vale para a lista e para a lateral e continua ao trocar o período.
  */
 export function usePlannerSimulation(recurrences: PlannerRecurrence[] | null): SimulationSlice {
-    /** `null` fora da simulação. */
+    /** `null` fora da simulação; nunca vazio: tirar o último ciclo a encerra. */
     const [chosen, setChosen] = useState<PlannerCycleRef[] | null>(null);
     const [answer, setAnswer] = useState<Answer | null>(null);
     const [attempt, setAttempt] = useState(0);
@@ -90,7 +88,8 @@ export function usePlannerSimulation(recurrences: PlannerRecurrence[] | null): S
 
                 const changed = new Set(refs.map(plannerCycleRefKey));
                 const others = chosen.filter((ref) => !changed.has(plannerCycleRefKey(ref)));
-                setChosen(selected ? [...others, ...refs] : others);
+                const next = selected ? [...others, ...refs] : others;
+                setChosen(next.length > 0 ? next : null);
             },
         };
     }, [chosen, start]);
@@ -100,14 +99,12 @@ export function usePlannerSimulation(recurrences: PlannerRecurrence[] | null): S
 
     return {
         isActive: chosen !== null,
-        hasChosen: Boolean(chosen?.length),
+        chosenCount: chosen?.length ?? 0,
         data: result?.success ? result.data : null,
         error: result && !result.success && !isLoading ? result.error : null,
         isLoading,
         selection,
-        onStart: useCallback(() => start(NO_CYCLES), [start]),
-        onExit: useCallback(() => setChosen(null), []),
-        onClear: useCallback(() => setChosen(NO_CYCLES), []),
+        onClear: useCallback(() => setChosen(null), []),
         onRetry: useCallback(() => setAttempt((current) => current + 1), []),
     };
 }

@@ -10,8 +10,6 @@ export interface PlannerCycleCommandContext {
 export type PlannerCycleCommand = Action<{ item: CycleListItem } & PlannerCycleCommandContext>;
 
 export interface PlannerCommandContext {
-    isSimulating: boolean;
-    onSimulate: () => void;
     onOpenRecurrences: () => void;
 }
 

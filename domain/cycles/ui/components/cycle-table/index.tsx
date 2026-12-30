@@ -16,7 +16,7 @@ export interface CycleTableProps<TContext = unknown> {
     rowActions?: DataTableRowAction<CycleListItem, TContext>[];
     actionContext?: TContext;
     onSelectItem?: (item: CycleListItem) => void;
-    /** Ligada (`isActive`), mostra as caixas de seleção e o clique na linha marca, em vez de `onSelectItem`. */
+    /** Mostra as caixas de seleção, sempre visíveis. O clique na linha continua sendo o de `onSelectItem`. */
     selection?: CycleSelection;
     hasFilters?: boolean;
     onClearFilters?: () => void;
@@ -65,7 +65,7 @@ export function CycleTable<TContext = unknown>({
                 rowActions={rowActions}
                 actionContext={actionContext}
                 rowSelection={
-                    selection?.isActive
+                    selection
                         ? { ...selection, getLabel: (item) => `Selecionar ${item.title}` }
                         : undefined
                 }

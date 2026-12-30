@@ -1,29 +1,62 @@
 "use client";
 
 import { EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
+import { Button } from "@/components/ui/button";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { SimulationAccounts } from "@/features/agreements-planner/components/simulation-accounts";
 import { SimulationSkeleton } from "@/features/agreements-planner/components/simulation-skeleton";
-import { SimulationSteps } from "@/features/agreements-planner/components/simulation-steps";
+import { SimulationUnlisted } from "@/features/agreements-planner/components/simulation-unlisted";
 import { SimulationWallets } from "@/features/agreements-planner/components/simulation-wallets";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import { SIMULATION_EMPTY_MOBILE, type SimulationSlice } from "./types";
+import { countSelected, formatSelectedCount, type SimulationSlice } from "./types";
 
 interface Props {
     simulation: SimulationSlice;
+    /** O ciclo está na lista da tela, onde pode ser desmarcado. */
+    isListed: (cycle: CycleListItem) => boolean;
     showBalances: boolean;
     onShowBalancesChange: (showBalances: boolean) => void;
+    onRemove: (item: CycleListItem) => void;
+    onClear: () => void;
 }
 
-/** As seções da gaveta "Detalhes" do mobile, abaixo da diferença. */
-export function SimulationSections({ simulation, showBalances, onShowBalancesChange }: Props) {
-    const { data, error, isLoading, hasChosen, selection, onClear, onRetry } = simulation;
+/**
+ * As seções da gaveta da simulação no mobile, abaixo da diferença. Os escolhidos já aparecem marcados
+ * na lista, então aqui há só a contagem e os que não estão nela.
+ */
+export function SimulationSections({
+    simulation,
+    isListed,
+    showBalances,
+    onShowBalancesChange,
+    onRemove,
+    onClear,
+}: Props) {
+    const { data, error, isLoading, onRetry } = simulation;
 
-    if (error) return <SectionError message={error} onRetry={onRetry} />;
-    if (!data) return <SimulationSkeleton />;
+    // Fora do conteúdo calculado, para "Limpar" continuar ao alcance no carregamento e no erro.
+    const selected = (
+        <div className="flex min-h-11 items-center justify-between gap-2 pl-1">
+            <p className="text-xs text-muted-foreground">{formatSelectedCount(countSelected(simulation))}</p>
+            <Button type="button" variant="ghost" size="lg" onClick={onClear} className="text-xs">
+                Limpar
+            </Button>
+        </div>
+    );
+
+    if (error || !data) {
+        return (
+            <>
+                {error ? <SectionError message={error} onRetry={onRetry} /> : <SimulationSkeleton />}
+                {selected}
+            </>
+        );
+    }
 
     const { steps, balances, categories, toPay, toReceive } = data;
+    const unlisted = steps.filter(({ cycle }) => !isListed(cycle));
 
     return (
         <div aria-busy={isLoading} className={cn("flex flex-col gap-3 transition-opacity", isLoading && "opacity-60")}>
@@ -36,15 +69,6 @@ export function SimulationSections({ simulation, showBalances, onShowBalancesCha
                     restTone={toPay > 0 ? "danger" : undefined}
                 />
             </EntityDrawer.Summary>
-            {steps.length > 0 && (
-                <SimulationSteps
-                    steps={steps}
-                    showWallets={showBalances}
-                    onRemove={(item) => selection.onChange([item], false)}
-                    onClear={onClear}
-                />
-            )}
-            {!hasChosen && <p className="text-xs text-muted-foreground">{SIMULATION_EMPTY_MOBILE}</p>}
             <EntityDrawer.Section label="Saldos">
                 <SimulationWallets simulation={data} showBalances={showBalances} onShowBalancesChange={onShowBalancesChange} />
             </EntityDrawer.Section>
@@ -58,6 +82,12 @@ export function SimulationSections({ simulation, showBalances, onShowBalancesCha
                         showBalances={showBalances}
                     />
                 </EntityDrawer.Section>
+            )}
+            {selected}
+            {unlisted.length > 0 && (
+                <div className="overflow-hidden rounded-lg border border-border">
+                    <SimulationUnlisted steps={unlisted} onRemove={onRemove} />
+                </div>
             )}
         </div>
     );

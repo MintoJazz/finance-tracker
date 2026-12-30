@@ -1,5 +1,7 @@
 import { toPercent } from "@/components/entity-drawer";
+import { CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { Separator } from "@/components/ui/separator";
 import type { PlannerTotals } from "@/features/agreements-planner/types";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -19,7 +21,7 @@ function Total({ label, amount, settled, settledLabel, indicatorClassName, compa
     const total = settled + amount;
 
     return (
-        <div className="flex min-w-0 flex-col gap-1.5">
+        <div className={cn("flex min-w-0 flex-col gap-1.5", !compact && "gap-2")}>
             <span className="text-xs text-muted-foreground">{label}</span>
             <span className={cn("truncate font-mono font-semibold tabular-nums", compact ? "text-base" : "text-xl")}>
                 {formatMoney(amount)}
@@ -64,29 +66,56 @@ function TotalsNotes({ totals: { unrecorded, projectedCount } }: { totals: Plann
     );
 }
 
-/** Falta pagar e falta receber do período inteiro; busca e filtros não os mudam. */
+/** Falta pagar e falta receber do período inteiro; busca e filtros não os mudam. No painel, um bloco para cada. */
 export function Totals({ totals, compact }: { totals: PlannerTotals; compact?: boolean }) {
-    return (
-        <div className="flex flex-col gap-4">
-            <div className={cn("grid gap-5", compact && "grid-cols-2")}>
-                <Total
-                    label="Falta pagar"
-                    amount={totals.toPay}
-                    settled={totals.paid}
-                    settledLabel="já pagos"
-                    indicatorClassName="bg-rose-500"
-                    compact={compact}
-                />
-                <Total
-                    label="Falta receber"
-                    amount={totals.toReceive}
-                    settled={totals.received}
-                    settledLabel="já recebidos"
-                    indicatorClassName="bg-emerald-500"
-                    compact={compact}
-                />
+    const hasNotes = totals.unrecorded.count > 0 || totals.projectedCount > 0;
+    const toPay = (
+        <Total
+            label="Falta pagar"
+            amount={totals.toPay}
+            settled={totals.paid}
+            settledLabel="já pagos"
+            indicatorClassName="bg-rose-500"
+            compact={compact}
+        />
+    );
+    const toReceive = (
+        <Total
+            label="Falta receber"
+            amount={totals.toReceive}
+            settled={totals.received}
+            settledLabel="já recebidos"
+            indicatorClassName="bg-emerald-500"
+            compact={compact}
+        />
+    );
+
+    if (compact) {
+        return (
+            <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-5">
+                    {toPay}
+                    {toReceive}
+                </div>
+                <TotalsNotes totals={totals} />
             </div>
-            <TotalsNotes totals={totals} />
-        </div>
+        );
+    }
+
+    return (
+        <>
+            <CardContent>{toPay}</CardContent>
+            <Separator />
+            <CardContent>{toReceive}</CardContent>
+            <Separator />
+            {hasNotes && (
+                <>
+                    <CardContent>
+                        <TotalsNotes totals={totals} />
+                    </CardContent>
+                    <Separator />
+                </>
+            )}
+        </>
     );
 }

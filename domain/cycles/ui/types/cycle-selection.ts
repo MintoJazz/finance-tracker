@@ -5,11 +5,11 @@ import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schem
  * porque ela pode passar por várias listas e períodos.
  */
 export interface CycleSelection {
-    /** Seleção ligada. Desligada, a tabela não muda e, na lista, só o ícone escolhe o ciclo. */
+    /** Modo de seleção da lista: desligado, só o ícone escolhe o ciclo. Na tabela, as caixas aparecem sempre. */
     isActive: boolean;
     isSelected: (item: CycleListItem) => boolean;
     /** Ciclos que podem ser marcados. Padrão: todos. */
     isSelectable?: (item: CycleListItem) => boolean;
-    /** Só os ciclos que mudaram. Com a seleção desligada, vem do ícone: a tela decide se a liga. */
+    /** Só os ciclos que mudaram. Pode vir com o modo desligado, do ícone da lista ou da caixa da tabela: a tela decide se o liga. */
     onChange: (items: CycleListItem[], selected: boolean) => void;
 }

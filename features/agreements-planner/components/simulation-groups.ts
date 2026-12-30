@@ -55,6 +55,19 @@ export interface SimulationCategoryGroup {
     entries: SimulationCategoryEntry[];
 }
 
+/** O que cada escolhido muda na soma das carteiras; o acordo pago no cartão não a muda. */
+export function walletEntries({ wallets, steps }: Pick<PlannerSimulation, "wallets" | "steps">): SimulationAccountEntry[] {
+    return steps
+        .map((step, index) => ({
+            // Ciclo sem acordo não chega à simulação; a posição só completa o tipo.
+            key: plannerCycleKey(step.cycle) ?? String(index),
+            step,
+            isForecast: true,
+            change: step.walletsAfter - (index === 0 ? wallets.before : steps[index - 1].walletsAfter),
+        }))
+        .filter(({ change }) => change !== 0);
+}
+
 /** Pagar diminui a dívida, que é negativa. O acordo pago no cartão a aumenta, e receber diminui o que há a receber. */
 const raisesBalance = (type: SimulationAccountGroup["type"], { cycle }: PlannerSimulationStep) =>
     type === "CREDIT" ? cycle.agreement.type === "CARD_INVOICE" : type === "PAYABLE";

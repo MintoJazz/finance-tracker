@@ -1,15 +1,8 @@
-import { Calculator, Repeat } from "lucide-react";
+import { Repeat } from "lucide-react";
 import type { PlannerCommand } from "./types";
 
-/** Gaveta "Ações" do mobile. No desktop, as duas ficam na lateral. */
+/** Gaveta "Ações" do mobile. No desktop, as recorrências ficam no painel. */
 export const PLANNER_COMMANDS: PlannerCommand[] = [
-    {
-        id: "simulate",
-        label: "Simular pagamentos e recebimentos",
-        icon: Calculator,
-        hidden: ({ isSimulating }) => isSimulating,
-        onClick: ({ onSimulate }) => onSimulate(),
-    },
     {
         id: "planner-recurrences",
         label: "Recorrências na projeção",

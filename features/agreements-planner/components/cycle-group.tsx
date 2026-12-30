@@ -3,20 +3,18 @@ import { ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { PLANNER_GROUP_LABELS } from "@/features/agreements-planner/components/filters";
 import type { PlannerGroup } from "@/features/agreements-planner/schemas/planner-group.schema";
-import { cn } from "@/lib/utils";
 
-interface Props {
+export interface CycleGroupProps {
     group: PlannerGroup;
     count: number;
     /** Só Concluídos abre e fecha. */
     isOpen: boolean;
     onOpenChange: (isOpen: boolean) => void;
-    headerClassName?: string;
     children: ReactNode;
 }
 
-/** Título do grupo com a quantidade de ciclos e a lista dele. */
-export function CycleGroup({ group, count, isOpen, onOpenChange, headerClassName, children }: Props) {
+/** Desktop: título do grupo com a quantidade de ciclos, acima da tabela dele. */
+export function CycleGroup({ group, count, isOpen, onOpenChange, children }: CycleGroupProps) {
     const title = (
         <>
             {PLANNER_GROUP_LABELS[group]}
@@ -27,7 +25,7 @@ export function CycleGroup({ group, count, isOpen, onOpenChange, headerClassName
     if (group !== "DONE") {
         return (
             <section className="flex flex-col gap-2">
-                <h2 className={cn("text-sm font-medium", headerClassName)}>{title}</h2>
+                <h2 className="text-sm font-medium">{title}</h2>
                 {children}
             </section>
         );
@@ -35,7 +33,7 @@ export function CycleGroup({ group, count, isOpen, onOpenChange, headerClassName
 
     return (
         <Collapsible open={isOpen} onOpenChange={onOpenChange} className="flex flex-col gap-2" render={<section />}>
-            <h2 className={cn("text-sm font-medium", headerClassName)}>
+            <h2 className="text-sm font-medium">
                 <CollapsibleTrigger className="group flex min-h-8 w-full cursor-pointer items-center rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
                     <span className="flex-1">{title}</span>
                     <ChevronDown

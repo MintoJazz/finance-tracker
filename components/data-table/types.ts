@@ -38,7 +38,7 @@ export interface DataTableProps<TData, TValue, TContext = unknown> {
   tableClassName?: string
   filterColumn?: string
   filterPlaceholder?: string
-  /** Quando presente, mostra as caixas de seleção e o clique na linha marca, em vez de `onRowClick`. */
+  /** Quando presente, mostra as caixas de seleção. Sem `onRowClick`, o clique na linha também marca. */
   rowSelection?: DataTableRowSelection<TData>
   rowActions?: DataTableRowAction<TData, TContext>[]
   actionContext?: TContext

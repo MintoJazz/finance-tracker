@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 interface Props {
     toPay: number;
     toReceive: number;
+    /** Texto curto à direita de "Diferença". */
+    note?: string;
     className?: string;
 }
 
@@ -11,13 +13,16 @@ interface Props {
 export const formatDifference = (value: number) => `${value > 0 ? "+" : ""}${formatMoney(value)}`;
 
 /** Diferença entre o que entra e o que sai, com os dois lados. */
-export function SimulationTotal({ toPay, toReceive, className }: Props) {
+export function SimulationTotal({ toPay, toReceive, note, className }: Props) {
     const isEmpty = toPay === 0 && toReceive === 0;
 
     return (
         <div className={cn("flex flex-col gap-3", className)}>
             <div>
-                <p className="text-xs text-muted-foreground">Diferença</p>
+                <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                    <p>Diferença</p>
+                    {note && <p>{note}</p>}
+                </div>
                 <p aria-live="polite" className="truncate font-mono text-xl font-semibold tabular-nums">
                     {formatDifference(toReceive - toPay)}
                 </p>

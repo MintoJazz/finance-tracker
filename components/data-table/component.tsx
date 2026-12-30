@@ -196,14 +196,11 @@ export function DataTable<TData, TValue, TContext = unknown>({
                   data-state={row.getIsSelected() && "selected"}
                   onClick={(e) => {
                     if (!e.currentTarget.contains(e.target as Node)) return
-                    if (rowSelection) {
-                      if (row.getCanSelect()) row.toggleSelected()
-                      return
-                    }
-                    onRowClick?.(row)
+                    if (onRowClick) onRowClick(row)
+                    else if (row.getCanSelect()) row.toggleSelected()
                   }}
                   className={
-                    (rowSelection ? row.getCanSelect() : onRowClick)
+                    (onRowClick || row.getCanSelect())
                       ? "cursor-pointer hover:bg-muted/50"
                       : ""
                   }

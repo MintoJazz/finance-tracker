@@ -24,6 +24,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
   - **Precisa de atenção:** atrasados e vencidos sem registro;
   - **A vencer:** projetados, abertos, pendentes e parciais;
   - **Concluídos:** pagos, recebidos, dispensados e transferidos (42).
+  - no mobile, o título do grupo é a faixa de `MobileListSection`, a mesma do dia no extrato, com a quantidade ao lado e sem espaço entre os grupos; em Concluídos, o abrir e fechar fica na faixa.
 - Fatura de cartão é um ciclo só. As parcelas que caem nela não aparecem no planner, nem na linha nem na gaveta do mobile: quem quiser vê-las usa "Abrir fatura" (24). Parcelas mês a mês, pagas pela carteira, são ciclos próprios.
 - Permite, conforme o ciclo:
   - abrir a recorrência, o parcelamento ou a fatura; o pontual não tem essa ação, porque não tem página;
@@ -56,8 +57,8 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 - A pessoa escolhe ciclos e vê o efeito de liquidá-los. Nada é gravado.
 - Mostra:
   - a diferença entre o que entra e o que sai, o total a receber e o total a pagar dos escolhidos;
-  - os ciclos escolhidos: no mobile, a lista na ordem do vencimento; no desktop, só quantos são e quantos estão fora da tabela, que já os mostra marcados;
-  - só se a pessoa pedir, os saldos (44): quanto a soma das carteiras tem hoje e com quanto ficaria, quanto sobra depois de cada ciclo (só no mobile), a partir de qual o saldo fica negativo e, antes e depois, a dívida do cartão e a conta de cada cobrança (45);
+  - quantos ciclos foram escolhidos, porque a lista da tela já os mostra marcados. Os que estão fora dela, de outro período ou escondidos pelo filtro, ficam em uma linha fechada, que abre para tirá-los um a um (49);
+  - só se a pessoa pedir, os saldos (44): quanto a soma das carteiras tem hoje e com quanto ficaria, a partir de qual o saldo fica negativo e, antes e depois, a dívida do cartão e a conta de cada cobrança (45);
   - por conta e categoria, sempre: quanto os escolhidos mudam em cada cartão, pessoa e categoria (46) e os lançamentos que formam o valor, separando **lançado** de **previsto**.
 - Permite: marcar e desmarcar ciclos, um a um ou o grupo todo, e limpar.
 - Percorre: os ciclos escolhidos, que podem ser de períodos diferentes: trocar o período não desfaz a escolha.
@@ -108,15 +109,15 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 25. O período é livre ("ver as contas a pagar e receber em um periodo indeterminado"). Foi lido como qualquer intervalo com início e fim, porque uma recorrência não termina e o total sem fim seria infinito.
 26. O planner simula o impacto de uma sequência de liquidações. A diferença, o total a receber e o total a pagar aparecem sem depender de carteira; comparar com as carteiras é opcional ("e quando eu nao quiser vincular a carteiras").
 27. Os filtros saem da lateral e viram busca com pílulas que abrem opções. A lateral fica com os resumos. Ver 41.
-28. A lateral é organizada em cartões, e não em abas ("vamos manter assim").
-29. No mobile, tocar no ícone do ciclo o escolhe para a simulação. Não há botões de atalho no topo nem rodapé flutuante.
+28. ~~A lateral é organizada em cartões, e não em abas ("vamos manter assim").~~ Substituída pela 48.
+29. No mobile, tocar no ícone do ciclo o escolhe para a simulação. Não há botões de atalho no topo. ~~Nem rodapé flutuante.~~ O rodapé da simulação entrou com a 49.
 30. As ações da tela são uma lista só, e o contexto esconde as que não cabem ("umas opções somem de acordo com o contexto").
 38. O aviso de contas atrasadas de antes do período não entra agora, pelo custo de desenvolvimento (28/12/2026, antiga A8).
 39. A tabela e a lista padrão de ciclos ganham a seleção, opcional e desligada por padrão. Os perfis ficam iguais (28/12/2026: "sim", antiga A9).
 40. Ligar e desligar a recorrência no planner grava direto no `isActive` (28/12/2026, antiga A10).
 41. A busca com filtros em pílulas fica só na listagem do planner. O recurso é feito em um ciclo próprio do frontend, antes da tela (28/12/2026, antiga A11). Ver "Trabalho de frontend antes da tela".
 42. Ciclo transferido fica em Concluídos, soma nos totais só o que foi pago e não pode ser simulado (28/12/2026, no checkpoint do contrato).
-43. No desktop, a simulação não repete a lista de ciclos escolhidos: mostra a contagem, com "Limpar", e avisa dos que estão fora da tabela (28/12/2026: "sim").
+43. Vale também no mobile desde a 49. No desktop, a simulação não repete a lista de ciclos escolhidos: mostra a contagem, com "Limpar", e avisa dos que estão fora da tabela (28/12/2026: "sim").
 44. Na simulação, a diferença (quanto muda) aparece sempre, e o saldo (antes e depois) é opcional, porque quem não controla os saldos com rigor veria um número sem valor (29/12/2026: "a ideia é ter os dois, a diferença e o saldo se eu quiser"). Um interruptor só, "Mostrar saldos", desligado por padrão, vale para as carteiras e para a dívida do cartão. Amplia a 26 e a 33.
 45. O planner mostra e simula acordos com outra pessoa (29/12/2026: "pode incluir"). Dependem de regras ainda pendentes de confirmação (`DIR-DOM-030`, `DIR-DOM-031`, `DIR-DB-043`, `DIR-DB-044` e `DIR-DB-047`), e não há escrita de cobrança em produção. O detalhe abaixo é a leitura dessas regras, e não palavra do dono:
     - o ciclo diz para quem se paga ou de quem se recebe, e se o recebimento é registrado junto com o pagamento ou espera confirmação. Nunca mostra carteira ou saldo da outra pessoa;
@@ -126,8 +127,8 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
     - editar e cancelar pontual (11) não valem para cobrança.
 46. Na simulação, cada categoria e cada pessoa aparecem uma vez, e não por efeito nem por cobrança. O dono estranhou, em 29/12/2026, a categoria repetida e a dívida com o nome da cobrança no título, e depois pediu que a lista seguisse o padrão das listagens do projeto. O formato abaixo ainda não foi validado por ele:
     - a seção "Por conta e categoria" tem os grupos Cartões, Pessoas e Categorias, separados por faixas;
-    - a linha segue a lista de recorrências, no desktop, e a dos ciclos escolhidos, no mobile, mas sem imagem, que custa espaço: nome e um texto curto à esquerda, valor à direita, sem quebrar linha. O texto é "Você paga" (valor negativo), "Você recebe" (positivo), "Resultado", na categoria, ou, no cartão, que não tem sinal, "A dívida diminui" ou "A dívida aumenta" (47);
-    - ao abrir, aparecem as cobranças ou os lançamentos, com efeito, previsto ou lançado e vencimento. Com "Mostrar saldos" ligado, também o saldo de hoje e o de depois;
+    - a linha segue a lista de recorrências, no desktop, e é um pouco menor no mobile, sem imagem, que custa espaço: nome e um texto curto à esquerda, valor à direita, sem quebrar linha. O texto é "Você paga" (valor negativo), "Você recebe" (positivo), "Resultado", na categoria, ou, no cartão, que não tem sinal, "A dívida diminui" ou "A dívida aumenta" (47);
+    - ao abrir, aparecem as cobranças ou os lançamentos, com efeito, previsto ou lançado e vencimento. Com "Mostrar saldos" ligado, o saldo de hoje e o de depois também aparecem: ao abrir, no mobile, e na própria linha, no desktop (48);
     - cobranças no mesmo sentido somam; sentidos opostos com a mesma pessoa nunca se compensam;
     - o que espera a confirmação do recebimento fica fora do resultado, e a linha diz "Aguarda confirmação". Quando o recebimento é registrado (45) só aparece no detalhe do ciclo.
 47. Ligação ao backend, em 29/12/2026. O planner não lê cobranças: a simulação percorre os vínculos de baixa (`SettlementRule`, `DIR-DB-050`) e decide pelo tipo da outra conta e pelo espaço dela.
@@ -136,6 +137,15 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
     - conta a pagar ou a receber do mesmo espaço (repasse): segue para o próximo vínculo;
     - qualquer conta de outro espaço: entra em Pessoas, e o caminho para. O nome é o de quem tem o papel `OWNER` naquele espaço ou, sem dono, o do espaço;
     - a busca é no servidor, uma só para cliques seguidos (300 ms depois do último), para a tela não misturar estados.
+48. No desktop, a lateral é um painel só, com altura fixa e duas abas no lugar do título, "Resumo" e "Recorrências" (29/12/2026: "vamos fazer estilo drawer usando a label da aba de titulo e com altura fixa"). Substitui a 28 e a 36:
+    - não há botão "Simular" nem modo de simulação: as caixas de seleção ficam sempre visíveis, marcar escolhe o ciclo e clicar na linha abre o detalhe, que ocupa o painel inteiro;
+    - com ciclos escolhidos, o "Resumo" troca os totais pela simulação; marcar um ciclo volta para ele;
+    - com "Mostrar saldos", cada linha mostra o saldo de hoje, o que fica e a mudança, com as carteiras primeiro. A categoria não tem saldo e mostra só o resultado;
+    - o rodapé tem a contagem, "N fora desta lista" e "Limpar".
+49. No mobile, a simulação fica em um rodapé do lado oposto ao botão "Ações", com a contagem e a diferença, só enquanto há ciclos escolhidos (29/12/2026). Substitui a 36:
+    - tocar no rodapé abre a gaveta da simulação; os totais do período continuam no topo da tela;
+    - não há "Simular", "Sair" nem "Detalhes": tocar no ícone de um ciclo começa, e tirar o último ou "Limpar" encerra;
+    - a gaveta não repete os ciclos escolhidos: mostra a diferença, os saldos, as contas e categorias, a contagem com "Limpar" e a linha dos que estão fora da lista. Quanto sobra depois de cada ciclo deixou de aparecer.
 
 ### No protótipo ou nas regras, sem confirmação expressa
 
@@ -146,12 +156,12 @@ Foram apresentadas ao dono, que seguiu adiante sem comentar. Valem até ele dize
 22. ~~O desktop não tem janela de detalhe.~~ Substituída pela 32. No mobile, o toque abre a gaveta do ciclo.
 23. O ícone da linha é o do acordo, e não o da situação.
 24. O planner não mostra as parcelas que estão dentro da fatura (antiga A3). "Abrir fatura" leva ao perfil do cartão no período dela, que já existe e as lista entre os lançamentos. O protótipo final ainda mostra as parcelas e as "Compras à vista" no detalhe: vale este item.
-31. Todas as recorrências ficam em uma lista: na lateral do desktop, sempre aberta, com valor, interruptor e o atalho "Ver todas as recorrências"; no mobile, a mesma lista em uma gaveta (28/12/2026; o dono rejeitou caixas de marcar para ligar e desligar). Ela substitui o grupo de desativadas.
-32. No desktop, clicar na linha abre o detalhe do ciclo na lateral, no lugar dos totais. O menu da linha continua.
+31. Todas as recorrências ficam em uma lista: na lateral do desktop, em uma aba (48), com valor, interruptor e o atalho "Ver todas as recorrências"; no mobile, a mesma lista em uma gaveta (28/12/2026; o dono rejeitou caixas de marcar para ligar e desligar). Ela substitui o grupo de desativadas.
+32. No desktop, clicar na linha abre o detalhe do ciclo na lateral, no lugar das abas (48). O menu da linha continua.
 33. A comparação com as carteiras começa desligada e usa a soma de todas. Desde 29/12/2026, o mesmo interruptor mostra também a dívida do cartão (44).
 34. Os atalhos de período são este mês e próximos 30, 60 e 90 dias.
 35. A escolha dos ciclos continua ao trocar o período. Pagos e dispensados não podem ser escolhidos.
-36. No desktop, "Simular" fica no cartão dos totais e as caixas de seleção só aparecem durante a simulação. No mobile, "Simular" e "Recorrências na projeção" ficam na gaveta "Ações".
+36. ~~No desktop, "Simular" fica no cartão dos totais e as caixas de seleção só aparecem durante a simulação. No mobile, "Simular" e "Recorrências na projeção" ficam na gaveta "Ações".~~ Substituída pela 48, no desktop, e pela 49, no mobile. "Recorrências na projeção" continua na gaveta "Ações".
 37. No mobile, a busca fica dentro da gaveta de filtros.
 
 ## Em aberto

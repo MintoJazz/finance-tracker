@@ -1,76 +1,59 @@
 "use client";
 
 import { useState } from "react";
-import { Calculator } from "lucide-react";
-import { resolveActions } from "@/components/actions/resolve";
-import { ProfileCard } from "@/components/profile-card";
-import { Button } from "@/components/ui/button";
+import type { CycleSelection } from "@/domain/cycles/ui/types/cycle-selection";
 import { CycleGroupsDesktop } from "@/features/agreements-planner/blocks/cycle-groups/desktop";
-import { RecurrencesDesktop } from "@/features/agreements-planner/blocks/recurrences/desktop";
-import { SimulationDesktop } from "@/features/agreements-planner/blocks/simulation/desktop";
-import { PLANNER_CYCLE_COMMANDS } from "@/features/agreements-planner/commands/cycle";
-import { CycleDetails } from "@/features/agreements-planner/components/cycle-details";
-import { SectionError } from "@/features/agreements-planner/components/section-error";
-import { Totals } from "@/features/agreements-planner/components/totals";
+import { PlannerPanelDesktop } from "@/features/agreements-planner/blocks/panel/desktop";
+import type { PanelTab } from "@/features/agreements-planner/blocks/panel/types";
 import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-simulation.schema";
-import { TOTALS_ERROR, type BoardProps } from "./types";
+import type { BoardProps } from "./types";
 
-/** Lista e lateral: a lateral mostra os totais, o ciclo clicado ou a simulação. */
+/** Lista e painel lateral: marcar ciclos os simula no painel, e clicar em um abre o detalhe dele lá. */
 export function PlannerBoardDesktop({ board, children }: BoardProps) {
-    const { cycles, totals, recurrences, simulation, commandContext } = board;
+    const { cycles, simulation, commandContext } = board;
+    const [tab, setTab] = useState<PanelTab>("summary");
     const [openKey, setOpenKey] = useState<string | null>(null);
     // Pela chave, o detalhe acompanha os dados novos e fecha quando o ciclo sai da lista.
     const openItem = openKey ? cycles.items.find((item) => plannerCycleKey(item) === openKey) : undefined;
 
     const listedKeys = new Set(cycles.items.map(plannerCycleKey));
 
-    const onSimulate = () => {
-        setOpenKey(null);
-        simulation.onStart();
+    const selection: CycleSelection = {
+        ...simulation.selection,
+        onChange: (items, selected) => {
+            if (selected) {
+                setTab("summary");
+                setOpenKey(null);
+            }
+            simulation.selection.onChange(items, selected);
+        },
     };
 
     return (
-        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_290px] xl:grid-cols-[minmax(0,1fr)_310px]">
+        <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
             <main className="flex w-full min-w-0 flex-col gap-3.5">
                 {children}
                 <CycleGroupsDesktop
                     cycles={cycles}
-                    selection={simulation.selection}
+                    selection={selection}
                     commandContext={commandContext}
                     onSelectItem={(item) => setOpenKey(plannerCycleKey(item))}
                 />
             </main>
 
-            <aside className="flex w-full min-w-0 flex-col gap-5 max-lg:order-first lg:sticky lg:top-6">
-                <ProfileCard className="shrink-0">
-                    {simulation.isActive ? (
-                        <SimulationDesktop
-                            simulation={simulation}
-                            isListed={(cycle) => listedKeys.has(plannerCycleKey(cycle))}
-                        />
-                    ) : openItem ? (
-                        <CycleDetails
-                            item={openItem}
-                            actions={resolveActions(PLANNER_CYCLE_COMMANDS, { ...commandContext, item: openItem })}
-                            onBack={() => setOpenKey(null)}
-                        />
-                    ) : (
-                        <section aria-label="Totais do período" className="flex flex-col gap-4 p-4">
-                            {totals.data ? (
-                                <Totals totals={totals.data} />
-                            ) : (
-                                <SectionError message={TOTALS_ERROR} onRetry={totals.onRetry} />
-                            )}
-                            <Button type="button" variant="outline" onClick={onSimulate} className="w-full">
-                                <Calculator className="size-4" />
-                                Simular
-                            </Button>
-                        </section>
-                    )}
-                </ProfileCard>
-                <div className="shrink-0">
-                    <RecurrencesDesktop recurrences={recurrences} />
-                </div>
+            {/* A altura desconta o cabeçalho da página (4rem) e os espaços acima e abaixo do painel. */}
+            <aside
+                aria-label="Resumo e recorrências"
+                className="h-80 w-full min-w-0 max-lg:order-first lg:sticky lg:top-6 lg:h-[calc(100svh-6rem)] lg:min-h-64"
+            >
+                <PlannerPanelDesktop
+                    board={board}
+                    tab={tab}
+                    onTabChange={setTab}
+                    openItem={openItem}
+                    onCloseItem={() => setOpenKey(null)}
+                    isListed={(cycle) => listedKeys.has(plannerCycleKey(cycle))}
+                />
             </aside>
         </div>
     );

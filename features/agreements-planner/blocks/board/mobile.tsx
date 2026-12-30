@@ -27,18 +27,17 @@ const withClaim = (item: PlannerCycle): CycleListItem =>
           }
         : item;
 
-/** Resumo ou simulação, filtros e lista. O ciclo e as recorrências abrem em gavetas. */
+/** Resumo, filtros, lista e o rodapé da simulação. O ciclo, a simulação e as recorrências abrem em gavetas. */
 export function PlannerBoardMobile({ board, children }: BoardProps) {
     const { cycles, totals, recurrences, simulation, commandContext } = board;
     const [activeCycle, setActiveCycle] = useState<CycleListItem | null>(null);
     const activeKey = activeCycle && plannerCycleKey(activeCycle);
     const activeItem = cycles.items.find((item) => plannerCycleKey(item) === activeKey);
+    const listedKeys = new Set(cycles.items.map(plannerCycleKey));
     const [isRecurrencesOpen, setIsRecurrencesOpen] = useState(false);
 
     useGlobalActions(PLANNER_COMMANDS, {
         context: {
-            isSimulating: simulation.isActive,
-            onSimulate: simulation.onStart,
             onOpenRecurrences: () => setIsRecurrencesOpen(true),
         },
     });
@@ -46,22 +45,23 @@ export function PlannerBoardMobile({ board, children }: BoardProps) {
     return (
         <>
             <div className="border-b border-border">
-                {simulation.isActive ? (
-                    <SimulationMobile simulation={simulation} />
-                ) : (
-                    <section aria-label="Totais do período" className="p-4">
-                        {totals.data ? (
-                            <Totals totals={totals.data} compact />
-                        ) : (
-                            <SectionError message={TOTALS_ERROR} onRetry={totals.onRetry} />
-                        )}
-                    </section>
-                )}
+                <section aria-label="Totais do período" className="p-4">
+                    {totals.data ? (
+                        <Totals totals={totals.data} compact />
+                    ) : (
+                        <SectionError message={TOTALS_ERROR} onRetry={totals.onRetry} />
+                    )}
+                </section>
             </div>
 
             {children}
 
             <CycleGroupsMobile cycles={cycles} selection={simulation.selection} onSelectItem={setActiveCycle} />
+
+            <SimulationMobile
+                simulation={simulation}
+                isListed={(cycle) => listedKeys.has(plannerCycleKey(cycle))}
+            />
 
             <CycleItemActionsDrawer
                 item={activeItem ? withClaim(activeItem) : activeCycle}

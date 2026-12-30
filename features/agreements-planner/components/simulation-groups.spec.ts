@@ -5,7 +5,7 @@ import type {
     PlannerSimulationCategory,
     PlannerSimulationStep,
 } from "@/features/agreements-planner/types";
-import { groupSimulation } from "./simulation-groups";
+import { groupSimulation, walletEntries } from "./simulation-groups";
 
 const option = (id: number, name: string) => ({ id, name, icon: null, color: null });
 const RAFAEL = option(1, "Rafael");
@@ -121,6 +121,23 @@ describe("groupSimulation", () => {
         expect(accounts).toMatchObject([
             { type: "PAYABLE", before: -1_000 },
             { type: "RECEIVABLE", before: 1_000 },
+        ]);
+    });
+});
+
+describe("walletEntries", () => {
+    it("mostra quanto cada ciclo muda na soma das carteiras, sem o que é pago no cartão", () => {
+        const steps = [
+            { ...step(1, 30_000), walletsAfter: 70_000 },
+            { ...step(2, 5_000), walletsAfter: 70_000 },
+            { ...step(3, 20_000, { direction: "CREDIT" }), walletsAfter: 90_000 },
+        ];
+
+        const entries = walletEntries({ wallets: { before: 100_000, change: -10_000, after: 90_000 }, steps });
+
+        expect(entries.map((entry) => [entry.step.cycle.title, entry.change])).toEqual([
+            ["Acordo 1", -30_000],
+            ["Acordo 3", 20_000],
         ]);
     });
 });
