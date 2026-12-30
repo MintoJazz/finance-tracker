@@ -47,7 +47,9 @@ const messages = {
     errorTitle: "Erro ao registrar operação",
 };
 
-function useRecordOperation({ seed, options: loadedOptions, loadError, extensions }: RecordOperationInput, viewport: "desktop" | "mobile"): RecordOperationProps {
+function useRecordOperation({ extensions, ...input }: RecordOperationInput, viewport: "desktop" | "mobile"): RecordOperationProps {
+    // Vale o que abriu o modal: gravar relê a rota, e o ciclo recém-pago viraria um erro com o modal ainda fechando.
+    const [{ seed, options: loadedOptions, loadError }] = useState(input);
     const options = loadedOptions ?? NO_OPTIONS;
     const modal = useRouteFormModal<PartialOperationDraft>({ persist: executeOperationAction, messages });
 

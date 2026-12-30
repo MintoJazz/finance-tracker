@@ -47,4 +47,11 @@ describe("parseOperationSeed com intenção", () => {
         const closed: IntentRule = { key: rule.key, slice: rule.slice };
         expect(read(JSON.stringify({ key: "QUALQUER", slice: { alvo: 3 } }), [closed])).toEqual({ nature: "PAY" });
     });
+
+    it("o ciclo a pagar chega inteiro pela regra registrada, e nada além dele", () => {
+        const cycle = { type: "RECURRENCE", id: 40, from: "2026-12-01" };
+        const query = (slice: object) => ({ intent: JSON.stringify({ key: "PAY_CYCLE", slice }) });
+        expect(parseOperationSeed(query({ cycle, remaining: 1 }))).toEqual({ intent: { key: "PAY_CYCLE", slice: { cycle } } });
+        expect(parseOperationSeed(query({ cycle: { ...cycle, type: "OUTRO" } }))).toEqual({});
+    });
 });

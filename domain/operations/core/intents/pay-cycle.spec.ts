@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { compileOperation } from "../compiler";
+import type { DraftShape } from "./intent.types";
+import { payCycleRule } from "./pay-cycle";
+
+const cycle = { type: "RECURRENCE" as const, id: 40, from: "2026-12-01" };
+const draft: DraftShape = {
+    nature: "PAY",
+    base: { accountId: 3, accountKind: "WALLET", amount: 2190, dueDate: "2026-12-30", description: "" },
+    intents: { PAY_CYCLE: { cycle, remaining: 0 } },
+};
+
+describe("payCycleRule", () => {
+    it("o plano tem só a baixa do ciclo, com o valor, a data e a conta da base", () => {
+        const plan = compileOperation(draft, [payCycleRule]);
+        expect(plan.nodes).toEqual([
+            {
+                id: "payCycle.payment",
+                action: "PAY_CYCLE",
+                input: { cycle, remaining: 0, amount: 2190, paidOn: "2026-12-30", accountKind: "WALLET" },
+                refs: { account: { kind: "existing", id: 3 } },
+            },
+        ]);
+        expect(plan.pointers.mainEntry).toEqual({ kind: "node", nodeId: "payCycle.payment" });
+    });
+
+    it.each([
+        ["RECURRENCE", true],
+        ["ONE_TIME", true],
+        ["INSTALLMENT", false],
+        ["CARD_INVOICE", false],
+    ] as const)("%s aceita cartão: %s; a carteira serve sempre", (type, accepts) => {
+        const slice = { cycle: { ...cycle, type }, remaining: 0 };
+        expect(payCycleRule.acceptsAccount?.("CREDIT", slice)).toBe(accepts);
+        expect(payCycleRule.acceptsAccount?.("WALLET", slice)).toBe(true);
+    });
+
+    it("o endereço traz só o ciclo; a operação exige também o restante lido ao abrir", () => {
+        expect(payCycleRule.seed?.safeParse({ cycle }).success).toBe(true);
+        expect(payCycleRule.seed?.safeParse({ cycle: { ...cycle, from: "ontem" } }).success).toBe(false);
+        expect(payCycleRule.slice.safeParse({ cycle }).success).toBe(false);
+    });
+});

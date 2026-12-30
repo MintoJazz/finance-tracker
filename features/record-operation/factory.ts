@@ -5,6 +5,7 @@ import { bindCyclePeriodFetcher } from "@/domain/cycles/infra/instances";
 import { bindMovementRepository } from "@/domain/movements/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
 import { bindWalletRepository, walletQueries } from "@/domain/wallets/infra/instances";
+import { bindSettleCycle } from "@/features/pay-cycle/factory";
 import { civilToLocalMidnight } from "@/lib/civil-date";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
 import { makeExecuteOperation } from "./use-cases/execute-operation.use-case";
@@ -28,6 +29,7 @@ export const executeOperation = makeExecuteOperation({
             findCard: bindCardRepository(client).findByIdAndContextId,
             resolveSubcategoryId: bindCategoryRepository(client).resolveSubcategoryId,
             createEntry: bindMovementRepository(client).createEntry,
+            settleCycle: bindSettleCycle(client),
             findCyclePeriod: async (_contextId, cardId, date) => {
                 const lookup = await bindCyclePeriodFetcher(client).lookup([cardId]);
                 return lookup({ balanceId: cardId, date: civilToLocalMidnight(date) });

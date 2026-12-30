@@ -14,6 +14,7 @@ function ports(overrides: Partial<NodePorts> = {}): NodePorts {
         resolveSubcategoryId: vi.fn(async () => 77),
         createEntry: vi.fn(async () => ({ id: 500 })),
         findCyclePeriod: vi.fn(async () => ({ from: "2026-02-21", to: "2026-03-20" })),
+        settleCycle: vi.fn(async () => ({ id: 900 })),
         ...overrides,
     };
 }
@@ -78,6 +79,23 @@ describe("CREATE_DIRECT_ENTRY", () => {
     it("fatura que o cartão não tem: recusa, em português, e não grava", async () => {
         const p = ports({ findCyclePeriod: vi.fn(async () => null) });
         await expect(run(p, entryNode({ accountKind: "CREDIT", competenceDate: "1999-01-07", competenceCycleOfAccount: true }))).rejects.toThrow("Fatura não encontrada");
+        expect(p.createEntry).not.toHaveBeenCalled();
+    });
+});
+
+describe("PAY_CYCLE", () => {
+    const cycle = { type: "RECURRENCE", id: 40, from: "2026-12-01" };
+    const node: PlanNode = {
+        id: "payCycle.payment",
+        action: "PAY_CYCLE",
+        input: { cycle, remaining: 0, amount: 2190, paidOn: "2026-12-30", accountKind: "CREDIT" },
+        refs: {},
+    };
+
+    it("entrega o pagamento a pay-cycle, sem gravar nada por conta própria", async () => {
+        const p = ports();
+        expect(await makeNodeHandlers(p).PAY_CYCLE({ node, contextId: 1, ref: () => 20 })).toEqual({ id: 900 });
+        expect(p.settleCycle).toHaveBeenCalledWith(1, { cycle, remaining: 0, amount: 2190, paidOn: "2026-12-30", payer: { kind: "CREDIT", id: 20 } });
         expect(p.createEntry).not.toHaveBeenCalled();
     });
 });

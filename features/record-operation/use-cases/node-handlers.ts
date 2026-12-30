@@ -1,15 +1,24 @@
 import { assertCardAcceptsEntry } from "@/domain/cards/core/card-entry-rule";
 import type { CardEntity } from "@/domain/cards/models/card.schema";
 import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
+import { CycleRefSchema, type CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import { buildDirectEntry } from "@/domain/movements/core/build-direct-entry";
 import { DirectEntryNatureSchema, type DirectEntryRecord } from "@/domain/movements/models/direct-entry.schema";
 import type { NodeHandlers } from "@/domain/operations/core/execute-plan";
-import { AccountKindSchema } from "@/domain/operations/models/operation-draft.schema";
+import { AccountKindSchema, type AccountKind } from "@/domain/operations/models/operation-draft.schema";
 import { assertWalletAcceptsEntry } from "@/domain/wallets/core/wallet-entry-rule";
 import type { WalletEntity } from "@/domain/wallets/models/wallet.schema";
 import { DomainError } from "@/lib/domain-error";
 import { CivilDateSchema } from "@/lib/schemas/civil-date.schema";
 import { z } from "zod";
+
+type CyclePaymentRequest = {
+    cycle: CycleRef;
+    remaining: number;
+    amount: number;
+    paidOn: string;
+    payer: { kind: AccountKind; id: number };
+};
 
 /** As portas dos donos que os handlers usam, já ligadas à transação da operação. */
 export type NodePorts = {
@@ -19,6 +28,8 @@ export type NodePorts = {
     createEntry: (contextId: number, entry: DirectEntryRecord) => Promise<{ id: number }>;
     /** O ciclo do cartão que contém a data (`cycles`); `null` quando o cartão não tem ciclo nela. */
     findCyclePeriod: (contextId: number, cardId: number, date: string) => Promise<{ from: string; to: string } | null>;
+    /** Grava o pagamento de um ciclo (`pay-cycle`), com a trava e as conferências dele. */
+    settleCycle: (contextId: number, payment: CyclePaymentRequest) => Promise<{ id: number }>;
 };
 
 const EntryInputSchema = z.object({
@@ -29,6 +40,14 @@ const EntryInputSchema = z.object({
     dueDate: CivilDateSchema,
     competenceDate: CivilDateSchema.nullable(),
     competenceCycleOfAccount: z.boolean(),
+});
+
+const PayCycleInputSchema = z.object({
+    cycle: CycleRefSchema,
+    remaining: z.number(),
+    amount: z.number(),
+    paidOn: CivilDateSchema,
+    accountKind: AccountKindSchema,
 });
 
 /**
@@ -69,6 +88,11 @@ export function makeNodeHandlers(ports: NodePorts): NodeHandlers {
                     competenceDate,
                 }),
             );
+        },
+
+        PAY_CYCLE: ({ node, contextId, ref }) => {
+            const { accountKind, ...payment } = PayCycleInputSchema.parse(node.input);
+            return ports.settleCycle(contextId, { ...payment, payer: { kind: accountKind, id: ref("account") } });
         },
     };
 }

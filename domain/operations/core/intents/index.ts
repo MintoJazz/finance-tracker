@@ -1,9 +1,10 @@
 import type { z } from "zod";
 import { chooseCardInvoiceRule } from "./choose-card-invoice";
 import type { IntentRule } from "./intent.types";
+import { payCycleRule } from "./pay-cycle";
 
 /** O registro das intenções: uma intenção nova é uma linha aqui. Os tipos nascem daqui. */
-export const INTENT_RULES = [chooseCardInvoiceRule] as const;
+export const INTENT_RULES = [chooseCardInvoiceRule, payCycleRule] as const;
 
 export type IntentKey = (typeof INTENT_RULES)[number]["key"];
 

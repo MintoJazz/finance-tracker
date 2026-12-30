@@ -20,6 +20,7 @@ function handlers(overrides: Partial<NodeHandlers> = {}): NodeHandlers {
     return {
         RESOLVE_CLASSIFICATION: vi.fn(async () => ({ id: 77 })),
         CREATE_DIRECT_ENTRY: vi.fn(async ({ ref }) => ({ id: ref("account") * 1000 + ref("counterpart") })),
+        PAY_CYCLE: vi.fn(async () => ({ id: 900 })),
         ...overrides,
     };
 }

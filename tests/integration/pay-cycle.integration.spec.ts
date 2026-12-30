@@ -36,9 +36,11 @@ class Rollback extends Error {}
 const TODAY = "2026-12-30";
 
 let factory: typeof import("@/features/pay-cycle/factory");
+let executeOperation: typeof import("@/features/record-operation/factory").executeOperation;
 let partyId: number;
 beforeAll(async () => {
     factory = await import("@/features/pay-cycle/factory");
+    ({ executeOperation } = await import("@/features/record-operation/factory"));
     partyId = (await prisma.contextMember.findFirstOrThrow({ where: { party: { auth: { email: USERS.owner.email } } } })).partyId;
 });
 beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${TODAY}T15:00:00`) }));
@@ -99,6 +101,21 @@ async function setup(tx: Prisma.TransactionClient) {
     const settle = (cycle: CycleRef, patch: Partial<Omit<SettleCycleInput, "cycle">> = {}) =>
         factory.bindSettleCycle(tx)(contextId, { cycle, remaining: 0, amount: 2190, paidOn: TODAY, payer: { kind: "WALLET", id: wallet }, ...patch });
     const undo = (ref: CycleRef) => factory.undoCyclePayment({ contextId, partyId }, ref);
+    /** O caminho da tela: o ciclo lido ao abrir vira o rascunho, e a operação grava. */
+    const open = (ref: CycleRef) => factory.getCycleToPay({ contextId, partyId }, ref);
+    const operate = async (ref: CycleRef, base: Record<string, unknown> = {}) => {
+        const opened = await open(ref);
+        if (!opened.success) throw new Error(opened.error);
+        const { nature, suggestedAmount, remaining } = opened.data;
+        return executeOperation(
+            { contextId, partyId },
+            {
+                nature,
+                base: { accountId: wallet, accountKind: "WALLET", amount: suggestedAmount, dueDate: TODAY, description: "", ...base },
+                intents: { PAY_CYCLE: { cycle: ref, remaining } },
+            },
+        );
+    };
     const read = async (ref: CycleRef) => (await load(contextId, ref, new Date())).cycle;
     /** Lançamentos que valem da conta: tipo, caixa, competência e movimentos. */
     const ledger = async (balanceId: number) =>
@@ -115,7 +132,7 @@ async function setup(tx: Prisma.TransactionClient) {
     const purchase = (dueDate: string, amount: number) =>
         bindMovementRepository(tx).createEntry(contextId, buildDirectEntry({ nature: "PAY", accountId: card, counterpartId: category, amount, description: "Mercado", dueDate }));
     const overdue = () => new OverdueBalancePrismaQueries(tx).findOverdueBalanceIds(contextId, TODAY);
-    return { tx, ...ids, refs, settle, undo, read, ledger, purchase, overdue };
+    return { tx, ...ids, refs, settle, open, operate, undo, read, ledger, purchase, overdue };
 }
 type World = Awaited<ReturnType<typeof setup>>;
 
@@ -295,5 +312,61 @@ describe("desfazer o pagamento", () => {
         await tx.contextMember.updateMany({ where: { contextId }, data: { role: "MEMBER" } });
         expect(await undo(refs.recurrence)).toMatchObject({ success: false, error: expect.stringMatching(/Sem permissão/) });
         expect(await ledger(recurrence)).toHaveLength(2);
+    }));
+});
+
+describe("pagar pela operação", () => {
+    it("do rascunho ao razão: grava a conta e o pagamento, sem lançamento comum nem categoria nova", inWorld(async ({ tx, contextId, operate, ledger, read, refs, recurrence, wallet, category }) => {
+        const result = await operate(refs.recurrence);
+        expect(result).toMatchObject({ success: true, data: { mainEntryId: expect.any(Number), counterpartId: null } });
+        expect(await ledger(recurrence)).toEqual([
+            ["ACCRUAL", "2026-12-10", "2026-12-10", [recurrence, -2190], [category, 2190]],
+            ["SETTLEMENT", "2026-12-30", "2026-12-10", [wallet, -2190], [recurrence, 2190]],
+        ]);
+        expect(await tx.entry.count({ where: { type: "DIRECT", movements: { some: { balance: { contextId } } } } })).toBe(0);
+        expect(await read(refs.recurrence)).toMatchObject({ hasEntries: true, remaining: 0 });
+    }));
+
+    it("no cartão, a receber e parcial: cada um chega ao razão como em pay-cycle", inWorld(async ({ operate, read, ledger, refs, card, income, recurrence }) => {
+        expect(await operate(refs.recurrence, { accountId: card, accountKind: "CREDIT" })).toMatchObject({ success: true });
+        expect((await ledger(recurrence)).map(([type]) => type)).toEqual(["ACCRUAL", "TRANSFER"]);
+        expect(await operate(refs.income)).toMatchObject({ success: true });
+        expect((await ledger(income)).map(([type]) => type)).toEqual(["ACCRUAL", "SETTLEMENT"]);
+        expect(await operate(refs.installment, { amount: 5000 })).toMatchObject({ success: true });
+        expect(await read(refs.installment)).toMatchObject({ remaining: 7000 });
+    }));
+
+    it("abrir: sugere valor e cartão, e diz por que não dá para pagar", inWorld(async ({ tx, contextId, open, operate, refs, recurrence, card, installment }) => {
+        expect(await open(refs.recurrence)).toMatchObject({ success: true, data: { nature: "PAY", description: "Streaming", remaining: 0, suggestedAmount: 2190, cardId: null } });
+        expect(await open(refs.income)).toMatchObject({ data: { nature: "RECEIVE" } });
+        expect(await open(refs.installment)).toMatchObject({ data: { remaining: 12000, suggestedAmount: 12000 } });
+
+        await tx.settlementRule.create({ data: { agreementId: recurrence, destinationBalanceId: card, mode: "MANUAL", effectiveFrom: new Date("2026-01-01") } });
+        expect(await open(refs.recurrence)).toMatchObject({ data: { cardId: card } });
+
+        await operate(refs.recurrence);
+        expect(await open(refs.recurrence)).toMatchObject({ success: false, error: expect.stringMatching(/já foi pago/) });
+        expect(await open({ ...refs.recurrence, id: installment })).toMatchObject({ success: false, error: expect.stringMatching(/não existe mais/) });
+        await tx.contextMember.updateMany({ where: { contextId }, data: { role: "MEMBER" } });
+        expect(await open(refs.income)).toMatchObject({ success: false, error: expect.stringMatching(/Sem permissão/) });
+    }));
+
+    it("rascunho adulterado: cartão numa parcela, restante velho e valor acima são recusados", inWorld(async ({ operate, settle, ledger, refs, installment, card, contextId, wallet }) => {
+        const before = await ledger(installment);
+        expect(await operate(refs.installment, { accountId: card, accountKind: "CREDIT" })).toMatchObject({ success: false, error: expect.stringMatching(/não serve para esta operação/) });
+        expect(await operate(refs.installment, { accountId: card, accountKind: "WALLET" })).toMatchObject({ success: false });
+        expect(await operate(refs.installment, { amount: 12001 })).toMatchObject({ success: false, error: expect.stringMatching(/maior/) });
+        expect(await ledger(installment)).toEqual(before);
+
+        await settle(refs.installment, { remaining: 12000, amount: 5000 });
+        const stale = await executeOperation(
+            { contextId, partyId },
+            {
+                nature: "PAY",
+                base: { accountId: wallet, accountKind: "WALLET", amount: 5000, dueDate: TODAY, description: "" },
+                intents: { PAY_CYCLE: { cycle: refs.installment, remaining: 12000 } },
+            },
+        );
+        expect(stale).toMatchObject({ success: false, error: expect.stringMatching(/mudou enquanto/) });
     }));
 });
