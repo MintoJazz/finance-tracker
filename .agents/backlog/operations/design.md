@@ -119,6 +119,12 @@ interface StepProps {
 }
 ```
 
+Uma extensão também pode tomar passos inteiros da base. `PAY_CYCLE` faz isso: tira a etapa inicial e a de valor com `removeSteps` e traz a própria (`payment`). O fluxo fica "meio de pagamento → valores e data → revisão" no computador e quatro passos no celular, um para o valor e um para a data. Três campos opcionais servem a esse caso:
+
+- `editAt`: para onde vai o lápis da revisão em cada linha da base que o passo novo passou a editar. Aponta a tela do celular (`payment.amount`); no computador, o assistente cai no passo que a contém.
+- `requireValid` (na tela): "Continuar" fica desligado enquanto o schema da tela recusa.
+- `keepFieldFocus` (na tela): o `autoFocus` do campo vale ao trocar de passo; sem ele, o foco vai para a seção.
+
 ## O caminho de uma operação
 
 1. Qualquer tela usa `operationHref(seed)` e abre a rota `@modal/(.)operations/new`.
