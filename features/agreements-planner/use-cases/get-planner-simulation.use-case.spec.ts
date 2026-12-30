@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { CardSummary } from "@/domain/cards/models/card.schema";
 import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { makeGetPlannerSimulation } from "./get-planner-simulation.use-case";
 import type { LoadedPlannerCycle } from "./load-planner-cycles";
@@ -9,11 +10,16 @@ const BRUNO = option(2, "Bruno");
 const NUBANK = option(20, "Nubank");
 const wallet = (id: number, amount: number): WalletSummary => ({ ...option(id, "Conta"), amount, lastActivityAt: null, isArchived: false });
 
-async function simulate(cycles: LoadedPlannerCycle[], balances: Record<number, number> = {}) {
+const card = (target: typeof NUBANK, limit: number): CardSummary => ({
+    ...target, limit, usedLimit: 0, availableLimit: limit, closingDay: 1, dueDay: 10, lastActivityAt: null, isArchived: false,
+});
+
+async function simulate(cycles: LoadedPlannerCycle[], balances: Record<number, number> = {}, cards: CardSummary[] = []) {
     const run = makeGetPlannerSimulation({
         findSpaceAccess: async () => ({ canViewBalances: true }),
         loadPlannerCycles: async () => cycles,
         listActiveWallets: async () => [wallet(1, 1500), wallet(2, -500)],
+        listActiveCards: async () => cards,
         sumByBalance: async (ids) => new Map(ids.map((id) => [id, balances[id] ?? 0])),
     });
     const result = await run(session, { cycles: [] });
@@ -52,12 +58,49 @@ describe("makeGetPlannerSimulation", () => {
         expect(sim.toPay).toBe(400);
         expect(sim.balances).toEqual([
             {
-                type: "CREDIT", target: NUBANK, party: null, before: -900, change: 200, after: -700,
+                type: "CREDIT", target: NUBANK, party: null, limit: null, before: -900, change: 200, after: -700,
                 cycles: [{ type: "CARD_INVOICE", id: 20, from: "2026-12-01" }, { type: "ONE_TIME", id: 1, from: "2026-12-01" }],
             },
         ]);
         // As compras da fatura já contaram nas categorias; o acordo, não.
         expect(sim.categories).toMatchObject([{ effect: "EXPENSE", timing: "NOW", amount: 100 }]);
+    });
+
+    describe("limite do cartão", () => {
+        const invoice = (amount: number) =>
+            loadedCycle(20, amount, { agreement: { type: "CARD_INVOICE", target: NUBANK } }, { category: null });
+        const purchase = (amount: number) => loadedCycle(1, amount, {}, { card: NUBANK });
+        const limitOf = async (cycles: LoadedPlannerCycle[], balance: number, limit = 1000) =>
+            (await simulate(cycles, { 20: balance }, [card(NUBANK, limit)])).balances[0].limit;
+
+        it("a fatura libera", async () => {
+            expect(await limitOf([invoice(300)], -900)).toEqual({
+                before: { available: 100, exceeded: 0 }, change: 300, after: { available: 400, exceeded: 0 },
+            });
+        });
+
+        it("a compra usa", async () => {
+            expect(await limitOf([purchase(50)], -900)).toMatchObject({ change: -50, after: { available: 50 } });
+        });
+
+        it("os dois juntos somam", async () => {
+            expect(await limitOf([invoice(300), purchase(50)], -900)).toMatchObject({ change: 250, after: { available: 350 } });
+        });
+
+        it("acima do limite, o disponível fica em zero e o excesso aparece", async () => {
+            expect(await limitOf([purchase(150)], -900)).toEqual({
+                before: { available: 100, exceeded: 0 }, change: -150, after: { available: 0, exceeded: 50 },
+            });
+        });
+
+        it("pagar mais que a dívida não aumenta o limite", async () => {
+            expect(await limitOf([invoice(300)], -200)).toMatchObject({ change: 200, after: { available: 1000 } });
+        });
+
+        it("sem limite cadastrado ou com o cartão arquivado, não há limite", async () => {
+            expect(await limitOf([invoice(300)], -900, 0)).toBeNull();
+            expect((await simulate([invoice(300)], { 20: -900 })).balances[0].limit).toBeNull();
+        });
     });
 
     it("com outra pessoa: a pagar espera a confirmação, e a receber alivia a categoria", async () => {
@@ -101,7 +144,8 @@ describe("makeGetPlannerSimulation", () => {
         vi.spyOn(console, "warn").mockImplementation(() => {});
         const loadPlannerCycles = vi.fn();
         const run = makeGetPlannerSimulation({
-            findSpaceAccess: async () => null, loadPlannerCycles, listActiveWallets: vi.fn(), sumByBalance: vi.fn(),
+            findSpaceAccess: async () => null, loadPlannerCycles,
+            listActiveWallets: vi.fn(), listActiveCards: vi.fn(), sumByBalance: vi.fn(),
         });
         expect((await run(session, { cycles: [] })).success).toBe(false);
         expect(loadPlannerCycles).not.toHaveBeenCalled();

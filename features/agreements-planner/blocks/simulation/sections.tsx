@@ -6,8 +6,8 @@ import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schem
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { SimulationAccounts } from "@/features/agreements-planner/components/simulation-accounts";
 import { SimulationSkeleton } from "@/features/agreements-planner/components/simulation-skeleton";
-import { SimulationUnlisted } from "@/features/agreements-planner/components/simulation-unlisted";
-import { SimulationWallets } from "@/features/agreements-planner/components/simulation-wallets";
+import { SimulationUnlistedStacked } from "@/features/agreements-planner/components/simulation-unlisted";
+import { BalancesSwitch } from "@/features/agreements-planner/components/simulation-wallets";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { countSelected, formatSelectedCount, type SimulationSlice } from "./types";
@@ -34,7 +34,7 @@ export function SimulationSections({
     onRemove,
     onClear,
 }: Props) {
-    const { data, error, isLoading, onRetry } = simulation;
+    const { data, error, isLoading, selection, onRetry } = simulation;
 
     // Fora do conteúdo calculado, para "Limpar" continuar ao alcance no carregamento e no erro.
     const selected = (
@@ -55,7 +55,7 @@ export function SimulationSections({
         );
     }
 
-    const { steps, balances, categories, toPay, toReceive } = data;
+    const { steps, toPay, toReceive } = data;
     const unlisted = steps.filter(({ cycle }) => !isListed(cycle));
 
     return (
@@ -68,27 +68,13 @@ export function SimulationSections({
                     tone="success"
                     restTone={toPay > 0 ? "danger" : undefined}
                 />
-            </EntityDrawer.Summary>
-            <EntityDrawer.Section label="Saldos">
-                <SimulationWallets simulation={data} showBalances={showBalances} onShowBalancesChange={onShowBalancesChange} />
-            </EntityDrawer.Section>
-            {balances.length + categories.length > 0 && (
-                <EntityDrawer.Section label="Por conta e categoria">
-                    <SimulationAccounts
-                        layout="drawer"
-                        balances={balances}
-                        categories={categories}
-                        steps={steps}
-                        showBalances={showBalances}
-                    />
-                </EntityDrawer.Section>
-            )}
-            {selected}
-            {unlisted.length > 0 && (
-                <div className="overflow-hidden rounded-lg border border-border">
-                    <SimulationUnlisted steps={unlisted} onRemove={onRemove} />
+                <div className="border-t border-border">
+                    <BalancesSwitch showBalances={showBalances} onShowBalancesChange={onShowBalancesChange} />
                 </div>
-            )}
+            </EntityDrawer.Summary>
+            <SimulationAccounts simulation={data} showBalances={showBalances} layout="drawer" />
+            {selected}
+            <SimulationUnlistedStacked steps={unlisted} isSelected={selection.isSelected} onRemove={onRemove} />
         </div>
     );
 }

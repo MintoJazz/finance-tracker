@@ -37,10 +37,10 @@ function step(id: number, amount: number, extra: Partial<PlannerCycle> = {}): Pl
 }
 
 const payable = (id: number, party: typeof RAFAEL, amount: number): PlannerSimulationAccountBalance => ({
-    type: "PAYABLE", target: option(id, `Acordo ${id}`), party, before: -amount, change: amount, after: 0, cycles: [ref(id)],
+    type: "PAYABLE", target: option(id, `Acordo ${id}`), party, limit: null, before: -amount, change: amount, after: 0, cycles: [ref(id)],
 });
 const receivable = (id: number, party: typeof RAFAEL, amount: number): PlannerSimulationAccountBalance => ({
-    type: "RECEIVABLE", target: option(id, `Acordo ${id}`), party, before: amount, change: -amount, after: 0, cycles: [ref(id)],
+    type: "RECEIVABLE", target: option(id, `Acordo ${id}`), party, limit: null, before: amount, change: -amount, after: 0, cycles: [ref(id)],
 });
 const inEvents = (
     id: number,
@@ -103,7 +103,7 @@ describe("groupSimulation", () => {
         const card = option(20, "Nubank");
         const { accounts } = groupSimulation({
             balances: [{
-                type: "CREDIT", target: card, party: null, before: -5_000, change: 2_000, after: -3_000,
+                type: "CREDIT", target: card, party: null, limit: null, before: -5_000, change: 2_000, after: -3_000,
                 cycles: [{ type: "CARD_INVOICE", id: 20, from: FROM }, ref(1)],
             }],
             categories: [],

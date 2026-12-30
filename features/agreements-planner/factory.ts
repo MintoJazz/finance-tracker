@@ -1,5 +1,6 @@
 import "server-only";
 import { agreementQueries } from "@/domain/agreements/infra/instances";
+import { cardQueries } from "@/domain/cards/infra/instances";
 import { cycleQueries } from "@/domain/cycles/infra/instances";
 import { installmentQueries } from "@/domain/installments/infra/instances";
 import { balanceAmountQueries } from "@/domain/movements/infra/instances";
@@ -35,5 +36,6 @@ export const getPlannerSimulation = makeGetPlannerSimulation({
     findSpaceAccess,
     loadPlannerCycles,
     listActiveWallets: walletQueries.listActiveWallets,
+    listActiveCards: cardQueries.listActiveCards,
     sumByBalance: balanceAmountQueries.sumByBalance,
 });

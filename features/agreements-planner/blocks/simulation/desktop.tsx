@@ -9,7 +9,7 @@ import { SimulationAccounts } from "@/features/agreements-planner/components/sim
 import { SimulationSkeleton } from "@/features/agreements-planner/components/simulation-skeleton";
 import { SimulationTotal } from "@/features/agreements-planner/components/simulation-total";
 import { SimulationUnlisted } from "@/features/agreements-planner/components/simulation-unlisted";
-import { BalancesSwitch, SimulationWalletsRow } from "@/features/agreements-planner/components/simulation-wallets";
+import { BalancesSwitch } from "@/features/agreements-planner/components/simulation-wallets";
 import { cn } from "@/lib/utils";
 import { countSelected, formatSelectedCount, type SimulationSlice } from "./types";
 
@@ -60,22 +60,7 @@ export function SimulationDesktop({ simulation, isListed, showBalances, onShowBa
                         <SimulationTotal toPay={data.toPay} toReceive={data.toReceive} note="Nada é gravado" />
                     </CardContent>
                     <BalancesSwitch showBalances={showBalances} onShowBalancesChange={onShowBalancesChange} />
-                    {showBalances && (
-                        <div>
-                            <SimulationWalletsRow simulation={data} />
-                        </div>
-                    )}
-                    {data.balances.length + data.categories.length > 0 && (
-                        <div>
-                            <SimulationAccounts
-                                layout="sidebar"
-                                balances={data.balances}
-                                categories={data.categories}
-                                steps={data.steps}
-                                showBalances={showBalances}
-                            />
-                        </div>
-                    )}
+                    <SimulationAccounts simulation={data} showBalances={showBalances} layout="sidebar" />
                     <SimulationUnlisted steps={unlisted} onRemove={(item) => selection.onChange([item], false)} />
                 </div>
             )}

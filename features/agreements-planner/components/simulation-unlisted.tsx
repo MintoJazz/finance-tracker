@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { ChevronDown, X } from "lucide-react";
 import { AmountSpan } from "@/components/amount-span";
+import { DrawerHeader, EntityDrawer } from "@/components/entity-drawer";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ItemActions, ItemContent, ItemDescription } from "@/components/ui/item";
@@ -9,6 +11,7 @@ import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-s
 import type { PlannerSimulationStep } from "@/features/agreements-planner/types";
 import { formatCivilDate } from "@/lib/formatters";
 import { FlushItem, FlushItemTitle } from "./flush-item";
+import { StackedRowTrigger } from "./simulation-row";
 
 interface Props {
     /** Só os escolhidos que não estão na lista da tela: de outro período ou escondidos pelo filtro. */
@@ -16,7 +19,9 @@ interface Props {
     onRemove: (item: CycleListItem) => void;
 }
 
-/** Linha fechada com os escolhidos que a lista não mostra: só aqui eles podem ser tirados um a um. */
+const formatUnlisted = (count: number) => `${count} fora desta lista`;
+
+/** Lateral: linha fechada com os escolhidos que a lista não mostra: só aqui eles podem ser tirados um a um. */
 export function SimulationUnlisted({ steps, onRemove }: Props) {
     if (steps.length === 0) return null;
 
@@ -24,7 +29,7 @@ export function SimulationUnlisted({ steps, onRemove }: Props) {
         <Collapsible>
             <FlushItem render={<CollapsibleTrigger />} className="min-h-11 text-left hover:bg-muted/50">
                 <ItemContent>
-                    <FlushItemTitle className="max-md:text-[12.5px]">{steps.length} fora desta lista</FlushItemTitle>
+                    <FlushItemTitle>{formatUnlisted(steps.length)}</FlushItemTitle>
                 </ItemContent>
                 <ItemActions>
                     <ChevronDown
@@ -34,46 +39,94 @@ export function SimulationUnlisted({ steps, onRemove }: Props) {
                 </ItemActions>
             </FlushItem>
             <CollapsibleContent className="border-t border-border bg-muted/50">
-                <ul className="divide-y divide-border">
-                    {steps.map(({ cycle, amount }) => {
-                        const isCredit = cycle.direction === "CREDIT";
-                        return (
-                            <li key={plannerCycleKey(cycle)}>
-                                <FlushItem>
-                                    <ItemContent className="min-w-0">
-                                        <FlushItemTitle className="text-xs font-normal" title={cycle.title}>
-                                            {cycle.title}
-                                        </FlushItemTitle>
-                                        <ItemDescription className="line-clamp-1 tabular-nums">
-                                            {cycle.dueDate ? formatCivilDate(cycle.dueDate) : "Sem vencimento"}
-                                            {cycle.counterparty && ` • ${counterpartyLabel(cycle.counterparty, cycle.direction)}`}
-                                        </ItemDescription>
-                                    </ItemContent>
-                                    <AmountSpan
-                                        amount={isCredit || amount === 0 ? amount : -amount}
-                                        isPositive={isCredit}
-                                        isNegative={!isCredit}
-                                        className="shrink-0 text-xs"
-                                    />
-                                    {/* Margens negativas: o X fica embaixo da seta, e o valor, na coluna dos outros. */}
-                                    <ItemActions className="-mx-2.5 md:-mx-1.5">
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon-sm"
-                                            onClick={() => onRemove(cycle)}
-                                            aria-label={`Tirar ${cycle.title} da simulação`}
-                                            className="text-muted-foreground max-md:size-9"
-                                        >
-                                            <X />
-                                        </Button>
-                                    </ItemActions>
-                                </FlushItem>
-                            </li>
-                        );
-                    })}
-                </ul>
+                <UnlistedItems steps={steps} onRemove={onRemove} />
             </CollapsibleContent>
         </Collapsible>
+    );
+}
+
+interface StackedProps extends Props {
+    /** O cálculo demora mais que o toque: o ciclo tirado sai da gaveta antes de sair de `steps`. */
+    isSelected: (item: CycleListItem) => boolean;
+}
+
+/** Gaveta: a linha empilha outra com os mesmos ciclos. Tirar o último a fecha. */
+export function SimulationUnlistedStacked({ steps, isSelected, onRemove }: StackedProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const remaining = steps.filter(({ cycle }) => isSelected(cycle));
+    if (steps.length === 0) return null;
+
+    // Tirado o último, a lista antiga fica até a gaveta terminar de fechar, para não aparecer vazia.
+    const visible = remaining.length > 0 ? remaining : steps;
+
+    return (
+        <div className="overflow-hidden rounded-lg border border-border">
+            <StackedRowTrigger onClick={() => setIsOpen(true)}>
+                <ItemContent>
+                    <FlushItemTitle className="text-[12.5px]">{formatUnlisted(visible.length)}</FlushItemTitle>
+                </ItemContent>
+            </StackedRowTrigger>
+            <EntityDrawer open={isOpen && remaining.length > 0} onOpenChange={setIsOpen} trigger={null}>
+                <DrawerHeader>
+                    <DrawerHeader.Title>{formatUnlisted(visible.length)}</DrawerHeader.Title>
+                    <DrawerHeader.Meta>
+                        <DrawerHeader.Context>De outro período ou escondidos pelo filtro</DrawerHeader.Context>
+                    </DrawerHeader.Meta>
+                </DrawerHeader>
+                <EntityDrawer.Section label="Ciclos selecionados">
+                    <UnlistedItems
+                        steps={visible}
+                        onRemove={(item) => {
+                            if (remaining.length === 1) setIsOpen(false);
+                            onRemove(item);
+                        }}
+                    />
+                </EntityDrawer.Section>
+            </EntityDrawer>
+        </div>
+    );
+}
+
+function UnlistedItems({ steps, onRemove }: Props) {
+    return (
+        <ul className="divide-y divide-border">
+            {steps.map(({ cycle, amount }) => {
+                const isCredit = cycle.direction === "CREDIT";
+                return (
+                    <li key={plannerCycleKey(cycle)}>
+                        <FlushItem>
+                            <ItemContent className="min-w-0">
+                                <FlushItemTitle className="text-xs font-normal" title={cycle.title}>
+                                    {cycle.title}
+                                </FlushItemTitle>
+                                <ItemDescription className="line-clamp-1 tabular-nums">
+                                    {cycle.dueDate ? formatCivilDate(cycle.dueDate) : "Sem vencimento"}
+                                    {cycle.counterparty && ` • ${counterpartyLabel(cycle.counterparty, cycle.direction)}`}
+                                </ItemDescription>
+                            </ItemContent>
+                            <AmountSpan
+                                amount={isCredit || amount === 0 ? amount : -amount}
+                                isPositive={isCredit}
+                                isNegative={!isCredit}
+                                className="shrink-0 text-xs"
+                            />
+                            {/* Margens negativas: o X fica embaixo da seta, e o valor, na coluna dos outros. */}
+                            <ItemActions className="-mx-2.5 md:-mx-1.5">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    onClick={() => onRemove(cycle)}
+                                    aria-label={`Tirar ${cycle.title} da simulação`}
+                                    className="text-muted-foreground max-md:size-9"
+                                >
+                                    <X />
+                                </Button>
+                            </ItemActions>
+                        </FlushItem>
+                    </li>
+                );
+            })}
+        </ul>
     );
 }

@@ -15,6 +15,8 @@ import type { EntityOption } from "@/types/entity.types";
 /** Sem lançamento no ciclo, o valor é só o previsto. */
 const FORECAST_STATUSES: readonly CycleStatus[] = ["PROJECTED", "OPEN", "UNRECORDED"];
 
+const isRecorded = ({ cycle }: PlannerSimulationStep) => !FORECAST_STATUSES.includes(cycle.status);
+
 export interface SimulationEntry {
     key: string;
     step: PlannerSimulationStep;
@@ -24,6 +26,8 @@ export interface SimulationEntry {
 export interface SimulationAccountEntry extends SimulationEntry {
     /** Com o sinal da mudança no saldo da conta. */
     change: number;
+    /** O ciclo já tem lançamento, então o valor dele está no saldo de hoje. */
+    isRecorded: boolean;
 }
 
 /** Um cartão ou tudo o que corre com a mesma pessoa no mesmo sentido. */
@@ -35,6 +39,7 @@ export interface SimulationAccountGroup {
     before: number;
     change: number;
     after: number;
+    limit: PlannerSimulationAccountBalance["limit"];
     entries: SimulationAccountEntry[];
 }
 
@@ -63,6 +68,7 @@ export function walletEntries({ wallets, steps }: Pick<PlannerSimulation, "walle
             key: plannerCycleKey(step.cycle) ?? String(index),
             step,
             isForecast: true,
+            isRecorded: isRecorded(step),
             change: step.walletsAfter - (index === 0 ? wallets.before : steps[index - 1].walletsAfter),
         }))
         .filter(({ change }) => change !== 0);
@@ -90,7 +96,7 @@ export function groupSimulation({
         });
 
     const accountGroups = new Map<string, SimulationAccountGroup>();
-    for (const { type, target, party, before, change, after, cycles } of balances) {
+    for (const { type, target, party, before, change, after, limit, cycles } of balances) {
         const owner = party ?? target;
         // O tipo na chave mantém separado o que se deve do que se tem a receber da mesma pessoa.
         const key = `${type}:${owner.id}`;
@@ -99,6 +105,7 @@ export function groupSimulation({
         const entries = stepsOf(cycles).map((entry) => ({
             ...entry,
             isForecast: true,
+            isRecorded: isRecorded(entry.step),
             change: raisesBalance(type, entry.step) || entry.step.amount === 0 ? entry.step.amount : -entry.step.amount,
         }));
         accountGroups.set(key, {
@@ -108,6 +115,7 @@ export function groupSimulation({
             before: (group?.before ?? 0) + before,
             change: (group?.change ?? 0) + change,
             after: (group?.after ?? 0) + after,
+            limit,
             entries: [...(group?.entries ?? []), ...entries],
         });
     }
@@ -124,7 +132,7 @@ export function groupSimulation({
             amount: signed(step.amount),
             isOnReceipt: timing === "ON_RECEIPT",
             // Com outra pessoa, a categoria só muda com o recebimento.
-            isForecast: step.cycle.counterparty !== null || FORECAST_STATUSES.includes(step.cycle.status),
+            isForecast: step.cycle.counterparty !== null || !isRecorded(step),
         }));
         categoryGroups.set(key, {
             key,

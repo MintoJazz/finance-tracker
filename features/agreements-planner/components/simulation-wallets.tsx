@@ -1,17 +1,15 @@
 import { useId } from "react";
-import { EntityDrawer } from "@/components/entity-drawer";
 import { ItemActions, ItemContent, ItemTitle } from "@/components/ui/item";
 import { Switch } from "@/components/ui/switch";
 import type { PlannerSimulation } from "@/features/agreements-planner/types";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
+import { formatCivilDate } from "@/lib/formatters";
 import { FlushItem } from "./flush-item";
-import { formatDifference } from "./simulation-total";
 import { walletEntries } from "./simulation-groups";
-import { entrySupport, SignedMoney, SimulationItem, SimulationRow } from "./simulation-row";
+import { entrySupport, SignedMoney, SimulationItem, SimulationRow, type SimulationLayout } from "./simulation-row";
+import { walletsText } from "./simulation-wording";
 
 interface BalancesSwitchProps {
-    /** Vale para todos os saldos da simulação, inclusive os do cartão e das cobranças, que aparecem na linha de cada um. */
+    /** Vale para todos os saldos da simulação, inclusive os dos cartões e das pessoas. */
     showBalances: boolean;
     onShowBalancesChange: (showBalances: boolean) => void;
 }
@@ -20,17 +18,20 @@ interface BalancesSwitchProps {
 export function BalancesSwitch({ showBalances, onShowBalancesChange }: BalancesSwitchProps) {
     const labelId = useId();
 
+    // A `div` recebe a divisória da lista: o `FlushItem` zera a própria borda.
     return (
-        <FlushItem className="min-h-11">
-            <ItemContent>
-                <ItemTitle id={labelId} className="max-md:text-[12.5px]">
-                    Mostrar saldos
-                </ItemTitle>
-            </ItemContent>
-            <ItemActions>
-                <Switch checked={showBalances} onCheckedChange={onShowBalancesChange} aria-labelledby={labelId} />
-            </ItemActions>
-        </FlushItem>
+        <div>
+            <FlushItem className="min-h-11">
+                <ItemContent>
+                    <ItemTitle id={labelId} className="max-md:text-[12.5px]">
+                        Mostrar saldos
+                    </ItemTitle>
+                </ItemContent>
+                <ItemActions>
+                    <Switch checked={showBalances} onCheckedChange={onShowBalancesChange} aria-labelledby={labelId} />
+                </ItemActions>
+            </FlushItem>
+        </div>
     );
 }
 
@@ -48,19 +49,17 @@ function NegativeWalletsWarning({ simulation: { wallets, steps } }: { simulation
     );
 }
 
-/** A soma das carteiras em uma linha só, na lateral do desktop, no formato das linhas de conta. */
-export function SimulationWalletsRow({ simulation }: { simulation: PlannerSimulation }) {
-    const { before, change, after } = simulation.wallets;
+interface WalletsRowProps {
+    simulation: PlannerSimulation;
+    showBalances: boolean;
+    layout: SimulationLayout;
+}
 
+/** A soma das carteiras em uma linha só: a carteira de cada pagamento não é conhecida antes dele. */
+export function SimulationWalletsRow({ simulation, showBalances, layout }: WalletsRowProps) {
     return (
-        <>
-            <SimulationRow
-                name="Carteiras"
-                label={`Saldo hoje ${formatMoney(before)}`}
-                value={<span className={cn(after < 0 && "text-destructive")}>{formatMoney(after)}</span>}
-                valueSupport={formatDifference(change)}
-                layout="sidebar"
-            >
+        <div>
+            <SimulationRow name="Todas as carteiras" text={walletsText(simulation.wallets, showBalances)} layout={layout}>
                 {walletEntries(simulation).map((entry) => (
                     <SimulationItem
                         key={entry.key}
@@ -70,40 +69,7 @@ export function SimulationWalletsRow({ simulation }: { simulation: PlannerSimula
                     />
                 ))}
             </SimulationRow>
-            <NegativeWalletsWarning simulation={simulation} />
-        </>
-    );
-}
-
-/**
- * Interruptor dos saldos e a soma das carteiras, na gaveta do mobile:
- * a carteira de cada pagamento não é conhecida antes dele.
- */
-export function SimulationWallets({
-    simulation,
-    showBalances,
-    onShowBalancesChange,
-}: BalancesSwitchProps & { simulation: PlannerSimulation }) {
-    const { wallets } = simulation;
-
-    return (
-        <>
-            <BalancesSwitch showBalances={showBalances} onShowBalancesChange={onShowBalancesChange} />
-            {showBalances && (
-                <>
-                    <dl className="border-t border-border">
-                        <EntityDrawer.Detail label="Carteiras hoje">
-                            <span className="font-mono tabular-nums">{formatMoney(wallets.before)}</span>
-                        </EntityDrawer.Detail>
-                        <EntityDrawer.Detail label="Carteiras depois">
-                            <span className={cn("font-mono tabular-nums", wallets.after < 0 && "text-destructive")}>
-                                {formatMoney(wallets.after)}
-                            </span>
-                        </EntityDrawer.Detail>
-                    </dl>
-                    <NegativeWalletsWarning simulation={simulation} />
-                </>
-            )}
-        </>
+            {showBalances && <NegativeWalletsWarning simulation={simulation} />}
+        </div>
     );
 }
