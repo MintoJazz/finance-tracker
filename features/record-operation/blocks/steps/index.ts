@@ -31,17 +31,19 @@ export type BaseStepContext = {
     searchTokens: SearchTokens;
     /** Partes da base que as intenções ativas substituem. */
     replaced: ReadonlySet<BasePart>;
+    /** Mensagem da intenção ativa que não aceita data futura; `null` quando a data é livre. */
+    futureRefusal: string | null;
     summaries: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard[];
 };
 
 /** As telas de um passo base no viewport: uma ou mais, e o desktop e o mobile podem diferir. */
-export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries, replaced }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
+export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries, replaced, futureRefusal }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
     const variant = viewport === "desktop" ? "grid" : "carousel";
     switch (stepId) {
         case "nature":
             return natureSteps(variant);
         case "details":
-            return detailsSteps(viewport, !replaced.has("description"));
+            return detailsSteps(viewport, !replaced.has("description"), futureRefusal);
         case "account":
             return accountSteps(options, variant);
         case "amount":

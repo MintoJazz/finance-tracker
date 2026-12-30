@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { WizardStep } from "@/components/wizard";
+import { futureDateRefusal } from "@/domain/operations/core/base-parts";
 import { buildInitialDraft } from "@/domain/operations/core/initial-draft";
 import { interpretFlow, type FlowDraft } from "@/domain/operations/core/flow";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
@@ -61,15 +62,17 @@ function useRecordOperation({ extensions, ...input }: RecordOperationInput, view
     const flows = useMemo(() => flowsOf(extensions), [extensions]);
     const flow = useMemo(() => interpretFlow(draft as FlowDraft, baseStepDeclsFor(seed), flows, INTENT_RULES), [draft, seed, flows]);
 
+    const futureRefusal = futureDateRefusal(draft, INTENT_RULES);
+
     // As telas só mudam quando muda o conjunto de passos, não a cada tecla.
-    const stepsKey = [...flow.steps.map((step) => step.id), ...flow.replaced].join("|");
+    const stepsKey = [...flow.steps.map((step) => step.id), ...flow.replaced, futureRefusal].join("|");
     const steps = useMemo(() => {
         const summaries = (current: PartialOperationDraft, opts: OperationOptions): SummaryCard[] =>
             extensions.flatMap((extension) => (current.intents?.[extension.key] ? [extension.summary?.(current, opts) ?? null] : [])).filter((card): card is SummaryCard => !!card);
 
         return flow.steps.flatMap(({ id }) => {
             const extension = extensions.find((candidate) => candidate.steps[id]);
-            if (!extension) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced });
+            if (!extension) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, futureRefusal });
             const screens = extension.steps[id];
             return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, options);
         });

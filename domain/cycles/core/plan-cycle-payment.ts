@@ -4,6 +4,9 @@ import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import type { NewEntry } from "@/domain/movements/models/entry.schema";
 import { DomainError } from "@/lib/domain-error";
 
+/** O pagamento guarda o dia em que o dinheiro saiu ou entrou, então a tela e a gravação recusam o futuro. */
+export const FUTURE_PAYMENT_DATE_MESSAGE = "A data do pagamento não pode ser futura.";
+
 /** O ciclo como está no razão, no que o pagamento precisa. Valores em centavos, datas civis. */
 export interface CycleToPay {
     ref: CycleRef;
@@ -62,7 +65,7 @@ export function planCyclePayment(cycle: CycleToPay, payment: CyclePayment, today
     const { ref, direction, hasEntries, remaining, categoryId, description, dueDate } = cycle;
     const { amount, paidOn, payer } = payment;
 
-    if (paidOn > today) throw new DomainError("A data do pagamento não pode ser futura.");
+    if (paidOn > today) throw new DomainError(FUTURE_PAYMENT_DATE_MESSAGE);
     const blocker = cyclePaymentBlocker(cycle);
     if (blocker) throw new DomainError(blocker);
     if (hasEntries && amount > remaining) throw new DomainError("O valor é maior do que o que falta neste ciclo.");

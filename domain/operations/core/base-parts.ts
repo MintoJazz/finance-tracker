@@ -25,3 +25,7 @@ export const rulesConflict = (a: AnyIntentRule, b: AnyIntentRule): boolean =>
 export const acceptsAccount = (draft: WithIntents & { nature?: string }, kind: AccountKind, rules: readonly AnyIntentRule[]): boolean =>
     !(draft.nature === "RECEIVE" && kind === "CREDIT") &&
     activeRules(draft, rules).every((rule) => rule.acceptsAccount?.(kind, draft.intents?.[rule.key]) ?? true);
+
+/** Por que a operação não aceita data depois de hoje, segundo a primeira intenção ativa que a recusa; `null` quando aceita. */
+export const futureDateRefusal = (draft: WithIntents, rules: readonly AnyIntentRule[]): string | null =>
+    activeRules(draft, rules).find((rule) => rule.refusesFutureDate)?.refusesFutureDate ?? null;

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { FUTURE_PAYMENT_DATE_MESSAGE } from "@/domain/cycles/core/plan-cycle-payment";
+import { futureDateRefusal } from "../base-parts";
 import { compileOperation } from "../compiler";
 import type { DraftShape } from "./intent.types";
 import { payCycleRule } from "./pay-cycle";
@@ -33,6 +35,11 @@ describe("payCycleRule", () => {
         const slice = { cycle: { ...cycle, type }, remaining: 0 };
         expect(payCycleRule.acceptsAccount?.("CREDIT", slice)).toBe(accepts);
         expect(payCycleRule.acceptsAccount?.("WALLET", slice)).toBe(true);
+    });
+
+    it("recusa data futura com a mesma mensagem da gravação; sem a intenção, a operação aceita", () => {
+        expect(futureDateRefusal(draft, [payCycleRule])).toBe(FUTURE_PAYMENT_DATE_MESSAGE);
+        expect(futureDateRefusal({ intents: {} }, [payCycleRule])).toBeNull();
     });
 
     it("o endereço traz só o ciclo; a operação exige também o restante lido ao abrir", () => {

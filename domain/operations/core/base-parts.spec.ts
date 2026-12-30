@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { acceptsAccount, activeRules, replacedParts, rulesConflict } from "./base-parts";
+import { acceptsAccount, activeRules, futureDateRefusal, replacedParts, rulesConflict } from "./base-parts";
 import type { IntentRule } from "./intents";
 
 const rule = (key: string, extra: Partial<IntentRule> = {}): IntentRule => ({ key, slice: z.unknown(), ...extra });
@@ -51,5 +51,15 @@ describe("acceptsAccount", () => {
         expect(acceptsAccount({ nature: "PAY", intents: { A: "x" } }, "CREDIT", RULES)).toBe(false);
         expect(acceptsAccount({ nature: "PAY", intents: { A: "x" } }, "WALLET", RULES)).toBe(true);
         expect(acceptsAccount({ nature: "PAY", intents: { A: "card" } }, "CREDIT", RULES)).toBe(true);
+    });
+});
+
+describe("futureDateRefusal", () => {
+    const D = rule("D", { refusesFutureDate: "Sem data futura." });
+
+    it("só a intenção ativa que declara a recusa restringe a data", () => {
+        expect(futureDateRefusal({ intents: { A: {}, D: {} } }, [A, D])).toBe("Sem data futura.");
+        expect(futureDateRefusal({ intents: { A: {}, D: null } }, [A, D])).toBeNull();
+        expect(futureDateRefusal({}, [A, D])).toBeNull();
     });
 });

@@ -6,11 +6,15 @@ import { DatePicker } from "@/components/form/date-picker";
 import { Input } from "@/components/ui/input";
 import { defineStep } from "@/components/wizard";
 import { BaseSliceSchema, type PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
-import { fromDateString, toDateString } from "@/lib/civil-date";
+import { fromDateString, toCivilString, toDateString } from "@/lib/civil-date";
 
 const descriptionSchema = z.object({ base: BaseSliceSchema.pick({ description: true }) });
 const dateSchema = z.object({ base: BaseSliceSchema.pick({ dueDate: true }) });
 const detailsSchema = z.object({ base: BaseSliceSchema.pick({ description: true, dueDate: true }) });
+
+/** Com `futureRefusal`, a data só vai até hoje, no dia local de quem preenche. */
+const isDateAllowed = (futureRefusal: string | null) => ({ base }: { base: { dueDate: string } }) => futureRefusal === null || base.dueDate <= toCivilString(new Date());
+const dateIssue = (futureRefusal: string | null) => ({ path: ["base", "dueDate"], error: futureRefusal ?? undefined });
 
 const descriptionField = {
     name: "base.description" as never,
@@ -20,20 +24,20 @@ const descriptionField = {
     ),
 };
 
-const dateField = (label: string) => ({
+const dateField = (label: string, futureRefusal: string | null) => ({
     name: "base.dueDate" as never,
     label,
     children: (_ctx: void, field: { value: unknown; onChange: (v: string) => void }) => (
-        <DatePicker value={fromDateString(field.value as string | undefined)} onChange={(date) => field.onChange(toDateString(date) ?? "")} className="h-9 text-sm" />
+        <DatePicker maxDate={futureRefusal === null ? undefined : new Date()} value={fromDateString(field.value as string | undefined)} onChange={(date) => field.onChange(toDateString(date) ?? "")} className="h-9 text-sm" />
     ),
 });
 
 type DetailsSchema = typeof detailsSchema | typeof descriptionSchema | typeof dateSchema;
 
-/** Passo base: descrição e data, ou só a data quando uma intenção assume a descrição. Uma tela no desktop; duas no mobile. */
-export function detailsSteps(viewport: "desktop" | "mobile", withDescription: boolean) {
+/** Passo base: descrição e data, ou só a data quando uma intenção assume a descrição. `futureRefusal` é a mensagem de quem não aceita data futura. Uma tela no desktop; duas no mobile. */
+export function detailsSteps(viewport: "desktop" | "mobile", withDescription: boolean, futureRefusal: string | null) {
     const date = (id: string, label: string) =>
-        defineStep<DetailsSchema, PartialOperationDraft>({ id, title: "Data da Operação", description: "Quando ocorre esta movimentação?", schema: dateSchema, fields: [dateField(label)] as never });
+        defineStep<DetailsSchema, PartialOperationDraft>({ id, title: "Data da Operação", description: "Quando ocorre esta movimentação?", schema: dateSchema.refine(isDateAllowed(futureRefusal), dateIssue(futureRefusal)), fields: [dateField(label, futureRefusal)] as never });
 
     if (viewport === "desktop") {
         if (!withDescription) return [date("details", "Data da operação")];
@@ -42,8 +46,8 @@ export function detailsSteps(viewport: "desktop" | "mobile", withDescription: bo
                 id: "details",
                 title: "Descrição e Data",
                 description: "Identifique a operação e informe quando ela ocorre.",
-                schema: detailsSchema,
-                fields: [descriptionField, dateField("Data da operação")] as never,
+                schema: detailsSchema.refine(isDateAllowed(futureRefusal), dateIssue(futureRefusal)),
+                fields: [descriptionField, dateField("Data da operação", futureRefusal)] as never,
             }),
         ];
     }

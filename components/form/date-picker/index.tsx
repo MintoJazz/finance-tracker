@@ -21,6 +21,8 @@ export interface DatePickerProps
   value?: Date | string
   onChange?: (date: Date | undefined) => void
   ref?: React.Ref<HTMLInputElement>
+  /** Último dia que o calendário deixa escolher; a data digitada é o formulário que valida. */
+  maxDate?: Date
 }
 
 export function DatePicker({
@@ -28,6 +30,7 @@ export function DatePicker({
   onChange,
   className,
   ref,
+  maxDate,
   ...props
 }: DatePickerProps) {
   const {
@@ -90,6 +93,7 @@ export function DatePicker({
               month={month}
               onMonthChange={setMonth}
               onSelect={handleSelectCalendar}
+              disabled={maxDate && { after: maxDate }}
               locale={ptBR}
             />
           </PopoverContent>

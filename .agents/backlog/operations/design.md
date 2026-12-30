@@ -87,11 +87,12 @@ export const INTENT_RULES = [/* ... */] as const;   // os tipos são inferidos d
 
 A regra não tem texto de tela, ícone nem passo.
 
-Uma intenção também pode assumir partes da base (`"entry" | "classification" | "description" | "account"`), com quatro campos opcionais lidos por `core/base-parts.ts`:
+Uma intenção também pode assumir partes da base (`"entry" | "classification" | "description" | "account"`), com cinco campos opcionais lidos por `core/base-parts.ts`:
 
 - `replaces`: o que ela substitui. O plano não cria o nó, o schema não exige o campo, o passo some e a revisão não mostra a linha. Quem substitui a classificação ou a conta substitui o lançamento também.
 - `changes`: o que ela só ajusta. Não convive com quem substitui a mesma parte.
 - `acceptsAccount`: restringe os tipos de conta, além da regra da base.
+- `refusesFutureDate`: a mensagem de quem só aceita data até hoje. O passo da data bloqueia os dias futuros no calendário e recusa o que for digitado; sem o campo, a data é livre. Quem grava confere de novo.
 - `seed`: o que o endereço pode trazer para abrir com ela ligada (`intent={"key","slice"}` em JSON). Sem ele, a intenção não abre por endereço. A extensão que só abre assim não declara `offer`.
 
 ### Extensão (`domain/operations/ui/extension.types.ts`)

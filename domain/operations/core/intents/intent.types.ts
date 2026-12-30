@@ -45,6 +45,8 @@ export interface IntentRule<K extends string = string, S = unknown> {
     changes?: readonly BasePart[];
     /** Se a intenção aceita o tipo de conta; sem ela, vale só a regra da base. */
     acceptsAccount?(kind: AccountKind, slice: S): boolean;
+    /** A mensagem de quem não aceita data depois de hoje; sem ela, a operação pode ter data futura. */
+    refusesFutureDate?: string;
     /** O que o endereço pode trazer para abrir com a intenção ligada; sem ele, ela não abre por endereço. */
     seed?: z.ZodType;
     validate?(draft: DraftShape, slice: S): Issue[];

@@ -1,4 +1,4 @@
-import { cycleAcceptsCard } from "@/domain/cycles/core/plan-cycle-payment";
+import { cycleAcceptsCard, FUTURE_PAYMENT_DATE_MESSAGE } from "@/domain/cycles/core/plan-cycle-payment";
 import { PayCycleSeedSchema, PayCycleSliceSchema, type PayCycleSlice } from "../../models/pay-cycle.schema";
 import type { IntentRule } from "./intent.types";
 
@@ -14,6 +14,7 @@ export const payCycleRule: IntentRule<"PAY_CYCLE", PayCycleSlice> = {
     seed: PayCycleSeedSchema,
     replaces: ["entry", "classification", "description"],
     acceptsAccount: (kind, { cycle }) => kind === "WALLET" || cycleAcceptsCard({ ref: cycle, direction: "DEBIT" }),
+    refusesFutureDate: FUTURE_PAYMENT_DATE_MESSAGE,
     plan: ({ draft: { base }, pointers, addNode }, { cycle, remaining }) => {
         pointers.mainEntry = addNode({
             id: PAY_CYCLE_NODE_ID,
