@@ -1,4 +1,4 @@
-import type { DirectEntryRecord } from "@/domain/movements/models/direct-entry.schema";
+import type { EntryRecord } from "@/domain/movements/models/entry.schema";
 
 /** Data civil gravada ao meio-dia UTC, como as demais escritas do razão: não vira o dia em nenhum fuso. */
 function civilToEntryDate(civil: string): Date {
@@ -6,7 +6,7 @@ function civilToEntryDate(civil: string): Date {
 }
 
 /** Fronteira do banco (`DIR-ARQ-002`): o lançamento pronto vira o dado do `entry.create`. */
-export function toDirectEntryCreateData(entry: DirectEntryRecord) {
+export function toDirectEntryCreateData(entry: EntryRecord) {
     return {
         description: entry.description,
         type: entry.type,

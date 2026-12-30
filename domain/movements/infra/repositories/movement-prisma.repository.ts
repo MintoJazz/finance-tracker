@@ -1,5 +1,6 @@
 import { MovementDomainError } from "@/domain/movements/core/movement-errors";
-import type { DirectEntryRecord } from "@/domain/movements/models/direct-entry.schema";
+import type { EntryRecord, LiveEntry } from "@/domain/movements/models/entry.schema";
+import { addCivilDays, civilToUtcDate, utcDateToCivil } from "@/lib/civil-date";
 import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
 import { toDirectEntryCreateData } from "../mappers/direct-entry-write.mapper";
@@ -12,16 +13,90 @@ export class MovementPrismaRepository {
      * estar ativo (`DIR-DB-003`, `DIR-DB-011`); o tipo de cada saldo é conferido por quem é o dono
      * dele, antes. Deve rodar na transação de quem monta a operação.
      */
-    createEntry = async (contextId: number, entry: DirectEntryRecord): Promise<{ id: number }> => {
-        const ids = [...new Set(entry.movements.map((m) => m.balanceId))];
-        const balances = await this.db.balance.findMany({
-            where: { id: { in: ids }, contextId, removedAt: null },
+    createEntry = async (contextId: number, entry: EntryRecord): Promise<{ id: number }> => {
+        await this.assertAvailable(contextId, entry.movements.map((m) => m.balanceId));
+        return this.db.entry.create({ data: toDirectEntryCreateData(entry), select: { id: true } });
+    };
+
+    /**
+     * Reserva a conta até o fim da transação: outra transação que peça a mesma conta espera esta
+     * terminar e só então lê o razão. Fora de uma transação não tem efeito.
+     */
+    lockBalance = async (contextId: number, balanceId: number): Promise<void> => {
+        const rows = await this.db.$queryRaw<{ id: number }[]>`
+            SELECT id FROM "Balance" WHERE id = ${balanceId} AND "contextId" = ${contextId} FOR UPDATE
+        `;
+        if (rows.length === 0) throw new MovementDomainError("A conta não existe neste espaço.", "BALANCE_NOT_FOUND");
+    };
+
+    /**
+     * Lançamentos da conta que ainda valem (`DIR-DB-049`), na ordem em que foram gravados. `period`
+     * filtra pela competência (`DIR-DB-030`); `null` traz todos, para o contrato de ciclo único.
+     */
+    listLiveEntries = async (
+        balanceId: number,
+        contextId: number,
+        period: { from: string; to: string } | null,
+    ): Promise<LiveEntry[]> => {
+        const range = period && { gte: civilToUtcDate(period.from), lt: civilToUtcDate(addCivilDays(period.to, 1)) };
+        const rows = await this.db.entry.findMany({
+            where: {
+                reversesEntryId: null,
+                reversedBy: { is: null },
+                movements: { some: { balanceId, balance: { contextId } } },
+                ...(range ? { OR: [{ competanceDate: range }, { competanceDate: null, dueDate: range }] } : {}),
+            },
+            select: {
+                id: true,
+                type: true,
+                dueDate: true,
+                competanceDate: true,
+                movements: { select: { balanceId: true, amount: true }, orderBy: { id: "asc" } },
+            },
+            orderBy: { id: "asc" },
+        });
+        return rows.map(({ competanceDate, dueDate, ...row }) => ({
+            ...row,
+            competenceDate: utcDateToCivil(competanceDate ?? dueDate),
+        }));
+    };
+
+    /**
+     * Estorna o lançamento com outro de sinais invertidos e as mesmas datas (`DIR-DB-029`); o original
+     * não muda. Vale a mesma conferência de contas de `createEntry`.
+     */
+    createReversal = async (contextId: number, entryId: number): Promise<{ id: number }> => {
+        const entry = await this.db.entry.findFirst({
+            where: { id: entryId, reversesEntryId: null, reversedBy: { is: null } },
+            include: { movements: { orderBy: { id: "asc" } } },
+        });
+        if (!entry) throw new MovementDomainError("O lançamento não existe ou já foi estornado.", "ENTRY_NOT_REVERSIBLE");
+        await this.assertAvailable(contextId, entry.movements.map((m) => m.balanceId));
+
+        return this.db.entry.create({
+            data: {
+                description: `Estorno: ${entry.description}`,
+                type: "REVERSAL",
+                reversesEntryId: entry.id,
+                dueDate: entry.dueDate,
+                competanceDate: entry.competanceDate,
+                movements: {
+                    create: entry.movements.map(({ balanceId, amount }) => ({
+                        balanceId,
+                        amount: -amount,
+                        direction: -amount > 0 ? ("CREDIT" as const) : ("DEBIT" as const),
+                    })),
+                },
+            },
             select: { id: true },
         });
-        if (balances.length !== ids.length) {
+    };
+
+    private assertAvailable = async (contextId: number, balanceIds: number[]): Promise<void> => {
+        const ids = [...new Set(balanceIds)];
+        const available = await this.db.balance.count({ where: { id: { in: ids }, contextId, removedAt: null } });
+        if (available !== ids.length) {
             throw new MovementDomainError("Alguma das contas do lançamento não existe ou está arquivada neste espaço.", "BALANCE_NOT_AVAILABLE");
         }
-
-        return this.db.entry.create({ data: toDirectEntryCreateData(entry), select: { id: true } });
     };
 }
