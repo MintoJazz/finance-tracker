@@ -30,4 +30,15 @@ describe("toInstallmentCycle", () => {
         assert.equal(toInstallmentCycle(parcel, 1, 1, "2026-02-11").status, "OVERDUE");
         assert.equal(toInstallmentCycle({ ...parcel, isPaid: true }, 1, 1, "2026-03-01").status, "PAID");
     });
+
+    it.each([
+        ["sem pagamento", 0, false, "2026-02-10", "PENDING", 1000],
+        ["paga em parte", 400, false, "2026-02-10", "PARTIAL", 600],
+        ["paga em parte e vencida", 400, false, "2026-02-11", "OVERDUE", 600],
+        ["paga por inteiro, mesmo depois do vencimento", 1000, true, "2026-03-01", "PAID", 0],
+    ] as const)("fora do cartão, %s", (_, settledAmount, isPaid, today, status, remaining) => {
+        const cycle = toInstallmentCycle({ ...parcel, card: null, settledAmount, isPaid }, 1, 1, today);
+
+        assert.deepEqual([cycle.status, cycle.amount, cycle.paid, cycle.remaining], [status, 1000, settledAmount, remaining]);
+    });
 });

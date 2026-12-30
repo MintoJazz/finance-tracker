@@ -51,9 +51,10 @@ export function toInstallmentCycle(
         };
     }
 
+    const isPartial = parcel.settledAmount > 0 && parcel.settledAmount < parcel.amount;
     return {
         ...base,
-        status: parcel.isPaid ? "PAID" : (open ?? "PENDING"),
+        status: parcel.isPaid ? "PAID" : (open ?? (isPartial ? "PARTIAL" : "PENDING")),
         paid: parcel.settledAmount,
         transferred: null,
         remaining: parcel.amount - parcel.settledAmount,
