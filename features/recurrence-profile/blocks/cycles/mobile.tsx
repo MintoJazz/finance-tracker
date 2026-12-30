@@ -7,6 +7,7 @@ import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schem
 import { CycleItemActionsDrawer } from "@/domain/cycles/ui/blocks/cycle-item-drawer";
 import { HorizonNavigatorMobile } from "@/domain/cycles/ui/blocks/horizon-navigator/mobile";
 import { CycleList } from "@/domain/cycles/ui/components/cycle-list";
+import { RECURRENCE_CYCLE_COMMANDS } from "@/features/recurrence-profile/commands/cycle";
 import { RecurrenceCycleFilterDrawer } from "@/features/recurrence-profile/components/cycle-filter-drawer";
 import type { CyclesSlice } from "./types";
 
@@ -56,6 +57,8 @@ export function RecurrenceCyclesMobile({ cycles }: { cycles: CyclesSlice }) {
 
             <CycleItemActionsDrawer
                 item={activeCycle}
+                actions={RECURRENCE_CYCLE_COMMANDS}
+                context={cycles.commandContext}
                 amountLabel="Valor previsto"
                 onOpenChange={(open) => {
                     if (!open) setActiveCycle(null);

@@ -1,3 +1,4 @@
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { RecurrenceDetails } from "@/domain/recurrences/models/recurrence.schema";
 import type { Action } from "@/types/actions.types";
 
@@ -12,3 +13,10 @@ export interface RecurrenceProfileCommandContext {
 }
 
 export type RecurrenceProfileCommand = Action<RecurrenceProfileCommandContext>;
+
+export interface RecurrenceCycleCommandContext {
+    isArchived: boolean;
+    onUndoPayment: (cycle: CycleListItem) => void;
+}
+
+export type RecurrenceCycleCommand = Action<{ item: CycleListItem } & RecurrenceCycleCommandContext>;

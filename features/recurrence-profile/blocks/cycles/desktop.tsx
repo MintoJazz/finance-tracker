@@ -4,6 +4,7 @@ import { ErrorView } from "@/components/error-view";
 import { FilterBadgesCarousel } from "@/components/filter-badges-carousel";
 import { HorizonNavigatorDesktop } from "@/domain/cycles/ui/blocks/horizon-navigator/desktop";
 import { CycleTable } from "@/domain/cycles/ui/components/cycle-table";
+import { RECURRENCE_CYCLE_COMMANDS } from "@/features/recurrence-profile/commands/cycle";
 import type { CyclesSlice } from "./types";
 
 export function RecurrenceCyclesDesktop({ cycles }: { cycles: CyclesSlice }) {
@@ -30,6 +31,8 @@ export function RecurrenceCyclesDesktop({ cycles }: { cycles: CyclesSlice }) {
                 )}
                 <CycleTable
                     items={data.cycles}
+                    rowActions={RECURRENCE_CYCLE_COMMANDS}
+                    actionContext={cycles.commandContext}
                     isLoading={isPending}
                     hasFilters={activeFilterBadges.length > 0}
                     onClearFilters={clearFilters}

@@ -2,7 +2,7 @@
 
 import { ConfirmDialogDesktop } from "@/components/confirm-dialog/desktop";
 import { useGlobalActions } from "@/components/global-actions";
-import { ARCHIVE_RECURRENCE_DIALOG, RESTORE_RECURRENCE_DIALOG } from "@/domain/recurrences/ui/messages";
+import { ARCHIVE_RECURRENCE_DIALOG, RESTORE_RECURRENCE_DIALOG, UNDO_CYCLE_PAYMENT_DIALOG } from "@/domain/recurrences/ui/messages";
 import { RecurrenceCyclesDesktop } from "@/features/recurrence-profile/blocks/cycles/desktop";
 import { RecurrenceProfileCardBlock } from "@/features/recurrence-profile/blocks/profile-card";
 import { RECURRENCE_PROFILE_COMMANDS } from "@/features/recurrence-profile/commands/profile";
@@ -15,6 +15,7 @@ export default function RecurrenceProfileViewDesktop({
     commandContext,
     archiveContext,
     restoreContext,
+    undoPaymentContext,
 }: RecurrenceProfileProps) {
     useGlobalActions(RECURRENCE_PROFILE_COMMANDS, { context: commandContext });
 
@@ -41,6 +42,7 @@ export default function RecurrenceProfileViewDesktop({
 
             <ConfirmDialogDesktop copy={ARCHIVE_RECURRENCE_DIALOG} {...archiveContext} />
             <ConfirmDialogDesktop copy={RESTORE_RECURRENCE_DIALOG} {...restoreContext} />
+            <ConfirmDialogDesktop copy={UNDO_CYCLE_PAYMENT_DIALOG} {...undoPaymentContext} />
         </div>
     );
 }

@@ -4,14 +4,18 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { useBreadcrumbLabel } from "@/components/header";
 import { toast } from "@/components/ui/toast";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
+import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import type { RecurrenceDetails } from "@/domain/recurrences/models/recurrence.schema";
 import {
     ARCHIVE_RECURRENCE_MESSAGES,
     RESTORE_RECURRENCE_MESSAGES,
     setActiveFeedback,
+    UNDO_CYCLE_PAYMENT_MESSAGES,
 } from "@/domain/recurrences/ui/messages";
 import { archiveRecurrenceAction } from "@/features/archive-recurrence/actions/archive-recurrence.action";
-import type { RecurrenceProfileCommandContext } from "@/features/recurrence-profile/commands/types";
+import { undoCyclePaymentAction } from "@/features/pay-cycle/actions/undo-cycle-payment.action";
+import type { RecurrenceCycleCommandContext, RecurrenceProfileCommandContext } from "@/features/recurrence-profile/commands/types";
 import { restoreRecurrenceAction } from "@/features/restore-recurrence/actions/restore-recurrence.action";
 import { setRecurrenceActiveAction } from "@/features/set-recurrence-active/actions/set-recurrence-active.action";
 import { useConfirmAction } from "@/hooks/use-confirm-action";
@@ -23,6 +27,8 @@ import { useRecurrenceCycleFilters } from "./use-cycle-filters";
 
 const archive = (recurrence: RecurrenceDetails) => archiveRecurrenceAction({ id: recurrence.id });
 const restore = (recurrence: RecurrenceDetails) => restoreRecurrenceAction({ id: recurrence.id });
+type PaidCycle = { name: string; ref: CycleRef };
+const undoPayment = ({ ref }: PaidCycle) => undoCyclePaymentAction(ref);
 
 /**
  * O que desktop e mobile têm em comum. Perfil e ciclos vêm da Server Page: depois de uma
@@ -43,6 +49,19 @@ export function useRecurrenceProfile({ profile, cycles: data }: RecurrenceProfil
         action: restore,
         messages: RESTORE_RECURRENCE_MESSAGES,
     });
+
+    const { context: undoPaymentContext, open: openUndoPayment } = useConfirmAction<PaidCycle>({
+        action: undoPayment,
+        messages: UNDO_CYCLE_PAYMENT_MESSAGES,
+    });
+    const cycleCommandContext = useMemo<RecurrenceCycleCommandContext>(
+        () => ({
+            isArchived: profile.isArchived,
+            onUndoPayment: ({ title, from }: CycleListItem) =>
+                openUndoPayment({ name: title, ref: { type: "RECURRENCE", id: profile.id, from } }),
+        }),
+        [profile.id, profile.isArchived, openUndoPayment],
+    );
 
     const onSetActive = useCallback(async (recurrence: RecurrenceDetails, isActive: boolean) => {
         const outcome = await runWithFeedback(
@@ -65,9 +84,9 @@ export function useRecurrenceProfile({ profile, cycles: data }: RecurrenceProfil
         [profile, modalHref, onSetActive, onArchive, onRestore],
     );
 
-    const cycles = { ...cycleFilters, data };
+    const cycles = { ...cycleFilters, data, commandContext: cycleCommandContext };
 
-    return { profile, cycles, commandContext, archiveContext, restoreContext };
+    return { profile, cycles, commandContext, archiveContext, restoreContext, undoPaymentContext };
 }
 
 export type RecurrenceProfileBase = ReturnType<typeof useRecurrenceProfile>;
