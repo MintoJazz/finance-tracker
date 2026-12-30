@@ -287,6 +287,28 @@ describe("desfazer o pagamento", () => {
         expect(await read(refs.installment)).toMatchObject({ hasEntries: true, remaining: 12000 });
     }));
 
+    it("pago por duas carteiras: cada valor volta para a sua", inWorld(async ({ tx, contextId, settle, undo, read, ledger, refs, recurrence, installment, wallet, category }) => {
+        const { id: other } = await tx.balance.create({ data: { contextId, name: "Outra carteira", balanceType: "WALLET" } });
+        const balanceOf = async (balanceId: number) => (await tx.movement.aggregate({ where: { balanceId }, _sum: { amount: true } }))._sum.amount ?? 0;
+        // A recorrência já lançada aceita partes, como a parcela.
+        await tx.entry.create({
+            data: {
+                type: "ACCRUAL", description: "Streaming", dueDate: new Date("2026-12-10"), competanceDate: new Date("2026-12-10"),
+                movements: { create: [{ balanceId: recurrence, amount: -2190, direction: "CREDIT" }, { balanceId: category, amount: 2190, direction: "DEBIT" }] },
+            },
+        });
+
+        for (const [ref, total, id] of [[refs.installment, 12000, installment], [refs.recurrence, 2190, recurrence]] as const) {
+            await settle(ref, { remaining: total, amount: 1500 });
+            await settle(ref, { remaining: total - 1500, amount: total - 1500, payer: { kind: "WALLET", id: other } });
+            expect([await balanceOf(wallet), await balanceOf(other), (await read(ref)).remaining]).toEqual([-1500, 1500 - total, 0]);
+
+            expect(await undo(ref)).toMatchObject({ success: true });
+            expect([await balanceOf(wallet), await balanceOf(other)]).toEqual([0, 0]);
+            expect((await ledger(id)).filter(([type]) => type === "SETTLEMENT")).toEqual([]);
+        }
+    }));
+
     it("fatura: só o pagamento dela sai", inWorld(async ({ settle, undo, read, purchase, refs }) => {
         await purchase("2026-12-20", 80000);
         await settle(refs.invoice, { remaining: 80000, amount: 80000 });
