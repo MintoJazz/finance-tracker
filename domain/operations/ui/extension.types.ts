@@ -47,7 +47,8 @@ export type StepScreens = { desktop?: StepScreen[]; mobile: StepScreen[] };
 export interface OperationExtension<K extends IntentKey = IntentKey> {
     key: K;
     flow: Omit<IntentFlow, "key">;
-    offer: { label: string; icon: LucideIcon; description?: string };
+    /** Como a opção aparece nos passos de `offerAt`; quem só abre pelo endereço não tem. */
+    offer?: { label: string; icon: LucideIcon; description?: string };
     steps: Record<string, StepScreens>;
     summary?: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard | null;
 }

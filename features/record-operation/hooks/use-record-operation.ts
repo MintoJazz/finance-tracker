@@ -52,7 +52,7 @@ function useRecordOperation({ seed, options: loadedOptions, loadError, extension
     const modal = useRouteFormModal<PartialOperationDraft>({ persist: executeOperationAction, messages });
 
     // O vencimento padrão é o dia local de quem abre, não o dia em UTC.
-    const initialData = useMemo(() => buildInitialDraft(seed, options, toCivilString(new Date())) as PartialOperationDraft, [seed, options]);
+    const initialData = useMemo(() => buildInitialDraft(seed, options, toCivilString(new Date()), INTENT_RULES) as PartialOperationDraft, [seed, options]);
     const [draft, setDraft] = useState<PartialOperationDraft>(initialData);
     const onDraftChange = useCallback((next: PartialOperationDraft) => setDraft(next), []);
 
@@ -60,14 +60,14 @@ function useRecordOperation({ seed, options: loadedOptions, loadError, extension
     const flow = useMemo(() => interpretFlow(draft as FlowDraft, baseStepDeclsFor(seed), flows, INTENT_RULES), [draft, seed, flows]);
 
     // As telas só mudam quando muda o conjunto de passos, não a cada tecla.
-    const stepsKey = flow.steps.map((step) => step.id).join("|");
+    const stepsKey = [...flow.steps.map((step) => step.id), ...flow.replaced].join("|");
     const steps = useMemo(() => {
         const summaries = (current: PartialOperationDraft, opts: OperationOptions): SummaryCard[] =>
             extensions.flatMap((extension) => (current.intents?.[extension.key] ? [extension.summary?.(current, opts) ?? null] : [])).filter((card): card is SummaryCard => !!card);
 
         return flow.steps.flatMap(({ id }) => {
             const extension = extensions.find((candidate) => candidate.steps[id]);
-            if (!extension) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries });
+            if (!extension) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced });
             const screens = extension.steps[id];
             return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, options);
         });

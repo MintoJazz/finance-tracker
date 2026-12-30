@@ -19,6 +19,7 @@ export type ChooseCardInvoiceSlice = z.infer<typeof ChooseCardInvoiceSliceSchema
 export const chooseCardInvoiceRule: IntentRule<"CHOOSE_CARD_INVOICE", ChooseCardInvoiceSlice> = {
     key: "CHOOSE_CARD_INVOICE",
     slice: ChooseCardInvoiceSliceSchema,
+    changes: ["entry"],
     initialSlice: () => ({ from: "", to: "", dueDate: "", label: "" }),
     validate: (draft) =>
         draft.base.accountKind === "CREDIT"

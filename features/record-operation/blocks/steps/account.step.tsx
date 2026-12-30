@@ -4,6 +4,8 @@ import * as React from "react";
 import { z } from "zod";
 import { EntityPicker, type EntityPickerItem } from "@/components/entity-picker";
 import { defineStep, useWizard } from "@/components/wizard";
+import { acceptsAccount } from "@/domain/operations/core/base-parts";
+import { INTENT_RULES } from "@/domain/operations/core/intents";
 import { BaseSliceSchema, type PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { AccountOption, OperationOptions } from "@/domain/operations/models/operation-options.schema";
 
@@ -11,9 +13,9 @@ const schema = z.object({ base: BaseSliceSchema.pick({ accountId: true }) });
 
 function AccountPicker({ accounts, variant, value, onChange }: { accounts: readonly AccountOption[]; variant: "carousel" | "grid"; value?: number | null; onChange: (id: number) => void }) {
     const { data, update } = useWizard<PartialOperationDraft>();
-    const isReceive = data.nature === "RECEIVE";
-    // Receber num cartão não existe: o cartão só aparece para pagar.
-    const available = React.useMemo(() => (isReceive ? accounts.filter((a) => a.kind !== "CREDIT") : accounts), [accounts, isReceive]);
+    const { nature, intents } = data;
+    // Só as contas que servem: receber num cartão não existe, e uma intenção pode restringir mais.
+    const available = React.useMemo(() => accounts.filter((a) => acceptsAccount({ nature, intents }, a.kind, INTENT_RULES)), [accounts, nature, intents]);
 
     const items = React.useMemo<EntityPickerItem<number>[]>(
         () =>

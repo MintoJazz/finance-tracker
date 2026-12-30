@@ -1,6 +1,7 @@
 import type { WizardStep } from "@/components/wizard";
 import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
 import type { StepDecl } from "@/domain/operations/core/flow";
+import type { BasePart } from "@/domain/operations/core/intents";
 import type { SummaryCard } from "@/domain/operations/core/summary";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
@@ -16,9 +17,9 @@ import { reviewSteps } from "./review.step";
 export const BASE_STEP_DECLS: readonly StepDecl[] = [
     { id: "nature", order: 1000 },
     { id: "details", order: 2000 },
-    { id: "account", order: 3000 },
+    { id: "account", order: 3000, part: "account" },
     { id: "amount", order: 4000 },
-    { id: "classification", order: 5000 },
+    { id: "classification", order: 5000, part: "classification" },
     { id: "review", order: 9000 },
 ];
 
@@ -28,17 +29,19 @@ export type BaseStepContext = {
     viewport: "desktop" | "mobile";
     options: OperationOptions;
     searchTokens: SearchTokens;
+    /** Partes da base que as intenções ativas substituem. */
+    replaced: ReadonlySet<BasePart>;
     summaries: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard[];
 };
 
 /** As telas de um passo base no viewport: uma ou mais, e o desktop e o mobile podem diferir. */
-export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
+export function baseWizardSteps(stepId: string, { viewport, options, searchTokens, summaries, replaced }: BaseStepContext): WizardStep<PartialOperationDraft>[] {
     const variant = viewport === "desktop" ? "grid" : "carousel";
     switch (stepId) {
         case "nature":
             return natureSteps(variant);
         case "details":
-            return detailsSteps(viewport);
+            return detailsSteps(viewport, !replaced.has("description"));
         case "account":
             return accountSteps(options, variant);
         case "amount":
@@ -46,7 +49,7 @@ export function baseWizardSteps(stepId: string, { viewport, options, searchToken
         case "classification":
             return classificationSteps(options, searchTokens, viewport);
         case "review":
-            return reviewSteps(options, summaries);
+            return reviewSteps(options, summaries, replaced);
         default:
             return [];
     }

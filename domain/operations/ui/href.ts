@@ -2,11 +2,11 @@ import type { OperationSeed } from "../models/operation-seed.schema";
 
 const OPERATION_NEW_PATH = "/operations/new";
 
-/** O endereço que abre a operação de qualquer tela; o seed só pré-preenche. */
+/** O endereço que abre a operação de qualquer tela; o seed só pré-preenche. A intenção vai como JSON. */
 export function operationHref(seed?: OperationSeed): string {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(seed ?? {})) {
-        if (value !== undefined && value !== "") params.set(key, String(value));
+        if (value !== undefined && value !== "") params.set(key, typeof value === "object" ? JSON.stringify(value) : String(value));
     }
     const query = params.toString();
     return query ? `${OPERATION_NEW_PATH}?${query}` : OPERATION_NEW_PATH;

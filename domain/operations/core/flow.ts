@@ -1,10 +1,14 @@
 import type { Pointers } from "../models/operation-plan";
+import { replacedParts, rulesConflict } from "./base-parts";
 import type { AnyIntentRule } from "./intents";
-import type { DraftShape } from "./intents/intent.types";
+import type { BasePart, DraftShape } from "./intents/intent.types";
 import { computePointers } from "./pointers";
 
-/** Um passo do fluxo: a posição fixa que ele ocupa entre os outros. */
-export type StepDecl = { id: string; order: number };
+/**
+ * Um passo do fluxo: a posição fixa que ele ocupa entre os outros e, no passo base que só existe para
+ * uma parte da base, qual é ela (sem a parte, o passo some).
+ */
+export type StepDecl = { id: string; order: number; part?: BasePart };
 
 /** Rascunho em preenchimento, como o fluxo o lê. */
 export type FlowDraft = Partial<Omit<DraftShape, "intents" | "base">> & {
@@ -27,6 +31,8 @@ export type Flow = {
     steps: StepDecl[];
     /** Chaves das intenções ativas. */
     active: string[];
+    /** Partes da base que as intenções ativas substituem. */
+    replaced: ReadonlySet<BasePart>;
     /** Por passo, as intenções que aparecem como opção ali (ativas ou ativáveis). */
     offers: Record<string, string[]>;
 };
@@ -37,9 +43,8 @@ export const activeKeys = (draft: FlowDraft): string[] =>
         .map(([key]) => key)
         .sort();
 
-function conflictsWith(rule: AnyIntentRule, active: readonly string[], rules: readonly AnyIntentRule[]): boolean {
-    return active.some((other) => other !== rule.key && (rule.excludes?.includes(other) || rules.find((r) => r.key === other)?.excludes?.includes(rule.key)));
-}
+const conflictsWith = (rule: AnyIntentRule, active: readonly string[], rules: readonly AnyIntentRule[]): boolean =>
+    rules.some((other) => other.key !== rule.key && active.includes(other.key) && rulesConflict(rule, other));
 
 /**
  * Concilia as intenções com o rascunho até não haver mais nada a mudar: liga as implicadas e as
@@ -92,8 +97,9 @@ export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], 
     const pointers = computePointers(draft);
     const activeFlows = flows.filter((flow) => active.includes(flow.key));
 
+    const replaced = replacedParts(draft, rules);
     const removed = new Set(activeFlows.flatMap((flow) => flow.removeSteps ?? []));
-    const steps = new Map(baseSteps.map((step) => [step.id, step]));
+    const steps = new Map(baseSteps.filter(({ part }) => !part || !replaced.has(part)).map((step) => [step.id, step]));
     for (const flow of activeFlows) for (const step of flow.addSteps) steps.set(step.id, step);
     removed.forEach((id) => steps.delete(id));
 
@@ -114,6 +120,7 @@ export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], 
     return {
         steps: [...steps.values()].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),
         active,
+        replaced,
         offers,
     };
 }

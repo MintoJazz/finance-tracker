@@ -1,3 +1,5 @@
+import { z } from "zod";
+import type { IntentRule } from "./intents";
 import { describe, expect, it } from "vitest";
 import { interpretFlow, reconcileIntents, type IntentFlow, type StepDecl } from "./flow";
 import { INTENT_RULES } from "./intents";
@@ -87,5 +89,35 @@ describe("reconcileIntents", () => {
 
     it("sem intenção e sem ativação automática, nada muda (propriedade 1)", () => {
         expect(reconcileIntents(validDraft(), [invoiceFlow], INTENT_RULES)).toEqual({ intents: {}, changed: false });
+    });
+});
+
+/** Intenção fictícia que grava no lugar do lançamento comum e só aceita carteira. */
+const replacing = {
+    key: "REPLACES_ENTRY",
+    slice: z.object({ target: z.number() }),
+    seed: z.object({ target: z.number() }),
+    replaces: ["entry", "classification", "description"],
+    acceptsAccount: (kind) => kind === "WALLET",
+} satisfies IntentRule<string, { target: number }>;
+
+describe("fluxo com partes substituídas", () => {
+    const steps: StepDecl[] = [...BASE, { id: "classification", order: 5000, part: "classification" }];
+    const rules = [...INTENT_RULES, replacing];
+
+    it("o passo da parte substituída some; os outros ficam", () => {
+        const flow = interpretFlow(cardDraft({ intents: { REPLACES_ENTRY: { target: 7 } } }), steps, [invoiceFlow], rules);
+        expect(flow.steps.map((s) => s.id)).toEqual(["details", "account", "amount", "review"]);
+        expect([...flow.replaced]).toEqual(["entry", "classification", "description"]);
+    });
+
+    it("a intenção que ajusta a parte substituída não é oferecida", () => {
+        expect(interpretFlow(cardDraft({ intents: { REPLACES_ENTRY: { target: 7 } } }), steps, [invoiceFlow], rules).offers).toEqual({});
+    });
+
+    it("sem a intenção, nenhum passo some", () => {
+        const flow = interpretFlow(cardDraft(), steps, [invoiceFlow], rules);
+        expect(flow.steps.map((s) => s.id)).toContain("classification");
+        expect(flow.replaced.size).toBe(0);
     });
 });

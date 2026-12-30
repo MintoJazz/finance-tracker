@@ -16,4 +16,4 @@ export type IntentSlices = {
 export type AnyIntentRule = IntentRule<string, unknown>;
 
 export type { ChooseCardInvoiceSlice } from "./choose-card-invoice";
-export type { DraftShape, Issue, IntentRule, PlanContext } from "./intent.types";
+export type { BasePart, DraftShape, Issue, IntentRule, PlanContext } from "./intent.types";

@@ -15,8 +15,9 @@ import { cn } from "@/lib/utils";
 const schema = z.object({ base: BaseSliceSchema.pick({ amount: true }) });
 
 function AmountCard({ options, value, onChange }: { options: OperationOptions; value?: number; onChange: (value: number | undefined) => void }) {
-    const { data, goTo } = useWizard<PartialOperationDraft>();
+    const { data, goTo, steps } = useWizard<PartialOperationDraft>();
     const account = options.accounts.find((a) => a.id === data.base?.accountId);
+    const canChangeAccount = steps.some((step) => step.id === "account");
     const theme = getEntityColorTheme(account?.color);
 
     return (
@@ -35,10 +36,12 @@ function AmountCard({ options, value, onChange }: { options: OperationOptions; v
                             <CardDescription className="truncate text-[11px] leading-tight">{account?.subtitle ?? "Não selecionado"}</CardDescription>
                         </div>
                     </div>
-                    <button type="button" onClick={() => goTo("account")} className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-                        <span>Alterar</span>
-                        <ChevronRight className="size-3" />
-                    </button>
+                    {canChangeAccount && (
+                        <button type="button" onClick={() => goTo("account")} className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                            <span>Alterar</span>
+                            <ChevronRight className="size-3" />
+                        </button>
+                    )}
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center gap-1.5 px-4 py-5">
                     <span className="select-none text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Digite o valor</span>

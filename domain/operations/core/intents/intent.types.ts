@@ -1,12 +1,18 @@
 import type { z } from "zod";
 import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
-import type { BaseSlice, OperationNature } from "../../models/operation-draft.schema";
+import type { AccountKind, BaseSlice, OperationNature } from "../../models/operation-draft.schema";
 import type { EntityRef, PlanNode, Pointers } from "../../models/operation-plan";
 
 /** Um problema de validação, com o caminho a partir da raiz do rascunho. */
 export type Issue = { path: (string | number)[]; message: string };
 
-/** O rascunho como as regras o enxergam: as fatias das intenções são só `unknown`. */
+/** O que a base faz sozinha e uma intenção pode assumir: gravar o lançamento, classificar, descrever, pedir a conta. */
+export type BasePart = "entry" | "classification" | "description" | "account";
+
+/**
+ * O rascunho como as regras o enxergam: as fatias das intenções são só `unknown`. Um campo de parte
+ * substituída (descrição, classificação, conta) chega vazio.
+ */
 export type DraftShape = {
     nature: OperationNature;
     base: BaseSlice;
@@ -33,6 +39,14 @@ export interface IntentRule<K extends string = string, S = unknown> {
     requires?: readonly string[];
     excludes?: readonly string[];
     implies?: readonly string[];
+    /** Partes da base que a intenção assume. Quem substitui a classificação ou a conta substitui o lançamento também. */
+    replaces?: readonly BasePart[];
+    /** Partes da base que a intenção só ajusta: não convive com quem as substitui. */
+    changes?: readonly BasePart[];
+    /** Se a intenção aceita o tipo de conta; sem ela, vale só a regra da base. */
+    acceptsAccount?(kind: AccountKind, slice: S): boolean;
+    /** O que o endereço pode trazer para abrir com a intenção ligada; sem ele, ela não abre por endereço. */
+    seed?: z.ZodType;
     validate?(draft: DraftShape, slice: S): Issue[];
     plan?(ctx: PlanContext, slice: S): void;
 }

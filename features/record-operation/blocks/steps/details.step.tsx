@@ -28,11 +28,17 @@ const dateField = (label: string) => ({
     ),
 });
 
-/** Passo base: descrição e data. Uma tela no desktop; duas no mobile. */
-export function detailsSteps(viewport: "desktop" | "mobile") {
+type DetailsSchema = typeof detailsSchema | typeof descriptionSchema | typeof dateSchema;
+
+/** Passo base: descrição e data, ou só a data quando uma intenção assume a descrição. Uma tela no desktop; duas no mobile. */
+export function detailsSteps(viewport: "desktop" | "mobile", withDescription: boolean) {
+    const date = (id: string, label: string) =>
+        defineStep<DetailsSchema, PartialOperationDraft>({ id, title: "Data da Operação", description: "Quando ocorre esta movimentação?", schema: dateSchema, fields: [dateField(label)] as never });
+
     if (viewport === "desktop") {
+        if (!withDescription) return [date("details", "Data da operação")];
         return [
-            defineStep<typeof detailsSchema | typeof descriptionSchema | typeof dateSchema, PartialOperationDraft>({
+            defineStep<DetailsSchema, PartialOperationDraft>({
                 id: "details",
                 title: "Descrição e Data",
                 description: "Identifique a operação e informe quando ela ocorre.",
@@ -42,8 +48,6 @@ export function detailsSteps(viewport: "desktop" | "mobile") {
         ];
     }
 
-    return [
-        defineStep<typeof detailsSchema | typeof descriptionSchema | typeof dateSchema, PartialOperationDraft>({ id: "details.description", title: "Descrição", description: "Identifique brevemente esta operação.", schema: descriptionSchema, fields: [{ ...descriptionField, label: "Descrição" }] as never }),
-        defineStep<typeof detailsSchema | typeof descriptionSchema | typeof dateSchema, PartialOperationDraft>({ id: "details.date", title: "Data da Operação", description: "Quando ocorre esta movimentação?", schema: dateSchema, fields: [dateField("Data")] as never }),
-    ];
+    const description = defineStep<DetailsSchema, PartialOperationDraft>({ id: "details.description", title: "Descrição", description: "Identifique brevemente esta operação.", schema: descriptionSchema, fields: [{ ...descriptionField, label: "Descrição" }] as never });
+    return withDescription ? [description, date("details.date", "Data")] : [date("details.date", "Data")];
 }

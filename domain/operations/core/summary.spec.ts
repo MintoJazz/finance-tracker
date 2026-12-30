@@ -36,3 +36,11 @@ describe("sortSummaryCards", () => {
         expect(sortSummaryCards([a, null, b]).map((c) => c.id)).toEqual(["a", "b"]);
     });
 });
+
+describe("buildBaseSummary com partes substituídas", () => {
+    it("tira as linhas do que a base não faz", () => {
+        const draft = { nature: "PAY" as const, base: { accountId: 10, amount: 100, dueDate: "2026-03-05", description: "" }, categoryId: 1, subcategoryId: 2 };
+        const card = buildBaseSummary(draft, options, new Set(["entry", "classification", "description"] as const));
+        expect(card.rows.map((r) => [r.id, r.label])).toEqual([["amount", "Valor Total"], ["dueDate", "Data da operação"], ["account", "Meio de Pagamento"]]);
+    });
+});

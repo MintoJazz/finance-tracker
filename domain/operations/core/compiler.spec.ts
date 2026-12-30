@@ -1,3 +1,5 @@
+import { z } from "zod";
+import type { IntentRule } from "./intents";
 import { describe, expect, it } from "vitest";
 import { compileOperation, sortNodes } from "./compiler";
 import { INTENT_RULES } from "./intents";
@@ -98,5 +100,35 @@ describe("sortNodes", () => {
 
     it("recusa dependência de nó que não existe", () => {
         expect(() => sortNodes([node("a", ["z"])])).toThrow("inexistente");
+    });
+});
+
+/** Intenção fictícia que grava no lugar do lançamento comum e só aceita carteira. */
+const replacing = {
+    key: "REPLACES_ENTRY",
+    slice: z.object({ target: z.number() }),
+    seed: z.object({ target: z.number() }),
+    replaces: ["entry", "classification", "description"],
+    acceptsAccount: (kind) => kind === "WALLET",
+    plan: (ctx, { target }) => {
+        ctx.pointers.mainEntry = ctx.addNode({ id: "x.other", action: "CREATE_DIRECT_ENTRY", input: { target }, refs: { account: ctx.pointers.account! } });
+    },
+} satisfies IntentRule<string, { target: number }>;
+
+describe("compileOperation com partes substituídas", () => {
+    it("grava só o que a intenção pôs no lugar", () => {
+        const plan = compileOperation(validDraft({ intents: { REPLACES_ENTRY: { target: 7 } } }), [...INTENT_RULES, replacing]);
+        expect(plan.nodes.map((n) => [n.id, n.input])).toEqual([["x.other", { target: 7 }]]);
+        expect(plan.pointers).toMatchObject({ mainEntry: { kind: "node", nodeId: "x.other" }, counterpart: null });
+    });
+
+    it("a regra registrada e desligada não muda o plano", () => {
+        const draft = cardDraft({ intents: { CHOOSE_CARD_INVOICE: INVOICE, REPLACES_ENTRY: null } });
+        expect(compileOperation(draft, [...INTENT_RULES, replacing])).toEqual(compileOperation(draft, INTENT_RULES));
+    });
+
+    it("recusa a regra que tira a classificação e deixa o lançamento que a usa", () => {
+        const broken: IntentRule = { key: "BROKEN", slice: z.unknown(), replaces: ["classification"] };
+        expect(() => compileOperation(validDraft({ intents: { BROKEN: {} } }), [broken])).toThrow("sem substituir o lançamento");
     });
 });

@@ -1,4 +1,5 @@
 import type { EntityRef, OperationPlan, PlanNode } from "../models/operation-plan";
+import { activeRules, replacedParts } from "./base-parts";
 import type { AnyIntentRule } from "./intents";
 import type { DraftShape, PlanContext } from "./intents/intent.types";
 import { CLASSIFICATION_NODE_ID, computePointers, ENTRY_NODE_ID } from "./pointers";
@@ -31,8 +32,9 @@ export function sortNodes(nodes: readonly PlanNode[]): PlanNode[] {
 }
 
 /**
- * Rascunho válido → plano. A base emite a classificação e o lançamento; cada intenção ativa, em
- * ordem de chave, acrescenta nós ou muda o que a base emitiu. Pura e determinística.
+ * Rascunho válido → plano. A base emite a classificação e o lançamento, menos o que uma
+ * intenção ativa substitui; cada intenção ativa, em ordem de chave, acrescenta nós ou muda o que a
+ * base emitiu. Pura e determinística.
  */
 export function compileOperation(draft: DraftShape, rules: readonly AnyIntentRule[]): OperationPlan {
     const nodes = new Map<string, PlanNode>();
@@ -44,28 +46,37 @@ export function compileOperation(draft: DraftShape, rules: readonly AnyIntentRul
         return { kind: "node", nodeId: node.id };
     };
 
-    const classification = addNode({
-        id: CLASSIFICATION_NODE_ID,
-        action: "RESOLVE_CLASSIFICATION",
-        input: { categoryId: draft.categoryId ?? null, newCategory: draft.newCategory ?? null, subcategoryId: draft.subcategoryId ?? null, newSubcategory: draft.newSubcategory ?? null },
-        refs: {},
-    });
-    pointers.counterpart = classification;
+    const replaced = replacedParts(draft, rules);
+    if (!replaced.has("entry") && (replaced.has("classification") || replaced.has("account"))) {
+        throw new Error("Uma intenção substitui a classificação ou a conta sem substituir o lançamento que as usa.");
+    }
 
-    pointers.mainEntry = addNode({
-        id: ENTRY_NODE_ID,
-        action: "CREATE_DIRECT_ENTRY",
-        input: {
-            nature: draft.nature,
-            accountKind: draft.base.accountKind,
-            amount: draft.base.amount,
-            description: draft.base.description,
-            dueDate: draft.base.dueDate,
-            competenceDate: null,
-            competenceCycleOfAccount: false,
-        },
-        refs: { account: pointers.account!, counterpart: classification },
-    });
+    pointers.counterpart = null;
+    if (!replaced.has("classification")) {
+        pointers.counterpart = addNode({
+            id: CLASSIFICATION_NODE_ID,
+            action: "RESOLVE_CLASSIFICATION",
+            input: { categoryId: draft.categoryId ?? null, newCategory: draft.newCategory ?? null, subcategoryId: draft.subcategoryId ?? null, newSubcategory: draft.newSubcategory ?? null },
+            refs: {},
+        });
+    }
+
+    if (!replaced.has("entry")) {
+        pointers.mainEntry = addNode({
+            id: ENTRY_NODE_ID,
+            action: "CREATE_DIRECT_ENTRY",
+            input: {
+                nature: draft.nature,
+                accountKind: draft.base.accountKind,
+                amount: draft.base.amount,
+                description: draft.base.description,
+                dueDate: draft.base.dueDate,
+                competenceDate: null,
+                competenceCycleOfAccount: false,
+            },
+            refs: { account: pointers.account!, counterpart: pointers.counterpart! },
+        });
+    }
 
     const ctx: PlanContext = {
         draft,
@@ -78,8 +89,7 @@ export function compileOperation(draft: DraftShape, rules: readonly AnyIntentRul
         },
     };
 
-    const active = rules.filter((rule) => draft.intents[rule.key] != null).sort((a, b) => a.key.localeCompare(b.key));
-    for (const rule of active) rule.plan?.(ctx, draft.intents[rule.key]);
+    for (const rule of activeRules(draft, rules)) rule.plan?.(ctx, draft.intents[rule.key]);
 
     return { nodes: sortNodes([...nodes.values()]), pointers };
 }

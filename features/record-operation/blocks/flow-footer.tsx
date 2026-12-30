@@ -32,7 +32,7 @@ export function FlowFooter({ extensions, onDraftChange }: { extensions: readonly
     const flow = interpretFlow(data as FlowDraft, [], flows, INTENT_RULES);
     const offers = (flow.offers[logicalStepId(step.id)] ?? []).flatMap((key) => {
         const extension = extensions.find((candidate) => candidate.key === key);
-        return extension ? [{ key, ...extension.offer, active: flow.active.includes(key) }] : [];
+        return extension?.offer ? [{ key, ...extension.offer, active: flow.active.includes(key) }] : [];
     });
 
     const toggle = (key: string) => {

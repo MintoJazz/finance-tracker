@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INTENT_RULES } from ".";
+import { INTENT_RULES, type AnyIntentRule } from ".";
 
 describe("INTENT_RULES", () => {
     it("tem uma regra por chave, cada uma com a própria fatia", () => {
@@ -15,6 +15,13 @@ describe("INTENT_RULES", () => {
                 expect(keys.has(other)).toBe(true);
                 expect(other).not.toBe(rule.key);
             }
+        }
+    });
+
+    it("quem substitui a classificação ou a conta substitui também o lançamento que as usa", () => {
+        for (const rule of INTENT_RULES as readonly AnyIntentRule[]) {
+            const replaces = rule.replaces ?? [];
+            if (replaces.includes("classification") || replaces.includes("account")) expect(replaces).toContain("entry");
         }
     });
 });

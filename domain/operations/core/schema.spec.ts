@@ -1,3 +1,5 @@
+import { z } from "zod";
+import type { IntentRule } from "./intents";
 import { describe, expect, it } from "vitest";
 import { INTENT_RULES } from "./intents";
 import { composeDraftSchema } from "./schema";
@@ -76,5 +78,53 @@ describe("composeDraftSchema", () => {
         const base = validDraft();
         expect(hypothetical.safeParse({ ...base, intents: { A: slice } }).error?.issues[0].message).toContain("depende");
         expect(hypothetical.safeParse({ ...base, intents: { A: slice, B: slice, C: slice } }).error?.issues[0].message).toContain("junto");
+    });
+});
+
+/** Intenção fictícia que grava no lugar do lançamento comum e só aceita carteira. */
+const replacing = {
+    key: "REPLACES_ENTRY",
+    slice: z.object({ target: z.number() }),
+    seed: z.object({ target: z.number() }),
+    replaces: ["entry", "classification", "description"],
+    acceptsAccount: (kind) => kind === "WALLET",
+} satisfies IntentRule<string, { target: number }>;
+
+describe("composeDraftSchema com partes substituídas", () => {
+    const extended = composeDraftSchema([...INTENT_RULES, replacing]);
+    const draft = (patch: Partial<DraftShape> = {}) => validDraft({ categoryId: null, subcategoryId: null, intents: { REPLACES_ENTRY: { target: 7 } }, ...patch });
+    const errorsOf = (input: unknown) => extended.safeParse(input).error?.issues.map(({ message }) => message);
+
+    it("não exige descrição nem categoria", () => {
+        expect(extended.safeParse(draft({ base: { ...validDraft().base, description: "" } })).success).toBe(true);
+    });
+
+    it("descarta o que vier nas partes substituídas", () => {
+        expect(extended.parse(draft({ categoryId: 1, subcategoryId: 2 }))).toMatchObject({ base: { description: "" }, categoryId: null, subcategoryId: null });
+    });
+
+    it("com a intenção desligada, volta a exigir as duas", () => {
+        expect(errorsOf(draft({ intents: { REPLACES_ENTRY: null } }))).toEqual(["Selecione ou crie uma subcategoria"]);
+        expect(errorsOf(validDraft({ base: { ...validDraft().base, description: "" } }))).toEqual(["Informe uma descrição para a operação"]);
+    });
+
+    it("continua exigindo o que a base ainda faz, e a fatia da intenção", () => {
+        expect(errorsOf(draft({ base: { ...validDraft().base, amount: 0 } }))).toEqual(["O valor deve ser maior que zero"]);
+        expect(extended.safeParse(draft({ intents: { REPLACES_ENTRY: {} } })).success).toBe(false);
+    });
+
+    it("recusa a conta que a intenção não aceita", () => {
+        expect(errorsOf(draft({ base: cardDraft().base }))).toEqual(["Um cartão de crédito não serve para esta operação. Escolha outra conta."]);
+    });
+
+    it("não convive com a intenção que ajusta a parte substituída", () => {
+        const both = draft({ base: cardDraft().base, intents: { REPLACES_ENTRY: { target: 7 }, CHOOSE_CARD_INVOICE: INVOICE } });
+        expect(errorsOf(both)).toContainEqual(expect.stringContaining("junto"));
+    });
+
+    it("com a conta substituída, ela não é pedida", () => {
+        const noAccount: IntentRule = { key: "NO_ACCOUNT", slice: z.object({}), replaces: ["entry", "account"] };
+        const { amount, dueDate, description } = validDraft().base;
+        expect(composeDraftSchema([noAccount]).safeParse({ ...validDraft(), base: { amount, dueDate, description }, intents: { NO_ACCOUNT: {} } }).success).toBe(true);
     });
 });
