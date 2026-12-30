@@ -11,15 +11,15 @@ export interface CycleUndo {
 }
 
 /**
- * O que desfazer num ciclo pago. Na parcela e na fatura saem só os pagamentos; na recorrência e no acordo
- * avulso sai também a conta que nasceu junto, e o ciclo volta a ficar sem lançamento.
+ * O que desfazer num ciclo pago: só os pagamentos. Na recorrência sai também a conta que nasceu com o
+ * pagamento, e o ciclo volta a ficar sem lançamento; o pontual já nasce lançado e volta a ficar em aberto.
  */
 export function planCycleUndo({ ref, direction }: Pick<CycleToPay, "ref" | "direction">, entries: LiveEntry[]): CycleUndo {
     const payments = entries.filter((entry) => isPayment(ref, direction, entry));
     if (payments.length === 0) throw new DomainError("Não há pagamento para desfazer neste ciclo.");
 
-    // Quem aceita cartão é também quem não tem conta antes do pagamento.
-    const ownsBill = settlesByTransfer(ref.type);
+    // Só na recorrência a conta nasce com o pagamento.
+    const ownsBill = ref.type === "RECURRENCE";
     return {
         entries: [...payments, ...(ownsBill ? entries.filter(({ type }) => type === "ACCRUAL") : [])],
         invoices: payments

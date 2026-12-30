@@ -78,7 +78,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 
 - ~~Registrar pagamento ou recebimento e "Já paguei" / "Já recebi": vêm na etapa seguinte, com as ações do formulário de operações.~~ Desde 30/12/2026, "Marcar pagamento", no menu da linha, no detalhe e na gaveta, abre a operação já com o ciclo. Não aparece no ciclo concluído nem no acordo com outra pessoa.
 - O pagamento pode ser em parte desde 30/12/2026. "Marcar pagamento" pergunta o meio e depois os valores e a data. Começa com tudo pago; a pessoa pode baixar o valor pago, e o ciclo fica Parcial com o que falta. O valor da conta só muda na recorrência e no pontual ainda sem lançamento; na parcela, na fatura e no que já foi lançado, a conta é o que falta. Não dá para pagar mais do que a conta. No cartão, o pagamento é sempre do valor todo.
-- "Desfazer pagamento" existe desde 30/12/2026, no menu da linha, no detalhe e na gaveta. Estorna juntos todos os pagamentos do ciclo, e cada valor volta para o meio de onde saiu. Na recorrência e no pontual, a conta que nasceu com o pagamento sai junto; na parcela e na fatura, ela continua em aberto. Não aparece sem pagamento nem no acordo com outra pessoa. O ciclo pago no cartão só se desfaz depois do pagamento da fatura em que caiu, também pelo planner.
+- "Desfazer pagamento" existe desde 30/12/2026, no menu da linha, no detalhe e na gaveta. Estorna juntos todos os pagamentos do ciclo, e cada valor volta para o meio de onde saiu. Na recorrência, a conta que nasceu com o pagamento sai junto; na parcela, na fatura e no pontual, ela continua em aberto. Não aparece sem pagamento nem no acordo com outra pessoa. O ciclo pago no cartão só se desfaz depois do pagamento da fatura em que caiu, também pelo planner.
 - Criar, aceitar, pagar ou confirmar cobranças e rateios: núcleo social. O planner só mostra e simula os que já existem (45, 47).
 - Criar recorrência ou parcelamento a partir do planner.
 - Carteira padrão por acordo e simulação por carteira: ficam para a etapa de pagamento.
@@ -229,7 +229,7 @@ O dono perguntou (28/12/2026) o que o pontual precisa além de `agreements` e se
 - `agreements` ganha a gravação da conta com o contrato e a conversão de "a pagar / a receber" no tipo da conta (`toBalanceType`, hoje em `recurrences`). A recorrência passa a usar `buildNewAgreement`, que ela repete.
 - O ciclo de conta a pagar ou a receber como linha da lista (`toRecurrenceCycleItem`) vai para `cycles`.
 - O ajuste de prazos (`normalizeDeadlines`) recusa frequência única, então a mudança de data do pontual precisa ser tratada.
-- O vínculo do extrato (`account-link.ts`) sempre abre a página da recorrência, que não encontra pontuais.
+- ~~O vínculo do extrato (`account-link.ts`) sempre abre a página da recorrência, que não encontra pontuais.~~ Desde 30/12/2026, o pontual aparece só como texto.
 
 ## O que o design supõe e o que existe hoje
 

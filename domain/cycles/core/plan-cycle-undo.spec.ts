@@ -26,8 +26,13 @@ describe("hasPaymentToUndo", () => {
 });
 
 describe("planCycleUndo", () => {
-    it.each(["RECURRENCE", "ONE_TIME"] as const)("%s: todos os pagamentos e a conta que nasceu junto", (type) => {
-        expect(idsOf(target(type), [live(1, "ACCRUAL", -500, 7), live(2, "SETTLEMENT", 200), live(3, "SETTLEMENT", 300)])).toEqual([2, 3, 1]);
+    it("recorrência: todos os pagamentos e a conta que nasceu junto", () => {
+        expect(idsOf(target("RECURRENCE"), [live(1, "ACCRUAL", -500, 7), live(2, "SETTLEMENT", 200), live(3, "SETTLEMENT", 300)])).toEqual([2, 3, 1]);
+    });
+
+    it("pontual: só os pagamentos, da carteira ou do cartão; a dívida do cadastro continua", () => {
+        expect(idsOf(target("ONE_TIME"), [live(1, "ACCRUAL", -500, 7), live(2, "SETTLEMENT", 200), live(3, "SETTLEMENT", 300)])).toEqual([2, 3]);
+        expect(idsOf(target("ONE_TIME"), [live(1, "ACCRUAL", -500, 7), live(2, "TRANSFER", 500, 9)])).toEqual([2]);
     });
 
     it("no cartão: devolve a fatura onde a dívida caiu", () => {

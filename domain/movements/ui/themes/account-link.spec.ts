@@ -23,6 +23,12 @@ describe("resolveLinkHref", () => {
         assert.equal(resolveLinkHref(link("CATEGORY")), null);
     });
 
+    it("a recorrência abre o perfil; o pontual não tem página e fica como texto", () => {
+        assert.equal(resolveLinkHref(link("PAYABLE")), "/recurrences/7");
+        assert.equal(resolveLinkHref({ ...link("PAYABLE"), isOneTime: true }), null);
+        assert.equal(isLinkCard({ ...link("RECEIVABLE"), isOneTime: true }), false);
+    });
+
     it("parcelamento abre o perfil", () => {
         assert.equal(resolveLinkHref(link("INSTALLMENT")), "/installments/7");
     });
