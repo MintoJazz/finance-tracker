@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import { EntityDrawer } from "@/components/entity-drawer";
 import { CardHeader } from "@/components/ui/card";
-import { formatDifference } from "@/features/agreements-planner/components/simulation-total";
 import type { PlannerSimulation, PlannerSimulationCategory } from "@/features/agreements-planner/types";
 import { formatMoney } from "@/lib/formatters";
 import {
     groupSimulation,
+    walletEntries,
+    type SimulationAccountEntry,
     type SimulationAccountGroup,
     type SimulationCategoryGroup,
 } from "./simulation-groups";
@@ -16,14 +18,8 @@ import {
     SimulationRow,
     type SimulationLayout,
 } from "./simulation-row";
-
-const ACCOUNT_LABELS: Record<Exclude<SimulationAccountGroup["type"], "CREDIT">, string> = {
-    PAYABLE: "Você paga",
-    RECEIVABLE: "Você recebe",
-};
-
-const cardLabel = (change: number) =>
-    change === 0 ? "A dívida não muda" : change > 0 ? "A dívida diminui" : "A dívida aumenta";
+import { SimulationWalletsRow } from "./simulation-wallets";
+import { cardText, categoryText, personText } from "./simulation-wording";
 
 const EFFECT_LABELS: Record<PlannerSimulationCategory["effect"], string> = {
     EXPENSE: "Gasto",
@@ -31,49 +27,85 @@ const EFFECT_LABELS: Record<PlannerSimulationCategory["effect"], string> = {
     RELIEF: "Reembolso",
 };
 
-/** A dívida é negativa no contrato; o nome já diz o que ela é, então aparece sem o sinal. */
-const formatDebt = (balance: number) => formatMoney(balance === 0 ? 0 : -balance);
+const cardEffect = ({ change }: SimulationAccountEntry) => (change < 0 ? "Aumenta a dívida" : "Paga a fatura");
 
-interface Props extends Pick<PlannerSimulation, "balances" | "categories" | "steps"> {
-    /** Mostra cada conta antes e depois: na própria linha, na lateral, ou ao abri-la, na gaveta. */
+/** Explica por que o ciclo não diminui o que está em aberto. */
+const personEffect = ({ isRecorded }: SimulationAccountEntry) => (isRecorded ? undefined : "Ainda não lançada");
+
+interface Props {
+    simulation: PlannerSimulation;
+    /** Mostra em cada linha o que fica e o valor de hoje; sem isso, só a mudança. A categoria não tem saldo. */
     showBalances: boolean;
     layout: SimulationLayout;
 }
 
 /**
- * Quanto os escolhidos mudam em cada cartão, pessoa e categoria.
+ * O que os escolhidos mudam, uma seção por tipo, porque cada um responde a uma pergunta: quanto sobra nas
+ * carteiras, quanto limite fica no cartão, quem ainda deve a quem e quanto entra ou sai na categoria.
  *
  * Linha × painel (DIR-UX-012); o painel é a própria linha aberta
- * - Meta: na lateral com os saldos, o de hoje; senão, "Você paga", "Você recebe", o sentido da dívida do cartão ou "Resultado"
- * - Valor: a mudança; sinal pelo sentido, exceto no cartão. Na lateral com os saldos, o de depois, com a mudança abaixo
- * - Imagem/cor: sem imagem, para o nome caber; cor do valor pelo sentido
- * - Cabeçalho do grupo: cartão, pessoa ou categoria
- * - Só exceção: gasto que aguarda a confirmação do recebimento
- * - Só no painel: cobranças e lançamentos, efeito, previsto ou lançado, vencimento, saldo antes e depois (na gaveta) e, no cartão, se o ciclo paga ou aumenta a dívida
+ * - Meta: a mudança em palavras, no cartão ("Libera limite") e na pessoa ("Você deve menos"); na carteira, o saldo de hoje
+ * - Valor: só número ou "Quitado"; com os saldos, o que fica; sem eles e na categoria, a mudança
+ * - Imagem/cor: sem imagem, para o nome caber; cor pelo significado (limite que libera é bom), sempre com sinal ou palavra
+ * - Cabeçalho do grupo: carteiras, cartões, pessoas ou categorias
+ * - Só exceção: saldo das carteiras que fica negativo e gasto que aguarda a confirmação do recebimento
+ * - Só no painel: valor de hoje, dívida total do cartão, cobranças e lançamentos, efeito, previsto ou lançado, vencimento e, no cartão, se o ciclo paga ou aumenta a dívida
  */
-export function SimulationAccounts({ showBalances, layout, ...simulation }: Props) {
+export function SimulationAccounts({ simulation, showBalances, layout }: Props) {
     const { accounts, categories } = groupSimulation(simulation);
+    const hasWallets = walletEntries(simulation).length > 0;
+    if (!hasWallets && accounts.length + categories.length === 0) return null;
+
     const isCard = ({ type }: SimulationAccountGroup) => type === "CREDIT";
-    const people = accounts.filter((group) => !isCard(group));
+    const rowProps = { showBalances, layout };
+    const Section = layout === "drawer" ? EntitySection : BandSection;
 
-    const accountRow = (group: SimulationAccountGroup) => (
-        <AccountRow key={group.key} group={group} showBalances={showBalances} layout={layout} />
-    );
-
-    return (
+    const sections = (
         <>
-            <GroupSection label="Cartões">{accounts.filter(isCard).map(accountRow)}</GroupSection>
-            <GroupSection label="Pessoas">{people.map(accountRow)}</GroupSection>
-            <GroupSection label="Categorias">
+            <Section label="Carteiras">
+                {hasWallets ? [<SimulationWalletsRow key="wallets" simulation={simulation} {...rowProps} />] : []}
+            </Section>
+            <Section label="Cartões">
+                {accounts.filter(isCard).map((group) => (
+                    <AccountRow key={group.key} group={group} {...rowProps} />
+                ))}
+            </Section>
+            <Section label="Pessoas">
+                {accounts
+                    .filter((group) => !isCard(group))
+                    .map((group) => (
+                        <AccountRow key={group.key} group={group} {...rowProps} />
+                    ))}
+            </Section>
+            <Section label="Categorias">
                 {categories.map((group) => (
                     <CategoryRow key={group.key} group={group} layout={layout} />
                 ))}
-            </GroupSection>
+            </Section>
         </>
+    );
+    // Na gaveta, cada seção é uma caixa solta; na lateral, as faixas formam um bloco só.
+    return layout === "drawer" ? sections : <div>{sections}</div>;
+}
+
+interface SectionProps {
+    label: string;
+    children: ReactNode[];
+}
+
+/** Gaveta: caixa com o rótulo fora, como as outras seções dela. */
+function EntitySection({ label, children }: SectionProps) {
+    if (children.length === 0) return null;
+
+    return (
+        <EntityDrawer.Section label={label}>
+            <div className="divide-y divide-border">{children}</div>
+        </EntityDrawer.Section>
     );
 }
 
-function GroupSection({ label, children }: { label: string; children: ReactNode[] }) {
+/** Lateral: faixa de ponta a ponta. */
+function BandSection({ label, children }: SectionProps) {
     if (children.length === 0) return null;
 
     return (
@@ -93,46 +125,16 @@ interface AccountRowProps {
 }
 
 function AccountRow({ group, showBalances, layout }: AccountRowProps) {
-    const { type, target, before, change, after, entries } = group;
-    const isCard = type === "CREDIT";
-    const isReceivable = type === "RECEIVABLE";
-    const format = isReceivable ? formatMoney : formatDebt;
-    const balanceLabel = isReceivable ? "A receber hoje" : "Dívida hoje";
-    const isBalanceRow = showBalances && layout === "sidebar";
-
-    // Ao lado do saldo, o sinal é o da mudança nele: a dívida, mostrada sem sinal, cai quando é paga.
-    const balanceChange = (value: number) => formatDifference(isReceivable || value === 0 ? value : -value);
-    // Sem o saldo, pagar diminui a dívida, mas tira dinheiro: na pessoa, o sinal é o do dinheiro.
-    const signed = (value: number) => (isCard ? formatMoney(value) : <SignedMoney value={value} />);
+    const isCard = group.type === "CREDIT";
 
     return (
-        <SimulationRow
-            name={target.name}
-            label={
-                isBalanceRow
-                    ? `${balanceLabel} ${format(before)}`
-                    : type === "CREDIT"
-                      ? cardLabel(change)
-                      : ACCOUNT_LABELS[type]
-            }
-            value={isBalanceRow ? format(after) : signed(isCard ? Math.abs(change) : -change)}
-            valueSupport={isBalanceRow ? balanceChange(change) : undefined}
-            layout={layout}
-        >
-            {showBalances && !isBalanceRow && (
-                <SimulationItem
-                    title={balanceLabel}
-                    value={format(before)}
-                    support="Depois"
-                    supportValue={format(after)}
-                />
-            )}
-            {entries.map((entry) => (
+        <SimulationRow name={group.target.name} text={(isCard ? cardText : personText)(group, showBalances)} layout={layout}>
+            {group.entries.map((entry) => (
                 <SimulationItem
                     key={entry.key}
                     title={entry.step.cycle.title}
-                    value={isBalanceRow ? balanceChange(entry.change) : signed(isCard ? entry.step.amount : -entry.change)}
-                    support={entrySupport(entry, isCard ? (entry.change < 0 ? "Aumenta a dívida" : "Paga a fatura") : undefined)}
+                    value={formatMoney(entry.step.amount)}
+                    support={entrySupport(entry, isCard ? cardEffect(entry) : personEffect(entry))}
                 />
             ))}
         </SimulationRow>
@@ -141,14 +143,10 @@ function AccountRow({ group, showBalances, layout }: AccountRowProps) {
 
 function CategoryRow({ group, layout }: { group: SimulationCategoryGroup; layout: SimulationLayout }) {
     const { target, result, entries } = group;
+    const label = entries.some(({ isOnReceipt }) => isOnReceipt) ? AWAITING_RECEIPT : "Resultado";
 
     return (
-        <SimulationRow
-            name={target?.name ?? "Sem categoria"}
-            label={entries.some(({ isOnReceipt }) => isOnReceipt) ? AWAITING_RECEIPT : "Resultado"}
-            value={<SignedMoney value={result} />}
-            layout={layout}
-        >
+        <SimulationRow name={target?.name ?? "Sem categoria"} text={categoryText(result, label)} layout={layout}>
             {entries.map((entry) => (
                 <SimulationItem
                     key={entry.key}

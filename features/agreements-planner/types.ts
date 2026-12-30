@@ -68,6 +68,21 @@ export interface PlannerSimulationBalance {
     after: number;
 }
 
+/** Limite do cartão, em centavos, com a conta da tela de cartões. */
+export interface PlannerSimulationLimit {
+    before: PlannerCardLimit;
+    /** Positivo quando libera limite. Não é a diferença dos disponíveis quando o cartão passa do limite. */
+    change: number;
+    after: PlannerCardLimit;
+}
+
+export interface PlannerCardLimit {
+    /** Nunca negativo. */
+    available: number;
+    /** Quanto a dívida passa do limite. */
+    exceeded: number;
+}
+
 /**
  * Conta com saldo que os escolhidos mudam: o cartão, que a fatura paga e o acordo pago nele aumenta, ou a
  * conta a pagar ou a receber ligada a outro espaço. A conta baixada pela carteira não tem linha.
@@ -77,8 +92,19 @@ export interface PlannerSimulationAccountBalance extends PlannerSimulationBalanc
     /** `null` no cartão. */
     party: EntityOption | null;
     target: EntityOption;
+    /** `null` fora do cartão, no cartão arquivado e no que não tem limite cadastrado. */
+    limit: PlannerSimulationLimit | null;
     /** Os ciclos que formam a mudança, um por linha; os dados deles estão em `steps`. */
     cycles: PlannerCycleRef[];
+}
+
+/** Tudo o que está em aberto hoje com a pessoa num sentido, com ou sem ciclo escolhido. */
+export interface PlannerSimulationPersonOpen {
+    /** O `id` de `party`. */
+    partyId: number;
+    type: "PAYABLE" | "RECEIVABLE";
+    /** Nunca negativo: o sentido está em `type`. */
+    open: number;
 }
 
 /** Quanto os escolhidos mudam numa categoria, por efeito e momento. As linhas da mesma categoria vêm juntas. */
@@ -102,5 +128,7 @@ export interface PlannerSimulation {
     /** Por vencimento. Ciclo pedido que não está aqui sumiu ou não pode mais ser simulado. */
     steps: PlannerSimulationStep[];
     balances: PlannerSimulationAccountBalance[];
+    /** Só das pessoas que aparecem em `balances`. */
+    openWithPeople: PlannerSimulationPersonOpen[];
     categories: PlannerSimulationCategory[];
 }

@@ -1,3 +1,5 @@
+import { cardBalance } from "@/domain/cards/core/card-limit";
+import type { CardSummary } from "@/domain/cards/models/card.schema";
 import type { CycleDirection } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
@@ -11,14 +13,18 @@ import type {
     PlannerSimulationAccountBalance,
     PlannerSimulationBalance,
     PlannerSimulationCategory,
+    PlannerSimulationLimit,
 } from "../types";
+import type { LoadOpenWithPeople } from "./load-open-with-people";
 import type { LoadedPlannerCycle, LoadPlannerCycles } from "./load-planner-cycles";
 
 export type GetPlannerSimulationDeps = {
     findSpaceAccess: FindSpaceAccess<"canViewBalances">;
     loadPlannerCycles: LoadPlannerCycles;
     listActiveWallets: (contextId: number) => Promise<WalletSummary[]>;
+    listActiveCards: (contextId: number) => Promise<CardSummary[]>;
     sumByBalance: (balanceIds: number[]) => Promise<Map<number, number>>;
+    loadOpenWithPeople: LoadOpenWithPeople;
     now?: () => Date;
 };
 
@@ -38,7 +44,9 @@ export function makeGetPlannerSimulation({
     findSpaceAccess,
     loadPlannerCycles,
     listActiveWallets,
+    listActiveCards,
     sumByBalance,
+    loadOpenWithPeople,
     now = () => new Date(),
 }: GetPlannerSimulationDeps) {
     return (session: Session, { cycles: refs }: PlannerSimulationInput): Promise<Result<PlannerSimulation>> =>
@@ -50,7 +58,12 @@ export function makeGetPlannerSimulation({
                 .map((item) => ({ ...item, amount: item.cycle.status === "UNRECORDED" ? item.cycle.amount : item.cycle.remaining }));
 
             const changes = chosen.flatMap(toAccountChange);
-            const before = await sumByBalance([...new Set(changes.map(({ target }) => target.id))]);
+            const [before, cards, openWithPeople] = await Promise.all([
+                sumByBalance([...new Set(changes.map(({ target }) => target.id))]),
+                changes.some(({ type }) => type === "CREDIT") ? listActiveCards(contextId) : [],
+                loadOpenWithPeople(contextId, [...new Set(changes.flatMap(({ party }) => (party ? [party.id] : [])))]),
+            ]);
+            const limits = new Map(cards.map(({ id, limit }) => [id, limit]));
 
             const walletsBefore = wallets.reduce((total, { amount }) => total + amount, 0);
             let walletsAfter = walletsBefore;
@@ -66,7 +79,11 @@ export function makeGetPlannerSimulation({
                 toReceive: totalOf("CREDIT"),
                 wallets: toBalance(walletsBefore, walletsAfter - walletsBefore),
                 steps,
-                balances: groupBalances(changes, before),
+                balances: groupBalances(changes, before).map((balance) => ({
+                    ...balance,
+                    limit: balance.type === "CREDIT" ? toLimit(limits.get(balance.target.id) ?? 0, balance) : null,
+                })),
+                openWithPeople,
                 categories: groupCategories(chosen),
             });
         });
@@ -97,8 +114,22 @@ function toAccountChange({ cycle, card, amount }: Step): AccountChange[] {
     ];
 }
 
-function groupBalances(changes: AccountChange[], before: Map<number, number>): PlannerSimulationAccountBalance[] {
-    const groups = new Map<number, PlannerSimulationAccountBalance>();
+/** Zero é o cartão sem limite cadastrado: não há disponível para mostrar. */
+function toLimit(limit: number, { before, after }: PlannerSimulationBalance): PlannerSimulationLimit | null {
+    if (limit === 0) return null;
+    const usedBefore = cardBalance(limit, before);
+    const usedAfter = cardBalance(limit, after);
+    const toSide = ({ usedLimit, availableLimit }: typeof usedBefore) => ({
+        available: availableLimit,
+        exceeded: Math.max(0, usedLimit - limit),
+    });
+    return { before: toSide(usedBefore), change: usedBefore.usedLimit - usedAfter.usedLimit, after: toSide(usedAfter) };
+}
+
+type AccountBalance = Omit<PlannerSimulationAccountBalance, "limit">;
+
+function groupBalances(changes: AccountChange[], before: Map<number, number>): AccountBalance[] {
+    const groups = new Map<number, AccountBalance>();
     for (const { change, ref, ...account } of changes) {
         const current = groups.get(account.target.id);
         groups.set(account.target.id, {
