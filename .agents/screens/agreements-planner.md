@@ -75,7 +75,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 
 ## Fora desta iteração
 
-- Registrar pagamento ou recebimento e "Já paguei" / "Já recebi": vêm na etapa seguinte, com as ações do formulário de operações.
+- ~~Registrar pagamento ou recebimento e "Já paguei" / "Já recebi": vêm na etapa seguinte, com as ações do formulário de operações.~~ Desde 30/12/2026, "Marcar pagamento", no menu da linha, no detalhe e na gaveta, abre a operação já com o ciclo. Não aparece no ciclo concluído nem no acordo com outra pessoa.
 - Criar, aceitar, pagar ou confirmar cobranças e rateios: núcleo social. O planner só mostra e simula os que já existem (45, 47).
 - Criar recorrência ou parcelamento a partir do planner.
 - Carteira padrão por acordo e simulação por carteira: ficam para a etapa de pagamento.

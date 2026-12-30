@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import type { PlannerCycleCommandContext } from "@/features/agreements-planner/commands/types";
 import { PLANNER_FILTERS } from "@/features/agreements-planner/components/filters";
+import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import { PlannerFiltersSchema } from "@/features/agreements-planner/schemas/planner-search-params.schema";
 import type { AgreementsPlannerInput } from "@/features/agreements-planner/view/types";
 import { useUrlFilters } from "@/hooks/use-url-filters";
@@ -23,10 +24,11 @@ export function useAgreementsPlanner({ planner, totals, recurrences }: Agreement
 
     const commandContext = useMemo<PlannerCycleCommandContext>(
         () => ({
+            findCycle: (item) => planner.cycles.find((cycle) => plannerCycleKey(cycle) === plannerCycleKey(item)),
             isRecurrenceEnabled: (id) => items?.find(({ recurrence }) => recurrence.id === id)?.isEnabled ?? null,
             onSetRecurrenceEnabled: onSetEnabled,
         }),
-        [items, onSetEnabled],
+        [planner, items, onSetEnabled],
     );
 
     return {

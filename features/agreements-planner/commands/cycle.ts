@@ -1,6 +1,9 @@
-import { CreditCard, Layers, Power, PowerOff, Repeat } from "lucide-react";
+import { CircleCheck, CreditCard, Layers, Power, PowerOff, Repeat } from "lucide-react";
 import type { CycleAgreementType, CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { resolveAgreementHref } from "@/domain/cycles/ui/themes/cycle-agreement";
+import { operationHref } from "@/domain/operations/ui/href";
+import { toPlannerCycleRef } from "@/features/agreements-planner/schemas/planner-cycle.schema";
+import { PLANNER_GROUP_BY_STATUS } from "@/features/agreements-planner/schemas/planner-group.schema";
 import type { PlannerCycleCommand, PlannerCycleCommandContext } from "./types";
 
 type Context = { item: CycleListItem } & PlannerCycleCommandContext;
@@ -16,8 +19,27 @@ const setEnabled = ({ item: { agreement }, onSetRecurrenceEnabled }: Context, is
     if (agreement) onSetRecurrenceEnabled(agreement.target, isEnabled);
 };
 
+/**
+ * O endereço que abre a operação já no ciclo; `null` quando não há o que pagar ou quando o acordo é com
+ * outra pessoa, que ainda não se paga por aqui. Quem decide mesmo é o servidor, ao abrir e ao gravar.
+ */
+function paymentHref({ item, findCycle }: Context): string | null {
+    const cycle = findCycle(item);
+    if (!cycle || cycle.counterparty || PLANNER_GROUP_BY_STATUS[cycle.status] === "DONE") return null;
+    // Sem lançamento, o restante é zero e a conta nasce junto com o pagamento.
+    if (cycle.hasEntries && cycle.remaining <= 0) return null;
+    return operationHref({ intent: { key: "PAY_CYCLE", slice: { cycle: toPlannerCycleRef(cycle) } } });
+}
+
 /** Ações do ciclo na gaveta do mobile, onde o acordo se abre por "Vínculos" (DIR-UX-013). */
 export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
+    {
+        id: "pay-cycle",
+        label: "Marcar pagamento",
+        icon: CircleCheck,
+        hidden: (context) => paymentHref(context) === null,
+        href: (context) => paymentHref(context) ?? "",
+    },
     {
         id: "disable-recurrence",
         label: "Desativar recorrência",
@@ -36,8 +58,8 @@ export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
 
 /** Menu da linha e detalhe do ciclo no desktop, que não têm "Vínculos". */
 export const PLANNER_CYCLE_COMMANDS: PlannerCycleCommand[] = [
+    ...PLANNER_CYCLE_DRAWER_COMMANDS,
     { id: "open-recurrence", label: "Abrir recorrência", icon: Repeat, hidden: isNot("RECURRENCE"), href },
     { id: "open-installment", label: "Abrir parcelamento", icon: Layers, hidden: isNot("INSTALLMENT"), href },
     { id: "open-invoice", label: "Abrir fatura", icon: CreditCard, hidden: isNot("CARD_INVOICE"), href },
-    ...PLANNER_CYCLE_DRAWER_COMMANDS,
 ];

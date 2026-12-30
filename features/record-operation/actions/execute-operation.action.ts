@@ -13,10 +13,15 @@ export async function executeOperationAction(draft: unknown): Promise<Result<Pla
 
     const result = await executeOperation(session, draft);
     if (result.success) {
+        revalidatePath("/planner");
         revalidatePath("/wallets");
         revalidatePath("/wallets/[id]", "page");
         revalidatePath("/cards");
         revalidatePath("/cards/[id]", "page");
+        revalidatePath("/recurrences");
+        revalidatePath("/recurrences/[id]", "page");
+        revalidatePath("/installments");
+        revalidatePath("/installments/[id]", "page");
         revalidatePath("/operations");
     }
 
