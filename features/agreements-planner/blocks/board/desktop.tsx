@@ -10,7 +10,6 @@ import { SimulationDesktop } from "@/features/agreements-planner/blocks/simulati
 import { PLANNER_DESKTOP_COMMANDS } from "@/features/agreements-planner/commands/planner";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { Totals } from "@/features/agreements-planner/components/totals";
-import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import { TOTALS_ERROR, type BoardSlice } from "./types";
 import { useBoardDrawers } from "./use-board-drawers";
 
@@ -26,7 +25,6 @@ interface Props {
 export function PlannerBoardDesktop({ board, period, filters }: Props) {
     const { cycles, totals, recurrences, simulation, commandContext } = board;
     const drawers = useBoardDrawers(board);
-    const listedKeys = new Set(cycles.items.map(plannerCycleKey));
 
     useGlobalActions(PLANNER_DESKTOP_COMMANDS, {
         context: {
@@ -83,9 +81,10 @@ export function PlannerBoardDesktop({ board, period, filters }: Props) {
 
             <SimulationDesktop
                 simulation={simulation}
-                isListed={(cycle) => listedKeys.has(plannerCycleKey(cycle))}
+                isListed={drawers.isListed}
                 isOpen={drawers.isSimulationOpen}
                 onClose={drawers.onHideSimulation}
+                rowDrawers={drawers.rowDrawers}
             >
                 {drawers.isSimulationOpen && front}
             </SimulationDesktop>

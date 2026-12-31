@@ -2,6 +2,7 @@ import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema
 import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import { plannerCycleKey, plannerCycleRefKey } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import type {
+    PlannerCycle,
     PlannerSimulation,
     PlannerSimulationAccountBalance,
     PlannerSimulationCategory,
@@ -145,4 +146,16 @@ export function groupSimulation({
     }
 
     return { accounts: [...accountGroups.values()], categories: [...categoryGroups.values()] };
+}
+
+export const WALLETS_ROW_KEY = "wallets";
+export const UNLISTED_ROW_KEY = "unlisted";
+
+/** Linhas da simulação que têm extrato para abrir. */
+export function simulationRowKeys(simulation: PlannerSimulation, isListed: (cycle: PlannerCycle) => boolean): Set<string> {
+    const { accounts, categories } = groupSimulation(simulation);
+    const keys = new Set([...accounts, ...categories].map(({ key }) => key));
+    if (walletEntries(simulation).length > 0) keys.add(WALLETS_ROW_KEY);
+    if (simulation.steps.some(({ cycle }) => !isListed(cycle))) keys.add(UNLISTED_ROW_KEY);
+    return keys;
 }

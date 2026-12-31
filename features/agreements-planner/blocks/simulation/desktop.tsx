@@ -7,6 +7,7 @@ import { CardContent } from "@/components/ui/card";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { SimulationAccounts } from "@/features/agreements-planner/components/simulation-accounts";
+import { SimulationRowDrawersProvider, type SimulationRowDrawers } from "@/features/agreements-planner/components/simulation-row-drawers";
 import { SimulationSkeleton } from "@/features/agreements-planner/components/simulation-skeleton";
 import { SimulationTotal } from "@/features/agreements-planner/components/simulation-total";
 import { SimulationUnlisted } from "@/features/agreements-planner/components/simulation-unlisted";
@@ -21,7 +22,9 @@ interface Props {
     isOpen: boolean;
     /** Esconde o drawer; os ciclos continuam marcados. */
     onClose: () => void;
-    /** Drawer aberto na frente deste. */
+    /** Extrato aberto por uma das linhas, na frente deste. */
+    rowDrawers: SimulationRowDrawers;
+    /** Outro drawer aberto na frente deste. */
     children?: ReactNode;
 }
 
@@ -29,7 +32,7 @@ interface Props {
  * Drawer da simulação, aberto enquanto há ciclos marcados. Eles já aparecem na tabela ao lado,
  * então aqui há só a contagem, no rodapé, que avisa dos que não estão nela.
  */
-export function SimulationDesktop({ simulation: current, isListed, isOpen, onClose, children }: Props) {
+export function SimulationDesktop({ simulation: current, isListed, isOpen, onClose, rowDrawers, children }: Props) {
     const [showBalances, setShowBalances] = useState(false);
     // Encerrada a simulação, o último resultado fica até o drawer terminar de fechar, para não piscar vazio.
     const [last, setLast] = useState(current);
@@ -75,8 +78,10 @@ export function SimulationDesktop({ simulation: current, isListed, isOpen, onClo
                         <SimulationTotal toPay={data.toPay} toReceive={data.toReceive} />
                     </CardContent>
                     <BalancesSwitch showBalances={showBalances} onShowBalancesChange={setShowBalances} />
-                    <SimulationAccounts simulation={data} showBalances={showBalances} layout="sidebar" />
-                    <SimulationUnlisted steps={unlisted} onRemove={(item) => selection.onChange([item], false)} />
+                    <SimulationRowDrawersProvider value={rowDrawers}>
+                        <SimulationAccounts simulation={data} showBalances={showBalances} layout="sidebar" />
+                        <SimulationUnlisted steps={unlisted} onRemove={(item) => selection.onChange([item], false)} />
+                    </SimulationRowDrawersProvider>
                 </div>
             )}
             {children}

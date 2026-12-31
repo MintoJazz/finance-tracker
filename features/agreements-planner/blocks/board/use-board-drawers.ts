@@ -3,14 +3,15 @@
 import { useState } from "react";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleSelection } from "@/domain/cycles/ui/types/cycle-selection";
+import { simulationRowKeys } from "@/features/agreements-planner/components/simulation-groups";
 import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import type { BoardSlice } from "./types";
 
-type Front = { type: "cycle"; key: string | null } | { type: "recurrences" };
+type Front = { type: "cycle"; key: string | null } | { type: "recurrences" } | { type: "simulation-row"; key: string };
 
 /**
- * Drawers do planner no desktop. A simulação abre ao marcar ciclos e fica atrás; o ciclo e as recorrências
- * abrem na frente dela, um no lugar do outro, e fechar volta para ela.
+ * Drawers do planner no desktop. A simulação abre ao marcar ciclos e fica atrás; o ciclo, as recorrências
+ * e o extrato de uma linha da simulação abrem na frente dela, um no lugar do outro, e fechar volta para ela.
  */
 export function useBoardDrawers({ cycles, simulation }: Pick<BoardSlice, "cycles" | "simulation">) {
     const [front, setFront] = useState<Front | null>(null);
@@ -23,13 +24,27 @@ export function useBoardDrawers({ cycles, simulation }: Pick<BoardSlice, "cycles
         setIsFrontOpen(true);
     };
 
+    const listedKeys = new Set(cycles.items.map(plannerCycleKey));
+    const isListed = (cycle: CycleListItem) => listedKeys.has(plannerCycleKey(cycle));
+
+    const rowKey = front?.type === "simulation-row" ? front.key : null;
+    const { isActive, data } = simulation;
+    // Sem a linha, o extrato fecha de vez: não reabre sozinho se ela voltar.
+    if (rowKey !== null && (!isActive || (data && !simulationRowKeys(data, isListed).has(rowKey)))) {
+        setFront(null);
+        setIsFrontOpen(false);
+    }
+
     const selection: CycleSelection = {
         ...simulation.selection,
         onChange: (items, selected) => {
             if (selected) {
                 setIsSimulationHidden(false);
-                setFront(null);
-                setIsFrontOpen(false);
+                // O extrato aberto acompanha a escolha nova; o ciclo e as recorrências dão lugar à simulação.
+                if (rowKey === null) {
+                    setFront(null);
+                    setIsFrontOpen(false);
+                }
             }
             simulation.selection.onChange(items, selected);
         },
@@ -41,6 +56,13 @@ export function useBoardDrawers({ cycles, simulation }: Pick<BoardSlice, "cycles
 
     return {
         selection,
+        isListed,
+        rowDrawers: {
+            openKey: rowKey,
+            isOpen: isFrontOpen,
+            onOpen: (key: string) => open({ type: "simulation-row", key }),
+            onClose: () => setIsFrontOpen(false),
+        },
         cycle,
         cycleKey,
         isRecurrences: front?.type === "recurrences",

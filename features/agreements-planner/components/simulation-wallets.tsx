@@ -4,7 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import type { PlannerSimulation } from "@/features/agreements-planner/types";
 import { formatCivilDate } from "@/lib/formatters";
 import { FlushItem } from "./flush-item";
-import { walletEntries } from "./simulation-groups";
+import { walletEntries, WALLETS_ROW_KEY } from "./simulation-groups";
 import { entrySupport, SignedMoney, SimulationItem, SimulationRow, type SimulationLayout } from "./simulation-row";
 import { walletsText } from "./simulation-wording";
 
@@ -59,7 +59,7 @@ interface WalletsRowProps {
 export function SimulationWalletsRow({ simulation, showBalances, layout }: WalletsRowProps) {
     return (
         <div>
-            <SimulationRow name="Todas as carteiras" text={walletsText(simulation.wallets, showBalances)} layout={layout}>
+            <SimulationRow rowKey={WALLETS_ROW_KEY} name="Todas as carteiras" text={walletsText(simulation.wallets, showBalances)} layout={layout}>
                 {walletEntries(simulation).map((entry) => (
                     <SimulationItem
                         key={entry.key}

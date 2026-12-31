@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { X } from "lucide-react";
 import { AmountSpan } from "@/components/amount-span";
 import { DrawerHeader, EntityDrawer } from "@/components/entity-drawer";
+import { SideDrawer } from "@/components/side-drawer";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ItemActions, ItemContent, ItemDescription } from "@/components/ui/item";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { counterpartyLabel } from "@/features/agreements-planner/components/counterparty-labels";
@@ -11,7 +11,9 @@ import { plannerCycleKey } from "@/features/agreements-planner/schemas/planner-c
 import type { PlannerSimulationStep } from "@/features/agreements-planner/types";
 import { formatCivilDate } from "@/lib/formatters";
 import { FlushItem, FlushItemTitle } from "./flush-item";
+import { UNLISTED_ROW_KEY } from "./simulation-groups";
 import { StackedRowTrigger } from "./simulation-row";
+import { useSimulationRowDrawer } from "./simulation-row-drawers";
 
 interface Props {
     /** Só os escolhidos que não estão na lista da tela: de outro período ou escondidos pelo filtro. */
@@ -20,28 +22,26 @@ interface Props {
 }
 
 const formatUnlisted = (count: number) => `${count} fora desta lista`;
+const UNLISTED_DESCRIPTION = "De outro período ou escondidos pelo filtro";
 
-/** Lateral: linha fechada com os escolhidos que a lista não mostra: só aqui eles podem ser tirados um a um. */
+/** Lateral: a linha abre, na frente da simulação, os escolhidos que a lista não mostra: só lá eles podem ser tirados um a um. */
 export function SimulationUnlisted({ steps, onRemove }: Props) {
+    const { isMounted, isOpen, onOpen, onClose } = useSimulationRowDrawer(UNLISTED_ROW_KEY);
     if (steps.length === 0) return null;
 
     return (
-        <Collapsible>
-            <FlushItem render={<CollapsibleTrigger />} className="min-h-11 text-left hover:bg-muted/50">
+        <div>
+            <StackedRowTrigger onClick={onOpen} aria-expanded={isOpen}>
                 <ItemContent>
                     <FlushItemTitle>{formatUnlisted(steps.length)}</FlushItemTitle>
                 </ItemContent>
-                <ItemActions>
-                    <ChevronDown
-                        aria-hidden
-                        className="size-4 text-muted-foreground transition-transform group-data-panel-open/item:rotate-180"
-                    />
-                </ItemActions>
-            </FlushItem>
-            <CollapsibleContent className="border-t border-border bg-muted/50">
-                <UnlistedItems steps={steps} onRemove={onRemove} />
-            </CollapsibleContent>
-        </Collapsible>
+            </StackedRowTrigger>
+            {isMounted && (
+                <SideDrawer isOpen={isOpen} onClose={onClose} title={formatUnlisted(steps.length)} description={UNLISTED_DESCRIPTION} flush>
+                    <UnlistedItems steps={steps} onRemove={onRemove} />
+                </SideDrawer>
+            )}
+        </div>
     );
 }
 
@@ -70,7 +70,7 @@ export function SimulationUnlistedStacked({ steps, isSelected, onRemove }: Stack
                 <DrawerHeader>
                     <DrawerHeader.Title>{formatUnlisted(visible.length)}</DrawerHeader.Title>
                     <DrawerHeader.Meta>
-                        <DrawerHeader.Context>De outro período ou escondidos pelo filtro</DrawerHeader.Context>
+                        <DrawerHeader.Context>{UNLISTED_DESCRIPTION}</DrawerHeader.Context>
                     </DrawerHeader.Meta>
                 </DrawerHeader>
                 <EntityDrawer.Section label="Ciclos selecionados">
@@ -110,7 +110,7 @@ function UnlistedItems({ steps, onRemove }: Props) {
                                 isNegative={!isCredit}
                                 className="shrink-0 text-xs"
                             />
-                            {/* Margens negativas: o X fica embaixo da seta, e o valor, na coluna dos outros. */}
+                            {/* Margens negativas: o X alinha com a borda da lista, sem o respiro do botão. */}
                             <ItemActions className="-mx-2.5 md:-mx-1.5">
                                 <Button
                                     type="button"

@@ -1,13 +1,14 @@
 import { Children, useState, type ComponentProps, type ReactNode } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/components/entity-drawer";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { SideDrawer } from "@/components/side-drawer";
 import { ItemActions, ItemContent, ItemDescription } from "@/components/ui/item";
 import { formatDifference } from "@/features/agreements-planner/components/simulation-total";
 import { formatCivilDate } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { FlushItem, FlushItemTitle } from "./flush-item";
 import type { SimulationEntry } from "./simulation-groups";
+import { useSimulationRowDrawer } from "./simulation-row-drawers";
 import { signTone, type SimulationRowText, type SimulationTone } from "./simulation-wording";
 
 /** Textos no tamanho da lista de recorrências, na lateral do desktop, ou no das outras seções da gaveta, no mobile. */
@@ -40,6 +41,8 @@ const ToneText = ({ tone = "neutral", children }: { tone?: SimulationTone; child
 );
 
 interface SimulationRowProps {
+    /** Identifica a linha entre as da simulação (`simulationRowKeys`). */
+    rowKey: string;
     name: string;
     /** Com os saldos, o valor ganha destaque: é o que fica. */
     text: SimulationRowText;
@@ -47,53 +50,44 @@ interface SimulationRowProps {
     children: ReactNode;
 }
 
-/** Conta ou categoria: na lateral, abre no lugar; na gaveta, empilha outra, como a dos filtros. */
+/** Conta ou categoria: abre o extrato dela na frente da simulação, em drawer lateral no desktop e em gaveta no mobile. */
 export function SimulationRow({ layout, ...props }: SimulationRowProps) {
     // Sem nada para abrir, a linha não parece tocável.
     if (Children.count(props.children) === 0) {
         return (
             <div>
                 <FlushItem>
-                    <RowContent {...props} layout={layout} />
+                    <RowContent name={props.name} text={props.text} layout={layout} />
                 </FlushItem>
             </div>
         );
     }
-    return layout === "drawer" ? <StackedRow {...props} /> : <CollapsibleRow {...props} />;
+    return layout === "drawer" ? <StackedRow {...props} /> : <SideDrawerRow {...props} />;
 }
 
 type RowProps = Omit<SimulationRowProps, "layout">;
 
-function CollapsibleRow({ name, text, children }: RowProps) {
+function SideDrawerRow({ rowKey, name, text, children }: RowProps) {
+    const { isMounted, isOpen, onOpen, onClose } = useSimulationRowDrawer(rowKey);
+
     return (
-        <Collapsible>
-            <FlushItem render={<CollapsibleTrigger />} className="text-left hover:bg-muted/50">
+        <div>
+            <StackedRowTrigger onClick={onOpen} aria-expanded={isOpen}>
                 <RowContent name={name} text={text} layout="sidebar" />
-                <ItemActions>
-                    <ChevronDown
-                        aria-hidden
-                        className="size-4 text-muted-foreground transition-transform group-data-panel-open/item:rotate-180"
-                    />
-                </ItemActions>
-            </FlushItem>
-            {/* A margem da direita reserva a seta, para os valores formarem uma coluna. */}
-            <CollapsibleContent className="border-t border-border bg-muted/50 [--item-end:calc(var(--row-px,0.75rem)+1.5rem)]">
-                <ul className="divide-y divide-border">
-                    {text.details?.map(({ label, value, tone }) => (
-                        <SimulationItem key={label} title={label} value={<ToneText tone={tone}>{value}</ToneText>} />
-                    ))}
-                    {children}
-                </ul>
-            </CollapsibleContent>
-        </Collapsible>
+            </StackedRowTrigger>
+            {isMounted && (
+                <SideDrawer isOpen={isOpen} onClose={onClose} title="Extrato da simulação">
+                    <RowDetails name={name} text={text}>
+                        {children}
+                    </RowDetails>
+                </SideDrawer>
+            )}
+        </div>
     );
 }
 
-const HEADER_TONES: Record<SimulationTone, DrawerHeaderValueTone> = { good: "success", bad: "danger", neutral: "neutral" };
-
 function StackedRow({ name, text, children }: RowProps) {
     const [isOpen, setIsOpen] = useState(false);
-    const { label, value, valueTone, valueLabel, details } = text;
 
     // A `div` recebe a divisória da lista: o `FlushItem` zera a própria borda.
     return (
@@ -102,33 +96,48 @@ function StackedRow({ name, text, children }: RowProps) {
                 <RowContent name={name} text={text} layout="drawer" />
             </StackedRowTrigger>
             <EntityDrawer open={isOpen} onOpenChange={setIsOpen} trigger={null}>
-                <DrawerHeader>
-                    <DrawerHeader.Title>{name}</DrawerHeader.Title>
-                    <DrawerHeader.Value tone={HEADER_TONES[valueTone]}>{value}</DrawerHeader.Value>
-                    <DrawerHeader.Meta>
-                        <DrawerHeader.Context>{valueLabel ?? label}</DrawerHeader.Context>
-                    </DrawerHeader.Meta>
-                </DrawerHeader>
-                {details && (
-                    <EntityDrawer.Details>
-                        {details.map((detail) => (
-                            <EntityDrawer.Detail key={detail.label} label={detail.label}>
-                                <span className="font-mono tabular-nums">
-                                    <ToneText tone={detail.tone}>{detail.value}</ToneText>
-                                </span>
-                            </EntityDrawer.Detail>
-                        ))}
-                    </EntityDrawer.Details>
-                )}
-                <EntityDrawer.Section label="Ciclos selecionados">
-                    <ul className="divide-y divide-border">{children}</ul>
-                </EntityDrawer.Section>
+                <RowDetails name={name} text={text}>
+                    {children}
+                </RowDetails>
             </EntityDrawer>
         </div>
     );
 }
 
-/** Linha da gaveta que empilha outra, com a seta das linhas de filtro. */
+const HEADER_TONES: Record<SimulationTone, DrawerHeaderValueTone> = { good: "success", bad: "danger", neutral: "neutral" };
+
+/** Extrato da linha: o que fica, de onde vem e os ciclos que o formam. */
+function RowDetails({ name, text, children }: Omit<RowProps, "rowKey">) {
+    const { label, value, valueTone, valueLabel, details } = text;
+
+    return (
+        <>
+            <DrawerHeader>
+                <DrawerHeader.Title render={<h3 />}>{name}</DrawerHeader.Title>
+                <DrawerHeader.Value tone={HEADER_TONES[valueTone]}>{value}</DrawerHeader.Value>
+                <DrawerHeader.Meta>
+                    <DrawerHeader.Context>{valueLabel ?? label}</DrawerHeader.Context>
+                </DrawerHeader.Meta>
+            </DrawerHeader>
+            {details && (
+                <EntityDrawer.Details>
+                    {details.map((detail) => (
+                        <EntityDrawer.Detail key={detail.label} label={detail.label}>
+                            <span className="font-mono tabular-nums">
+                                <ToneText tone={detail.tone}>{detail.value}</ToneText>
+                            </span>
+                        </EntityDrawer.Detail>
+                    ))}
+                </EntityDrawer.Details>
+            )}
+            <EntityDrawer.Section label="Ciclos selecionados">
+                <ul className="divide-y divide-border">{children}</ul>
+            </EntityDrawer.Section>
+        </>
+    );
+}
+
+/** Linha que empilha outro drawer ou gaveta, com a seta das linhas de filtro. */
 export function StackedRowTrigger({ children, ...props }: ComponentProps<"button">) {
     return (
         <FlushItem
@@ -143,7 +152,7 @@ export function StackedRowTrigger({ children, ...props }: ComponentProps<"button
     );
 }
 
-function RowContent({ name, text, layout }: Omit<SimulationRowProps, "children">) {
+function RowContent({ name, text, layout }: Omit<SimulationRowProps, "children" | "rowKey">) {
     const isDrawer = layout === "drawer";
     const { label, labelTone, value, valueTone, support, caption, details } = text;
 
@@ -184,11 +193,11 @@ interface SimulationItemProps {
     support?: string;
 }
 
-/** Ciclo da linha aberta, na lateral ou na gaveta empilhada. */
+/** Ciclo no extrato da linha. */
 export function SimulationItem({ title, value, support }: SimulationItemProps) {
     return (
         <li>
-            <FlushItem className="pr-[var(--item-end,var(--row-px,0.75rem))]">
+            <FlushItem>
                 <ItemContent className="min-w-0">
                     <FlushItemTitle className="text-xs font-normal" title={title}>
                         {title}

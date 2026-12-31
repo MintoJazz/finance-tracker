@@ -43,7 +43,7 @@ interface Props {
  * O que os escolhidos mudam, uma seção por tipo, porque cada um responde a uma pergunta: quanto sobra nas
  * carteiras, quanto limite fica no cartão, quem ainda deve a quem e quanto entra ou sai na categoria.
  *
- * Linha × painel (DIR-UX-012); o painel é a própria linha aberta
+ * Linha × painel (DIR-UX-012); o painel é o extrato que a linha abre
  * - Meta: a mudança em palavras, no cartão ("Libera limite") e na pessoa ("Você deve menos"); na carteira, o saldo de hoje
  * - Valor: só número ou "Quitado"; com os saldos, o que fica; sem eles e na categoria, a mudança
  * - Imagem/cor: sem imagem, para o nome caber; cor pelo significado (limite que libera é bom), sempre com sinal ou palavra
@@ -128,7 +128,7 @@ function AccountRow({ group, showBalances, layout }: AccountRowProps) {
     const isCard = group.type === "CREDIT";
 
     return (
-        <SimulationRow name={group.target.name} text={(isCard ? cardText : personText)(group, showBalances)} layout={layout}>
+        <SimulationRow rowKey={group.key} name={group.target.name} text={(isCard ? cardText : personText)(group, showBalances)} layout={layout}>
             {group.entries.map((entry) => (
                 <SimulationItem
                     key={entry.key}
@@ -142,11 +142,11 @@ function AccountRow({ group, showBalances, layout }: AccountRowProps) {
 }
 
 function CategoryRow({ group, layout }: { group: SimulationCategoryGroup; layout: SimulationLayout }) {
-    const { target, result, entries } = group;
+    const { key: rowKey, target, result, entries } = group;
     const label = entries.some(({ isOnReceipt }) => isOnReceipt) ? AWAITING_RECEIPT : "Resultado";
 
     return (
-        <SimulationRow name={target?.name ?? "Sem categoria"} text={categoryText(result, label)} layout={layout}>
+        <SimulationRow rowKey={rowKey} name={target?.name ?? "Sem categoria"} text={categoryText(result, label)} layout={layout}>
             {entries.map((entry) => (
                 <SimulationItem
                     key={entry.key}
