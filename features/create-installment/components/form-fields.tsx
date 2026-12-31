@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useFormContext, useWatch } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 import { DatePicker, MoneyInput } from "@/components/form";
 import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/formatters";
@@ -12,61 +12,33 @@ import {
 import { MAX_INSTALLMENTS, MIN_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
+import { installmentTypeFor } from "@/domain/installments/core/installment-status";
+import { paymentMethodField } from "@/domain/operations/ui/components/payment-method-field";
 import { computeInstallmentAmount } from "@/domain/installments/core/installment-split";
 import { fromDateString, toDateString } from "@/features/create-installment/components/form-defaults";
-import { CardEntityPicker } from "@/domain/cards/ui/references/card-entity-picker";
-import { InstallmentCardCombobox } from "@/features/create-installment/components/card-combobox";
-import { InstallmentTypePicker } from "@/features/create-installment/components/type-picker";
 
 type Item = FormFieldItem<InstallmentFormValues>;
 type Row = FormFieldRow<InstallmentFormValues>;
-type Type = InstallmentFormValues["type"];
 
 const MONEY_INPUT_CLASS =
     "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 font-mono text-base tabular-nums shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
 
 
-/**
- * Como `ROW_CLASS`, mas com um único campo visível ele ocupa a largura toda
- * (ex.: vencimento da 1ª parcela no "mês a mês", sem cartão).
- */
-const ROW_CLASS_FILL = "grid-cols-1 gap-3 [&:has(>:nth-child(2))]:grid-cols-2";
-
-const isNotType =
-    (type: Type) =>
-    (values: InstallmentFormValues) =>
-        values.type !== type;
-
-/** Trocar para "mês a mês" descarta o cartão, que deixa de valer. */
-function TypeControl({
-    value,
-    onChange,
-}: {
-    value?: Type;
-    onChange: (value: Type) => void;
-}) {
-    const { setValue } = useFormContext<InstallmentFormValues>();
-    return (
-        <InstallmentTypePicker
-            value={value}
-            onChange={(next) => {
-                if (next === "MONTHLY") setValue("cardId", null);
-                onChange(next);
-            }}
-        />
-    );
+/** O que o meio escolhido faz com as parcelas: o tipo não é perguntado, sai daqui. */
+function PaymentMethodHint() {
+    const method = useWatch<InstallmentFormValues, "paymentMethod">({ name: "paymentMethod" });
+    if (method?.kind === "CREDIT") return "As parcelas entram na fatura do cartão.";
+    if (method) return "As parcelas são pagas mês a mês, com esta carteira já marcada.";
+    return "Sem escolher, as parcelas são pagas mês a mês.";
 }
 
-export const typeField: Item = {
-    name: "type",
-    label: "Forma de pagamento",
-    children: (_ctx, field) => (
-        <TypeControl value={field.value as Type} onChange={field.onChange} />
-    ),
-};
+/** Desktop: numa linha só. */
+export const createPaymentMethodField = ({ accounts }: InstallmentFormOptions): Item =>
+    paymentMethodField<InstallmentFormValues>(accounts, { variant: "compact", label: "Meio de pagamento", description: <PaymentMethodHint /> });
 
-/** Sem rótulo (o radiogroup já tem aria-label): economiza uma linha de altura no desktop. */
-export const compactTypeField: Item = { ...typeField, label: undefined };
+/** Mobile: a lista aberta, numa tela só dela. */
+export const createPaymentMethodListField = ({ accounts }: InstallmentFormOptions): Item =>
+    paymentMethodField<InstallmentFormValues>(accounts, { variant: "list", description: <PaymentMethodHint /> });
 
 export const createNameField = (
     placeholder: string,
@@ -149,61 +121,17 @@ const dateControl = (field: {
 );
 
 /** Fatura: data da compra. */
-export const purchaseDateField: Item = {
+/** O mesmo campo guarda a data da compra (em fatura) ou o vencimento da 1ª parcela (mês a mês). */
+function DateLabel() {
+    const method = useWatch<InstallmentFormValues, "paymentMethod">({ name: "paymentMethod" });
+    return installmentTypeFor(method) === "INVOICE" ? "Data da compra" : "Vencimento da 1ª parcela";
+}
+
+export const dateField: Item = {
     name: "purchaseDate",
-    label: "Data da compra",
-    hidden: isNotType("INVOICE"),
+    label: <DateLabel />,
     children: (_ctx, field) => dateControl(field),
 };
-
-/** Mês a mês: vencimento da primeira parcela (as demais seguem mês a mês). */
-export const firstDueDateField: Item = {
-    name: "purchaseDate",
-    label: "Vencimento da 1ª parcela",
-    hidden: isNotType("MONTHLY"),
-    children: (_ctx, field) => dateControl(field),
-};
-
-export function createCardField(options: InstallmentFormOptions): Item {
-    return {
-        name: "cardId",
-        label: "Cartão",
-        hidden: isNotType("INVOICE"),
-        children: (_ctx, field) => (
-            <InstallmentCardCombobox
-                cards={options.cards}
-                value={field.value as number | null}
-                onChange={field.onChange}
-                onBlur={field.onBlur}
-            />
-        ),
-    };
-}
-
-/** Mobile: seletor de cartão em lista (usa o `CardEntityPicker` do domínio de cartões). */
-export function createCardPickerField(options: InstallmentFormOptions): Item {
-    return {
-        name: "cardId",
-        children: (_ctx, field) => (
-            <CardEntityPicker
-                cards={options.cards}
-                hideIcon
-                value={field.value as number | null}
-                onChange={(id) => field.onChange(id)}
-                searchPlaceholder="Buscar cartão..."
-                emptyMessage="Nenhum cartão encontrado"
-                listClassName="max-h-[240px]"
-            />
-        ),
-    };
-}
-
-export function createPaymentRow(options: InstallmentFormOptions): Row {
-    return {
-        className: ROW_CLASS_FILL,
-        row: [purchaseDateField, firstDueDateField, createCardField(options)],
-    };
-}
 
 export const valuesRow: Row = {
     className: ROW_CLASS,

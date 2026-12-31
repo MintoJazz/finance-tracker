@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CategoryDomainError } from "@/domain/categories/core/category-errors";
+import type { CardEntity } from "@/domain/cards/models/card.schema";
+import type { WalletEntity } from "@/domain/wallets/models/wallet.schema";
 import type { CreateRecurrenceFormValues } from "../schemas/create-recurrence.schema";
 import { makeCreateRecurrence, type CreateRecurrenceTx } from "./create-recurrence.use-case";
 
@@ -26,13 +28,14 @@ const data: CreateRecurrenceFormValues = {
     closingDay: 5,
     dueMonth: 11,
     closingMonth: 11,
+    paymentMethod: null,
     categoryId: 1,
     newCategory: null,
     subcategoryId: 11,
     newSubcategory: null,
 };
 
-function setup({ access = "ok" as Access, resolveError = null as Error | null, createError = null as Error | null } = {}) {
+function setup({ access = "ok" as Access, resolveError = null as Error | null, createError = null as Error | null, input = data } = {}) {
     const calls: unknown[] = [];
     let committed = false;
     const tx: CreateRecurrenceTx = {
@@ -46,6 +49,9 @@ function setup({ access = "ok" as Access, resolveError = null as Error | null, c
             calls.push(["create", recurrence]);
             return { id: 900, name: recurrence.name };
         },
+        findWallet: async (id, contextId) => (calls.push(["wallet", id, contextId]), { id, name: "Conta", isArchived: false } as WalletEntity),
+        findCard: async (id, contextId) => (calls.push(["card", id, contextId]), { id, name: "Nubank", isArchived: false } as CardEntity),
+        saveSettlementRule: async (rule) => void calls.push(["rule", rule]),
     };
     const create = makeCreateRecurrence({
         findSpaceAccess: findSpaceAccess(access),
@@ -55,14 +61,36 @@ function setup({ access = "ok" as Access, resolveError = null as Error | null, c
             return result;
         },
     });
-    return { calls, isCommitted: () => committed, run: () => create(session, data) };
+    return { calls, isCommitted: () => committed, run: () => create(session, input) };
 }
 
+/** O que chega ao repositório: o meio de pagamento vai para a regra de baixa, não para a conta. */
+const { paymentMethod, ...account } = data;
+
 describe("createRecurrence", () => {
+    it("guarda o meio de pagamento como sugestão, desde o início", async () => {
+        const { calls, run } = setup({ input: { ...data, paymentMethod: { id: 7, kind: "CREDIT" } } });
+        expect((await run()).success).toBe(true);
+        expect(calls).toEqual([
+            ["card", 7, 100],
+            ["resolve", 100],
+            ["create", { ...account, contextId: 100, subcategoryId: 11 }],
+            ["rule", { agreementId: 900, destinationBalanceId: 7, mode: "AUTO", effectiveFrom: "2026-11-17" }],
+        ]);
+    });
+
+    it("não cria receita num cartão", async () => {
+        const { calls, run, isCommitted } = setup({ input: { ...data, direction: "CREDIT", paymentMethod: { id: 7, kind: "CREDIT" } } });
+        expect((await run()).success).toBe(false);
+        expect(calls).toEqual([["card", 7, 100]]);
+        expect(isCommitted()).toBe(false);
+    });
+
     it("resolve a subcategoria e cria a recorrência no contexto da sessão, na mesma transação", async () => {
         const { calls, run, isCommitted } = setup();
         expect(await run()).toEqual({ success: true, data: { id: 900, name: "Aluguel" } });
-        expect(calls).toEqual([["resolve", 100], ["create", { ...data, contextId: 100, subcategoryId: 11 }]]);
+        expect(calls).toEqual([["resolve", 100], ["create", { ...account, contextId: 100, subcategoryId: 11 }]]);
+        expect(paymentMethod).toBeNull();
         expect(isCommitted()).toBe(true);
     });
 

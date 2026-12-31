@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PaymentMethodSchema } from "@/domain/agreements/models/payment-method.schema";
 import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
 import { EntityOptionSchema } from "@/types/entity.types";
 
@@ -26,6 +27,8 @@ export const RecurrenceSummarySchema = EntityOptionSchema.extend({
     status: RecurrenceItemStatusSchema.optional(),
     /** Referência à subcategoria que classifica a recorrência (DIR-ARQ-016). */
     category: z.custom<SubcategoryOption>().nullable(),
+    /** Carteira ou cartão por onde costuma ser paga; é sugestão, o que vale é cada pagamento (DIR-DB-050). */
+    paymentMethod: PaymentMethodSchema.nullable(),
     startsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     endsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 });
@@ -59,6 +62,7 @@ export interface RecurrenceEntity {
     name: string;
     isArchived: boolean;
     isActive: boolean;
+    direction: RecurrenceDirection;
 }
 
 export interface RecurrenceRef {

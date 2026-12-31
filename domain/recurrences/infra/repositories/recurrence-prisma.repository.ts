@@ -32,7 +32,7 @@ export class RecurrencePrismaRepository {
     findByIdAndContextId = async (id: number, contextId: number): Promise<RecurrenceEntity | null> => {
         const balance = await this.db.balance.findFirst({
             where: recurrenceWhere(id, contextId),
-            select: { id: true, name: true, removedAt: true, agreement: { select: { isActive: true } } },
+            select: { id: true, name: true, balanceType: true, removedAt: true, agreement: { select: { isActive: true } } },
         });
         if (!balance?.agreement) return null;
 
@@ -41,6 +41,7 @@ export class RecurrencePrismaRepository {
             name: balance.name,
             isArchived: balance.removedAt !== null,
             isActive: balance.agreement.isActive,
+            direction: balance.balanceType === "RECEIVABLE" ? "CREDIT" : "DEBIT",
         };
     };
 

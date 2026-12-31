@@ -13,7 +13,8 @@ function setup(allowed = true) {
         findSpaceAccess: async () => ({ canViewBalances: allowed }),
         listActiveCategoryOptions: async (contextId) => { calls.push(["listActiveCategoryOptions", contextId]); return []; },
         listActiveSubcategoryOptions: async (contextId) => { calls.push(["listActiveSubcategoryOptions", contextId]); return []; },
-        listCardOptions: async (contextId) => { calls.push(["listCardOptions", contextId]); return []; },
+        listActiveWallets: async (contextId) => { calls.push(["listActiveWallets", contextId]); return []; },
+        listActiveCards: async (contextId) => { calls.push(["listActiveCards", contextId]); return []; },
     });
     return { calls, run: () => getFormOptions(session) };
 }
@@ -22,7 +23,7 @@ describe("getFormOptions", () => {
     it("lê as opções do contexto da sessão", async () => {
         const { calls, run } = setup();
         expect((await run()).success).toBe(true);
-        expect(calls.map(([, contextId]) => contextId)).toEqual(Array(3).fill(100));
+        expect(calls.map(([, contextId]) => contextId)).toEqual(Array(4).fill(100));
     });
 
     it("não consulta sem permissão", async () => {

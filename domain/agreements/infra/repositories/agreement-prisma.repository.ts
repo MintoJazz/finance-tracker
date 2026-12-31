@@ -136,12 +136,14 @@ export class AgreementPrismaRepository {
         const rule = await this.db.settlementRule.findFirst({
             where: { agreementId, agreement: { balance: { contextId } } },
             orderBy: { effectiveFrom: "desc" },
+            include: { destination: { select: { balanceType: true } } },
         });
         if (!rule) return null;
 
         return {
             agreementId,
             destinationBalanceId: rule.destinationBalanceId,
+            destinationType: rule.destination.balanceType,
             mode: rule.mode,
             effectiveFrom: utcDateToCivil(rule.effectiveFrom),
         };

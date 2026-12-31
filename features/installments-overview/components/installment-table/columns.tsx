@@ -13,7 +13,6 @@ import {
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { getInstallmentSourceLabel } from "@/domain/installments/ui/themes/installment";
 import { InstallmentAvatar } from "@/domain/installments/ui/components/installment-avatar";
-import { InstallmentProgress } from "@/features/installments-overview/components/installment-progress";
 import { InstallmentStatusText } from "@/domain/installments/ui/components/installment-status-badge";
 
 export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentSummary>[] = [
@@ -37,8 +36,7 @@ export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentSummary>[] = [
                             {item.name}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
-                            {item.category?.name ?? "Sem categoria"} •{" "}
-                            {getInstallmentSourceLabel(item)}
+                            {item.category?.name ?? "Sem categoria"}
                         </span>
                     </div>
                 </div>
@@ -46,9 +44,25 @@ export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentSummary>[] = [
         },
     },
     {
-        id: "progress",
-        header: "Progresso",
-        cell: ({ row }) => <InstallmentProgress item={row.original} />,
+        id: "payment",
+        header: "Pagamento",
+        cell: ({ row }) => {
+            const item = row.original;
+            const source = getInstallmentSourceLabel(item);
+            return (
+                <div className="flex max-w-48 flex-col items-start min-w-0">
+                    <span
+                        className={cn("max-w-full truncate", isInstallmentPaid(item) && "text-muted-foreground")}
+                        title={source}
+                    >
+                        {source}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground tabular-nums">
+                        {item.paidInstallments} de {item.totalInstallments} parcelas
+                    </span>
+                </div>
+            );
+        },
     },
     {
         id: "nextDueDate",

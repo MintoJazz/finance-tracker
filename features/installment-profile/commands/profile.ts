@@ -12,7 +12,7 @@ import type { InstallmentProfileCommand } from "./types";
 export const INSTALLMENT_PROFILE_COMMANDS: InstallmentProfileCommand[] = [
     {
         id: "edit",
-        label: "Editar nome",
+        label: "Editar",
         icon: Edit,
         href: (ctx) => ctx.editHref,
         hidden: (ctx) => ctx.item.isArchived,

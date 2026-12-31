@@ -42,6 +42,8 @@ export default async function EditRecurrenceModalPage(props: Props) {
                 name: recurrence.name,
                 categoryId: recurrence.category?.parentId ?? null,
                 subcategoryId: recurrence.category?.id ?? null,
+                direction: recurrence.direction,
+                paymentMethod: recurrence.paymentMethod,
                 options: options.data,
             }}
             {...EditRecurrenceModalConfig}

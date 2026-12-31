@@ -3,17 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/server/session";
 import { failure, type Result } from "@/types/result.types";
-import { updateInstallmentName } from "../factory";
-import { UpdateInstallmentNameActionSchema, type UpdateInstallmentNameActionInput, type UpdateInstallmentNameResult } from "../schemas/update-installment-name.schema";
+import { updateInstallment } from "../factory";
+import { UpdateInstallmentActionSchema, type UpdateInstallmentActionInput, type UpdateInstallmentResult } from "../schemas/update-installment.schema";
 
-export async function updateInstallmentNameAction(input: UpdateInstallmentNameActionInput): Promise<Result<UpdateInstallmentNameResult>> {
+export async function updateInstallmentAction(input: UpdateInstallmentActionInput): Promise<Result<UpdateInstallmentResult>> {
     const session = await getSession();
     if (!session) return failure("Não autenticado");
 
-    const parsed = UpdateInstallmentNameActionSchema.safeParse(input);
+    const parsed = UpdateInstallmentActionSchema.safeParse(input);
     if (!parsed.success) return failure(parsed.error.issues[0]?.message ?? "Dados inválidos");
 
-    const result = await updateInstallmentName(session, parsed.data);
+    const result = await updateInstallment(session, parsed.data);
     if (result.success) {
         revalidatePath("/installments");
         revalidatePath(`/installments/${parsed.data.id}`);

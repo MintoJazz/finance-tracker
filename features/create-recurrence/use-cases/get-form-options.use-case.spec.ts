@@ -19,15 +19,17 @@ function setup(access: Access = "ok") {
         findSpaceAccess: findSpaceAccess(access),
         listActiveCategoryOptions: async (contextId) => (calls.push(contextId), [category]),
         listActiveSubcategoryOptions: async (contextId) => (calls.push(contextId), []),
+        listActiveWallets: async (contextId) => (calls.push(contextId), []),
+        listActiveCards: async (contextId) => (calls.push(contextId), []),
     });
     return { calls, run: () => getFormOptions(session) };
 }
 
 describe("getFormOptions", () => {
-    it("devolve categorias e subcategorias do contexto", async () => {
+    it("devolve contas, categorias e subcategorias do contexto", async () => {
         const { calls, run } = setup();
-        expect(await run()).toEqual({ success: true, data: { categories: [category], subcategories: [] } });
-        expect(calls).toEqual([100, 100]);
+        expect(await run()).toEqual({ success: true, data: { accounts: [], categories: [category], subcategories: [] } });
+        expect(calls).toEqual([100, 100, 100, 100]);
     });
 
     it.each(["no-permission", "not-member"] as const)("recusa: %s", async (access) => {

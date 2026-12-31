@@ -1,9 +1,10 @@
 import "server-only";
 import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
-import { cardQueries } from "@/domain/cards/infra/instances";
+import { bindCardRepository, cardQueries } from "@/domain/cards/infra/instances";
 import { bindCategoryRepository, categoryQueries } from "@/domain/categories/infra/instances";
 import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
+import { bindWalletRepository, walletQueries } from "@/domain/wallets/infra/instances";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
 import { makeCreateInstallment } from "./use-cases/create-installment.use-case";
 import { makeGetFormOptions } from "./use-cases/get-form-options.use-case";
@@ -15,21 +16,20 @@ export const getFormOptions = makeGetFormOptions({
     findSpaceAccess: contextMemberQueries.findSpaceAccess,
     listActiveCategoryOptions: categoryQueries.listActiveCategoryOptions,
     listActiveSubcategoryOptions: categoryQueries.listActiveSubcategoryOptions,
-    listCardOptions: cardQueries.listCardOptions,
+    listActiveWallets: walletQueries.listActiveWallets,
+    listActiveCards: cardQueries.listActiveCards,
 });
 
 export const createInstallment = makeCreateInstallment({
     findSpaceAccess: contextMemberQueries.findSpaceAccess,
     runInTransaction: makeRunInTransaction(
-        (client) => {
-            const installments = bindInstallmentRepository(client);
-            return {
-                findCardById: installments.findCardById,
-                create: installments.create,
-                resolveSubcategoryId: bindCategoryRepository(client).resolveSubcategoryId,
-                saveSettlementRule: bindAgreementRepository(client).saveSettlementRule,
-            };
-        },
+        (client) => ({
+            findWallet: bindWalletRepository(client).findByIdAndContextId,
+            findCard: bindCardRepository(client).findByIdAndContextId,
+            create: bindInstallmentRepository(client).create,
+            resolveSubcategoryId: bindCategoryRepository(client).resolveSubcategoryId,
+            saveSettlementRule: bindAgreementRepository(client).saveSettlementRule,
+        }),
         TRANSACTION_OPTIONS,
     ),
 });

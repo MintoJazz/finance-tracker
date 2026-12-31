@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { CardEntity } from "@/domain/cards/models/card.schema";
+import type { WalletEntity } from "@/domain/wallets/models/wallet.schema";
 import type { UpdateRecurrenceInput } from "../schemas/update-recurrence.schema";
 import { makeUpdateRecurrence, type UpdateRecurrenceTx } from "./update-recurrence.use-case";
 
@@ -22,18 +24,23 @@ const data: UpdateRecurrenceInput = {
     newSubcategory: null,
 };
 
-function setup({ access = "ok" as Access, record = {} as { isArchived?: boolean } | null } = {}) {
+function setup({ access = "ok" as Access, record = {} as { isArchived?: boolean; direction?: "CREDIT" } | null, input = data } = {}) {
     const calls: unknown[] = [];
     const tx: UpdateRecurrenceTx = {
-        findByIdAndContextId: async () => record && { id: 900, name: "Aluguel", isArchived: false, isActive: true, ...record },
+        findByIdAndContextId: async () => record && { id: 900, name: "Aluguel", isArchived: false, isActive: true, direction: "DEBIT" as const, ...record },
         resolveSubcategoryId: async (contextId) => (calls.push(["resolve", contextId]), 11),
+        findWallet: async () => ({ id: 8, name: "Conta", isArchived: false }) as WalletEntity,
+        findCard: async () => ({ id: 7, name: "Nubank", isArchived: false }) as CardEntity,
+        findSettlementRule: async () => null,
+        saveSettlementRule: async ({ agreementId, destinationBalanceId }) => void calls.push(["rule", agreementId, destinationBalanceId]),
+        deleteSettlementRules: async (id) => void calls.push(["delete-rules", id]),
         update: async (...args) => {
             calls.push(["update", ...args]);
             return { id: 900, name: args[2].name };
         },
     };
     const update = makeUpdateRecurrence({ findSpaceAccess: findSpaceAccess(access), runInTransaction: (work) => work(tx) });
-    return { calls, run: () => update(session, data) };
+    return { calls, run: () => update(session, input) };
 }
 
 describe("updateRecurrence", () => {
@@ -41,6 +48,18 @@ describe("updateRecurrence", () => {
         const { calls, run } = setup();
         expect(await run()).toEqual({ success: true, data: { id: 900, name: "Aluguel novo" } });
         expect(calls).toEqual([["resolve", 100], ["update", 900, 100, { name: "Aluguel novo", subcategoryId: 11 }]]);
+    });
+
+    it("troca o meio de pagamento sugerido", async () => {
+        const { calls, run } = setup({ input: { ...data, paymentMethod: { id: 7, kind: "CREDIT" } } });
+        expect((await run()).success).toBe(true);
+        expect(calls).toContainEqual(["rule", 900, 7]);
+    });
+
+    it("recusa um cartão numa receita", async () => {
+        const { calls, run } = setup({ record: { direction: "CREDIT" }, input: { ...data, paymentMethod: { id: 7, kind: "CREDIT" } } });
+        expect(await run()).toEqual({ success: false, error: "Uma conta a receber não pode ser recebida num cartão." });
+        expect(calls).not.toContainEqual(["rule", 900, 7]);
     });
 
     it.each([

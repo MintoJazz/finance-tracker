@@ -250,6 +250,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Conceitos:** parcelamento, parcela, cartão, fatura, carteira, categoria
 - **Invariante:** Um parcelamento divide uma compra em N parcelas mensais, termina na última parcela e é classificado em uma subcategoria; cada parcela vira despesa da categoria na sua data.
   - **No cartão:** cada parcela é **transferida** para a fatura do cartão na sua data. Para o usuário, a parcela aparece como "Transferida" enquanto a fatura em que ela caiu está em aberto, e como "Paga" quando essa fatura é quitada (saldo zero). Pagamento parcial da fatura não marca nenhuma parcela como paga, porque o pagamento da fatura não é alocado por item.
+  - **A modalidade é inferida (`DEC-038`):** o usuário escolhe o meio de pagamento; cartão é no cartão, carteira ou nenhum é mês a mês.
   - **Mês a mês (boleto/carnê):** as parcelas nascem em aberto e cada uma é **paga** pela carteira; criar o parcelamento não paga nenhuma.
 - **Gatilho (WHEN):** Ao criar, exibir ou quitar parcelas de um parcelamento.
 - **Ação obrigatória (THEN):** Distinguir as duas modalidades na exibição e nas ações disponíveis.

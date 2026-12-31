@@ -21,7 +21,7 @@ interface Props {
  * - Barra: parcelas pagas
  * - Imagem/cor: ícone e cor da categoria
  * - Só no painel: pago × total da compra (resumo), origem no mês a mês, parcelas pagas, data da compra
- * - Vínculo: cartão (em fatura) e categoria completa (pai › filha), esta sem destino
+ * - Vínculo: cartão (em fatura) ou carteira (mês a mês, quando há uma) e categoria completa (pai › filha), esta sem destino
  */
 export default function InstallmentListItem({ installment, className, onSelect }: Props) {
     const { name, installmentAmount, paidInstallments, totalInstallments } = installment;

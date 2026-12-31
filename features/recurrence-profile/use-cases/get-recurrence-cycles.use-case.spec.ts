@@ -32,6 +32,7 @@ const recurrence: RecurrenceDetails = {
     isArchived: false,
     status: "ACTIVE",
     category: null,
+    paymentMethod: null,
     icon: "wifi",
     color: "#3b82f6",
 };

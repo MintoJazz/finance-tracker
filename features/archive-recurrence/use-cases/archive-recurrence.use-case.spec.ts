@@ -18,7 +18,7 @@ function setup({ access = "ok" as Access, record = {} as { isArchived?: boolean 
         findSpaceAccess: findSpaceAccess(access),
         findByIdAndContextId: async () => {
             if (fails) throw new Error("segredo");
-            return record && { id: 3, name: "Aluguel", isArchived: false, isActive: true, ...record };
+            return record && { id: 3, name: "Aluguel", isArchived: false, isActive: true, direction: "DEBIT" as const, ...record };
         },
         archive: async (...args) => {
             calls.push(args);

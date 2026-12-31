@@ -20,6 +20,7 @@ function makeUseCase(opts: {
     onSaveRule?: (rule: unknown) => void;
     throwUnexpected?: Error;
     hasRule?: boolean;
+    ruleType?: "WALLET" | "CREDIT";
 }) {
     // A regra de baixa existe no parcelamento em fatura, o que tem TRANSFER.
     const hasRule = opts.hasRule ?? (opts.parcels ?? []).some((p) => p.transferEntryId !== null);
@@ -27,7 +28,7 @@ function makeUseCase(opts: {
         findByIdAndContextId: async () => opts.existing ?? null,
         findCardById: async () => opts.card ?? null,
         findSettlementRule: async () =>
-            hasRule ? { agreementId: 5, destinationBalanceId: 50, mode: "AUTO" as const, effectiveFrom: "2026-01-15" } : null,
+            hasRule ? { agreementId: 5, destinationBalanceId: 50, destinationType: opts.ruleType ?? "CREDIT", mode: "AUTO" as const, effectiveFrom: "2026-01-15" } : null,
         listParcelsStatus: async () => opts.parcels ?? [],
         changeCard: async (dto: ChangeInstallmentCardRepositoryDTO) => {
             if (opts.throwUnexpected) throw opts.throwUnexpected;

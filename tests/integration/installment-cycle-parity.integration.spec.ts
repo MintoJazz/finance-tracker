@@ -5,6 +5,8 @@ import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import { bindCycleQueries } from "@/domain/cycles/infra/instances";
+import { bindCardRepository } from "@/domain/cards/infra/instances";
+import { bindWalletRepository } from "@/domain/wallets/infra/instances";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
 import { makeCreateInstallment } from "@/features/create-installment/use-cases/create-installment.use-case";
@@ -62,7 +64,8 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
         findSpaceAccess: async () => ({ canManageBalances: true }),
         runInTransaction: (work) =>
             work({
-                findCardById: installments.findCardById,
+                findWallet: bindWalletRepository(tx).findByIdAndContextId,
+                findCard: bindCardRepository(tx).findByIdAndContextId,
                 create: installments.create,
                 resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
                 saveSettlementRule: bindAgreementRepository(tx).saveSettlementRule,
@@ -72,12 +75,11 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
     const created = await create(
         { contextId: context.id, partyId: 1 },
         {
-            type: "INVOICE",
             name: "Notebook",
             totalAmount: 30000,
             totalInstallments: 3,
             purchaseDate,
-            cardId: card.id,
+            paymentMethod: { id: card.id, kind: "CREDIT" },
             categoryId: null,
             newCategory: { name: "Eletrônicos", color: "#06B6D4", icon: "Tag" },
             subcategoryId: null,

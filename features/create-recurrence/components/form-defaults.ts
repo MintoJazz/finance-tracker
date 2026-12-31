@@ -16,6 +16,7 @@ export function getCreateRecurrenceDefaults(
         closingDay: 5,
         dueMonth: month,
         closingMonth: month,
+        paymentMethod: null,
         categoryId: null,
         newCategory: null,
         subcategoryId: null,

@@ -360,3 +360,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** (1) conteúdo central de até 768px e drawers não modais à direita, ancorados nele e aninhados quando se acumulam; (2) o lado esquerdo é só do menu, que some por completo quando fechado; (3) operações e confirmações continuam em janela; (4) o painel do item tem rota própria (`/wallets/[id]/panel`), separada da página; (5) a conversão começa pela lista de carteiras; a página da carteira vem depois, em uma coluna e com os filtros em etiquetas; (6) o celular não muda.
 - **Por quê:** a lista continua em uso enquanto se consulta ou edita um item. Com rota própria, o painel não captura as rotas irmãs nem muda o toque no celular.
 - **Impacto:** `DIR-UX-014` e `DIR-FE-033` (novas), `DIR-UX-013`, `DIR-FE-004` e `DIR-FE-005`. Cabeçalho e menu mudam em todas as telas de desktop.
+
+### [DEC-038] Meio de pagamento em recorrências e parcelamentos
+
+- **Status:** decidida (31/12/2026); os pontos 3 e 5 esperam a confirmação do responsável
+- **Responsável:** eu
+- **Pergunta:** onde o meio de pagamento de um acordo é escolhido e mostrado, e como fica a escolha entre fatura e mês a mês?
+- **Decisão:** (1) os formulários de recorrência e de parcelamento têm um campo opcional de meio de pagamento, gravado como regra de baixa (`DIR-DB-050`), sem coluna nova; (2) o tipo do parcelamento sai do formulário e é inferido: cartão é em fatura, carteira ou nenhum é mês a mês; (3) na recorrência e no mês a mês, o meio é uma sugestão que já vem marcada ao pagar e pode ser trocada; uma receita só aceita carteira; (4) as tabelas ganham a coluna Pagamento, que no parcelamento substitui a barra de progresso; (5) um parcelamento que já existe não passa de fatura para mês a mês nem o contrário.
+- **Por quê:** perguntar o tipo e depois o cartão era perguntar duas vezes a mesma coisa. A troca de modalidade de um parcelamento em andamento misturaria parcelas transferidas e parcelas pagas pela carteira.
+- **Impacto:** `DIR-DB-022`, `DIR-DB-050`, `DIR-DOM-022`.

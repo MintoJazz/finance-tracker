@@ -8,7 +8,7 @@ export default function EditRecurrenceModalViewDesktop(props: EditRecurrenceModa
         <WizardSideDrawer
             {...props}
             title="Editar Recorrência"
-            description="Renomeie a recorrência ou altere a categoria padrão."
+            description="Mude o nome, a categoria padrão ou o meio de pagamento."
             submitText="Salvar alterações"
         />
     );

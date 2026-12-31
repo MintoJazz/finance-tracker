@@ -7,8 +7,8 @@ import type { InstallmentFormOptions } from "@/features/create-installment/schem
 import { classificationRow } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
 import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
 import {
-  compactTypeField,
-  createPaymentRow,
+  createPaymentMethodField,
+  dateField,
   nameField,
   valuesRow,
 } from "@/features/create-installment/components/form-fields";
@@ -24,10 +24,10 @@ export function createInstallmentMainStep(
       "Cadastre uma compra parcelada para acompanhar as parcelas e o que ainda falta pagar.",
     schema: InstallmentMainStepSchema,
     fields: [
-      compactTypeField,
       nameField,
       valuesRow,
-      createPaymentRow(options),
+      createPaymentMethodField(options),
+      dateField,
       classificationRow<InstallmentFormValues>(options, ROW_CLASS),
     ],
   };

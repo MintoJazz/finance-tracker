@@ -1,8 +1,7 @@
 "use client";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { RecurrenceDialogWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/dialog";
-import { SUBMIT_TEXT } from "../../blocks/steps";
+import { EditDialogWizard } from "../../blocks/dialog-wizard";
 import type { EditOneTimeModalProps } from "../types";
 
 export default function EditOneTimeModalViewDesktop({ isOpen, title, onClose, onOpenChangeComplete, ...wizard }: EditOneTimeModalProps) {
@@ -19,7 +18,7 @@ export default function EditOneTimeModalViewDesktop({ isOpen, title, onClose, on
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>Mude os dados do acordo pontual.</DialogDescription>
                 </DialogHeader>
-                <RecurrenceDialogWizard {...wizard} onClose={onClose} submitText={SUBMIT_TEXT} />
+                <EditDialogWizard {...wizard} onClose={onClose} />
             </DialogContent>
         </Dialog>
     );

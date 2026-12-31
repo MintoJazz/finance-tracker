@@ -19,12 +19,12 @@ const messages = (data: EditRecurrenceFormValues) => ({
     errorTitle: "Erro ao editar recorrência",
 });
 
-function useEditRecurrence({ id, name, categoryId, subcategoryId }: EditRecurrenceModalInput, closeTo?: string) {
+function useEditRecurrence({ id, name, categoryId, subcategoryId, paymentMethod }: EditRecurrenceModalInput, closeTo?: string) {
     const persist = useCallback((data: EditRecurrenceFormValues) => updateRecurrenceAction({ ...data, id }), [id]);
     const modal = useRouteFormModal<EditRecurrenceFormValues>({ persist, messages, closeTo });
     const initialData = useMemo<EditRecurrenceFormValues>(
-        () => ({ name, categoryId, subcategoryId, newCategory: null, newSubcategory: null }),
-        [name, categoryId, subcategoryId],
+        () => ({ name, categoryId, subcategoryId, paymentMethod: paymentMethod && { id: paymentMethod.id, kind: paymentMethod.kind }, newCategory: null, newSubcategory: null }),
+        [name, categoryId, subcategoryId, paymentMethod],
     );
     return { ...modal, initialData };
 }
@@ -36,12 +36,12 @@ export function useEditRecurrenceDesktop(input: EditRecurrenceModalInput): EditR
         panel: recurrencePanelHref(input.id),
     });
     const base = useEditRecurrence(input, closeTo);
-    const steps = useMemo(() => buildRecurrenceEditDesktopSteps(input.options, translateIconSearchAction), [input.options]);
+    const steps = useMemo(() => buildRecurrenceEditDesktopSteps(input.options, input.direction, translateIconSearchAction), [input.options, input.direction]);
     return { ...base, steps };
 }
 
 export function useEditRecurrenceMobile(input: EditRecurrenceModalInput): EditRecurrenceModalProps {
     const base = useEditRecurrence(input);
-    const steps = useMemo(() => buildRecurrenceEditMobileSteps(input.options, translateIconSearchAction), [input.options]);
+    const steps = useMemo(() => buildRecurrenceEditMobileSteps(input.options, input.direction, translateIconSearchAction), [input.options, input.direction]);
     return { ...base, steps };
 }

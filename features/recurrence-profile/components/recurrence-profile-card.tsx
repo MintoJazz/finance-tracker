@@ -38,6 +38,7 @@ export function RecurrenceProfileCard({
         isActive,
         isArchived,
         category,
+        paymentMethod,
         frequency,
         currentAmount,
         direction,
@@ -99,6 +100,12 @@ export function RecurrenceProfileCard({
                         <span>•</span>
                         <span>{formatRecurrenceDue(recurrence, { withPrefix: true })}</span>
                     </div>
+
+                    {paymentMethod && (
+                        <span className="max-w-full truncate text-xs text-muted-foreground">
+                            {paymentMethod.kind === "CREDIT" ? "Cartão" : "Carteira"} • {paymentMethod.name}
+                        </span>
+                    )}
 
                     {category?.name && (
                         <span className="text-[11px] text-muted-foreground/80 truncate">

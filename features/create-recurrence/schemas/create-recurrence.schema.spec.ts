@@ -17,6 +17,7 @@ const base: CreateRecurrenceFormValues = {
     closingDay: 5,
     dueMonth: 11,
     closingMonth: 11,
+    paymentMethod: null,
     categoryId: 1,
     newCategory: null,
     subcategoryId: 11,
@@ -31,6 +32,13 @@ const parse = (patch: Partial<CreateRecurrenceFormValues>) =>
 describe("CreateRecurrenceSchema", () => {
     it("aceita recorrência mensal válida", () => {
         assert.equal(parse({}).success, true);
+    });
+
+    it("receita só aceita carteira; despesa aceita os dois", () => {
+        assert.equal(parse({ direction: "CREDIT", paymentMethod: { id: 7, kind: "CREDIT" } }).success, false);
+        assert.equal(parse({ direction: "CREDIT", paymentMethod: { id: 8, kind: "WALLET" } }).success, true);
+        assert.equal(parse({ paymentMethod: { id: 7, kind: "CREDIT" } }).success, true);
+        assert.equal(parse({ paymentMethod: { id: 8, kind: "WALLET" } }).success, true);
     });
 
     it("rejeita nome vazio", () => {

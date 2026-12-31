@@ -15,7 +15,7 @@ function setup({ access = "ok" as Access, record = { isArchived: true } as { isA
     const calls: unknown[] = [];
     const restore = makeRestoreRecurrence({
         findSpaceAccess: findSpaceAccess(access),
-        findByIdAndContextId: async () => record && { id: 3, name: "Aluguel", isActive: true, ...record },
+        findByIdAndContextId: async () => record && { id: 3, name: "Aluguel", isActive: true, direction: "DEBIT" as const, ...record },
         restore: async (...args) => {
             calls.push(args);
             return { id: 3, name: "Aluguel" };

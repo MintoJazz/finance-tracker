@@ -10,6 +10,7 @@ import { SideDrawer } from "@/components/side-drawer";
 import type { RecurrenceDetails } from "@/domain/recurrences/models/recurrence.schema";
 import { ARCHIVE_RECURRENCE_DIALOG, RESTORE_RECURRENCE_DIALOG } from "@/domain/recurrences/ui/messages";
 import { RecurrenceAvatar } from "@/domain/recurrences/ui/components/recurrence-avatar";
+import { RecurrencePaymentMethodLink } from "@/domain/recurrences/ui/components/recurrence-payment-method-link";
 import { RecurrenceStatusPill } from "@/domain/recurrences/ui/components/recurrence-status-badge";
 import { formatRecurrenceDue, formatRecurrenceFrequency, getRecurrenceValueTone } from "@/domain/recurrences/ui/themes/recurrence";
 import { RECURRENCE_PANEL_COMMANDS } from "@/features/recurrence-panel/commands/panel";
@@ -65,6 +66,7 @@ export function RecurrencePanel({ recurrence, children }: Props) {
       </EntityDrawer.Details>
 
       <EntityDrawer.Links>
+        <RecurrencePaymentMethodLink paymentMethod={recurrence.paymentMethod} />
         {recurrence.category && (
           <EntityDrawer.Link
             media={<EntityAvatar {...recurrence.category} />}

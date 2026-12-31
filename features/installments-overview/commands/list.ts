@@ -19,7 +19,7 @@ export const INSTALLMENT_LIST_COMMANDS: InstallmentListCommand[] = [
     },
     {
         id: "edit",
-        label: "Editar nome",
+        label: "Editar",
         icon: Edit,
         href: (ctx) => ctx.editHref(ctx.item),
         hidden: (ctx) => ctx.item.isArchived,

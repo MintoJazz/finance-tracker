@@ -5,6 +5,7 @@ import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer } from "@/components/entity-drawer";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import { RecurrenceAvatar } from "@/domain/recurrences/ui/components/recurrence-avatar";
+import { RecurrencePaymentMethodLink } from "@/domain/recurrences/ui/components/recurrence-payment-method-link";
 import { RecurrenceStatusPill } from "@/domain/recurrences/ui/components/recurrence-status-badge";
 import { formatRecurrenceDue, formatRecurrenceFrequency, getRecurrenceValueTone } from "@/domain/recurrences/ui/themes/recurrence";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
@@ -62,6 +63,7 @@ export function RecurrenceDrawer<TContext>({ recurrence, onClose, actions, conte
                     </EntityDrawer.Details>
 
                     <EntityDrawer.Links>
+                        <RecurrencePaymentMethodLink paymentMethod={recurrence.paymentMethod} />
                         {recurrence.category && (
                             <EntityDrawer.Link
                                 media={<EntityAvatar {...recurrence.category} />}

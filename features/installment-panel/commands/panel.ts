@@ -19,7 +19,7 @@ export const INSTALLMENT_PANEL_COMMANDS: InstallmentPanelCommand[] = [
     },
     {
         id: "edit",
-        label: "Editar nome",
+        label: "Editar",
         icon: Edit,
         href: (ctx) => ctx.editHref,
         hidden: (ctx) => ctx.item.isArchived,

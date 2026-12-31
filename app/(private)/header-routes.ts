@@ -50,7 +50,7 @@ export const headerRoutes = defineRoutes({
   installmentPanelAdjustValues: { pattern: "/installments/[id]/panel/adjust-values", label: "Parcelamentos" },
   installmentPanelAdjustDeadlines: { pattern: "/installments/[id]/panel/adjust-deadlines", label: "Parcelamentos" },
   installmentPanelChangeCard: { pattern: "/installments/[id]/panel/change-card", label: "Parcelamentos" },
-  installmentEdit: { pattern: "/installments/[id]/edit", label: "Editar nome", parent: "installments" },
+  installmentEdit: { pattern: "/installments/[id]/edit", label: "Editar", parent: "installments" },
   installmentChangeCategory: { pattern: "/installments/[id]/change-category", label: "Trocar categoria", parent: "installments" },
   installmentAdjustValues: { pattern: "/installments/[id]/adjust-values", label: "Ajustar valores e parcelas", parent: "installments" },
   installmentAdjustDeadlines: { pattern: "/installments/[id]/adjust-deadlines", label: "Ajustar prazos", parent: "installments" },

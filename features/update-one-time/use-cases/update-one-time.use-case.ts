@@ -1,13 +1,10 @@
 import { buildOneTimeAccrual } from "@/domain/agreements/core/one-time-agreement";
 import type { NewSettlementRuleVersion } from "@/domain/agreements/models/agreement.schema";
-import { assertCardAcceptsEntry } from "@/domain/cards/core/card-entry-rule";
-import type { CardEntity } from "@/domain/cards/models/card.schema";
 import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import { planOneTimeEdit } from "@/domain/cycles/core/plan-one-time-edit";
 import { buildLedgerEntry } from "@/domain/movements/core/build-ledger-entry";
 import type { EntryRecord } from "@/domain/movements/models/entry.schema";
-import { assertWalletAcceptsEntry } from "@/domain/wallets/core/wallet-entry-rule";
-import type { WalletEntity } from "@/domain/wallets/models/wallet.schema";
+import { assertPaymentMethod, type PaymentMethodPorts } from "@/domain/operations/core/assert-payment-method";
 import { civilToLocalNoon } from "@/lib/civil-date";
 import { DomainError } from "@/lib/domain-error";
 import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
@@ -15,13 +12,11 @@ import { success, type Result } from "@/types/result.types";
 import type { Session } from "@/types/session.types";
 import type { RunInTransaction } from "@/types/transaction.types";
 import type { UpdateOneTimeInput } from "../schemas/update-one-time.schema";
-import { loadOneTime, type LoadOneTimeTx, type OneTimeToEdit } from "./load-one-time";
+import { loadOneTime, type LoadOneTimeTx } from "./load-one-time";
 
-export type UpdateOneTimeTx = LoadOneTimeTx & {
+export type UpdateOneTimeTx = LoadOneTimeTx & PaymentMethodPorts & {
     lockBalance: (contextId: number, balanceId: number) => Promise<void>;
     resolveSubcategoryId: (contextId: number, data: CategoryClassificationValues) => Promise<number>;
-    findWallet: (id: number, contextId: number) => Promise<WalletEntity | null>;
-    findCard: (id: number, contextId: number) => Promise<CardEntity | null>;
     updateAccount: (balanceId: number, contextId: number, data: { name: string; parentId: number }) => Promise<void>;
     renameLiveEntries: (balanceId: number, contextId: number, description: string) => Promise<void>;
     reclassifyAccrual: (contextId: number, entryId: number, categoryId: number) => Promise<void>;
@@ -37,16 +32,6 @@ export type UpdateOneTimeDeps = {
     findSpaceAccess: FindSpaceAccess<"canManageBalances">;
     runInTransaction: RunInTransaction<UpdateOneTimeTx>;
 };
-
-type Account = OneTimeToEdit["account"];
-
-/** O meio de pagamento novo precisa existir e estar ativo; receber num cartão não existe. */
-async function assertAccount(tx: UpdateOneTimeTx, contextId: number, nature: OneTimeToEdit["nature"], account: Account) {
-    if (!account) return;
-    if (account.kind === "WALLET") assertWalletAcceptsEntry(await tx.findWallet(account.id, contextId));
-    else if (nature === "RECEIVE") throw new DomainError("Uma conta a receber não pode ser recebida num cartão.");
-    else assertCardAcceptsEntry(await tx.findCard(account.id, contextId));
-}
 
 /**
  * Edita o pontual numa gravação só: descrição e categoria no lugar; valor e data por estorno e novo
@@ -74,7 +59,7 @@ export function makeUpdateOneTime({ findSpaceAccess, runInTransaction }: UpdateO
                     const isNewAccount = next.account?.id !== account?.id;
                     if (isNewAccount) {
                         if (state.isSettled) throw new DomainError("Este acordo já está pago. Para mudar o meio de pagamento, desfaça primeiro o pagamento.");
-                        await assertAccount(tx, contextId, nature, next.account);
+                        if (next.account) assertPaymentMethod(nature, next.account, next.account.kind === "WALLET" ? await tx.findWallet(next.account.id, contextId) : await tx.findCard(next.account.id, contextId));
                     }
 
                     // A categoria atual pode estar arquivada: só se confere a que mudou.

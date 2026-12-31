@@ -4,7 +4,7 @@ import {
     looseCategoryDrafts,
     refineClassification,
 } from "@/domain/categories/models/category-classification.schema";
-import { RecurrenceFormBaseSchema, refineDeadlines } from "@/domain/recurrences/models/recurrence-form.schema";
+import { RecurrenceFormBaseSchema, refineDeadlines, refinePaymentMethod } from "@/domain/recurrences/models/recurrence-form.schema";
 
 export const CreateRecurrenceBaseSchema = RecurrenceFormBaseSchema.extend(CategoryClassificationBaseSchema.shape);
 
@@ -12,6 +12,7 @@ export type CreateRecurrenceFormValues = z.infer<typeof CreateRecurrenceBaseSche
 
 export const CreateRecurrenceSchema = CreateRecurrenceBaseSchema.superRefine((data, ctx) => {
     refineDeadlines(data, ctx);
+    refinePaymentMethod(data, ctx);
     refineClassification(data, ctx);
 });
 
@@ -19,6 +20,7 @@ export const CreateRecurrenceSchema = CreateRecurrenceBaseSchema.superRefine((da
 export const CreateRecurrenceMainStepSchema = CreateRecurrenceBaseSchema.extend(looseCategoryDrafts).superRefine(
     (data, ctx) => {
         refineDeadlines(data, ctx);
+        refinePaymentMethod(data, ctx);
         refineClassification(data, ctx);
     },
 );

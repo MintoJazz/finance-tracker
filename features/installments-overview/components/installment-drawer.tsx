@@ -4,12 +4,13 @@ import * as React from "react";
 import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import { cardHref } from "@/lib/routes";
+import { cardHref, walletHref } from "@/lib/routes";
 import { isInstallmentPaid } from "@/domain/installments/core/installment-status";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     formatInstallmentNextDue,
     getInstallmentSourceLabel,
+    INSTALLMENT_TYPE_LABELS,
 } from "@/domain/installments/ui/themes/installment";
 import { INSTALLMENT_LIST_COMMANDS } from "@/features/installments-overview/commands/list";
 import type {
@@ -74,7 +75,7 @@ export function InstallmentActionsDrawer({
 
                     <EntityDrawer.Details>
                         {!installment.card && (
-                            <EntityDrawer.Detail label="Origem">{getInstallmentSourceLabel(installment)}</EntityDrawer.Detail>
+                            <EntityDrawer.Detail label="Origem">{INSTALLMENT_TYPE_LABELS[installment.type]}</EntityDrawer.Detail>
                         )}
                         <EntityDrawer.Detail label="Parcelas">
                             {installment.paidInstallments} de {installment.totalInstallments} pagas
@@ -96,6 +97,14 @@ export function InstallmentActionsDrawer({
                                 label="Cartão"
                                 name={installment.card.name}
                                 href={cardHref(installment.card.id)}
+                            />
+                        )}
+                        {installment.wallet && (
+                            <EntityDrawer.Link
+                                media={<EntityAvatar {...installment.wallet} />}
+                                label="Carteira"
+                                name={installment.wallet.name}
+                                href={walletHref(installment.wallet.id)}
                             />
                         )}
                         {installment.category && (

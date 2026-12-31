@@ -1,3 +1,4 @@
+import type { PaymentMethodRef } from "@/domain/agreements/models/payment-method.schema";
 import type {
     InstallmentItemStatus,
     InstallmentSummary,
@@ -9,6 +10,11 @@ export function resolveInstallmentType(
     cardBalanceId: number | null | undefined
 ): InstallmentType {
     return cardBalanceId != null ? "INVOICE" : "MONTHLY";
+}
+
+/** O tipo sai do meio de pagamento: cartão põe as parcelas na fatura; carteira ou nenhum, mês a mês (DIR-DOM-022). */
+export function installmentTypeFor(method: Pick<PaymentMethodRef, "kind"> | null | undefined): InstallmentType {
+    return method?.kind === "CREDIT" ? "INVOICE" : "MONTHLY";
 }
 
 export function isInstallmentPaid(

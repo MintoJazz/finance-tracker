@@ -32,10 +32,22 @@ const KEEP_TWO_COLUMNS = "[&:has(>:nth-child(2))]:grid-cols-2";
 export const natureField: Item = {
     name: "direction",
     label: "Natureza da recorrência",
-    children: (_ctx, field) => (
-        <RecurrenceNaturePicker value={field.value as Direction} onChange={field.onChange} />
-    ),
+    children: (_ctx, field) => <NatureControl value={field.value as Direction} onChange={field.onChange} />,
 };
+
+/** Uma receita não entra num cartão: ao trocar para receita, o cartão já escolhido sai. */
+function NatureControl({ value, onChange }: { value: Direction; onChange: (direction: Direction) => void }) {
+    const { getValues, setValue } = useFormContext<RecurrenceBaseValues>();
+    return (
+        <RecurrenceNaturePicker
+            value={value}
+            onChange={(direction) => {
+                if (direction === "CREDIT" && getValues("paymentMethod")?.kind === "CREDIT") setValue("paymentMethod", null);
+                onChange(direction);
+            }}
+        />
+    );
+}
 
 export const createNameField = (
     placeholder: string,

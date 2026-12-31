@@ -7,6 +7,7 @@ import type { EditInstallmentModalProps } from "@/features/update-installment/vi
 export default function EditInstallmentModalViewDesktop({
     isOpen,
     installment,
+    wallets,
     onSubmit,
     onClose,
     onOpenChangeComplete,
@@ -14,13 +15,13 @@ export default function EditInstallmentModalViewDesktop({
     return (
         <InstallmentActionSideDrawer
             isOpen={isOpen}
-            title="Editar nome do parcelamento"
-            description="Atualize o nome exibido na listagem e, se desejar, nas parcelas existentes."
+            title="Editar parcelamento"
+            description="Atualize os dados do parcelamento; valores e cartão têm ações próprias."
             onClose={onClose}
             onOpenChangeComplete={onOpenChangeComplete}
         >
             {(form) => (
-                <InstallmentEditForm {...form} installment={installment} onSubmit={onSubmit} />
+                <InstallmentEditForm {...form} installment={installment} wallets={wallets} onSubmit={onSubmit} />
             )}
         </InstallmentActionSideDrawer>
     );

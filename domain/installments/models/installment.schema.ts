@@ -33,6 +33,8 @@ export const InstallmentSummarySchema = EntityOptionSchema.extend({
     isArchived: z.boolean().default(false),
     /** Referências (DIR-ARQ-016): cartão das faturas (nulo no mês a mês) e subcategoria. */
     card: EntityOptionSchema.nullable(),
+    /** Mês a mês: a carteira que vem marcada ao pagar cada parcela; nula em fatura ou sem escolha. */
+    wallet: EntityOptionSchema.nullable(),
     category: z.custom<SubcategoryOption>().nullable(),
 });
 

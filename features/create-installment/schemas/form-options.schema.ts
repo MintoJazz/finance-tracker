@@ -1,7 +1,4 @@
-import type { CategoryOptions } from "@/domain/categories/models/category.schema";
-import type { EntityOption } from "@/types/entity.types";
+import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 
-/** Opções do formulário de parcelamento: categorias/subcategorias (como em recorrências) e cartões. */
-export interface InstallmentFormOptions extends CategoryOptions {
-    cards: EntityOption[];
-}
+/** Opções do formulário de parcelamento: categorias, subcategorias e meios de pagamento. */
+export type InstallmentFormOptions = OperationOptions;

@@ -54,19 +54,16 @@ export const INSTALLMENT_STATUS_THEMES: Record<
     },
 };
 
-/** Origem da parcela: nome do cartão (em fatura) ou "Mês a mês". */
-export function getInstallmentSourceLabel(
-    item: Pick<InstallmentSummary, "type" | "card">
-): string {
-    return item.type === "INVOICE" && item.card
-        ? item.card.name
-        : INSTALLMENT_TYPE_LABELS.MONTHLY;
+/** Por onde se paga: o cartão da fatura, a carteira sugerida ou "Mês a mês". */
+export function getInstallmentSourceLabel(item: Pick<InstallmentSummary, "card" | "wallet">): string {
+    return (item.card ?? item.wallet)?.name ?? INSTALLMENT_TYPE_LABELS.MONTHLY;
 }
 
-/** Tipo do parcelamento no perfil: "Em fatura • nome do cartão" ou "Mês a mês". */
-export function getInstallmentTypeLine(item: Pick<InstallmentSummary, "type" | "card">): string {
+/** Tipo do parcelamento no perfil: "Em fatura • cartão" ou "Mês a mês", com a carteira quando há uma. */
+export function getInstallmentTypeLine(item: Pick<InstallmentSummary, "type" | "card" | "wallet">): string {
+    const source = item.card ?? item.wallet;
     const type = INSTALLMENT_TYPE_LABELS[item.type];
-    return item.card ? `${type} • ${item.card.name}` : type;
+    return source ? `${type} • ${source.name}` : type;
 }
 
 /** Vencimento da próxima parcela, ou "Quitado" quando não há mais parcelas. */
@@ -78,9 +75,3 @@ export function formatInstallmentNextDue(
     const date = formatCivilDate(item.nextDueDate);
     return withPrefix ? `Próx. ${date}` : date;
 }
-
-/** Cor da barra de progresso por situação; ativo usa a cor padrão. */
-export const INSTALLMENT_PROGRESS_INDICATORS: Partial<Record<InstallmentItemStatus, string>> = {
-    OVERDUE: "bg-rose-500",
-    PAID: "bg-emerald-500",
-};

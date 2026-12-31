@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDownLeft, ArrowUpRight, Sparkles, Tags } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Sparkles, Tags, Wallet } from "lucide-react";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import {
   WizardReviewCard,
@@ -14,7 +14,7 @@ import type { CreateRecurrenceFormValues } from "@/features/create-recurrence/sc
 import { RECURRENCE_FORM_FREQUENCY_LABELS } from "@/domain/recurrences/ui/themes/recurrence";
 import { describeDeadlines } from "@/domain/recurrences/ui/themes/recurrence";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
-import type { CategoryOptions } from "@/domain/categories/models/category.schema";
+import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 
 function NewBadge() {
   return (
@@ -28,11 +28,12 @@ function NewBadge() {
 export function RecurrenceReviewContent({
   data,
   options,
-}: CustomStepProps<CreateRecurrenceFormValues> & { options: CategoryOptions }) {
+}: CustomStepProps<CreateRecurrenceFormValues> & { options: OperationOptions }) {
   const classification = describeClassification(data, options);
   const isExpense = data.direction !== "CREDIT";
   const Icon = isExpense ? ArrowUpRight : ArrowDownLeft;
   const deadlines = describeDeadlines(data);
+  const account = options.accounts.find(({ id }) => id === data.paymentMethod?.id);
 
   return (
     <div className="space-y-2.5 py-0.5">
@@ -120,6 +121,13 @@ export function RecurrenceReviewContent({
             )}
           </div>
         </WizardReviewRow>
+
+        <WizardReviewRow
+          icon={<Wallet className="size-4" />}
+          label="Meio de pagamento"
+          value={account?.name ?? "Escolher ao pagar"}
+          stepId="paymentMethod"
+        />
       </WizardReviewCard>
 
       <WizardReviewHint>
@@ -131,7 +139,7 @@ export function RecurrenceReviewContent({
 }
 
 export function createRecurrenceReviewStep(
-  options: CategoryOptions
+  options: OperationOptions
 ): WizardStep<CreateRecurrenceFormValues> {
   function Content(props: CustomStepProps<CreateRecurrenceFormValues>) {
     return <RecurrenceReviewContent {...props} options={options} />;

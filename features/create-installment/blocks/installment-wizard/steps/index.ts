@@ -10,14 +10,14 @@ import {
 } from "@/features/create-installment/blocks/installment-wizard/steps/classification";
 import { createInstallmentMainStep } from "@/features/create-installment/blocks/installment-wizard/steps/main";
 import {
-  createInstallmentCardStep,
+  createInstallmentPaymentStep,
   installmentBasicsStep,
   installmentDateStep,
   installmentValuesStep,
 } from "@/features/create-installment/blocks/installment-wizard/steps/mobile";
 import { createInstallmentReviewStep } from "@/features/create-installment/blocks/installment-wizard/steps/review";
 
-/** Mobile: um assunto por tela; cartão aparece dinamicamente em INVOICE e criar categoria/subcategoria adiciona 3 passos cada. */
+/** Mobile: um assunto por tela; criar categoria/subcategoria adiciona 3 passos cada. */
 export function buildInstallmentMobileSteps(
   options: InstallmentFormOptions
 ): WizardStep<InstallmentFormValues>[] {
@@ -28,8 +28,8 @@ export function buildInstallmentMobileSteps(
     installmentSubcategoryStep(options),
     ...installmentNewEntitySteps("subcategory", options),
     installmentValuesStep,
+    createInstallmentPaymentStep(options),
     installmentDateStep,
-    createInstallmentCardStep(options),
     createInstallmentReviewStep(options),
   ];
 }

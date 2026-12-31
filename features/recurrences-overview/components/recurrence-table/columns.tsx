@@ -42,6 +42,24 @@ export const RECURRENCE_COLUMNS: ColumnDef<RecurrenceSummary>[] = [
         },
     },
     {
+        id: "payment",
+        header: "Pagamento",
+        cell: ({ row }) => {
+            const { paymentMethod, isActive } = row.original;
+            if (!paymentMethod) return <span className="text-muted-foreground">Sem meio definido</span>;
+            return (
+                <div className="flex max-w-48 flex-col items-start min-w-0">
+                    <span className={cn("max-w-full truncate", !isActive && "text-muted-foreground")} title={paymentMethod.name}>
+                        {paymentMethod.name}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                        {paymentMethod.kind === "CREDIT" ? "Cartão de crédito" : "Carteira"}
+                    </span>
+                </div>
+            );
+        },
+    },
+    {
         id: "dueDay",
         header: "Vencimento",
         accessorKey: "dueDay",

@@ -35,7 +35,7 @@ function setup({
     };
     const adjust = makeAdjustRecurrenceAmount({
         findSpaceAccess: findSpaceAccess(access),
-        findByIdAndContextId: async () => found && { id: 7, name: "Aluguel", isActive: true, ...found },
+        findByIdAndContextId: async () => found && { id: 7, name: "Aluguel", isActive: true, direction: "DEBIT" as const, ...found },
         runInTransaction: (work) => work(tx),
         now,
     });

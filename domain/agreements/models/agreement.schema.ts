@@ -1,5 +1,6 @@
 import z from "zod";
 import { CivilDateSchema } from "@/lib/schemas/civil-date.schema";
+import type { SettlementLink } from "./agreement-account.schema";
 
 export const AgreementFrequencySchema = z.enum(["ONCE", "WEEKLY", "MONTHLY", "YEARLY"]);
 export type AgreementFrequency = z.infer<typeof AgreementFrequencySchema>;
@@ -44,5 +45,7 @@ export interface NewSettlementRuleVersion {
     effectiveFrom: string;
 }
 
-/** Versão gravada da regra de baixa. */
-export type SettlementRuleVersion = NewSettlementRuleVersion;
+/** Versão gravada da regra de baixa, com o tipo da conta de destino. */
+export interface SettlementRuleVersion extends NewSettlementRuleVersion {
+    destinationType: SettlementLink["other"]["type"];
+}

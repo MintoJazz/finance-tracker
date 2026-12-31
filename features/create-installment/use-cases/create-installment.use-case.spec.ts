@@ -6,7 +6,8 @@ import { CategoryDomainError } from "@/domain/categories/core/category-errors";
 import type { CategoryEntity } from "@/domain/categories/models/category.schema";
 import type { InstallmentFormValues } from "../schemas/create-installment.schema";
 import type { CreateInstallmentRepositoryDTO } from "@/domain/installments/models/installment-records";
-import type { InstallmentCardRecord } from "@/domain/installments/models/installment-records";
+import type { CardEntity } from "@/domain/cards/models/card.schema";
+import type { WalletEntity } from "@/domain/wallets/models/wallet.schema";
 import { makeCreateInstallment } from "./create-installment.use-case";
 
 const session: Session = { contextId: 100, partyId: 5 };
@@ -18,12 +19,11 @@ const category = (id: number, parentId: number | null, overrides: Partial<Catego
 const draft = (name: string) => ({ name, color: "#06B6D4", icon: "Tag" });
 
 const baseInvoice: InstallmentFormValues = {
-    type: "INVOICE",
     name: "Notebook",
     totalAmount: 10000,
     totalInstallments: 3,
     purchaseDate: "2030-11-15",
-    cardId: 7,
+    paymentMethod: { id: 7, kind: "CREDIT" },
     categoryId: 1,
     newCategory: null,
     subcategoryId: 11,
@@ -34,7 +34,8 @@ function setup(
     options: {
         access?: { canViewBalances: boolean; canManageBalances: boolean } | null;
         categories?: CategoryEntity[];
-        cards?: InstallmentCardRecord[];
+        cards?: CardEntity[];
+        wallets?: WalletEntity[];
         failCreate?: boolean;
         failCategoryCreate?: Error;
     } = {}
@@ -61,9 +62,13 @@ function setup(
     } as unknown as Partial<CategoryPrismaRepository>);
 
     const tx = {
-        findCardById: async (_contextId: number, cardId: number) => {
-            calls.push(`card-${cardId}`);
-            return (options.cards ?? []).find((c) => c.id === cardId) ?? null;
+        findCard: async (id: number, contextId: number) => {
+            calls.push(`card-${id}@${contextId}`);
+            return (options.cards ?? []).find((c) => c.id === id) ?? null;
+        },
+        findWallet: async (id: number, contextId: number) => {
+            calls.push(`wallet-${id}@${contextId}`);
+            return (options.wallets ?? []).find((w) => w.id === id) ?? null;
         },
         create: async (data: CreateInstallmentRepositoryDTO) => {
             calls.push("create-installment");
@@ -94,7 +99,8 @@ function setup(
     };
 }
 
-const activeCard = (id = 7): InstallmentCardRecord => ({ id, balanceType: "CREDIT", isArchived: false });
+const activeCard = (isArchived = false) => ({ id: 7, name: "Nubank", isArchived }) as CardEntity;
+const activeWallet = (isArchived = false) => ({ id: 8, name: "Conta", isArchived }) as WalletEntity;
 const existingCategories = [category(1, null), category(11, 1)];
 
 describe("CreateInstallment", () => {
@@ -116,7 +122,7 @@ describe("CreateInstallment", () => {
         assert.deepEqual(calls, []);
     });
 
-    it("fatura com categoria e cartão existentes: valida e cria com o cronograma", async () => {
+    it("cartão (em fatura) e categoria existentes: valida e cria com o cronograma", async () => {
         const { useCase, calls, created, rules, isCommitted } = setup({
             categories: existingCategories,
             cards: [activeCard()],
@@ -125,7 +131,7 @@ describe("CreateInstallment", () => {
 
         assert.equal(result.success, true);
         if (result.success) assert.deepEqual(result.data, { id: 900, name: "Notebook" });
-        assert.deepEqual(calls, ["card-7", "find-1", "find-11", "create-installment"]);
+        assert.deepEqual(calls, ["card-7@100", "find-1", "find-11", "create-installment"]);
         assert.equal(isCommitted(), true);
 
         const dto = created[0];
@@ -146,17 +152,29 @@ describe("CreateInstallment", () => {
         ]);
     });
 
-    it("mês a mês: não consulta o cartão e grava sem cartão", async () => {
-        const { useCase, calls, created, rules } = setup({ categories: existingCategories });
+    it("carteira: vira mês a mês, sem cartão, e guarda a carteira como sugestão", async () => {
+        const { useCase, calls, created, rules } = setup({ categories: existingCategories, wallets: [activeWallet()] });
         const result = await useCase.execute({
             session,
-            data: { ...baseInvoice, type: "MONTHLY", cardId: 7 },
+            data: { ...baseInvoice, paymentMethod: { id: 8, kind: "WALLET" } },
         });
 
         assert.equal(result.success, true);
-        assert.ok(!calls.some((c) => c.startsWith("card-")));
+        assert.equal(calls[0], "wallet-8@100");
         assert.equal(created[0].cardId, null);
         assert.equal(created[0].type, "MONTHLY");
+        assert.deepEqual(rules, [
+            { agreementId: 900, destinationBalanceId: 8, mode: "AUTO", effectiveFrom: "2030-11-15" },
+        ]);
+    });
+
+    it("sem meio de pagamento: vira mês a mês e não grava sugestão", async () => {
+        const { useCase, created, rules } = setup({ categories: existingCategories });
+        const result = await useCase.execute({ session, data: { ...baseInvoice, paymentMethod: null } });
+
+        assert.equal(result.success, true);
+        assert.equal(created[0].type, "MONTHLY");
+        assert.equal(created[0].cardId, null);
         assert.deepEqual(rules, []);
     });
 
@@ -174,41 +192,30 @@ describe("CreateInstallment", () => {
         });
 
         assert.equal(result.success, true);
-        assert.deepEqual(calls, ["card-7", "create-category", "create-subcategory", "create-installment"]);
+        assert.deepEqual(calls, ["card-7@100", "create-category", "create-subcategory", "create-installment"]);
         assert.equal(createdCategories[0].data.parentId, null);
         assert.equal(createdCategories[1].data.parentId, 500);
         assert.equal(created[0].subcategoryId, 501);
     });
 
-    it("cartão inexistente, de outro tipo ou arquivado: erro de domínio, nada criado e sem commit", async () => {
-        const cases: [InstallmentCardRecord[], RegExp][] = [
-            [[], /cartão não encontrado/i],
-            [[{ id: 7, balanceType: "WALLET", isArchived: false }], /não é um cartão de crédito/i],
-            [[{ id: 7, balanceType: "CREDIT", isArchived: true }], /arquivado/i],
+    it("cartão ou carteira inexistente ou arquivado: erro de domínio, nada criado e sem commit", async () => {
+        const card = baseInvoice.paymentMethod;
+        const wallet = { id: 8, kind: "WALLET" as const };
+        const cases = [
+            { paymentMethod: card, cards: [] },
+            { paymentMethod: card, cards: [activeCard(true)] },
+            { paymentMethod: wallet, wallets: [] },
+            { paymentMethod: wallet, wallets: [activeWallet(true)] },
         ];
-        for (const [cards, pattern] of cases) {
-            const { useCase, created, createdCategories, isCommitted } = setup({
-                categories: existingCategories,
-                cards,
-            });
-            const result = await useCase.execute({ session, data: baseInvoice });
+        for (const { paymentMethod, ...accounts } of cases) {
+            const { useCase, created, createdCategories, isCommitted } = setup({ categories: existingCategories, ...accounts });
+            const result = await useCase.execute({ session, data: { ...baseInvoice, paymentMethod } });
             assert.equal(result.success, false);
-            if (!result.success) assert.match(result.error, pattern);
+            if (!result.success) assert.match(result.error, /não encontrad|arquivad/i);
             assert.equal(created.length, 0);
             assert.equal(createdCategories.length, 0);
             assert.equal(isCommitted(), false);
         }
-    });
-
-    it("fatura sem cartão informado: pede o cartão", async () => {
-        const { useCase, created } = setup({ categories: existingCategories });
-        const result = await useCase.execute({
-            session,
-            data: { ...baseInvoice, cardId: null },
-        });
-        assert.equal(result.success, false);
-        if (!result.success) assert.match(result.error, /selecione o cartão/i);
-        assert.equal(created.length, 0);
     });
 
     it("subcategoria de outra categoria: erro de categoria e nada criado", async () => {

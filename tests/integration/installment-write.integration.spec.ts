@@ -3,6 +3,8 @@ import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
+import { bindCardRepository } from "@/domain/cards/infra/instances";
+import { bindWalletRepository } from "@/domain/wallets/infra/instances";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import { makeAdjustInstallmentDeadlines } from "@/features/adjust-installment-deadlines/use-cases/adjust-installment-deadlines.use-case";
@@ -10,9 +12,11 @@ import { makeAdjustInstallmentValues } from "@/features/adjust-installment-value
 import { makeChangeInstallmentCard } from "@/features/change-installment-card/use-cases/change-installment-card.use-case";
 import { makeChangeInstallmentCategory } from "@/features/change-installment-category/use-cases/change-installment-category.use-case";
 import { makeCreateInstallment } from "@/features/create-installment/use-cases/create-installment.use-case";
-import { makeUpdateInstallmentName } from "@/features/update-installment/use-cases/update-installment-name.use-case";
+import { makeUpdateInstallment } from "@/features/update-installment/use-cases/update-installment.use-case";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
 import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
+import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
+import { InstallmentPrismaQueries } from "@/domain/installments/infra/repositories/installment-prisma.queries";
 import { InstallmentPrismaRepository } from "@/domain/installments/infra/repositories/installment-prisma.repository";
 
 /**
@@ -72,6 +76,9 @@ async function setup(tx: Prisma.TransactionClient) {
         addAmountEntry: agreements.addAmountEntry,
         findSettlementRule: agreements.findSettlementRule,
         saveSettlementRule: agreements.saveSettlementRule,
+        deleteSettlementRules: agreements.deleteSettlementRules,
+        findWallet: bindWalletRepository(tx).findByIdAndContextId,
+        findCard: bindCardRepository(tx).findByIdAndContextId,
     };
     const deps = {
         findSpaceAccess: async () => ({ canViewBalances: true, canManageBalances: true }),
@@ -87,7 +94,7 @@ async function setup(tx: Prisma.TransactionClient) {
     const useCase = {
         execute: ({ session, data }: { session: { contextId: number; partyId: number }; data: InstallmentFormValues }) => create(session, data),
     };
-    const updateNameUseCase = byId(makeUpdateInstallmentName(deps));
+    const updateNameUseCase = byId(makeUpdateInstallment(deps));
     const changeCategoryUseCase = byId(makeChangeInstallmentCategory(deps));
     const changeCardUseCase = byId(makeChangeInstallmentCard(deps));
     const adjustValuesUseCase = byId(makeAdjustInstallmentValues(deps));
@@ -95,12 +102,11 @@ async function setup(tx: Prisma.TransactionClient) {
     const session = { contextId: context.id, partyId: 1 };
 
     const form = (overrides: Partial<InstallmentFormValues>): InstallmentFormValues => ({
-        type: "INVOICE",
         name: "Notebook",
         totalAmount: 10000,
         totalInstallments: 3,
         purchaseDate: "2030-11-15",
-        cardId: card.id,
+        paymentMethod: { id: card.id, kind: "CREDIT" },
         categoryId: null,
         newCategory: draft("Eletrônicos"),
         subcategoryId: null,
@@ -215,7 +221,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             const { useCase, session, form, summary, entriesOf } = await setup(tx);
             const result = await useCase.execute({
                 session,
-                data: form({ type: "MONTHLY", cardId: null }),
+                data: form({ paymentMethod: null }),
             });
             assert.equal(result.success, true);
             assert.ok(result.success);
@@ -262,7 +268,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: { contextId: other.id, name: "Cartão alheio", balanceType: "CREDIT" },
             });
 
-            const result = await useCase.execute({ session, data: form({ cardId: foreignCard.id }) });
+            const result = await useCase.execute({ session, data: form({ paymentMethod: { id: foreignCard.id, kind: "CREDIT" } }) });
             assert.equal(result.success, false);
             if (!result.success) assert.match(result.error, /não encontrado/i);
         }));
@@ -283,12 +289,37 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             assert.equal(row.totalAmount, 1200000);
         }), 30_000);
 
+    it("carteira: mês a mês com a sugestão gravada; a edição troca e tira", () =>
+        inRollback(async (tx) => {
+            const { useCase, updateNameUseCase, changeCardUseCase, card, session, form } = await setup(tx);
+            const wallet = (name: string) => tx.balance.create({ data: { contextId: session.contextId, name, balanceType: "WALLET", appearance: { create: {} } } });
+            const [first, second] = [await wallet("Conta"), await wallet("Reserva")];
+            const created = await useCase.execute({ session, data: form({ paymentMethod: { id: first.id, kind: "WALLET" } }) });
+            assert.ok(created.success);
+            const { id } = created.data;
+            const read = () => new InstallmentPrismaQueries({ toSubcategoryOption, listParcelsStatus: bindInstallmentRepository(tx).listParcelsStatus }, tx).findInstallmentById(id, session.contextId);
+
+            const before = await read();
+            assert.equal(before?.type, "MONTHLY");
+            assert.equal(before?.card, null);
+            assert.equal(before?.wallet?.name, "Conta");
+
+            const changeCard = await changeCardUseCase.execute({ session, id, data: { cardId: card.id } });
+            assert.equal(changeCard.success, false);
+
+            for (const [walletId, name] of [[second.id, "Reserva"], [null, undefined]] as const) {
+                const result = await updateNameUseCase.execute({ session, id, data: { name: "Notebook", syncEntryDescriptions: false, walletId } });
+                assert.equal(result.success, true);
+                assert.equal((await read())?.wallet?.name, name);
+            }
+        }));
+
     it("renomear com syncEntryDescriptions=true atualiza Balance + ACCRUAL/TRANSFER preservando (k/N) e sem mexer em SETTLEMENT", () =>
         inRollback(async (tx) => {
             const { useCase, updateNameUseCase, session, form, entriesOf } = await setup(tx);
             const created = await useCase.execute({
                 session,
-                data: form({ type: "MONTHLY", cardId: null, name: "Notebook" }),
+                data: form({ paymentMethod: null, name: "Notebook" }),
             });
             assert.equal(created.success, true);
             assert.ok(created.success);
@@ -408,7 +439,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 await setup(tx);
             const created = await useCase.execute({
                 session,
-                data: form({ type: "MONTHLY", cardId: null }),
+                data: form({ paymentMethod: null }),
             });
             assert.equal(created.success, true);
             assert.ok(created.success);
@@ -669,7 +700,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
 
             const monthly = await useCase.execute({
                 session,
-                data: form({ type: "MONTHLY", cardId: null }),
+                data: form({ paymentMethod: null }),
             });
             assert.equal(monthly.success, true);
             assert.ok(monthly.success);
@@ -913,8 +944,7 @@ describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - inte
             const created = await useCase.execute({
                 session,
                 data: form({
-                    type: "MONTHLY",
-                    cardId: null,
+                    paymentMethod: null,
                     name: "Curso",
                     totalAmount: 30000,
                     totalInstallments: 3,
@@ -1001,7 +1031,7 @@ describe("InstallmentPrismaRepository / AdjustInstallmentDeadlinesUseCase - inte
             const { useCase, adjustDeadlinesUseCase, session, form } = await setup(tx);
             const created = await useCase.execute({
                 session,
-                data: form({ type: "INVOICE" }),
+                data: form({}),
             });
             assert.equal(created.success, true);
             assert.ok(created.success);

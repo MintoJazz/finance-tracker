@@ -29,6 +29,12 @@ const include = {
             amountEntries: {
                 orderBy: { effectiveAt: "asc" as const },
             },
+            // A versão vigente do meio de pagamento
+            settlementRules: {
+                orderBy: { effectiveFrom: "desc" as const },
+                take: 1,
+                include: { destination: { include: { appearance: true } } },
+            },
         },
     },
 };

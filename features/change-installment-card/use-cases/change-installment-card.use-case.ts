@@ -34,9 +34,9 @@ export function makeChangeInstallmentCard({ findSpaceAccess, runInTransaction }:
 
                     InstallmentPolicy.validateCard(await tx.findCardById(contextId, cardId));
 
-                    // Em fatura é o parcelamento com regra de baixa, que aponta o cartão (DIR-DB-050).
+                    // Em fatura é o parcelamento cuja regra de baixa aponta para um cartão (DIR-DB-050).
                     const rule = await tx.findSettlementRule(id, contextId);
-                    InstallmentPolicy.assertCanChangeCard(rule ? "INVOICE" : "MONTHLY");
+                    InstallmentPolicy.assertCanChangeCard(rule?.destinationType === "CREDIT" ? "INVOICE" : "MONTHLY");
 
                     const parcels = await tx.listParcelsStatus(id, contextId);
                     const openParcels = parcels.filter((parcel) => !parcel.isConsolidated);

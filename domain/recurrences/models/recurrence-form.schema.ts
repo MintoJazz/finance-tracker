@@ -1,4 +1,5 @@
 import z from "zod";
+import { PaymentMethodRefSchema } from "@/domain/agreements/models/payment-method.schema";
 
 export const RecurrenceFormDirectionSchema = z.enum(["DEBIT", "CREDIT"], {
     message: "Selecione a natureza da recorrência",
@@ -36,6 +37,9 @@ export const RecurrenceFormBaseSchema = z.object({
     startDate: StartDateSchema,
     hasCustomClosingDate: z.boolean(),
 
+    /** Carteira ou cartão sugerido ao pagar; receita só aceita carteira (`refinePaymentMethod`). */
+    paymentMethod: PaymentMethodRefSchema.nullable(),
+
     // Prazos — quais campos valem depende da frequência
     /** Mensal/Anual: dia do mês (1–31). Semanal: dia da semana (0–6). */
     dueDay: z
@@ -49,6 +53,13 @@ export const RecurrenceFormBaseSchema = z.object({
 });
 
 export type RecurrenceBaseValues = z.infer<typeof RecurrenceFormBaseSchema>;
+
+/** Uma receita não entra num cartão. */
+export function refinePaymentMethod(data: Pick<RecurrenceBaseValues, "direction" | "paymentMethod">, ctx: z.RefinementCtx) {
+    if (data.direction === "CREDIT" && data.paymentMethod?.kind === "CREDIT") {
+        ctx.addIssue({ code: "custom", path: ["paymentMethod"], message: "Uma receita não pode ser recebida num cartão" });
+    }
+}
 
 /** Campos que compõem o passo/seção de prazos. */
 export const RecurrenceDeadlinesBaseSchema = RecurrenceFormBaseSchema.pick({
@@ -100,7 +111,7 @@ export const RecurrenceDeadlinesSchema =
     RecurrenceDeadlinesBaseSchema.superRefine(refineDeadlines);
 
 /** O que o repositório precisa para criar (a subcategoria já resolvida). */
-export type NewRecurrence = RecurrenceBaseValues & {
+export type NewRecurrence = Omit<RecurrenceBaseValues, "paymentMethod"> & {
     contextId: number;
     subcategoryId: number;
 };

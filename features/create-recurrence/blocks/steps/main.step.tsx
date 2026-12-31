@@ -1,7 +1,7 @@
 import type { FormFieldRow } from "@/types/form.types";
 import type { WizardStep } from "@/components/wizard";
 import { CreateRecurrenceMainStepSchema, type CreateRecurrenceFormValues } from "@/features/create-recurrence/schemas/create-recurrence.schema";
-import type { CategoryOptions } from "@/domain/categories/models/category.schema";
+import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import {
   amountField,
   deadlineFields,
@@ -10,11 +10,12 @@ import {
   natureField,
   startDateField,
 } from "@/domain/recurrences/ui/components/recurrence-form/fields";
+import { createPaymentMethodField } from "@/features/create-recurrence/components/payment-method-field";
 import { createClassificationRow } from "@/domain/categories/ui/blocks/category-classification/classification-fields";
 
 /** Desktop: todos os campos da recorrência numa tela só. */
 export function createRecurrenceMainStep(
-  options: CategoryOptions
+  options: OperationOptions
 ): WizardStep<CreateRecurrenceFormValues> {
   return {
     id: "main",
@@ -27,6 +28,7 @@ export function createRecurrenceMainStep(
       nameField,
       createClassificationRow(options) as unknown as FormFieldRow<CreateRecurrenceFormValues>,
       amountField,
+      createPaymentMethodField(options.accounts, "compact"),
       { row: [frequencySelectField, startDateField] },
       ...deadlineFields,
     ],

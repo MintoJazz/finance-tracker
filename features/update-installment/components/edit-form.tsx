@@ -7,37 +7,43 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
-    UpdateInstallmentNameSchema,
-    type UpdateInstallmentNameInput,
-    type UpdateInstallmentNameValues,
-} from "@/features/update-installment/schemas/update-installment-name.schema";
+    UpdateInstallmentSchema,
+    type UpdateInstallmentInput,
+    type UpdateInstallmentValues,
+} from "@/features/update-installment/schemas/update-installment.schema";
+import type { AccountOption } from "@/domain/operations/models/operation-options.schema";
+import { PaymentMethodCombobox } from "@/domain/operations/ui/components/payment-method-combobox";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { InstallmentAvatar } from "@/domain/installments/ui/components/installment-avatar";
 
 export interface InstallmentEditFormProps {
     formId: string;
     installment: InstallmentSummary;
-    onSubmit: (values: UpdateInstallmentNameValues) => Promise<void>;
+    wallets: readonly AccountOption[];
+    onSubmit: (values: UpdateInstallmentValues) => Promise<void>;
     onSubmittingChange?: (isSubmitting: boolean) => void;
     onDirtyChange?: (isDirty: boolean) => void;
 }
 
 /**
- * Edição cadastral do parcelamento: exclusivamente Nome (+ sincronização opcional das descrições).
+ * Edição cadastral do parcelamento: o nome (+ sincronização opcional das descrições) e, no mês a mês, a carteira.
  * Parcelamentos não possuem `BalanceAppearance` — o avatar exibido é herdado da `CATEGORY`.
  */
 export function InstallmentEditForm({
     formId,
     installment,
+    wallets,
     onSubmit,
     onSubmittingChange,
     onDirtyChange,
 }: InstallmentEditFormProps) {
-    const form = useForm<UpdateInstallmentNameInput, unknown, UpdateInstallmentNameValues>({
-        resolver: zodResolver(UpdateInstallmentNameSchema),
+    const isMonthly = installment.type === "MONTHLY";
+    const form = useForm<UpdateInstallmentInput, unknown, UpdateInstallmentValues>({
+        resolver: zodResolver(UpdateInstallmentSchema),
         defaultValues: {
             name: installment.name,
             syncEntryDescriptions: true,
+            walletId: isMonthly ? (installment.wallet?.id ?? null) : undefined,
         },
     });
 
@@ -88,6 +94,28 @@ export function InstallmentEditForm({
                     </p>
                 )}
             </div>
+
+            {isMonthly && (
+                <Controller
+                    control={form.control}
+                    name="walletId"
+                    render={({ field, fieldState }) => (
+                        <div className="flex flex-col gap-1.5">
+                            <Label htmlFor="installment-wallet">Carteira</Label>
+                            <PaymentMethodCombobox
+                                id="installment-wallet"
+                                aria-invalid={fieldState.invalid}
+                                accounts={wallets}
+                                value={field.value}
+                                onChange={(wallet) => field.onChange(wallet?.id ?? null)}
+                                onBlur={field.onBlur}
+                                placeholder="Escolher ao pagar"
+                            />
+                            <p className="text-xs text-muted-foreground">Já vem marcada ao pagar as próximas parcelas.</p>
+                        </div>
+                    )}
+                />
+            )}
 
             <Controller
                 control={form.control}

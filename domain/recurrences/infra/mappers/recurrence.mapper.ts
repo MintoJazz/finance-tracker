@@ -5,6 +5,7 @@ import {
     Balance as PrismaBalance,
     BalanceAppearance as PrismaBalanceAppearance,
     CycleRule as PrismaCycleRule,
+    SettlementRule as PrismaSettlementRule,
 } from "@/prisma/generated/prisma/client";
 import {
     type RecurrenceDirection,
@@ -17,6 +18,7 @@ import {
     resolveDisplayAmount,
     resolveEffectiveRule,
 } from "@/domain/agreements/core/agreement-ledger";
+import { toPaymentMethod } from "@/domain/agreements/core/payment-method";
 import { RecurrenceScheduleCalculator } from "@/domain/recurrences/core/recurrence-schedule";
 
 export type PrismaRecurrenceRecord = PrismaBalance & {
@@ -30,6 +32,9 @@ export type PrismaRecurrenceRecord = PrismaBalance & {
     agreement: (PrismaAgreement & {
         rules: PrismaCycleRule[];
         amountEntries: PrismaAgreementAmountEntry[];
+        settlementRules: (PrismaSettlementRule & {
+            destination: PrismaBalance & { appearance: PrismaBalanceAppearance | null };
+        })[];
     }) | null;
 };
 
@@ -117,6 +122,7 @@ export class RecurrenceMapper {
             isArchived: balance.removedAt !== null,
             status: getRecurrenceStatus({ isActive, isOverdue }),
             category,
+            paymentMethod: toPaymentMethod(balance.contextId, agreement.settlementRules[0]?.destination),
             // Aparência efetiva: a própria ou a da categoria (DIR-ARQ-015)
             icon: balance.appearance?.icon ?? category?.icon ?? null,
             color: balance.appearance?.color ?? category?.color ?? null,

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CalendarClock, CreditCard, Sparkles, Tags } from "lucide-react";
+import { CalendarClock, CreditCard, Sparkles, Tags, Wallet } from "lucide-react";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import {
   WizardReviewCard,
@@ -13,6 +13,7 @@ import {
 import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
+import { installmentTypeFor } from "@/domain/installments/core/installment-status";
 import {
   computeInstallmentAmount,
   computeLastInstallmentAmount,
@@ -44,8 +45,8 @@ export function InstallmentReviewContent({
   options,
 }: CustomStepProps<InstallmentFormValues> & { options: InstallmentFormOptions }) {
   const classification = describeClassification(data, options);
-  const isInvoice = data.type !== "MONTHLY";
-  const card = options.cards.find((c) => c.id === data.cardId);
+  const isInvoice = installmentTypeFor(data.paymentMethod) === "INVOICE";
+  const account = options.accounts.find(({ id }) => id === data.paymentMethod?.id);
   const installmentAmount = computeInstallmentAmount(
     data.totalAmount,
     data.totalInstallments
@@ -107,22 +108,21 @@ export function InstallmentReviewContent({
           </div>
         </WizardReviewRow>
 
+        <WizardReviewRow
+          icon={isInvoice ? <CreditCard className="size-4" /> : <Wallet className="size-4" />}
+          label="Meio de pagamento"
+          value={account?.name ?? "Escolher ao pagar"}
+          stepId="paymentMethod"
+        />
+
         {isInvoice ? (
-          <>
-            <WizardReviewRow
-              icon={<CreditCard className="size-4" />}
-              label="Cartão"
-              value={card?.name ?? "—"}
-              stepId="card"
-            />
-            <WizardReviewRow
-              label="Data da compra"
-              value={(data.purchaseDate && formatCivilDate(data.purchaseDate)) || "—"}
-              stepId="payment"
-            />
-          </>
+          <WizardReviewRow
+            label="Data da compra"
+            value={(data.purchaseDate && formatCivilDate(data.purchaseDate)) || "—"}
+            stepId="date"
+          />
         ) : (
-          <WizardReviewRow stepId="payment">
+          <WizardReviewRow stepId="date">
             <div className="grid grid-cols-2 gap-4 text-xs">
               <Stat
                 label="1ª parcela"

@@ -7,10 +7,10 @@ import {
 import { RecurrenceFormBaseSchema } from "@/domain/recurrences/models/recurrence-form.schema";
 import { idSchema } from "@/lib/schemas/id.schema";
 
-/** Edição: renomear e trocar a subcategoria padrão da recorrência. */
-export const EditRecurrenceFormBaseSchema = RecurrenceFormBaseSchema.pick({ name: true }).extend(
-    CategoryClassificationBaseSchema.shape,
-);
+/** Edição: renomear, trocar a subcategoria padrão e o meio de pagamento sugerido. */
+export const EditRecurrenceFormBaseSchema = RecurrenceFormBaseSchema.pick({ name: true, paymentMethod: true })
+    .partial({ paymentMethod: true })
+    .extend(CategoryClassificationBaseSchema.shape);
 
 export type EditRecurrenceFormValues = z.infer<typeof EditRecurrenceFormBaseSchema>;
 

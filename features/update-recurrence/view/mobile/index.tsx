@@ -17,7 +17,7 @@ export default function EditRecurrenceModalViewMobile({ isOpen, onClose, onOpenC
             <DrawerContent className="data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-calc(var(--drawer-inset,0px)*2))] max-h-[calc(100dvh-calc(var(--drawer-inset,0px)*2))]">
                 <DrawerTitle className="sr-only">Editar Recorrência</DrawerTitle>
                 <DrawerDescription className="sr-only">
-                    Renomeie a recorrência ou altere a categoria padrão.
+                    Mude o nome, a categoria padrão ou o meio de pagamento.
                 </DrawerDescription>
                 <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
                     <RecurrenceDrawerWizard {...wizard} onClose={onClose} />

@@ -1,3 +1,4 @@
+import { toPaymentMethod } from "@/domain/agreements/core/payment-method";
 import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
@@ -5,7 +6,6 @@ import type { Page, PageRequest } from "@/types/pagination.types";
 import type { InstallmentFilters, InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
     InstallmentMapper,
-    type InstallmentBalanceRecord,
     type ToSubcategoryOption,
 } from "@/domain/installments/infra/mappers/installment.mapper";
 import type { InstallmentParcelRecord } from "../../models/installment-records";
@@ -141,9 +141,19 @@ export class InstallmentPrismaQueries {
             include: {
                 appearance: true,
                 parent: { include: { appearance: true } },
+                // A versão vigente do meio de pagamento
+                agreement: {
+                    select: {
+                        settlementRules: {
+                            orderBy: { effectiveFrom: "desc" },
+                            take: 1,
+                            select: { destination: { include: { appearance: true } } },
+                        },
+                    },
+                },
             },
         });
-        const byId = new Map<number, InstallmentBalanceRecord>(
+        const byId = new Map<number, (typeof balances)[number]>(
             balances.map((b) => [b.id, b])
         );
 
@@ -154,6 +164,7 @@ export class InstallmentPrismaQueries {
                 InstallmentMapper.toSummary({
                     summary,
                     balance,
+                    paymentMethod: toPaymentMethod(balance.contextId, balance.agreement?.settlementRules[0]?.destination),
                     card:
                         summary.cardBalanceId != null
                             ? (byId.get(summary.cardBalanceId) ?? null)

@@ -7,12 +7,11 @@ import {
 } from "./create-installment.schema";
 
 const base: InstallmentFormValues = {
-    type: "INVOICE",
     name: "iPhone",
     totalAmount: 960000,
     totalInstallments: 12,
     purchaseDate: "2026-11-20",
-    cardId: 1,
+    paymentMethod: { id: 1, kind: "CREDIT" },
     categoryId: 1,
     newCategory: null,
     subcategoryId: 11,
@@ -29,19 +28,13 @@ describe("InstallmentFormSchema", () => {
         assert.equal(InstallmentFormSchema.safeParse(base).success, true);
     });
 
-    it("exige cartão quando o tipo é INVOICE", () => {
-        assert.equal(
-            firstMessage({ ...base, cardId: null }),
-            "Selecione o cartão da fatura"
-        );
+    it("aceita uma carteira e também nenhum meio (mês a mês)", () => {
+        assert.equal(firstMessage({ ...base, paymentMethod: { id: 2, kind: "WALLET" } }), null);
+        assert.equal(firstMessage({ ...base, paymentMethod: null }), null);
     });
 
-    it("não exige cartão quando o tipo é MONTHLY", () => {
-        assert.equal(
-            InstallmentFormSchema.safeParse({ ...base, type: "MONTHLY", cardId: null })
-                .success,
-            true
-        );
+    it("rejeita um meio que não é carteira nem cartão", () => {
+        assert.notEqual(firstMessage({ ...base, paymentMethod: { id: 2, kind: "PAYABLE" } }), null);
     });
 
     it("rejeita número de parcelas fora de 2..120", () => {

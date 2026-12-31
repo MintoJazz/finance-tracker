@@ -12,11 +12,11 @@ import type { InstallmentSummary } from "@/domain/installments/models/installmen
 import { archiveInstallmentDialog } from "@/domain/installments/ui/messages";
 import { InstallmentAvatar } from "@/domain/installments/ui/components/installment-avatar";
 import { InstallmentStatusPill } from "@/domain/installments/ui/components/installment-status-badge";
-import { formatInstallmentNextDue, getInstallmentSourceLabel } from "@/domain/installments/ui/themes/installment";
+import { formatInstallmentNextDue, getInstallmentSourceLabel, INSTALLMENT_TYPE_LABELS } from "@/domain/installments/ui/themes/installment";
 import { INSTALLMENT_PANEL_COMMANDS } from "@/features/installment-panel/commands/panel";
 import { useInstallmentPanel } from "@/features/installment-panel/hooks/use-installment-panel";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import { cardHref } from "@/lib/routes";
+import { cardHref, walletHref } from "@/lib/routes";
 
 interface Props {
   installment: InstallmentSummary;
@@ -65,7 +65,7 @@ export function InstallmentPanel({ installment, children }: Props) {
 
       <EntityDrawer.Details>
         {!installment.card && (
-          <EntityDrawer.Detail label="Origem">{getInstallmentSourceLabel(installment)}</EntityDrawer.Detail>
+          <EntityDrawer.Detail label="Origem">{INSTALLMENT_TYPE_LABELS[installment.type]}</EntityDrawer.Detail>
         )}
         <EntityDrawer.Detail label="Parcelas">
           {installment.paidInstallments} de {installment.totalInstallments} pagas
@@ -83,6 +83,14 @@ export function InstallmentPanel({ installment, children }: Props) {
             label="Cartão"
             name={installment.card.name}
             href={cardHref(installment.card.id)}
+          />
+        )}
+        {installment.wallet && (
+          <EntityDrawer.Link
+            media={<EntityAvatar {...installment.wallet} />}
+            label="Carteira"
+            name={installment.wallet.name}
+            href={walletHref(installment.wallet.id)}
           />
         )}
         {installment.category && (

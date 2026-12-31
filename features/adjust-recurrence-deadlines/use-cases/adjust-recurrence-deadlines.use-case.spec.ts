@@ -31,7 +31,7 @@ function setup({ access = "ok" as Access, isArchived = false, over = {} as Parti
     };
     const adjust = makeAdjustRecurrenceDeadlines({
         findSpaceAccess: findSpaceAccess(access),
-        findByIdAndContextId: async () => ({ id: 7, name: "Aluguel", isActive: true, isArchived }),
+        findByIdAndContextId: async () => ({ id: 7, name: "Aluguel", isActive: true, direction: "DEBIT" as const, isArchived }),
         runInTransaction: (work) => work(tx),
         now,
     });

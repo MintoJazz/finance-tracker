@@ -22,7 +22,7 @@ interface Props {
  * - Legenda: arquivada ou situação (em atraso, inativa); sem nenhuma, o vencimento ("Vence dia 15")
  * - Imagem/cor: ícone e cor da categoria, apagados quando inativa
  * - Só no painel: frequência, próximo vencimento
- * - Vínculo: categoria completa (pai › filha), sem destino
+ * - Vínculo: carteira ou cartão sugerido, quando há um, e categoria completa (pai › filha), esta sem destino
  */
 export function RecurrenceRow({ recurrence, className, onSelect }: Props) {
     const { name, direction, currentAmount, isActive, isArchived, category } = recurrence;

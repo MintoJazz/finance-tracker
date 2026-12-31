@@ -15,7 +15,7 @@ function setup({ access = "ok" as Access, record = {} as { isArchived?: boolean 
     const calls: unknown[] = [];
     const setActive = makeSetRecurrenceActive({
         findSpaceAccess: findSpaceAccess(access),
-        findByIdAndContextId: async () => record && { id: 3, name: "Aluguel", isArchived: false, isActive: true, ...record },
+        findByIdAndContextId: async () => record && { id: 3, name: "Aluguel", isArchived: false, isActive: true, direction: "DEBIT" as const, ...record },
         setActive: async (id, contextId, isActive) => {
             calls.push([id, contextId, isActive]);
             return { id: 3, name: "Aluguel", isActive };
