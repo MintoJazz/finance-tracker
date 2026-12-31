@@ -17,13 +17,14 @@ const MESSAGES = {
 
 export function useAdjustRecurrenceDeadlinesModal(
     input: AdjustRecurrenceDeadlinesModalInput,
+    { closeTo }: { closeTo?: string } = {},
 ): AdjustRecurrenceDeadlinesModalProps {
     const { id, name, frequency, dueDay, dueMonth, closingDay, closingMonth } = input;
     const persist = useCallback(
         (data: RecurrenceDeadlinesAdjustmentValues) => adjustRecurrenceDeadlinesAction({ ...data, id }),
         [id],
     );
-    const modal = useRouteFormModal<RecurrenceDeadlinesAdjustmentValues>({ persist, messages: MESSAGES });
+    const modal = useRouteFormModal<RecurrenceDeadlinesAdjustmentValues>({ persist, messages: MESSAGES, closeTo });
     const initialData = useMemo<Partial<RecurrenceDeadlinesAdjustmentValues>>(
         () => ({
             frequency,

@@ -19,6 +19,11 @@ export const cardHref = (id: number, period?: { from: string; to: string } | nul
 /** Painel do cartão ao lado da lista (desktop). Aberto direto, leva à página dele. */
 export const cardPanelHref = (id: number) => `/cards/${id}/panel`
 
+export const RECURRENCES_HREF = "/recurrences"
+
 export const recurrenceHref = (id: number) => `/recurrences/${id}`
+
+/** Painel da recorrência ao lado da lista (desktop). Aberto direto, leva à página dela. */
+export const recurrencePanelHref = (id: number) => `/recurrences/${id}/panel`
 
 export const installmentHref = (id: number) => `/installments/${id}`

@@ -14,6 +14,7 @@ interface Props {
     data: Page<RecurrenceSummary>;
     actions: RecurrenceListCommand[];
     actionContext: RecurrenceListCommandContext;
+    isRowActive?: (recurrence: RecurrenceSummary) => boolean;
     hasFilters?: boolean;
     onClearFilters?: () => void;
     setPage?: (val: number) => void;
@@ -24,6 +25,7 @@ export function RecurrenceTable({
     data,
     actions,
     actionContext,
+    isRowActive,
     hasFilters = false,
     onClearFilters,
     setPage,
@@ -46,6 +48,7 @@ export function RecurrenceTable({
             pageCount={data.pageCount}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
+            isRowActive={isRowActive}
             onRowClick={(row) => actionContext.onView(row.original)}
         />
     );

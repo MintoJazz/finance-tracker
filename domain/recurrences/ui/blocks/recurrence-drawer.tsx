@@ -2,11 +2,11 @@
 
 import { ArchivedBadge } from "@/components/archived/archived-badge";
 import { EntityAvatar } from "@/components/entity-avatar";
-import { DrawerHeader, EntityDrawer, type DrawerHeaderValueTone } from "@/components/entity-drawer";
+import { DrawerHeader, EntityDrawer } from "@/components/entity-drawer";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import { RecurrenceAvatar } from "@/domain/recurrences/ui/components/recurrence-avatar";
 import { RecurrenceStatusPill } from "@/domain/recurrences/ui/components/recurrence-status-badge";
-import { formatRecurrenceDue, formatRecurrenceFrequency } from "@/domain/recurrences/ui/themes/recurrence";
+import { formatRecurrenceDue, formatRecurrenceFrequency, getRecurrenceValueTone } from "@/domain/recurrences/ui/themes/recurrence";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import type { ActionInput } from "@/types/actions.types";
 
@@ -16,12 +16,6 @@ interface Props<TContext> {
     onClose: () => void;
     actions: ActionInput<TContext>;
     context: TContext | undefined;
-}
-
-/** Receita em verde, despesa em vermelho; inativa ou arquivada sem destaque. */
-function valueTone({ isActive, isArchived, direction }: RecurrenceSummary): DrawerHeaderValueTone {
-    if (!isActive || isArchived) return "muted";
-    return direction === "CREDIT" ? "success" : "danger";
 }
 
 export function RecurrenceDrawer<TContext>({ recurrence, onClose, actions, context }: Props<TContext>) {
@@ -40,7 +34,7 @@ export function RecurrenceDrawer<TContext>({ recurrence, onClose, actions, conte
                             <RecurrenceAvatar item={recurrence} size="xl" />
                         </DrawerHeader.Leading>
                         <DrawerHeader.Title>{recurrence.name}</DrawerHeader.Title>
-                        <DrawerHeader.Value tone={valueTone(recurrence)}>
+                        <DrawerHeader.Value tone={getRecurrenceValueTone(recurrence)}>
                             {formatMoney(recurrence.currentAmount)}
                         </DrawerHeader.Value>
                         <DrawerHeader.Meta>

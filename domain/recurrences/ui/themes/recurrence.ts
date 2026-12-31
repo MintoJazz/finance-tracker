@@ -1,3 +1,4 @@
+import type { DrawerHeaderValueTone } from "@/components/entity-drawer";
 import type { StatusTone } from "@/components/status-pill";
 import { formatDayMonth } from "@/lib/formatters";
 import type {
@@ -189,4 +190,10 @@ export function describeDeadlines(data: Partial<RecurrenceBaseValues>): { due: s
                 closing: custom ? (data.closingDay ? `Dia ${data.closingDay}` : dash) : null,
             };
     }
+}
+
+/** Receita em verde, despesa em vermelho; inativa ou arquivada sem destaque. */
+export function getRecurrenceValueTone({ isActive, isArchived, direction }: RecurrenceSummary): DrawerHeaderValueTone {
+    if (!isActive || isArchived) return "muted";
+    return direction === "CREDIT" ? "success" : "danger";
 }

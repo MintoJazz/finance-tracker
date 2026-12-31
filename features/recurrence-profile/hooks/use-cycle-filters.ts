@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useUnsavedGuard } from "@/components/side-drawer";
 import { Calendar, CircleDashed, EyeOff } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import type { DateRange } from "react-day-picker";
@@ -40,18 +41,19 @@ export interface UseRecurrenceCycleFiltersReturn {
     isPending: boolean;
 }
 
-export function useRecurrenceCycleFilters(): UseRecurrenceCycleFiltersReturn {
+export function useRecurrenceCycleFilters({ basePath }: { basePath: string }): UseRecurrenceCycleFiltersReturn {
     const router = useRouter();
-    const pathname = usePathname();
+    const guard = useUnsavedGuard();
     const searchParams = useSearchParams();
 
     const [isPending, startTransition] = useTransition();
     const navigate = useCallback(
         (params: URLSearchParams) => {
             const qs = params.toString();
-            startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+            // Grava na página, não no endereço do drawer aberto sobre ela.
+            guard(() => startTransition(() => router.replace(qs ? `${basePath}?${qs}` : basePath, { scroll: false })));
         },
-        [pathname, router]
+        [basePath, guard, router]
     );
 
     // A URL dirige o servidor; aqui só se lê o que ela diz, com a mesma validação da page.

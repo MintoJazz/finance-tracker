@@ -14,16 +14,14 @@ import { setRecurrenceActiveAction } from "@/features/set-recurrence-active/acti
 import { useConfirmAction } from "@/hooks/use-confirm-action";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { runWithFeedback } from "@/lib/result-feedback";
-import { recurrenceHref } from "@/lib/routes";
-import { useRecurrenceFilters } from "./use-recurrence-filters";
+import { RECURRENCES_HREF, recurrenceHref } from "@/lib/routes";
 
 const archive = (recurrence: RecurrenceSummary) => archiveRecurrenceAction({ id: recurrence.id });
 
-/** O que desktop e mobile têm em comum: filtros na URL, comandos e confirmação de arquivar. */
+/** O que desktop e mobile têm em comum: comandos e confirmação de arquivar. */
 export function useRecurrencesOverview() {
     const router = useRouter();
     const modalHref = useModalHref();
-    const filterContext = useRecurrenceFilters();
 
     const { context: archiveContext, open: onArchive } = useConfirmAction<RecurrenceSummary>({
         action: archive,
@@ -39,7 +37,7 @@ export function useRecurrencesOverview() {
     }, []);
 
     const commandContext = useMemo<RecurrencesOverviewCommandContext>(
-        () => ({ createHref: modalHref("/recurrences/create") }),
+        () => ({ createHref: modalHref(`${RECURRENCES_HREF}/create`), archivedHref: modalHref(`${RECURRENCES_HREF}/archived`) }),
         [modalHref],
     );
 
@@ -55,7 +53,7 @@ export function useRecurrencesOverview() {
         [router, modalHref, onSetActive, onArchive],
     );
 
-    return { list: { context: listCommandContext, filterContext }, commandContext, archiveContext };
+    return { list: { context: listCommandContext }, commandContext, archiveContext };
 }
 
 export type RecurrencesOverviewBase = ReturnType<typeof useRecurrencesOverview>;

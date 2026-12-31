@@ -38,7 +38,7 @@ export function useRecurrenceProfile({ profile, cycles: data }: RecurrenceProfil
     const router = useRouter();
     const modalHref = useModalHref();
     useBreadcrumbLabel("recurrenceProfile", profile.name);
-    const cycleFilters = useRecurrenceCycleFilters();
+    const cycleFilters = useRecurrenceCycleFilters({ basePath: recurrenceHref(profile.id) });
 
     const { context: archiveContext, open: onArchive } = useConfirmAction<RecurrenceDetails>({
         action: archive,

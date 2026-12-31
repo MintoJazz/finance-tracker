@@ -3,6 +3,7 @@
 import { toast } from "@/components/ui/toast";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import { listRecurrencesAction } from "@/features/recurrences-overview/actions/list-recurrences.action";
+import { useRecurrenceFilters } from "@/features/recurrences-overview/hooks/use-recurrence-filters";
 import { useRecurrencesOverview } from "@/features/recurrences-overview/hooks/use-recurrences-overview";
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll";
 import type { Page } from "@/types/pagination.types";
@@ -10,11 +11,12 @@ import type { RecurrencesOverviewMobileProps } from "../types";
 
 export function useRecurrencesOverviewMobile(data: Page<RecurrenceSummary>): RecurrencesOverviewMobileProps {
     const { list, ...base } = useRecurrencesOverview();
+    const filterContext = useRecurrenceFilters();
 
     const { items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } = useInfiniteScroll({
         data,
         fetchNextPage: async (pageRequest) => {
-            const result = await listRecurrencesAction({ pageRequest, filters: list.filterContext.filters });
+            const result = await listRecurrencesAction({ pageRequest, filters: filterContext.filters });
 
             if (!result.success) {
                 console.error("[useRecurrencesOverviewMobile] Falha ao carregar mais recorrências:", result.error);
@@ -31,5 +33,5 @@ export function useRecurrencesOverviewMobile(data: Page<RecurrenceSummary>): Rec
         },
     });
 
-    return { ...base, list: { ...list, items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } };
+    return { ...base, list: { ...list, filterContext, items, unfilteredTotal, hasMore, isLoadingMore, sentinelRef } };
 }

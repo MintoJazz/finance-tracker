@@ -1,27 +1,15 @@
 "use client";
 
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { RecurrenceDialogWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/dialog";
+import { WizardSideDrawer } from "@/components/wizard";
 import type { CreateRecurrenceModalProps } from "../types";
 
-export default function CreateRecurrenceModalViewDesktop({ isOpen, onClose, onOpenChangeComplete, ...wizard }: CreateRecurrenceModalProps) {
+export default function CreateRecurrenceModalViewDesktop(props: CreateRecurrenceModalProps) {
     return (
-        <Dialog
-            open={isOpen}
-            onOpenChange={(open) => {
-                if (!open) onClose();
-            }}
-            onOpenChangeComplete={onOpenChangeComplete}
-        >
-            <DialogContent className="sm:max-w-xl max-h-[88dvh] flex flex-col overflow-hidden p-5 gap-0">
-                <DialogHeader className="sr-only">
-                    <DialogTitle>Nova Recorrência</DialogTitle>
-                    <DialogDescription>
-                        Cadastre um compromisso financeiro recorrente para acompanhar pagamentos e projeções.
-                    </DialogDescription>
-                </DialogHeader>
-                <RecurrenceDialogWizard {...wizard} onClose={onClose} submitText="Criar recorrência" />
-            </DialogContent>
-        </Dialog>
+        <WizardSideDrawer
+            {...props}
+            title="Nova Recorrência"
+            description="Cadastre um compromisso financeiro recorrente para acompanhar pagamentos e projeções."
+            submitText="Criar recorrência"
+        />
     );
 }

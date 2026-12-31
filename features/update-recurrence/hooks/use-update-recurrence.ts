@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
+import { useItemDrawerCloseTo } from "@/components/side-drawer";
 import { updateRecurrenceAction } from "@/features/update-recurrence/actions/update-recurrence.action";
 import {
     buildRecurrenceEditDesktopSteps,
@@ -10,6 +11,7 @@ import type { EditRecurrenceFormValues } from "@/features/update-recurrence/sche
 import type { EditRecurrenceModalInput, EditRecurrenceModalProps } from "@/features/update-recurrence/view/types";
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import { useRouteFormModal } from "@/hooks/use-route-form-modal";
+import { RECURRENCES_HREF, recurrenceHref, recurrencePanelHref } from "@/lib/routes";
 
 const messages = (data: EditRecurrenceFormValues) => ({
     successTitle: "Recorrência atualizada",
@@ -17,9 +19,9 @@ const messages = (data: EditRecurrenceFormValues) => ({
     errorTitle: "Erro ao editar recorrência",
 });
 
-function useEditRecurrence({ id, name, categoryId, subcategoryId }: EditRecurrenceModalInput) {
+function useEditRecurrence({ id, name, categoryId, subcategoryId }: EditRecurrenceModalInput, closeTo?: string) {
     const persist = useCallback((data: EditRecurrenceFormValues) => updateRecurrenceAction({ ...data, id }), [id]);
-    const modal = useRouteFormModal<EditRecurrenceFormValues>({ persist, messages });
+    const modal = useRouteFormModal<EditRecurrenceFormValues>({ persist, messages, closeTo });
     const initialData = useMemo<EditRecurrenceFormValues>(
         () => ({ name, categoryId, subcategoryId, newCategory: null, newSubcategory: null }),
         [name, categoryId, subcategoryId],
@@ -28,7 +30,12 @@ function useEditRecurrence({ id, name, categoryId, subcategoryId }: EditRecurren
 }
 
 export function useEditRecurrenceDesktop(input: EditRecurrenceModalInput): EditRecurrenceModalProps {
-    const base = useEditRecurrence(input);
+    const closeTo = useItemDrawerCloseTo({
+        list: RECURRENCES_HREF,
+        page: recurrenceHref(input.id),
+        panel: recurrencePanelHref(input.id),
+    });
+    const base = useEditRecurrence(input, closeTo);
     const steps = useMemo(() => buildRecurrenceEditDesktopSteps(input.options, translateIconSearchAction), [input.options]);
     return { ...base, steps };
 }

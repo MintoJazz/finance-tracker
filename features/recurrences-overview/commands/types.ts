@@ -3,6 +3,7 @@ import type { Action } from "@/types/actions.types";
 
 export interface RecurrencesOverviewCommandContext {
     createHref: string;
+    archivedHref: string;
 }
 
 export interface RecurrenceListCommandContext {

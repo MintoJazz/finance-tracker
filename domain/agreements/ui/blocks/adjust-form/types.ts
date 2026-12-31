@@ -5,15 +5,14 @@ import type { FormField } from "@/types/form.types";
 
 /**
  * Configuração de um formulário de ajuste (prazos ou valor/limite).
- * Desktop: passo único (campos + vigência), em drawer lateral nos módulos convertidos (`DIR-UX-014`)
- * e em Dialog nos demais.
+ * Desktop: passo único (campos + vigência), em drawer lateral (`DIR-UX-014`).
  * Mobile: Drawer com 2 passos (campos → "Quando aplicar").
  */
 export interface AdjustFormProps<TForm extends FieldValues = FieldValues> {
     isOpen: boolean;
-    /** Título do Dialog (desktop). Ex.: "Ajustar prazos" */
+    /** Título do drawer (desktop). Ex.: "Ajustar prazos" */
     title: string;
-    /** Descrição do Dialog (desktop). */
+    /** Descrição do drawer (desktop). */
     description: string;
     /** Título do passo 1 no mobile. Ex.: "Prazos" */
     stepTitle: string;

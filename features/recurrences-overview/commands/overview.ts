@@ -12,6 +12,6 @@ export const RECURRENCES_OVERVIEW_COMMANDS: RecurrencesOverviewCommand[] = [
         id: "recurrences-archived",
         label: "Recorrências arquivadas",
         icon: Archive,
-        href: "/recurrences/archived",
+        href: (ctx) => ctx.archivedHref,
     },
 ];

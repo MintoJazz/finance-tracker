@@ -33,6 +33,13 @@ export const headerRoutes = defineRoutes({
   recurrenceCreate: { pattern: "/recurrences/create", label: "Nova recorrência", parent: "recurrences" },
   recurrenceArchived: { pattern: "/recurrences/archived", label: "Recorrências Arquivadas", parent: "recurrences" },
   recurrenceProfile: { pattern: "/recurrences/[id]", label: "", parent: "recurrences" },
+  recurrencePanel: { pattern: "/recurrences/[id]/panel", label: "Recorrências" },
+  recurrencePanelEdit: { pattern: "/recurrences/[id]/panel/edit", label: "Recorrências" },
+  recurrencePanelAdjustAmount: { pattern: "/recurrences/[id]/panel/adjust-amount", label: "Recorrências" },
+  recurrencePanelAdjustDeadlines: { pattern: "/recurrences/[id]/panel/adjust-deadlines", label: "Recorrências" },
+  recurrenceEdit: { pattern: "/recurrences/[id]/edit", label: "Editar", parent: "recurrenceProfile" },
+  recurrenceAdjustAmount: { pattern: "/recurrences/[id]/adjust-amount", label: "Ajustar valor", parent: "recurrenceProfile" },
+  recurrenceAdjustDeadlines: { pattern: "/recurrences/[id]/adjust-deadlines", label: "Ajustar prazos", parent: "recurrenceProfile" },
 
   installments: { pattern: "/installments", label: "Parcelamentos" },
   installmentCreate: { pattern: "/installments/create", label: "Novo parcelamento", parent: "installments" },

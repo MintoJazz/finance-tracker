@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
+import { RECURRENCES_HREF } from "@/lib/routes";
 import {
     RecurrenceDirectionSchema,
     RecurrenceFilters,
@@ -33,7 +34,6 @@ export interface UseRecurrenceFiltersReturn {
  */
 export function useRecurrenceFilters(): UseRecurrenceFiltersReturn {
     const router = useRouter();
-    const pathname = usePathname();
     const searchParams = useSearchParams();
 
     const filters = useMemo<RecurrenceFilters>(() => {
@@ -117,11 +117,11 @@ export function useRecurrenceFilters(): UseRecurrenceFiltersReturn {
             }
 
             const queryString = params.toString();
-            router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+            router.replace(queryString ? `${RECURRENCES_HREF}?${queryString}` : RECURRENCES_HREF, {
                 scroll: false,
             });
         },
-        [pathname, router, searchParams]
+        [router, searchParams]
     );
 
     const clearFilters = useCallback(() => {
@@ -132,10 +132,10 @@ export function useRecurrenceFilters(): UseRecurrenceFiltersReturn {
         params.delete("page");
 
         const queryString = params.toString();
-        router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+        router.replace(queryString ? `${RECURRENCES_HREF}?${queryString}` : RECURRENCES_HREF, {
             scroll: false,
         });
-    }, [pathname, router, searchParams]);
+    }, [router, searchParams]);
 
     const clearAllFilters = useCallback(() => {
         const params = new URLSearchParams(searchParams.toString());
@@ -146,10 +146,10 @@ export function useRecurrenceFilters(): UseRecurrenceFiltersReturn {
         params.delete("page");
 
         const queryString = params.toString();
-        router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+        router.replace(queryString ? `${RECURRENCES_HREF}?${queryString}` : RECURRENCES_HREF, {
             scroll: false,
         });
-    }, [pathname, router, searchParams]);
+    }, [router, searchParams]);
 
     const activeFilterBadges = useMemo<
         FilterBadgeOption<RecurrenceFilterBadgeKey>[]

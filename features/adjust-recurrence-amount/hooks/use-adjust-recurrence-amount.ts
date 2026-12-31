@@ -17,9 +17,10 @@ const MESSAGES = {
 
 export function useAdjustRecurrenceAmountModal(
     { id, name, currentAmount }: AdjustRecurrenceAmountModalInput,
+    { closeTo }: { closeTo?: string } = {},
 ): AdjustRecurrenceAmountModalProps {
     const persist = useCallback((data: AmountAdjustmentValues) => adjustRecurrenceAmountAction({ ...data, id }), [id]);
-    const modal = useRouteFormModal<AmountAdjustmentValues>({ persist, messages: MESSAGES });
+    const modal = useRouteFormModal<AmountAdjustmentValues>({ persist, messages: MESSAGES, closeTo });
     const initialData = useMemo<Partial<AmountAdjustmentValues>>(
         () => ({ amount: currentAmount, reason: null, ...DEFAULT_EFFECTIVE_FROM }),
         [currentAmount],
