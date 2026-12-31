@@ -5,7 +5,8 @@ import type { FormField } from "@/types/form.types";
 
 /**
  * Configuração de um formulário de ajuste (prazos ou valor/limite).
- * Desktop: Dialog de passo único (campos + vigência).
+ * Desktop: passo único (campos + vigência), em drawer lateral nos módulos convertidos (`DIR-UX-014`)
+ * e em Dialog nos demais.
  * Mobile: Drawer com 2 passos (campos → "Quando aplicar").
  */
 export interface AdjustFormProps<TForm extends FieldValues = FieldValues> {

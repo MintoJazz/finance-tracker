@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useState, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useUnsavedGuard } from "@/components/side-drawer";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import { CardProfileSearchParamsSchema } from "@/features/card-profile/schemas/card-profile-search-params.schema";
@@ -12,9 +13,9 @@ const FILTER_KEYS = ["q", "direction", "types", "includeReversed"] as const;
  * Filtros, paginação e ciclo da fatura na URL. Cada mudança faz a Server Page ler de novo;
  * `isPending` cobre a espera. `from`/`to` são o ciclo: os filtros não os tocam.
  */
-export function useStatementFilters() {
+export function useStatementFilters({ basePath }: { basePath: string }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const guard = useUnsavedGuard();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [isChangingCycle, setIsChangingCycle] = useState(false);
@@ -38,11 +39,14 @@ export function useStatementFilters() {
       const params = new URLSearchParams(searchParams.toString());
       change(params);
       const query = params.toString();
-      startTransition(() => {
-        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-      });
+      // Grava na página, não no endereço do drawer aberto sobre ela.
+      guard(() =>
+        startTransition(() => {
+          router.replace(query ? `${basePath}?${query}` : basePath, { scroll: false });
+        }),
+      );
     },
-    [pathname, router, searchParams],
+    [basePath, guard, router, searchParams],
   );
 
   const navigateCycle = useCallback(

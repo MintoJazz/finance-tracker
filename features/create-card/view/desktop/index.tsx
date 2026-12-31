@@ -1,8 +1,8 @@
 "use client";
 
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SideDrawer } from "@/components/side-drawer";
 import { CardForm } from "@/domain/cards/ui/components/card-form";
-import type { CreateCardModalProps } from "./types";
+import type { CreateCardModalProps } from "../types";
 
 export default function CreateCardModalViewDesktop({
   isOpen,
@@ -12,26 +12,19 @@ export default function CreateCardModalViewDesktop({
   onOpenChangeComplete,
 }: CreateCardModalProps) {
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
+    <SideDrawer
+      isOpen={isOpen}
+      onClose={onClose}
       onOpenChangeComplete={onOpenChangeComplete}
+      title="Novo Cartão"
+      description="Cadastre um cartão de crédito para acompanhar limites, faturas e lançamentos."
+      hasUnsavedChanges={form.formState.isDirty}
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Novo Cartão</DialogTitle>
-          <DialogDescription>
-            Cadastre um cartão de crédito para acompanhar limites, faturas e lançamentos.
-          </DialogDescription>
-        </DialogHeader>
-        <CardForm
-          form={form}
-          onSubmit={onSubmit}
-          onCancel={onClose}
-        />
-      </DialogContent>
-    </Dialog>
+      <CardForm
+        form={form}
+        onSubmit={onSubmit}
+        onCancel={onClose}
+      />
+    </SideDrawer>
   );
 }

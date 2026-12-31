@@ -9,6 +9,7 @@ interface Props<TContext extends { onView: (card: CardSummary) => void }> {
   data: Page<CardSummary>;
   actions: Action<TContext & { item: CardSummary }>[];
   actionContext: TContext;
+  isRowActive?: (card: CardSummary) => boolean;
   setPage?: (val: number) => void;
   setPageSize?: (val: number) => void;
 }
@@ -17,6 +18,7 @@ export function CardTable<TContext extends { onView: (card: CardSummary) => void
   data,
   actions,
   actionContext,
+  isRowActive,
   setPage,
   setPageSize,
 }: Props<TContext>) {
@@ -32,6 +34,7 @@ export function CardTable<TContext extends { onView: (card: CardSummary) => void
       manualPagination
       onPageChange={setPage}
       onPageSizeChange={setPageSize}
+      isRowActive={isRowActive}
       onRowClick={(row) => actionContext.onView(row.original)}
     />
   );

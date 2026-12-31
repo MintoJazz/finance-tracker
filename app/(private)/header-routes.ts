@@ -19,7 +19,13 @@ export const headerRoutes = defineRoutes({
   cardsArchived: { pattern: "/cards/archived", label: "Cartões arquivados", parent: "cards" },
   cardCreate: { pattern: "/cards/create", label: "Novo cartão", parent: "cards" },
   cardProfile: { pattern: "/cards/[id]", label: "", parent: "cards" },
+  cardPanel: { pattern: "/cards/[id]/panel", label: "Cartões" },
+  cardPanelEdit: { pattern: "/cards/[id]/panel/edit", label: "Cartões" },
+  cardPanelAdjustLimit: { pattern: "/cards/[id]/panel/adjust-limit", label: "Cartões" },
+  cardPanelAdjustDeadlines: { pattern: "/cards/[id]/panel/adjust-deadlines", label: "Cartões" },
   cardEdit: { pattern: "/cards/[id]/edit", label: "Editar", parent: "cardProfile" },
+  cardAdjustLimit: { pattern: "/cards/[id]/adjust-limit", label: "Ajustar limite", parent: "cardProfile" },
+  cardAdjustDeadlines: { pattern: "/cards/[id]/adjust-deadlines", label: "Ajustar prazos", parent: "cardProfile" },
 
   planner: { pattern: "/planner", label: "Planner" },
 

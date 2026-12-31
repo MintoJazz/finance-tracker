@@ -13,7 +13,8 @@ const MESSAGES = {
 };
 
 export function useAdjustCardLimitModal(
-    input: AdjustCardLimitModalInput
+    input: AdjustCardLimitModalInput,
+    { closeTo }: { closeTo?: string } = {}
 ): AdjustCardLimitModalProps {
     const persist = useCallback(
         (data: AmountAdjustmentValues) =>
@@ -24,6 +25,7 @@ export function useAdjustCardLimitModal(
     const modal = useRouteFormModal<AmountAdjustmentValues>({
         persist,
         messages: MESSAGES,
+        closeTo,
     });
 
     const initialData = useMemo<Partial<AmountAdjustmentValues>>(

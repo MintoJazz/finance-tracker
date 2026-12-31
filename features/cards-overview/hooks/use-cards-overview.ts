@@ -13,7 +13,8 @@ import type {
 import { useConfirmAction } from "@/hooks/use-confirm-action";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { useOverviewFilters } from "@/hooks/use-overview-filters";
-import { cardHref } from "@/lib/routes";
+import { CARDS_HREF, cardHref } from "@/lib/routes";
+import { useUnsavedGuard } from "@/components/side-drawer";
 
 const archive = (card: CardSummary) => archiveCardAction({ id: card.id });
 
@@ -21,7 +22,8 @@ const archive = (card: CardSummary) => archiveCardAction({ id: card.id });
 export function useCardsOverview() {
   const router = useRouter();
   const modalHref = useModalHref();
-  const { debouncedSearch, filterContext } = useOverviewFilters();
+  const guard = useUnsavedGuard();
+  const { debouncedSearch, filterContext } = useOverviewFilters({ basePath: CARDS_HREF, guard });
 
   const { context: archiveContext, open: onArchive } = useConfirmAction<CardSummary>({
     action: archive,
@@ -29,7 +31,7 @@ export function useCardsOverview() {
   });
 
   const overviewCommandContext = useMemo<CardsOverviewCommandContext>(
-    () => ({ createHref: modalHref("/cards/create") }),
+    () => ({ createHref: modalHref(`${CARDS_HREF}/create`), archivedHref: modalHref(`${CARDS_HREF}/archived`) }),
     [modalHref],
   );
 

@@ -16,7 +16,8 @@ const MESSAGES = {
 };
 
 export function useAdjustCardDeadlinesModal(
-    input: AdjustCardDeadlinesModalInput
+    input: AdjustCardDeadlinesModalInput,
+    { closeTo }: { closeTo?: string } = {}
 ): AdjustCardDeadlinesModalProps {
     const persist = useCallback(
         (data: CardDeadlinesAdjustmentValues) =>
@@ -27,6 +28,7 @@ export function useAdjustCardDeadlinesModal(
     const modal = useRouteFormModal<CardDeadlinesAdjustmentValues>({
         persist,
         messages: MESSAGES,
+        closeTo,
     });
 
     const initialData = useMemo<Partial<CardDeadlinesAdjustmentValues>>(

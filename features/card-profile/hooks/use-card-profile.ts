@@ -34,7 +34,7 @@ export function useCardProfile({ profile, initialDetail }: CardProfileInput) {
     isPending,
     navigateCycle,
     isLoadingCycle,
-  } = useStatementFilters();
+  } = useStatementFilters({ basePath: cardHref(profile.id) });
 
   const { context: archiveContext, open: onArchive } = useConfirmAction<CardDetails>({
     action: archive,

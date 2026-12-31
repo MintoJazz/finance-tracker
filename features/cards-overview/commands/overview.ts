@@ -12,6 +12,6 @@ export const CARDS_OVERVIEW_COMMANDS: CardsOverviewCommand[] = [
     id: "cards-archived",
     label: "Cartões arquivados",
     icon: Archive,
-    href: "/cards/archived",
+    href: (ctx) => ctx.archivedHref,
   },
 ];

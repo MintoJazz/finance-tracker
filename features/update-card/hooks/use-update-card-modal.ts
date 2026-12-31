@@ -17,8 +17,10 @@ const messages = (data: UpdateCardFormValues) => ({
   errorTitle: "Erro ao atualizar cartão",
 });
 
-/** Desktop e mobile não diferem no estado: os dois usam este hook. */
-export function useUpdateCardModal({ id, name, limit, closingDay, dueDay }: UpdateCardModalInput): UpdateCardModalProps {
+export function useUpdateCardModal(
+  { id, name, limit, closingDay, dueDay }: UpdateCardModalInput,
+  { closeTo }: { closeTo?: string } = {},
+): UpdateCardModalProps {
   const form = useForm<UpdateCardFormValues>({
     resolver: zodResolver(UpdateCardFormSchema),
     defaultValues: { name, limit, closingDay, dueDay },
@@ -26,7 +28,7 @@ export function useUpdateCardModal({ id, name, limit, closingDay, dueDay }: Upda
 
   const persist = useCallback((data: UpdateCardFormValues) => updateCardAction({ id, ...data }), [id]);
 
-  const modal = useRouteFormModal<UpdateCardFormValues>({ persist, messages });
+  const modal = useRouteFormModal<UpdateCardFormValues>({ persist, messages, closeTo });
 
   return { form, ...modal };
 }

@@ -10,6 +10,8 @@ export interface CardListBaseSlice {
 
 export interface CardListDesktopSlice extends CardListBaseSlice {
   data: Page<CardSummary>;
+  /** Cartão com o painel aberto ao lado. */
+  isInPanel: (card: CardSummary) => boolean;
   paginationContext: {
     setPage: (val: number) => void;
     setPageSize: (val: number) => void;

@@ -19,6 +19,7 @@ export function CardListDesktop({ list }: { list: CardListDesktopSlice }) {
         data={data}
         actions={CARD_LIST_COMMANDS}
         actionContext={list.context}
+        isRowActive={list.isInPanel}
       />
 
       <p className="text-xs text-muted-foreground">

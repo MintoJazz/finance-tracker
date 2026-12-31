@@ -13,14 +13,13 @@ const messages = (data: CreateCardInput) => ({
   errorTitle: "Erro ao criar cartão",
 });
 
-/** Desktop e mobile não diferem no estado: os dois usam este hook. */
-export function useCreateCardModal(): CreateCardModalProps {
+export function useCreateCardModal({ closeTo }: { closeTo?: string } = {}): CreateCardModalProps {
   const form = useForm<CreateCardInput>({
     resolver: zodResolver(CreateCardSchema),
     defaultValues: { name: "", limit: 0, closingDay: 1, dueDay: 10 },
   });
 
-  const modal = useRouteFormModal<CreateCardInput>({ persist: createCardAction, messages });
+  const modal = useRouteFormModal<CreateCardInput>({ persist: createCardAction, messages, closeTo });
 
   return { form, ...modal };
 }
