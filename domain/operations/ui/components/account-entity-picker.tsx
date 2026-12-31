@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { EntityPicker, type EntityPickerItem } from "@/components/entity-picker";
+import { pinAccount } from "@/domain/operations/core/account-options";
 import type { AccountOption } from "@/domain/operations/models/operation-options.schema";
 
 export interface AccountEntityPickerProps {
@@ -26,7 +27,9 @@ const toItem = (account: AccountOption): EntityPickerItem<number> => ({
 
 /** A lista de meios de pagamento: carteiras e cartões. */
 export function AccountEntityPicker({ accounts, value, onChange, isOptional = false, variant = "grid" }: AccountEntityPickerProps) {
-    const items = React.useMemo(() => accounts.map(toItem), [accounts]);
+    // Só a que já vinha marcada ao abrir: escolher outra não pode mover a lista debaixo do dedo.
+    const [initialId] = React.useState(value);
+    const items = React.useMemo(() => pinAccount(accounts, initialId).map(toItem), [accounts, initialId]);
 
     return (
         <EntityPicker<number>
