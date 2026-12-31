@@ -19,12 +19,12 @@ const describeSuccess = (_data: AdjustMonthlyDueDayValues, { dueDay, affectedCou
 
 export function useAdjustInstallmentDeadlines({
     installment,
-}: AdjustInstallmentDeadlinesModalInput): AdjustInstallmentDeadlinesModalProps {
+}: AdjustInstallmentDeadlinesModalInput, { closeTo }: { closeTo?: string } = {}): AdjustInstallmentDeadlinesModalProps {
     const persist = useCallback(
         (values: AdjustMonthlyDueDayValues) => adjustInstallmentDeadlinesAction({ id: installment.id, dueDay: values.dueDay }),
         [installment.id],
     );
-    const modal = useRouteFormModal<AdjustMonthlyDueDayValues, AdjustInstallmentDeadlinesResult>({ persist, messages, describeSuccess });
+    const modal = useRouteFormModal<AdjustMonthlyDueDayValues, AdjustInstallmentDeadlinesResult>({ persist, messages, describeSuccess, closeTo });
 
     return { ...modal, installment };
 }

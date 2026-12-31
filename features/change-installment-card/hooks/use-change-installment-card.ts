@@ -17,7 +17,7 @@ const messages = { successTitle: "Cartão atualizado", errorTitle: "Erro ao troc
 export function useChangeInstallmentCard({
     installment,
     cards,
-}: ChangeInstallmentCardModalInput): ChangeInstallmentCardModalProps {
+}: ChangeInstallmentCardModalInput, { closeTo }: { closeTo?: string } = {}): ChangeInstallmentCardModalProps {
     const persist = useCallback(
         (values: ChangeInstallmentCardValues) => changeInstallmentCardAction({ ...values, id: installment.id }),
         [installment.id],
@@ -31,7 +31,7 @@ export function useChangeInstallmentCard({
         },
         [cards],
     );
-    const modal = useRouteFormModal<ChangeInstallmentCardValues, ChangeInstallmentCardResult>({ persist, messages, describeSuccess });
+    const modal = useRouteFormModal<ChangeInstallmentCardValues, ChangeInstallmentCardResult>({ persist, messages, describeSuccess, closeTo });
 
     return { ...modal, installment, cards };
 }

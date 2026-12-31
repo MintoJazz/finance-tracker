@@ -40,6 +40,7 @@ export interface InstallmentValuesFormProps {
     installment: InstallmentSummary;
     onSubmit: (values: AdjustInstallmentValuesValues) => Promise<void>;
     onSubmittingChange?: (isSubmitting: boolean) => void;
+    onDirtyChange?: (isDirty: boolean) => void;
     onValidityChange?: (isValid: boolean) => void;
 }
 
@@ -52,6 +53,7 @@ export function InstallmentValuesForm({
     installment,
     onSubmit,
     onSubmittingChange,
+    onDirtyChange,
     onValidityChange,
 }: InstallmentValuesFormProps) {
     const minTotalInstallments = Math.max(
@@ -73,6 +75,11 @@ export function InstallmentValuesForm({
     React.useEffect(() => {
         onSubmittingChange?.(isSubmitting);
     }, [isSubmitting, onSubmittingChange]);
+
+    const isDirty = form.formState.isDirty;
+    React.useEffect(() => {
+        onDirtyChange?.(isDirty);
+    }, [isDirty, onDirtyChange]);
 
     const totalInstallments = form.watch("totalInstallments");
     const editMode = form.watch("editMode");
@@ -124,15 +131,15 @@ export function InstallmentValuesForm({
     const applyDraft = (next: InstallmentValuesDraft) => {
         if (next.editMode !== draft.editMode) form.setValue("editMode", next.editMode);
         if (next.installmentAmount !== draft.installmentAmount) {
-            form.setValue("installmentAmount", next.installmentAmount, { shouldValidate: true });
+            form.setValue("installmentAmount", next.installmentAmount, { shouldValidate: true, shouldDirty: true });
         }
         if (next.totalAmount !== draft.totalAmount) {
-            form.setValue("totalAmount", next.totalAmount, { shouldValidate: true });
+            form.setValue("totalAmount", next.totalAmount, { shouldValidate: true, shouldDirty: true });
         }
     };
 
     const handleInstallmentsChange = (nextCount: number) => {
-        form.setValue("totalInstallments", nextCount, { shouldValidate: true });
+        form.setValue("totalInstallments", nextCount, { shouldValidate: true, shouldDirty: true });
         applyDraft(syncAfterCountChange(base, { ...draft, totalInstallments: nextCount }));
     };
 
@@ -146,14 +153,14 @@ export function InstallmentValuesForm({
     const handleTotalAmountChange = (nextTotal: number) => applyDraft(syncAfterTotalChange(base, draft, nextTotal));
 
     const handleEditModeChange = (nextMode: InstallmentValuesEditMode) => {
-        form.setValue("editMode", nextMode, { shouldValidate: true });
+        form.setValue("editMode", nextMode, { shouldValidate: true, shouldDirty: true });
     };
 
     return (
         <form
             id={formId}
             onSubmit={form.handleSubmit(onSubmit)}
-            className="grid grid-cols-1 sm:grid-cols-[1.15fr_1fr] gap-5 items-stretch"
+            className="flex flex-col gap-5"
         >
             <div className="flex flex-col gap-5">
                 <div className="flex flex-col gap-1.5">

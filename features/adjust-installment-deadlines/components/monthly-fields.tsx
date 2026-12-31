@@ -20,6 +20,7 @@ export interface MonthlyDeadlinesFormProps {
     installment: InstallmentSummary;
     onSubmit: (values: AdjustMonthlyDueDayValues) => Promise<void>;
     onSubmittingChange?: (isSubmitting: boolean) => void;
+    onDirtyChange?: (isDirty: boolean) => void;
 }
 
 /** Fluxo exclusivo de Prazos — Mês a Mês: altera apenas o dia de vencimento das parcelas em aberto. */
@@ -28,6 +29,7 @@ export function MonthlyDeadlinesForm({
     installment,
     onSubmit,
     onSubmittingChange,
+    onDirtyChange,
 }: MonthlyDeadlinesFormProps) {
     const initialDay = getCurrentDueDay(installment);
     const openCount = getOpenInstallmentsCount(installment);
@@ -41,6 +43,11 @@ export function MonthlyDeadlinesForm({
     React.useEffect(() => {
         onSubmittingChange?.(isSubmitting);
     }, [isSubmitting, onSubmittingChange]);
+
+    const isDirty = form.formState.isDirty;
+    React.useEffect(() => {
+        onDirtyChange?.(isDirty);
+    }, [isDirty, onDirtyChange]);
 
     const dueDay = form.watch("dueDay");
 

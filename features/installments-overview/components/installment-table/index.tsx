@@ -11,6 +11,7 @@ import EmptyInstallmentTable from "./empty";
 interface Props {
     data: Page<InstallmentSummary>;
     actionContext: InstallmentListCommandContext;
+    isRowActive?: (installment: InstallmentSummary) => boolean;
     hasFilters?: boolean;
     onClearFilters?: () => void;
     setPage?: (val: number) => void;
@@ -20,6 +21,7 @@ interface Props {
 export default function InstallmentTable({
     data,
     actionContext,
+    isRowActive,
     hasFilters = false,
     onClearFilters,
     setPage,
@@ -47,6 +49,7 @@ export default function InstallmentTable({
             pageCount={data.pageCount}
             onPageChange={setPage}
             onPageSizeChange={setPageSize}
+            isRowActive={isRowActive}
             onRowClick={(row) => actionContext.onView(row.original)}
         />
     );

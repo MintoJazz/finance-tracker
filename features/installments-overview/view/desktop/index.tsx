@@ -16,7 +16,7 @@ export default function InstallmentsOverviewViewDesktop({
     useGlobalActions(INSTALLMENTS_OVERVIEW_COMMANDS, { context: commandContext });
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 p-4 md:p-8">
+        <div className="mx-auto flex w-full max-w-[816px] flex-col gap-5 px-6 py-4">
             <InstallmentListDesktop list={list} />
             <ConfirmDialogDesktop copy={archiveInstallmentDialog(archiveCounts)} {...archiveContext} />
         </div>

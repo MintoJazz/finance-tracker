@@ -19,6 +19,7 @@ export interface InstallmentEditFormProps {
     installment: InstallmentSummary;
     onSubmit: (values: UpdateInstallmentNameValues) => Promise<void>;
     onSubmittingChange?: (isSubmitting: boolean) => void;
+    onDirtyChange?: (isDirty: boolean) => void;
 }
 
 /**
@@ -30,6 +31,7 @@ export function InstallmentEditForm({
     installment,
     onSubmit,
     onSubmittingChange,
+    onDirtyChange,
 }: InstallmentEditFormProps) {
     const form = useForm<UpdateInstallmentNameInput, unknown, UpdateInstallmentNameValues>({
         resolver: zodResolver(UpdateInstallmentNameSchema),
@@ -43,6 +45,11 @@ export function InstallmentEditForm({
     React.useEffect(() => {
         onSubmittingChange?.(isSubmitting);
     }, [isSubmitting, onSubmittingChange]);
+
+    const isDirty = form.formState.isDirty;
+    React.useEffect(() => {
+        onDirtyChange?.(isDirty);
+    }, [isDirty, onDirtyChange]);
 
     const currentName = form.watch("name");
 

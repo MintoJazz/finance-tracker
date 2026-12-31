@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CircleDashed, CreditCard } from "lucide-react";
 import type { FilterBadgeOption } from "@/components/filter-badges-carousel";
 import {
@@ -13,6 +13,7 @@ import {
     INSTALLMENT_STATUS_FILTER_THEMES,
     INSTALLMENT_TYPE_LABELS,
 } from "@/domain/installments/ui/themes/installment";
+import { INSTALLMENTS_HREF } from "@/lib/routes";
 
 export type InstallmentFilterBadgeKey = "status" | "type";
 
@@ -31,7 +32,6 @@ export interface UseInstallmentFiltersReturn {
  */
 export function useInstallmentFilters(): UseInstallmentFiltersReturn {
     const router = useRouter();
-    const pathname = usePathname();
     const searchParams = useSearchParams();
 
     const filters = useMemo<InstallmentFilters>(() => {
@@ -65,11 +65,11 @@ export function useInstallmentFilters(): UseInstallmentFiltersReturn {
     const replaceParams = useCallback(
         (params: URLSearchParams) => {
             const queryString = params.toString();
-            router.replace(queryString ? `${pathname}?${queryString}` : pathname, {
+            router.replace(queryString ? `${INSTALLMENTS_HREF}?${queryString}` : INSTALLMENTS_HREF, {
                 scroll: false,
             });
         },
-        [pathname, router]
+        [router]
     );
 
     const applyFilters = useCallback(

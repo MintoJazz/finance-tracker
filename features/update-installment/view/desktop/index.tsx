@@ -1,6 +1,6 @@
 "use client";
 
-import { InstallmentActionDialog } from "@/domain/installments/ui/blocks/action-form/dialog";
+import { InstallmentActionSideDrawer } from "@/domain/installments/ui/blocks/action-form/side-drawer";
 import { InstallmentEditForm } from "@/features/update-installment/components/edit-form";
 import type { EditInstallmentModalProps } from "@/features/update-installment/view/types";
 
@@ -12,7 +12,7 @@ export default function EditInstallmentModalViewDesktop({
     onOpenChangeComplete,
 }: EditInstallmentModalProps) {
     return (
-        <InstallmentActionDialog
+        <InstallmentActionSideDrawer
             isOpen={isOpen}
             title="Editar nome do parcelamento"
             description="Atualize o nome exibido na listagem e, se desejar, nas parcelas existentes."
@@ -22,6 +22,6 @@ export default function EditInstallmentModalViewDesktop({
             {(form) => (
                 <InstallmentEditForm {...form} installment={installment} onSubmit={onSubmit} />
             )}
-        </InstallmentActionDialog>
+        </InstallmentActionSideDrawer>
     );
 }

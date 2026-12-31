@@ -16,12 +16,12 @@ const describeSuccess = (_data: UpdateInstallmentNameValues, { name, updatedEntr
         ? `"${name}" salvo e sincronizado em ${updatedEntriesCount} ${updatedEntriesCount === 1 ? "lançamento" : "lançamentos"}.`
         : `Nome alterado para "${name}".`;
 
-export function useUpdateInstallment({ installment }: EditInstallmentModalInput): EditInstallmentModalProps {
+export function useUpdateInstallment({ installment }: EditInstallmentModalInput, { closeTo }: { closeTo?: string } = {}): EditInstallmentModalProps {
     const persist = useCallback(
         (values: UpdateInstallmentNameValues) => updateInstallmentNameAction({ ...values, id: installment.id }),
         [installment.id],
     );
-    const modal = useRouteFormModal<UpdateInstallmentNameValues, UpdateInstallmentNameResult>({ persist, messages, describeSuccess });
+    const modal = useRouteFormModal<UpdateInstallmentNameValues, UpdateInstallmentNameResult>({ persist, messages, describeSuccess, closeTo });
 
     return { ...modal, installment };
 }

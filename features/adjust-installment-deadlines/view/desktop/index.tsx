@@ -1,6 +1,6 @@
 "use client";
 
-import { InstallmentActionDialog } from "@/domain/installments/ui/blocks/action-form/dialog";
+import { InstallmentActionSideDrawer } from "@/domain/installments/ui/blocks/action-form/side-drawer";
 import { MonthlyDeadlinesForm } from "@/features/adjust-installment-deadlines/components/monthly-fields";
 import type { AdjustInstallmentDeadlinesModalProps } from "@/features/adjust-installment-deadlines/view/types";
 
@@ -12,7 +12,7 @@ export default function AdjustInstallmentDeadlinesModalViewDesktop({
     onOpenChangeComplete,
 }: AdjustInstallmentDeadlinesModalProps) {
     return (
-        <InstallmentActionDialog
+        <InstallmentActionSideDrawer
             isOpen={isOpen}
             title="Ajustar dia de vencimento"
             description={`Altere o dia de vencimento das parcelas em aberto de "${installment.name}".`}
@@ -23,6 +23,6 @@ export default function AdjustInstallmentDeadlinesModalViewDesktop({
             {(form) => (
                 <MonthlyDeadlinesForm {...form} installment={installment} onSubmit={onSubmit} />
             )}
-        </InstallmentActionDialog>
+        </InstallmentActionSideDrawer>
     );
 }

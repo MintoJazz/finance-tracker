@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useTransition } from "react";
 import { useBreadcrumbLabel } from "@/components/header";
+import { useUnsavedGuard } from "@/components/side-drawer";
 import type { InstallmentProfileCommandContext } from "@/features/installment-profile/commands/types";
 import type { InstallmentProfileInput } from "@/features/installment-profile/view/types";
 import { useModalHref } from "@/hooks/use-modal-href";
@@ -12,6 +13,7 @@ export function useInstallmentProfile({ installment, cycles, cyclesError }: Inst
     const router = useRouter();
     const modalHref = useModalHref();
     const [isLoading, startTransition] = useTransition();
+    const guard = useUnsavedGuard();
     const href = installmentHref(installment.id);
 
     useBreadcrumbLabel("installmentProfile", installment.name);
@@ -34,7 +36,7 @@ export function useInstallmentProfile({ installment, cycles, cyclesError }: Inst
         isLoading,
         // O horizonte fica na URL e a página traz as parcelas dele (DIR-FE-007).
         onNavigateOffset: (offset: number) =>
-            startTransition(() => router.replace(`${href}?offset=${offset}`, { scroll: false })),
+            guard(() => startTransition(() => router.replace(`${href}?offset=${offset}`, { scroll: false }))),
     };
 
     return { profile: installment, parcels, commandContext };

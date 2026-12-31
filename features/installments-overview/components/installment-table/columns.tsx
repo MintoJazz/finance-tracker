@@ -22,7 +22,7 @@ export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentSummary>[] = [
         cell: ({ row }) => {
             const item = row.original;
             return (
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex max-w-64 items-center gap-3 min-w-0">
                     <InstallmentAvatar item={item} size="md" />
                     <div className="flex flex-col min-w-0">
                         <span
@@ -50,7 +50,7 @@ export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentSummary>[] = [
     },
     {
         id: "nextDueDate",
-        header: "Próx. vencimento",
+        header: "Vencimento",
         accessorKey: "nextDueDate",
         cell: ({ row }) => (
             <span className="text-muted-foreground text-sm tabular-nums">

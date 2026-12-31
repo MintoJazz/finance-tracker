@@ -23,12 +23,12 @@ const describeSuccess = (
         ? `${totalInstallments}x • total ${formatMoney(totalAmount)}.`
         : "Nenhuma alteração foi necessária nas parcelas em aberto.";
 
-export function useAdjustInstallmentValues({ installment }: AdjustInstallmentValuesModalInput): AdjustInstallmentValuesModalProps {
+export function useAdjustInstallmentValues({ installment }: AdjustInstallmentValuesModalInput, { closeTo }: { closeTo?: string } = {}): AdjustInstallmentValuesModalProps {
     const persist = useCallback(
         (values: AdjustInstallmentValuesValues) => adjustInstallmentValuesAction({ ...values, id: installment.id }),
         [installment.id],
     );
-    const modal = useRouteFormModal<AdjustInstallmentValuesValues, AdjustInstallmentValuesResult>({ persist, messages, describeSuccess });
+    const modal = useRouteFormModal<AdjustInstallmentValuesValues, AdjustInstallmentValuesResult>({ persist, messages, describeSuccess, closeTo });
 
     return { ...modal, installment };
 }

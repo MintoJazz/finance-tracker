@@ -24,7 +24,7 @@ export function InstallmentProgress({
             <Progress
                 value={item.paidInstallments}
                 max={Math.max(1, item.totalInstallments)}
-                className="w-20 sm:w-24"
+                className="w-14"
                 trackClassName="h-1.5"
                 indicatorClassName={INSTALLMENT_PROGRESS_INDICATORS[status]}
                 aria-label={`${item.paidInstallments} de ${item.totalInstallments} parcelas`}

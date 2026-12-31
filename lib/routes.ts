@@ -26,4 +26,9 @@ export const recurrenceHref = (id: number) => `/recurrences/${id}`
 /** Painel da recorrência ao lado da lista (desktop). Aberto direto, leva à página dela. */
 export const recurrencePanelHref = (id: number) => `/recurrences/${id}/panel`
 
+export const INSTALLMENTS_HREF = "/installments"
+
 export const installmentHref = (id: number) => `/installments/${id}`
+
+/** Painel do parcelamento ao lado da lista (desktop). Aberto direto, leva à página dele. */
+export const installmentPanelHref = (id: number) => `/installments/${id}/panel`

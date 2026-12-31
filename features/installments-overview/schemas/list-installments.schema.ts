@@ -19,3 +19,10 @@ export const InstallmentsSearchParamsSchema = PaginationSearchParamsSchema.exten
     status: InstallmentStatusSchema.catch("ALL"),
     type: InstallmentTypeSchema.optional().catch(undefined),
 });
+
+/** Os filtros da URL como as etiquetas os leem: sem status na URL, o filtro está desligado. */
+export const InstallmentUrlFiltersSchema = InstallmentsSearchParamsSchema.pick({ q: true, type: true }).extend({
+    status: InstallmentStatusSchema.exclude(["ALL"]).optional().catch(undefined),
+});
+
+export type InstallmentUrlFilters = z.infer<typeof InstallmentUrlFiltersSchema>;

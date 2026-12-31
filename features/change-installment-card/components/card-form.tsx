@@ -20,6 +20,7 @@ export interface InstallmentCardFormProps {
     cards: EntityOption[];
     onSubmit: (values: ChangeInstallmentCardValues) => Promise<void>;
     onSubmittingChange?: (isSubmitting: boolean) => void;
+    onDirtyChange?: (isDirty: boolean) => void;
 }
 
 /** Troca de cartão — exclusivo para parcelamentos Em Fatura (`INVOICE`). */
@@ -29,6 +30,7 @@ export function InstallmentCardForm({
     cards,
     onSubmit,
     onSubmittingChange,
+    onDirtyChange,
 }: InstallmentCardFormProps) {
     const openCount = getOpenInstallmentsCount(installment);
 
@@ -43,6 +45,11 @@ export function InstallmentCardForm({
     React.useEffect(() => {
         onSubmittingChange?.(isSubmitting);
     }, [isSubmitting, onSubmittingChange]);
+
+    const isDirty = form.formState.isDirty;
+    React.useEffect(() => {
+        onDirtyChange?.(isDirty);
+    }, [isDirty, onDirtyChange]);
 
     return (
         <form

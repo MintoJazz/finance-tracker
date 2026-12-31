@@ -5,6 +5,8 @@ export interface ActionFormBinding {
     formId: string;
     onSubmittingChange: (isSubmitting: boolean) => void;
     onValidityChange: (isValid: boolean) => void;
+    /** Há algo alterado e não salvo; no desktop, trocar de drawer pergunta antes. */
+    onDirtyChange: (isDirty: boolean) => void;
 }
 
 export interface InstallmentActionFormProps {
@@ -14,6 +16,5 @@ export interface InstallmentActionFormProps {
     submitText?: string;
     onClose: () => void;
     onOpenChangeComplete?: (open: boolean) => void;
-    className?: string;
     children: (form: ActionFormBinding) => ReactNode;
 }

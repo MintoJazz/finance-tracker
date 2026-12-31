@@ -20,7 +20,7 @@ const describeSuccess = (_values: ChangeInstallmentCategoryValues, { scope }: Ch
 export function useChangeInstallmentCategory({
     installment,
     options,
-}: ChangeInstallmentCategoryModalInput): ChangeInstallmentCategoryModalProps {
+}: ChangeInstallmentCategoryModalInput, { closeTo }: { closeTo?: string } = {}): ChangeInstallmentCategoryModalProps {
     const persist = useCallback(
         (values: ChangeInstallmentCategoryValues) => changeInstallmentCategoryAction({ ...values, id: installment.id }),
         [installment.id],
@@ -28,7 +28,7 @@ export function useChangeInstallmentCategory({
     const modal = useRouteFormModal<ChangeInstallmentCategoryValues, ChangeInstallmentCategoryResult>({
         persist,
         messages,
-        describeSuccess,
+        describeSuccess, closeTo,
     });
 
     return { ...modal, installment, options };

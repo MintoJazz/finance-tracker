@@ -12,16 +12,14 @@ import type {
 } from "@/features/installments-overview/commands/types";
 import { useConfirmAction } from "@/hooks/use-confirm-action";
 import { useModalHref } from "@/hooks/use-modal-href";
-import { installmentHref } from "@/lib/routes";
-import { useInstallmentFilters } from "./use-installment-filters";
+import { INSTALLMENTS_HREF, installmentHref } from "@/lib/routes";
 
 const archive = (installment: InstallmentSummary) => archiveInstallmentAction({ id: installment.id });
 
-/** O que desktop e mobile têm em comum: filtros na URL, comandos e confirmação de arquivar. */
+/** O que desktop e mobile têm em comum: comandos e confirmação de arquivar. */
 export function useInstallmentsOverview() {
     const router = useRouter();
     const modalHref = useModalHref();
-    const filterContext = useInstallmentFilters();
     const [archiveTarget, setArchiveTarget] = useState<InstallmentSummary | null>(null);
 
     const { context: archiveContext, open } = useConfirmAction<InstallmentSummary>({
@@ -43,7 +41,7 @@ export function useInstallmentsOverview() {
     );
 
     const commandContext = useMemo<InstallmentsOverviewCommandContext>(
-        () => ({ createHref: modalHref("/installments/create") }),
+        () => ({ createHref: modalHref(`${INSTALLMENTS_HREF}/create`) }),
         [modalHref],
     );
 
@@ -62,7 +60,7 @@ export function useInstallmentsOverview() {
         };
     }, [router, modalHref, onArchive]);
 
-    return { list: { context: listCommandContext, filterContext }, commandContext, archiveContext, archiveCounts };
+    return { list: { context: listCommandContext }, commandContext, archiveContext, archiveCounts };
 }
 
 export type InstallmentsOverviewBase = ReturnType<typeof useInstallmentsOverview>;

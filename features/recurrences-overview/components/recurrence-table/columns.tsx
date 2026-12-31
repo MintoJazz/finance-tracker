@@ -19,7 +19,7 @@ export const RECURRENCE_COLUMNS: ColumnDef<RecurrenceSummary>[] = [
         cell: ({ row }) => {
             const item = row.original;
             return (
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex max-w-72 items-center gap-3 min-w-0">
                     <RecurrenceAvatar item={item} size="md" />
                     <div className="flex flex-col min-w-0">
                         <span
