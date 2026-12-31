@@ -10,8 +10,8 @@ export function PageTitleMobile() {
   const label = useContentTrail().at(-1)?.label
 
   return (
-    <div className="flex h-(--app-header-height) items-center pt-[env(safe-area-inset-top,0px)] pr-18 pl-4 group-has-data-[slot=profile-card-banner]/page:hidden md:hidden">
-      {label && <h1 className="truncate text-2xl font-semibold tracking-tight">{label}</h1>}
+    <div className="flex h-(--app-header-height) items-center pt-[env(safe-area-inset-top,0px)] pr-16 pl-4 group-has-data-[slot=profile-card-banner]/page:hidden md:hidden">
+      {label && <h1 className="truncate text-lg font-semibold tracking-tight">{label}</h1>}
     </div>
   )
 }

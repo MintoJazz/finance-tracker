@@ -54,7 +54,7 @@ function NavLink({
         isActive={isCurrent}
         aria-current={isCurrent ? "page" : undefined}
         onClick={() => setOpenMobile(false)}
-        className="h-11 text-[15px] md:h-8 md:text-sm [&_svg]:text-muted-foreground data-active:[&_svg]:text-foreground"
+        className="h-10 md:h-8 [&_svg]:text-muted-foreground data-active:[&_svg]:text-foreground"
         render={<Link href={url ?? "#"} />}
       >
         {Icon && <Icon />}

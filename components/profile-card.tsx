@@ -29,7 +29,7 @@ export const ProfileCardBanner = React.forwardRef<
     <div
         ref={ref}
         data-slot="profile-card-banner"
-        className={cn("relative h-[calc(var(--app-header-height)+1.25rem)] w-full border-b border-border/40", className)}
+        className={cn("relative h-[calc(var(--app-header-height)+1rem)] w-full border-b border-border/40", className)}
         {...props}
     />
 ))

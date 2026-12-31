@@ -52,9 +52,9 @@ body {
 }
 
 :root {
-    --app-header-height: calc(4rem + env(safe-area-inset-top, 0px));
+    --app-header-height: calc(3.5rem + env(safe-area-inset-top, 0px));
     /* Ilha de ações do celular; a pill da simulação fica logo acima dela. */
-    --action-island-height: 3.75rem;
+    --action-island-height: 3rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -87,12 +87,6 @@ body {
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
-}
-
-@media (width >= 48rem) {
-    :root {
-        --app-header-height: 3.5rem;
-    }
 }
 
 .dark {
@@ -148,7 +142,7 @@ body {
     cursor: pointer;
     }
   html {
-    @apply scroll-pt-(--app-header-height) scroll-pb-[calc(9rem+env(safe-area-inset-bottom,0px))] font-sans md:scroll-pb-0;
+    @apply scroll-pt-(--app-header-height) scroll-pb-[calc(8rem+env(safe-area-inset-bottom,0px))] font-sans md:scroll-pb-0;
     }
 }
 

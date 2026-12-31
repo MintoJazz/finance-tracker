@@ -29,9 +29,9 @@ export function ActionIsland({ pills, children }: ActionIslandProps) {
       role="group"
       aria-label="Ações"
       data-slot="action-island"
-      className="fixed inset-x-3 bottom-[calc(0.875rem+env(safe-area-inset-bottom,0px))] z-40 flex h-(--action-island-height) items-center gap-1.5 rounded-full border bg-popover px-1.5 text-popover-foreground shadow-lg md:hidden"
+      className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 flex h-(--action-island-height) items-center gap-1 rounded-full border bg-popover px-1 text-popover-foreground shadow-lg md:hidden"
     >
-      <div className="no-scrollbar flex min-w-0 flex-1 snap-x gap-1.5 overflow-x-auto rounded-full">
+      <div className="no-scrollbar flex min-w-0 flex-1 snap-x gap-1 overflow-x-auto rounded-full">
         {pills.map((action) => (
           <ActionPill key={action.id} action={action} />
         ))}
@@ -43,13 +43,13 @@ export function ActionIsland({ pills, children }: ActionIslandProps) {
 
 function ActionPill({ action }: { action: ResolvedAction }) {
   const className = cn(
-    "flex h-11.5 flex-[1_0_auto] snap-start items-center justify-center gap-2 rounded-full bg-muted px-4.5 text-[15px] font-semibold whitespace-nowrap transition-colors hover:bg-accent active:bg-accent disabled:opacity-50",
+    "flex h-10 flex-[1_0_auto] snap-start items-center justify-center gap-2 rounded-full bg-muted px-4 text-sm font-medium whitespace-nowrap transition-colors hover:bg-accent active:bg-accent disabled:opacity-50",
     FOCUS_CLASS
   )
   const content = (
     <>
       <span className={cn("flex", action.tone && TONE_ICON_CLASS[action.tone])}>
-        {renderActionIcon(action.icon, "size-4.5")}
+        {renderActionIcon(action.icon, "size-4")}
       </span>
       {action.label}
     </>
@@ -73,7 +73,7 @@ export function ActionIslandMore({ className, ...props }: React.ComponentProps<"
       aria-label="Mais ações"
       {...props}
       className={cn(
-        "flex size-11.5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground",
+        "flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground",
         FOCUS_CLASS,
         className
       )}
