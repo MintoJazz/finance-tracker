@@ -38,7 +38,7 @@ function paidCycle({ item, findCycle }: Context) {
     return cycle && !cycle.counterparty && hasPaymentToUndo(cycle.agreement.type, cycle) ? cycle : null;
 }
 
-/** Ações do ciclo na gaveta do mobile, onde o acordo se abre por "Vínculos" (DIR-UX-013). */
+/** Ações do ciclo na gaveta (mobile) e no drawer lateral (desktop), onde o acordo se abre por "Vínculos" (DIR-UX-013). */
 export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
     {
         id: "pay-cycle",
@@ -73,7 +73,7 @@ export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
     },
 ];
 
-/** Menu da linha e detalhe do ciclo no desktop, que não têm "Vínculos". */
+/** Menu da linha no desktop, que não tem "Vínculos". */
 export const PLANNER_CYCLE_COMMANDS: PlannerCycleCommand[] = [
     ...PLANNER_CYCLE_DRAWER_COMMANDS,
     { id: "open-recurrence", label: "Abrir recorrência", icon: Repeat, hidden: isNot("RECURRENCE"), href },

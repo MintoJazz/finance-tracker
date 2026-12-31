@@ -15,8 +15,8 @@ const NO_PATHS: readonly string[] = []
 
 interface Props {
   children: React.ReactNode
-  /** Slot de rotas que abrem como drawer. */
-  drawers: React.ReactNode
+  /** Slot de rotas que abrem como drawer. A tela que guarda o drawer em estado não tem. */
+  drawers?: React.ReactNode
   /** Caminhos que abrem por cima da tela, sem fechar o drawer. Constante fora do componente. */
   keepOpenPaths?: readonly string[]
 }

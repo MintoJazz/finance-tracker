@@ -16,6 +16,10 @@ interface SideDrawerProps {
   description?: string
   /** Há alterações não salvas: fechar ou sair pergunta antes. */
   hasUnsavedChanges?: boolean
+  /** O conteúdo cuida das próprias margens, para listas de ponta a ponta. */
+  flush?: boolean
+  /** Rodapé fixo, abaixo do conteúdo que rola. */
+  footer?: React.ReactNode
   /** Conteúdo. Um `SideDrawer` aqui dentro abre aninhado, na frente deste. */
   children: React.ReactNode
 }
@@ -36,6 +40,8 @@ export function SideDrawer({
   title,
   description,
   hasUnsavedChanges = false,
+  flush = false,
+  footer,
   children,
 }: SideDrawerProps) {
   const frame = React.useContext(SideDrawerFrameContext)
@@ -97,7 +103,19 @@ export function SideDrawer({
                   <X className="size-4" />
                 </DrawerPrimitive.Close>
               </header>
-              <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4">{children}</div>
+              <div
+                className={cn(
+                  "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain",
+                  flush ? "[--row-px:1rem]" : "gap-3 p-4"
+                )}
+              >
+                {children}
+              </div>
+              {footer && (
+                <footer className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-t bg-muted/20 px-4 text-xs text-muted-foreground">
+                  {footer}
+                </footer>
+              )}
             </DrawerPrimitive.Content>
           </DrawerPrimitive.Popup>
         </DrawerPrimitive.Viewport>

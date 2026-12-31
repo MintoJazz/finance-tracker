@@ -1,9 +1,10 @@
 "use client";
 
+import { useState, type ReactNode } from "react";
+import { SideDrawer } from "@/components/side-drawer";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
-import { PanelSection } from "@/features/agreements-planner/components/panel-section";
 import { SectionError } from "@/features/agreements-planner/components/section-error";
 import { SimulationAccounts } from "@/features/agreements-planner/components/simulation-accounts";
 import { SimulationSkeleton } from "@/features/agreements-planner/components/simulation-skeleton";
@@ -17,20 +18,34 @@ interface Props {
     simulation: SimulationSlice;
     /** O ciclo está na tabela ao lado; o de outro período ou escondido pelo filtro, não. */
     isListed: (cycle: CycleListItem) => boolean;
-    showBalances: boolean;
-    onShowBalancesChange: (showBalances: boolean) => void;
+    isOpen: boolean;
+    /** Esconde o drawer; os ciclos continuam marcados. */
+    onClose: () => void;
+    /** Drawer aberto na frente deste. */
+    children?: ReactNode;
 }
 
 /**
- * Simulação na aba "Resumo", no lugar dos totais. Os ciclos escolhidos já aparecem marcados na tabela,
+ * Drawer da simulação, aberto enquanto há ciclos marcados. Eles já aparecem na tabela ao lado,
  * então aqui há só a contagem, no rodapé, que avisa dos que não estão nela.
  */
-export function SimulationDesktop({ simulation, isListed, showBalances, onShowBalancesChange }: Props) {
+export function SimulationDesktop({ simulation: current, isListed, isOpen, onClose, children }: Props) {
+    const [showBalances, setShowBalances] = useState(false);
+    // Encerrada a simulação, o último resultado fica até o drawer terminar de fechar, para não piscar vazio.
+    const [last, setLast] = useState(current);
+    if (current.isActive && current !== last) setLast(current);
+    const simulation = current.isActive ? current : last;
+
     const { data, error, isLoading, selection, onClear, onRetry } = simulation;
     const unlisted = data?.steps.filter(({ cycle }) => !isListed(cycle)) ?? [];
 
     return (
-        <PanelSection
+        <SideDrawer
+            isOpen={isOpen}
+            onClose={onClose}
+            title="Simulação"
+            description="Efeito dos ciclos marcados nas suas contas de hoje. Nada é gravado."
+            flush
             footer={
                 <>
                     <p>
@@ -57,13 +72,14 @@ export function SimulationDesktop({ simulation, isListed, showBalances, onShowBa
                     className={cn("divide-y divide-border transition-opacity", isLoading && "opacity-60")}
                 >
                     <CardContent>
-                        <SimulationTotal toPay={data.toPay} toReceive={data.toReceive} note="Nada é gravado" />
+                        <SimulationTotal toPay={data.toPay} toReceive={data.toReceive} />
                     </CardContent>
-                    <BalancesSwitch showBalances={showBalances} onShowBalancesChange={onShowBalancesChange} />
+                    <BalancesSwitch showBalances={showBalances} onShowBalancesChange={setShowBalances} />
                     <SimulationAccounts simulation={data} showBalances={showBalances} layout="sidebar" />
                     <SimulationUnlisted steps={unlisted} onRemove={(item) => selection.onChange([item], false)} />
                 </div>
             )}
-        </PanelSection>
+            {children}
+        </SideDrawer>
     );
 }

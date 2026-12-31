@@ -1,7 +1,5 @@
 import { toPercent } from "@/components/entity-drawer";
-import { CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
 import type { PlannerTotals } from "@/features/agreements-planner/types";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
@@ -66,9 +64,8 @@ function TotalsNotes({ totals: { unrecorded, projectedCount } }: { totals: Plann
     );
 }
 
-/** Falta pagar e falta receber do período inteiro; busca e filtros não os mudam. No painel, um bloco para cada. */
+/** Falta pagar e falta receber do período inteiro; busca e filtros não os mudam. */
 export function Totals({ totals, compact }: { totals: PlannerTotals; compact?: boolean }) {
-    const hasNotes = totals.unrecorded.count > 0 || totals.projectedCount > 0;
     const toPay = (
         <Total
             label="Falta pagar"
@@ -90,32 +87,13 @@ export function Totals({ totals, compact }: { totals: PlannerTotals; compact?: b
         />
     );
 
-    if (compact) {
-        return (
-            <div className="flex flex-col gap-4">
-                <div className="grid grid-cols-2 gap-5">
-                    {toPay}
-                    {toReceive}
-                </div>
-                <TotalsNotes totals={totals} />
-            </div>
-        );
-    }
-
     return (
-        <>
-            <CardContent>{toPay}</CardContent>
-            <Separator />
-            <CardContent>{toReceive}</CardContent>
-            <Separator />
-            {hasNotes && (
-                <>
-                    <CardContent>
-                        <TotalsNotes totals={totals} />
-                    </CardContent>
-                    <Separator />
-                </>
-            )}
-        </>
+        <div className="flex flex-col gap-4">
+            <div className={cn("grid grid-cols-2", compact ? "gap-5" : "gap-8")}>
+                {toPay}
+                {toReceive}
+            </div>
+            <TotalsNotes totals={totals} />
+        </div>
     );
 }

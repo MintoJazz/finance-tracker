@@ -18,3 +18,11 @@ export interface PlannerCommandContext {
 }
 
 export type PlannerCommand = Action<PlannerCommandContext>;
+
+export interface PlannerDesktopCommandContext extends PlannerCommandContext {
+    /** Há ciclos marcados, mas o drawer da simulação foi fechado. */
+    isSimulationHidden: boolean;
+    onShowSimulation: () => void;
+}
+
+export type PlannerDesktopCommand = Action<PlannerDesktopCommandContext>;

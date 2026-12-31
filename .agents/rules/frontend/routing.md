@@ -74,8 +74,9 @@ Nível: **App Router**: rotas de modal, slots paralelos, detecção de viewport 
 - **Antipadrão (NEVER):** Interceptar `/<modulo>/[id]` para o painel (captura as rotas irmãs, como `create`, muda o toque no celular e impede abrir a página por navegação suave); gravar filtro no `pathname` atual; `SideDrawer` fora da moldura; `Dialog` de criar ou editar em módulo convertido.
 - **Por quê:** O slot ao lado da lista mantém a tela montada enquanto os drawers abrem, e o aninhamento segue a árvore de rotas, sem estado extra.
 - **Implementa:** `DIR-UX-014`
-- **Legado que viola:** o módulo ainda não convertido: `planner`.
-- **Regime:** código novo obrigatório nos módulos convertidos
+- **Sem rota:** o `planner` guarda os drawers em estado, porque a seleção que abre a simulação também é estado; usa a mesma `SideDrawerFrame`, sem slot, e aninha pela árvore de React.
+- **Legado que viola:** _sem legado conhecido._
+- **Regime:** código novo obrigatório
 - **Relevância:** alta
 - **Verificação:** revisão. Estado: revisão (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada

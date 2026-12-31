@@ -16,6 +16,8 @@ export interface CycleTableProps<TContext = unknown> {
     rowActions?: DataTableRowAction<CycleListItem, TContext>[];
     actionContext?: TContext;
     onSelectItem?: (item: CycleListItem) => void;
+    /** Ciclo aberto ao lado da tabela, que fica destacado nela. */
+    isRowActive?: (item: CycleListItem) => boolean;
     /** Mostra as caixas de seleção, sempre visíveis. O clique na linha continua sendo o de `onSelectItem`. */
     selection?: CycleSelection;
     hasFilters?: boolean;
@@ -32,6 +34,7 @@ export function CycleTable<TContext = unknown>({
     rowActions,
     actionContext,
     onSelectItem,
+    isRowActive,
     selection,
     hasFilters = false,
     onClearFilters,
@@ -72,6 +75,7 @@ export function CycleTable<TContext = unknown>({
                 showHeader={false}
                 tableClassName="table-fixed min-w-xl"
                 enablePagination={false}
+                isRowActive={isRowActive}
                 onRowClick={onSelectItem ? (row) => onSelectItem(row.original) : undefined}
             />
         </div>

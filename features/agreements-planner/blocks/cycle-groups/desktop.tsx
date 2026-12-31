@@ -14,9 +14,11 @@ interface Props {
     selection: CycleSelection;
     commandContext: PlannerCycleCommandContext;
     onSelectItem: (item: CycleListItem) => void;
+    /** Ciclo com o detalhe aberto ao lado. */
+    isItemOpen: (item: CycleListItem) => boolean;
 }
 
-export function CycleGroupsDesktop({ cycles, selection, commandContext, onSelectItem }: Props) {
+export function CycleGroupsDesktop({ cycles, selection, commandContext, onSelectItem, isItemOpen }: Props) {
     const { groups, isDoneOpen, setIsDoneOpen } = useGroups(cycles);
     const { isLoading, hasFilters, onClearFilters } = cycles;
 
@@ -34,6 +36,7 @@ export function CycleGroupsDesktop({ cycles, selection, commandContext, onSelect
                         rowActions={PLANNER_CYCLE_COMMANDS}
                         actionContext={commandContext}
                         onSelectItem={onSelectItem}
+                        isRowActive={isItemOpen}
                         selection={selection}
                     />
                 </CycleGroup>

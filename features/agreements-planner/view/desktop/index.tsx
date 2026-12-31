@@ -9,11 +9,12 @@ import type { AgreementsPlannerProps } from "../types";
 
 export default function AgreementsPlannerViewDesktop({ period, filters, board, undoPaymentDialog }: AgreementsPlannerProps) {
     return (
-        <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-5 p-4 md:p-6 lg:max-w-6xl lg:p-8 lg:py-2">
-            <PlannerBoardDesktop board={board}>
-                <HorizonNavigatorDesktop {...period} />
-                <FilterBarDesktop {...filters} searchPlaceholder={PLANNER_SEARCH_PLACEHOLDER} />
-            </PlannerBoardDesktop>
+        <div className="mx-auto flex w-full max-w-[816px] min-w-0 flex-col gap-5 px-6 py-4">
+            <PlannerBoardDesktop
+                board={board}
+                period={<HorizonNavigatorDesktop {...period} />}
+                filters={<FilterBarDesktop {...filters} searchPlaceholder={PLANNER_SEARCH_PLACEHOLDER} />}
+            />
             <ConfirmDialogDesktop {...undoPaymentDialog} />
         </div>
     );
