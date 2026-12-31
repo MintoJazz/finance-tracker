@@ -1,13 +1,13 @@
+import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
+import { DesktopShellProvider, ShellGroup } from "@/components/desktop-shell"
+import { MENU_COOKIE_NAME, readMenuPreference } from "@/components/desktop-shell/menu-cookie"
 import { AppHeader, HeaderProvider } from "@/components/header"
 import {
   GlobalActionsMobile,
   GlobalActionsProvider,
 } from "@/components/global-actions"
-import {
-  SidebarInset,
-  SidebarProvider,
-} from "@/components/ui/sidebar"
+import { SidebarInset } from "@/components/ui/sidebar"
 import { getUserContext } from "@/features/user-sidebar/factory"
 import type { UserContextData } from "@/features/user-sidebar/schemas/user-context.schema"
 import { UserSidebar } from "@/features/user-sidebar/view"
@@ -34,21 +34,25 @@ export default async function PrivateLayout({
     console.error("[PrivateLayout] Falha ao carregar contexto do usuário:", userContextResult.error)
   }
 
+  const isMenuOpen = readMenuPreference((await cookies()).get(MENU_COOKIE_NAME)?.value)
+
   return (
-    <SidebarProvider>
-      <UserSidebar userContext={userContext} />
-      <SidebarInset>
-        <HeaderProvider routes={headerRoutes}>
-          <GlobalActionsProvider defaultActions={OPERATION_GLOBAL_ACTIONS}>
-            <AppHeader />
-            <div className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
-              {children}
-            </div>
-            <GlobalActionsMobile />
-            {modal}
-          </GlobalActionsProvider>
-        </HeaderProvider>
-      </SidebarInset>
-    </SidebarProvider>
+    <DesktopShellProvider defaultMenuOpen={isMenuOpen}>
+      <HeaderProvider routes={headerRoutes}>
+        <GlobalActionsProvider defaultActions={OPERATION_GLOBAL_ACTIONS}>
+          <AppHeader />
+          <ShellGroup>
+            <UserSidebar userContext={userContext} />
+            <SidebarInset className="min-w-0">
+              <div className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+                {children}
+              </div>
+              <GlobalActionsMobile />
+              {modal}
+            </SidebarInset>
+          </ShellGroup>
+        </GlobalActionsProvider>
+      </HeaderProvider>
+    </DesktopShellProvider>
   )
 }

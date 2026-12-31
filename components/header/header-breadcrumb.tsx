@@ -10,20 +10,32 @@ import {
 } from "@/components/ui/breadcrumb"
 import { Crumb } from "./types"
 import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
 
-export function HeaderBreadcrumb({ trail, className }: { trail: Crumb[]; className?: string }) {
+interface Props {
+  trail: Crumb[]
+  /** Deixa só a seção, quando a tela já mostra o próprio nome. */
+  isSectionOnly?: boolean
+  className?: string
+}
+
+export function HeaderBreadcrumb({ trail, isSectionOnly = false, className }: Props) {
   return (
     <Breadcrumb className={className}>
-      <BreadcrumbList>
+      <BreadcrumbList className="flex-nowrap">
         {trail.map((crumb, index) => {
           const isLast = index === trail.length - 1
-          
+          const revealClass = cn(
+            "transition-[opacity,translate] duration-200 motion-reduce:transition-none",
+            isSectionOnly && "invisible translate-y-1 opacity-0"
+          )
+
           return (
             <React.Fragment key={crumb.key}>
-              <BreadcrumbItem>
+              <BreadcrumbItem className={cn(isLast ? "min-w-0" : "shrink-0", index > 0 && revealClass)}>
                 {isLast ? (
                   crumb.label ? (
-                    <BreadcrumbPage className="max-w-50 truncate font-medium text-foreground">
+                    <BreadcrumbPage className="truncate font-semibold text-foreground">
                       {crumb.label}
                     </BreadcrumbPage>
                   ) : (
@@ -39,7 +51,7 @@ export function HeaderBreadcrumb({ trail, className }: { trail: Crumb[]; classNa
                   )
                 )}
               </BreadcrumbItem>
-              {!isLast && <BreadcrumbSeparator />}
+              {!isLast && <BreadcrumbSeparator className={revealClass} />}
             </React.Fragment>
           )
         })}

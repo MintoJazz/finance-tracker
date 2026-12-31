@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { getEntityColorTheme } from "@/components/entity-avatar";
+import { usePageTitleRef } from "@/components/header";
 import { Card } from "@/components/ui/card";
 import { getHashColorStyle } from "@/lib/avatar-utils";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ interface ProfileHeaderProps {
 /** Cabeçalho do conteúdo no perfil do desktop: identidade na faixa colorida e os dados em colunas. */
 export function ProfileHeader({ name, icon, color, subtitle, badge, isMuted, children, footer }: ProfileHeaderProps) {
     const { palette, style } = getEntityColorTheme(color);
+    const titleRef = usePageTitleRef();
     const theme = palette || style ? style : getHashColorStyle(name);
 
     return (
@@ -47,7 +49,7 @@ export function ProfileHeader({ name, icon, color, subtitle, badge, isMuted, chi
                 </span>
                 <div className="min-w-0 flex-1">
                     <div className="flex min-w-0 items-center gap-2">
-                        <h2 className="truncate text-lg font-semibold tracking-tight" title={name}>
+                        <h2 ref={titleRef} className="truncate text-lg font-semibold tracking-tight" title={name}>
                             {name}
                         </h2>
                         {badge}

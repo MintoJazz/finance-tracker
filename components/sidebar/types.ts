@@ -15,6 +15,8 @@ export interface SwitcherOption {
 export interface NavCollapsibleSubItem {
   title: string
   url: string
+  /** No desktop, onde o grupo é só um título e a tela aparece com ícone. */
+  icon?: SidebarIcon
 }
 
 export interface NavCollapsibleItem {

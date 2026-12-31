@@ -20,8 +20,10 @@ export interface PlannerCommandContext {
 export type PlannerCommand = Action<PlannerCommandContext>;
 
 export interface PlannerDesktopCommandContext extends PlannerCommandContext {
-    /** Há ciclos marcados, mas o drawer da simulação foi fechado. */
-    isSimulationHidden: boolean;
+    /** Ciclos marcados para simular. */
+    simulatedCount: number;
+    /** Drawer na frente dos outros. */
+    frontDrawer: "simulation" | "recurrences" | null;
     onShowSimulation: () => void;
 }
 

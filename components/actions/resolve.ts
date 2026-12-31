@@ -58,6 +58,16 @@ export function resolveActions<TContext>(
           action.onClick?.(contextRef ? contextRef.current : context)
       : undefined
 
+    const active =
+      typeof action.active === "function"
+        ? action.active(context)
+        : action.active
+
+    const count =
+      typeof action.count === "function"
+        ? action.count(context)
+        : action.count
+
     return [
       {
         id: action.id,
@@ -72,6 +82,8 @@ export function resolveActions<TContext>(
         separatorBefore: action.separatorBefore,
         confirmTitle: action.confirmTitle,
         confirmDescription: action.confirmDescription,
+        active,
+        count,
         featured: action.featured,
         tone: action.tone,
       } satisfies ResolvedAction,

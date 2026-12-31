@@ -2,61 +2,102 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { MoreHorizontal } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import { ActionsMenu, renderActionIcon } from "@/components/actions/menu"
+import { useDesktopShell } from "@/components/desktop-shell"
+import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
 import type { ResolvedAction } from "@/types/actions.types"
 import { useGlobalActionsContext } from "./context"
 
 const MAX_PAGE_SLOTS = 2
 
-/** `compact`: só o ícone enquanto a janela é estreita demais para o texto. */
-function HeaderAction({ action, compact = false }: { action: ResolvedAction; compact?: boolean }) {
+/** Botão do cabeçalho: sem borda, e marcado enquanto está aberto o que ele abre. */
+export const HEADER_BUTTON_CLASS =
+  "gap-1.5 text-[0.8rem] [&_svg:not([class*='size-'])]:size-3.5 [&_svg]:text-muted-foreground aria-expanded:bg-foreground/8 aria-expanded:hover:bg-foreground/12 aria-expanded:[&_svg]:text-foreground"
+
+/** Cabeçalho estreito: só o ícone, com o texto para leitores de tela. */
+export const HEADER_LABEL_CLASS = "@max-[720px]/header:sr-only"
+
+const pathOf = (href: string) => href.split("?")[0]
+
+function PageAction({ action, isOpen, onClose }: { action: ResolvedAction; isOpen: boolean; onClose: () => void }) {
+  const href = isOpen ? undefined : action.href
+
   return (
     <Button
-      variant="outline"
-      size="sm"
+      variant="ghost"
       disabled={action.disabled}
-      className="gap-1.5 text-xs"
-      title={compact && typeof action.label === "string" ? action.label : undefined}
-      render={action.href ? <Link href={action.href} /> : undefined}
-      nativeButton={!action.href}
-      onClick={action.href ? undefined : () => action.onClick?.()}
+      aria-expanded={isOpen || undefined}
+      className={HEADER_BUTTON_CLASS}
+      title={typeof action.label === "string" ? action.label : undefined}
+      render={href ? <Link href={href} /> : undefined}
+      nativeButton={!href}
+      onClick={href ? undefined : () => (isOpen ? onClose() : action.onClick?.())}
     >
-      {renderActionIcon(action.icon, "size-3.5")}
-      <span className={compact ? "max-lg:sr-only" : undefined}>{action.label}</span>
+      {renderActionIcon(action.icon)}
+      <span className={HEADER_LABEL_CLASS}>{action.label}</span>
+      {action.count !== undefined && (
+        <span className="grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[0.7rem] text-primary-foreground tabular-nums">
+          {action.count}
+        </span>
+      )}
     </Button>
   )
 }
 
-/** Ações da página, um divisor e as ações presentes em todas as páginas. */
+/** Ações da página e, num grupo à parte, as operações presentes em todas as páginas. */
 export function GlobalActionsDesktop() {
   const { page, defaults } = useGlobalActionsContext()
+  const { hasDrawer, closeDrawer } = useDesktopShell()
+  const pathname = usePathname()
   const visible = page.slice(0, MAX_PAGE_SLOTS)
   const overflow = page.slice(MAX_PAGE_SLOTS)
 
+  // Com um drawer aberto, o endereço atual é o dele.
+  const isOpen = (action: ResolvedAction) =>
+    hasDrawer &&
+    (action.active ?? (action.href !== undefined && pathOf(action.href) === pathname))
+
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex shrink-0 items-center gap-0.5">
       {visible.map((action) => (
-        <HeaderAction key={action.id} action={action} compact />
+        <PageAction key={action.id} action={action} isOpen={isOpen(action)} onClose={closeDrawer} />
       ))}
       {overflow.length > 0 && (
         <ActionsMenu
           resolvedActions={overflow}
           trigger={
-            <Button variant="outline" size="icon-sm" aria-label="Mais ações">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Mais ações"
+              className={overflow.some(isOpen) ? "bg-foreground/8" : undefined}
+            >
               <MoreHorizontal className="size-4" />
             </Button>
           }
         />
       )}
-      {page.length > 0 && defaults.length > 0 && (
-        <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center" />
+      {defaults.length > 0 && (
+        <ButtonGroup aria-label="Operações" className="ml-2">
+          {defaults.map((action) => (
+            <Button
+              key={action.id}
+              variant="outline"
+              disabled={action.disabled}
+              className="gap-1.5 text-[0.8rem]"
+              render={action.href ? <Link href={action.href} /> : undefined}
+              nativeButton={!action.href}
+              onClick={action.href ? undefined : () => action.onClick?.()}
+            >
+              {renderActionIcon(action.icon, "size-3.5")}
+              {action.label}
+            </Button>
+          ))}
+        </ButtonGroup>
       )}
-      {defaults.map((action) => (
-        <HeaderAction key={action.id} action={action} />
-      ))}
     </div>
   )
 }

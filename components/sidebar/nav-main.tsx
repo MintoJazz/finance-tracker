@@ -10,14 +10,6 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
@@ -102,8 +94,9 @@ export function NavMain({ label, items, onItemAction }: NavMainProps) {
   )
 }
 
+/** Grupo do celular, que abre e fecha. */
 function NavGroup({ item, pathname }: { item: NavCollapsibleItem; pathname: string }) {
-  const { isMobile, setOpenMobile, state } = useSidebar()
+  const { setOpenMobile } = useSidebar()
   const Icon = item.icon
   const currentUrl = item.items?.find((subItem) => isCurrentPath(pathname, subItem.url))?.url
 
@@ -114,10 +107,6 @@ function NavGroup({ item, pathname }: { item: NavCollapsibleItem; pathname: stri
   if (currentUrl && currentUrl !== lastUrl) {
     setLastUrl(currentUrl)
     setIsOpen(true)
-  }
-
-  if (state === "collapsed" && !isMobile) {
-    return <NavGroupMenu item={item} currentUrl={currentUrl} />
   }
 
   return (
@@ -153,44 +142,5 @@ function NavGroup({ item, pathname }: { item: NavCollapsibleItem; pathname: stri
         </SidebarMenuSub>
       </CollapsibleContent>
     </Collapsible>
-  )
-}
-
-/** Grupo na sidebar recolhida: só o ícone aparece, e as telas abrem num menu ao lado. */
-function NavGroupMenu({ item, currentUrl }: { item: NavCollapsibleItem; currentUrl?: string }) {
-  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
-  const Icon = item.icon
-
-  return (
-    <SidebarMenuItem>
-      <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-        <DropdownMenuTrigger
-          render={
-            <SidebarMenuButton
-              isActive={Boolean(currentUrl)}
-              tooltip={{ children: item.title, hidden: isMenuOpen }}
-            />
-          }
-        >
-          {Icon && <Icon />}
-          <span>{item.title}</span>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="start" className="w-fit">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>{item.title}</DropdownMenuLabel>
-            {item.items?.map((subItem) => (
-              <DropdownMenuItem
-                key={subItem.title}
-                aria-current={subItem.url === currentUrl ? "page" : undefined}
-                className="aria-[current=page]:bg-accent aria-[current=page]:font-medium aria-[current=page]:text-accent-foreground"
-                render={<Link href={subItem.url} />}
-              >
-                <span>{subItem.title}</span>
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </SidebarMenuItem>
   )
 }

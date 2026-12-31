@@ -9,10 +9,14 @@ const HeaderContext = createContext<{
   routes: RouteMap
   labels: Labels
   setLabel: (key: string, value: string | undefined) => void
+  /** O nome da tela já aparece no conteúdo, então o cabeçalho não o repete. */
+  isTitleInView: boolean
+  setIsTitleInView: (isInView: boolean) => void
 } | null>(null)
 
 export function HeaderProvider({ routes, children }: { routes: RouteMap; children: React.ReactNode }) {
   const [labels, setLabels] = useState<Labels>({})
+  const [isTitleInView, setIsTitleInView] = useState(false)
 
   const setLabel = useCallback((key: string, value: string | undefined) => {
     setLabels(prev => {
@@ -21,7 +25,7 @@ export function HeaderProvider({ routes, children }: { routes: RouteMap; childre
     })
   }, [])
 
-  const value = useMemo(() => ({ routes, labels, setLabel }), [routes, labels, setLabel])
+  const value = useMemo(() => ({ routes, labels, setLabel, isTitleInView, setIsTitleInView }), [routes, labels, setLabel, isTitleInView])
 
   return (
     <HeaderContext.Provider value={value}>
@@ -45,4 +49,24 @@ export function useBreadcrumbLabel(key: string, value: string | null | undefined
     setLabel(key, value ?? undefined)
     return () => setLabel(key, undefined)
   }, [setLabel, key, value])
+}
+
+/** Para o título da tela dentro do conteúdo: enquanto ele está à vista, o cabeçalho não o repete. */
+export function usePageTitleRef() {
+  const setIsTitleInView = useContext(HeaderContext)?.setIsTitleInView
+
+  return useCallback((node: HTMLElement | null) => {
+    if (!node || !setIsTitleInView) return
+    setIsTitleInView(true)
+    // Desconta o cabeçalho, que cobre o topo da página (`--app-header-height` no desktop).
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsTitleInView(entry.isIntersecting),
+      { rootMargin: "-56px 0px 0px" }
+    )
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      setIsTitleInView(false)
+    }
+  }, [setIsTitleInView])
 }

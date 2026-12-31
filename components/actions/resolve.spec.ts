@@ -22,6 +22,23 @@ describe("resolveActions", () => {
     )
   })
 
+  it("avalia active e count contra o contexto", () => {
+    interface Ctx {
+      isOpen: boolean
+      total: number
+    }
+    const actions: Action<Ctx>[] = [
+      { id: "simulate", label: "Simulação", active: (ctx) => ctx.isOpen, count: (ctx) => ctx.total },
+      { id: "plain", label: "Outra" },
+    ]
+
+    const [simulate, plain] = resolveActions(actions, { isOpen: true, total: 2 })
+    assert.equal(simulate.active, true)
+    assert.equal(simulate.count, 2)
+    assert.equal(plain.active, undefined)
+    assert.equal(plain.count, undefined)
+  })
+
   it("avalia disabled, href dinâmico e preserva metadados", () => {
     interface Ctx {
       id: string

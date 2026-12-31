@@ -15,15 +15,18 @@ export const PLANNER_COMMANDS: PlannerCommand[] = [
 export const PLANNER_DESKTOP_COMMANDS: PlannerDesktopCommand[] = [
     {
         id: "planner-simulation",
-        label: "Ver simulação",
+        label: "Simulação",
         icon: Calculator,
-        hidden: ({ isSimulationHidden }) => !isSimulationHidden,
+        hidden: ({ simulatedCount }) => simulatedCount === 0,
+        count: ({ simulatedCount }) => simulatedCount,
+        active: ({ frontDrawer }) => frontDrawer === "simulation",
         onClick: ({ onShowSimulation }) => onShowSimulation(),
     },
     {
         id: "planner-recurrences",
         label: "Recorrências",
         icon: Repeat,
+        active: ({ frontDrawer }) => frontDrawer === "recurrences",
         onClick: ({ onOpenRecurrences }) => onOpenRecurrences(),
     },
 ];

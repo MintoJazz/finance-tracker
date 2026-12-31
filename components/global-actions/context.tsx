@@ -120,7 +120,7 @@ function getResolvedSignature(actions: ResolvedAction[]): string {
   return actions
     .map(
       (action) =>
-        `${action.id}|${action.globalId ?? ""}|${typeof action.label === "string" ? action.label : ""}|${action.href ?? ""}|${action.disabled ? "1" : "0"}|${action.variant ?? ""}|${action.featured ? "1" : "0"}|${action.tone ?? ""}`
+        `${action.id}|${action.globalId ?? ""}|${typeof action.label === "string" ? action.label : ""}|${action.href ?? ""}|${action.disabled ? "1" : "0"}|${action.variant ?? ""}|${action.featured ? "1" : "0"}|${action.tone ?? ""}|${action.active ? "1" : "0"}|${action.count ?? ""}`
     )
     .join("::")
 }

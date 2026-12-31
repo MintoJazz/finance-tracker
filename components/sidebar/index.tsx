@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { MenuPanel } from "@/components/desktop-shell"
 import { NavMain } from "@/components/sidebar/nav-main"
+import { NavSections } from "@/components/sidebar/nav-sections"
 import { UserMenu } from "@/components/sidebar/user-menu"
 import { ContextSwitcher } from "@/components/sidebar/context-switcher"
 import {
@@ -15,7 +17,7 @@ import { sidebarConfig } from "./config"
 import type { SwitcherOption, SidebarUserProfile } from "./types"
 import { NavSecondary } from "./nav-secondary"
 
-interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
+interface AppSidebarProps {
   /** Opções do seletor no topo. Sem opções, usa as de `sidebarConfig`. */
   switcherOptions?: SwitcherOption[]
   /** `id` da opção selecionada. */
@@ -35,10 +37,9 @@ export function AppSidebar({
   userProfile,
   onSwitchOption,
   onLogout,
-  ...props
 }: AppSidebarProps) {
   const [, startTransition] = React.useTransition()
-  const { setOpenMobile } = useSidebar()
+  const { isMobile, setOpenMobile } = useSidebar()
   const { navMain, navSecondary, switcher, user } = sidebarConfig
 
   const options = switcherOptions && switcherOptions.length > 0 ? switcherOptions : switcher.options
@@ -54,28 +55,46 @@ export function AppSidebar({
     [onSwitchOption, activeOptionId, setOpenMobile]
   )
 
+  const header = (
+    <ContextSwitcher
+      {...switcher}
+      options={options}
+      value={activeOptionId}
+      onValueChange={handleValueChange}
+    />
+  )
+  const footer = (
+    <UserMenu
+      profile={userProfile ?? user.profile}
+      actionGroups={user.actionGroups}
+      onLogout={onLogout}
+    />
+  )
+  const secondary = navSecondary.items.length > 0 && (
+    <NavSecondary {...navSecondary} className="mt-auto" />
+  )
+
+  if (isMobile) {
+    return (
+      <Sidebar collapsible="offcanvas">
+        <SidebarHeader>{header}</SidebarHeader>
+        <SidebarContent>
+          <NavMain {...navMain} />
+          {secondary}
+        </SidebarContent>
+        <SidebarFooter>{footer}</SidebarFooter>
+      </Sidebar>
+    )
+  }
+
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader>
-        <ContextSwitcher
-          {...switcher}
-          options={options}
-          value={activeOptionId}
-          onValueChange={handleValueChange}
-        />
-      </SidebarHeader>
+    <MenuPanel>
+      <SidebarHeader className="border-b p-1.5">{header}</SidebarHeader>
       <SidebarContent>
-        <NavMain {...navMain} />
-        {/* <NavProjects {...projects} /> */}
-        {navSecondary.items.length > 0 && <NavSecondary {...navSecondary} className="mt-auto" />}
+        <NavSections items={navMain.items} />
+        {secondary}
       </SidebarContent>
-      <SidebarFooter>
-        <UserMenu
-          profile={userProfile ?? user.profile}
-          actionGroups={user.actionGroups}
-          onLogout={onLogout}
-        />
-      </SidebarFooter>
-    </Sidebar>
+      <SidebarFooter className="border-t p-1.5">{footer}</SidebarFooter>
+    </MenuPanel>
   )
 }

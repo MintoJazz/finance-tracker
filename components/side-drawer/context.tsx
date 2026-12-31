@@ -7,8 +7,6 @@ export interface SideDrawerFrameContextValue {
   container: HTMLElement | null
   /** Rota mostrada no centro, relativa ao módulo; `null` é a lista. */
   contentSegment: string | null
-  /** Avisa que há um drawer aberto. Devolve a função que desfaz. */
-  register: () => () => void
   /** Avisa que há um formulário alterado e não salvo. Devolve a função que desfaz. */
   registerUnsaved: () => () => void
   /** Roda `proceed` agora ou, se algo não foi salvo, só depois de o usuário aceitar descartar. */

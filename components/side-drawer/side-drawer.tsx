@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
 import { X } from "lucide-react"
+import { useDesktopShell } from "@/components/desktop-shell"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { SideDrawerFrameContext } from "./context"
@@ -46,10 +47,12 @@ export function SideDrawer({
 }: SideDrawerProps) {
   const frame = React.useContext(SideDrawerFrameContext)
   if (!frame) throw new Error("SideDrawer deve ser usado dentro de uma SideDrawerFrame.")
-  const { container, register, registerUnsaved, guard } = frame
+  const { container, registerUnsaved, guard } = frame
   const popupRef = React.useRef<HTMLDivElement>(null)
 
-  React.useEffect(() => (isOpen ? register() : undefined), [isOpen, register])
+  const { registerDrawer } = useDesktopShell()
+  const requestClose = React.useEffectEvent(() => guard(onClose))
+  React.useEffect(() => (isOpen ? registerDrawer(() => requestClose()) : undefined), [isOpen, registerDrawer])
 
   // Desmontar ainda aberto é ser trocado por outra rota; ao fechar, a saída já animou antes.
   const playExit = React.useEffectEvent(() => {
@@ -83,7 +86,7 @@ export function SideDrawer({
             initialFocus={() => popupRef.current?.querySelector<HTMLElement>("input, textarea") ?? popupRef.current}
             className={cn(
               "group/side-drawer fixed inset-2 z-50 flex flex-col overflow-hidden rounded-xl border bg-card text-sm text-card-foreground shadow-lg outline-none",
-              "md:absolute md:inset-y-2 md:right-2 md:left-auto md:z-auto md:w-[372px] @[920px]/frame:shadow-none",
+              "md:absolute md:inset-y-2 md:right-2 md:left-auto md:z-auto md:w-[372px] min-[57.5rem]:shadow-none",
               "origin-right translate-x-[calc(var(--nested-drawers)*-14px-var(--nested-drawers)*5%)] scale-[calc(1-var(--nested-drawers)*0.05)] transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none",
               "data-ending-style:translate-x-10 data-ending-style:opacity-0 starting:translate-x-10 starting:opacity-0",
               "data-nested-drawer-open:bg-muted"

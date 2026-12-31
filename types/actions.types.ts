@@ -25,6 +25,10 @@ export interface Action<TContext = void> {
   separatorBefore?: boolean
   confirmTitle?: string
   confirmDescription?: string
+  /** O que a ação abre já está aberto: o botão do cabeçalho fica marcado, e clicar nele fecha. */
+  active?: boolean | ((context: TContext) => boolean)
+  /** Quantidade mostrada ao lado do texto no cabeçalho. */
+  count?: number | ((context: TContext) => number)
   /** No drawer mobile global, aparece como bloco vertical em destaque. */
   featured?: boolean
   /** Tom de destaque para ações `featured` (cor do ícone e da borda). */
@@ -54,6 +58,8 @@ export interface ResolvedAction {
   separatorBefore?: boolean
   confirmTitle?: string
   confirmDescription?: string
+  active?: boolean
+  count?: number
   featured?: boolean
   tone?: "positive" | "negative"
 }

@@ -3,12 +3,16 @@ import {
   BadgeCheckIcon,
   BellIcon,
   CalendarClock,
+  CreditCard,
   FolderIcon,
   Handshake,
   Landmark,
+  Layers,
   LogOutIcon,
   PlusIcon,
+  Repeat,
   Trash2Icon,
+  Wallet,
 } from "lucide-react"
 import type {
   NavCollapsibleItem,
@@ -38,8 +42,8 @@ export const sidebarConfig = {
         icon: Handshake,
         defaultOpen: true,
         items: [
-          { title: "Recorrências", url: "/recurrences" },
-          { title: "Parcelamentos", url: "/installments" },
+          { title: "Recorrências", url: "/recurrences", icon: Repeat },
+          { title: "Parcelamentos", url: "/installments", icon: Layers },
           // { title: "Compromissos", url: "#" }
         ],
       },
@@ -48,8 +52,8 @@ export const sidebarConfig = {
         icon: Landmark,
         defaultOpen: true,
         items: [
-          { title: "Carteiras", url: "/wallets" },
-          { title: "Cartões", url: "/cards" },
+          { title: "Carteiras", url: "/wallets", icon: Wallet },
+          { title: "Cartões", url: "/cards", icon: CreditCard },
           // { title: "Reservas", url: "#" },
         ],
       },

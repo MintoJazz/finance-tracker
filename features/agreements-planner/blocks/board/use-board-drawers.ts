@@ -54,8 +54,13 @@ export function useBoardDrawers({ cycles, simulation }: Pick<BoardSlice, "cycles
     const cycleKey = front?.type === "cycle" ? front.key : null;
     const cycle = cycleKey ? cycles.items.find((item) => plannerCycleKey(item) === cycleKey) : undefined;
 
+    const isSimulationOpen = simulation.isActive && !isSimulationHidden;
+    const frontType: Front["type"] | "simulation" | null = isFrontOpen ? (front?.type ?? null) : isSimulationOpen ? "simulation" : null;
+
     return {
         selection,
+        /** O da frente, entre os que têm botão no cabeçalho. */
+        frontDrawer: frontType === "simulation" || frontType === "recurrences" ? frontType : null,
         isListed,
         rowDrawers: {
             openKey: rowKey,
@@ -71,7 +76,7 @@ export function useBoardDrawers({ cycles, simulation }: Pick<BoardSlice, "cycles
         onOpenRecurrences: () => open({ type: "recurrences" }),
         onCloseFront: () => setIsFrontOpen(false),
         isCycleOpen: (item: CycleListItem) => isFrontOpen && cycleKey !== null && plannerCycleKey(item) === cycleKey,
-        isSimulationOpen: simulation.isActive && !isSimulationHidden,
+        isSimulationOpen,
         onShowSimulation: () => {
             setIsSimulationHidden(false);
             setIsFrontOpen(false);

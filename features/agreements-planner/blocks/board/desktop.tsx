@@ -30,7 +30,8 @@ export function PlannerBoardDesktop({ board, period, filters }: Props) {
         context: {
             onOpenRecurrences: drawers.onOpenRecurrences,
             onShowSimulation: drawers.onShowSimulation,
-            isSimulationHidden: simulation.isActive && !drawers.isSimulationOpen,
+            simulatedCount: simulation.isActive ? simulation.chosenCount : 0,
+            frontDrawer: drawers.frontDrawer,
         },
     });
 
