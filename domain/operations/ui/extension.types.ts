@@ -6,14 +6,14 @@ import type { BaseKey } from "../core/bases";
 import type { IntentFlow, StepDecl } from "../core/flow";
 import type { IntentKey, IntentSlices } from "../core/intents";
 import type { BaseEditSteps, SummaryCard } from "../core/summary";
-import type { BaseSlice, PartialOperationDraft } from "../models/operation-draft.schema";
+import type { PartialBaseSlice, PartialOperationDraft } from "../models/operation-draft.schema";
 import type { OperationOptions } from "../models/operation-options.schema";
 
 /** O que um passo recebe: o rascunho, as opções e o jeito de escrever, só na própria fatia. */
 export interface StepProps {
     draft: PartialOperationDraft;
     options: OperationOptions;
-    setBase(patch: Partial<BaseSlice>): void;
+    setBase(patch: PartialBaseSlice): void;
     setIntentSlice<K extends IntentKey>(key: K, slice: Partial<NonNullable<IntentSlices[K]>> | null): void;
     /** Muda o que é só da base (`kind.slice`). */
     setKindSlice(patch: Record<string, unknown>): void;
@@ -58,6 +58,8 @@ export interface OperationExtension<K extends IntentKey = IntentKey> {
     /** Como a opção aparece nos passos de `offerAt`; quem só abre pelo endereço não tem. */
     offer?: { label: string; icon: LucideIcon; description?: string };
     steps: Record<string, StepScreens>;
+    /** O cartão da intenção entra no lugar do da base na revisão. */
+    replacesBaseSummary?: boolean;
     summary?: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard | null;
 }
 

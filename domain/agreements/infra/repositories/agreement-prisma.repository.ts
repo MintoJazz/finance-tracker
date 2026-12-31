@@ -1,6 +1,7 @@
 import { civilToUtcDate, toCivilString, utcDateToCivil } from "@/lib/civil-date";
 import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
+import type { buildNewAgreement } from "../../core/new-agreement";
 import type { AgreementContract, NewSettlementRuleVersion, SettlementRuleVersion } from "../../models/agreement.schema";
 
 export interface NewAmountEntry {
@@ -9,6 +10,15 @@ export interface NewAmountEntry {
     delta: number;
     effectiveAt: Date;
     reason: string;
+}
+
+export interface NewAgreementAccount {
+    contextId: number;
+    name: string;
+    type: "PAYABLE" | "RECEIVABLE";
+    /** A subcategoria da conta. */
+    parentId: number;
+    agreement: ReturnType<typeof buildNewAgreement>;
 }
 
 export interface NewRuleVersion {
@@ -27,6 +37,18 @@ export interface NewRuleVersion {
  */
 export class AgreementPrismaRepository {
     constructor(private readonly db: DbClient = prisma) {}
+
+    /** Conta a pagar ou a receber com o contrato, a regra e o valor inicial numa escrita só. */
+    createAccount = async ({ contextId, name, type, parentId, agreement }: NewAgreementAccount): Promise<{ id: number }> =>
+        this.db.balance.create({
+            data: { contextId, name, balanceType: type, parentId, agreement: { create: agreement } },
+            select: { id: true },
+        });
+
+    /** Arquiva a conta; o contrato e o razão ficam como estão. */
+    archiveAccount = async (balanceId: number, contextId: number): Promise<void> => {
+        await this.db.balance.update({ where: { id: balanceId, contextId }, data: { removedAt: new Date() }, select: { id: true } });
+    };
 
     findContract = async (balanceId: number, contextId: number): Promise<AgreementContract | null> => {
         const agreement = await this.db.agreement.findFirst({

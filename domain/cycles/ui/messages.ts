@@ -15,10 +15,10 @@ const UNDO_AMOUNTS: Readonly<Record<CycleDirection, string>> = {
     CREDIT: "Todos os recebimentos deste ciclo são desfeitos juntos, e cada valor sai da conta em que entrou.",
 };
 
-/** Na recorrência e no pontual, a conta nasceu com o pagamento e sai junto; nos outros, ela continua. */
+/** Na recorrência, a conta nasceu com o pagamento e sai junto; nos outros, ela continua. */
 const UNDO_OUTCOMES: Readonly<Record<CycleAgreementType, string>> = {
     RECURRENCE: "O ciclo volta a ficar sem lançamento.",
-    ONE_TIME: "O ciclo volta a ficar sem lançamento.",
+    ONE_TIME: "O acordo continua lançado e volta a ficar em aberto.",
     INSTALLMENT: "A parcela continua lançada e volta a ficar em aberto.",
     CARD_INVOICE: "As compras continuam na fatura, que volta a ficar em aberto.",
 };

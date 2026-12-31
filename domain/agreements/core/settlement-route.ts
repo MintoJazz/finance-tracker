@@ -2,11 +2,12 @@ import type { SettlementLink } from "../models/agreement-account.schema";
 
 /** Onde a baixa de uma conta termina: na carteira, num cartão do espaço ou em outro espaço. */
 export type SettlementRoute =
-    | { kind: "WALLET" }
+    /** `walletId` é a carteira sugerida; `null` quando nenhuma foi escolhida. */
+    | { kind: "WALLET"; walletId: number | null }
     | { kind: "CARD"; cardId: number }
     | { kind: "OTHER_SPACE"; contextId: number; mode: SettlementLink["mode"] };
 
-const WALLET: SettlementRoute = { kind: "WALLET" };
+const WALLET: SettlementRoute = { kind: "WALLET", walletId: null };
 
 /**
  * Segue os vínculos de baixa a partir da conta (DIR-DB-050). O que decide é o tipo da outra conta e o
@@ -27,6 +28,7 @@ export function resolveSettlementRoute(balanceId: number, contextId: number, lin
         const { other, mode } = link;
         if (other.contextId !== contextId) return { kind: "OTHER_SPACE", contextId: other.contextId, mode };
         if (other.type === "CREDIT") return { kind: "CARD", cardId: other.balanceId };
+        if (other.type === "WALLET") return { kind: "WALLET", walletId: other.balanceId };
         if (other.type !== "PAYABLE" && other.type !== "RECEIVABLE") return WALLET;
         current = other.balanceId;
     }

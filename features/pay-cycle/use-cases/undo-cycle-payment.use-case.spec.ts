@@ -15,7 +15,7 @@ function setup(entries: Record<number, LiveEntry[]>, canManageBalances = true) {
     const tx: UndoCyclePaymentTx = {
         lockBalance: async (_, id) => void calls.push(`trava ${id}`),
         loadCycleToPay: async () => ({
-            period, agreement: { id: 40, name: "Streaming", icon: null, color: null }, parcel: null, cardId: null,
+            period, agreement: { id: 40, name: "Streaming", icon: null, color: null }, parcel: null, cardId: null, walletId: null,
             cycle: { ref, to: period.to, dueDate: "2026-12-10", description: "Streaming", direction: "DEBIT", hasEntries: true, remaining: 0, expected: 2190, categoryId: 7, competence: null },
         }),
         listLiveEntries: async (id, _, range) => {

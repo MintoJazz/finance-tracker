@@ -26,6 +26,8 @@ export const AccountLinkSchema = z.object({
     /** Relação do ponto de vista do item aberto, resolvida pelo mapper ("Carteira de destino"). */
     label: z.string().min(1),
     target: EntityOptionSchema,
+    /** Acordo de vencimento único, que não tem página própria. */
+    isOneTime: z.boolean().optional(),
     /** Ciclo específico do destino (a fatura); `null` quando não se aplica ou não foi encontrado. */
     period: LinkPeriodSchema.nullable(),
 });

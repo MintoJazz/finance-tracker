@@ -33,6 +33,9 @@ export const acceptsAccount = (draft: WithIntents & { nature?: string }, kind: A
     (baseOf(draft).acceptsAccount?.(kind, draft.kind?.slice) ?? true) &&
     activeRules(draft, rules).every((rule) => rule.acceptsAccount?.(kind, draft.intents?.[rule.key]) ?? true);
 
+/** Se dá para seguir sem escolher a conta, segundo alguma intenção ativa. */
+export const isAccountOptional = (draft: WithIntents, rules: readonly AnyIntentRule[]): boolean => activeRules(draft, rules).some((rule) => rule.optionalAccount);
+
 /** Por que a operação não aceita data depois de hoje, segundo a base ou a primeira intenção ativa que a recusa; `null` quando aceita. */
 export const futureDateRefusal = (draft: WithIntents, rules: readonly AnyIntentRule[]): string | null =>
     baseOf(draft).refusesFutureDate ?? activeRules(draft, rules).find((rule) => rule.refusesFutureDate)?.refusesFutureDate ?? null;

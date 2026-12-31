@@ -23,26 +23,28 @@ function AmountCard({ options, value, onChange }: { options: OperationOptions; v
     return (
         <div className="mx-auto w-full max-w-sm py-1">
             <Card className="border-border/70 bg-card/70 shadow-xs">
-                <CardHeader className="flex flex-row items-center justify-between gap-2 px-3.5 py-2.5">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                        <div
-                            style={theme.style}
-                            className={cn("flex size-7 shrink-0 items-center justify-center rounded-md border", theme.palette ? cn(theme.palette.bg, theme.palette.text, theme.palette.border ?? "border-border/40") : "border-border/40 bg-muted text-foreground")}
-                        >
-                            <EntityIcon name={account?.icon ?? (account?.kind === "CREDIT" ? "CreditCard" : "Wallet")} className="size-3.5 shrink-0" />
+                {account && (
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 px-3.5 py-2.5">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <div
+                                style={theme.style}
+                                className={cn("flex size-7 shrink-0 items-center justify-center rounded-md border", theme.palette ? cn(theme.palette.bg, theme.palette.text, theme.palette.border ?? "border-border/40") : "border-border/40 bg-muted text-foreground")}
+                            >
+                                <EntityIcon name={account.icon ?? (account.kind === "CREDIT" ? "CreditCard" : "Wallet")} className="size-3.5 shrink-0" />
+                            </div>
+                            <div className="flex min-w-0 flex-col">
+                                <CardTitle className="truncate text-xs font-semibold leading-tight sm:text-sm">{account.name}</CardTitle>
+                                <CardDescription className="truncate text-[11px] leading-tight">{account.subtitle}</CardDescription>
+                            </div>
                         </div>
-                        <div className="flex min-w-0 flex-col">
-                            <CardTitle className="truncate text-xs font-semibold leading-tight sm:text-sm">{account?.name ?? "Meio de pagamento"}</CardTitle>
-                            <CardDescription className="truncate text-[11px] leading-tight">{account?.subtitle ?? "Não selecionado"}</CardDescription>
-                        </div>
-                    </div>
-                    {canChangeAccount && (
-                        <button type="button" onClick={() => goTo("account")} className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
-                            <span>Alterar</span>
-                            <ChevronRight className="size-3" />
-                        </button>
-                    )}
-                </CardHeader>
+                        {canChangeAccount && (
+                            <button type="button" onClick={() => goTo("account")} className="inline-flex shrink-0 cursor-pointer items-center gap-0.5 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                                <span>Alterar</span>
+                                <ChevronRight className="size-3" />
+                            </button>
+                        )}
+                    </CardHeader>
+                )}
                 <CardContent className="flex flex-col items-center justify-center gap-1.5 px-4 py-5">
                     <span className="select-none text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Digite o valor</span>
                     <MoneyInput
@@ -68,7 +70,7 @@ export function amountSteps(options: OperationOptions) {
     return [
         defineStep<typeof amountSchema, PartialOperationDraft>({
             id: "amount",
-            title: "Valor da Operação",
+            title: "Valor",
             description: "Qual é o valor desta movimentação?",
             schema: amountSchema,
             fields: [{ name: "base.amount", children: (_ctx, field) => <AmountCard options={options} value={field.value as number | undefined} onChange={field.onChange} /> }],

@@ -7,6 +7,7 @@ import type {
 } from "@/prisma/generated/prisma/models";
 import type {
     BalanceType as PrismaBalanceType,
+    CycleFrequency as PrismaCycleFrequency,
     EntryType as PrismaEntryType,
     Movement as PrismaMovement,
     MovementDirection as PrismaMovementDirection,
@@ -39,6 +40,8 @@ export type MovementStatementRow = PrismaMovement & {
                 name: string;
                 balanceType: PrismaBalanceType;
                 appearance: StatementAppearance | null;
+                /** Só para saber se é um pontual, que não tem página. */
+                agreement: { frequency: PrismaCycleFrequency } | null;
                 /** Classificação da conta: de onde a aparência é herdada (DIR-ARQ-015). */
                 parent: {
                     appearance: StatementAppearance | null;
@@ -116,6 +119,7 @@ export class MovementStatementPrismaFetcher {
                                             name: true,
                                             balanceType: true,
                                             appearance: APPEARANCE_SELECT,
+                                            agreement: { select: { frequency: true } },
                                             parent: {
                                                 select: {
                                                     appearance: APPEARANCE_SELECT,

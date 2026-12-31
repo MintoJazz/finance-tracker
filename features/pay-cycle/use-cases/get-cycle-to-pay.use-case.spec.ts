@@ -9,9 +9,9 @@ const cycle: CycleToPay = {
     hasEntries: false, remaining: 0, expected: 2190, categoryId: 7, competence: null,
 };
 const agreement = { id: 40, name: "Streaming", icon: null, color: null };
-const get = (patch: Partial<CycleToPay> = {}, canManageBalances = true) => {
-    const loadCycleToPay = vi.fn(async () => ({ cycle: { ...cycle, ...patch }, period: null, agreement, parcel: null, cardId: 9 }));
-    const run = makeGetCycleToPay({ findSpaceAccess: async () => ({ canManageBalances }), loadCycleToPay });
+const get = (patch: Partial<CycleToPay> = {}, canManageBalances = true, payer: { cardId: number | null; walletId: number | null } = { cardId: 9, walletId: null }) => {
+    const loadCycleToPay = vi.fn(async () => ({ cycle: { ...cycle, ...patch }, period: null, agreement, parcel: null, ...payer }));
+    const run = makeGetCycleToPay({ findSpaceAccess: async () => ({ canManageBalances }), loadCycleToPay, findWallet: async (id) => (id === 13 ? null : { isArchived: id === 12 }) });
     return { loadCycleToPay, result: run(session, ref) };
 };
 
@@ -19,8 +19,12 @@ describe("getCycleToPay", () => {
     it("sem lançamento, sugere o previsto e o cartão do acordo", async () => {
         expect(await get().result).toEqual({
             success: true,
-            data: { nature: "PAY", agreement, parcel: null, dueDate: "2026-12-10", remaining: 0, suggestedAmount: 2190, cardId: 9 },
+            data: { nature: "PAY", agreement, parcel: null, dueDate: "2026-12-10", remaining: 0, suggestedAmount: 2190, cardId: 9, walletId: null },
         });
+    });
+
+    it.each([[10, 10], [12, null], [13, null]])("carteira sugerida %s: só volta se existe e está ativa (%s)", async (walletId, expected) => {
+        expect(await get({}, true, { cardId: null, walletId }).result).toMatchObject({ data: { cardId: null, walletId: expected } });
     });
 
     it("já lançado, sugere o que falta", async () => {

@@ -13,6 +13,7 @@ const LINK_ROUTES: Readonly<Record<AccountType, ((link: AccountLink) => string) 
 };
 
 export function resolveLinkHref(link: AccountLink): string | null {
+    if (link.isOneTime) return null;
     return LINK_ROUTES[link.type]?.(link) ?? null;
 }
 

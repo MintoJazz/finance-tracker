@@ -17,7 +17,7 @@ function setup(deps: Partial<SettleCycleTx> = {}) {
         lockBalance: async (_, id) => void calls.push(`trava ${id}`),
         loadCycleToPay: async () => {
             calls.push("lê");
-            return { cycle, period: null, agreement: { id: 40, name: "Streaming", icon: null, color: null }, parcel: null, cardId: null };
+            return { cycle, period: null, agreement: { id: 40, name: "Streaming", icon: null, color: null }, parcel: null, cardId: null, walletId: null };
         },
         findWallet: async (id) => ({ id, name: "Carteira", contextId: 1, isArchived: false }),
         findCard: async (id) => ({ id, name: "Cartão", contextId: 1, isArchived: false }),

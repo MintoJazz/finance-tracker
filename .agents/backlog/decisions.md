@@ -334,11 +334,11 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Por quê:** com uma base só, cada caso novo removia passos dos outros. Com as etapas na base, reagrupar as do lançamento simples não toca em liquidar.
 - **Impacto:** `operations/design.md` ("Base"); o endereço de liquidar passa de `intent=` para `kind=`. O que é gravado não muda.
 
-### [DEC-037] Desktop com conteúdo central e drawers laterais, começando por carteiras
+### [DEC-035] Acordo pontual é uma opção do lançamento simples
 
 - **Status:** decidida (30/12/2026)
 - **Responsável:** eu
-- **Pergunta:** como as telas de desktop devem abrir detalhe, criação, edição e arquivados sem tirar a lista de vista?
-- **Decisão:** (1) conteúdo central de até 768px e drawers não modais à direita, ancorados nele e aninhados quando se acumulam; (2) o lado esquerdo é só do menu, que some por completo quando fechado; (3) operações e confirmações continuam em janela; (4) o painel do item tem rota própria (`/wallets/[id]/panel`), separada da página; (5) a conversão começa pela lista de carteiras; a página da carteira vem depois, em uma coluna e com os filtros em etiquetas; (6) o celular não muda.
-- **Por quê:** a lista continua em uso enquanto se consulta ou edita um item. Com rota própria, o painel não captura as rotas irmãs nem muda o toque no celular.
-- **Impacto:** `DIR-UX-014` e `DIR-FE-033` (novas), `DIR-UX-013`, `DIR-FE-004` e `DIR-FE-005`. Cabeçalho e menu mudam em todas as telas de desktop.
+- **Pergunta:** criar um acordo pontual precisa de um formulário no planner, de uma base nova ou cabe na operação?
+- **Decisão:** é uma intenção do lançamento simples (`CREATE_ONE_TIME`), sem etapa nem campo próprio. Com ela, a operação cria a conta e o contrato de vencimento único e lança a despesa ou a receita na categoria (`ACCRUAL`), no lugar do lançamento comum. O meio de pagamento fica opcional e vira a sugestão do acordo (`SettlementRule`), usada ao marcar o pagamento. Ligar o pontual desliga a escolha de fatura. O planner só abre a operação com a opção ligada.
+- **Por quê:** os dados são os do lançamento simples; só muda o que é gravado. Um formulário à parte repetiria todas as telas.
+- **Impacto:** `operations/design.md`, `.agents/screens/agreements-planner.md`. Desfazer o pagamento do pontual mantém a dívida em aberto. Não exige migração.

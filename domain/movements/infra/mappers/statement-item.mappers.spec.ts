@@ -18,6 +18,7 @@ function makeRow(opts: {
         id?: number;
         balanceType: PrismaBalanceType;
         appearance?: { icon: string | null; color: string | null } | null;
+        frequency?: "ONCE" | "MONTHLY";
     } | null;
     reversed?: boolean;
 }): MovementStatementRow {
@@ -41,6 +42,7 @@ function makeRow(opts: {
                       name: "Contraparte",
                       balanceType: opts.counterpart.balanceType,
                       appearance: opts.counterpart.appearance ?? null,
+                      agreement: opts.counterpart.frequency ? { frequency: opts.counterpart.frequency } : null,
                   },
               } as const,
           ]
@@ -131,6 +133,13 @@ describe("Projeção comum (data, valor, vínculos)", () => {
         const [link] = toWalletItem(row).links;
         assert.equal(link.target.icon, "bolt");
         assert.equal(link.target.color, "blue");
+    });
+
+    it("marca o acordo pontual, que não tem página; a recorrência fica como está", () => {
+        const linkOf = (frequency: "ONCE" | "MONTHLY") =>
+            toWalletItem(makeRow({ amount: -1500, entryType: "SETTLEMENT", counterpart: { balanceType: "PAYABLE", frequency } })).links[0];
+        assert.equal(linkOf("ONCE").isOneTime, true);
+        assert.equal("isOneTime" in linkOf("MONTHLY"), false);
     });
 
     it("sem outras pernas, não há vínculos", () => {

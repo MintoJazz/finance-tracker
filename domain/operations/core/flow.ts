@@ -1,3 +1,4 @@
+import type { PartialBaseSlice } from "../models/operation-draft.schema";
 import type { Pointers } from "../models/operation-plan";
 import { replacedParts, rulesConflict, rulesOf } from "./base-parts";
 import type { AnyIntentRule } from "./intents";
@@ -16,7 +17,7 @@ export const stepOf = (steps: readonly StepDecl[], subject: string): string => s
 
 /** Rascunho em preenchimento, como o fluxo o lê. */
 export type FlowDraft = Partial<Omit<DraftShape, "intents" | "base">> & {
-    base?: Partial<DraftShape["base"]>;
+    base?: PartialBaseSlice;
     /** Uma intenção desligada vale `null`. */
     intents?: Record<string, unknown>;
 };
@@ -28,6 +29,8 @@ export type IntentFlow = {
     offerAt?: string[];
     offerWhen?: (draft: FlowDraft, pointers: Pointers) => boolean;
     autoActivateWhen?: (draft: FlowDraft, pointers: Pointers) => boolean;
+    /** Aparece mesmo em conflito com outra ativa; ligar esta desliga a outra. */
+    takesOver?: boolean;
 };
 
 export type Flow = {
@@ -95,6 +98,19 @@ export function reconcileIntents(draft: FlowDraft, flows: readonly IntentFlow[],
     return { intents, changed };
 }
 
+/**
+ * As fatias que mudam ao tocar na opção: desliga a que está ativa ou liga a outra, com a fatia inicial, e
+ * desliga as que não convivem com ela. O que já foi preenchido na base não muda.
+ */
+export function toggleIntent(draft: FlowDraft, key: string, allRules: readonly AnyIntentRule[]): Record<string, unknown> {
+    const active = activeKeys(draft);
+    if (active.includes(key)) return { [key]: null };
+
+    const rule = allRules.find((candidate) => candidate.key === key);
+    const conflicting = rule ? active.filter((other) => conflictsWith(rule, [other], allRules)) : [];
+    return { ...Object.fromEntries(conflicting.map((other) => [other, null])), [key]: rule?.initialSlice?.(draft as Partial<DraftShape>) ?? {} };
+}
+
 /** Os passos ativos em ordem e as opções oferecidas em cada passo, para o rascunho atual. */
 export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], flows: readonly IntentFlow[], allRules: readonly AnyIntentRule[]): Flow {
     const rules = rulesOf(draft, allRules);
@@ -114,7 +130,7 @@ export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], 
             isActive ||
             (!!rule &&
                 (rule.requires ?? []).every((key) => active.includes(key)) &&
-                !conflictsWith(rule, active, rules) &&
+                (flow.takesOver || !conflictsWith(rule, active, rules)) &&
                 (flow.offerWhen?.(draft, pointers) ?? true));
         if (!available) continue;
         for (const stepId of new Set((flow.offerAt ?? []).map((subject) => stepOf(baseSteps, subject)))) (offers[stepId] ??= []).push(flow.key);

@@ -7,7 +7,7 @@ import { PlannerBoardDesktop } from "@/features/agreements-planner/blocks/board/
 import { PLANNER_SEARCH_PLACEHOLDER } from "@/features/agreements-planner/components/filters";
 import type { AgreementsPlannerProps } from "../types";
 
-export default function AgreementsPlannerViewDesktop({ period, filters, board, undoPaymentDialog }: AgreementsPlannerProps) {
+export default function AgreementsPlannerViewDesktop({ period, filters, board, undoPaymentDialog, cancelOneTimeDialog }: AgreementsPlannerProps) {
     return (
         <div className="mx-auto flex w-full max-w-[816px] min-w-0 flex-col gap-5 px-6 py-4">
             <PlannerBoardDesktop
@@ -16,6 +16,7 @@ export default function AgreementsPlannerViewDesktop({ period, filters, board, u
                 filters={<FilterBarDesktop {...filters} searchPlaceholder={PLANNER_SEARCH_PLACEHOLDER} />}
             />
             <ConfirmDialogDesktop {...undoPaymentDialog} />
+            <ConfirmDialogDesktop {...cancelOneTimeDialog} />
         </div>
     );
 }

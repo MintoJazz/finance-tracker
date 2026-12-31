@@ -5,7 +5,7 @@ import { bindCyclePeriodFetcher, bindCycleQueries, cycleQueries } from "@/domain
 import { bindInstallmentRepository, installmentRepository } from "@/domain/installments/infra/instances";
 import { bindMovementRepository } from "@/domain/movements/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
-import { bindWalletRepository } from "@/domain/wallets/infra/instances";
+import { bindWalletRepository, walletRepository } from "@/domain/wallets/infra/instances";
 import { civilToLocalMidnight } from "@/lib/civil-date";
 import type { DbClient } from "@/lib/server/db-client";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
@@ -37,6 +37,7 @@ export const getCycleToPay = makeGetCycleToPay({
         aggregateCycles: cycleQueries.aggregateCycles,
         listParcelsStatus: installmentRepository.listParcelsStatus,
     }),
+    findWallet: walletRepository.findByIdAndContextId,
 });
 
 /** Grava o pagamento na transação de quem chama (a operação), que também checa o acesso. */

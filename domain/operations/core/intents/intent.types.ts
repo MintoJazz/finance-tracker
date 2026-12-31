@@ -39,6 +39,8 @@ export interface IntentRule<K extends string = string, S = unknown> {
     /** A fatia no rascunho; de preferência o schema do dono (`DEC-031`). */
     slice: z.ZodType<S>;
     initialSlice?(draft: Partial<DraftShape>): S;
+    /** O que o endereço pode trazer para abrir com ela ligada; sem ele, ela não abre por endereço. */
+    seed?: z.ZodType;
     /** As bases que a intenção complementa; sem isto, só o lançamento simples. */
     bases?: readonly string[];
     requires?: readonly string[];
@@ -48,6 +50,8 @@ export interface IntentRule<K extends string = string, S = unknown> {
     replaces?: readonly BasePart[];
     /** Partes da base que a intenção só ajusta: não convive com quem as substitui. */
     changes?: readonly BasePart[];
+    /** A conta continua sendo perguntada, mas dá para seguir sem escolher. O plano recebe `pointers.account` vazio. */
+    optionalAccount?: boolean;
     /** Se a intenção aceita o tipo de conta; sem ela, vale só a regra da base. */
     acceptsAccount?(kind: AccountKind, slice: S): boolean;
     /** A mensagem de quem não aceita data depois de hoje; sem ela, a operação pode ter data futura. */

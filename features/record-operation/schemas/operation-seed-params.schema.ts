@@ -1,4 +1,5 @@
 import { OPERATION_BASES, type AnyOperationBase } from "@/domain/operations/core/bases";
+import { INTENT_RULES, type AnyIntentRule } from "@/domain/operations/core/intents";
 import { OperationSeedSchema, type OperationSeed } from "@/domain/operations/models/operation-seed.schema";
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -9,14 +10,14 @@ const toNumber = (value: string | string[] | undefined) => {
     return raw === undefined || raw === "" ? undefined : Number(raw);
 };
 
-/** A base vem como JSON e só vale se aceitar abrir por endereço (`OperationBase.seed`). */
-function toKind(value: string | string[] | undefined, bases: readonly AnyOperationBase[]): OperationSeed["kind"] {
+/** A base e a intenção vêm como JSON e só valem se aceitarem abrir por endereço (`seed` de cada uma). */
+function toKeyed(value: string | string[] | undefined, owners: readonly Pick<AnyOperationBase | AnyIntentRule, "key" | "seed">[]): OperationSeed["kind"] {
     const raw = first(value);
     if (!raw) return undefined;
     try {
-        const kind = OperationSeedSchema.shape.kind.safeParse(JSON.parse(raw)).data;
-        const slice = bases.find((base) => base.key === kind?.key)?.seed?.safeParse(kind?.slice);
-        return kind && slice?.success ? { key: kind.key, slice: slice.data } : undefined;
+        const keyed = OperationSeedSchema.shape.kind.safeParse(JSON.parse(raw)).data;
+        const slice = owners.find(({ key }) => key === keyed?.key)?.seed?.safeParse(keyed?.slice);
+        return keyed && slice?.success ? { key: keyed.key, slice: slice.data } : undefined;
     } catch {
         return undefined;
     }
@@ -26,7 +27,11 @@ function toKind(value: string | string[] | undefined, bases: readonly AnyOperati
  * O seed a partir da query string. Cada campo vale ou é ignorado: um parâmetro estragado não derruba a
  * abertura da operação, só deixa de pré-preencher (`DIR-FE-003`: `safeParse`, nunca `.parse`).
  */
-export function parseOperationSeed(raw: RawParams, bases: readonly AnyOperationBase[] = OPERATION_BASES as readonly AnyOperationBase[]): OperationSeed {
+export function parseOperationSeed(
+    raw: RawParams,
+    bases: readonly AnyOperationBase[] = OPERATION_BASES as readonly AnyOperationBase[],
+    rules: readonly AnyIntentRule[] = INTENT_RULES,
+): OperationSeed {
     const shape = OperationSeedSchema.shape;
     const candidates: Record<keyof OperationSeed, unknown> = {
         nature: first(raw.nature),
@@ -37,7 +42,8 @@ export function parseOperationSeed(raw: RawParams, bases: readonly AnyOperationB
         amount: toNumber(raw.amount),
         description: first(raw.description),
         dueDate: first(raw.dueDate),
-        kind: toKind(raw.kind, bases),
+        kind: toKeyed(raw.kind, bases),
+        intent: toKeyed(raw.intent, rules),
     };
 
     const seed: Record<string, unknown> = {};

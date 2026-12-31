@@ -91,7 +91,7 @@ export function buildLinks(
     );
 
     return [...balances.values()].map((balance) => {
-        const { id, name, balanceType: type, appearance, parent } = balance;
+        const { id, name, balanceType: type, appearance, parent, agreement } = balance;
         // Só a página do cartão abre num ciclo
         const period = type === "CREDIT" ? resolvePeriod(id, row.entry) : null;
         // Aparência efetiva: a própria ou a da classificação
@@ -105,6 +105,7 @@ export function buildLinks(
                 icon: inherited.find((a) => a?.icon)?.icon ?? null,
                 color: inherited.find((a) => a?.color)?.color ?? null,
             },
+            ...(agreement?.frequency === "ONCE" && { isOneTime: true }),
             period,
         };
     });

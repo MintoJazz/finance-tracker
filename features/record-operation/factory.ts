@@ -1,4 +1,5 @@
 import "server-only";
+import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { bindCardRepository, cardQueries } from "@/domain/cards/infra/instances";
 import { bindCategoryRepository, categoryQueries } from "@/domain/categories/infra/instances";
 import { bindCyclePeriodFetcher } from "@/domain/cycles/infra/instances";
@@ -30,6 +31,8 @@ export const executeOperation = makeExecuteOperation({
             resolveSubcategoryId: bindCategoryRepository(client).resolveSubcategoryId,
             createEntry: bindMovementRepository(client).createEntry,
             settleCycle: bindSettleCycle(client),
+            createAgreementAccount: bindAgreementRepository(client).createAccount,
+            saveSettlementRule: bindAgreementRepository(client).saveSettlementRule,
             findCyclePeriod: async (_contextId, cardId, date) => {
                 const lookup = await bindCyclePeriodFetcher(client).lookup([cardId]);
                 return lookup({ balanceId: cardId, date: civilToLocalMidnight(date) });

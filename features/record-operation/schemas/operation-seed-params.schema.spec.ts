@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AnyOperationBase } from "@/domain/operations/core/bases";
+import type { AnyIntentRule } from "@/domain/operations/core/intents";
 import { operationHref } from "@/domain/operations/ui/href";
 import { describe, expect, it } from "vitest";
 import { parseOperationSeed } from "./operation-seed-params.schema";
@@ -53,5 +54,20 @@ describe("parseOperationSeed com base", () => {
         const query = (slice: object) => ({ kind: JSON.stringify({ key: "PAY_CYCLE", slice }) });
         expect(parseOperationSeed(query({ cycle, remaining: 1 }))).toEqual({ kind: { key: "PAY_CYCLE", slice: { cycle } } });
         expect(parseOperationSeed(query({ cycle: { ...cycle, type: "OUTRO" } }))).toEqual({});
+    });
+});
+
+describe("parseOperationSeed com intenção", () => {
+    const open: AnyIntentRule = { key: "ABRE", slice: z.unknown(), seed: z.object({}) };
+    const closed: AnyIntentRule = { key: "NAO_ABRE", slice: z.unknown() };
+    const read = (key: string) => {
+        const query = Object.fromEntries(new URL(operationHref({ nature: "PAY", intent: { key, slice: {} } }), "http://localhost").searchParams);
+        return parseOperationSeed(query, undefined, [open, closed]);
+    };
+
+    it("só chega a que aceita abrir por endereço", () => {
+        expect(read("ABRE")).toEqual({ nature: "PAY", intent: { key: "ABRE", slice: {} } });
+        expect(read("NAO_ABRE")).toEqual({ nature: "PAY" });
+        expect(read("OUTRA")).toEqual({ nature: "PAY" });
     });
 });

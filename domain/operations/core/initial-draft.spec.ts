@@ -1,4 +1,5 @@
-import { INTENT_RULES } from "./intents";
+import { z } from "zod";
+import { INTENT_RULES, type IntentRule } from "./intents";
 import { describe, expect, it } from "vitest";
 import { buildInitialDraft } from "./initial-draft";
 import type { OperationOptions } from "../models/operation-options.schema";
@@ -54,5 +55,20 @@ describe("buildInitialDraft com a base no seed", () => {
     it("deixa sem conta quando a base não aceita a do seed", () => {
         expect(open({ accountId: 20 }, "SETTLEMENT").base).toMatchObject({ accountId: undefined, accountKind: undefined });
         expect(open({ accountId: 10 }, "SETTLEMENT").base).toMatchObject({ accountId: 10, accountKind: "WALLET" });
+    });
+});
+
+describe("buildInitialDraft com a intenção no seed", () => {
+    const rule: IntentRule = { key: "QUALQUER", slice: z.object({}), acceptsAccount: (kind) => kind === "WALLET" };
+    const open = (seed: object) => buildInitialDraft({ intent: { key: "QUALQUER", slice: {} }, ...seed }, options, "2026-12-22", [...INTENT_RULES, rule]);
+
+    it("nasce ligada, e a conta que ela não aceita não entra", () => {
+        expect(open({ accountId: 10 })).toMatchObject({ intents: { QUALQUER: {} }, base: { accountId: 10 } });
+        expect(open({ accountId: 20 }).base?.accountId).toBeUndefined();
+    });
+
+    it("é ignorada na base que ela não complementa e quando não existe", () => {
+        expect(open({ kind: { key: "PAY_CYCLE", slice: { cycle: CYCLE } } }).intents).toEqual({});
+        expect(open({ intent: { key: "OUTRA", slice: {} } }).intents).toEqual({});
     });
 });

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { IntentRule } from "./intents";
 import { describe, expect, it } from "vitest";
-import { interpretFlow, reconcileIntents, type IntentFlow, type StepDecl } from "./flow";
+import { interpretFlow, reconcileIntents, toggleIntent, type IntentFlow, type StepDecl } from "./flow";
 import { INTENT_RULES } from "./intents";
 import type { DraftShape } from "./intents/intent.types";
 
@@ -119,5 +119,37 @@ describe("fluxo com partes substituídas", () => {
         const flow = interpretFlow(cardDraft(), steps, [invoiceFlow], rules);
         expect(flow.steps.map((s) => s.id)).toContain("classification");
         expect(flow.replaced.size).toBe(0);
+    });
+});
+
+/** Intenção fictícia que grava no lugar do lançamento e, na tela, toma o lugar de quem está ligada. */
+const taking: IntentRule = { key: "TAKES_OVER", slice: z.object({}), replaces: ["entry"] };
+const takingFlow: IntentFlow = { key: "TAKES_OVER", addSteps: [], offerAt: ["account"], takesOver: true };
+
+describe("opção que desliga a outra", () => {
+    const rules = [...INTENT_RULES, taking];
+    const withInvoice = cardDraft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } });
+    const offersOf = (draft: DraftShape, flow = takingFlow) => interpretFlow(draft, BASE, [invoiceFlow, flow], rules).offers.account;
+
+    it("aparece mesmo com a que conflita ligada; sem `takesOver`, não", () => {
+        expect(offersOf(withInvoice)).toEqual(["CHOOSE_CARD_INVOICE", "TAKES_OVER"]);
+        expect(offersOf(withInvoice, { ...takingFlow, takesOver: false })).toEqual(["CHOOSE_CARD_INVOICE"]);
+    });
+
+    it("ligada, a outra deixa de aparecer", () => {
+        expect(offersOf(cardDraft({ intents: { TAKES_OVER: {} } }))).toEqual(["TAKES_OVER"]);
+    });
+
+    it("não aparece na base que não complementa", () => {
+        expect(offersOf(cardDraft({ kind: { key: "PAY_CYCLE", slice: {} } }))).toBeUndefined();
+    });
+
+    it("ligar desliga a que conflita; desligar mexe só nela", () => {
+        expect(toggleIntent(withInvoice, "TAKES_OVER", rules)).toEqual({ CHOOSE_CARD_INVOICE: null, TAKES_OVER: {} });
+        expect(toggleIntent(cardDraft({ intents: { TAKES_OVER: {} } }), "TAKES_OVER", rules)).toEqual({ TAKES_OVER: null });
+    });
+
+    it("ligar uma opção comum usa a fatia inicial dela", () => {
+        expect(toggleIntent(cardDraft(), "CHOOSE_CARD_INVOICE", rules)).toEqual({ CHOOSE_CARD_INVOICE: { from: "", to: "", dueDate: "", label: "" } });
     });
 });

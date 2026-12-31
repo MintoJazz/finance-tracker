@@ -24,9 +24,9 @@ const descriptionField = {
     ),
 };
 
-const dateField = (label: string, futureRefusal: string | null) => ({
+const dateField = (futureRefusal: string | null) => ({
     name: "base.dueDate" as never,
-    label,
+    label: "Data",
     children: (_ctx: void, field: { value: unknown; onChange: (v: string) => void }) => (
         <DatePicker maxDate={futureRefusal === null ? undefined : new Date()} value={fromDateString(field.value as string | undefined)} onChange={(date) => field.onChange(toDateString(date) ?? "")} className="h-9 text-sm" />
     ),
@@ -34,7 +34,7 @@ const dateField = (label: string, futureRefusal: string | null) => ({
 
 /** Os campos e o schema da tela que pede a descrição e a data juntas. */
 export const detailsForm = (withDescription: boolean, futureRefusal: string | null) => ({
-    fields: withDescription ? [descriptionField, dateField("Data da operação", futureRefusal)] : [dateField("Data da operação", futureRefusal)],
+    fields: withDescription ? [descriptionField, dateField(futureRefusal)] : [dateField(futureRefusal)],
     schema: (withDescription ? detailsSchema : dateSchema).refine(isDateAllowed(futureRefusal), dateIssue(futureRefusal)),
 });
 
@@ -44,10 +44,10 @@ type DetailsSchema = typeof descriptionSchema | typeof dateSchema;
 export function detailsSteps(withDescription: boolean, futureRefusal: string | null) {
     const date = defineStep<DetailsSchema, PartialOperationDraft>({
         id: "details.date",
-        title: "Data da Operação",
+        title: "Data",
         description: "Quando ocorre esta movimentação?",
         schema: dateSchema.refine(isDateAllowed(futureRefusal), dateIssue(futureRefusal)),
-        fields: [dateField("Data", futureRefusal)] as never,
+        fields: [dateField(futureRefusal)] as never,
     });
     if (!withDescription) return [date];
 

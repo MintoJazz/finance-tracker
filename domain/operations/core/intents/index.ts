@@ -1,9 +1,10 @@
 import type { z } from "zod";
 import { chooseCardInvoiceRule } from "./choose-card-invoice";
+import { createOneTimeRule } from "./create-one-time";
 import type { IntentRule } from "./intent.types";
 
 /** O registro das intenções: uma intenção nova é uma linha aqui. Os tipos nascem daqui. */
-export const INTENT_RULES = [chooseCardInvoiceRule] as const;
+export const INTENT_RULES = [chooseCardInvoiceRule, createOneTimeRule] as const;
 
 export type IntentKey = (typeof INTENT_RULES)[number]["key"];
 
@@ -16,4 +17,5 @@ export type IntentSlices = {
 export type AnyIntentRule = IntentRule<string, unknown>;
 
 export type { ChooseCardInvoiceSlice } from "./choose-card-invoice";
+export type { CreateOneTimeSlice } from "./create-one-time";
 export type { BasePart, DraftShape, Issue, IntentRule, PlanContext } from "./intent.types";

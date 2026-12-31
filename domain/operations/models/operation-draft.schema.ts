@@ -22,6 +22,12 @@ export const BaseSliceSchema = z.object({
 });
 export type BaseSlice = z.infer<typeof BaseSliceSchema>;
 
+/** A conta quando dá para seguir sem escolher: a ausente e a desmarcada (`null`) são a mesma coisa. */
+export const OptionalAccountSchema = z.object({
+    accountId: BaseSliceSchema.shape.accountId.nullish().transform((id) => id ?? undefined),
+    accountKind: BaseSliceSchema.shape.accountKind.nullish().transform((kind) => kind ?? undefined),
+});
+
 /**
  * O rascunho de uma operação. A classificação (categoria e subcategoria, existentes ou novas) fica
  * na raiz, com os quatro campos do bloco de `categories`, que os lê e escreve sem prefixo.
@@ -34,11 +40,14 @@ export type OperationDraft = {
     intents: IntentSlices;
 } & CategoryClassificationValues;
 
+/** A fatia base em preenchimento; a conta desmarcada vale `null`. */
+export type PartialBaseSlice = Partial<Omit<BaseSlice, "accountId" | "accountKind">> & { accountId?: number | null; accountKind?: AccountKind | null };
+
 /** O rascunho enquanto o usuário preenche: tudo opcional, e uma intenção desligada vale `null`. */
 export type PartialOperationDraft = {
     kind?: OperationKind;
     nature?: OperationNature;
-    base?: Partial<BaseSlice>;
+    base?: PartialBaseSlice;
     intents?: { [K in keyof IntentSlices]?: IntentSlices[K] | null };
 } & CategoryClassificationValues;
 

@@ -25,6 +25,7 @@ function setup(access: { canManageBalances: boolean } | null = { canManageBalanc
         RESOLVE_CLASSIFICATION: vi.fn(async () => ({ id: 77 })),
         CREATE_DIRECT_ENTRY: vi.fn(async () => ({ id: 500 })),
         PAY_CYCLE: vi.fn(async () => ({ id: 900 })),
+        CREATE_ONE_TIME_AGREEMENT: vi.fn(async () => ({ id: 900 })),
         ...handlers,
     };
     const findSpaceAccess = vi.fn(async () => access);

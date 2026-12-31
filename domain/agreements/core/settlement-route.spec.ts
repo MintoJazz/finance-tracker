@@ -11,10 +11,10 @@ const link = (
 const route = (links: SettlementLink[]) => resolveSettlementRoute(10, OWN, links);
 
 describe("resolveSettlementRoute", () => {
-    it("sem vínculo, ou com carteira do mesmo espaço, é a carteira", () => {
-        expect(route([])).toEqual({ kind: "WALLET" });
-        expect(route([link(10, { balanceId: 20, contextId: OWN, type: "WALLET" })])).toEqual({ kind: "WALLET" });
-        expect(route([link(99, { balanceId: 20, contextId: OWN, type: "CREDIT" })])).toEqual({ kind: "WALLET" });
+    it("sem vínculo, ou com carteira do mesmo espaço, é a carteira, com a sugerida quando há", () => {
+        expect(route([])).toEqual({ kind: "WALLET", walletId: null });
+        expect(route([link(10, { balanceId: 20, contextId: OWN, type: "WALLET" })])).toEqual({ kind: "WALLET", walletId: 20 });
+        expect(route([link(99, { balanceId: 20, contextId: OWN, type: "CREDIT" })])).toEqual({ kind: "WALLET", walletId: null });
     });
 
     it("cartão do mesmo espaço encerra o caminho", () => {
@@ -36,7 +36,7 @@ describe("resolveSettlementRoute", () => {
 
     it("vínculo que chega do mesmo espaço não muda por onde a conta baixa", () => {
         const incoming = link(10, { balanceId: 20, contextId: OWN, type: "PAYABLE" }, { direction: "IN" });
-        expect(route([incoming])).toEqual({ kind: "WALLET" });
+        expect(route([incoming])).toEqual({ kind: "WALLET", walletId: null });
     });
 
     it("repasse: segue a conta do mesmo espaço até o fim, sem entrar em laço", () => {
@@ -46,6 +46,6 @@ describe("resolveSettlementRoute", () => {
             contextId: 3,
             mode: "MANUAL",
         });
-        expect(route([first, link(11, { balanceId: 10, contextId: OWN, type: "PAYABLE" })])).toEqual({ kind: "WALLET" });
+        expect(route([first, link(11, { balanceId: 10, contextId: OWN, type: "PAYABLE" })])).toEqual({ kind: "WALLET", walletId: null });
     });
 });
