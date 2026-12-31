@@ -119,12 +119,14 @@ export function CategoryAppearanceFields({
     );
 
     return (
-        <div className="grid grid-cols-1 gap-5 py-1 sm:grid-cols-[200px_1fr]">
-            <div className="flex flex-col justify-between gap-3.5">
-                {preview}
-                {nameField}
+        <div className="@container">
+            <div className="grid grid-cols-1 gap-5 py-1 @md:grid-cols-[200px_1fr]">
+                <div className="flex flex-col justify-between gap-3.5">
+                    {preview}
+                    {nameField}
+                </div>
+                <div className="flex min-w-0 flex-col justify-between gap-4">{pickers}</div>
             </div>
-            <div className="flex min-w-0 flex-col justify-between gap-4">{pickers}</div>
         </div>
     );
 }

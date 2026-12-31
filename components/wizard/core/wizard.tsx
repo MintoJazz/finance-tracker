@@ -100,6 +100,7 @@ export function Wizard<TData = any>({
   onClose,
   onBack,
   onChange,
+  onDirtyChange,
   pruneInactive = true,
   className,
   children,
@@ -114,6 +115,15 @@ export function Wizard<TData = any>({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [completedStepIds, setCompletedStepIds] = useState<Set<string>>(new Set())
   const draftRef = useRef<(() => any) | null>(null)
+  const [isStepDirty, setStepDirty] = useState(false)
+  // Ao trocar de passo, o que foi alterado já está em `data`, e o formulário novo começa sem alterações.
+  const [hasChanges, setHasChanges] = useState(false)
+  const keepChanges = useCallback(() => {
+    if (isStepDirty) setHasChanges(true)
+  }, [isStepDirty])
+  const isDirty = isStepDirty || hasChanges
+
+  useEffect(() => onDirtyChange?.(isDirty), [isDirty, onDirtyChange])
 
   const isControlled = controlledStepId !== undefined
   const currentStepId = isControlled ? controlledStepId : internalStepId
@@ -161,6 +171,7 @@ export function Wizard<TData = any>({
 
   const setStep = useCallback(
     (newStepId: string, currentData: Partial<TData>) => {
+      keepChanges()
       if (isControlled) {
         onStepChange?.(newStepId)
       } else {
@@ -168,11 +179,12 @@ export function Wizard<TData = any>({
       }
       onChange?.({ data: currentData, stepId: newStepId })
     },
-    [isControlled, onStepChange, onChange]
+    [isControlled, onStepChange, onChange, keepChanges]
   )
 
   const update = useCallback(
     (patch: Partial<TData>) => {
+      setHasChanges(true)
       setData((prev) => {
         const nextData = deepMergeWizardData(prev, patch)
         onChange?.({ data: nextData, stepId: currentStepId })
@@ -241,6 +253,7 @@ export function Wizard<TData = any>({
   const next = useCallback(
     async (patch?: Partial<TData>) => {
       const mergedData = patch ? deepMergeWizardData(data, patch) : data
+      keepChanges()
       setData(mergedData)
 
       // Recalcula passos ativos com os dados atualizados
@@ -297,6 +310,7 @@ export function Wizard<TData = any>({
       pruneOrphanedData,
       onComplete,
       setStep,
+      keepChanges,
     ]
   )
 
@@ -319,6 +333,7 @@ export function Wizard<TData = any>({
       isSubmitting,
       completedStepIds: Array.from(completedStepIds),
       draftRef,
+      setStepDirty,
       onClose,
       onBack,
       next,

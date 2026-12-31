@@ -5,6 +5,7 @@ export {
   WizardDrawerLayout,
   type WizardDrawerLayoutProps,
 } from "./wizard-drawer"
+export { WizardSideDrawer, type WizardSideDrawerProps } from "./wizard-side-drawer"
 export {
   WizardDialog,
   type WizardDialogProps,

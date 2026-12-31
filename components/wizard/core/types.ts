@@ -80,6 +80,8 @@ export interface WizardContextValue<TData> {
   completedStepIds: string[]
   /** Referência para captura síncrona do rascunho de formulário ativo */
   draftRef: MutableRefObject<(() => any) | null>
+  /** O formulário do passo atual avisa se tem algo alterado */
+  setStepDirty: (isDirty: boolean) => void
   /** Callback opcional de fechamento (ex: fechar modal/sheet no primeiro passo) */
   onClose?: () => void
   /** Callback opcional customizado para voltar */
@@ -113,6 +115,8 @@ export interface WizardProps<TData> {
   onBack?: () => void
   /** Callback executado a cada alteração de dados ou de passo (útil para persistência) */
   onChange?: (state: { data: Partial<TData>; stepId: string }) => void
+  /** Avisa quando passa a haver (ou deixa de haver) algo preenchido e não salvo */
+  onDirtyChange?: (isDirty: boolean) => void
   /** Se `true` (padrão), remove os dados de passos que foram desativados antes de concluir */
   pruneInactive?: boolean
   className?: string

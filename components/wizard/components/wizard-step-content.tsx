@@ -17,7 +17,7 @@ function FieldsStepForm<TData = any>({
   step: FieldsStep<TData, any, any>
   className?: string
 }) {
-  const { data, next, draftRef, instanceId } = useWizard<TData>()
+  const { data, next, draftRef, setStepDirty, instanceId } = useWizard<TData>()
   const formId = wizardFormId(step.id, instanceId)
 
   const form = useForm({
@@ -36,6 +36,12 @@ function FieldsStepForm<TData = any>({
       draftRef.current = null
     }
   }, [form, draftRef])
+
+  const { isDirty } = form.formState
+  useEffect(() => {
+    setStepDirty(isDirty)
+    return () => setStepDirty(false)
+  }, [isDirty, setStepDirty])
 
   const handleSubmit = (values: any) => {
     next(values)

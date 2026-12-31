@@ -11,7 +11,16 @@ interface UseUrlFiltersOptions<TFilters> {
   schema: z.ZodType<TFilters>
   /** Declaração da tela; constante fora do componente. */
   filters: readonly Filter<TFilters>[]
+  /** Tela dona dos filtros, quando o endereço atual pode ser o de um drawer dela. */
+  basePath?: string
+  /** Roda antes de gravar (ex.: perguntar se descarta um formulário aberto). */
+  guard?: (proceed: () => void) => void
+  /** Parâmetros que saem a cada mudança (ex.: a página). Constante fora do componente. */
+  resetParams?: readonly string[]
 }
+
+const NO_PARAMS: readonly string[] = []
+const runNow = (proceed: () => void) => proceed()
 
 export interface UseUrlFiltersReturn<TFilters> extends FiltersControl {
   values: Partial<TFilters>
@@ -25,9 +34,13 @@ export interface UseUrlFiltersReturn<TFilters> extends FiltersControl {
 export function useUrlFilters<TFilters extends { q?: string }>({
   schema,
   filters,
+  basePath,
+  guard = runNow,
+  resetParams = NO_PARAMS,
 }: UseUrlFiltersOptions<TFilters>): UseUrlFiltersReturn<TFilters> {
   const router = useRouter()
   const pathname = usePathname()
+  const path = basePath ?? pathname
   const searchParams = useSearchParams()
   const [isPending, startTransition] = useTransition()
 
@@ -44,16 +57,17 @@ export function useUrlFilters<TFilters extends { q?: string }>({
 
   const apply = useCallback(
     (changes: Record<string, unknown>) => {
-      const next = patchQuery(query, changes)
-      if (next === query) return
-      startTransition(() => {
-        setQuery(next)
-        router.replace(next ? `${pathname}?${next}` : pathname, {
-          scroll: false,
+      const changed = patchQuery(query, changes)
+      if (changed === query) return
+      const next = patchQuery(changed, Object.fromEntries(resetParams.map((name) => [name, undefined])))
+      guard(() =>
+        startTransition(() => {
+          setQuery(next)
+          router.replace(next ? `${path}?${next}` : path, { scroll: false })
         })
-      })
+      )
     },
-    [pathname, query, router, setQuery]
+    [path, query, guard, resetParams, router, setQuery]
   )
 
   const onSearchChange = useCallback(
