@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useUnsavedGuard } from "@/components/side-drawer";
 import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import { WalletProfileSearchParamsSchema } from "@/features/wallet-profile/schemas/wallet-profile-search-params.schema";
 
@@ -11,9 +12,9 @@ const FILTER_KEYS = ["q", "from", "to", "direction", "types", "includeReversed"]
  * Filtros e paginação do extrato na URL. Cada mudança faz a Server Page ler de novo;
  * `isPending` cobre a espera.
  */
-export function useStatementFilters() {
+export function useStatementFilters({ basePath }: { basePath: string }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const guard = useUnsavedGuard();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
@@ -38,11 +39,14 @@ export function useStatementFilters() {
       const params = new URLSearchParams(searchParams.toString());
       change(params);
       const query = params.toString();
-      startTransition(() => {
-        router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-      });
+      // Grava na página, não no endereço do drawer aberto sobre ela.
+      guard(() =>
+        startTransition(() => {
+          router.replace(query ? `${basePath}?${query}` : basePath, { scroll: false });
+        }),
+      );
     },
-    [pathname, router, searchParams],
+    [basePath, guard, router, searchParams],
   );
 
   const applyFilters = useCallback(

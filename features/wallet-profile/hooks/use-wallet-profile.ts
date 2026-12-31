@@ -32,7 +32,7 @@ export function useWalletProfile(profile: WalletDetails) {
   useBreadcrumbLabel("walletProfile", profile.name);
 
   const { filters, activeFilterCount, applyFilters, clearFilters, paginationContext, isPending } =
-    useStatementFilters();
+    useStatementFilters({ basePath: walletHref(profile.id) });
 
   const { context: archiveContext, open: onArchive } = useConfirmAction<WalletDetails>({
     action: archive,
