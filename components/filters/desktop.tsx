@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { FilterBadge } from "@/components/filter-badges-carousel"
 import { SearchInput } from "@/components/search-input"
 import { Button } from "@/components/ui/button"
@@ -27,7 +27,7 @@ function FilterPopover({ filter }: { filter: ResolvedFilter }) {
       <PopoverContent
         align="start"
         aria-label={filter.label}
-        className={cn(filter.options && "w-auto min-w-52 p-1")}
+        className={cn("w-auto", filter.options && "min-w-52 p-1")}
       >
         <FilterContent filter={filter} close={() => setOpen(false)} variant="menu" />
       </PopoverContent>
@@ -35,7 +35,13 @@ function FilterPopover({ filter }: { filter: ResolvedFilter }) {
   )
 }
 
-/** Busca com uma etiqueta por filtro, cada uma com o seu popover. */
+type FilterBarDesktopProps = Omit<FilterBarProps, "search" | "onSearchChange"> &
+  Partial<Pick<FilterBarProps, "search" | "onSearchChange">> & {
+    /** Etiquetas de ligar e desligar, depois dos filtros. */
+    children?: ReactNode
+  }
+
+/** Busca, quando há, com uma etiqueta por filtro, cada uma com o seu popover. */
 export function FilterBarDesktop({
   search,
   onSearchChange,
@@ -44,18 +50,22 @@ export function FilterBarDesktop({
   hasAny,
   clear,
   className,
-}: FilterBarProps) {
+  children,
+}: FilterBarDesktopProps) {
   return (
     <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
-      <SearchInput
-        value={search}
-        onChange={onSearchChange}
-        placeholder={searchPlaceholder}
-        className="w-auto min-w-50 flex-1"
-      />
+      {onSearchChange && (
+        <SearchInput
+          value={search}
+          onChange={onSearchChange}
+          placeholder={searchPlaceholder}
+          className="w-auto min-w-40 flex-1"
+        />
+      )}
       {filters.map((filter) => (
         <FilterPopover key={filter.name} filter={filter} />
       ))}
+      {children}
       {hasAny && (
         <Button
           type="button"

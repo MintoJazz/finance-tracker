@@ -13,6 +13,7 @@ export const STATEMENT_COLUMNS: ColumnDef<MovementListItem, unknown>[] = [
     {
         id: "date",
         header: "Data",
+        meta: { width: "6.5rem" },
         accessorKey: "date",
         cell: ({ row }) => (
             <span className="text-xs text-muted-foreground whitespace-nowrap">
@@ -23,9 +24,10 @@ export const STATEMENT_COLUMNS: ColumnDef<MovementListItem, unknown>[] = [
     {
         id: "description",
         header: "Descrição",
+        meta: { width: "auto" },
         accessorKey: "title",
         cell: ({ row }) => (
-            <div className="flex items-center gap-3 max-w-xs sm:max-w-sm xl:max-w-md min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
                 <StatementItemAvatar item={row.original} size="md" className="shrink-0" />
                 <StatementItemTitle item={row.original} />
             </div>
@@ -35,6 +37,7 @@ export const STATEMENT_COLUMNS: ColumnDef<MovementListItem, unknown>[] = [
         id: "value",
         accessorKey: "amount",
         header: () => <div className="text-right">Valor</div>,
+        meta: { width: "9.5rem" },
         cell: ({ row }) => (
             <div className="flex flex-col items-end">
                 <StatementItemAmount item={row.original} />

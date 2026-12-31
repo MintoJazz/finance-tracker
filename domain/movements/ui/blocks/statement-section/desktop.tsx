@@ -1,62 +1,66 @@
 "use client";
 
+import { Undo2 } from "lucide-react";
 import { ErrorView } from "@/components/error-view";
-import { SearchInput } from "@/components/search-input";
-import type { DataTableRowAction } from "@/components/data-table";
-import type { MovementListItem } from "@/domain/movements/models/movement-list-item.schema";
-import { cn } from "@/lib/utils";
-import { ReversedToggle } from "../../components/reversed-toggle";
-import {
-  StatementTable,
-  type StatementTablePaginationContext,
-} from "../../components/statement-table";
+import { FilterBarDesktop, TogglePill } from "@/components/filters";
+import { useRowDrawer } from "@/components/side-drawer";
+import type { MovementListItem, MovementTypeOption } from "@/domain/movements/models/movement-list-item.schema";
 import type { Page } from "@/types/pagination.types";
+import { resolveStatementFilters } from "../../components/statement-filters";
+import { StatementTable, type StatementTablePaginationContext } from "../../components/statement-table";
+import { StatementItemSideDrawer } from "../statement-item-drawer/desktop";
 import type { StatementSectionProps } from "./types";
 
-interface Props<TContext> extends StatementSectionProps {
+interface Props extends StatementSectionProps {
   data: Page<MovementListItem> | null;
   paginationContext: StatementTablePaginationContext;
-  actions?: DataTableRowAction<MovementListItem, TContext>[];
-  actionContext?: TContext;
-  header?: React.ReactNode;
+  typeOptions: readonly MovementTypeOption[];
+  /** Sem período quando quem usa já o fixa (ex.: o ciclo de uma fatura). */
+  withDateRange?: boolean;
+  /** Endereço da página do extrato, sobre a qual o lançamento abre ao lado. */
+  basePath: string;
   loadingMessage?: string;
-  className?: string;
 }
 
-/** Coluna de lançamentos no desktop: busca, estornadas e tabela. */
-export function StatementSectionDesktop<TContext = unknown>({
+const getKey = (item: MovementListItem) => item.id;
+
+/** Lançamentos no desktop: busca com etiquetas, tabela e o lançamento aberto no drawer ao lado. */
+export function StatementSectionDesktop({
   data,
   paginationContext,
-  actions,
-  actionContext,
-  header,
+  typeOptions,
+  withDateRange,
+  basePath,
   loadingMessage,
-  className,
   filters,
   activeFilterCount,
   onApplyFilters,
   onClearFilters,
   isLoading,
   error,
-}: Props<TContext>) {
+}: Props) {
+  const drawer = useRowDrawer({ items: data?.data ?? [], getKey, basePath });
+
   return (
-    <main className={cn("min-w-0 w-full flex flex-col gap-3.5", className)}>
-      {header}
-      <div className="flex items-center gap-2.5 w-full mb-1">
-        <SearchInput
-          value={filters.q}
-          onChange={(q) => onApplyFilters({ q })}
-          placeholder="Ex: Salário, Mercado..."
-          className="flex-1"
-        />
-        <ReversedToggle
+    <>
+      <FilterBarDesktop
+        search={filters.q}
+        onSearchChange={(q) => onApplyFilters({ q })}
+        searchPlaceholder="Ex: Salário, Mercado..."
+        filters={resolveStatementFilters({ values: filters, typeOptions, withDateRange, onApply: onApplyFilters })}
+        activeCount={activeFilterCount}
+        hasAny={activeFilterCount > 0}
+        clear={onClearFilters}
+      >
+        <TogglePill
+          icon={Undo2}
           pressed={Boolean(filters.includeReversed)}
-          onPressedChange={(pressed) => onApplyFilters({ includeReversed: pressed })}
-          className="text-xs gap-1.5 shrink-0"
+          onPressedChange={(includeReversed) => onApplyFilters({ includeReversed })}
         >
-          Incluir estornadas
-        </ReversedToggle>
-      </div>
+          Estornadas
+        </TogglePill>
+      </FilterBarDesktop>
+
       {error ? (
         <ErrorView title="Erro ao carregar movimentações" error={error} />
       ) : (
@@ -66,11 +70,15 @@ export function StatementSectionDesktop<TContext = unknown>({
           hasFilters={activeFilterCount > 0}
           onClearFilters={onClearFilters}
           paginationContext={paginationContext}
-          rowActions={actions}
-          actionContext={actionContext}
+          isRowActive={drawer.isRowOpen}
+          onSelectItem={drawer.onOpen}
           loadingMessage={loadingMessage}
         />
       )}
-    </main>
+
+      {drawer.item && (
+        <StatementItemSideDrawer key={drawer.key} item={drawer.item} isOpen={drawer.isOpen} onClose={drawer.onClose} />
+      )}
+    </>
   );
 }

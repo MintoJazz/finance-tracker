@@ -34,6 +34,8 @@ export function useInstallmentProfile({ installment, cycles, cyclesError }: Inst
         data: cycles,
         error: cyclesError,
         isLoading,
+        /** Endereço da página, sobre a qual os drawers abrem. */
+        basePath: href,
         // O horizonte fica na URL e a página traz as parcelas dele (DIR-FE-007).
         onNavigateOffset: (offset: number) =>
             guard(() => startTransition(() => router.replace(`${href}?offset=${offset}`, { scroll: false }))),

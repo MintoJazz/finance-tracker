@@ -29,10 +29,11 @@ const MOVEMENT_ACTION_CONTEXT: StatementItemActionContext = {
  */
 export function useWalletProfile(profile: WalletDetails) {
   const modalHref = useModalHref();
+  const basePath = walletHref(profile.id);
   useBreadcrumbLabel("walletProfile", profile.name);
 
   const { filters, activeFilterCount, applyFilters, clearFilters, paginationContext, isPending } =
-    useStatementFilters({ basePath: walletHref(profile.id) });
+    useStatementFilters({ basePath });
 
   const { context: archiveContext, open: onArchive } = useConfirmAction<WalletDetails>({
     action: archive,
@@ -58,6 +59,7 @@ export function useWalletProfile(profile: WalletDetails) {
     activeFilterCount,
     applyFilters,
     clearFilters,
+    basePath,
     actionContext: MOVEMENT_ACTION_CONTEXT,
   };
 

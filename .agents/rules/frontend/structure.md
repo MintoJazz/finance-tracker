@@ -117,9 +117,10 @@ features/wallet-profile/
 │   ├── desktop/{hook.ts, index.tsx}         hook = base + paginação
 │   └── mobile/{hook.ts, index.tsx}          hook = base + rolagem infinita
 ├── blocks/                                  SEÇÕES com interação própria
-│   ├── profile-card/index.tsx               card do perfil (toggle de ocultar saldo)
+│   ├── profile-card/index.tsx               card do perfil no mobile (toggle de ocultar saldo)
+│   ├── profile-header/desktop.tsx           cabeçalho do conteúdo no desktop (`ProfileHeader`)
 │   └── statement/                           extrato
-│       ├── desktop.tsx                      tabela + filtros em barra
+│       ├── desktop.tsx                      filtros em etiquetas + tabela + drawer do item
 │       ├── mobile.tsx                       lista + gaveta do item + gaveta de filtros
 │       └── types.ts                         a fatia que o extrato recebe
 ├── components/                              PEÇAS só por props

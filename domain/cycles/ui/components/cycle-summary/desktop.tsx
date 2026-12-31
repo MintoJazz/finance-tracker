@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { cn } from "@/lib/utils";
+import { Card, CardContent } from "@/components/ui/card";
 import { formatMoney } from "@/lib/formatters";
 import { CycleSummaryProps } from "./types";
 
@@ -19,10 +19,9 @@ export function CycleSummaryDesktop({
         total > 0 ? Math.min(100, Math.max(0, (paid / total) * 100)) : 0;
 
     return (
-        <section
-            aria-label="Resumo do ciclo"
-            className={cn("w-full pt-5 pb-4 flex flex-col", className)}
-        >
+        <section aria-label="Resumo do ciclo" className={className}>
+            <Card>
+                <CardContent className="flex flex-col">
             {/* 1. Linha Principal: Total à esquerda e Metadados (Ciclo & Vencimento) à direita */}
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
                 {/* Esquerda: Rótulo e Valor Total */}
@@ -31,9 +30,9 @@ export function CycleSummaryDesktop({
                         {labels.total}
                     </span>
                     {isLoading ? (
-                        <div className="h-9 w-64 rounded bg-muted/60 animate-pulse mt-1" />
+                        <div className="h-7 w-40 rounded bg-muted/60 animate-pulse mt-1" />
                     ) : (
-                        <span className="text-3xl font-medium font-mono tabular-nums text-foreground [overflow-wrap:anywhere]">
+                        <span className="text-xl font-semibold font-mono tabular-nums text-foreground [overflow-wrap:anywhere]">
                             {formatMoney(total)}
                         </span>
                     )}
@@ -105,6 +104,8 @@ export function CycleSummaryDesktop({
                     )}
                 </div>
             </div>
+                </CardContent>
+            </Card>
         </section>
     );
 }

@@ -1,19 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { DrawerHeader, EntityDrawer } from "@/components/entity-drawer";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
-import type { Action } from "@/types/actions.types";
-import { AccountLinkDetails, AccountLinks } from "@/domain/movements/ui/references/account-links";
+import { EntityDrawer } from "@/components/entity-drawer";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
-import {
-    CYCLE_AGREEMENT_TYPE_LABELS,
-    resolveCycleAmountTone,
-    resolveCycleMainAmount,
-} from "../../themes/cycle-status";
-import { toAgreementLink } from "../../themes/cycle-agreement";
-import { CyclePaymentSummary } from "@/domain/cycles/ui/components/cycle-list/payment-summary";
-import { CycleAvatar, CycleStatusPill } from "@/domain/cycles/ui/components/cycle-list/item";
+import type { Action } from "@/types/actions.types";
+import { CycleItemDetails } from "./details";
 
 export interface CycleItemActionsDrawerProps<TContext = unknown> {
     item: CycleListItem | null;
@@ -25,15 +16,7 @@ export interface CycleItemActionsDrawerProps<TContext = unknown> {
     onOpenChange: (open: boolean) => void;
 }
 
-function Money({ value }: { value: number }) {
-    return <span className="font-mono tabular-nums">{formatMoney(value)}</span>;
-}
-
-/**
- * Gaveta do ciclo tocado na lista (mobile). O cabeçalho mostra o valor do ciclo ou, no pago em parte,
- * o que falta; o resumo complementa com o pago (DIR-DOM-036: pago e transferido nunca se somam). Sem pagamento
- * por ciclo (`paid` nulo), o em aberto também não aparece: a dívida está na conta ligada.
- */
+/** Gaveta do ciclo tocado na lista (mobile). */
 export function CycleItemActionsDrawer<TContext = unknown>({
     item,
     actions = [],
@@ -46,59 +29,9 @@ export function CycleItemActionsDrawer<TContext = unknown>({
         [item, context]
     );
 
-    const agreementLink = item && toAgreementLink(item);
-    const main = item && resolveCycleMainAmount(item);
-
     return (
         <EntityDrawer open={Boolean(item)} onOpenChange={onOpenChange} trigger={null}>
-            {item && main && (
-                <>
-                    <DrawerHeader>
-                        <DrawerHeader.Leading>
-                            <CycleAvatar item={item} size="xl" />
-                        </DrawerHeader.Leading>
-                        <DrawerHeader.Title>{item.title}</DrawerHeader.Title>
-                        <DrawerHeader.Value tone={resolveCycleAmountTone(item)}>
-                            {formatMoney(main.amount)}
-                        </DrawerHeader.Value>
-                        <DrawerHeader.Meta>
-                            <DrawerHeader.Context>
-                                {main.total !== null && "Em aberto · "}
-                                {item.dueDate ? `Venc. ${formatCivilDate(item.dueDate)}` : "Sem vencimento"}
-                            </DrawerHeader.Context>
-                            <DrawerHeader.Badge>
-                                <CycleStatusPill item={item} />
-                            </DrawerHeader.Badge>
-                        </DrawerHeader.Meta>
-                    </DrawerHeader>
-
-                    {item.paid !== null && <CyclePaymentSummary item={item} paid={item.paid} />}
-
-                    <EntityDrawer.Details>
-                        {item.agreement && (
-                            <EntityDrawer.Detail label="Acordo">
-                                {[CYCLE_AGREEMENT_TYPE_LABELS[item.agreement.type], item.subtitle]
-                                    .filter(Boolean)
-                                    .join(" • ")}
-                            </EntityDrawer.Detail>
-                        )}
-                        <EntityDrawer.Detail label={amountLabel}>
-                            <Money value={item.amount} />
-                        </EntityDrawer.Detail>
-                        <EntityDrawer.Detail label="Vigência">
-                            {formatCivilDate(item.from)} a {formatCivilDate(item.to)}
-                        </EntityDrawer.Detail>
-                        {item.transferred !== null && (
-                            <EntityDrawer.Detail label="Transferido">
-                                <Money value={item.transferred} />
-                            </EntityDrawer.Detail>
-                        )}
-                        <AccountLinkDetails links={item.links} />
-                    </EntityDrawer.Details>
-
-                    <AccountLinks links={agreementLink ? [agreementLink, ...item.links] : item.links} />
-                </>
-            )}
+            {item && <CycleItemDetails item={item} amountLabel={amountLabel} />}
             <EntityDrawer.Actions actions={actions} context={itemContext} />
             <EntityDrawer.DangerActions actions={actions} context={itemContext} />
         </EntityDrawer>

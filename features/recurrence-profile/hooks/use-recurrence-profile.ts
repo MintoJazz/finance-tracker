@@ -38,7 +38,8 @@ export function useRecurrenceProfile({ profile, cycles: data }: RecurrenceProfil
     const router = useRouter();
     const modalHref = useModalHref();
     useBreadcrumbLabel("recurrenceProfile", profile.name);
-    const cycleFilters = useRecurrenceCycleFilters({ basePath: recurrenceHref(profile.id) });
+    const basePath = recurrenceHref(profile.id);
+    const cycleFilters = useRecurrenceCycleFilters({ basePath });
 
     const { context: archiveContext, open: onArchive } = useConfirmAction<RecurrenceDetails>({
         action: archive,
@@ -56,6 +57,7 @@ export function useRecurrenceProfile({ profile, cycles: data }: RecurrenceProfil
     });
     const cycleCommandContext = useMemo<RecurrenceCycleCommandContext>(
         () => ({
+            recurrenceId: profile.id,
             isArchived: profile.isArchived,
             onUndoPayment: ({ title, from }: CycleListItem) =>
                 openUndoPayment({ name: title, ref: { type: "RECURRENCE", id: profile.id, from } }),
@@ -84,7 +86,7 @@ export function useRecurrenceProfile({ profile, cycles: data }: RecurrenceProfil
         [profile, modalHref, onSetActive, onArchive, onRestore],
     );
 
-    const cycles = { ...cycleFilters, data, commandContext: cycleCommandContext };
+    const cycles = { ...cycleFilters, data, basePath, commandContext: cycleCommandContext };
 
     return { profile, cycles, commandContext, archiveContext, restoreContext, undoPaymentContext };
 }

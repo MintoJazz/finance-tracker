@@ -21,6 +21,9 @@ export interface StatementTableProps<TContext = unknown> {
     paginationContext?: StatementTablePaginationContext;
     rowActions?: DataTableRowAction<MovementListItem, TContext>[];
     actionContext?: TContext;
+    /** Lançamento aberto ao lado da tabela, que fica destacado nela. */
+    isRowActive?: (item: MovementListItem) => boolean;
+    onSelectItem?: (item: MovementListItem) => void;
     loadingMessage?: string;
     hasFilters?: boolean;
     onClearFilters?: () => void;
@@ -33,6 +36,8 @@ export function StatementTable<TContext = unknown>({
     paginationContext,
     rowActions,
     actionContext,
+    isRowActive,
+    onSelectItem,
     loadingMessage = "Atualizando lançamentos...",
     hasFilters = false,
     onClearFilters,
@@ -94,7 +99,10 @@ export function StatementTable<TContext = unknown>({
                 columns={STATEMENT_COLUMNS}
                 rowActions={rowActions}
                 actionContext={actionContext}
+                isRowActive={isRowActive}
+                onRowClick={onSelectItem ? (row) => onSelectItem(row.original) : undefined}
                 showHeader={false}
+                tableClassName="table-fixed min-w-lg"
                 manualPagination={Boolean(paginationContext && isPaged)}
                 enablePagination={Boolean(paginationContext && isPaged)}
                 pageIndex={isPaged ? data.pageIndex : 0}

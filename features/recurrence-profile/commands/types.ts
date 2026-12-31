@@ -15,6 +15,7 @@ export interface RecurrenceProfileCommandContext {
 export type RecurrenceProfileCommand = Action<RecurrenceProfileCommandContext>;
 
 export interface RecurrenceCycleCommandContext {
+    recurrenceId: number;
     isArchived: boolean;
     onUndoPayment: (cycle: CycleListItem) => void;
 }

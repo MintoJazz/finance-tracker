@@ -2,7 +2,7 @@ import { RecurrenceProfileSkeleton } from "@/features/recurrence-profile/compone
 
 export default function Loading() {
     return (
-        <div className="mx-auto w-full max-w-sm p-4">
+        <div className="mx-auto w-full max-w-md p-4 md:max-w-[816px] md:px-6">
             <RecurrenceProfileSkeleton />
         </div>
     );

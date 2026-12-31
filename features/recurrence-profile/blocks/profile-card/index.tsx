@@ -1,18 +1,16 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import type { RecurrenceDetails } from "@/domain/recurrences/models/recurrence.schema";
 import { RecurrenceProfileCard } from "@/features/recurrence-profile/components/recurrence-profile-card";
 
 interface Props {
     profile: RecurrenceDetails;
     className?: string;
-    /** Seção abaixo do valor (no desktop, os filtros dos ciclos). */
-    children?: ReactNode;
 }
 
 /** Card do perfil com a opção de ocultar o valor. */
-export function RecurrenceProfileCardBlock({ profile, className, children }: Props) {
+export function RecurrenceProfileCardBlock({ profile, className }: Props) {
     const [isVisible, setIsVisible] = useState(true);
 
     return (
@@ -23,7 +21,6 @@ export function RecurrenceProfileCardBlock({ profile, className, children }: Pro
                 onToggleVisibility={() => setIsVisible((v) => !v)}
                 className={className}
             />
-            {children}
         </div>
     );
 }

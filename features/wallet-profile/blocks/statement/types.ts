@@ -16,6 +16,8 @@ export interface StatementBaseSlice {
   activeFilterCount: number;
   applyFilters: (updates: Partial<MovementEntryFilters>) => void;
   clearFilters: () => void;
+  /** Endereço da página, sobre a qual os drawers abrem. */
+  basePath: string;
   actionContext: StatementItemActionContext;
 }
 

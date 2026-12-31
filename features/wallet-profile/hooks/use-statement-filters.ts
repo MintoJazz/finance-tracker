@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useTransition } from "react";
+import { useCallback, useMemo, useOptimistic, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUnsavedGuard } from "@/components/side-drawer";
 import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
@@ -15,8 +15,12 @@ const FILTER_KEYS = ["q", "from", "to", "direction", "types", "includeReversed"]
 export function useStatementFilters({ basePath }: { basePath: string }) {
   const router = useRouter();
   const guard = useUnsavedGuard();
-  const searchParams = useSearchParams();
+  const urlParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
+  // A URL só muda quando o servidor responde. Até lá vale a última escolha, para a etiqueta reagir na hora
+  // e uma segunda escolha não apagar a primeira.
+  const [query, setQuery] = useOptimistic(urlParams.toString());
+  const searchParams = useMemo(() => new URLSearchParams(query), [query]);
 
   const filters = useMemo<Partial<MovementEntryFilters>>(() => {
     const parsed = WalletProfileSearchParamsSchema.safeParse(Object.fromEntries(searchParams));
@@ -38,15 +42,16 @@ export function useStatementFilters({ basePath }: { basePath: string }) {
     (change: (params: URLSearchParams) => void) => {
       const params = new URLSearchParams(searchParams.toString());
       change(params);
-      const query = params.toString();
+      const next = params.toString();
       // Grava na página, não no endereço do drawer aberto sobre ela.
       guard(() =>
         startTransition(() => {
-          router.replace(query ? `${basePath}?${query}` : basePath, { scroll: false });
+          setQuery(next);
+          router.replace(next ? `${basePath}?${next}` : basePath, { scroll: false });
         }),
       );
     },
-    [basePath, guard, router, searchParams],
+    [basePath, guard, router, searchParams, setQuery],
   );
 
   const applyFilters = useCallback(

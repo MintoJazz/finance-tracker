@@ -18,11 +18,9 @@ import { cn } from "@/lib/utils";
 interface Props {
   profile: CardDetails;
   className?: string;
-  /** Seções abaixo do limite (no desktop, os filtros da fatura). */
-  children?: React.ReactNode;
 }
 
-export function CardProfileCard({ profile, className, children }: Props) {
+export function CardProfileCard({ profile, className }: Props) {
   const [isVisible, setIsVisible] = useState(true);
   const hashStyle = getHashColorStyle(profile.name);
 
@@ -98,7 +96,6 @@ export function CardProfileCard({ profile, className, children }: Props) {
                     />
                 </div>
       </ProfileCardContent>
-      {children}
     </ProfileCard>
   );
 }

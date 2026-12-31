@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useTransition } from "react";
+import { useCallback, useMemo, useOptimistic, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUnsavedGuard } from "@/components/side-drawer";
 import { Calendar, CircleDashed, EyeOff } from "lucide-react";
@@ -44,16 +44,25 @@ export interface UseRecurrenceCycleFiltersReturn {
 export function useRecurrenceCycleFilters({ basePath }: { basePath: string }): UseRecurrenceCycleFiltersReturn {
     const router = useRouter();
     const guard = useUnsavedGuard();
-    const searchParams = useSearchParams();
+    const urlParams = useSearchParams();
 
     const [isPending, startTransition] = useTransition();
+    // A URL só muda quando o servidor responde. Até lá vale a última escolha, para a etiqueta reagir na hora
+    // e uma segunda escolha não apagar a primeira.
+    const [query, setQuery] = useOptimistic(urlParams.toString());
+    const searchParams = useMemo(() => new URLSearchParams(query), [query]);
     const navigate = useCallback(
         (params: URLSearchParams) => {
             const qs = params.toString();
             // Grava na página, não no endereço do drawer aberto sobre ela.
-            guard(() => startTransition(() => router.replace(qs ? `${basePath}?${qs}` : basePath, { scroll: false })));
+            guard(() =>
+                startTransition(() => {
+                    setQuery(qs);
+                    router.replace(qs ? `${basePath}?${qs}` : basePath, { scroll: false });
+                })
+            );
         },
-        [basePath, guard, router]
+        [basePath, guard, router, setQuery]
     );
 
     // A URL dirige o servidor; aqui só se lê o que ela diz, com a mesma validação da page.

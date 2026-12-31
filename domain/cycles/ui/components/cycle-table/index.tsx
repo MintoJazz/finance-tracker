@@ -73,7 +73,7 @@ export function CycleTable<TContext = unknown>({
                         : undefined
                 }
                 showHeader={false}
-                tableClassName="table-fixed min-w-xl"
+                tableClassName="table-fixed min-w-[540px]"
                 enablePagination={false}
                 isRowActive={isRowActive}
                 onRowClick={onSelectItem ? (row) => onSelectItem(row.original) : undefined}

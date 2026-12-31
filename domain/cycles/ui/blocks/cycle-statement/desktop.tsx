@@ -35,7 +35,7 @@ export function CycleStatementBlockDesktop({
     }, [cycleDetail]);
 
     return (
-        <div className="w-full flex flex-col gap-2 min-w-0">
+        <>
             {/* 1. Navegador de Ciclo */}
             <CycleNavigatorDesktop
                 title={cycleDetail?.label ?? "Carregando ciclo..."}
@@ -49,15 +49,10 @@ export function CycleStatementBlockDesktop({
 
             {/* Tratamento de Erro do Ciclo */}
             {detailError && (
-                <div className="my-2">
-                    <ErrorView
-                        title="Erro ao carregar ciclo"
-                        error={detailError}
-                    />
-                </div>
+                <ErrorView title="Erro ao carregar ciclo" error={detailError} />
             )}
 
-            {/* 2. Resumo de Valores e Metadados (Solto) */}
+            {/* 2. Resumo de Valores e Metadados (separado do navegador, como no planner) */}
             <CycleSummaryDesktop
                 labels={summaryLabels}
                 total={cycleDetail?.totalAmount ?? 0}
@@ -69,6 +64,6 @@ export function CycleStatementBlockDesktop({
             />
 
             {children}
-        </div>
+        </>
     );
 }

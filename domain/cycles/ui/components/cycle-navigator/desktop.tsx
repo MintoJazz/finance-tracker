@@ -3,10 +3,12 @@
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ButtonGroup, ButtonGroupText } from "@/components/ui/button-group";
 import { cn } from "@/lib/utils";
 import { CycleNavigatorProps } from "./types";
 import { STATUS_BADGE_CLASSES } from "../../themes/cycle-status";
 
+/** Navegador entre ciclos, no mesmo desenho do de período (`HorizonNavigatorDesktop`). */
 export function CycleNavigatorDesktop({
     title,
     status,
@@ -20,25 +22,20 @@ export function CycleNavigatorDesktop({
     const badgeClass = STATUS_BADGE_CLASSES[status.tone] ?? STATUS_BADGE_CLASSES.neutral;
 
     return (
-        <div
-            className={cn(
-                "flex items-center justify-between gap-2 p-2 rounded-xl border border-border/80 bg-card shadow-2xs h-12 w-full",
-                className
-            )}
-        >
+        <ButtonGroup className={cn("w-full shadow-2xs", className)}>
             <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 disabled={!canPrev || isLoading}
                 onClick={onPrev}
                 aria-label="Ciclo anterior"
-                className="size-8 shrink-0 text-muted-foreground hover:text-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                className="size-9 shrink-0 text-muted-foreground hover:text-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
                 <ChevronLeft className="size-4" />
             </Button>
 
-            <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
+            <ButtonGroupText aria-live="polite" className="h-9 min-w-0 flex-1 justify-center gap-2 bg-background px-3">
                 {isLoading ? (
                     <>
                         <div className="h-4 w-48 rounded bg-muted/60 animate-pulse" />
@@ -46,7 +43,7 @@ export function CycleNavigatorDesktop({
                     </>
                 ) : (
                     <>
-                        <span className="truncate text-sm font-medium text-foreground">
+                        <span className="truncate text-sm font-semibold">
                             {title}
                         </span>
                         <span
@@ -59,20 +56,20 @@ export function CycleNavigatorDesktop({
                         </span>
                     </>
                 )}
-            </div>
+            </ButtonGroupText>
 
             <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="icon"
                 disabled={!canNext || isLoading}
                 onClick={onNext}
                 aria-label="Próximo ciclo"
-                className="size-8 shrink-0 text-muted-foreground hover:text-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+                className="size-9 shrink-0 text-muted-foreground hover:text-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
                 <ChevronRight className="size-4" />
             </Button>
-        </div>
+        </ButtonGroup>
     );
 }
 

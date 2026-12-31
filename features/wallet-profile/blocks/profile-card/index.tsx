@@ -18,11 +18,9 @@ import { cn } from "@/lib/utils";
 interface Props {
   profile: WalletDetails;
   className?: string;
-  /** Seções abaixo do saldo (no desktop, os filtros do extrato). */
-  children?: React.ReactNode;
 }
 
-export function WalletProfileCard({ profile, className, children }: Props) {
+export function WalletProfileCard({ profile, className }: Props) {
   const [isVisible, setIsVisible] = useState(true);
   const hashStyle = getHashColorStyle(profile.name);
 
@@ -75,7 +73,6 @@ export function WalletProfileCard({ profile, className, children }: Props) {
           </div>
         </div>
       </ProfileCardContent>
-      {children}
     </ProfileCard>
   );
 }

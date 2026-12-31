@@ -23,6 +23,7 @@ const restore = (card: CardDetails) => restoreCardAction({ id: card.id });
  */
 export function useCardProfile({ profile, initialDetail }: CardProfileInput) {
   const modalHref = useModalHref();
+  const basePath = cardHref(profile.id);
   useBreadcrumbLabel("cardProfile", profile.name);
 
   const {
@@ -34,7 +35,7 @@ export function useCardProfile({ profile, initialDetail }: CardProfileInput) {
     isPending,
     navigateCycle,
     isLoadingCycle,
-  } = useStatementFilters({ basePath: cardHref(profile.id) });
+  } = useStatementFilters({ basePath });
 
   const { context: archiveContext, open: onArchive } = useConfirmAction<CardDetails>({
     action: archive,
@@ -66,6 +67,7 @@ export function useCardProfile({ profile, initialDetail }: CardProfileInput) {
     activeFilterCount,
     applyFilters,
     clearFilters,
+    basePath,
   };
 
   return {
