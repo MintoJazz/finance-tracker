@@ -1,4 +1,6 @@
 export { SideDrawerFrame } from "./frame"
 export { SideDrawer } from "./side-drawer"
-export { useContentSegment, useIsRepeatedNavigation, useUnsavedGuard } from "./context"
+export { useIsRepeatedNavigation, useUnsavedGuard } from "./context"
+export { useItemDrawerCloseTo } from "./use-item-drawer-close"
+export { useItemPanel } from "./use-item-panel"
 export { RouteSideDrawer } from "./route-side-drawer"
