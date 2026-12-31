@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useSelectedLayoutSegment } from "next/navigation"
 import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { SideDrawerFrameContext } from "./context"
@@ -29,6 +30,7 @@ export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }:
   const [container, setContainer] = React.useState<HTMLElement | null>(null)
   const [openCount, setOpenCount] = React.useState(0)
   const { registerUnsaved, guard, dialog } = useUnsavedChanges({ keepOpenPaths })
+  const contentSegment = useSelectedLayoutSegment()
   const isOpen = openCount > 0
   const frameRef = useMenuYield(isOpen)
 
@@ -38,8 +40,8 @@ export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }:
   }, [])
 
   const value = React.useMemo(
-    () => ({ container, register, registerUnsaved, guard }),
-    [container, register, registerUnsaved, guard]
+    () => ({ container, contentSegment, register, registerUnsaved, guard }),
+    [container, contentSegment, register, registerUnsaved, guard]
   )
 
   return (

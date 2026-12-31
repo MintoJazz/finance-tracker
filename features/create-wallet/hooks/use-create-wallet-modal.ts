@@ -13,8 +13,7 @@ const messages = (data: CreateWalletInput) => ({
   errorTitle: "Erro ao criar carteira",
 });
 
-/** Desktop e mobile não diferem no estado: os dois usam este hook. */
-export function useCreateWalletModal(): CreateWalletModalProps {
+export function useCreateWalletModal({ closeTo }: { closeTo?: string } = {}): CreateWalletModalProps {
   const form = useForm<CreateWalletInput>({
     resolver: zodResolver(CreateWalletSchema),
     defaultValues: { name: "" },
@@ -23,6 +22,7 @@ export function useCreateWalletModal(): CreateWalletModalProps {
   const modal = useRouteFormModal<CreateWalletInput>({
     persist: createWalletAction,
     messages,
+    closeTo,
   });
 
   return { form, ...modal };

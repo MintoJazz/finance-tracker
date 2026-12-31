@@ -5,6 +5,8 @@ import * as React from "react"
 export interface SideDrawerFrameContextValue {
   /** Onde os drawers são desenhados; `null` até a moldura montar. */
   container: HTMLElement | null
+  /** Rota mostrada no centro, relativa ao módulo; `null` é a lista. */
+  contentSegment: string | null
   /** Avisa que há um drawer aberto. Devolve a função que desfaz. */
   register: () => () => void
   /** Avisa que há um formulário alterado e não salvo. Devolve a função que desfaz. */
@@ -16,6 +18,14 @@ export interface SideDrawerFrameContextValue {
 export const SideDrawerFrameContext = React.createContext<SideDrawerFrameContextValue | null>(null)
 
 const runNow = (proceed: () => void) => proceed()
+
+/**
+ * Rota no centro da moldura (`null` = lista). O endereço do navegador é o do drawer aberto,
+ * então é por aqui que ele sabe sobre qual tela está, para fechar de volta para ela.
+ */
+export function useContentSegment(): string | null {
+  return React.useContext(SideDrawerFrameContext)?.contentSegment ?? null
+}
 
 /** Protege uma navegação que fecharia um drawer com alterações não salvas. */
 export function useUnsavedGuard(): SideDrawerFrameContextValue["guard"] {

@@ -20,8 +20,10 @@ const messages = (data: UpdateWalletFormValues) => ({
   errorTitle: "Erro ao atualizar carteira",
 });
 
-/** Desktop e mobile não diferem no estado: os dois usam este hook. */
-export function useUpdateWalletModal({ id, name }: UpdateWalletModalInput): UpdateWalletModalProps {
+export function useUpdateWalletModal(
+  { id, name }: UpdateWalletModalInput,
+  { closeTo }: { closeTo?: string } = {},
+): UpdateWalletModalProps {
   const form = useForm<UpdateWalletFormValues>({
     resolver: zodResolver(UpdateWalletFormSchema),
     defaultValues: { name },
@@ -32,7 +34,7 @@ export function useUpdateWalletModal({ id, name }: UpdateWalletModalInput): Upda
     [id],
   );
 
-  const modal = useRouteFormModal<UpdateWalletFormValues>({ persist, messages });
+  const modal = useRouteFormModal<UpdateWalletFormValues>({ persist, messages, closeTo });
 
   return { form, ...modal };
 }

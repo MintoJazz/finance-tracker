@@ -13,6 +13,8 @@ export interface UseRouteFormModalOptions<TForm, TResult = unknown> {
   messages: ResultFeedbackMessages | ((data: TForm) => ResultFeedbackMessages);
   /** Descrição do toast de sucesso quando depende do que a gravação devolveu. */
   describeSuccess?: (data: TForm, result: TResult) => string;
+  /** Endereço para onde fechar. Sem ele, volta para a tela anterior do histórico. */
+  closeTo?: string;
 }
 
 export interface UseRouteFormModalReturn<TForm> {
@@ -30,8 +32,9 @@ export function useRouteFormModal<TForm, TResult = unknown>({
   persist,
   messages,
   describeSuccess,
+  closeTo,
 }: UseRouteFormModalOptions<TForm, TResult>): UseRouteFormModalReturn<TForm> {
-  const { isOpen, onClose, onOpenChangeComplete } = useRouteModal();
+  const { isOpen, onClose, onOpenChangeComplete } = useRouteModal({ closeTo });
 
   const onSubmit = useCallback(
     async (data: TForm) => {
