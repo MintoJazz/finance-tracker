@@ -21,12 +21,22 @@ import type {
 } from "@/types/actions.types"
 import { resolveActionGroups, resolveActions } from "./resolve"
 
+const LAZY_NODE = Symbol.for("react.lazy")
+
+/**
+ * Elemento vindo de um Server Component chega embrulhado enquanto o módulo do ícone carrega. O React
+ * sabe desenhar o embrulho como nó, mas ele não é um componente.
+ */
+const isLazyNode = (icon: object) =>
+  "$$typeof" in icon && icon.$$typeof === LAZY_NODE
+
 export function renderActionIcon(
   icon?: ActionIcon | React.ReactNode,
   className?: string
 ): React.ReactNode {
   if (!icon) return null
   if (React.isValidElement(icon)) return icon
+  if (typeof icon === "object" && isLazyNode(icon)) return icon as React.ReactNode
   if (
     typeof icon === "function" ||
     (typeof icon === "object" && icon !== null)
