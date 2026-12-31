@@ -1,6 +1,6 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
-import { StatusPill } from "@/components/status-pill";
+import { StatusPill, STATUS_TEXT_TONE_CLASSES } from "@/components/status-pill";
 import { cn } from "@/lib/utils";
 import {
     type RecurrenceItemStatus,
@@ -59,4 +59,10 @@ export function RecurrenceStatusPill({ item }: { item: StatusInput }) {
     if (status === "ACTIVE") return null;
     const theme = RECURRENCE_STATUS_THEMES[status];
     return <StatusPill tone={theme.tone}>{theme.label}</StatusPill>;
+}
+
+/** Situação em texto colorido, sem etiqueta: subtítulo da coluna na tabela, onde "Ativa" também aparece. */
+export function RecurrenceStatusText({ item }: { item: StatusInput }) {
+    const theme = RECURRENCE_STATUS_THEMES[getRecurrenceStatus(item)];
+    return <span className={cn("truncate text-xs", STATUS_TEXT_TONE_CLASSES[theme.tone])}>{theme.label}</span>;
 }

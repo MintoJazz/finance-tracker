@@ -2,17 +2,19 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { AmountSpan } from "@/components/amount-span";
-import { formatMoney } from "@/lib/formatters";
+import { STATUS_TEXT_TONE_CLASSES } from "@/components/status-pill";
+import { formatCivilDate, formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import { getRemainingAmount, isInstallmentPaid } from "@/domain/installments/core/installment-status";
-import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import {
-    formatInstallmentNextDue,
-    getInstallmentSourceLabel,
-} from "@/domain/installments/ui/themes/installment";
+    getInstallmentStatus,
+    getRemainingAmount,
+    isInstallmentPaid,
+} from "@/domain/installments/core/installment-status";
+import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
+import { getInstallmentSourceLabel } from "@/domain/installments/ui/themes/installment";
 import { InstallmentAvatar } from "@/domain/installments/ui/components/installment-avatar";
 import { InstallmentProgress } from "@/features/installments-overview/components/installment-progress";
-import { InstallmentStatusBadge } from "@/domain/installments/ui/components/installment-status-badge";
+import { InstallmentStatusText } from "@/domain/installments/ui/components/installment-status-badge";
 
 export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentSummary>[] = [
     {
@@ -52,16 +54,23 @@ export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentSummary>[] = [
         id: "nextDueDate",
         header: "Vencimento",
         accessorKey: "nextDueDate",
-        cell: ({ row }) => (
-            <span className="text-muted-foreground text-sm tabular-nums">
-                {formatInstallmentNextDue(row.original)}
-            </span>
-        ),
-    },
-    {
-        id: "status",
-        header: "Status",
-        cell: ({ row }) => <InstallmentStatusBadge item={row.original} />,
+        cell: ({ row }) => {
+            const item = row.original;
+            return (
+                <div className="flex flex-col items-start min-w-0">
+                    <span
+                        className={cn(
+                            "truncate tabular-nums",
+                            getInstallmentStatus(item) === "OVERDUE" && STATUS_TEXT_TONE_CLASSES.danger,
+                            getInstallmentStatus(item) === "PAID" && "text-muted-foreground"
+                        )}
+                    >
+                        {item.nextDueDate ? formatCivilDate(item.nextDueDate) : "Sem vencimento"}
+                    </span>
+                    <InstallmentStatusText item={item} />
+                </div>
+            );
+        },
     },
     {
         id: "installmentAmount",

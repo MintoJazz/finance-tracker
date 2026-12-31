@@ -2,14 +2,16 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { AmountSpan } from "@/components/amount-span";
+import { STATUS_TEXT_TONE_CLASSES } from "@/components/status-pill";
 import { cn } from "@/lib/utils";
+import { getRecurrenceStatus } from "@/domain/recurrences/core/recurrence-status";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import {
     formatRecurrenceDue,
-    RECURRENCE_FREQUENCY_LABELS,
+    formatRecurrenceFrequency,
 } from "@/domain/recurrences/ui/themes/recurrence";
 import { RecurrenceAvatar } from "@/domain/recurrences/ui/components/recurrence-avatar";
-import { RecurrenceStatusBadge } from "@/domain/recurrences/ui/components/recurrence-status-badge";
+import { RecurrenceStatusText } from "@/domain/recurrences/ui/components/recurrence-status-badge";
 
 export const RECURRENCE_COLUMNS: ColumnDef<RecurrenceSummary>[] = [
     {
@@ -40,34 +42,26 @@ export const RECURRENCE_COLUMNS: ColumnDef<RecurrenceSummary>[] = [
         },
     },
     {
-        id: "frequency",
-        header: "Frequência",
-        accessorKey: "frequency",
-        cell: ({ row }) => {
-            const { frequency } = row.original;
-            return (
-                <span className="text-muted-foreground text-sm">
-                    {RECURRENCE_FREQUENCY_LABELS[frequency]}
-                </span>
-            );
-        },
-    },
-    {
         id: "dueDay",
         header: "Vencimento",
         accessorKey: "dueDay",
         cell: ({ row }) => {
+            const item = row.original;
             return (
-                <span className="text-muted-foreground text-sm tabular-nums">
-                    {formatRecurrenceDue(row.original)}
-                </span>
+                <div className="flex flex-col items-start min-w-0">
+                    <span
+                        className={cn(
+                            "truncate tabular-nums",
+                            getRecurrenceStatus(item) === "OVERDUE" && STATUS_TEXT_TONE_CLASSES.danger,
+                            !item.isActive && "text-muted-foreground"
+                        )}
+                    >
+                        {formatRecurrenceDue(item)}
+                    </span>
+                    <RecurrenceStatusText item={item} />
+                </div>
             );
         },
-    },
-    {
-        id: "status",
-        header: "Status",
-        cell: ({ row }) => <RecurrenceStatusBadge item={row.original} />,
     },
     {
         id: "currentAmount",
@@ -76,13 +70,18 @@ export const RECURRENCE_COLUMNS: ColumnDef<RecurrenceSummary>[] = [
         cell: ({ row }) => {
             const { currentAmount, direction, isActive } = row.original;
             return (
-                <AmountSpan
-                    className="text-right"
-                    amount={currentAmount}
-                    isPositive={isActive && direction === "CREDIT"}
-                    isNegative={isActive && direction === "DEBIT"}
-                    isCancelled={!isActive}
-                />
+                <div className="flex flex-col items-end min-w-0">
+                    <AmountSpan
+                        className="text-right"
+                        amount={currentAmount}
+                        isPositive={isActive && direction === "CREDIT"}
+                        isNegative={isActive && direction === "DEBIT"}
+                        isCancelled={!isActive}
+                    />
+                    <span className="truncate text-xs text-muted-foreground">
+                        {formatRecurrenceFrequency(row.original)}
+                    </span>
+                </div>
             );
         },
     },
