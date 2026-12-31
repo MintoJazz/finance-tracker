@@ -6,7 +6,7 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { SideDrawerFrameContext } from "./context"
 import { DiscardDialog } from "./discard-dialog"
-import { useUnsavedChanges } from "./use-unsaved-changes"
+import { useNavigationGuard } from "./use-navigation-guard"
 
 /** Largura em que conteúdo (540px) e drawer (380px) cabem lado a lado. A mesma do `@[920px]` abaixo. */
 const SIDE_BY_SIDE_MIN_WIDTH = 920
@@ -29,7 +29,7 @@ interface Props {
 export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }: Props) {
   const [container, setContainer] = React.useState<HTMLElement | null>(null)
   const [openCount, setOpenCount] = React.useState(0)
-  const { registerUnsaved, guard, dialog } = useUnsavedChanges({ keepOpenPaths })
+  const { registerUnsaved, guard, isRepeated, dialog } = useNavigationGuard({ keepOpenPaths })
   const contentSegment = useSelectedLayoutSegment()
   const isOpen = openCount > 0
   const frameRef = useMenuYield(isOpen)
@@ -40,8 +40,8 @@ export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }:
   }, [])
 
   const value = React.useMemo(
-    () => ({ container, contentSegment, register, registerUnsaved, guard }),
-    [container, contentSegment, register, registerUnsaved, guard]
+    () => ({ container, contentSegment, register, registerUnsaved, guard, isRepeated }),
+    [container, contentSegment, register, registerUnsaved, guard, isRepeated]
   )
 
   return (

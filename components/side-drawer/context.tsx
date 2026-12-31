@@ -13,11 +13,14 @@ export interface SideDrawerFrameContextValue {
   registerUnsaved: () => () => void
   /** Roda `proceed` agora ou, se algo não foi salvo, só depois de o usuário aceitar descartar. */
   guard: (proceed: () => void) => void
+  /** Diz se o endereço já está aberto ou a caminho. Navegar de novo para ele esvaziaria a tela ao lado. */
+  isRepeated: (href: string) => boolean
 }
 
 export const SideDrawerFrameContext = React.createContext<SideDrawerFrameContextValue | null>(null)
 
 const runNow = (proceed: () => void) => proceed()
+const neverRepeated = () => false
 
 /**
  * Rota no centro da moldura (`null` = lista). O endereço do navegador é o do drawer aberto,
@@ -30,4 +33,9 @@ export function useContentSegment(): string | null {
 /** Protege uma navegação que fecharia um drawer com alterações não salvas. */
 export function useUnsavedGuard(): SideDrawerFrameContextValue["guard"] {
   return React.useContext(SideDrawerFrameContext)?.guard ?? runNow
+}
+
+/** Para navegação por código: `isRepeated(href)` antes de cada `router.push`. Nos links, a moldura já confere. */
+export function useIsRepeatedNavigation(): SideDrawerFrameContextValue["isRepeated"] {
+  return React.useContext(SideDrawerFrameContext)?.isRepeated ?? neverRepeated
 }

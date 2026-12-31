@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
-import { useUnsavedGuard } from "@/components/side-drawer";
+import { useIsRepeatedNavigation, useUnsavedGuard } from "@/components/side-drawer";
 import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import { useWalletsOverview } from "@/features/wallets-overview/hooks/use-wallets-overview";
 import type { WalletsOverviewDesktopProps } from "@/features/wallets-overview/view/types";
@@ -17,6 +17,7 @@ export function useWalletsOverviewDesktop(data: Page<WalletSummary>): WalletsOve
   const pathname = usePathname();
   const modalHref = useModalHref();
   const guard = useUnsavedGuard();
+  const isRepeated = useIsRepeatedNavigation();
   const { list, commandContext, archiveContext } = useWalletsOverview();
   const { paginationContext } = usePaginationQueryParams({ basePath: WALLETS_HREF });
 
@@ -33,10 +34,13 @@ export function useWalletsOverviewDesktop(data: Page<WalletSummary>): WalletsOve
         if (pathname === panelHref) return;
         // Com outro drawer aberto, a carteira toma o lugar dele, também no histórico.
         const navigate = pathname === WALLETS_HREF ? router.push : router.replace;
-        guard(() => navigate(modalHref(panelHref)));
+        const href = modalHref(panelHref);
+        guard(() => {
+          if (!isRepeated(href)) navigate(href);
+        });
       },
     }),
-    [list.context, pathname, router, modalHref, guard],
+    [list.context, pathname, router, modalHref, guard, isRepeated],
   );
 
   return {
