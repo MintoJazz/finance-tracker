@@ -44,7 +44,7 @@ export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }:
 
   return (
     <SideDrawerFrameContext.Provider value={value}>
-      <div ref={frameRef} data-slot="side-drawer-frame" className="md:@container/frame">
+      <div ref={frameRef} data-slot="side-drawer-frame" className="md:@container/frame md:overflow-x-clip">
         <div className="md:flex md:justify-center">
           <div
             className={cn(

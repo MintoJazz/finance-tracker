@@ -6,6 +6,7 @@ import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { SideDrawerFrameContext } from "./context"
+import { playSwapExit } from "./play-swap-exit"
 
 interface SideDrawerProps {
   isOpen: boolean
@@ -44,6 +45,12 @@ export function SideDrawer({
 
   React.useEffect(() => (isOpen ? register() : undefined), [isOpen, register])
 
+  // Desmontar ainda aberto é ser trocado por outra rota; ao fechar, a saída já animou antes.
+  const playExit = React.useEffectEvent(() => {
+    if (isOpen && container && popupRef.current) playSwapExit(popupRef.current, container)
+  })
+  React.useLayoutEffect(() => () => playExit(), [])
+
   const isUnsaved = isOpen && hasUnsavedChanges
   React.useEffect(() => (isUnsaved ? registerUnsaved() : undefined), [isUnsaved, registerUnsaved])
 
@@ -72,7 +79,7 @@ export function SideDrawer({
               "group/side-drawer fixed inset-2 z-50 flex flex-col overflow-hidden rounded-xl border bg-card text-sm text-card-foreground shadow-lg outline-none",
               "md:absolute md:inset-y-2 md:right-2 md:left-auto md:z-auto md:w-[372px] @[920px]/frame:shadow-none",
               "origin-right translate-x-[calc(var(--nested-drawers)*-14px-var(--nested-drawers)*5%)] scale-[calc(1-var(--nested-drawers)*0.05)] transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none",
-              "data-ending-style:translate-x-10 data-ending-style:opacity-0 data-starting-style:translate-x-10 data-starting-style:opacity-0",
+              "data-ending-style:translate-x-10 data-ending-style:opacity-0 starting:translate-x-10 starting:opacity-0",
               "data-nested-drawer-open:bg-muted"
             )}
           >
