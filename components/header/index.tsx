@@ -16,7 +16,7 @@ export function AppHeader() {
   const trail = useMemo(() => buildTrail(routes, pathname, labels), [routes, pathname, labels])
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 border-b border-border/40">
+    <header className="flex h-(--app-header-height) shrink-0 items-center gap-2 border-b border-border/40 bg-background md:sticky md:top-0 md:z-20">
       <div className="relative flex min-w-0 w-full items-center gap-2 px-4">
         <SidebarTrigger className="hidden sm:block -ml-1" />
         {trail.length > 0 && (

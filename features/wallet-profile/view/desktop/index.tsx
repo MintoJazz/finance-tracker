@@ -24,7 +24,7 @@ export default function WalletProfileViewDesktop({
     <div className="w-full max-w-5xl lg:max-w-6xl mx-auto flex flex-col gap-5 p-4 md:p-6 lg:p-8 lg:py-2 min-w-0">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_290px] xl:grid-cols-[minmax(0,1fr)_310px] items-start gap-6 w-full min-w-0">
         <WalletStatementDesktop statement={statement} />
-        <aside className="w-full flex flex-col gap-5 lg:sticky lg:top-6 min-w-0">
+        <aside className="w-full flex flex-col gap-5 lg:sticky lg:top-20 min-w-0">
           <WalletProfileCard profile={profile}>
             <WalletStatementFiltersDesktop statement={statement} />
           </WalletProfileCard>

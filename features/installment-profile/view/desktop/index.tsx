@@ -16,7 +16,7 @@ export default function InstallmentProfileViewDesktop({ profile, parcels, comman
                     <InstallmentParcelsDesktop parcels={parcels} />
                 </main>
 
-                <aside className="w-full lg:sticky lg:top-6 min-w-0">
+                <aside className="w-full lg:sticky lg:top-20 min-w-0">
                     <InstallmentProfileCardBlock profile={profile} />
                 </aside>
             </div>

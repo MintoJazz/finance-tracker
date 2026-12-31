@@ -44,7 +44,7 @@ export function PlannerBoardDesktop({ board, children }: BoardProps) {
             {/* A altura desconta o cabeçalho da página (4rem) e os espaços acima e abaixo do painel. */}
             <aside
                 aria-label="Resumo e recorrências"
-                className="h-80 w-full min-w-0 max-lg:order-first lg:sticky lg:top-6 lg:h-[calc(100svh-6rem)] lg:min-h-64"
+                className="h-80 w-full min-w-0 max-lg:order-first lg:sticky lg:top-20 lg:h-[calc(100svh-6rem)] lg:min-h-64"
             >
                 <PlannerPanelDesktop
                     board={board}

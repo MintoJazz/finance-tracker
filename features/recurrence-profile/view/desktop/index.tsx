@@ -27,7 +27,7 @@ export default function RecurrenceProfileViewDesktop({
                     <RecurrenceCyclesDesktop cycles={cycles} />
                 </main>
 
-                <aside className="w-full flex flex-col gap-5 lg:sticky lg:top-6 min-w-0">
+                <aside className="w-full flex flex-col gap-5 lg:sticky lg:top-20 min-w-0">
                     <RecurrenceProfileCardBlock profile={profile} className="border-0 shadow-none rounded-none">
                         <div className="border-t border-border/40 mx-4 sm:mx-4.5" />
                         <div className="px-4 sm:px-4.5 pb-4 pt-3">

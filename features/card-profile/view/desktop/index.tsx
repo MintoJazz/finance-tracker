@@ -23,7 +23,7 @@ export default function CardProfileViewDesktop({
         <main className="min-w-0 w-full flex flex-col gap-3.5">
           <CardInvoiceDesktop invoice={invoice} />
         </main>
-        <aside className="w-full flex flex-col gap-5 lg:sticky lg:top-6 min-w-0">
+        <aside className="w-full flex flex-col gap-5 lg:sticky lg:top-20 min-w-0">
           <CardProfileCard profile={profile}>
             <CardInvoiceFiltersDesktop invoice={invoice} />
           </CardProfileCard>

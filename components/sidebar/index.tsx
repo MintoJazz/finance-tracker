@@ -9,7 +9,6 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
-  SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
 import { sidebarConfig } from "./config"
@@ -56,7 +55,7 @@ export function AppSidebar({
   )
 
   return (
-    <Sidebar collapsible="icon" {...props}>
+    <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
         <ContextSwitcher
           {...switcher}
@@ -77,7 +76,6 @@ export function AppSidebar({
           onLogout={onLogout}
         />
       </SidebarFooter>
-      <SidebarRail />
     </Sidebar>
   )
 }

@@ -12,6 +12,10 @@ interface GlobalActionsControls {
 interface GlobalActionsContextValue {
   /** Ações visíveis: as padrão primeiro, depois as da página na ordem registrada. */
   actions: ResolvedAction[]
+  /** As padrão, iguais em todas as páginas. */
+  defaults: ResolvedAction[]
+  /** Só as da página atual. */
+  page: ResolvedAction[]
 }
 
 export interface UseGlobalActionsOptions<TContext> {
@@ -57,7 +61,7 @@ export function GlobalActionsProvider({
     []
   )
 
-  const actions = React.useMemo(() => {
+  const value = React.useMemo<GlobalActionsContextValue>(() => {
     const registeredActions = Object.values(registered).flat()
     const defaultIds = new Set(defaultActions.map((action) => action.id))
     const overrides = new Map<string, ResolvedAction>()
@@ -85,10 +89,9 @@ export function GlobalActionsProvider({
       }
     })
 
-    return [...merged, ...extra]
+    return { actions: [...merged, ...extra], defaults: merged, page: extra }
   }, [registered, defaultActions])
 
-  const value = React.useMemo(() => ({ actions }), [actions])
   const controls = React.useMemo(
     () => ({ register, unregister }),
     [register, unregister]
