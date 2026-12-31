@@ -1,4 +1,4 @@
-import { Ban, CircleCheck, CreditCard, Layers, Power, PowerOff, Repeat, Undo2 } from "lucide-react";
+import { Ban, CircleCheck, CreditCard, Layers, Pencil, Power, PowerOff, Repeat, Undo2 } from "lucide-react";
 import { hasPaymentToUndo } from "@/domain/cycles/core/plan-cycle-undo";
 import type { CycleAgreementType, CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { resolveAgreementHref } from "@/domain/cycles/ui/themes/cycle-agreement";
@@ -38,10 +38,16 @@ function paidCycle({ item, findCycle }: Context) {
     return cycle && !cycle.counterparty && hasPaymentToUndo(cycle.agreement.type, cycle) ? cycle : null;
 }
 
-/** O pontual que ainda dá para cancelar; com pagamento, primeiro se desfaz o pagamento. */
-function cancelableCycle({ item, findCycle }: Context) {
+/** O pontual que se edita por aqui; o combinado com outra pessoa mexe também no espaço dela. */
+function oneTimeCycle({ item, findCycle }: Context) {
     const cycle = findCycle(item);
-    return cycle?.agreement.type === "ONE_TIME" && !cycle.counterparty && !hasPaymentToUndo("ONE_TIME", cycle) ? cycle : null;
+    return cycle?.agreement.type === "ONE_TIME" && !cycle.counterparty ? cycle : null;
+}
+
+/** O pontual que ainda dá para cancelar; com pagamento, primeiro se desfaz o pagamento. */
+function cancelableCycle(context: Context) {
+    const cycle = oneTimeCycle(context);
+    return cycle && !hasPaymentToUndo("ONE_TIME", cycle) ? cycle : null;
 }
 
 /** Ações do ciclo na gaveta do mobile, onde o acordo se abre por "Vínculos" (DIR-UX-013). */
@@ -62,6 +68,13 @@ export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
             const cycle = paidCycle(context);
             if (cycle) context.onUndoPayment(cycle);
         },
+    },
+    {
+        id: "edit-one-time",
+        label: "Editar acordo",
+        icon: Pencil,
+        hidden: (context) => oneTimeCycle(context) === null,
+        href: (context) => `/planner/one-time/${oneTimeCycle(context)?.agreement.target.id ?? ""}/edit`,
     },
     {
         id: "cancel-one-time",

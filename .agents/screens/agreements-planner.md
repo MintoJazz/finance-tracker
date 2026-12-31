@@ -74,7 +74,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 - "Novo acordo pontual" abre a **operação** com a opção "Acordo pontual" ligada (`DEC-035`). Não há formulário próprio: as etapas são as do lançamento simples, e a mesma opção aparece em qualquer lançamento.
 - Pergunta: direção (pagamento planejado ou recebimento esperado), descrição, data prevista, **categoria**, meio de pagamento e valor. A data pode ser passada: o acordo nasce atrasado.
 - O meio de pagamento é opcional e só sugere: vem marcado em "Marcar pagamento" e não movimenta nada antes disso.
-- Permite: criar e cancelar. Editar ainda não existe.
+- Permite: criar, editar e cancelar. Editar muda descrição, data, categoria, meio de pagamento e valor, numa janela só no computador e numa etapa por assunto no celular. Com pagamento em parte, o valor não desce do já pago; quitado, só mudam a descrição e a categoria. Cancelar é o arquivamento do pontual: não há lista de cancelados nem restaurar (`DEC-036`).
 - "Cancelar acordo", no menu da linha, no detalhe e na gaveta, estorna o lançamento e arquiva a conta, com confirmação. Só aparece sem pagamento nenhum: com pagamento, primeiro "Desfazer pagamento". Não dá para reativar.
 
 ## Fora desta iteração

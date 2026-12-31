@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toAccountOptions } from "./account-options";
+import { pinAccount, toAccountOptions } from "./account-options";
 
 const wallet = (id: number, name: string, amount: number) => ({ id, name, icon: null, color: null, amount, lastActivityAt: null, isArchived: false });
 const card = (id: number, name: string, availableLimit: number) =>
@@ -19,5 +19,16 @@ describe("toAccountOptions", () => {
 
     it("sem contas, lista vazia", () => {
         expect(toAccountOptions([], [])).toEqual([]);
+    });
+});
+
+describe("pinAccount", () => {
+    const accounts = toAccountOptions([wallet(1, "A", 0), wallet(2, "B", 0), wallet(3, "C", 0)], []);
+    const idsOf = (id: number | null) => pinAccount(accounts, id).map((account) => account.id);
+
+    it("a marcada vem primeiro e as outras mantêm a ordem; sem marcada, nada muda", () => {
+        expect(idsOf(3)).toEqual([3, 1, 2]);
+        expect(idsOf(null)).toEqual([1, 2, 3]);
+        expect(idsOf(99)).toEqual([1, 2, 3]);
     });
 });

@@ -12,3 +12,9 @@ export function toAccountOptions(wallets: readonly WalletSummary[], cards: reado
 
     return [...wallets.map(fromWallet), ...cards.map(fromCard)].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
 }
+
+/** A conta que já vem marcada em primeiro lugar, para aparecer sem rolar a lista; as outras ficam na ordem. */
+export function pinAccount(accounts: readonly AccountOption[], id: number | null | undefined): readonly AccountOption[] {
+    const pinned = accounts.find((account) => account.id === id);
+    return pinned ? [pinned, ...accounts.filter((account) => account !== pinned)] : accounts;
+}

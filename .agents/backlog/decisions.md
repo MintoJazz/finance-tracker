@@ -343,6 +343,15 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Por quê:** os dados são os do lançamento simples; só muda o que é gravado. Um formulário à parte repetiria todas as telas.
 - **Impacto:** `operations/design.md`, `.agents/screens/agreements-planner.md`. Desfazer o pagamento do pontual mantém a dívida em aberto. Não exige migração.
 
+### [DEC-036] Acordo pontual: edição numa janela só, e arquivar é cancelar
+
+- **Status:** decidida (31/12/2026)
+- **Responsável:** eu
+- **Pergunta:** o pontual precisa de ações separadas de ajuste, como recorrência e parcelamento, e de um arquivamento além do cancelar?
+- **Decisão:** (1) uma edição só, com descrição, data, categoria, meio de pagamento e valor; (2) descrição e categoria mudam no lugar, inclusive nos lançamentos que valem; valor e data, por um estorno e um lançamento novo, e os pagamentos não mudam; (3) com pagamento em parte, o valor não desce do já pago; quitado, só descrição e categoria; (4) arquivar o pontual é o cancelar que já existe, sem lista de arquivados nem restaurar.
+- **Por quê:** o pontual tem um ciclo só, então não há "a partir de quando" para perguntar, que é o que separa os ajustes dos outros acordos. Um arquivado sem cancelar seria uma dívida em aberto escondida.
+- **Impacto:** `features/update-one-time`, `domain/cycles/core/plan-one-time-edit.ts`; exceções em `DIR-DOM-010` e `DIR-UX-008`; `.agents/screens/agreements-planner.md`. Não exige migração.
+
 ### [DEC-037] Desktop com conteúdo central e drawers laterais, começando por carteiras
 
 - **Status:** decidida (30/12/2026)

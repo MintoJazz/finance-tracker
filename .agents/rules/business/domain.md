@@ -114,7 +114,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-010] Arquivar preserva o histórico e congela a conta
 
 - **Conceitos:** conta, arquivamento
-- **Invariante:** Arquivar uma conta preserva todo o seu histórico; uma conta arquivada continua consultável, mas não recebe lançamentos novos. Arquivar é reversível (restaurar), exceto o parcelamento, cujo arquivamento é um encerramento antecipado e irreversível (`DIR-DOM-041`).
+- **Invariante:** Arquivar uma conta preserva todo o seu histórico; uma conta arquivada continua consultável, mas não recebe lançamentos novos. Arquivar é reversível (restaurar), exceto o parcelamento, cujo arquivamento é um encerramento antecipado e irreversível (`DIR-DOM-041`), e o acordo pontual, em que arquivar é cancelar: estorna o que ele lançou e não se restaura (`DEC-036`).
 - **Gatilho (WHEN):** Ao arquivar, consultar ou lançar em uma conta.
 - **Ação obrigatória (THEN):** Recusar lançamentos novos em conta arquivada e mantê-la acessível para consulta e restauração.
 - **Antipadrão (NEVER):** Excluir definitivamente conta com histórico; tratar conta arquivada como inexistente.

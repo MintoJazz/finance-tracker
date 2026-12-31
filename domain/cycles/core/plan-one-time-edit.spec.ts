@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import type { LiveEntry } from "@/domain/movements/models/entry.schema";
+import { oneTimeAmountRefusal, planOneTimeEdit, readOneTime } from "./plan-one-time-edit";
+
+const DUE = "2027-01-15";
+const live = (id: number, type: LiveEntry["type"], own: number): LiveEntry => ({
+    id, type, competenceDate: DUE, movements: [{ balanceId: 60, amount: own }, { balanceId: 9, amount: -own }],
+});
+
+describe("readOneTime", () => {
+    it("a pagar: soma o que saiu pela carteira e pelo cartão", () => {
+        const entries = [live(1, "ACCRUAL", -85000), live(2, "SETTLEMENT", 5000), live(3, "TRANSFER", 10000)];
+        expect(readOneTime(60, "DEBIT", entries)).toEqual({ accrualId: 1, amount: 85000, dueDate: DUE, paid: 15000, isSettled: false });
+    });
+
+    it("a receber: os sinais se invertem; pago inteiro, está quitado", () => {
+        expect(readOneTime(60, "CREDIT", [live(1, "ACCRUAL", 85000), live(2, "SETTLEMENT", -85000)])).toMatchObject({ paid: 85000, isSettled: true });
+    });
+
+    it.each([["sem", []], ["com mais de um", [live(1, "ACCRUAL", -1), live(2, "ACCRUAL", -1)]]])("recusa %s lançamento da dívida", (_, entries) => {
+        expect(() => readOneTime(60, "DEBIT", entries)).toThrow(/não pode ser editado/);
+    });
+});
+
+describe("planOneTimeEdit", () => {
+    const state = { accrualId: 1, amount: 85000, dueDate: DUE, paid: 5000, isSettled: false };
+
+    it("nada mudou: nada a gravar, mesmo quitado", () => {
+        expect(planOneTimeEdit(state, { amount: 85000, dueDate: DUE })).toBeNull();
+        expect(planOneTimeEdit({ ...state, isSettled: true }, { amount: 85000, dueDate: DUE })).toBeNull();
+    });
+
+    it("valor, data ou os dois: um estorno só, com a diferença do valor", () => {
+        expect(planOneTimeEdit(state, { amount: 90000, dueDate: DUE })).toEqual({ reverse: 1, amountDelta: 5000 });
+        expect(planOneTimeEdit(state, { amount: 85000, dueDate: "2027-02-01" })).toEqual({ reverse: 1, amountDelta: 0 });
+        expect(planOneTimeEdit(state, { amount: 5000, dueDate: "2026-01-01" })).toEqual({ reverse: 1, amountDelta: -80000 });
+    });
+
+    it("recusa valor abaixo do pago e qualquer mudança depois de quitado", () => {
+        expect(() => planOneTimeEdit(state, { amount: 4999, dueDate: DUE })).toThrow(/menor que o que já foi pago/);
+        expect(() => planOneTimeEdit({ ...state, isSettled: true }, { amount: 85000, dueDate: "2027-02-01" })).toThrow(/desfaça primeiro/);
+        expect(oneTimeAmountRefusal(5000, 5000)).toBeNull();
+    });
+});
