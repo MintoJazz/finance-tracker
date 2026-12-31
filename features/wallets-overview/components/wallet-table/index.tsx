@@ -9,6 +9,7 @@ interface Props<TContext extends { onView: (wallet: WalletSummary) => void }> {
   data: Page<WalletSummary>;
   actions: Action<TContext & { item: WalletSummary }>[];
   actionContext: TContext;
+  isRowActive?: (wallet: WalletSummary) => boolean;
   setPage?: (val: number) => void;
   setPageSize?: (val: number) => void;
 }
@@ -17,6 +18,7 @@ export function WalletTable<TContext extends { onView: (wallet: WalletSummary) =
   data,
   actions,
   actionContext,
+  isRowActive,
   setPage,
   setPageSize,
 }: Props<TContext>) {
@@ -32,6 +34,7 @@ export function WalletTable<TContext extends { onView: (wallet: WalletSummary) =
       manualPagination
       onPageChange={setPage}
       onPageSizeChange={setPageSize}
+      isRowActive={isRowActive}
       onRowClick={(row) => actionContext.onView(row.original)}
     />
   );

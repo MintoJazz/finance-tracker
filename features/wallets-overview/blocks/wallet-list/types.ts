@@ -10,6 +10,8 @@ export interface WalletListBaseSlice {
 
 export interface WalletListDesktopSlice extends WalletListBaseSlice {
   data: Page<WalletSummary>;
+  /** Carteira com o painel aberto ao lado. */
+  isInPanel: (wallet: WalletSummary) => boolean;
   paginationContext: {
     setPage: (val: number) => void;
     setPageSize: (val: number) => void;

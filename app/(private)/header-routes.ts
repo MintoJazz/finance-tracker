@@ -10,6 +10,9 @@ export const headerRoutes = defineRoutes({
   walletsArchived: { pattern: "/wallets/archived", label: "Carteiras arquivadas", parent: "wallets" },
   walletCreate: { pattern: "/wallets/create", label: "Nova carteira", parent: "wallets" },
   walletProfile: { pattern: "/wallets/[id]", label: "", parent: "wallets" },
+  // O painel abre ao lado da lista: o cabeçalho continua o dela.
+  walletPanel: { pattern: "/wallets/[id]/panel", label: "Carteiras" },
+  walletPanelEdit: { pattern: "/wallets/[id]/panel/edit", label: "Carteiras" },
   walletEdit: { pattern: "/wallets/[id]/edit", label: "Editar", parent: "walletProfile" },
 
   cards: { pattern: "/cards", label: "Cartões" },

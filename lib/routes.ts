@@ -3,7 +3,12 @@
  * por cada tela. Não importa nada, para poder ser usado por qualquer módulo sem ciclo.
  */
 
+export const WALLETS_HREF = "/wallets"
+
 export const walletHref = (id: number) => `/wallets/${id}`
+
+/** Painel da carteira ao lado da lista (desktop). Aberto direto, leva à página dela. */
+export const walletPanelHref = (id: number) => `/wallets/${id}/panel`
 
 /** Com `period`, abre na fatura daquele ciclo; sem ele, na fatura atual. */
 export const cardHref = (id: number, period?: { from: string; to: string } | null) =>

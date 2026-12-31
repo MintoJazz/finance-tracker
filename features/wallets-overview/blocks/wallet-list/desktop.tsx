@@ -19,6 +19,7 @@ export function WalletListDesktop({ list }: { list: WalletListDesktopSlice }) {
         data={data}
         actions={WALLET_LIST_COMMANDS}
         actionContext={list.context}
+        isRowActive={list.isInPanel}
       />
 
       <p className="text-xs text-muted-foreground">

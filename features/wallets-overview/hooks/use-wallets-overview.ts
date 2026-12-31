@@ -13,7 +13,8 @@ import type {
 import { useConfirmAction } from "@/hooks/use-confirm-action";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { useOverviewFilters } from "@/hooks/use-overview-filters";
-import { walletHref } from "@/lib/routes";
+import { WALLETS_HREF, walletHref } from "@/lib/routes";
+import { useUnsavedGuard } from "@/components/side-drawer";
 
 const archive = (wallet: WalletSummary) => archiveWalletAction({ id: wallet.id });
 
@@ -21,7 +22,8 @@ const archive = (wallet: WalletSummary) => archiveWalletAction({ id: wallet.id }
 export function useWalletsOverview() {
   const router = useRouter();
   const modalHref = useModalHref();
-  const { debouncedSearch, filterContext } = useOverviewFilters();
+  const guard = useUnsavedGuard();
+  const { debouncedSearch, filterContext } = useOverviewFilters({ basePath: WALLETS_HREF, guard });
 
   const { context: archiveContext, open: onArchive } = useConfirmAction<WalletSummary>({
     action: archive,
@@ -29,7 +31,7 @@ export function useWalletsOverview() {
   });
 
   const overviewCommandContext = useMemo<WalletsOverviewCommandContext>(
-    () => ({ createHref: modalHref("/wallets/create") }),
+    () => ({ createHref: modalHref(`${WALLETS_HREF}/create`), archivedHref: modalHref(`${WALLETS_HREF}/archived`) }),
     [modalHref],
   );
 

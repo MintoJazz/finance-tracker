@@ -1,12 +1,6 @@
 "use client";
 
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-} from "@/components/ui/dialog";
+import { SideDrawer } from "@/components/side-drawer";
 import { WalletForm } from "@/domain/wallets/ui/components/wallet-form";
 import type { CreateWalletModalProps } from "../types";
 
@@ -18,26 +12,19 @@ export default function CreateWalletModalViewDesktop({
     onOpenChangeComplete,
 }: CreateWalletModalProps) {
     return (
-        <Dialog
-            open={isOpen}
-            onOpenChange={(open) => {
-                if (!open) onClose();
-            }}
+        <SideDrawer
+            isOpen={isOpen}
+            onClose={onClose}
             onOpenChangeComplete={onOpenChangeComplete}
+            title="Nova Carteira"
+            description="Crie uma carteira para organizar e gerenciar suas movimentações financeiras."
+            hasUnsavedChanges={form.formState.isDirty}
         >
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Nova Carteira</DialogTitle>
-                    <DialogDescription>
-                        Crie uma carteira para organizar e gerenciar suas movimentações financeiras.
-                    </DialogDescription>
-                </DialogHeader>
-                <WalletForm
-                    form={form}
-                    onSubmit={onSubmit}
-                    onCancel={onClose}
-                />
-            </DialogContent>
-        </Dialog>
+            <WalletForm
+                form={form}
+                onSubmit={onSubmit}
+                onCancel={onClose}
+            />
+        </SideDrawer>
     );
 }

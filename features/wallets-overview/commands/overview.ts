@@ -12,6 +12,6 @@ export const WALLETS_OVERVIEW_COMMANDS: WalletsOverviewCommand[] = [
     id: "wallets-archived",
     label: "Carteiras arquivadas",
     icon: Archive,
-    href: "/wallets/archived",
+    href: (ctx) => ctx.archivedHref,
   },
 ];
