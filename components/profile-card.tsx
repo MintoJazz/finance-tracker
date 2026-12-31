@@ -21,13 +21,15 @@ export const ProfileCard = React.forwardRef<HTMLDivElement, ProfileCardProps>(
 )
 ProfileCard.displayName = "ProfileCard"
 
+/** Faixa do topo, que passa por baixo dos botões do cabeçalho do celular e toma o lugar do `PageTitleMobile`. */
 export const ProfileCardBanner = React.forwardRef<
     HTMLDivElement,
     React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
     <div
         ref={ref}
-        className={cn("relative w-full h-16 border-b border-border/40", className)}
+        data-slot="profile-card-banner"
+        className={cn("relative h-[calc(var(--app-header-height)+1.25rem)] w-full border-b border-border/40", className)}
         {...props}
     />
 ))

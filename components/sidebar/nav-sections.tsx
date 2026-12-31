@@ -9,12 +9,13 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from "@/components/ui/sidebar"
-import type { NavCollapsibleItem, NavCollapsibleSubItem } from "./types"
+import type { NavItem, NavSubItem } from "./types"
 import { isCurrentPath } from "./utils"
 
-/** Navegação do desktop: todas as telas à vista, com o grupo como título. */
-export function NavSections({ items }: { items: NavCollapsibleItem[] }) {
+/** Navegação do menu: todas as telas à vista, com o grupo como título. */
+export function NavSections({ items }: { items: NavItem[] }) {
   const pathname = usePathname()
 
   return items.map((item) =>
@@ -41,17 +42,19 @@ function NavLink({
   item: { title, url, icon: Icon },
   pathname,
 }: {
-  item: Pick<NavCollapsibleItem | NavCollapsibleSubItem, "title" | "url" | "icon">
+  item: Pick<NavItem | NavSubItem, "title" | "url" | "icon">
   pathname: string
 }) {
   const isCurrent = isCurrentPath(pathname, url)
+  const { setOpenMobile } = useSidebar()
 
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
         isActive={isCurrent}
         aria-current={isCurrent ? "page" : undefined}
-        className="[&_svg]:text-muted-foreground data-active:[&_svg]:text-foreground"
+        onClick={() => setOpenMobile(false)}
+        className="h-11 text-[15px] md:h-8 md:text-sm [&_svg]:text-muted-foreground data-active:[&_svg]:text-foreground"
         render={<Link href={url ?? "#"} />}
       >
         {Icon && <Icon />}

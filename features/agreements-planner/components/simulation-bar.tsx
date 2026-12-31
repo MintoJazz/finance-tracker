@@ -1,8 +1,11 @@
 import type { ComponentProps } from "react";
-import { ChevronUp } from "lucide-react";
+import { ChevronUp, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDifference } from "@/features/agreements-planner/components/simulation-total";
 import { cn } from "@/lib/utils";
+
+const FOCUS_CLASS =
+    "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-foreground/60 dark:focus-visible:ring-ring";
 
 interface Props extends ComponentProps<"button"> {
     countLabel: string;
@@ -10,34 +13,50 @@ interface Props extends ComponentProps<"button"> {
     difference: number | null;
     hasError: boolean;
     isLoading: boolean;
+    /** Desmarca todos os ciclos. */
+    onClear: () => void;
 }
 
 /**
- * Rodapé da simulação no mobile, que abre a gaveta dela. Fica na linha do botão "Ações", no lado oposto,
- * com a mesma altura e a mesma distância da borda; a direita reserva a largura dele aberto.
+ * Pill da simulação no celular, logo acima da ilha de ações (`--action-island-height`): o X desmarca tudo
+ * e o restante, que recebe as props do gatilho, abre a gaveta.
  */
-export function SimulationBar({ countLabel, difference, hasError, isLoading, className, ...props }: Props) {
+export function SimulationBar({ countLabel, difference, hasError, isLoading, onClear, className, ...props }: Props) {
     return (
-        <button
-            type="button"
-            {...props}
-            className={cn(
-                "fixed right-37 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-4 z-40",
-                "flex h-12 cursor-pointer items-center gap-2 rounded-full border border-border bg-card/85 pr-3 pl-4 text-left text-card-foreground shadow-sm backdrop-blur-md",
-                "outline-none focus-visible:ring-2 focus-visible:ring-foreground/60 dark:focus-visible:ring-ring",
-                className,
-            )}
+        <div
+            role="group"
+            aria-label="Simulação"
+            className="fixed inset-x-3 bottom-[calc(1.375rem+var(--action-island-height)+env(safe-area-inset-bottom,0px))] z-40 flex h-11.5 overflow-hidden rounded-full border border-border bg-popover text-popover-foreground shadow-lg motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4"
         >
-            <span className="min-w-0 flex-1">
+            <button
+                type="button"
+                aria-label="Limpar seleção"
+                onClick={onClear}
+                className={cn(
+                    "flex w-11.5 shrink-0 items-center justify-center rounded-l-full text-muted-foreground hover:bg-muted",
+                    FOCUS_CLASS,
+                )}
+            >
+                <X aria-hidden className="size-4.5" />
+            </button>
+            <button
+                type="button"
+                {...props}
+                className={cn(
+                    "flex min-w-0 flex-1 items-center gap-2.5 rounded-r-full pr-4 text-left text-sm hover:bg-muted",
+                    FOCUS_CLASS,
+                    className,
+                )}
+            >
                 <span className="sr-only">Ver simulação: </span>
-                <span className="block truncate text-[11px] leading-4 text-muted-foreground">{countLabel}</span>
-                <span aria-live="polite" className="block truncate text-sm leading-5 font-semibold">
+                <span className="min-w-0 flex-1 truncate text-muted-foreground">{countLabel}</span>
+                <span aria-live="polite" className="shrink-0 font-semibold">
                     {hasError ? (
                         <span className="text-destructive">Erro ao simular</span>
                     ) : difference === null ? (
                         <>
                             <span className="sr-only">Calculando</span>
-                            <Skeleton className="my-1 h-3 w-20" />
+                            <Skeleton className="h-3 w-20" />
                         </>
                     ) : (
                         <span className={cn("font-mono tabular-nums transition-opacity", isLoading && "opacity-60")}>
@@ -46,8 +65,8 @@ export function SimulationBar({ countLabel, difference, hasError, isLoading, cla
                         </span>
                     )}
                 </span>
-            </span>
-            <ChevronUp aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-        </button>
+                <ChevronUp aria-hidden className="size-4.5 shrink-0" />
+            </button>
+        </div>
     );
 }

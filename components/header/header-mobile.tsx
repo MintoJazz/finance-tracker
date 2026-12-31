@@ -1,45 +1,45 @@
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Crumb } from "./types"
-import { Skeleton } from "@/components/ui/skeleton"
-import { SidebarTrigger } from "../ui/sidebar"
+"use client"
 
-export function HeaderMobile({ trail, className }: { trail: Crumb[]; className?: string }) {
-  if (trail.length === 0) return null
-  
-  const currentCrumb = trail.at(-1)!
-  const parentCrumb = trail.at(-2) ?? null
+import Link from "next/link"
+import { ChevronLeft, PanelLeft } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { useSidebar } from "@/components/ui/sidebar"
+import { useContentTrail } from "./use-content-trail"
+
+const FLOATING_BUTTON_CLASS =
+  "pointer-events-auto size-11 rounded-full border-border bg-popover shadow-sm hover:bg-muted aria-expanded:bg-muted dark:bg-popover dark:hover:bg-muted [&_svg:not([class*='size-'])]:size-5"
+
+/** Só botões, soltos sobre a tela: voltar, quando há para onde, e o menu. O nome da tela é `PageTitleMobile`. */
+export function HeaderMobile() {
+  const parent = useContentTrail().at(-2)
+  const { openMobile, setOpenMobile } = useSidebar()
 
   return (
-    <div className={`flex w-full min-w-0 items-center justify-between gap-3 ${className ?? ""}`}>
-      {parentCrumb ? (
+    <div className="relative flex h-full items-center justify-between px-3 pt-[env(safe-area-inset-top,0px)] md:hidden">
+      {parent && (
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon"
-          className="size-8 shrink-0"
-          render={<Link href={parentCrumb.href} />}
+          className={FLOATING_BUTTON_CLASS}
+          render={<Link href={parent.href} />}
           nativeButton={false}
-          aria-label={`Voltar para ${parentCrumb.label || "página anterior"}`}
+          aria-label={`Voltar para ${parent.label || "a página anterior"}`}
         >
-          <ArrowLeft className="size-4" />
+          <ChevronLeft />
         </Button>
-      ) : (
-        <div className="size-8 shrink-0" />
       )}
-
-      {/* Título centralizado em relação ao header inteiro, independente do botão de voltar */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 flex max-w-[calc(100%-11rem)] -translate-x-1/2 -translate-y-1/2 justify-center text-center">
-        {currentCrumb.label ? (
-          <span className="text-base font-semibold tracking-tight text-foreground truncate">
-            {currentCrumb.label}
-          </span>
-        ) : (
-          <Skeleton className="h-5 w-32" />
-        )}
-      </div>
-
-      <SidebarTrigger className="2-ml-1" />
+      <Button
+        data-slot="menu-toggle"
+        variant="outline"
+        size="icon"
+        className={`ml-auto ${FLOATING_BUTTON_CLASS}`}
+        aria-label="Menu"
+        aria-haspopup="dialog"
+        aria-expanded={openMobile}
+        onClick={() => setOpenMobile(true)}
+      >
+        <PanelLeft />
+      </Button>
     </div>
   )
 }

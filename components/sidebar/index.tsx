@@ -2,12 +2,11 @@
 
 import * as React from "react"
 import { MenuPanel } from "@/components/desktop-shell"
-import { NavMain } from "@/components/sidebar/nav-main"
+import { MobileMenu } from "@/components/sidebar/mobile-menu"
 import { NavSections } from "@/components/sidebar/nav-sections"
 import { UserMenu } from "@/components/sidebar/user-menu"
 import { ContextSwitcher } from "@/components/sidebar/context-switcher"
 import {
-  Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
@@ -74,27 +73,16 @@ export function AppSidebar({
     <NavSecondary {...navSecondary} className="mt-auto" />
   )
 
-  if (isMobile) {
-    return (
-      <Sidebar collapsible="offcanvas">
-        <SidebarHeader>{header}</SidebarHeader>
-        <SidebarContent>
-          <NavMain {...navMain} />
-          {secondary}
-        </SidebarContent>
-        <SidebarFooter>{footer}</SidebarFooter>
-      </Sidebar>
-    )
-  }
+  const Panel = isMobile ? MobileMenu : MenuPanel
 
   return (
-    <MenuPanel>
+    <Panel>
       <SidebarHeader className="border-b p-1.5">{header}</SidebarHeader>
       <SidebarContent>
         <NavSections items={navMain.items} />
         {secondary}
       </SidebarContent>
       <SidebarFooter className="border-t p-1.5">{footer}</SidebarFooter>
-    </MenuPanel>
+    </Panel>
   )
 }

@@ -1,27 +1,23 @@
 "use client"
 
-import { useMemo } from "react"
-import { usePathname } from "next/navigation"
-import { buildTrail } from "./utils"
-import { useHeaderContext } from "./context"
 import { HeaderDesktop } from "./header-desktop"
 import { HeaderMobile } from "./header-mobile"
 import { useIsScrolled } from "./use-is-scrolled"
 
+/** No celular, fica por cima do conteúdo, sem ocupar altura, e só os botões recebem toque. */
 export function AppHeader() {
-  const pathname = usePathname()
-  const { routes, labels } = useHeaderContext()
-  const trail = useMemo(() => buildTrail(routes, pathname, labels), [routes, pathname, labels])
   const isScrolled = useIsScrolled()
 
   return (
     <header
       data-scrolled={isScrolled || undefined}
-      className="h-(--app-header-height) shrink-0 border-b border-border/40 bg-background md:sticky md:top-0 md:z-20 md:border-transparent md:transition-colors md:data-scrolled:border-border"
+      className="group/header pointer-events-none sticky top-0 z-20 -mb-(--app-header-height) h-(--app-header-height) shrink-0 md:pointer-events-auto md:mb-0 md:border-b md:border-transparent md:bg-background md:transition-colors md:data-scrolled:border-border"
     >
-      <div className="relative flex h-full min-w-0 items-center px-4 md:hidden">
-        <HeaderMobile trail={trail} className="min-w-0 flex-1" />
-      </div>
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 -bottom-3 bg-linear-to-b from-background from-55% to-transparent opacity-0 transition-opacity group-data-scrolled/header:opacity-100 motion-reduce:transition-none md:hidden"
+      />
+      <HeaderMobile />
       <HeaderDesktop />
     </header>
   )
@@ -30,4 +26,5 @@ export function AppHeader() {
 export { HeaderProvider, useBreadcrumbLabel, usePageTitleRef } from "./context"
 export { buildHref } from "./utils"
 export type { RouteDefinition, RouteMap } from "./types"
+export { PageTitleMobile } from "./page-title-mobile"
 export { useCurrentTitle } from "./use-current-title"

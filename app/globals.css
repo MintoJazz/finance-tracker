@@ -52,7 +52,9 @@ body {
 }
 
 :root {
-    --app-header-height: 4rem;
+    --app-header-height: calc(4rem + env(safe-area-inset-top, 0px));
+    /* Ilha de ações do celular; a pill da simulação fica logo acima dela. */
+    --action-island-height: 3.75rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
@@ -146,7 +148,7 @@ body {
     cursor: pointer;
     }
   html {
-    @apply scroll-pb-[calc(5rem+env(safe-area-inset-bottom,0px))] font-sans md:scroll-pb-0;
+    @apply scroll-pt-(--app-header-height) scroll-pb-[calc(9rem+env(safe-area-inset-bottom,0px))] font-sans md:scroll-pb-0;
     }
 }
 

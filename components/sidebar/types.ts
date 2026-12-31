@@ -12,21 +12,17 @@ export interface SwitcherOption {
   shortcut?: string
 }
 
-export interface NavCollapsibleSubItem {
+export interface NavSubItem {
   title: string
   url: string
-  /** No desktop, onde o grupo é só um título e a tela aparece com ícone. */
   icon?: SidebarIcon
 }
 
-export interface NavCollapsibleItem {
+export interface NavItem {
   title: string
   url?: string
   icon?: SidebarIcon
-  /** Grupo já aberto na carga. O item atual vem do endereço, não daqui. */
-  defaultOpen?: boolean
-  items?: NavCollapsibleSubItem[]
-  actions?: SidebarAction<NavCollapsibleItem>[]
+  items?: NavSubItem[]
 }
 
 export interface NavOptionItem {

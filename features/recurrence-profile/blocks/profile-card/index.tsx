@@ -14,13 +14,11 @@ export function RecurrenceProfileCardBlock({ profile, className }: Props) {
     const [isVisible, setIsVisible] = useState(true);
 
     return (
-        <div className="flex flex-col rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
-            <RecurrenceProfileCard
-                recurrence={profile}
-                isVisible={isVisible}
-                onToggleVisibility={() => setIsVisible((v) => !v)}
-                className={className}
-            />
-        </div>
+        <RecurrenceProfileCard
+            recurrence={profile}
+            isVisible={isVisible}
+            onToggleVisibility={() => setIsVisible((v) => !v)}
+            className={className}
+        />
     );
 }

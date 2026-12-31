@@ -18,7 +18,7 @@ interface Props {
     isListed: (cycle: CycleListItem) => boolean;
 }
 
-/** Rodapé com a diferença, só enquanto há ciclos escolhidos; o restante abre na gaveta. */
+/** Pill com a diferença, só enquanto há ciclos escolhidos; o restante abre na gaveta. */
 export function SimulationMobile({ simulation, isListed }: Props) {
     const [isOpen, setIsOpen] = useState(false);
     const [showBalances, setShowBalances] = useState(false);
@@ -36,6 +36,7 @@ export function SimulationMobile({ simulation, isListed }: Props) {
                         difference={difference}
                         hasError={error !== null}
                         isLoading={isLoading}
+                        onClear={onClear}
                     />
                 ) : null
             }

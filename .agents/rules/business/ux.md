@@ -160,3 +160,13 @@ Nível: **o que o usuário percebe em qualquer tela**, independente de como é i
 - **Implementada por:** `DIR-FE-033`
 - **Status:** confirmada
 - **Origem:** Layout de desktop com painéis laterais (12/2026), `DEC-037`
+
+### [DIR-UX-015] No celular, o cabeçalho só tem botões e as ações ficam embaixo
+
+- **Superfícies:** todas as telas da área logada em tela estreita
+- **Invariante:** O cabeçalho tem no máximo dois botões, soltos sobre a tela e sempre à vista: voltar, à esquerda, quando a tela tem para onde voltar, e o menu, à direita. O nome da tela é o título do conteúdo e sobe com a página; no perfil, o nome fica na identidade do item, e a cor dele vai até o topo. O menu abre do lado do botão, como um painel solto da borda, com todas as telas à vista. As ações ficam numa barra flutuante embaixo: as em destaque (receber e pagar) em pílulas, que rolam para o lado quando não cabem, e um botão fixo que abre as ações da tela. A simulação do planner é uma segunda barra, mais fina e em cima da primeira, só enquanto há ciclos marcados: um X desmarca todos e o restante dela abre a simulação.
+- **Gatilho (WHEN):** Ao criar uma tela ou uma ação para tela estreita.
+- **Ação obrigatória (THEN):** Registrar a ação da tela na barra de baixo e dar à tela um nome no conteúdo.
+- **Antipadrão (NEVER):** Título ou ação no cabeçalho do celular; outro botão flutuante ao lado da barra de ações; nome da tela repetido.
+- **Status:** confirmada
+- **Origem:** Cabeçalho, menu e ações do celular (12/2026)

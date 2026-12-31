@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { useSelectedLayoutSegments } from "next/navigation"
 import { PanelLeft } from "lucide-react"
 import { SHELL_GROUP_CLASS } from "@/components/desktop-shell"
 import { GlobalActionsDesktop, HEADER_BUTTON_CLASS, HEADER_LABEL_CLASS } from "@/components/global-actions"
@@ -10,7 +9,7 @@ import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import { useHeaderContext } from "./context"
 import { HeaderBreadcrumb } from "./header-breadcrumb"
-import { buildTrail } from "./utils"
+import { useContentTrail } from "./use-content-trail"
 
 /**
  * Ignora o segundo clique de um clique duplo: o primeiro move o cabeçalho junto com o grupo, e o
@@ -26,10 +25,8 @@ function ignoreSecondClick(event: React.MouseEvent) {
 
 /** Menu e nome da tela à esquerda, ações à direita, na mesma largura do grupo abaixo. */
 export function HeaderDesktop() {
-  const { routes, labels, isTitleInView } = useHeaderContext()
-  // O endereço é o do drawer ou da janela por cima; os segmentos daqui são os da tela no centro.
-  const contentPath = `/${useSelectedLayoutSegments().join("/")}`
-  const trail = React.useMemo(() => buildTrail(routes, contentPath, labels), [routes, contentPath, labels])
+  const { isTitleInView } = useHeaderContext()
+  const trail = useContentTrail()
 
   return (
     <div

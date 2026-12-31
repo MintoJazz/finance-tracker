@@ -15,7 +15,7 @@ import {
   Wallet,
 } from "lucide-react"
 import type {
-  NavCollapsibleItem,
+  NavItem,
   NavOptionItem,
   SidebarAction,
   SidebarUserProfile,
@@ -34,13 +34,11 @@ export const sidebarConfig = {
   },
 
   navMain: {
-    label: "Navegação",
     items: [
       { title: "Planner", url: "/planner", icon: CalendarClock },
       {
         title: "Acordos",
         icon: Handshake,
-        defaultOpen: true,
         items: [
           { title: "Recorrências", url: "/recurrences", icon: Repeat },
           { title: "Parcelamentos", url: "/installments", icon: Layers },
@@ -50,14 +48,13 @@ export const sidebarConfig = {
       {
         title: "Contas",
         icon: Landmark,
-        defaultOpen: true,
         items: [
           { title: "Carteiras", url: "/wallets", icon: Wallet },
           { title: "Cartões", url: "/cards", icon: CreditCard },
           // { title: "Reservas", url: "#" },
         ],
       },
-    ] satisfies NavCollapsibleItem[],
+    ] satisfies NavItem[],
   },
 
   projects: {

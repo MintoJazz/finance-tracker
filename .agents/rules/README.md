@@ -119,6 +119,7 @@ Valiam só para `modules/`, que saiu com a migração de `operations` (26/12/202
 | `DIR-UX-012` | Toda lista decide o que fica na linha e o que vai para o painel | `business/ux.md` |
 | `DIR-UX-013` | O painel leva às entidades ligadas ao item pelo bloco de vínculos | `business/ux.md` |
 | `DIR-UX-014` | Em tela larga, o que complementa a tela abre ao lado dela | `business/ux.md` |
+| `DIR-UX-015` | No celular, o cabeçalho só tem botões e as ações ficam embaixo | `business/ux.md` |
 
 ### `DIR-DB`
 

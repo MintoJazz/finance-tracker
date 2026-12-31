@@ -2,7 +2,7 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { DesktopShellProvider, ShellGroup } from "@/components/desktop-shell"
 import { MENU_COOKIE_NAME, readMenuPreference } from "@/components/desktop-shell/menu-cookie"
-import { AppHeader, HeaderProvider } from "@/components/header"
+import { AppHeader, HeaderProvider, PageTitleMobile } from "@/components/header"
 import {
   GlobalActionsMobile,
   GlobalActionsProvider,
@@ -44,7 +44,8 @@ export default async function PrivateLayout({
           <ShellGroup>
             <UserSidebar userContext={userContext} />
             <SidebarInset className="min-w-0">
-              <div className="flex-1 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+              <div className="group/page flex-1 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+                <PageTitleMobile />
                 {children}
               </div>
               <GlobalActionsMobile />

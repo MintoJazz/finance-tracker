@@ -10,11 +10,5 @@
     "refs": [
       "app/(private)/cards/[id]/page.tsx"
     ]
-  },
-  "DIR-FE-004/settimeout-outside-route-modal": {
-    "reason": "Pendência real: hooks/use-scroll-collapse.ts usa setTimeout de ociosidade do scroll (DIR-FE-004), provável falso positivo da heurística",
-    "refs": [
-      "hooks/use-scroll-collapse.ts"
-    ]
   }
 }

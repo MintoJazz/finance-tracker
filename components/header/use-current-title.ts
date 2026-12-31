@@ -1,16 +1,8 @@
 "use client"
 
-import { useMemo } from "react"
-import { usePathname } from "next/navigation"
-import { useHeaderContext } from "./context"
-import { buildTrail } from "./utils"
+import { useContentTrail } from "./use-content-trail"
 
-/** Título da tela atual (último item do breadcrumb), o mesmo exibido no header. */
+/** Nome da tela atual (último item do caminho), o mesmo exibido no cabeçalho. */
 export function useCurrentTitle(): string | null {
-  const pathname = usePathname()
-  const { routes, labels } = useHeaderContext()
-  return useMemo(() => {
-    const label = buildTrail(routes, pathname, labels).at(-1)?.label
-    return typeof label === "string" && label ? label : null
-  }, [routes, pathname, labels])
+  return useContentTrail().at(-1)?.label || null
 }
