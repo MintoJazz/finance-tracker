@@ -50,4 +50,6 @@ export interface DataTableProps<TData, TValue, TContext = unknown> {
   onPageChange?: (page: number) => void
   onPageSizeChange?: (size: number) => void
   onRowClick?: (row: Row<TData>) => void
+  /** Linha cujo item está aberto ao lado da tabela. */
+  isRowActive?: (item: TData) => boolean
 }

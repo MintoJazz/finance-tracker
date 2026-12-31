@@ -2,7 +2,12 @@
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
-export function useQueryParams() {
+interface UseQueryParamsOptions {
+  /** Tela dona dos parâmetros, quando o endereço atual pode ser o de um modal ou drawer dela. */
+  basePath?: string;
+}
+
+export function useQueryParams({ basePath }: UseQueryParamsOptions = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -15,7 +20,7 @@ export function useQueryParams() {
     if (val) params.set(key, val);
     else params.delete(key);
     
-    router.replace(`${pathname}?${params.toString()}`);
+    router.replace(`${basePath ?? pathname}?${params.toString()}`);
   };
 
   return { getParam, setParam };

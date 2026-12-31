@@ -8,6 +8,8 @@ const DEFAULT_FALLBACK_DELAY_MS = 300;
 export interface UseRouteModalOptions {
   /** Tempo (ms) de fallback para chamar `router.back()` caso a animação não dispare `onOpenChangeComplete`. */
   fallbackDelayMs?: number;
+  /** Endereço para onde fechar. Sem ele, volta para a tela anterior do histórico. */
+  closeTo?: string;
 }
 
 export interface UseRouteModalReturn {
@@ -26,6 +28,7 @@ export function useRouteModal(
   options?: UseRouteModalOptions,
 ): UseRouteModalReturn {
   const fallbackDelayMs = options?.fallbackDelayMs ?? DEFAULT_FALLBACK_DELAY_MS;
+  const closeTo = options?.closeTo;
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(true);
   const hasNavigatedRef = useRef(false);
@@ -42,9 +45,10 @@ export function useRouteModal(
     clearFallbackTimeout();
     if (!hasNavigatedRef.current) {
       hasNavigatedRef.current = true;
-      router.back();
+      if (closeTo) router.replace(closeTo, { scroll: false });
+      else router.back();
     }
-  }, [clearFallbackTimeout, router]);
+  }, [clearFallbackTimeout, closeTo, router]);
 
   const onClose = useCallback(() => {
     setIsOpen(false);

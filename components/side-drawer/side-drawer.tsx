@@ -1,0 +1,100 @@
+"use client"
+
+import * as React from "react"
+import { Drawer as DrawerPrimitive } from "@base-ui/react/drawer"
+import { X } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import { SideDrawerFrameContext } from "./context"
+
+interface SideDrawerProps {
+  isOpen: boolean
+  onClose: () => void
+  onOpenChangeComplete?: (open: boolean) => void
+  title: string
+  description?: string
+  /** Há alterações não salvas: fechar ou sair pergunta antes. */
+  hasUnsavedChanges?: boolean
+  /** Conteúdo. Um `SideDrawer` aqui dentro abre aninhado, na frente deste. */
+  children: React.ReactNode
+}
+
+const OTHER_POPUPS = "[role=menu],[role=listbox],[role=dialog],[role=alertdialog]"
+
+/** Escape dentro de um menu ou diálogo fecha só ele, não o drawer. */
+function isFromAnotherPopup(event: Event, popup: HTMLElement | null) {
+  const owner = event.target instanceof Element ? event.target.closest(OTHER_POPUPS) : null
+  return owner !== null && owner !== popup
+}
+
+/** Drawer lateral não modal: a tela ao lado continua em uso. Precisa de uma `SideDrawerFrame` acima. */
+export function SideDrawer({
+  isOpen,
+  onClose,
+  onOpenChangeComplete,
+  title,
+  description,
+  hasUnsavedChanges = false,
+  children,
+}: SideDrawerProps) {
+  const frame = React.useContext(SideDrawerFrameContext)
+  if (!frame) throw new Error("SideDrawer deve ser usado dentro de uma SideDrawerFrame.")
+  const { container, register, registerUnsaved, guard } = frame
+  const popupRef = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => (isOpen ? register() : undefined), [isOpen, register])
+
+  const isUnsaved = isOpen && hasUnsavedChanges
+  React.useEffect(() => (isUnsaved ? registerUnsaved() : undefined), [isUnsaved, registerUnsaved])
+
+  if (!container) return null
+
+  return (
+    <DrawerPrimitive.Root
+      open={isOpen}
+      modal={false}
+      disablePointerDismissal
+      swipeDirection="right"
+      onOpenChange={(open, details) => {
+        if (open) return
+        if (details.reason === "escape-key" && isFromAnotherPopup(details.event, popupRef.current)) return
+        guard(onClose)
+      }}
+      onOpenChangeComplete={onOpenChangeComplete}
+    >
+      <DrawerPrimitive.Portal container={container}>
+        <DrawerPrimitive.Viewport className="contents">
+          <DrawerPrimitive.Popup
+            ref={popupRef}
+            data-slot="side-drawer"
+            initialFocus={() => popupRef.current?.querySelector<HTMLElement>("input, textarea") ?? popupRef.current}
+            className={cn(
+              "group/side-drawer fixed inset-2 z-50 flex flex-col overflow-hidden rounded-xl border bg-card text-sm text-card-foreground shadow-lg outline-none",
+              "md:absolute md:inset-y-2 md:right-2 md:left-auto md:z-auto md:w-[372px] @[920px]/frame:shadow-none",
+              "origin-right translate-x-[calc(var(--nested-drawers)*-14px-var(--nested-drawers)*5%)] scale-[calc(1-var(--nested-drawers)*0.05)] transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none",
+              "data-ending-style:translate-x-10 data-ending-style:opacity-0 data-starting-style:translate-x-10 data-starting-style:opacity-0",
+              "data-nested-drawer-open:bg-muted"
+            )}
+          >
+            <DrawerPrimitive.Content className="flex min-h-0 flex-1 flex-col transition-opacity duration-200 group-data-nested-drawer-open/side-drawer:opacity-0">
+              <header className="flex shrink-0 items-start gap-2 border-b py-3 pr-2 pl-4">
+                <div className="min-w-0 flex-1 py-1">
+                  <DrawerPrimitive.Title className="truncate text-sm font-semibold">{title}</DrawerPrimitive.Title>
+                  {description && (
+                    <DrawerPrimitive.Description className="mt-0.5 text-xs text-muted-foreground">
+                      {description}
+                    </DrawerPrimitive.Description>
+                  )}
+                </div>
+                <DrawerPrimitive.Close render={<Button variant="ghost" size="icon-sm" aria-label={`Fechar ${title}`} />}>
+                  <X className="size-4" />
+                </DrawerPrimitive.Close>
+              </header>
+              <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4">{children}</div>
+            </DrawerPrimitive.Content>
+          </DrawerPrimitive.Popup>
+        </DrawerPrimitive.Viewport>
+      </DrawerPrimitive.Portal>
+    </DrawerPrimitive.Root>
+  )
+}

@@ -15,14 +15,16 @@ interface DrawerActionBoxProps {
   onRun: (action: ResolvedAction) => void
   /** Ação com `confirmTitle`: quem abre a gaveta decide como confirmar. */
   onConfirm?: (action: ResolvedAction) => void
+  /** Deixa a gaveta aberta ao executar. */
+  keepOpen?: boolean
   className?: string
 }
 
 /**
- * Caixa com borda e uma ação por linha, dentro de uma gaveta. Fecha a gaveta ao executar.
+ * Caixa com borda e uma ação por linha, dentro de uma gaveta. Fecha a gaveta ao executar, a não ser com `keepOpen`.
  * Usada pela `ActionsDrawer` e pela `EntityDrawer`.
  */
-export function DrawerActionBox({ actions, onRun, onConfirm, className }: DrawerActionBoxProps) {
+export function DrawerActionBox({ actions, onRun, onConfirm, keepOpen = false, className }: DrawerActionBoxProps) {
   if (actions.length === 0) return null
 
   return (
@@ -63,8 +65,12 @@ export function DrawerActionBox({ actions, onRun, onConfirm, className }: Drawer
         return (
           <React.Fragment key={action.id ?? index}>
             {index > 0 && <div className="h-px w-full bg-border" />}
-            {action.confirmTitle ? (
+            {action.confirmTitle || (keepOpen && !action.href) ? (
               content
+            ) : keepOpen && action.href ? (
+              <Link href={action.href} className="block w-full">
+                {content}
+              </Link>
             ) : (
               <DrawerClose
                 nativeButton={!action.href}

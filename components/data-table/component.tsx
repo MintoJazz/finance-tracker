@@ -51,6 +51,7 @@ export function DataTable<TData, TValue, TContext = unknown>({
   onPageChange,
   onPageSizeChange,
   onRowClick,
+  isRowActive,
 }: DataTableProps<TData, TValue, TContext>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -194,16 +195,16 @@ export function DataTable<TData, TValue, TContext = unknown>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
+                  aria-current={isRowActive?.(row.original) || undefined}
                   onClick={(e) => {
                     if (!e.currentTarget.contains(e.target as Node)) return
                     if (onRowClick) onRowClick(row)
                     else if (row.getCanSelect()) row.toggleSelected()
                   }}
-                  className={
-                    (onRowClick || row.getCanSelect())
-                      ? "cursor-pointer hover:bg-muted/50"
-                      : ""
-                  }
+                  className={cn(
+                    (onRowClick || row.getCanSelect()) && "cursor-pointer hover:bg-muted/50",
+                    "aria-current:bg-muted aria-current:shadow-[inset_3px_0_0_var(--foreground)]"
+                  )}
                 >
                   {row.getVisibleCells().map((cell) => {
                     const meta = cell.column.columnDef.meta
