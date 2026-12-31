@@ -33,7 +33,7 @@ export function HeaderDesktop() {
       onClickCapture={ignoreSecondClick}
       className={cn(
         SHELL_GROUP_CLASS,
-        "@container/header hidden h-full pr-6 pl-4 group-data-[drawer=open]/shell:pr-2 min-[73.5rem]:group-data-[menu=docked]/shell:pl-2 md:block"
+        "@container/header hidden h-full pr-6 pl-4 min-[76rem]:group-data-[drawer=open]/shell:pr-2 min-[76rem]:group-data-[menu=docked]/shell:pl-2 md:block"
       )}
     >
       <div className="flex h-full items-center gap-2">

@@ -86,7 +86,7 @@ export function SideDrawer({
             initialFocus={() => popupRef.current?.querySelector<HTMLElement>("input, textarea") ?? popupRef.current}
             className={cn(
               "group/side-drawer fixed inset-2 z-50 flex flex-col overflow-hidden rounded-xl border bg-card text-sm text-card-foreground shadow-lg outline-none",
-              "md:absolute md:inset-y-2 md:right-2 md:left-auto md:z-auto md:w-[372px] min-[57.5rem]:shadow-none",
+              "md:top-[calc(var(--app-header-height)+0.5rem)] md:left-auto md:z-auto md:w-[372px] min-[76rem]:absolute min-[76rem]:top-2 min-[76rem]:shadow-none",
               "origin-right translate-x-[calc(var(--nested-drawers)*-14px-var(--nested-drawers)*5%)] scale-[calc(1-var(--nested-drawers)*0.05)] transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none",
               "data-ending-style:translate-x-10 data-ending-style:opacity-0 starting:translate-x-10 starting:opacity-0",
               "data-nested-drawer-open:bg-muted"

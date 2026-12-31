@@ -36,16 +36,16 @@ export function useIsDesktop(breakpoint = "(min-width: 768px)"): boolean {
     return isDesktop;
 }
 
-/** Onde o layout muda, em px. No Tailwind: `md` e `min-[73.5rem]`. */
+/** Onde o layout muda, em px. No Tailwind: `md` e `min-[76rem]`. */
 const COMPACT_MIN_WIDTH = 768;
-/** Cabem lado a lado o menu (256px) e o conteúdo (816px), com folga. */
-const MEDIUM_MIN_WIDTH = 1176;
+/** Acima do iPad de 11" deitado (1210px): cabem lado a lado o conteúdo inteiro (816px) e o menu (256px) ou o drawer (380px). */
+const MEDIUM_MIN_WIDTH = 1216;
 /** Cabem lado a lado o menu, o conteúdo inteiro e o drawer (380px). */
 const WIDE_MIN_WIDTH = 1452;
 
 /**
  * - `mobile`: telas do celular;
- * - `compact`: telas do desktop, sem largura para o menu, que abre por cima delas;
+ * - `compact`: telas do desktop com menu e drawer flutuando por cima, como no iPad;
  * - `medium`: menu ao lado do conteúdo, até um drawer abrir e tomar o lugar dele;
  * - `wide`: menu, conteúdo e drawer lado a lado.
  */
