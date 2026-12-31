@@ -1,4 +1,5 @@
 import type { prisma } from "@/lib/server/prisma";
+import { createTimeline, type SeedTimeline } from "./utils/timeline";
 
 export type SeedPrisma = typeof prisma;
 
@@ -13,6 +14,8 @@ export interface SeedContext {
   readonly prisma: SeedPrisma;
   /** Hash da senha padrão, calculado uma vez por execução. */
   readonly passwordHash: string;
+  /** Datas relativas ao dia da carga, o mesmo para todos os módulos. */
+  readonly timeline: SeedTimeline;
   set<T>(key: SeedKey<T>, value: T): void;
   /** Lança erro se nenhum módulo executado gravou a chave. */
   get<T>(key: SeedKey<T>): T;
@@ -32,6 +35,7 @@ export function createSeedContext(client: SeedPrisma, passwordHash: string): See
   return {
     prisma: client,
     passwordHash,
+    timeline: createTimeline(),
     set: (key, value) => {
       store.set(key, value);
     },

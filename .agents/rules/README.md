@@ -188,6 +188,7 @@ Valiam só para `modules/`, que saiu com a migração de `operations` (26/12/202
 | `DIR-SEED-005` | Compartilhamento de estado via `SeedContext` e `dependsOn` | `database/seeding.md` |
 | `DIR-SEED-006` | Idempotência no perfil `base` e reset explícito com trava de produção | `database/seeding.md` |
 | `DIR-SEED-007` | Verificações de seed sem falhas silenciosas | `database/seeding.md` |
+| `DIR-SEED-008` | Datas dos cenários relativas ao dia da carga | `database/seeding.md` |
 
 ### `DIR-ARQ`
 

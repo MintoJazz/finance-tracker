@@ -38,7 +38,7 @@ const SCENARIOS: readonly ExpectedScenario[] = [
   },
   {
     scenario: "2. Receita Direta Única",
-    entryDescription: ENTRY_DESCRIPTIONS.salarioAgosto,
+    entryDescription: ENTRY_DESCRIPTIONS.salario,
     contextName: "Ana",
     expectedKind: "category",
     expectedCatOrCreditName: "Salário Mensal CLT",
@@ -64,28 +64,28 @@ const SCENARIOS: readonly ExpectedScenario[] = [
   },
   {
     scenario: "6. Pagamento Fatura Cartão",
-    entryDescription: ENTRY_DESCRIPTIONS.faturaAgosto,
+    entryDescription: ENTRY_DESCRIPTIONS.faturaUltravioleta,
     contextName: "Ana",
     expectedKind: "credit-settlement",
     expectedCatOrCreditName: "Nubank Ultravioleta Mastercard Black",
   },
   {
     scenario: "7. Provisão Contrato (ACCRUAL)",
-    entryDescription: ENTRY_DESCRIPTIONS.provisaoAluguelAgosto,
+    entryDescription: ENTRY_DESCRIPTIONS.provisaoAluguel,
     contextName: "Ana",
     expectedKind: "category",
     expectedCatOrCreditName: "Aluguel & Encargos",
   },
   {
     scenario: "8. Quitação Contrato (SETTLEMENT)",
-    entryDescription: ENTRY_DESCRIPTIONS.aluguelAgosto,
+    entryDescription: ENTRY_DESCRIPTIONS.aluguel,
     contextName: "Ana",
     expectedKind: "category",
     expectedCatOrCreditName: "Aluguel & Encargos",
   },
   {
     scenario: "9. Quitação Contrato Multicategorias",
-    entryDescription: ENTRY_DESCRIPTIONS.academiaAgosto,
+    entryDescription: ENTRY_DESCRIPTIONS.academiaComAulao,
     contextName: "Ana",
     expectedKind: "multiple",
   },
@@ -338,8 +338,8 @@ async function runCheck() {
       LEFT JOIN "Balance" cat ON cat.id = vc."categoryBalanceId"
       LEFT JOIN "Balance" parent_cat ON parent_cat.id = cat."parentId"
       WHERE m."balanceId" = ${nubankWallet.id}
-        AND e."dueDate" >= '2026-08-01T00:00:00Z'::timestamptz
-        AND e."dueDate" <= '2026-09-30T23:59:59Z'::timestamptz
+        AND e."dueDate" >= CURRENT_DATE - INTERVAL '3 months'
+        AND e."dueDate" < CURRENT_DATE + INTERVAL '1 day'
       ORDER BY e."dueDate" DESC, m.id DESC;
     `;
     const explainRows = await prisma.$queryRawUnsafe<Array<{ "QUERY PLAN": string }>>(explainQuery);

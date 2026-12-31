@@ -14,6 +14,7 @@
 | `DIR-SEED-005` | Compartilhamento de estado via `SeedContext` e `dependsOn`            | Comunicação entre módulos     |
 | `DIR-SEED-006` | Idempotência no perfil `base` e reset explícito com trava de produção | Segurança e reexecutabilidade |
 | `DIR-SEED-007` | Verificações de seed sem falhas silenciosas                           | `checks/`                     |
+| `DIR-SEED-008` | Datas dos cenários relativas ao dia da carga                          | `utils/timeline.ts`           |
 
 ---
 
@@ -98,3 +99,15 @@
 - **Antipadrão (NEVER):** Envolver asserções em `if (registroEncontrado) { ... }` sem ramo `else` que acuse falha, gerando falsos positivos de "100% consistente" quando a descrição muda.
 - **Por quê:** Garante que divergências entre a seed e as regras de negócio/views do banco sejam detectadas imediatamente.
 - **Verificação:** Revisão de `prisma/seed/checks/**` garantindo que toda busca de registro esperado possui guarda explícita de falha em caso de ausência.
+
+---
+
+## [DIR-SEED-008] Datas dos cenários relativas ao dia da carga
+
+- **Escopo:** `prisma/seed/modules/**`, `prisma/seed/presets/**`
+- **Invariante:** Toda data dos cenários de tela (perfis `dev` e `demo`) parte do dia em que o seed roda, por `ctx.timeline`. Só as fixtures dos specs (`*-fixtures`, `DIR-TEST-003`) têm datas fixas, porque o spec informa o "hoje" dele.
+- **Gatilho (WHEN):** Ao criar ou alterar um lançamento, contrato, fatura ou parcela num módulo de seed.
+- **Ação obrigatória (THEN):** Usar `day`, `inMonth`, `inYear` ou `cardCycle` conforme o que o caso precisa (distância de hoje, dia do mês, virada do ano ou fatura); limitar pagamento a hoje com `upToToday`; declarar a situação esperada no preset e conferi-la em `checks/`.
+- **Antipadrão (NEVER):** Escrever data literal em cenário de tela, citar mês ou ano em nome e descrição, ou chamar `new Date()` para calcular vencimento.
+- **Por quê:** Com data fixa, a "fatura aberta" e a "conta a vencer" envelhecem e o cenário deixa de mostrar o que promete.
+- **Verificação:** `npm run check:seed` no dia da carga e `prisma/seed/utils/timeline.spec.ts`, que percorre todos os dias de dois anos.

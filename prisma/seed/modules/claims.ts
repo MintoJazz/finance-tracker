@@ -20,6 +20,7 @@ import {
 } from "../keys";
 import { ENTRY_DESCRIPTIONS } from "../presets/scenario-keys";
 import type { SeedModule } from "../types";
+import { at } from "../utils/timeline";
 
 export const claimsModule: SeedModule = {
   name: "claims",
@@ -28,6 +29,11 @@ export const claimsModule: SeedModule = {
   async run(ctx) {
     console.log("🌳 Semeando árvores de cobrança e rateios inter-contextos (claims)...");
     const { prisma } = ctx;
+    const { timeline } = ctx;
+    const { inMonth } = timeline;
+    /** Instante num dia do mês atual + `offset` meses. */
+    const on = (offset: number, dayOfMonth: number, time: string) =>
+      at(inMonth(offset, dayOfMonth), time);
     const ana = ctx.get(ANA_USER);
     const anaWallets = ctx.get(ANA_WALLETS);
     const { sub: anaCategories } = ctx.get(ANA_CATEGORIES);
@@ -47,7 +53,7 @@ export const claimsModule: SeedModule = {
       description: "Almoço Compartilhado Restaurante - Conta Diego",
       amount: 15000,
       direction: MovementDirection.DEBIT,
-      date: "2026-08-10T12:30:00Z",
+      date: on(-2, 10, "12:30"),
     });
 
     const claimAnaDiegoAccounts = await createClaimAccounts(prisma, {
@@ -62,7 +68,7 @@ export const claimsModule: SeedModule = {
       anchorCategoryId: anaCategories.restaurantes.id,
       amount: 15000,
       description: ENTRY_DESCRIPTIONS.cobrancaAlmocoDiego,
-      date: "2026-08-10T14:00:00Z",
+      date: on(-2, 10, "14:00"),
     });
 
     await acceptClaim(prisma, {
@@ -75,7 +81,7 @@ export const claimsModule: SeedModule = {
       payableId: claimAnaDiegoAccounts.payable.id,
       amount: 15000,
       description: "Pagamento Pix Cobrança Almoço (Diego -> Ana)",
-      date: "2026-08-12T15:00:00Z",
+      date: on(-2, 12, "15:00"),
     });
 
     await receiveClaim(prisma, {
@@ -83,7 +89,7 @@ export const claimsModule: SeedModule = {
       walletCId: anaWallets.nubank.id,
       amount: 15000,
       description: "Recebimento Pix Cobrança Almoço de Diego",
-      date: "2026-08-12T15:05:00Z",
+      date: on(-2, 12, "15:05"),
       reliefCategory: {
         categoryId: anaCategories.restaurantes.id,
         amount: 15000,
@@ -104,7 +110,7 @@ export const claimsModule: SeedModule = {
       description: "Compra Ingressos Festival Música",
       amount: 30000,
       direction: MovementDirection.DEBIT,
-      date: "2026-08-15T10:00:00Z",
+      date: on(-2, 15, "10:00"),
     });
 
     const claimBrunoAnaAccounts = await createClaimAccounts(prisma, {
@@ -125,7 +131,7 @@ export const claimsModule: SeedModule = {
       anchorCategoryId: bruno.categories.sub.showsEventos.id,
       amount: 30000,
       description: "Cobrança Ingressos Festival (Bruno -> Ana)",
-      date: "2026-08-15T11:00:00Z",
+      date: on(-2, 15, "11:00"),
     });
 
     // Ana repassa R$ 100,00 para Carla vinculando childReceivable.parentId = claimBrunoAnaAccounts.payable.id
@@ -135,7 +141,7 @@ export const claimsModule: SeedModule = {
       parentPayableId: claimBrunoAnaAccounts.payable.id,
       amount: 10000,
       description: "Repasse Ingresso Festival (Ana -> Carla)",
-      date: "2026-08-15T14:00:00Z",
+      date: on(-2, 15, "14:00"),
     });
 
     await acceptClaim(prisma, {
@@ -148,7 +154,7 @@ export const claimsModule: SeedModule = {
       payableId: claimAnaCarlaAccounts.payable.id,
       amount: 10000,
       description: "Pagamento Pix Ingresso Festival (Carla -> Ana)",
-      date: "2026-08-16T10:00:00Z",
+      date: on(-2, 16, "10:00"),
     });
 
     await acceptClaim(prisma, {
@@ -161,7 +167,7 @@ export const claimsModule: SeedModule = {
       payableId: claimBrunoAnaAccounts.payable.id,
       amount: 20000,
       description: "Pagamento Pix Ingressos Festival (Ana -> Bruno)",
-      date: "2026-08-17T09:00:00Z",
+      date: on(-2, 17, "09:00"),
     });
 
     await receiveClaim(prisma, {
@@ -169,7 +175,7 @@ export const claimsModule: SeedModule = {
       walletCId: anaWallets.nubank.id,
       amount: 10000,
       description: ENTRY_DESCRIPTIONS.recebimentoFestivalCarla,
-      date: "2026-08-17T10:00:00Z",
+      date: on(-2, 17, "10:00"),
       reliefCategory: {
         categoryId: bruno.categories.sub.showsEventos.id,
         amount: 10000,
@@ -185,7 +191,7 @@ export const claimsModule: SeedModule = {
       walletCId: bruno.wallets.inter.id,
       amount: 20000,
       description: "Recebimento Pix Ingressos Festival de Ana",
-      date: "2026-08-17T11:00:00Z",
+      date: on(-2, 17, "11:00"),
       reliefCategory: {
         categoryId: bruno.categories.sub.showsEventos.id,
         amount: 20000,
@@ -205,7 +211,7 @@ export const claimsModule: SeedModule = {
       description: "Café da Tarde - Conta Eduarda",
       amount: 5000,
       direction: MovementDirection.DEBIT,
-      date: "2026-08-20T16:00:00Z",
+      date: at(timeline.day(-1), "16:00"),
     });
 
     const claimAnaEduardaAccounts = await createClaimAccounts(prisma, {
@@ -220,7 +226,7 @@ export const claimsModule: SeedModule = {
       anchorCategoryId: anaCategories.deliveryPadaria.id,
       amount: 5000,
       description: ENTRY_DESCRIPTIONS.cobrancaCafeEduarda,
-      date: "2026-08-20T16:30:00Z",
+      date: at(timeline.day(-1), "16:30"),
     });
 
     // =========================================================================
@@ -234,7 +240,7 @@ export const claimsModule: SeedModule = {
     const rateioCondominioAnaAccounts = await createClaimAccounts(prisma, {
       creditorContextId: family.space.contextId,
       debtorContextId: ana.contextId,
-      name: "Rateio Condomínio Set/26 - Cota Ana",
+      name: "Rateio Condomínio - Cota Ana",
     });
 
     await openChildClaim(prisma, {
@@ -243,7 +249,7 @@ export const claimsModule: SeedModule = {
       parentPayableId: condominioPayableId,
       amount: 72500,
       description: ENTRY_DESCRIPTIONS.rateioCondominioAna,
-      date: "2026-09-02T09:00:00Z",
+      date: on(-1, 2, "09:00"),
     });
 
     await acceptClaim(prisma, {
@@ -255,8 +261,8 @@ export const claimsModule: SeedModule = {
       walletDId: anaWallets.nubank.id,
       payableId: rateioCondominioAnaAccounts.payable.id,
       amount: 72500,
-      description: "Pagamento Cota Condomínio Setembro (Ana -> Casa)",
-      date: "2026-09-08T14:00:00Z",
+      description: "Pagamento Cota Condomínio (Ana -> Casa)",
+      date: on(-1, 8, "14:00"),
     });
 
     await receiveClaim(prisma, {
@@ -264,7 +270,7 @@ export const claimsModule: SeedModule = {
       walletCId: family.wallets.contaConjunta.id,
       amount: 72500,
       description: "Recebimento Cota Condomínio de Ana (50%)",
-      date: "2026-09-08T14:05:00Z",
+      date: on(-1, 8, "14:05"),
       reliefCategory: {
         categoryId: family.categories.sub.condominio.id,
         amount: 72500,
@@ -279,7 +285,7 @@ export const claimsModule: SeedModule = {
     const rateioCondominioBrunoAccounts = await createClaimAccounts(prisma, {
       creditorContextId: family.space.contextId,
       debtorContextId: bruno.space.contextId,
-      name: "Rateio Condomínio Set/26 - Cota Bruno",
+      name: "Rateio Condomínio - Cota Bruno",
     });
 
     await openChildClaim(prisma, {
@@ -287,8 +293,8 @@ export const claimsModule: SeedModule = {
       childReceivableId: rateioCondominioBrunoAccounts.receivable.id,
       parentPayableId: condominioPayableId,
       amount: 72500,
-      description: "Rateio Condomínio Setembro (Casa -> Bruno 50%)",
-      date: "2026-09-02T09:05:00Z",
+      description: "Rateio Condomínio (Casa -> Bruno 50%)",
+      date: on(-1, 2, "09:05"),
     });
 
     await acceptClaim(prisma, {
@@ -311,9 +317,9 @@ export const claimsModule: SeedModule = {
       receivableId: claimChurrascoBrunoAna.receivable.id,
       anchorCategoryId: bruno.categories.sub.supermercado.id,
       amount: 12000,
-      description: "Cobrança Churrasco Domingo (Bruno -> Ana)",
+      description: "Cobrança Churrasco (Bruno -> Ana)",
       settlementMode: SettlementMode.AUTO,
-      date: "2026-09-20T12:00:00Z",
+      date: at(timeline.day(-3)),
     });
 
     await acceptClaim(prisma, {
@@ -326,7 +332,7 @@ export const claimsModule: SeedModule = {
       payableId: claimChurrascoBrunoAna.payable.id,
       amount: 5000,
       description: "Pagamento Parcial Pix Churrasco (Ana -> Bruno)",
-      date: "2026-09-21T18:00:00Z",
+      date: at(timeline.day(-2), "18:00"),
     });
 
     await receiveClaim(prisma, {
@@ -334,7 +340,7 @@ export const claimsModule: SeedModule = {
       walletCId: bruno.wallets.inter.id,
       amount: 5000,
       description: "Recebimento Parcial Pix Churrasco de Ana",
-      date: "2026-09-21T18:05:00Z",
+      date: at(timeline.day(-2), "18:05"),
       reliefCategory: {
         categoryId: bruno.categories.sub.supermercado.id,
         amount: 5000,

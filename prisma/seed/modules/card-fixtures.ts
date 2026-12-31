@@ -29,6 +29,7 @@ export const cardFixturesModule: SeedModule = {
         limit: input.limit,
         closingDay: 20,
         dueDay: 28,
+        startsAt: F.startsAt,
         ...extra,
       });
 
@@ -92,6 +93,7 @@ export const cardFixturesModule: SeedModule = {
       limit: F.otherContext.limit,
       closingDay: 20,
       dueDay: 28,
+      startsAt: F.startsAt,
     });
   },
 };

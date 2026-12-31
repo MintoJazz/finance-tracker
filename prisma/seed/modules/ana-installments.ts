@@ -1,15 +1,14 @@
-import { SettlementMode } from "../../generated/prisma/enums";
-import { createSettlement } from "../factories/agreement.factory";
 import { createInstallment } from "../factories/installment.factory";
-import { ANA_AGREEMENTS, ANA_CATEGORIES, ANA_CREDIT_CARDS, ANA_USER, ANA_WALLETS } from "../keys";
+import { ANA_CATEGORIES, ANA_CREDIT_CARDS, ANA_USER, ANA_WALLETS } from "../keys";
 import type { SeedModule } from "../types";
 
 export const anaInstallmentsModule: SeedModule = {
   name: "ana-installments",
   profiles: ["dev", "demo"],
-  dependsOn: ["ana-wallets", "ana-categories", "ana-agreements", "ana-credit-cards"],
+  dependsOn: ["ana-wallets", "ana-categories", "ana-credit-cards"],
   async run(ctx) {
     const { prisma } = ctx;
+    const { inMonth, isPast } = ctx.timeline;
     const space = ctx.get(ANA_USER);
     const { nubank, itau } = ctx.get(ANA_WALLETS);
     const { sub: subCategories } = ctx.get(ANA_CATEGORIES);
@@ -25,16 +24,16 @@ export const anaInstallmentsModule: SeedModule = {
     await createInstallment(prisma, space, {
       name: "Notebook Dell XPS (4x na fatura)",
       categoryId: subCategories.comprasHobbies.id,
-      firstDueDate: "2026-12-10",
+      firstDueDate: inMonth(0, 10),
       amounts: [25000, 25000, 25000, 25000],
       cardId: cartaoUltravioleta.id,
     });
 
-    // 2. Em fatura · ACTIVE (4/6 pagas + resto de centavos na última parcela) — Inter (fecha dia 5, vence dia 12)
+    // 2. Em fatura · ACTIVE (faturas vencidas pagas + resto de centavos na última parcela) — Inter (fecha dia 5, vence dia 12)
     await createInstallment(prisma, space, {
       name: "iPhone 16 Pro 256GB",
       categoryId: subCategories.comprasHobbies.id,
-      firstDueDate: "2026-09-02",
+      firstDueDate: inMonth(-3, 2),
       amounts: [83333, 83333, 83333, 83333, 83333, 83335],
       cardId: cartaoInter.id,
     });
@@ -43,56 +42,36 @@ export const anaInstallmentsModule: SeedModule = {
     await createInstallment(prisma, space, {
       name: "Passagens Aéreas Lisboa",
       categoryId: subCategories.viagensPassagens.id,
-      firstDueDate: "2026-06-02",
+      firstDueDate: inMonth(-6, 2),
       amounts: [120000, 120000, 120000],
       cardId: cartaoInter.id,
     });
 
-    // Quitações das faturas do Inter (Jun–Ago: Passagens; Set–Dez: iPhone)
-    const interSettlements: Array<{ label: string; amount: number; dueDate: string; competanceDate: string }> = [
-      { label: "Junho", amount: 120000, dueDate: "2026-06-12T10:00:00Z", competanceDate: "2026-06-05T00:00:00Z" },
-      { label: "Julho", amount: 120000, dueDate: "2026-07-12T10:00:00Z", competanceDate: "2026-07-05T00:00:00Z" },
-      { label: "Agosto", amount: 120000, dueDate: "2026-08-12T10:00:00Z", competanceDate: "2026-08-05T00:00:00Z" },
-      { label: "Setembro", amount: 83333, dueDate: "2026-09-12T10:00:00Z", competanceDate: "2026-09-05T00:00:00Z" },
-      { label: "Outubro", amount: 83333, dueDate: "2026-10-12T10:00:00Z", competanceDate: "2026-10-05T00:00:00Z" },
-      { label: "Novembro", amount: 83333, dueDate: "2026-11-12T10:00:00Z", competanceDate: "2026-11-05T00:00:00Z" },
-      { label: "Dezembro", amount: 83333, dueDate: "2026-12-12T10:00:00Z", competanceDate: "2026-12-05T00:00:00Z" },
-    ];
-    for (const s of interSettlements) {
-      await createSettlement(prisma, {
-        walletBalanceId: itau.id,
-        commitmentBalanceId: cartaoInter.id,
-        description: `Pagamento de Fatura Inter Mastercard Black (${s.label})`,
-        amount: s.amount,
-        dueDate: s.dueDate,
-        competanceDate: s.competanceDate,
-      });
-    }
-
-    // 4. Em fatura · OVERDUE (faturas de Out/Nov fechadas e vencidas sem pagamento) — Itaú (fecha dia 20, vence dia 28)
+    // 4. Em fatura · OVERDUE (duas últimas faturas fechadas e vencidas sem pagamento) — Itaú (fecha dia 20, vence dia 28)
     await createInstallment(prisma, space, {
       name: "Geladeira Brastemp Inverse",
       categoryId: subCategories.comprasHobbies.id,
-      firstDueDate: "2026-10-15",
+      firstDueDate: inMonth(-2, 15),
       amounts: [45000, 45000, 45000, 45000, 45000, 45000, 45000, 45000, 45000, 45000],
       cardId: cartaoItau.id,
     });
 
-    // 5. Mês a mês · ACTIVE (1/3 paga pela carteira Nubank)
+    // 5. Mês a mês · ACTIVE (em dia: pagas as que já venceram)
     await createInstallment(prisma, space, {
       name: "Curso de Inglês (3x mês a mês)",
       categoryId: subCategories.cursosIdiomas.id,
-      firstDueDate: "2026-11-20",
+      firstDueDate: inMonth(-1, 20),
       amounts: [40000, 40000, 40000],
       settlementWalletId: nubank.id,
-      paidIndices: [0],
+      suggestedWalletId: nubank.id,
+      paidIndices: [0, 1].filter((index) => isPast(inMonth(index - 1, 20))),
     });
 
     // 6. Mês a mês · OVERDUE (1/4 paga, 2ª e 3ª vencidas em aberto)
     await createInstallment(prisma, space, {
       name: "Tratamento Odontológico",
       categoryId: subCategories.planoSaude.id,
-      firstDueDate: "2026-10-10",
+      firstDueDate: inMonth(-2, 10),
       amounts: [35000, 35000, 35000, 35000],
       settlementWalletId: nubank.id,
       paidIndices: [0],
@@ -102,7 +81,7 @@ export const anaInstallmentsModule: SeedModule = {
     await createInstallment(prisma, space, {
       name: "Consultoria de Carreira",
       categoryId: subCategories.livrosTecnicos.id,
-      firstDueDate: "2026-07-15",
+      firstDueDate: inMonth(-5, 15),
       amounts: [50000, 50000, 50000],
       settlementWalletId: itau.id,
       paidIndices: [0, 1, 2],
@@ -112,7 +91,7 @@ export const anaInstallmentsModule: SeedModule = {
     await createInstallment(prisma, space, {
       name: "Monitor Ultrawide LG",
       categoryId: subCategories.comprasHobbies.id,
-      firstDueDate: "2026-05-10",
+      firstDueDate: inMonth(-7, 10),
       amounts: [90000, 90000],
       settlementWalletId: itau.id,
       paidIndices: [0, 1],
@@ -123,29 +102,18 @@ export const anaInstallmentsModule: SeedModule = {
     await createInstallment(prisma, space, {
       name: "Sofá Retrátil (troca de cartão)",
       categoryId: subCategories.comprasHobbies.id,
-      firstDueDate: "2027-01-08",
+      firstDueDate: inMonth(1, 8),
       amounts: [30000, 30000, 30000, 30000],
       cardId: cartaoUltravioleta.id,
       cardChange: { fromIndex: 2, cardId: cartaoItau.id },
     });
 
-    // 10. Recorrência com cartão padrão: só a regra; o fato de cada ciclo nasce quando ele acontece
-    const { contratoInternet } = ctx.get(ANA_AGREEMENTS);
-    await prisma.settlementRule.create({
-      data: {
-        agreementId: contratoInternet.id,
-        destinationBalanceId: cartaoUltravioleta.id,
-        mode: SettlementMode.AUTO,
-        effectiveFrom: new Date("2025-06-01T00:00:00Z"),
-      },
-    });
-
-    // 11. Volume para a listagem passar de uma página (mês a mês, ainda por vencer)
+    // 10. Volume para a listagem passar de uma página (mês a mês, ainda por vencer)
     for (const [index, name] of ["Bicicleta", "Poltrona", "Fone de Ouvido", "Máquina de Café"].entries()) {
       await createInstallment(prisma, space, {
         name,
         categoryId: subCategories.comprasHobbies.id,
-        firstDueDate: `2027-0${index + 2}-05`,
+        firstDueDate: inMonth(index + 2, 5),
         amounts: [15000, 15000, 15000],
       });
     }

@@ -1,6 +1,8 @@
 /** Parcelamento (`Balance` INSTALLMENT + `Agreement` finito + parcelas ACCRUAL / TRANSFER / SETTLEMENT). */
 import { BalanceType, SettlementMode } from "../../generated/prisma/enums";
+import { toCivilString } from "@/lib/civil-date";
 import type { SeedPrisma } from "../types";
+import { addCivilMonths, at } from "../utils/timeline";
 import { createAccrual, createAgreement, createSettlement } from "./agreement.factory";
 import { createTransfer } from "./entry.factory";
 import type { Appearance, ContextScope } from "./types";
@@ -19,22 +21,12 @@ export interface InstallmentInput {
   cardChange?: { fromIndex: number; cardId: number };
   /** Carteira usada para liquidar parcelas pagas (apenas mês a mês). */
   settlementWalletId?: number;
-  /** Índices 0-based das parcelas já pagas (apenas mês a mês). */
+  /** Índices 0-based das parcelas já pagas (apenas mês a mês). Parcela futura é paga hoje, adiantada. */
   paidIndices?: number[];
+  /** Carteira sugerida ao pagar cada parcela (apenas mês a mês). */
+  suggestedWalletId?: number;
   /** Arquiva o parcelamento após gravar os lançamentos (DIR-DB-011). */
   isArchived?: boolean;
-}
-
-/** Avança `months` a partir de "YYYY-MM-DD" mantendo o dia (com clamp ao último dia do mês). */
-function addCivilMonths(firstDate: string, months: number): string {
-  const [year, month, day] = firstDate.split("-").map(Number);
-  const target = new Date(Date.UTC(year, month - 1 + months, 1));
-  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-  const clamped = Math.min(day, lastDay);
-  const y = String(target.getUTCFullYear()).padStart(4, "0");
-  const m = String(target.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(clamped).padStart(2, "0");
-  return `${y}-${m}-${d}`;
 }
 
 export async function createInstallment(
@@ -74,12 +66,14 @@ export async function createInstallment(
     endsAt: lastDate,
     rules: [{ effectiveFrom: firstDate, dueDay }],
     amountEntries,
+    paymentMethods: input.suggestedWalletId ? [{ balanceId: input.suggestedWalletId }] : [],
   });
 
+  const today = toCivilString(new Date());
   const paidSet = new Set(input.paidIndices ?? []);
 
   for (const [k, amount] of input.amounts.entries()) {
-    const isoNoon = `${dates[k]}T12:00:00Z`;
+    const isoNoon = at(dates[k]);
     const description = `${input.name} (${k + 1}/${total})`;
 
     await createAccrual(prisma, {
@@ -106,7 +100,7 @@ export async function createInstallment(
         commitmentBalanceId: installment.id,
         description: `Pagamento ${description}`,
         amount,
-        dueDate: isoNoon,
+        dueDate: at(dates[k] > today ? today : dates[k]),
         competanceDate: isoNoon,
       });
     }

@@ -9,6 +9,7 @@ export const anaAgreementsModule: SeedModule = {
   dependsOn: ["ana-wallets", "ana-categories"],
   async run(ctx) {
     const { prisma } = ctx;
+    const { inMonth } = ctx.timeline;
     const space = ctx.get(ANA_USER);
     const { sub: subCategories } = ctx.get(ANA_CATEGORIES);
 
@@ -34,16 +35,16 @@ export const anaAgreementsModule: SeedModule = {
         // Caso 1: Contrato com linha do tempo completa (PAST, CURRENT e FUTURE agendada) e histórico de reajustes
         name: "Aluguel Apartamento",
         categoryId: subCategories.aluguel.id,
-        startsAt: "2025-01-01",
+        startsAt: inMonth(-21, 1),
         amountEntries: [
-          { amount: 250000, effectiveAt: "2025-01-01", reason: "Valor Inicial do Contrato" },
-          { amount: 30000, effectiveAt: "2026-01-01", reason: "Reajuste Anual IGPM (12%)" },
-          { amount: 20000, effectiveAt: "2027-01-01", reason: "Reajuste Contratual Previsto" },
+          { amount: 250000, effectiveAt: inMonth(-21, 1), reason: "Valor Inicial do Contrato" },
+          { amount: 30000, effectiveAt: inMonth(-9, 1), reason: "Reajuste Anual IGPM (12%)" },
+          { amount: 20000, effectiveAt: inMonth(3, 1), reason: "Reajuste Contratual Previsto" },
         ],
         rules: [
-          { effectiveFrom: "2025-01-01", frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 10 }, // PAST
-          { effectiveFrom: "2026-05-01", frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 5 },  // CURRENT
-          { effectiveFrom: "2026-12-01", frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 8 },  // FUTURE
+          { effectiveFrom: inMonth(-21, 1), frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 10 }, // PAST
+          { effectiveFrom: inMonth(-5, 1), frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 5 },  // CURRENT
+          { effectiveFrom: inMonth(2, 1), frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 8 },  // FUTURE
         ],
       },
       {
@@ -51,9 +52,9 @@ export const anaAgreementsModule: SeedModule = {
         name: "Conta de Energia CEEE Equatorial",
         categoryId: subCategories.energiaGas.id,
         amount: 21500,
-        startsAt: "2025-03-01",
+        startsAt: inMonth(-19, 1),
         rules: [
-          { effectiveFrom: "2025-03-01", frequency: CycleFrequency.MONTHLY, closingDay: 3, dueDay: 10 },
+          { effectiveFrom: inMonth(-19, 1), frequency: CycleFrequency.MONTHLY, closingDay: 3, dueDay: 10 },
         ],
       },
       {
@@ -61,19 +62,19 @@ export const anaAgreementsModule: SeedModule = {
         name: "Internet Fibra 600Mb",
         categoryId: subCategories.internetFibra.id,
         amount: 12990,
-        startsAt: "2025-06-01",
+        startsAt: inMonth(-16, 1),
         rules: [
-          { effectiveFrom: "2025-06-01", frequency: CycleFrequency.MONTHLY, closingDay: 5, dueDay: 12 },
+          { effectiveFrom: inMonth(-16, 1), frequency: CycleFrequency.MONTHLY, closingDay: 5, dueDay: 12 },
         ],
       },
       {
-        // Caso 4: Plano de Saúde pago via Itaú (Testa quitação integral em Set e parcial em Out)
+        // Caso 4: Plano de Saúde pago via Itaú (Testa quitação integral no mês passado e parcial no atual)
         name: "Plano de Saúde Unimed",
         categoryId: subCategories.planoSaude.id,
         amount: 68000,
-        startsAt: "2025-01-01",
+        startsAt: inMonth(-21, 1),
         rules: [
-          { effectiveFrom: "2025-01-01", frequency: CycleFrequency.MONTHLY, closingDay: 1, dueDay: 10 },
+          { effectiveFrom: inMonth(-21, 1), frequency: CycleFrequency.MONTHLY, closingDay: 1, dueDay: 10 },
         ],
       },
       {
@@ -81,9 +82,9 @@ export const anaAgreementsModule: SeedModule = {
         name: "IPVA & Licenciamento Anual",
         categoryId: subCategories.ipvaSeguroAuto.id,
         amount: 89300,
-        startsAt: "2025-01-01",
+        startsAt: inMonth(-21, 1),
         rules: [
-          { effectiveFrom: "2025-01-01", frequency: CycleFrequency.YEARLY, interval: 1, closingDay: null, dueDay: 20, dueMonth: 1 },
+          { effectiveFrom: inMonth(-21, 1), frequency: CycleFrequency.YEARLY, interval: 1, closingDay: null, dueDay: 20, dueMonth: 1 },
         ],
       },
       {
@@ -91,11 +92,11 @@ export const anaAgreementsModule: SeedModule = {
         name: "Curso de Inglês Britânico",
         categoryId: subCategories.cursosIdiomas.id,
         amount: 25000,
-        startsAt: "2025-02-01",
-        endsAt: "2026-07-31",
+        startsAt: inMonth(-20, 1),
+        endsAt: inMonth(-3, 31),
         isActive: false,
         rules: [
-          { effectiveFrom: "2025-02-01", frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 15 },
+          { effectiveFrom: inMonth(-20, 1), frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 15 },
         ],
       },
       {
@@ -104,9 +105,9 @@ export const anaAgreementsModule: SeedModule = {
         categoryId: subCategories.freelance.id,
         amount: 180000,
         balanceType: BalanceType.RECEIVABLE,
-        startsAt: "2026-01-01",
+        startsAt: inMonth(-9, 1),
         rules: [
-          { effectiveFrom: "2026-01-01", frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 20 },
+          { effectiveFrom: inMonth(-9, 1), frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 20 },
         ],
       },
       {
@@ -115,19 +116,19 @@ export const anaAgreementsModule: SeedModule = {
         categoryId: subCategories.dividendosRendimentos.id,
         amount: 1500000,
         balanceType: BalanceType.RECEIVABLE,
-        startsAt: "2025-01-01",
+        startsAt: inMonth(-21, 1),
         rules: [
-          { effectiveFrom: "2025-01-01", frequency: CycleFrequency.YEARLY, interval: 1, closingDay: null, dueDay: 15, dueMonth: 12 },
+          { effectiveFrom: inMonth(-21, 1), frequency: CycleFrequency.YEARLY, interval: 1, closingDay: null, dueDay: 15, dueMonth: 12 },
         ],
       },
       {
-        // Caso 9: Condomínio Residencial - Usado para testar status OVERDUE (Setembro sem pagamento)
+        // Caso 9: Condomínio Residencial - Usado para testar status OVERDUE (mês passado sem pagamento)
         name: "Condomínio Edifício Solar das Flores",
         categoryId: subCategories.condominio.id,
         amount: 45000,
-        startsAt: "2026-06-01",
+        startsAt: inMonth(-4, 1),
         rules: [
-          { effectiveFrom: "2026-06-01", frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 25 },
+          { effectiveFrom: inMonth(-4, 1), frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 25 },
         ],
       },
       {
@@ -135,9 +136,11 @@ export const anaAgreementsModule: SeedModule = {
         name: "Academia Smart Fit Club",
         categoryId: subCategories.academiaFitness.id,
         amount: 14990,
-        startsAt: "2026-08-01",
+        startsAt: inMonth(-2, 1),
+        // Cadastrada no início: o mês passado, sem registro, é pendência a confirmar no planner
+        registeredAt: inMonth(-2, 1),
         rules: [
-          { effectiveFrom: "2026-08-01", frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 15 },
+          { effectiveFrom: inMonth(-2, 1), frequency: CycleFrequency.MONTHLY, closingDay: null, dueDay: 15 },
         ],
       },
       {
@@ -145,9 +148,9 @@ export const anaAgreementsModule: SeedModule = {
         name: "Água & Saneamento CORSAN",
         categoryId: subCategories.aguaSaneamento.id,
         amount: 8500,
-        startsAt: "2026-01-01",
+        startsAt: inMonth(-9, 1),
         rules: [
-          { effectiveFrom: "2026-01-01", frequency: CycleFrequency.MONTHLY, closingDay: 5, dueDay: 18 },
+          { effectiveFrom: inMonth(-9, 1), frequency: CycleFrequency.MONTHLY, closingDay: 5, dueDay: 18 },
         ],
       },
       {
@@ -155,9 +158,9 @@ export const anaAgreementsModule: SeedModule = {
         name: "Clube de Assinatura Geek Box",
         categoryId: subCategories.clubesAssinatura.id,
         amount: 9990,
-        startsAt: "2026-01-31",
+        startsAt: inMonth(-9, 31),
         rules: [
-          { effectiveFrom: "2026-01-31", frequency: CycleFrequency.MONTHLY, closingDay: 20, dueDay: 31 },
+          { effectiveFrom: inMonth(-9, 31), frequency: CycleFrequency.MONTHLY, closingDay: 20, dueDay: 31 },
         ],
       },
     ]);

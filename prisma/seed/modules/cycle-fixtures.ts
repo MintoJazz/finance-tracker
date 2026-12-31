@@ -58,6 +58,7 @@ export const cycleFixturesModule: SeedModule = {
       limit: F.card.limit,
       closingDay: 20,
       dueDay: 28,
+      startsAt: "2026-01-01",
       initialExpenses: [
         {
           description: "Fixture: compra no cartão",
@@ -112,6 +113,7 @@ export const cycleFixturesModule: SeedModule = {
       limit: ledger.limit,
       closingDay: 20,
       dueDay: 28,
+      startsAt: "2026-01-01",
       initialExpenses: ledger.purchases.map(({ amount, date }) => ({
         description: "Fixture: compra no cartão do razão",
         amount,

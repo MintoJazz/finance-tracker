@@ -16,8 +16,8 @@ export const INSTALLMENT_FIXTURE_USERS = {
 export const INSTALLMENT_FIXTURES = {
   category: { root: "Fixture categoria de parcelamentos", leaf: "Fixture eletrônicos" },
   wallet: "Fixture carteira de parcelamentos",
-  card: { name: "Fixture cartão de parcelamentos", closingDay: 3, dueDay: 10 },
-  newCard: { name: "Fixture cartão novo", closingDay: 5, dueDay: 12 },
+  card: { name: "Fixture cartão de parcelamentos", closingDay: 3, dueDay: 10, startsAt: "2026-01-01" },
+  newCard: { name: "Fixture cartão novo", closingDay: 5, dueDay: 12, startsAt: "2026-01-01" },
   /** Em fatura, tudo no futuro. */
   invoice: { name: "Fixture em fatura", amounts: [1000, 1000, 1000], firstDueDate: "2099-01-15" },
   /** Mês a mês, 1ª parcela paga adiantada: em andamento, parcialmente consolidado. */

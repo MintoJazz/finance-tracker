@@ -17,6 +17,7 @@ import { ANA_USER, BRUNO, CARLA, DIEGO, EDUARDA, FAMILY } from "../keys";
 import { DEFAULT_CATEGORY_TREE } from "../presets/categories.preset";
 import { FAMILY_CONTEXT_NAME } from "../presets/scenario-keys";
 import type { SeedModule } from "../types";
+import { at } from "../utils/timeline";
 
 export const sharedSpacesModule: SeedModule = {
   name: "shared-spaces",
@@ -24,6 +25,11 @@ export const sharedSpacesModule: SeedModule = {
   dependsOn: ["ana-user", "other-users"],
   async run(ctx) {
     const { prisma } = ctx;
+    const { timeline } = ctx;
+    const { inMonth } = timeline;
+    /** Instante num dia do mês atual + `offset` meses. */
+    const on = (offset: number, dayOfMonth: number, time: string) =>
+      at(inMonth(offset, dayOfMonth), time);
     const anaId = ctx.get(ANA_USER).ownerPartyId;
     const brunoId = ctx.get(BRUNO).space.ownerPartyId;
     const carlaId = ctx.get(CARLA).space.ownerPartyId;
@@ -46,7 +52,7 @@ export const sharedSpacesModule: SeedModule = {
 
     const lucasDependent = await createDependent(prisma, anaId, {
       name: "Lucas Souza Lima",
-      birthDate: "2016-05-20",
+      birthDate: inMonth(-125, 20),
     });
     await addMember(prisma, familySpace, {
       partyId: lucasDependent.id,
@@ -71,13 +77,13 @@ export const sharedSpacesModule: SeedModule = {
 
     const contaConjunta = await createWallet(prisma, familySpace, {
       name: "Conta Conjunta Itaú",
-      initialBalance: { amount: 850000, date: "2026-09-01T10:00:00Z" },
+      initialBalance: { amount: 850000, date: on(-1, 1, "10:00") },
     });
 
     await createWallet(prisma, familySpace, {
       name: "Reserva Reforma da Sala",
       type: BalanceType.RESERVE,
-      initialBalance: { amount: 1200000, date: "2026-09-01T10:05:00Z" },
+      initialBalance: { amount: 1200000, date: on(-1, 1, "10:05") },
     });
 
     const familyCategories = await createCategoryTree(prisma, familySpace, DEFAULT_CATEGORY_TREE);
@@ -88,32 +94,33 @@ export const sharedSpacesModule: SeedModule = {
       name: "Condomínio Edifício Solar",
       categoryId: familyCategories.sub.condominio.id,
       amount: 145000,
-      startsAt: "2026-01-01",
+      startsAt: inMonth(-9, 1),
       rules: [
-        { effectiveFrom: "2026-01-01", frequency: CycleFrequency.MONTHLY, closingDay: 1, dueDay: 10 },
+        { effectiveFrom: inMonth(-9, 1), frequency: CycleFrequency.MONTHLY, closingDay: 1, dueDay: 10 },
       ],
     });
 
     await createAccrual(prisma, {
       commitmentBalanceId: condominioAgreement.id,
       categoryBalanceId: familyCategories.sub.condominio.id,
-      description: "Taxa Condominial Setembro/2026",
+      description: "Taxa Condominial",
       amount: 145000,
-      dueDate: "2026-09-10T08:00:00Z",
-      competanceDate: "2026-09-01T00:00:00Z",
+      dueDate: on(-1, 10, "08:00"),
+      competanceDate: on(-1, 1, "00:00"),
     });
 
     await createSettlement(prisma, {
       walletBalanceId: contaConjunta.id,
       commitmentBalanceId: condominioAgreement.id,
-      description: "Pagamento Condomínio Setembro",
+      description: "Pagamento Condomínio",
       amount: 145000,
-      dueDate: "2026-09-10T11:00:00Z",
-      competanceDate: "2026-09-01T00:00:00Z",
+      dueDate: on(-1, 10, "11:00"),
+      competanceDate: on(-1, 1, "00:00"),
     });
 
     await createCreditCard(prisma, familySpace, {
       name: "Cartão Família C6 Carbon",
+      startsAt: inMonth(-9, 1),
       limit: 2000000,
       closingDay: 10,
       dueDay: 17,
@@ -121,16 +128,16 @@ export const sharedSpacesModule: SeedModule = {
         {
           description: "Compra do Mês - Atacadão",
           amount: 189000,
-          date: "2026-09-05T18:30:00Z",
+          date: on(-1, 5, "18:30"),
           categoryId: familyCategories.sub.supermercado.id,
         },
       ],
     });
 
     // =========================================================================
-    // CENÁRIO 2: "Viagem Bariloche 2026" (Grupo de Amigos)
+    // CENÁRIO 2: "Viagem Bariloche" (Grupo de Amigos)
     // =========================================================================
-    const tripSpace = await createSharedContext(prisma, carlaId, "Viagem Bariloche 2026");
+    const tripSpace = await createSharedContext(prisma, carlaId, "Viagem Bariloche");
 
     await Promise.all(
       [anaId, brunoId, diegoId].map((friendId) =>
@@ -152,7 +159,7 @@ export const sharedSpacesModule: SeedModule = {
 
     const caixinhaViagem = await createWallet(prisma, tripSpace, {
       name: "Caixinha Coletiva Wise",
-      initialBalance: { amount: 600000, date: "2026-09-15T14:00:00Z" },
+      initialBalance: { amount: 600000, date: on(-1, 15, "14:00") },
     });
 
     const tripCategories = await createCategoryTree(prisma, tripSpace, DEFAULT_CATEGORY_TREE);
@@ -164,7 +171,7 @@ export const sharedSpacesModule: SeedModule = {
       amount: 240000,
       direction: MovementDirection.DEBIT,
       type: EntryType.DIRECT,
-      date: "2026-09-18T16:20:00Z",
+      date: on(-1, 18, "16:20"),
     });
 
     // =========================================================================
@@ -189,7 +196,7 @@ export const sharedSpacesModule: SeedModule = {
 
     await createWallet(prisma, repSpace, {
       name: "Fundo Luz, Água e Fibra",
-      initialBalance: { amount: 42000, date: "2026-09-20T09:00:00Z" },
+      initialBalance: { amount: 42000, date: on(-1, 20, "09:00") },
     });
 
     ctx.set(FAMILY, {

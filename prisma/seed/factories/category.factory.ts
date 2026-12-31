@@ -4,12 +4,10 @@ import type { CategoryGroup } from "../presets/categories.preset";
 import type { SeedPrisma } from "../types";
 import type { Appearance, ContextScope } from "./types";
 
-/** Data de arquivamento das categorias arquivadas: depois do histórico semeado nelas. */
-const ARCHIVED_AT = "2026-08-31T23:59:59Z";
-
 export interface CategoryInput {
   name: string;
   parentId?: number | null;
+  /** Arquivada agora: o histórico semeado nela é anterior ao dia da carga (DIR-DB-011). */
   isArchived?: boolean;
   appearance?: Appearance;
 }
@@ -20,7 +18,7 @@ export function buildCategory(scope: ContextScope, input: CategoryInput) {
     name: input.name,
     balanceType: BalanceType.CATEGORY,
     parentId: input.parentId ?? null,
-    removedAt: input.isArchived ? new Date(ARCHIVED_AT) : null,
+    removedAt: input.isArchived ? new Date() : null,
     appearance: input.appearance
       ? {
           create: {

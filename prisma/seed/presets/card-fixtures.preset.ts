@@ -19,6 +19,7 @@ export const CARD_FIXTURE_USERS = {
 export const CARD_FIXTURES = {
   category: { root: "Fixture categoria de cartões", leaf: "Fixture subcategoria de cartões" },
   wallet: "Fixture carteira de cartões",
+  startsAt: "2026-01-01",
   /** Aumento de limite e troca de prazos agendados para 2099. */
   scheduled: {
     name: "Fixture cartão A agendado",
@@ -54,4 +55,6 @@ export const CARD_EDGE_CASES = {
   archived: "Cartão antigo arquivado",
   /** Começa no mês anterior e termina no seguinte: primeiro e último ciclo à mão. */
   short: "Cartão de vigência curta",
+  /** Compra em dezembro numa fatura que fecha em janeiro e vence em fevereiro. */
+  yearTurn: "Cartão da virada do ano",
 } as const;

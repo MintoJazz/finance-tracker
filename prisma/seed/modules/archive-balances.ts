@@ -15,6 +15,7 @@ export const archiveBalancesModule: SeedModule = {
     "ana-transactions",
     "ana-credit-cards",
     "ana-installments",
+    "ana-invoices",
     "claims",
   ],
   async run(ctx) {

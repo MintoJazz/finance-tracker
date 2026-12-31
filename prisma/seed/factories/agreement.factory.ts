@@ -1,6 +1,6 @@
 /** Contrato (`Balance` + `Agreement` + regras de ciclo + valores) e os lançamentos dele. */
 import { civilToLocalNoon, civilToUtcDate } from "@/lib/civil-date";
-import { BalanceType, CycleFrequency, EntryType } from "../../generated/prisma/enums";
+import { BalanceType, CycleFrequency, EntryType, SettlementMode } from "../../generated/prisma/enums";
 import type { SeedPrisma } from "../types";
 import { createEntry, credit, debit, entryDates } from "./entry.factory";
 import type { Appearance, ContextScope } from "./types";
@@ -38,6 +38,13 @@ export interface AgreementInput {
   endsAt?: string | null;
   isActive?: boolean;
   isArchived?: boolean;
+  /**
+   * Dia civil do cadastro; padrão: o da carga. O planner só trata como pendência o ciclo sem registro
+   * que venceu a partir dele (DIR-DOM-042).
+   */
+  registeredAt?: string;
+  /** Meio de pagamento sugerido (DIR-DB-050): uma versão por troca; a primeira vale desde o início. */
+  paymentMethods?: Array<{ balanceId: number; effectiveFrom?: string }>;
   rules: CycleRuleInput[];
 }
 
@@ -61,7 +68,10 @@ function buildInitialAmounts(input: AgreementInput) {
 }
 
 export function buildAgreement(scope: ContextScope, input: AgreementInput) {
+  const createdAt = input.registeredAt ? civilToLocalNoon(input.registeredAt) : undefined;
+
   return {
+    createdAt,
     contextId: scope.contextId,
     name: input.name,
     balanceType: input.balanceType ?? BalanceType.PAYABLE,
@@ -77,6 +87,7 @@ export function buildAgreement(scope: ContextScope, input: AgreementInput) {
     removedAt: input.isArchived ? new Date() : null,
     agreement: {
       create: {
+        createdAt,
         startsAt: civilToUtcDate(input.startsAt),
         endsAt: input.endsAt ? civilToUtcDate(input.endsAt) : null,
         isActive: input.isActive ?? true,
@@ -92,6 +103,13 @@ export function buildAgreement(scope: ContextScope, input: AgreementInput) {
           })),
         },
         amountEntries: { create: buildInitialAmounts(input) },
+        settlementRules: {
+          create: (input.paymentMethods ?? []).map((method) => ({
+            destinationBalanceId: method.balanceId,
+            mode: SettlementMode.AUTO,
+            effectiveFrom: civilToUtcDate(method.effectiveFrom ?? input.startsAt),
+          })),
+        },
       },
     },
   };
@@ -151,7 +169,34 @@ export function addAmountDelta(
   });
 }
 
-/** Provisão do ciclo (ACCRUAL): debita a obrigação e credita a subcategoria. */
+/** Lado do compromisso: a pagar (padrão) ou a receber, que inverte as pernas. */
+export type CommitmentNature = "PAY" | "RECEIVE";
+
+/** Troca ou define depois o meio de pagamento sugerido de um acordo (DIR-DB-050). */
+export function suggestPaymentMethod(
+  prisma: SeedPrisma,
+  input: { agreementId: number; balanceId: number; effectiveFrom: string }
+) {
+  return prisma.settlementRule.create({
+    data: {
+      agreementId: input.agreementId,
+      destinationBalanceId: input.balanceId,
+      mode: SettlementMode.AUTO,
+      effectiveFrom: civilToUtcDate(input.effectiveFrom),
+    },
+  });
+}
+
+const movedLines = (
+  outOf: number,
+  into: number,
+  { amount, nature }: { amount: number; nature?: CommitmentNature }
+) =>
+  nature === "RECEIVE"
+    ? [debit(into, amount), credit(outOf, amount)]
+    : [debit(outOf, amount), credit(into, amount)];
+
+/** Provisão do ciclo (ACCRUAL): a obrigação fica devendo e a subcategoria recebe a despesa. */
 export function createAccrual(
   prisma: SeedPrisma,
   input: {
@@ -161,21 +206,19 @@ export function createAccrual(
     amount: number;
     dueDate: string;
     competanceDate?: string;
+    nature?: CommitmentNature;
   }
 ) {
   return createEntry(prisma, {
     description: input.description,
     type: EntryType.ACCRUAL,
     ...entryDates(input.dueDate, input.competanceDate),
-    lines: [
-      debit(input.commitmentBalanceId, input.amount),
-      credit(input.categoryBalanceId, input.amount),
-    ],
+    lines: movedLines(input.commitmentBalanceId, input.categoryBalanceId, input),
   });
 }
 
 /**
- * Liquidação (SETTLEMENT): debita a carteira na data do pagamento e credita a obrigação
+ * Liquidação (SETTLEMENT): sai da carteira na data do pagamento e abate a obrigação
  * na competência do ciclo.
  */
 export function createSettlement(
@@ -187,15 +230,13 @@ export function createSettlement(
     amount: number;
     dueDate: string;
     competanceDate?: string;
+    nature?: CommitmentNature;
   }
 ) {
   return createEntry(prisma, {
     description: input.description,
     type: EntryType.SETTLEMENT,
     ...entryDates(input.dueDate, input.competanceDate),
-    lines: [
-      debit(input.walletBalanceId, input.amount),
-      credit(input.commitmentBalanceId, input.amount),
-    ],
+    lines: movedLines(input.walletBalanceId, input.commitmentBalanceId, input),
   });
 }

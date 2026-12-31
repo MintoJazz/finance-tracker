@@ -120,12 +120,14 @@ export function createTransfer(
     description: string;
     amount: number;
     date?: string;
+    /** Só na dívida que vai para o cartão: o dia comum ao ciclo e à fatura (DIR-DB-041). */
+    competanceDate?: string;
   }
 ) {
   return createEntry(prisma, {
     description: input.description,
     type: EntryType.TRANSFER,
-    ...entryDates(input.date),
+    ...entryDates(input.date, input.competanceDate),
     lines: [
       debit(input.fromBalanceId, input.amount),
       credit(input.toBalanceId, input.amount),

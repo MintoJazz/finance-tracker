@@ -1,6 +1,6 @@
 /**
- * Fixtures dos specs de integração do contrato (perfil `test`) e casos de borda das telas de ajuste
- * de recorrência (perfil `dev`). Datas fixas; o que é futuro fica em 2099.
+ * Fixtures dos specs de integração do contrato (perfil `test`, datas fixas; o que é futuro fica em 2099) e
+ * casos de borda das telas de recorrência (perfil `dev`, datas relativas, definidas no módulo).
  */
 
 export const AGREEMENT_FIXTURE_USERS = {
@@ -53,23 +53,6 @@ export const RECURRENCE_EMPTY_USER = {
 
 export const AGREEMENT_EDGE_CASES = {
   category: { root: "Despesas", leaf: "Serviços" },
-  weekly: { name: "Diarista semanal", amount: 18000, startsAt: "2026-01-02", weekday: 5 },
-  archived: { name: "Assinatura arquivada", amount: 3990, startsAt: "2026-01-10", dueDay: 10 },
-  /** Ciclos vencidos: um sem pagamento, um pago e um pago em parte. */
-  cycles: { name: "Condomínio com pendências", amount: 30000, partial: 10000, startsAt: "2026-01-01", dueDay: 10 },
-  ended: { name: "Curso encerrado", amount: 25000, startsAt: "2026-01-01", endsAt: "2026-03-31", dueDay: 15 },
   /** Quantidade de assinaturas extras: o bastante para paginar. */
-  filler: { prefix: "Assinatura", count: 12, amount: 1990, startsAt: "2026-01-01" },
-  /** Valor e prazo já agendados: o ajuste antes dessas datas precisa ser recusado. */
-  scheduled: {
-    name: "Seguro com reajuste agendado",
-    amounts: [
-      { amount: 25000, effectiveAt: "2026-01-05" },
-      { amount: 2500, effectiveAt: "2099-01-05" },
-    ],
-    rules: [
-      { effectiveFrom: "2026-01-05", dueDay: 5 },
-      { effectiveFrom: "2099-01-01", dueDay: 25 },
-    ],
-  },
+  filler: { prefix: "Assinatura", count: 12, amount: 1990 },
 } as const;

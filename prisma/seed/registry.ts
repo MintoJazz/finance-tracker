@@ -4,23 +4,29 @@ import { anaAgreementsModule } from "./modules/ana-agreements";
 import { anaCategoriesModule } from "./modules/ana-categories";
 import { anaCreditCardsModule } from "./modules/ana-credit-cards";
 import { anaInstallmentsModule } from "./modules/ana-installments";
+import { anaInvoicesModule } from "./modules/ana-invoices";
+import { anaOneTimeModule } from "./modules/ana-one-time";
 import { anaTransactionsModule } from "./modules/ana-transactions";
 import { anaUserModule } from "./modules/ana-user";
 import { anaWalletsModule } from "./modules/ana-wallets";
-import { authFixturesModule } from "./modules/auth-fixtures";
 import { archiveBalancesModule } from "./modules/archive-balances";
+import { authFixturesModule } from "./modules/auth-fixtures";
 import { cardEdgeCasesModule } from "./modules/card-edge-cases";
 import { cardFixturesModule } from "./modules/card-fixtures";
 import { categoryFixturesModule } from "./modules/category-fixtures";
 import { claimsModule } from "./modules/claims";
 import { cycleFixturesModule } from "./modules/cycle-fixtures";
+import { friendshipsModule } from "./modules/friendships";
+import { installmentEdgeCasesModule } from "./modules/installment-edge-cases";
 import { installmentFixturesModule } from "./modules/installment-fixtures";
+import { oneTimeEdgeCasesModule } from "./modules/one-time-edge-cases";
 import { otherUsersModule } from "./modules/other-users";
+import { plannerEdgeCasesModule } from "./modules/planner-edge-cases";
 import { recurrenceFixturesModule } from "./modules/recurrence-fixtures";
 import { sharedSpacesModule } from "./modules/shared-spaces";
+import { spaceFixturesModule } from "./modules/space-fixtures";
 import { statementEdgeCasesModule } from "./modules/statement-edge-cases";
 import { statementFixturesModule } from "./modules/statement-fixtures";
-import { spaceFixturesModule } from "./modules/space-fixtures";
 import { storageFixturesModule } from "./modules/storage-fixtures";
 import { walletEdgeCasesModule } from "./modules/wallet-edge-cases";
 import { walletFixturesModule } from "./modules/wallet-fixtures";
@@ -38,7 +44,10 @@ export const SEED_MODULES: readonly SeedModule[] = [
   anaTransactionsModule,
   anaCreditCardsModule,
   anaInstallmentsModule,
+  anaInvoicesModule,
+  anaOneTimeModule,
   otherUsersModule,
+  friendshipsModule,
   sharedSpacesModule,
   claimsModule,
   walletFixturesModule,
@@ -50,6 +59,9 @@ export const SEED_MODULES: readonly SeedModule[] = [
   cardEdgeCasesModule,
   agreementFixturesModule,
   agreementEdgeCasesModule,
+  plannerEdgeCasesModule,
+  oneTimeEdgeCasesModule,
+  installmentEdgeCasesModule,
   categoryFixturesModule,
   recurrenceFixturesModule,
   installmentFixturesModule,

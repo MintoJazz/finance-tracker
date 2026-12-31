@@ -38,6 +38,7 @@ export const statementFixturesModule: SeedModule = {
       limit: 500000,
       closingDay: 20,
       dueDay: 28,
+      startsAt: "2026-01-01",
     });
     const installment = await createAgreement(prisma, space, {
       name: F.installment,
