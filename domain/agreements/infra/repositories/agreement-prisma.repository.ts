@@ -1,4 +1,4 @@
-import { civilToUtcDate, toCivilString, utcDateToCivil } from "@/lib/civil-date";
+import { civilToLocalNoon, civilToUtcDate, toCivilString, utcDateToCivil } from "@/lib/civil-date";
 import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
 import type { buildNewAgreement } from "../../core/new-agreement";
@@ -48,6 +48,27 @@ export class AgreementPrismaRepository {
     /** Arquiva a conta; o contrato e o razão ficam como estão. */
     archiveAccount = async (balanceId: number, contextId: number): Promise<void> => {
         await this.db.balance.update({ where: { id: balanceId, contextId }, data: { removedAt: new Date() }, select: { id: true } });
+    };
+
+    /** Nome e subcategoria da conta. */
+    updateAccount = async (balanceId: number, contextId: number, { name, parentId }: Pick<NewAgreementAccount, "name" | "parentId">): Promise<void> => {
+        await this.db.balance.update({ where: { id: balanceId, contextId }, data: { name, parentId }, select: { id: true } });
+    };
+
+    /**
+     * Leva o contrato de vencimento único para outro dia: começo, fim, prazo, valores e meio de pagamento.
+     * Ele tem uma regra só, então não há versão anterior a preservar.
+     */
+    moveOneTime = async (agreementId: number, dueDate: string): Promise<void> => {
+        const day = civilToUtcDate(dueDate);
+        await this.db.agreement.update({
+            where: { balanceId: agreementId, frequency: "ONCE" },
+            data: { startsAt: day, endsAt: day },
+            select: { balanceId: true },
+        });
+        await this.db.cycleRule.updateMany({ where: { agreementId }, data: { effectiveFrom: day, dueDay: Number(dueDate.slice(8)) } });
+        await this.db.agreementAmountEntry.updateMany({ where: { agreementId }, data: { effectiveAt: civilToLocalNoon(dueDate) } });
+        await this.db.settlementRule.updateMany({ where: { agreementId }, data: { effectiveFrom: day } });
     };
 
     findContract = async (balanceId: number, contextId: number): Promise<AgreementContract | null> => {
@@ -142,5 +163,10 @@ export class AgreementPrismaRepository {
             create: { agreementId, effectiveFrom: day, ...destination },
             update: destination,
         });
+    };
+
+    /** Tira o meio de pagamento do acordo; o que já foi pago fica no razão. */
+    deleteSettlementRules = async (agreementId: number): Promise<void> => {
+        await this.db.settlementRule.deleteMany({ where: { agreementId } });
     };
 }

@@ -1,0 +1,50 @@
+import type { LiveEntry } from "@/domain/movements/models/entry.schema";
+import { DomainError } from "@/lib/domain-error";
+import { formatMoney } from "@/lib/formatters";
+import type { CycleToPay } from "./plan-cycle-payment";
+import { isPayment } from "./plan-cycle-undo";
+
+/** O que muda por estorno e novo lançamento: quanto vale e quando vence. */
+export interface OneTimeTerms {
+    /** Centavos, positivo. */
+    amount: number;
+    dueDate: string;
+}
+
+export interface OneTimeState extends OneTimeTerms {
+    /** O lançamento da dívida ou do direito. */
+    accrualId: number;
+    /** Já pago, recebido ou enviado para a fatura. */
+    paid: number;
+    /** Quitado por inteiro: o valor e a data ficam como estão até desfazer o pagamento. */
+    isSettled: boolean;
+}
+
+/** A situação do pontual pelo razão: a dívida que ele lançou e o que já baixou dela. */
+export function readOneTime(id: number, direction: CycleToPay["direction"], entries: LiveEntry[]): OneTimeState {
+    const own = ({ movements }: LiveEntry) => Math.abs(movements.find(({ balanceId }) => balanceId === id)?.amount ?? 0);
+    const [accrual, ...others] = entries.filter(({ type }) => type === "ACCRUAL");
+    if (!accrual || others.length > 0) throw new DomainError("Este acordo não pode ser editado por aqui.");
+
+    const amount = own(accrual);
+    const dueDate = accrual.competenceDate;
+    const paid = entries.filter((entry) => isPayment({ type: "ONE_TIME", id, from: dueDate }, direction, entry)).reduce((sum, entry) => sum + own(entry), 0);
+    return { accrualId: accrual.id, amount, dueDate, paid, isSettled: paid >= amount };
+}
+
+/** Por que o valor não serve: não pode ficar abaixo do que já foi pago; `null` quando serve. */
+export const oneTimeAmountRefusal = (amount: number, paid: number): string | null =>
+    amount < paid ? `O valor não pode ser menor que o que já foi pago (${formatMoney(paid)}).` : null;
+
+/**
+ * O que a troca de valor e data pede: estornar a dívida e lançar de novo (`DIR-DOM-027`), uma vez só mesmo
+ * quando os dois mudam. Os pagamentos ficam como estão. `null` quando nada mudou.
+ */
+export function planOneTimeEdit(state: OneTimeState, next: OneTimeTerms): { reverse: number; amountDelta: number } | null {
+    if (next.amount === state.amount && next.dueDate === state.dueDate) return null;
+    if (state.isSettled) throw new DomainError("Este acordo já está pago. Para mudar a data ou o valor, desfaça primeiro o pagamento.");
+
+    const refusal = oneTimeAmountRefusal(next.amount, state.paid);
+    if (refusal) throw new DomainError(refusal);
+    return { reverse: state.accrualId, amountDelta: next.amount - state.amount };
+}

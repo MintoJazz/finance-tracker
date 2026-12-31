@@ -92,6 +92,25 @@ export class MovementPrismaRepository {
         });
     };
 
+    /** Troca a descrição dos lançamentos da conta que ainda valem; valores, contas e datas não mudam. */
+    renameLiveEntries = async (balanceId: number, contextId: number, description: string): Promise<void> => {
+        await this.db.entry.updateMany({
+            where: { reversesEntryId: null, reversedBy: { is: null }, movements: { some: { balanceId, balance: { contextId } } } },
+            data: { description },
+        });
+    };
+
+    /** Reaponta só a perna de categoria da provisão que ainda vale (`DIR-DB-048`); quem chama já conferiu a categoria. */
+    reclassifyAccrual = async (contextId: number, entryId: number, categoryId: number): Promise<void> => {
+        await this.db.movement.updateMany({
+            where: {
+                balance: { contextId, balanceType: "CATEGORY" },
+                entry: { id: entryId, type: "ACCRUAL", reversesEntryId: null, reversedBy: { is: null } },
+            },
+            data: { balanceId: categoryId },
+        });
+    };
+
     private assertAvailable = async (contextId: number, balanceIds: number[]): Promise<void> => {
         const ids = [...new Set(balanceIds)];
         const available = await this.db.balance.count({ where: { id: { in: ids }, contextId, removedAt: null } });
