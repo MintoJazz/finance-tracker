@@ -38,26 +38,30 @@ export function useIsDesktop(breakpoint = "(min-width: 768px)"): boolean {
 
 /** Onde o layout muda, em px. No Tailwind: `md` e `min-[73.5rem]`. */
 const COMPACT_MIN_WIDTH = 768;
-/** Cabem lado a lado o menu (256px), o conteúdo (540px) e o drawer (380px). */
-const WIDE_MIN_WIDTH = 1176;
+/** Cabem lado a lado o menu (256px) e o conteúdo (816px), com folga. */
+const MEDIUM_MIN_WIDTH = 1176;
+/** Cabem lado a lado o menu, o conteúdo inteiro e o drawer (380px). */
+const WIDE_MIN_WIDTH = 1452;
 
 /**
  * - `mobile`: telas do celular;
  * - `compact`: telas do desktop, sem largura para o menu, que abre por cima delas;
+ * - `medium`: menu ao lado do conteúdo, até um drawer abrir e tomar o lugar dele;
  * - `wide`: menu, conteúdo e drawer lado a lado.
  */
-export type Breakpoint = "mobile" | "compact" | "wide";
+export type Breakpoint = "mobile" | "compact" | "medium" | "wide";
 
 const matchesMin = (width: number) => window.matchMedia(`(min-width: ${width}px)`);
 
 const subscribeBreakpoint = (onChange: () => void) => {
-    const queries = [matchesMin(COMPACT_MIN_WIDTH), matchesMin(WIDE_MIN_WIDTH)];
+    const queries = [COMPACT_MIN_WIDTH, MEDIUM_MIN_WIDTH, WIDE_MIN_WIDTH].map(matchesMin);
     queries.forEach((query) => query.addEventListener("change", onChange));
     return () => queries.forEach((query) => query.removeEventListener("change", onChange));
 };
 
 const getBreakpoint = (): Breakpoint => {
     if (matchesMin(WIDE_MIN_WIDTH).matches) return "wide";
+    if (matchesMin(MEDIUM_MIN_WIDTH).matches) return "medium";
     return matchesMin(COMPACT_MIN_WIDTH).matches ? "compact" : "mobile";
 };
 

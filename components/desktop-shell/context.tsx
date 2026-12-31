@@ -10,7 +10,7 @@ type CloseDrawer = () => void
 export interface DesktopShellContextValue {
   /** Há drawer lateral aberto: o grupo alarga para ele caber ao lado do conteúdo. */
   hasDrawer: boolean
-  /** O menu está aberto por cima do conteúdo, porque ao lado dele não há largura (`compact`). */
+  /** O menu está aberto por cima do conteúdo, porque ao lado dele não há largura. */
   isMenuOverlay: boolean
   /** Avisa que há um drawer aberto e como fechá-lo. Devolve a função que desfaz. */
   registerDrawer: (close: CloseDrawer) => () => void
@@ -39,28 +39,30 @@ interface Props {
 
 /**
  * Estado do layout do desktop: menu, conteúdo e drawer formam um grupo centralizado, e o cabeçalho
- * segue a largura dele (`ShellGroup`). Na faixa `compact`, o menu fica fora do grupo e abre por
- * cima quando chamado; só a escolha feita em tela larga é gravada, e ela volta quando há largura.
+ * segue a largura dele (`ShellGroup`). O menu só fica no grupo quando o conteúdo mantém a
+ * largura inteira: nunca na faixa `compact` e, na `medium`, só sem drawer. Fora dele, abre por cima
+ * quando chamado, e só a escolha feita com ele ao lado é gravada e volta quando há largura.
  */
 export function DesktopShellProvider({ defaultMenuOpen, children }: Props) {
   const [isMenuPreferred, setIsMenuPreferred] = React.useState(defaultMenuOpen)
   const [isMenuCalled, setIsMenuCalled] = React.useState(false)
   const [drawers, setDrawers] = React.useState<CloseDrawer[]>([])
-  const isWide = useBreakpoint() === "wide"
+  const breakpoint = useBreakpoint()
 
   const hasDrawer = drawers.length > 0
-  if (isWide && isMenuCalled) setIsMenuCalled(false)
+  const hasMenuRoom = breakpoint === "wide" || (breakpoint === "medium" && !hasDrawer)
+  if (hasMenuRoom && isMenuCalled) setIsMenuCalled(false)
 
-  const isMenuOverlay = !isWide && isMenuCalled
-  const isMenuOpen = isWide ? isMenuPreferred : isMenuCalled
+  const isMenuOverlay = !hasMenuRoom && isMenuCalled
+  const isMenuOpen = hasMenuRoom ? isMenuPreferred : isMenuCalled
 
   const onMenuOpenChange = React.useCallback(
     (open: boolean) => {
-      if (!isWide) return setIsMenuCalled(open)
+      if (!hasMenuRoom) return setIsMenuCalled(open)
       setIsMenuPreferred(open)
       document.cookie = `${MENU_COOKIE_NAME}=${open}; path=/; max-age=${MENU_COOKIE_MAX_AGE}; samesite=lax`
     },
-    [isWide]
+    [hasMenuRoom]
   )
 
   const registerDrawer = React.useCallback((close: CloseDrawer) => {
