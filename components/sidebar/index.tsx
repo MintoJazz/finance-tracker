@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { MenuPanel } from "@/components/desktop-shell"
+import { MenuPanel, useDesktopShell } from "@/components/desktop-shell"
 import { MobileMenu } from "@/components/sidebar/mobile-menu"
 import { NavSections } from "@/components/sidebar/nav-sections"
 import { UserMenu } from "@/components/sidebar/user-menu"
@@ -39,6 +39,7 @@ export function AppSidebar({
 }: AppSidebarProps) {
   const [, startTransition] = React.useTransition()
   const { isMobile, setOpenMobile } = useSidebar()
+  const { closeMenuOverlay } = useDesktopShell()
   const { navMain, navSecondary, switcher, user } = sidebarConfig
 
   const options = switcherOptions && switcherOptions.length > 0 ? switcherOptions : switcher.options
@@ -47,11 +48,12 @@ export function AppSidebar({
     (option: SwitcherOption) => {
       if (!onSwitchOption || option.id === activeOptionId) return
       setOpenMobile(false)
+      closeMenuOverlay()
       startTransition(async () => {
         await onSwitchOption(option)
       })
     },
-    [onSwitchOption, activeOptionId, setOpenMobile]
+    [onSwitchOption, activeOptionId, setOpenMobile, closeMenuOverlay]
   )
 
   const header = (

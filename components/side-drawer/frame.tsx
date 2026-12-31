@@ -20,7 +20,7 @@ interface Props {
 
 /**
  * Moldura do desktop: conteúdo no centro e drawers laterais ancorados nele, dividindo o espaço.
- * Sem largura para os dois, o menu se esconde; se ainda não couber, o drawer fica sobre o conteúdo.
+ * A partir de 920px o drawer fica ao lado do conteúdo; abaixo disso, sobre ele.
  * Em tela estreita não muda o layout.
  */
 export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }: Props) {

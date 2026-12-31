@@ -36,6 +36,42 @@ export function useIsDesktop(breakpoint = "(min-width: 768px)"): boolean {
     return isDesktop;
 }
 
-export function useIsMobile(breakpoint = "(min-width: 768px)"): boolean {
-    return !useIsDesktop(breakpoint);
+/** Onde o layout muda, em px. No Tailwind: `md` e `min-[73.5rem]`. */
+const COMPACT_MIN_WIDTH = 768;
+/** Cabem lado a lado o menu (256px), o conteúdo (540px) e o drawer (380px). */
+const WIDE_MIN_WIDTH = 1176;
+
+/**
+ * - `mobile`: telas do celular;
+ * - `compact`: telas do desktop, sem largura para o menu, que abre por cima delas;
+ * - `wide`: menu, conteúdo e drawer lado a lado.
+ */
+export type Breakpoint = "mobile" | "compact" | "wide";
+
+const matchesMin = (width: number) => window.matchMedia(`(min-width: ${width}px)`);
+
+const subscribeBreakpoint = (onChange: () => void) => {
+    const queries = [matchesMin(COMPACT_MIN_WIDTH), matchesMin(WIDE_MIN_WIDTH)];
+    queries.forEach((query) => query.addEventListener("change", onChange));
+    return () => queries.forEach((query) => query.removeEventListener("change", onChange));
+};
+
+const getBreakpoint = (): Breakpoint => {
+    if (matchesMin(WIDE_MIN_WIDTH).matches) return "wide";
+    return matchesMin(COMPACT_MIN_WIDTH).matches ? "compact" : "mobile";
+};
+
+const getServerBreakpoint = (): Breakpoint => "wide";
+
+/**
+ * Faixa de largura da janela, para o comportamento do layout. Só muda de valor ao trocar de faixa.
+ * No servidor vale `wide`: o que não pode piscar na carga também precisa da classe do Tailwind.
+ * Para escolher entre a tela do celular e a do desktop, use `ViewContainer` (DIR-FE-018).
+ */
+export function useBreakpoint(): Breakpoint {
+    return useSyncExternalStore(subscribeBreakpoint, getBreakpoint, getServerBreakpoint);
+}
+
+export function useIsMobile(): boolean {
+    return useBreakpoint() === "mobile";
 }

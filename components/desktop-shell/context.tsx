@@ -2,17 +2,15 @@
 
 import * as React from "react"
 import { SidebarProvider } from "@/components/ui/sidebar"
+import { useBreakpoint } from "@/hooks/use-breakpoint"
 import { MENU_COOKIE_MAX_AGE, MENU_COOKIE_NAME } from "./menu-cookie"
-
-/** Abaixo disto não cabem o menu (256px), o conteúdo (540px) e o drawer (380px) lado a lado. */
-const NARROW_QUERY = "(max-width: 1175.98px)"
 
 type CloseDrawer = () => void
 
 export interface DesktopShellContextValue {
   /** Há drawer lateral aberto: o grupo alarga para ele caber ao lado do conteúdo. */
   hasDrawer: boolean
-  /** O menu está aberto por cima do conteúdo, porque ao lado dele não há largura. */
+  /** O menu está aberto por cima do conteúdo, porque ao lado dele não há largura (`compact`). */
   isMenuOverlay: boolean
   /** Avisa que há um drawer aberto e como fechá-lo. Devolve a função que desfaz. */
   registerDrawer: (close: CloseDrawer) => () => void
@@ -41,29 +39,28 @@ interface Props {
 
 /**
  * Estado do layout do desktop: menu, conteúdo e drawer formam um grupo centralizado, e o cabeçalho
- * segue a largura dele (`ShellGroup`). Só a escolha da pessoa é gravada; o menu que se esconde para
- * dar lugar a um drawer volta sozinho.
+ * segue a largura dele (`ShellGroup`). Na faixa `compact`, o menu fica fora do grupo e abre por
+ * cima quando chamado; só a escolha feita em tela larga é gravada, e ela volta quando há largura.
  */
 export function DesktopShellProvider({ defaultMenuOpen, children }: Props) {
   const [isMenuPreferred, setIsMenuPreferred] = React.useState(defaultMenuOpen)
   const [isMenuCalled, setIsMenuCalled] = React.useState(false)
   const [drawers, setDrawers] = React.useState<CloseDrawer[]>([])
-  const isNarrow = useIsNarrow()
+  const isWide = useBreakpoint() === "wide"
 
   const hasDrawer = drawers.length > 0
-  const isCrowded = hasDrawer && isNarrow
-  if (!isCrowded && isMenuCalled) setIsMenuCalled(false)
+  if (isWide && isMenuCalled) setIsMenuCalled(false)
 
-  const isMenuOverlay = isCrowded && isMenuCalled
-  const isMenuOpen = isCrowded ? isMenuCalled : isMenuPreferred
+  const isMenuOverlay = !isWide && isMenuCalled
+  const isMenuOpen = isWide ? isMenuPreferred : isMenuCalled
 
   const onMenuOpenChange = React.useCallback(
     (open: boolean) => {
-      if (isCrowded) return setIsMenuCalled(open)
+      if (!isWide) return setIsMenuCalled(open)
       setIsMenuPreferred(open)
       document.cookie = `${MENU_COOKIE_NAME}=${open}; path=/; max-age=${MENU_COOKIE_MAX_AGE}; samesite=lax`
     },
-    [isCrowded]
+    [isWide]
   )
 
   const registerDrawer = React.useCallback((close: CloseDrawer) => {
@@ -89,24 +86,10 @@ export function DesktopShellProvider({ defaultMenuOpen, children }: Props) {
         onOpenChange={onMenuOpenChange}
         data-menu={isMenuOpen && !isMenuOverlay ? "docked" : undefined}
         data-drawer={hasDrawer ? "open" : undefined}
-        className="group/shell flex-col [--shell-drawer:0px] [--shell-menu:0px] data-[drawer=open]:[--shell-drawer:380px] data-[menu=docked]:[--shell-menu:16rem]"
+        className="group/shell flex-col [--shell-drawer:0px] [--shell-menu:0px] data-[drawer=open]:[--shell-drawer:380px] min-[73.5rem]:data-[menu=docked]:[--shell-menu:16rem]"
       >
         {children}
       </SidebarProvider>
     </DesktopShellContext.Provider>
-  )
-}
-
-const subscribeNarrow = (onChange: () => void) => {
-  const query = window.matchMedia(NARROW_QUERY)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
-
-function useIsNarrow() {
-  return React.useSyncExternalStore(
-    subscribeNarrow,
-    () => window.matchMedia(NARROW_QUERY).matches,
-    () => false
   )
 }
