@@ -145,7 +145,18 @@ Nível: **o que o usuário percebe em qualquer tela**, independente de como é i
 - **Só vínculo direto:** aparece a entidade que o próprio item aponta. Coleções ("parcelas desta compra") ficam nas ações ou na página. A entidade cuja página já está aberta não aparece. Entidade sem página própria fica nos detalhes, como texto. A categoria é a exceção: enquanto a tela dela não existe (`DEC-027`), continua no bloco de vínculos com imagem e nome, sem seta e sem toque.
 - **Gatilho (WHEN):** Ao criar ou alterar o painel de um item ligado a outra entidade.
 - **Ação obrigatória (THEN):** Mostrar cada entidade ligada no bloco de vínculos, com a relação nomeada do ponto de vista do item aberto.
-- **Antipadrão (NEVER):** Repetir nos detalhes o que está nos vínculos; nome clicável no meio dos detalhes; ação "Abrir fatura" ou "Ver categoria" para o que já é vínculo; abrir outro painel por cima do atual; seta em linha que não leva a lugar nenhum; vínculo sem dizer qual é a relação.
+- **Antipadrão (NEVER):** Repetir nos detalhes o que está nos vínculos; nome clicável no meio dos detalhes; ação "Abrir fatura" ou "Ver categoria" para o que já é vínculo; abrir outro painel por cima do atual (em tela larga, a edição do próprio item abre aninhada, `DIR-UX-014`); seta em linha que não leva a lugar nenhum; vínculo sem dizer qual é a relação.
 - **Implementada por:** `DIR-ARQ-016`, `DIR-FE-024`
 - **Status:** confirmada
 - **Origem:** Padrão de vínculos entre entidades (12/2026)
+
+### [DIR-UX-014] Em tela larga, o que complementa a tela abre ao lado dela
+
+- **Superfícies:** telas de lista em tela larga já convertidas (hoje, carteiras)
+- **Invariante:** O conteúdo principal fica centralizado e com largura limitada. Detalhe, criação, edição e arquivados abrem ao lado dele, encostados no conteúdo e não na borda da janela, sem bloquear a tela: a lista continua visível e em uso, e a linha do item aberto fica marcada. Escolher outra linha troca o item no mesmo lugar. Editar a partir do painel do item abre aninhado, na frente dele, e fechar volta para ele. O lado esquerdo é só do menu, que some por completo quando fechado e se esconde enquanto não há largura para menu, lista e painel. Se o painel for fechado ou trocado com alterações não salvas, o sistema pergunta antes de descartar. As operações (pagar, receber) e as confirmações continuam em janela, por cima de tudo, e não fecham o que está ao lado.
+- **Gatilho (WHEN):** Ao criar ou converter uma tela de lista em tela larga.
+- **Ação obrigatória (THEN):** Abrir ao lado o que complementa a lista e reservar a janela para operações e confirmações.
+- **Antipadrão (NEVER):** Dois painéis lado a lado na direita; painel à esquerda; janela no centro para criar ou editar numa tela convertida; perder em silêncio o que foi digitado; faixa de ícones no lugar do menu fechado.
+- **Implementada por:** `DIR-FE-033`
+- **Status:** confirmada
+- **Origem:** Layout de desktop com painéis laterais (12/2026), `DEC-037`

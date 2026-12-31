@@ -333,3 +333,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** (1) uma operação parte de uma base, que diz o que é pedido e o que é gravado; por enquanto são duas, lançamento simples e liquidar ciclo; (2) a intenção complementa uma base e diz em quais entra; (3) cada base declara as próprias etapas no computador e no celular, e `removeSteps` sai; (4) no computador, o lançamento simples junta descrição, data e categoria numa etapa e meio de pagamento e valor em outra; no celular, a categoria passa para antes do meio de pagamento.
 - **Por quê:** com uma base só, cada caso novo removia passos dos outros. Com as etapas na base, reagrupar as do lançamento simples não toca em liquidar.
 - **Impacto:** `operations/design.md` ("Base"); o endereço de liquidar passa de `intent=` para `kind=`. O que é gravado não muda.
+
+### [DEC-037] Desktop com conteúdo central e drawers laterais, começando por carteiras
+
+- **Status:** decidida (30/12/2026)
+- **Responsável:** eu
+- **Pergunta:** como as telas de desktop devem abrir detalhe, criação, edição e arquivados sem tirar a lista de vista?
+- **Decisão:** (1) conteúdo central de até 768px e drawers não modais à direita, ancorados nele e aninhados quando se acumulam; (2) o lado esquerdo é só do menu, que some por completo quando fechado; (3) operações e confirmações continuam em janela; (4) o painel do item tem rota própria (`/wallets/[id]/panel`), separada da página; (5) a conversão começa pela lista de carteiras; a página da carteira vem depois, em uma coluna e com os filtros em etiquetas; (6) o celular não muda.
+- **Por quê:** a lista continua em uso enquanto se consulta ou edita um item. Com rota própria, o painel não captura as rotas irmãs nem muda o toque no celular.
+- **Impacto:** `DIR-UX-014` e `DIR-FE-033` (novas), `DIR-UX-013`, `DIR-FE-004` e `DIR-FE-005`. Cabeçalho e menu mudam em todas as telas de desktop.

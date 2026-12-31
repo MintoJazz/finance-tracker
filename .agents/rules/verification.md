@@ -148,6 +148,7 @@ Checagens em `scripts/check-rules/boundaries.ts`. As marcadas como pendente vale
 | `DIR-FE-030` | revisão | Organização de `commands/` | pendente |
 | `DIR-FE-031` | check:rules | `DIR-FE-031/global-imports-domain` | ativo |
 | `DIR-FE-032` | check:rules + revisão | `DIR-FE-032/state-in-view` (`useState`/`useReducer` em `view/**`); fatias em revisão | ativo |
+| `DIR-FE-033` | revisão | Rotas e moldura dos drawers laterais | revisão |
 | `DIR-TEST-001` | teste + check:rules | Vitest; `DIR-TEST-001/infra-in-unit-spec` | ativo |
 | `DIR-TEST-002` | check:rules | `DIR-TEST-002/write-use-case-without-spec`, `/core-without-spec` | ativo |
 | `DIR-TEST-003` | teste + check:rules | `npm run test:integration`; `DIR-TEST-003/early-return-in-integration-spec` | ativo |

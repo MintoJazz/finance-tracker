@@ -118,6 +118,7 @@ Valiam só para `modules/`, que saiu com a migração de `operations` (26/12/202
 | `DIR-UX-011` | Lista no celular em duas linhas; o toque abre o painel completo do item | `business/ux.md` |
 | `DIR-UX-012` | Toda lista decide o que fica na linha e o que vai para o painel | `business/ux.md` |
 | `DIR-UX-013` | O painel leva às entidades ligadas ao item pelo bloco de vínculos | `business/ux.md` |
+| `DIR-UX-014` | Em tela larga, o que complementa a tela abre ao lado dela | `business/ux.md` |
 
 ### `DIR-DB`
 
@@ -275,6 +276,7 @@ Valiam só para `modules/`, que saiu com a migração de `operations` (26/12/202
 | `DIR-FE-030` | `commands/` por superfície, com contexto montado no hook | `frontend/structure.md` |
 | `DIR-FE-031` | Globais agnósticos de domínio | `frontend/structure.md` |
 | `DIR-FE-032` | Fluxo de dados da UI: hook → view → block | `frontend/structure.md` |
+| `DIR-FE-033` | Drawers laterais do desktop: moldura no layout do módulo e painel com rota própria | `frontend/routing.md` |
 
 ### `DIR-TEST`
 
