@@ -24,6 +24,7 @@ export const PLANNER_COMMANDS: PlannerCommand[] = [
 
 /** Botões do cabeçalho no desktop. */
 export const PLANNER_DESKTOP_COMMANDS: PlannerDesktopCommand[] = [
+    NEW_ONE_TIME,
     {
         id: "planner-simulation",
         label: "Simulação",
