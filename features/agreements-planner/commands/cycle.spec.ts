@@ -85,6 +85,28 @@ describe("Desfazer pagamento", () => {
     });
 });
 
+describe("Editar acordo", () => {
+    const edit = (patch: Partial<PlannerCycle>, commands = PLANNER_CYCLE_COMMANDS) =>
+        resolveActions(commands, contextOf(plannerCycle(7, 1000, { agreement: { type: "ONE_TIME", target: option(7, "Conserto") }, ...patch }))).find(({ id }) => id === "edit-one-time");
+
+    it.each<[string, Partial<PlannerCycle>]>([
+        ["em aberto", {}],
+        ["atrasado", { status: "OVERDUE" }],
+        ["pago em parte", { status: "PARTIAL", paid: 400, remaining: 600 }],
+        ["pago", { status: "PAID", paid: 1000, remaining: 0 }],
+        ["enviado para a fatura", { status: "TRANSFERRED", paid: 0, transferred: 1000, remaining: 0 }],
+    ])("abre a edição do pontual %s, no menu e na gaveta", (_name, patch) => {
+        for (const commands of [PLANNER_CYCLE_COMMANDS, PLANNER_CYCLE_DRAWER_COMMANDS]) expect(edit(patch, commands)?.href).toBe("/planner/one-time/7/edit");
+    });
+
+    it.each<[string, Partial<PlannerCycle>]>([
+        ["com outra pessoa", { counterparty: { party: option(2, "Bruno"), mode: "MANUAL" } }],
+        ["de recorrência", { agreement: { type: "RECURRENCE", target: option(7, "Aluguel") } }],
+    ])("não aparece no ciclo %s", (_name, patch) => {
+        expect(edit(patch)).toBeUndefined();
+    });
+});
+
 describe("Cancelar acordo", () => {
     const cancel = (patch: Partial<PlannerCycle>, commands = PLANNER_CYCLE_COMMANDS) => {
         const context = contextOf(plannerCycle(7, 1000, { agreement: { type: "ONE_TIME", target: option(7, "Conserto") }, ...patch }));

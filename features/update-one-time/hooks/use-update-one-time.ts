@@ -1,0 +1,69 @@
+"use client";
+
+import { useCallback, useMemo } from "react";
+import { acceptsAccount } from "@/domain/operations/core/base-parts";
+import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
+import { useRouteFormModal } from "@/hooks/use-route-form-modal";
+import { updateOneTimeAction } from "../actions/update-one-time.action";
+import { buildOneTimeDesktopSteps, buildOneTimeMobileSteps, type OneTimeStepsInput } from "../blocks/steps";
+import type { EditOneTimeFormValues } from "../schemas/update-one-time.schema";
+import type { EditOneTimeModalInput, EditOneTimeModalProps } from "../view/types";
+
+const TITLES = { PAY: "Editar conta a pagar", RECEIVE: "Editar conta a receber" } as const;
+
+const messages = ({ description }: EditOneTimeFormValues) => ({
+    successTitle: "Acordo atualizado",
+    successDescription: `O acordo "${description}" foi atualizado.`,
+    errorTitle: "Erro ao editar o acordo",
+});
+
+function useEditOneTime({ id, oneTime, options }: EditOneTimeModalInput) {
+    const { name, nature, categoryId, account, state } = oneTime;
+    const { amount, dueDate, paid, isSettled } = state;
+    const title = TITLES[nature];
+
+    const accounts = useMemo(() => options.accounts.filter(({ kind }) => acceptsAccount({ nature }, kind, [])), [options.accounts, nature]);
+    const stepsInput = useMemo<OneTimeStepsInput>(() => ({ title, options: { ...options, accounts }, paid, isSettled }), [title, options, accounts, paid, isSettled]);
+
+    const persist = useCallback(
+        ({ description, amount, dueDate, accountId, ...classification }: EditOneTimeFormValues) => {
+            const chosen = accounts.find((option) => option.id === accountId);
+            return updateOneTimeAction({
+                ...classification,
+                id,
+                description,
+                terms: isSettled ? null : { amount, dueDate, account: chosen ? { id: chosen.id, kind: chosen.kind } : null },
+            });
+        },
+        [id, accounts, isSettled],
+    );
+    const modal = useRouteFormModal<EditOneTimeFormValues>({ persist, messages });
+
+    const initialData = useMemo<EditOneTimeFormValues>(
+        () => ({
+            description: name,
+            dueDate,
+            amount,
+            // A categoria só filtra a lista; a carteira arquivada deixa de vir marcada, como ao pagar.
+            categoryId: options.subcategories.find((option) => option.id === categoryId)?.parentId ?? null,
+            subcategoryId: categoryId,
+            newCategory: null,
+            newSubcategory: null,
+            accountId: accounts.some((option) => option.id === account?.id) ? (account?.id ?? null) : null,
+        }),
+        [name, dueDate, amount, options.subcategories, categoryId, accounts, account],
+    );
+    return { modalProps: { ...modal, title, initialData }, stepsInput };
+}
+
+export function useEditOneTimeDesktop(input: EditOneTimeModalInput): EditOneTimeModalProps {
+    const { modalProps, stepsInput } = useEditOneTime(input);
+    const steps = useMemo(() => buildOneTimeDesktopSteps(stepsInput, translateIconSearchAction), [stepsInput]);
+    return { ...modalProps, steps };
+}
+
+export function useEditOneTimeMobile(input: EditOneTimeModalInput): EditOneTimeModalProps {
+    const { modalProps, stepsInput } = useEditOneTime(input);
+    const steps = useMemo(() => buildOneTimeMobileSteps(stepsInput, translateIconSearchAction), [stepsInput]);
+    return { ...modalProps, steps };
+}

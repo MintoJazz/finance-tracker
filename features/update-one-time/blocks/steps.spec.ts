@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { buildOneTimeDesktopSteps, buildOneTimeMobileSteps, SETTLED_HINT, type OneTimeStepsInput } from "./steps";
+
+const VALUES = { description: "Conserto", amount: 85000, dueDate: "2027-01-15", categoryId: 8, subcategoryId: 9, newCategory: null, newSubcategory: null, accountId: null };
+const input = (patch: Partial<OneTimeStepsInput> = {}): OneTimeStepsInput => ({ title: "Editar conta a pagar", options: { accounts: [], categories: [], subcategories: [] }, paid: 0, isSettled: false, ...patch });
+const tokens = async () => ({ success: true as const, data: [] as string[] });
+type Build = typeof buildOneTimeDesktopSteps;
+const active = (build: Build, patch?: Partial<OneTimeStepsInput>, values: object = VALUES) => build(input(patch), tokens as never).filter((step) => step.when?.(values) ?? true);
+
+describe("passos da edição do pontual", () => {
+    it("no computador, uma janela só; com categoria nova, a tela dela em seguida", () => {
+        expect(active(buildOneTimeDesktopSteps).map(({ id }) => id)).toEqual(["main"]);
+        expect(active(buildOneTimeDesktopSteps, {}, { ...VALUES, newSubcategory: { name: "Mecânico" } }).map(({ id }) => id)).toEqual(["main", "newSubcategory"]);
+    });
+
+    it("no celular, um assunto por tela, na ordem da criação", () => {
+        expect(active(buildOneTimeMobileSteps).map(({ id }) => id)).toEqual(["description", "date", "category", "subcategory", "account", "amount"]);
+    });
+
+    it("quitado: só descrição e categoria, com o aviso", () => {
+        const [main] = active(buildOneTimeDesktopSteps, { isSettled: true });
+        expect(main.description).toBe(SETTLED_HINT);
+        expect(main.fields).toHaveLength(2);
+        const mobile = active(buildOneTimeMobileSteps, { isSettled: true });
+        expect(mobile.map(({ id }) => id)).toEqual(["description", "category", "subcategory"]);
+        expect(mobile[0].fields).toMatchObject([{ description: SETTLED_HINT }]);
+    });
+
+    it("o valor não desce do que já foi pago, e o meio de pagamento é opcional", () => {
+        const [main] = active(buildOneTimeDesktopSteps, { paid: 5000 });
+        expect(main.schema?.safeParse(VALUES).success).toBe(true);
+        expect(main.schema?.safeParse({ ...VALUES, amount: 4999 }).error?.issues).toMatchObject([{ path: ["amount"], message: expect.stringMatching(/já foi pago/) }]);
+        expect(main.schema?.safeParse({ ...VALUES, dueDate: "" }).success).toBe(false);
+        expect(main.schema?.safeParse({ ...VALUES, subcategoryId: null }).success).toBe(false);
+    });
+});

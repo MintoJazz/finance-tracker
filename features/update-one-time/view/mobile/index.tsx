@@ -1,0 +1,26 @@
+"use client";
+
+import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
+import { RecurrenceDrawerWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/drawer";
+import type { EditOneTimeModalProps } from "../types";
+
+export default function EditOneTimeModalViewMobile({ isOpen, title, onClose, onOpenChangeComplete, ...wizard }: EditOneTimeModalProps) {
+    return (
+        <Drawer
+            open={isOpen}
+            onOpenChange={(open) => {
+                if (!open) onClose();
+            }}
+            onOpenChangeComplete={onOpenChangeComplete}
+            showSwipeHandle
+        >
+            <DrawerContent className="data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-calc(var(--drawer-inset,0px)*2))] max-h-[calc(100dvh-calc(var(--drawer-inset,0px)*2))]">
+                <DrawerTitle className="sr-only">{title}</DrawerTitle>
+                <DrawerDescription className="sr-only">Mude os dados do acordo pontual.</DrawerDescription>
+                <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
+                    <RecurrenceDrawerWizard {...wizard} onClose={onClose} />
+                </div>
+            </DrawerContent>
+        </Drawer>
+    );
+}
