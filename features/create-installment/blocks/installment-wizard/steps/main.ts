@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import type { WizardStep } from "@/components/wizard";
 import {
   InstallmentMainStepSchema,
@@ -7,6 +8,7 @@ import type { InstallmentFormOptions } from "@/features/create-installment/schem
 import { categorySelectField } from "@/domain/categories/ui/blocks/category-selection";
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import {
+  CategoryPlaceholder,
   createPaymentMethodSelectField,
   dateField,
   nameField,
@@ -28,7 +30,7 @@ export function createInstallmentMainStep(
       valuesRow,
       createPaymentMethodSelectField(options),
       dateField,
-      categorySelectField({ options, searchTokens: translateIconSearchAction }),
+      categorySelectField({ options, searchTokens: translateIconSearchAction, placeholder: createElement(CategoryPlaceholder) }),
     ],
   };
 }

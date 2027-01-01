@@ -127,7 +127,12 @@ export function CategoryOptionRow({ fallback, ...props }: SelectionProps & { fal
     );
 }
 
-function CategorySelect({ options, searchTokens, ...a11y }: SelectionProps & { id?: string; "aria-invalid"?: boolean }) {
+interface CategorySelectProps extends SelectionProps {
+    /** O que o campo diz vazio, quando isso depende do resto do formulário. */
+    placeholder?: React.ReactNode;
+}
+
+function CategorySelect({ options, searchTokens, placeholder = "Escolher categoria", ...a11y }: CategorySelectProps & { id?: string; "aria-invalid"?: boolean }) {
     const { apply } = useClassificationPatch();
     const { selected, picker, triggerRef, panel } = useCategorySelection({ options, searchTokens }, apply);
 
@@ -138,7 +143,7 @@ function CategorySelect({ options, searchTokens, ...a11y }: SelectionProps & { i
                 {...a11y}
                 leading={selected && <EntityAvatar name={selected.name} icon={selected.icon ?? null} color={selected.color ?? null} size="sm" className="-ml-1 size-6 min-w-6 rounded-md" />}
                 value={selected?.name ?? null}
-                placeholder="Escolher categoria"
+                placeholder={placeholder}
                 clearLabel="Limpar categoria"
                 onClear={() => apply(clearClassificationPatch())}
                 triggerRef={triggerRef}
@@ -148,8 +153,8 @@ function CategorySelect({ options, searchTokens, ...a11y }: SelectionProps & { i
     );
 }
 
-/** A categoria como campo obrigatório de um formulário do computador. */
-export const categorySelectField = <T extends FieldValues>(props: SelectionProps): FormFieldItem<T> => ({
+/** A categoria como campo comum de um formulário do computador. */
+export const categorySelectField = <T extends FieldValues>(props: CategorySelectProps): FormFieldItem<T> => ({
     name: "subcategoryId" as Path<T>,
     label: "Categoria",
     children: () => <CategorySelect {...props} />,

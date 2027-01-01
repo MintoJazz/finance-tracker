@@ -145,7 +145,7 @@ interface OptionPickerFieldProps extends Omit<PickerProps, "aria-invalid"> {
   /** Ícone ou imagem do escolhido. */
   leading?: React.ReactNode
   value: string | null
-  placeholder: string
+  placeholder: React.ReactNode
   clearLabel: string
   onClear: () => void
 }
