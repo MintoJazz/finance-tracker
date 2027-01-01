@@ -6,7 +6,7 @@ import { option, plannerCycle } from "../use-cases/planner-fixtures";
 import { PLANNER_CYCLE_COMMANDS, PLANNER_CYCLE_DRAWER_COMMANDS } from "./cycle";
 
 const contextOf = (cycle: PlannerCycle) => ({
-    item: cycle, findCycle: () => cycle, onUndoPayment: vi.fn(), onCancelOneTime: vi.fn(), isRecurrenceEnabled: () => null, onSetRecurrenceEnabled: vi.fn(),
+    item: cycle, findCycle: () => cycle, onUndoPayment: vi.fn(), onWaiveCycle: vi.fn(), onUndoWaiver: vi.fn(), onCancelOneTime: vi.fn(), isRecurrenceEnabled: () => null, onSetRecurrenceEnabled: vi.fn(),
 });
 const payment = (patch: Partial<PlannerCycle> = {}, commands = PLANNER_CYCLE_COMMANDS) =>
     resolveActions(commands, contextOf(plannerCycle(7, 1000, patch))).find(({ id }) => id === "pay-cycle");
@@ -130,5 +130,47 @@ describe("Cancelar lançamento", () => {
         ["de recorrência", { agreement: { type: "RECURRENCE", target: option(7, "Aluguel") } }],
     ])("não aparece no ciclo %s", (_name, patch) => {
         expect(cancel(patch).action).toBeUndefined();
+    });
+});
+
+describe("Vencido sem registro", () => {
+    const recurrence = { agreement: { type: "RECURRENCE", target: option(7, "Aluguel") } } as const;
+    const UNRECORDED = { ...recurrence, status: "UNRECORDED", hasEntries: false, remaining: 0 } as const;
+    const of = (patch: Partial<PlannerCycle>) => {
+        const context = contextOf(plannerCycle(7, 1000, patch));
+        const menus = [PLANNER_CYCLE_COMMANDS, PLANNER_CYCLE_DRAWER_COMMANDS].map((commands) =>
+            resolveActions(commands, context).filter(({ id }) => /bill|waive|waiver/.test(id)),
+        );
+        expect(menus[0].map(({ id }) => id)).toEqual(menus[1].map(({ id }) => id));
+        return { context, actions: menus[0], labels: menus[0].map(({ label }) => label) };
+    };
+
+    it("a pagar: oferece a conta e a dispensa, ao lado do pagamento", () => {
+        const { context, actions, labels } = of(UNRECORDED);
+        expect(labels).toEqual(["Ainda vou pagar", "Não houve cobrança"]);
+        expect(actions[0].href).toBe("/planner/recurrence/7/bill/2026-12-01");
+        void actions[1].onClick?.();
+        expect(context.onWaiveCycle).toHaveBeenCalledWith(context.item);
+        expect(payment(UNRECORDED)).toBeDefined();
+    });
+
+    it("a receber: o texto fala em receber", () => {
+        expect(of({ ...UNRECORDED, direction: "CREDIT" }).labels).toEqual(["Ainda vou receber", "Não houve recebimento"]);
+    });
+
+    it("dispensado: só desfaz", () => {
+        const { context, actions, labels } = of({ ...recurrence, status: "WAIVED", remaining: 0 });
+        expect(labels).toEqual(["Desfazer dispensa"]);
+        void actions[0].onClick?.();
+        expect(context.onUndoWaiver).toHaveBeenCalledWith(context.item);
+    });
+
+    it.each<[string, Partial<PlannerCycle>]>([
+        ["atrasado", { ...recurrence, status: "OVERDUE" }],
+        ["pago", { ...recurrence, status: "PAID", remaining: 0 }],
+        ["com outra pessoa", { ...UNRECORDED, counterparty: { party: option(2, "Bruno"), mode: "MANUAL" } }],
+        ["de outro tipo de acordo", { ...UNRECORDED, agreement: { type: "ONE_TIME", target: option(7, "Dentista") } }],
+    ])("não aparecem no ciclo %s", (_name, patch) => {
+        expect(of(patch).labels).toEqual([]);
     });
 });

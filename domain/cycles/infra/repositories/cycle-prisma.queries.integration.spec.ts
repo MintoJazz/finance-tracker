@@ -407,6 +407,29 @@ describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
             assert.equal(c.isOverdue, false);
         }));
 
+    it("só com a dispensa (ajuste zero) => WAIVED, na leitura e no filtro; outro lançamento muda a situação", () =>
+        inRollback(async (tx) => {
+            const { context, queries, ids, entry, cycle, expectedAmount } = await setup(tx);
+            await expectedAmount();
+            const IN_OCTOBER = new Date("2026-10-15T12:00:00.000Z");
+            const statusesOf = async (statuses: CycleStatus[]) =>
+                (await queries.aggregateCycles({ balanceId: ids.payable, contextId: context.id, balanceType: "PAYABLE", windows: [OCTOBER], today: TODAY, isOnce: false, statuses })).map((c) => c.status);
+
+            await entry("ADJUSTMENT", [{ balanceId: ids.payable, amount: 0, direction: "CREDIT" }], new Date("2026-10-01T12:00:00.000Z"));
+            const waived = await cycle(ids.payable, "PAYABLE", OCTOBER);
+            assert.deepEqual([waived.status, waived.totalAmount, waived.remainingAmount, waived.isOverdue], ["WAIVED", 0, 0, false]);
+            assert.deepEqual(await statusesOf(["WAIVED"]), ["WAIVED"]);
+            assert.deepEqual(await statusesOf(["UNRECORDED", "OPEN", "PENDING", "OVERDUE", "PAID", "SETTLED"]), []);
+
+            await entry("ACCRUAL", [debit(ids.payable, 8500), credit(ids.category, 8500)], IN_OCTOBER);
+            assert.equal((await cycle(ids.payable, "PAYABLE", OCTOBER)).status, "OVERDUE");
+            assert.deepEqual(await statusesOf(["WAIVED"]), []);
+
+            // Total zero por compensação não é dispensa.
+            await entry("ADJUSTMENT", [credit(ids.payable, 8500)], IN_OCTOBER);
+            assert.notEqual((await cycle(ids.payable, "PAYABLE", OCTOBER)).status, "WAIVED");
+        }));
+
     it("ciclo em curso sem lançamento é projeção: valor esperado e OPEN", () =>
         inRollback(async (tx) => {
             const { ids, cycle, expectedAmount } = await setup(tx);

@@ -14,7 +14,8 @@ import { makeLoadCycleToPay } from "./use-cases/load-cycle-to-pay";
 import { makeSettleCycle } from "./use-cases/settle-cycle";
 import { makeUndoCyclePayment } from "./use-cases/undo-cycle-payment.use-case";
 
-const bindLoadCycleToPay = (client: DbClient) => {
+/** O ciclo como está no razão, para as outras operações sobre um ciclo. Quem chama já checou o acesso. */
+export const bindLoadCycleToPay = (client: DbClient) => {
     const { listAgreementAccounts, listSettlementLinks } = bindAgreementQueries(client);
     return makeLoadCycleToPay({
         listAgreementAccounts,

@@ -175,12 +175,17 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
             Prisma.sql`(${!isOnce} AND c.movements_count = 0 AND c.due_date < ${today}::date)`,
     },
 
-    // Ainda não calculada (DIR-DB-046): nunca casa e fica fora de `EVALUATION_ORDER`.
+    // Tudo o que há no ciclo são ajustes de valor zero: a pessoa confirmou que não houve cobrança (DIR-DOM-042).
     WAIVED: {
         status: "WAIVED",
         priority: 2,
-        preFilterSql: () => Prisma.sql`FALSE`,
-        postFilterSql: () => Prisma.sql`FALSE`,
+        preFilterSql: (ctx) =>
+            Prisma.sql`(${ctx.isCommitment} AND ${existsActiveMovementSql(
+                ctx,
+                Prisma.sql`AND e.type = 'ADJUSTMENT'::"EntryType" AND m.amount = 0`
+            )})`,
+        postFilterSql: ({ isCommitment }) =>
+            Prisma.sql`(${isCommitment} AND c.only_waivers)`,
     },
 };
 
@@ -189,6 +194,7 @@ export class CycleStatusSqlBuilder {
     private static readonly EVALUATION_ORDER: CycleStatus[] = [
         "PROJECTED",
         "UNRECORDED",
+        "WAIVED",
         "PAID",
         "TRANSFERRED",
         "OVERDUE",

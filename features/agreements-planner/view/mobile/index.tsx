@@ -7,7 +7,7 @@ import { PlannerBoardMobile } from "@/features/agreements-planner/blocks/board/m
 import { PLANNER_SEARCH_PLACEHOLDER } from "@/features/agreements-planner/components/filters";
 import type { AgreementsPlannerProps } from "../types";
 
-export default function AgreementsPlannerViewMobile({ period, filters, board, undoPaymentDialog, cancelOneTimeDialog }: AgreementsPlannerProps) {
+export default function AgreementsPlannerViewMobile({ period, filters, board, undoPaymentDialog, waiveCycleDialog, undoWaiverDialog, cancelOneTimeDialog }: AgreementsPlannerProps) {
     return (
         <div className="flex w-full flex-col pb-12">
             <div className="border-b border-border">
@@ -22,6 +22,8 @@ export default function AgreementsPlannerViewMobile({ period, filters, board, un
                 />
             </PlannerBoardMobile>
             <ConfirmDialogMobile {...undoPaymentDialog} />
+            <ConfirmDialogMobile {...waiveCycleDialog} />
+            <ConfirmDialogMobile {...undoWaiverDialog} />
             <ConfirmDialogMobile {...cancelOneTimeDialog} />
         </div>
     );

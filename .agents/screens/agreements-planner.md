@@ -250,9 +250,9 @@ Conferido no schema e no código em 28/12/2026, de novo depois do design final. 
 | --- | --- | --- |
 | Ciclos de todos os acordos juntos | A agregação lê **uma conta por vez** (`CycleAggregationPrismaFetcher`), e o parcelamento tem consulta própria (`listParcelsStatus`), também um por vez | Leitura nova, para vários acordos |
 | Situação Paga, Parcial e "já pago / já recebido" | A leitura calcula, mas **nenhuma tela grava pagamento** (`SETTLEMENT`); só o seed tem | Escrita, na etapa de pagamento. Até lá, com dados reais, esses totais ficam em zero e "Concluídos" só tem dispensados |
-| Recorrência Atrasada ou Pendente | **Nenhuma tela lança a despesa da recorrência** (`ACCRUAL`); só o parcelamento lança | "Ainda vou pagar" será a primeira. Até ela existir, toda recorrência vencida aparece como "Não registrada" |
+| Recorrência Atrasada ou Pendente | **Nenhuma tela lança a despesa da recorrência** (`ACCRUAL`); só o parcelamento lança | "Ainda vou pagar" será a primeira. Até ela existir, toda recorrência vencida aparece como "Não registrada". **Feito** em 01/01/2027: `features/record-cycle-bill` |
 | Valor esperado no vencido sem registro | A consulta calcula, mas devolve zero | Mudança de leitura |
-| "Não houve cobrança" e desfazer | O banco aceita ajuste de valor zero. Nenhuma tela grava ajuste, e a situação "Dispensada" não existe (hoje sairia como "Aberta") | Ação nova e situação nova no código |
+| "Não houve cobrança" e desfazer | O banco aceita ajuste de valor zero. Nenhuma tela grava ajuste, e a situação "Dispensada" não existe (hoje sairia como "Aberta") | **Feito** em 01/01/2027: `features/waive-cycle` e a situação `WAIVED` |
 | Criar, editar e cancelar pontual | O schema aceita (`frequency = ONCE`), e o motor gera o ciclo único. Não há tela nem ação. O estorno só existe dentro do parcelamento | Ações novas |
 | "Abrir o acordo" no pontual | **Não existe página** de pontual | Nada: a ação fica de fora (16) |
 | Subtítulo com a categoria | Existe em recorrência e parcelamento. **Fatura não tem categoria** | Nada além do contrato: a fatura usa "Fatura de {mês}" (17) |
@@ -299,7 +299,7 @@ Não bloqueia o contrato. Onde não há observação, vale este arquivo.
 | Regras do planner na branch de trabalho | **Pronto.** Estão na `feat/planner`, a branch desta tela. |
 | `CycleListItem` com o que o planner mostra | **Pronto.** No ciclo sem registro, o valor esperado vem em `amount`, com `remaining` zero. Os perfis já perderam a etiqueta e ganharam cor no valor. |
 | Regra que permita o subtítulo pronto | **Pronto.** O comentário do `CycleListItem` já diz que título e subtítulo chegam prontos. |
-| Situação "Dispensada" | **Existe no contrato** (`WAIVED`). O cálculo do banco ainda não a produz. |
+| Situação "Dispensada" | **Pronto** (01/01/2027). O cálculo do banco a produz (`WAIVED`). |
 | Cadastro do pontual | **Falta.** Usa `agreements` e a mecânica de lançamento em `movements`. |
 | Navegação por período | Existe (`MacroHorizonInfo`), com intervalo livre. O horizonte de um mês ainda não. |
 | Tabela e lista de ciclos | Existem (`CycleTable`, `CycleList`), com seleção opcional (39). |
@@ -309,10 +309,10 @@ Não bloqueia o contrato. Onde não há observação, vale este arquivo.
 | Feature | O que cobre | Pode começar |
 | --- | --- | --- |
 | `agreements-planner` | ciclos do período, totais, recorrências na projeção, ligar e desligar (já existe em `set-recurrence-active`) e simulação | já; o mock já pode trazer pontuais |
-| ciclo sem registro | "Ainda vou pagar", dispensar e desfazer | logo depois da listagem do planner |
+| `record-cycle-bill` e `waive-cycle` | "Ainda vou pagar" (valor e, se faltar, categoria), dispensar e desfazer | **feito** (01/01/2027) |
 | acordo pontual | criar, editar e cancelar | depois da mecânica de lançamento em `movements`, que o ciclo sem registro também usa |
 
-Os nomes das duas últimas ficam para a etapa de contrato (`DIR-ARQ-017`).
+O nome da última fica para a etapa de contrato (`DIR-ARQ-017`).
 
 ### Trabalho de frontend antes da tela
 

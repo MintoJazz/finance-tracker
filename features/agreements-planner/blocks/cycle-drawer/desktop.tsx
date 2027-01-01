@@ -22,16 +22,16 @@ import { formatCivilDate, formatMoney, formatOptionalMoney } from "@/lib/formatt
 
 const STATUS_NOTES: Partial<Record<CycleStatus, string>> = {
     UNRECORDED: "A confirmar: o vencimento passou e nada foi registrado. O valor é o previsto e fica fora dos totais.",
-    WAIVED: "Você confirmou que não houve cobrança neste ciclo.",
     PROJECTED: "Ainda é uma previsão. O valor pode mudar até o ciclo abrir.",
 };
 
 const UNDEFINED_AMOUNT_NOTE = "Sem valor definido: ele é informado ao marcar o pagamento e, até lá, fica fora dos totais.";
 
 /** O vencido sem registro explica antes por que está ali. */
-const noteOf = ({ status, amount }: PlannerCycle) => {
+const noteOf = ({ status, amount, direction }: PlannerCycle) => {
+    if (status === "WAIVED") return `Você confirmou que não houve ${direction === "DEBIT" ? "cobrança" : "recebimento"} neste ciclo.`;
     if (amount !== null) return STATUS_NOTES[status];
-    return status === "UNRECORDED" ? "A confirmar: o vencimento passou e nada foi registrado. O valor é informado ao marcar o pagamento." : UNDEFINED_AMOUNT_NOTE;
+    return status === "UNRECORDED" ? "A confirmar: o vencimento passou e nada foi registrado. O valor é pedido ao pagar ou ao registrar a conta." : UNDEFINED_AMOUNT_NOTE;
 };
 
 interface Props {

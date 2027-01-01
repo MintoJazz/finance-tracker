@@ -14,6 +14,8 @@ export interface CycleCase {
   status: CycleStatus | null;
   /** Só a conta, sem pagamento, quando não há `paid`. Nada registrado: `unrecorded`. */
   unrecorded?: true;
+  /** A pessoa confirmou hoje que não houve cobrança. */
+  waived?: true;
   /** Centavos já pagos ou recebidos. */
   paid?: number;
   paidOn?: number;
@@ -49,6 +51,8 @@ export const PLANNER_CASES = {
     ...cycleStates("Mensal"),
     { name: "Mensal sem registro, a confirmar", due: -1, unrecorded: true, status: "UNRECORDED" },
     { name: "Mensal a receber sem registro", nature: "RECEIVE", due: -2, unrecorded: true, status: "UNRECORDED" },
+    { name: "Mensal sem cobrança", due: -2, unrecorded: true, waived: true, status: "WAIVED" },
+    { name: "Mensal sem recebimento", nature: "RECEIVE", due: -1, unrecorded: true, waived: true, status: "WAIVED" },
   ] satisfies CycleCase[],
   /** Sem categoria nem registro: a categoria é pedida ao pagar. */
   uncategorized: { name: "Mensal sem categoria, a confirmar", due: -1, status: "UNRECORDED" },

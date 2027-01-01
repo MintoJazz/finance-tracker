@@ -1,6 +1,8 @@
-import { Ban, CircleCheck, CreditCard, Layers, Pencil, Power, PowerOff, Repeat, Undo2 } from "lucide-react";
+import { Ban, CalendarClock, CircleCheck, CircleSlash, CreditCard, Layers, Pencil, Power, PowerOff, Repeat, Undo2 } from "lucide-react";
 import { hasPaymentToUndo } from "@/domain/cycles/core/plan-cycle-undo";
-import type { CycleAgreementType, CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
+import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
+import type { CycleAgreementType, CycleDirection, CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
+import { cycleBillHref } from "@/domain/cycles/ui/href";
 import { resolveAgreementHref } from "@/domain/cycles/ui/themes/cycle-agreement";
 import { operationHref } from "@/domain/operations/ui/href";
 import { toPlannerCycleRef } from "@/features/agreements-planner/schemas/planner-cycle.schema";
@@ -38,6 +40,43 @@ function paidCycle({ item, findCycle }: Context) {
     return cycle && !cycle.counterparty && hasPaymentToUndo(cycle.agreement.type, cycle) ? cycle : null;
 }
 
+/** O ciclo da recorrência que está nesta situação; o acordo com outra pessoa mexe também no espaço dela. */
+function recurrenceCycle({ item, findCycle }: Context, status: CycleStatus) {
+    const cycle = findCycle(item);
+    return cycle?.agreement.type === "RECURRENCE" && !cycle.counterparty && cycle.status === status ? cycle : null;
+}
+
+/** As saídas do vencido sem registro, além do pagamento (`DIR-DOM-042`). O texto muda com a direção, e o rótulo é fixo: um comando para cada. */
+const unrecordedCommands = (direction: CycleDirection, labels: { bill: string; waive: string }): PlannerCycleCommand[] => {
+    const cycleOf = (context: Context) => {
+        const cycle = recurrenceCycle(context, "UNRECORDED");
+        return cycle?.direction === direction ? cycle : null;
+    };
+    const suffix = direction.toLowerCase();
+    return [
+        {
+            id: `record-bill-${suffix}`,
+            label: labels.bill,
+            icon: CalendarClock,
+            hidden: (context) => cycleOf(context) === null,
+            href: (context) => {
+                const cycle = cycleOf(context);
+                return cycle ? cycleBillHref(cycle.agreement.target.id, cycle.from) : "";
+            },
+        },
+        {
+            id: `waive-cycle-${suffix}`,
+            label: labels.waive,
+            icon: CircleSlash,
+            hidden: (context) => cycleOf(context) === null,
+            onClick: (context) => {
+                const cycle = cycleOf(context);
+                if (cycle) context.onWaiveCycle(cycle);
+            },
+        },
+    ];
+};
+
 /** O pontual que se edita por aqui; o combinado com outra pessoa mexe também no espaço dela. */
 function oneTimeCycle({ item, findCycle }: Context) {
     const cycle = findCycle(item);
@@ -58,6 +97,18 @@ export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
         icon: CircleCheck,
         hidden: (context) => paymentHref(context) === null,
         href: (context) => paymentHref(context) ?? "",
+    },
+    ...unrecordedCommands("DEBIT", { bill: "Ainda vou pagar", waive: "Não houve cobrança" }),
+    ...unrecordedCommands("CREDIT", { bill: "Ainda vou receber", waive: "Não houve recebimento" }),
+    {
+        id: "undo-waiver",
+        label: "Desfazer dispensa",
+        icon: Undo2,
+        hidden: (context) => recurrenceCycle(context, "WAIVED") === null,
+        onClick: (context) => {
+            const cycle = recurrenceCycle(context, "WAIVED");
+            if (cycle) context.onUndoWaiver(cycle);
+        },
     },
     {
         id: "undo-payment",

@@ -6,6 +6,8 @@ export interface PlannerCycleCommandContext {
     /** O ciclo do planner por trás do item da lista; `undefined` quando ele já saiu dela. */
     findCycle: (item: CycleListItem) => PlannerCycle | undefined;
     onUndoPayment: (cycle: PlannerCycle) => void;
+    onWaiveCycle: (cycle: PlannerCycle) => void;
+    onUndoWaiver: (cycle: PlannerCycle) => void;
     onCancelOneTime: (cycle: PlannerCycle) => void;
     /** Valor do interruptor; `null` quando a recorrência não está na lista. */
     isRecurrenceEnabled: (id: number) => boolean | null;

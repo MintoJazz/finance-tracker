@@ -96,6 +96,8 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
         AND EXISTS (
           SELECT 1 FROM "Movement" lm JOIN "Entry" le ON le.id = lm."entryId"
           WHERE lm."balanceId" = b.id AND le."reversesEntryId" IS NULL
+            -- A dispensa de ciclo não tem valor a classificar
+            AND NOT (le.type = 'ADJUSTMENT' AND lm.amount = 0)
             AND NOT EXISTS (SELECT 1 FROM "Entry" rev WHERE rev."reversesEntryId" = le.id)
         )
         AND NOT EXISTS (
@@ -253,11 +255,12 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
   {
     rule: "DIR-DB-024",
     id: "entry-sums-zero",
-    description: "Entry com type != ADJUSTMENT tem 2+ Movements e soma zero",
+    description: "Entry com type != ADJUSTMENT tem 2+ Movements e soma zero, exceto o estorno de um ajuste, que o espelha",
     sql: `
       SELECT 'entry:' || e.id AS ref
       FROM "Entry" e LEFT JOIN "Movement" m ON m."entryId" = e.id
       WHERE e.type <> 'ADJUSTMENT'
+        AND NOT EXISTS (SELECT 1 FROM "Entry" o WHERE o.id = e."reversesEntryId" AND o.type = 'ADJUSTMENT')
       GROUP BY e.id
       HAVING COUNT(m.id) < 2 OR COALESCE(SUM(m.amount), 0) <> 0`,
   },
@@ -281,6 +284,19 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
       WHERE e.type = 'ADJUSTMENT'
       GROUP BY e.id
       HAVING COUNT(m.id) <> 1`,
+  },
+  {
+    rule: "DIR-DB-028",
+    id: "zero-adjustment-is-waiver",
+    description: "ADJUSTMENT de valor zero só existe como dispensa de ciclo: em conta PAYABLE ou RECEIVABLE com contrato que se repete",
+    sql: `
+      SELECT 'entry:' || e.id AS ref
+      FROM "Entry" e
+      JOIN "Movement" m ON m."entryId" = e.id
+      JOIN "Balance" b ON b.id = m."balanceId"
+      LEFT JOIN "Agreement" a ON a."balanceId" = b.id
+      WHERE e.type = 'ADJUSTMENT' AND m.amount = 0
+        AND (b."balanceType" NOT IN ('PAYABLE', 'RECEIVABLE') OR a.frequency IS NULL OR a.frequency = 'ONCE')`,
   },
   {
     rule: "DIR-DB-029",
