@@ -26,6 +26,9 @@ export type PlannerCycleScope = { period: CycleRange } | { refs: CycleRef[] };
 /** O ciclo antes de receber o que é do acordo. */
 type LoadedItem = Omit<PlannerCycle, "agreement" | "counterparty" | "category" | "card">;
 
+/** O acordo ainda sem categoria, que é pedida ao pagar. */
+const UNCLASSIFIED_LABEL = "A classificar";
+
 const toOption = ({ id, name, icon, color }: EntityOption): EntityOption => ({ id, name, icon, color });
 
 function agreementTypeOf({ type, contract }: AgreementAccount): CycleAgreementType {
@@ -108,7 +111,7 @@ export function makeLoadPlannerCycles({
                     dueDate,
                     title: account.name,
                     subtitle:
-                        type === "CREDIT" ? `Fatura de ${formatCivilMonthName(dueDate)}` : (account.category?.name ?? null),
+                        type === "CREDIT" ? `Fatura de ${formatCivilMonthName(dueDate)}` : (account.category?.name ?? UNCLASSIFIED_LABEL),
                     direction: type === "RECEIVABLE" ? "CREDIT" : "DEBIT",
                     // O atraso do que foi para a fatura é cobrado na linha dela, que também está no planner.
                     status:
@@ -141,7 +144,7 @@ export function makeLoadPlannerCycles({
                     account.type === "INSTALLMENT"
                         ? (await loadParcels(account, contextId, today)).map((item) => ({
                               ...item,
-                              subtitle: account.category?.name ?? null,
+                              subtitle: account.category?.name ?? UNCLASSIFIED_LABEL,
                           }))
                         : await loadAggregated(account, contextId, refs ? { refs } : scope, today);
 

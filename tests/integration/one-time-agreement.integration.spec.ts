@@ -85,7 +85,7 @@ async function setup(tx: Prisma.TransactionClient) {
     const read = async (ref: CycleRef) => (await load(contextId, ref, new Date())).cycle;
     const open = (ref: CycleRef) => payCycle.getCycleToPay(who, ref);
     const settle = (cycle: CycleRef, payer: { kind: "WALLET" | "CREDIT"; id: number }, amount = 85000, remaining = 85000) =>
-        payCycle.bindSettleCycle(tx)(contextId, { cycle, remaining, total: 85000, amount, paidOn: TODAY, payer });
+        payCycle.bindSettleCycle(tx)(contextId, { cycle, remaining, total: 85000, amount, paidOn: TODAY, payer, categoryId: null });
     const undo = (ref: CycleRef) => payCycle.undoCyclePayment(who, ref);
     const cancel = (id: number) => cancelOneTime(who, { id });
     /** Edita a partir do que está gravado, mudando só o que vem em `patch`. */

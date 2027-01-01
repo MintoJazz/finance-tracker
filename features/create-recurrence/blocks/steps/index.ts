@@ -23,9 +23,9 @@ const asStep = (step: unknown) => step as Step;
 export function buildRecurrenceMobileSteps(options: OperationOptions, searchTokens: SearchTokens): Step[] {
     return [
         recurrenceBasicsStep,
-        asStep(createCategoryStep(options)),
+        asStep(createCategoryStep(options, true)),
         ...createNewEntitySteps("category", options, searchTokens).map(asStep),
-        asStep(createSubcategoryStep(options)),
+        asStep(createSubcategoryStep(options, true)),
         ...createNewEntitySteps("subcategory", options, searchTokens).map(asStep),
         recurrenceValuesStep,
         recurrenceDeadlinesStep,

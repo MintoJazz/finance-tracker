@@ -11,6 +11,8 @@ export const PayCycleSliceSchema = PayCycleSeedSchema.extend({
     remaining: z.number().int().nonnegative(),
     /** Valor da conta, em centavos. No ciclo já lançado é o que falta, e o servidor usa o do razão. */
     total: z.number().int().positive("Informe o valor da conta."),
+    /** O acordo ainda não tem categoria e o ciclo não tem lançamento: ela é escolhida ao pagar, e o servidor confere de novo. */
+    needsCategory: z.boolean(),
     /** Só para a tela: o servidor não lê. */
     preview: z.object({
         agreement: EntityOptionSchema,

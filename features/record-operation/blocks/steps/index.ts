@@ -8,7 +8,7 @@ import type { OperationOptions } from "@/domain/operations/models/operation-opti
 import type { OperationBaseView } from "@/domain/operations/ui/extension.types";
 import { accountSteps } from "./account.step";
 import { amountSteps } from "./amount.step";
-import { classificationSteps } from "./classification.step";
+import { classificationDesktopSteps, classificationSteps } from "./classification.step";
 import { detailsSteps } from "./details.step";
 import { FUNDING_STEP_ID, fundingSteps } from "./funding.step";
 import { IDENTITY_STEP_ID, identitySteps } from "./identity.step";
@@ -66,7 +66,7 @@ export function baseWizardSteps(stepId: string, { viewport, options, searchToken
         case "amount":
             return amountSteps(options);
         case "classification":
-            return classificationSteps(options, searchTokens);
+            return viewport === "desktop" ? classificationDesktopSteps(options, searchTokens) : classificationSteps(options, searchTokens);
         case IDENTITY_STEP_ID:
             return identitySteps(options, searchTokens, !replaced.has("description"), futureRefusal);
         case FUNDING_STEP_ID:

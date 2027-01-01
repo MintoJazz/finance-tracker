@@ -16,7 +16,7 @@ const draft = ({ slice, base, nature = "PAY" }: { slice?: Partial<PayCycleSlice>
     base: { accountId: 3, accountKind: "WALLET", amount: 300000, dueDate: today, description: "", ...base },
     kind: {
         key: "PAY_CYCLE",
-        slice: { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 300000, preview: { agreement, parcel: null, dueDate: "2026-12-10", expected: 300000 }, ...slice },
+        slice: { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 300000, needsCategory: false, preview: { agreement, parcel: null, dueDate: "2026-12-10", expected: 300000 }, ...slice },
     },
     intents: {},
 });
@@ -32,6 +32,10 @@ describe("payCycleBaseView: passos", () => {
     it.each(["PAY", "RECEIVE"] as const)("%s: conta, valores e data, revisão; 3 no computador e 4 no celular", (nature) => {
         expect(steps(draft({ nature }), "desktop")).toEqual(["account", "payment", "review"]);
         expect(steps(draft({ nature }), "mobile")).toEqual(["account", "payment.amount", "payment.date", "review"]);
+    });
+
+    it("o acordo sem categoria a pede antes do resto", () => {
+        for (const viewport of ["desktop", "mobile"] as const) expect(steps(draft({ slice: { needsCategory: true } }), viewport)[0]).toBe("classification");
     });
 
     it("no recebimento, os textos mudam", () => {

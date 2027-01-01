@@ -44,7 +44,7 @@ export function createRecurrenceEditMainStep(options: OperationOptions, directio
     schema: RecurrenceEditStepSchema as unknown as Step["schema"],
     fields: [
       nameField as unknown as FormFieldRow<EditRecurrenceFormValues>,
-      createClassificationRow(options) as unknown as FormFieldRow<EditRecurrenceFormValues>,
+      createClassificationRow(options, true) as unknown as FormFieldRow<EditRecurrenceFormValues>,
       editPaymentMethodField(options, direction, "compact"),
     ],
   };
@@ -73,9 +73,9 @@ export function buildRecurrenceEditMobileSteps(options: OperationOptions, direct
       schema: recurrenceEditPaymentStepSchema,
       fields: [editPaymentMethodField(options, direction, "list")],
     },
-    asStep(createCategoryStep(options)),
+    asStep(createCategoryStep(options, true)),
     ...createNewEntitySteps("category", options, searchTokens).map(asStep),
-    asStep(createSubcategoryStep(options)),
+    asStep(createSubcategoryStep(options, true)),
     ...createNewEntitySteps("subcategory", options, searchTokens).map(asStep),
   ];
   // O último passo possível é sempre o de subcategoria ou a criação dela

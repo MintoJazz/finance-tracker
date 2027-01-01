@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { CLASSIFICATION_NODE_ID, ENTRY_NODE_ID } from "../pointers";
+import { ENTRY_NODE_ID } from "../pointers";
 import type { OperationBase } from "./base.types";
+import { addClassificationNode } from "./classification-node";
 
 /** Lançamento simples: classifica e grava o lançamento, menos o que uma intenção assumir. */
 export const simpleBase: OperationBase<"SIMPLE", undefined> = {
@@ -9,12 +10,7 @@ export const simpleBase: OperationBase<"SIMPLE", undefined> = {
     parts: ["entry", "classification", "description", "account"],
     plan: ({ draft, pointers, replaced, addNode }) => {
         if (!replaced.has("classification")) {
-            pointers.counterpart = addNode({
-                id: CLASSIFICATION_NODE_ID,
-                action: "RESOLVE_CLASSIFICATION",
-                input: { categoryId: draft.categoryId ?? null, newCategory: draft.newCategory ?? null, subcategoryId: draft.subcategoryId ?? null, newSubcategory: draft.newSubcategory ?? null },
-                refs: {},
-            });
+            pointers.counterpart = addClassificationNode({ draft, addNode });
         }
         if (replaced.has("entry")) return;
         pointers.mainEntry = addNode({

@@ -16,8 +16,8 @@ export interface NewAgreementAccount {
     contextId: number;
     name: string;
     type: "PAYABLE" | "RECEIVABLE";
-    /** A subcategoria da conta. */
-    parentId: number;
+    /** A subcategoria da conta; `null` enquanto ela não foi escolhida. */
+    parentId: number | null;
     agreement: ReturnType<typeof buildNewAgreement>;
 }
 
@@ -53,6 +53,11 @@ export class AgreementPrismaRepository {
     /** Nome e subcategoria da conta. */
     updateAccount = async (balanceId: number, contextId: number, { name, parentId }: Pick<NewAgreementAccount, "name" | "parentId">): Promise<void> => {
         await this.db.balance.update({ where: { id: balanceId, contextId }, data: { name, parentId }, select: { id: true } });
+    };
+
+    /** Dá a subcategoria à conta. */
+    setCategory = async (balanceId: number, contextId: number, parentId: number): Promise<void> => {
+        await this.db.balance.update({ where: { id: balanceId, contextId }, data: { parentId }, select: { id: true } });
     };
 
     /**

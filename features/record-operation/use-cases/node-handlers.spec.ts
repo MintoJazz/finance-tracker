@@ -97,8 +97,15 @@ describe("PAY_CYCLE", () => {
     it("entrega o pagamento a pay-cycle, sem gravar nada por conta própria", async () => {
         const p = ports();
         expect(await makeNodeHandlers(p).PAY_CYCLE({ node, contextId: 1, ref: () => 20 })).toEqual({ id: 900 });
-        expect(p.settleCycle).toHaveBeenCalledWith(1, { cycle, remaining: 0, total: 3000, amount: 2190, paidOn: "2026-12-30", payer: { kind: "CREDIT", id: 20 } });
+        expect(p.settleCycle).toHaveBeenCalledWith(1, { cycle, remaining: 0, total: 3000, amount: 2190, paidOn: "2026-12-30", payer: { kind: "CREDIT", id: 20 }, categoryId: null });
         expect(p.createEntry).not.toHaveBeenCalled();
+    });
+
+    it("entrega também a categoria escolhida ao pagar", async () => {
+        const p = ports();
+        const withCategory: PlanNode = { ...node, refs: { category: { kind: "existing", id: 77 } } };
+        await makeNodeHandlers(p).PAY_CYCLE({ node: withCategory, contextId: 1, ref: (name) => (name === "category" ? 77 : 20) });
+        expect(p.settleCycle).toHaveBeenCalledWith(1, expect.objectContaining({ categoryId: 77 }));
     });
 });
 

@@ -144,10 +144,18 @@ describe("composeDraftSchema com a conta opcional", () => {
     });
 
     it("sem a intenção, a conta continua obrigatória, inclusive ao liquidar um ciclo", () => {
-        const slice = { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 4590, preview: { agreement: { id: 40, name: "x", icon: null, color: null }, parcel: null, dueDate: "2026-12-10", expected: 4590 } };
+        const slice = { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 4590, needsCategory: false, preview: { agreement: { id: 40, name: "x", icon: null, color: null }, parcel: null, dueDate: "2026-12-10", expected: 4590 } };
         expect(messageOf(parse({}, { intents: { OPTIONAL_ACCOUNT: null } }))).toBe("Selecione onde a operação será registrada");
         expect(messageOf(parse({}, { intents: {}, kind: { key: "PAY_CYCLE", slice } }))).toBe("Selecione onde a operação será registrada");
         expect(parse({}, { kind: { key: "PAY_CYCLE", slice } }).success).toBe(false);
+    });
+
+    it("ao pagar um acordo sem categoria, ela é exigida; nos outros, é descartada", () => {
+        const slice = { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 4590, needsCategory: true, preview: { agreement: { id: 40, name: "x", icon: null, color: null }, parcel: null, dueDate: "2026-12-10", expected: 4590 } };
+        const pay = (needsCategory: boolean, subcategoryId: number | null) => parse({ accountId: 10, accountKind: "WALLET" }, { intents: {}, subcategoryId, kind: { key: "PAY_CYCLE", slice: { ...slice, needsCategory } } });
+        expect(messageOf(pay(true, null))).toBe("Selecione ou crie uma subcategoria");
+        expect(pay(true, 2).data?.subcategoryId).toBe(2);
+        expect(pay(false, 2).data?.subcategoryId).toBeNull();
     });
 
     it("escolhida, passa pelas mesmas conferências; pela metade, é recusada", () => {

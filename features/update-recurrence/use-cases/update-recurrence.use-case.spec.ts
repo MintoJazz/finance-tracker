@@ -24,11 +24,12 @@ const data: UpdateRecurrenceInput = {
     newSubcategory: null,
 };
 
-function setup({ access = "ok" as Access, record = {} as { isArchived?: boolean; direction?: "CREDIT" } | null, input = data } = {}) {
+function setup({ access = "ok" as Access, record = {} as { isArchived?: boolean; direction?: "CREDIT" } | null, input = data, hasLiveEntries = false } = {}) {
     const calls: unknown[] = [];
     const tx: UpdateRecurrenceTx = {
         findByIdAndContextId: async () => record && { id: 900, name: "Aluguel", isArchived: false, isActive: true, direction: "DEBIT" as const, ...record },
         resolveSubcategoryId: async (contextId) => (calls.push(["resolve", contextId]), 11),
+        hasLiveEntries: async () => hasLiveEntries,
         findWallet: async () => ({ id: 8, name: "Conta", isArchived: false }) as WalletEntity,
         findCard: async () => ({ id: 7, name: "Nubank", isArchived: false }) as CardEntity,
         findSettlementRule: async () => null,
@@ -48,6 +49,22 @@ describe("updateRecurrence", () => {
         const { calls, run } = setup();
         expect(await run()).toEqual({ success: true, data: { id: 900, name: "Aluguel novo" } });
         expect(calls).toEqual([["resolve", 100], ["update", 900, 100, { name: "Aluguel novo", subcategoryId: 11 }]]);
+    });
+
+    describe("sem categoria", () => {
+        const input = { ...data, categoryId: null, subcategoryId: null };
+
+        it("sem lançamento, tira a categoria", async () => {
+            const { calls, run } = setup({ input });
+            expect((await run()).success).toBe(true);
+            expect(calls).toEqual([["update", 900, 100, { name: "Aluguel novo", subcategoryId: null }]]);
+        });
+
+        it("com lançamento, recusa", async () => {
+            const { calls, run } = setup({ input, hasLiveEntries: true });
+            expect(await run()).toMatchObject({ success: false, error: expect.stringMatching(/já tem lançamentos/) });
+            expect(calls).toEqual([]);
+        });
     });
 
     it("troca o meio de pagamento sugerido", async () => {

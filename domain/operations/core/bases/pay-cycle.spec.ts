@@ -7,7 +7,7 @@ import { payCycleBase } from "./pay-cycle";
 
 const cycle = { type: "RECURRENCE" as const, id: 40, from: "2026-12-01" };
 const agreement = { id: 40, name: "Aluguel", icon: null, color: null };
-const slice = { cycle, remaining: 0, total: 3000, preview: { agreement, parcel: null, dueDate: "2026-12-10", expected: 3000 } };
+const slice = { cycle, remaining: 0, total: 3000, needsCategory: false, preview: { agreement, parcel: null, dueDate: "2026-12-10", expected: 3000 } };
 const draft: DraftShape = {
     nature: "PAY",
     base: { accountId: 3, accountKind: "WALLET", amount: 2190, dueDate: "2026-12-30", description: "" },
@@ -27,6 +27,13 @@ describe("payCycleBase", () => {
             },
         ]);
         expect(plan.pointers.mainEntry).toEqual({ kind: "node", nodeId: "payCycle.payment" });
+    });
+
+    it("o acordo sem categoria ganha o nó que a resolve, e o pagamento a usa", () => {
+        const plan = compileOperation({ ...draft, categoryId: 1, subcategoryId: 11, kind: { key: "PAY_CYCLE", slice: { ...slice, needsCategory: true } } }, []);
+        expect(plan.nodes.map(({ action }) => action)).toEqual(["RESOLVE_CLASSIFICATION", "PAY_CYCLE"]);
+        expect(plan.nodes[0].input).toMatchObject({ categoryId: 1, subcategoryId: 11 });
+        expect(plan.nodes[1].refs).toEqual({ account: { kind: "existing", id: 3 }, category: { kind: "node", nodeId: "base.classification" } });
     });
 
     it.each([

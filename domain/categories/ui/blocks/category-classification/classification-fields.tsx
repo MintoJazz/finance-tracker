@@ -21,13 +21,13 @@ type Item = FormFieldItem<CategoryClassificationValues>;
 type Row = FormFieldRow<CategoryClassificationValues>;
 
 /** Desktop: linha "Categoria | Subcategoria" com comboboxes. */
-export function createClassificationRow(options: CategoryOptions): Row {
+export function createClassificationRow(options: CategoryOptions, isOptional = false): Row {
     return {
         className: "[&:has(>:nth-child(2))]:grid-cols-2",
         row: [
             {
                 name: "categoryId",
-                label: "Categoria",
+                label: isOptional ? "Categoria (opcional)" : "Categoria",
                 children: <CategoryComboboxControl options={options} />,
             },
             {

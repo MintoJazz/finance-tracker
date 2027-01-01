@@ -73,7 +73,7 @@ export function InstallmentEditForm({
                         {currentName?.trim() || installment.name}
                     </span>
                     <span className="truncate text-xs text-muted-foreground">
-                        {installment.category?.name ?? "Sem categoria"} • Aparência herdada da categoria
+                        {installment.category?.name ?? "A classificar"} • Aparência herdada da categoria
                     </span>
                 </div>
             </div>

@@ -11,8 +11,9 @@ const STEP_ID = "payment";
 const AMOUNT_SCREEN_ID = `${STEP_ID}.amount`;
 const DATE_SCREEN_ID = `${STEP_ID}.date`;
 
-/** O meio de pagamento e a revisão são as telas comuns; a do meio é só daqui. */
+/** A categoria (só no acordo que não tem uma), o meio de pagamento e a revisão são as telas comuns; a dos valores é só daqui. */
 const STEPS: readonly StepDecl[] = [
+    { id: "classification", order: 2500, part: "classification" },
     { id: "account", order: 3000 },
     { id: STEP_ID, order: 4000 },
     { id: "review", order: 9000 },

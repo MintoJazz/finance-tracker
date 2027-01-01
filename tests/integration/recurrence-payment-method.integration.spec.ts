@@ -5,6 +5,7 @@ import { bindCardRepository } from "@/domain/cards/infra/instances";
 import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
 import { bindRecurrenceRepository } from "@/domain/recurrences/infra/instances";
+import { bindMovementRepository } from "@/domain/movements/infra/instances";
 import { RecurrencePrismaQueries } from "@/domain/recurrences/infra/repositories/recurrence-prisma.queries";
 import { bindWalletRepository } from "@/domain/wallets/infra/instances";
 import { getCreateRecurrenceDefaults } from "@/features/create-recurrence/components/form-defaults";
@@ -36,6 +37,7 @@ describe("Meio de pagamento da recorrência", () => {
                         resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
                         create: recurrences.create,
                         update: recurrences.update,
+                        hasLiveEntries: bindMovementRepository(tx).hasLiveEntries,
                         findByIdAndContextId: recurrences.findByIdAndContextId,
                         findWallet: bindWalletRepository(tx).findByIdAndContextId,
                         findCard: bindCardRepository(tx).findByIdAndContextId,

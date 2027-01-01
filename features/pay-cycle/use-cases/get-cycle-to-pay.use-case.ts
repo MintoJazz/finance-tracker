@@ -1,4 +1,4 @@
-import { cyclePaymentBlocker } from "@/domain/cycles/core/plan-cycle-payment";
+import { cyclePaymentBlocker, needsCategoryToPay } from "@/domain/cycles/core/plan-cycle-payment";
 import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
 import { failure, success, type Result } from "@/types/result.types";
@@ -24,6 +24,8 @@ export interface CyclePaymentPreview {
     remaining: number;
     /** Valor sugerido: o que falta ou, sem lançamento, o previsto. */
     suggestedAmount: number;
+    /** O acordo não tem categoria, e o pagamento precisa de uma. */
+    needsCategory: boolean;
     /** Cartão que paga o acordo, quando há um. */
     cardId: number | null;
     /** Carteira sugerida no acordo, quando há uma ativa. */
@@ -53,6 +55,7 @@ export function makeGetCycleToPay({ findSpaceAccess, loadCycleToPay, findWallet,
                     dueDate: cycle.dueDate,
                     remaining: cycle.remaining,
                     suggestedAmount: cycle.hasEntries ? cycle.remaining : cycle.expected,
+                    needsCategory: needsCategoryToPay(cycle),
                     cardId,
                     walletId: wallet && !wallet.isArchived ? walletId : null,
                 });

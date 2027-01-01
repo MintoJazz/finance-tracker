@@ -23,6 +23,8 @@ type CyclePaymentRequest = {
     amount: number;
     paidOn: string;
     payer: { kind: AccountKind; id: number };
+    /** A categoria escolhida ao pagar o acordo que ainda não tem uma. */
+    categoryId: number | null;
 };
 
 /** As portas dos donos que os handlers usam, já ligadas à transação da operação. */
@@ -113,7 +115,7 @@ export function makeNodeHandlers(ports: NodePorts): NodeHandlers {
 
         PAY_CYCLE: ({ node, contextId, ref }) => {
             const { accountKind, ...payment } = PayCycleInputSchema.parse(node.input);
-            return ports.settleCycle(contextId, { ...payment, payer: { kind: accountKind, id: ref("account") } });
+            return ports.settleCycle(contextId, { ...payment, payer: { kind: accountKind, id: ref("account") }, categoryId: node.refs.category ? ref("category") : null });
         },
 
         CREATE_ONE_TIME_AGREEMENT: async ({ node, contextId, ref }) => {

@@ -1,6 +1,6 @@
 import type { NewSettlementRuleVersion } from "@/domain/agreements/models/agreement.schema";
 import { assertPaymentMethod, type PaymentMethodPorts } from "@/domain/operations/core/assert-payment-method";
-import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
+import { isClassificationEmpty, type CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import type { NewRecurrence } from "@/domain/recurrences/models/recurrence-form.schema";
 import type { RecurrenceRef } from "@/domain/recurrences/models/recurrence.schema";
 import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
@@ -30,7 +30,8 @@ export function makeCreateRecurrence({ findSpaceAccess, runInTransaction }: Crea
                         const account = paymentMethod.kind === "WALLET" ? await tx.findWallet(paymentMethod.id, session.contextId) : await tx.findCard(paymentMethod.id, session.contextId);
                         assertPaymentMethod(data.direction === "CREDIT" ? "RECEIVE" : "PAY", paymentMethod, account);
                     }
-                    const subcategoryId = await tx.resolveSubcategoryId(session.contextId, data);
+                    // Sem categoria, o primeiro pagamento a pede (DEC-039).
+                    const subcategoryId = isClassificationEmpty(data) ? null : await tx.resolveSubcategoryId(session.contextId, data);
                     const recurrence = await tx.create({ ...data, contextId: session.contextId, subcategoryId });
                     // Só a sugestão; cada ciclo é gravado quando acontece (DIR-DB-050).
                     if (paymentMethod) await tx.saveSettlementRule({ agreementId: recurrence.id, destinationBalanceId: paymentMethod.id, mode: "AUTO", effectiveFrom: data.startDate });

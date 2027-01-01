@@ -1,7 +1,9 @@
 import type { WizardStep } from "@/components/wizard";
+import { SubcategoryStepSchema } from "@/domain/categories/models/category-classification.schema";
 import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
-import { createCategoryStep, createSubcategoryStep } from "@/domain/categories/ui/blocks/category-classification/classification-steps";
+import { createClassificationRow } from "@/domain/categories/ui/blocks/category-classification/classification-fields";
+import { createCategoryStep, createNewCategoryStep, createNewSubcategoryStep, createSubcategoryStep } from "@/domain/categories/ui/blocks/category-classification/classification-steps";
 import { createNewEntitySteps } from "@/domain/categories/ui/blocks/category-classification/new-entity-steps";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 
@@ -22,4 +24,10 @@ export function classificationSteps(options: CategoryOptions, searchTokens: Sear
         createSubcategoryStep(options),
         ...createNewEntitySteps("subcategory", options, searchTokens),
     ].map(asStep);
+}
+
+/** O mesmo passo no computador, para a base que não tem a tela de descrição e categoria: os dois campos numa tela. */
+export function classificationDesktopSteps(options: CategoryOptions, searchTokens: SearchTokens): Step[] {
+    const main = { id: "category", title: "Categoria", description: "Escolha em que categoria este acordo entra.", schema: SubcategoryStepSchema, fields: [createClassificationRow(options)] };
+    return [main, createNewCategoryStep(searchTokens), createNewSubcategoryStep(options, searchTokens)].map(asStep);
 }

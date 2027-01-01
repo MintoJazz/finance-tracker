@@ -67,6 +67,18 @@ export function refineClassification(
   }
 }
 
+/** Nada escolhido nem criado. */
+export const isClassificationEmpty = (data: CategoryClassificationValues): boolean =>
+  data.categoryId == null && data.newCategory == null && data.subcategoryId == null && data.newSubcategory == null;
+
+/** Para quem pode ficar sem categoria (`DEC-039`): ou nada, ou a classificação inteira. */
+export function refineOptionalClassification(
+  data: CategoryClassificationValues,
+  ctx: z.RefinementCtx
+) {
+  if (!isClassificationEmpty(data)) refineClassification(data, ctx);
+}
+
 export const CategoryClassificationSchema =
   CategoryClassificationBaseSchema.superRefine(refineClassification);
 
@@ -96,10 +108,20 @@ export const CategoryStepSchema = CategoryClassificationBaseSchema.extend(
   }
 });
 
+/** Passo de categoria quando dá para seguir sem escolher. */
+export const OptionalCategoryStepSchema =
+  CategoryClassificationBaseSchema.extend(looseCategoryDrafts);
+
 /** Passo de subcategoria (mobile). */
 export const SubcategoryStepSchema = CategoryClassificationBaseSchema.extend(
   looseCategoryDrafts
 ).superRefine(refineClassification);
+
+/** Categoria e subcategoria na mesma tela (desktop), quando dá para seguir sem escolher. */
+export const OptionalClassificationStepSchema =
+  CategoryClassificationBaseSchema.extend(looseCategoryDrafts).superRefine(
+    refineOptionalClassification
+  );
 
 export const NewCategoryStepSchema = z.object({
   newCategory: CategoryDraftSchema,

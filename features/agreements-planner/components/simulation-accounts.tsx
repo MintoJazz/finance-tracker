@@ -152,7 +152,7 @@ function CategoryRow({ group, layout }: { group: SimulationCategoryGroup; layout
     const label = entries.some(({ isOnReceipt }) => isOnReceipt) ? AWAITING_RECEIPT : "Resultado";
 
     return (
-        <SimulationRow rowKey={rowKey} name={target?.name ?? "Sem categoria"} text={categoryText(result, label)} layout={layout}>
+        <SimulationRow rowKey={rowKey} name={target?.name ?? "A classificar"} text={categoryText(result, label)} layout={layout}>
             {entries.map((entry) => (
                 <SimulationItem
                     key={entry.key}

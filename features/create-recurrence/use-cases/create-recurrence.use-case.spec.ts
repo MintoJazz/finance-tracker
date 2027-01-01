@@ -79,6 +79,12 @@ describe("createRecurrence", () => {
         ]);
     });
 
+    it("sem categoria, cria sem resolver nenhuma", async () => {
+        const { calls, run } = setup({ input: { ...data, categoryId: null, subcategoryId: null } });
+        expect((await run()).success).toBe(true);
+        expect(calls).toEqual([["create", { ...account, categoryId: null, contextId: 100, subcategoryId: null }]]);
+    });
+
     it("não cria receita num cartão", async () => {
         const { calls, run, isCommitted } = setup({ input: { ...data, direction: "CREDIT", paymentMethod: { id: 7, kind: "CREDIT" } } });
         expect((await run()).success).toBe(false);

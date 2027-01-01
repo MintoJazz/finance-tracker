@@ -29,6 +29,15 @@ export class MovementPrismaRepository {
         if (rows.length === 0) throw new MovementDomainError("A conta não existe neste espaço.", "BALANCE_NOT_FOUND");
     };
 
+    /** Se a conta tem algum lançamento que ainda vale (`DIR-DB-049`). */
+    hasLiveEntries = async (balanceId: number, contextId: number): Promise<boolean> => {
+        const entry = await this.db.entry.findFirst({
+            where: { reversesEntryId: null, reversedBy: { is: null }, movements: { some: { balanceId, balance: { contextId } } } },
+            select: { id: true },
+        });
+        return entry !== null;
+    };
+
     /**
      * Lançamentos da conta que ainda valem (`DIR-DB-049`), na ordem em que foram gravados. `period`
      * filtra pela competência (`DIR-DB-030`); `null` traz todos, para o contrato de ciclo único.

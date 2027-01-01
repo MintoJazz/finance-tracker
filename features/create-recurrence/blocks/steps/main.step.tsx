@@ -26,7 +26,7 @@ export function createRecurrenceMainStep(
     fields: [
       natureField,
       nameField,
-      createClassificationRow(options) as unknown as FormFieldRow<CreateRecurrenceFormValues>,
+      createClassificationRow(options, true) as unknown as FormFieldRow<CreateRecurrenceFormValues>,
       amountField,
       createPaymentMethodField(options.accounts, "compact"),
       { row: [frequencySelectField, startDateField] },

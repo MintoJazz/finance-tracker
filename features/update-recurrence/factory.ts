@@ -2,6 +2,7 @@ import "server-only";
 import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { bindCardRepository, cardQueries } from "@/domain/cards/infra/instances";
 import { bindCategoryRepository, categoryQueries } from "@/domain/categories/infra/instances";
+import { bindMovementRepository } from "@/domain/movements/infra/instances";
 import { bindRecurrenceRepository, recurrenceQueries } from "@/domain/recurrences/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
 import { bindWalletRepository, walletQueries } from "@/domain/wallets/infra/instances";
@@ -31,6 +32,7 @@ export const updateRecurrence = makeUpdateRecurrence({
         return {
             findByIdAndContextId: recurrences.findByIdAndContextId,
             update: recurrences.update,
+            hasLiveEntries: bindMovementRepository(client).hasLiveEntries,
             findWallet: bindWalletRepository(client).findByIdAndContextId,
             findCard: bindCardRepository(client).findByIdAndContextId,
             findSettlementRule,

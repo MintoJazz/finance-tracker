@@ -79,7 +79,7 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
     rule: "DIR-DB-010",
     id: "commitment-has-category-ancestor",
     description:
-      "PAYABLE, RECEIVABLE e INSTALLMENT têm um ancestral CATEGORY, exceto contas de cobrança (CLAIM_OPENING), que podem esperar o aceite (DIR-DB-043/044)",
+      "PAYABLE, RECEIVABLE e INSTALLMENT com lançamento que vale têm um ancestral CATEGORY, exceto contas de cobrança (CLAIM_OPENING), que podem esperar o aceite (DIR-DB-043/044)",
     sql: `
       WITH RECURSIVE up AS (
         SELECT b.id AS origin, b."parentId" AS current
@@ -93,6 +93,11 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
       SELECT 'balance:' || b.id AS ref
       FROM "Balance" b
       WHERE b."balanceType" IN ('PAYABLE', 'RECEIVABLE', 'INSTALLMENT')
+        AND EXISTS (
+          SELECT 1 FROM "Movement" lm JOIN "Entry" le ON le.id = lm."entryId"
+          WHERE lm."balanceId" = b.id AND le."reversesEntryId" IS NULL
+            AND NOT EXISTS (SELECT 1 FROM "Entry" rev WHERE rev."reversesEntryId" = le.id)
+        )
         AND NOT EXISTS (
           SELECT 1 FROM up JOIN "Balance" p ON p.id = up.current
           WHERE up.origin = b.id AND p."balanceType" = 'CATEGORY'
@@ -100,6 +105,20 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
         AND NOT EXISTS (
           SELECT 1 FROM "Movement" cm JOIN "Entry" ce ON ce.id = cm."entryId"
           WHERE cm."balanceId" = b.id AND ce.type = 'CLAIM_OPENING'
+        )`,
+  },
+  {
+    rule: "DIR-DB-010",
+    id: "accrual-has-category",
+    description: "Todo ACCRUAL que vale tem uma perna em CATEGORY: o acordo pode não ter categoria, o lançamento sempre tem",
+    sql: `
+      SELECT 'entry:' || e.description || ' ' || e."dueDate"::date AS ref
+      FROM "Entry" e
+      WHERE e.type = 'ACCRUAL' AND e."reversesEntryId" IS NULL
+        AND NOT EXISTS (SELECT 1 FROM "Entry" rev WHERE rev."reversesEntryId" = e.id)
+        AND NOT EXISTS (
+          SELECT 1 FROM "Movement" m JOIN "Balance" b ON b.id = m."balanceId"
+          WHERE m."entryId" = e.id AND b."balanceType" = 'CATEGORY'
         )`,
   },
   {

@@ -36,7 +36,7 @@ export const INSTALLMENT_COLUMNS: ColumnDef<InstallmentSummary>[] = [
                             {item.name}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
-                            {item.category?.name ?? "Sem categoria"}
+                            {item.category?.name ?? "A classificar"}
                         </span>
                     </div>
                 </div>

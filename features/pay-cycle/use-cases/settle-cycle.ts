@@ -1,6 +1,6 @@
 import { assertCardAcceptsEntry } from "@/domain/cards/core/card-entry-rule";
 import type { CardEntity } from "@/domain/cards/models/card.schema";
-import { planCyclePayment } from "@/domain/cycles/core/plan-cycle-payment";
+import { needsCategoryToPay, planCyclePayment } from "@/domain/cycles/core/plan-cycle-payment";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import { buildLedgerEntry } from "@/domain/movements/core/build-ledger-entry";
@@ -20,6 +20,8 @@ export type SettleCycleTx = {
     /** A fatura do cartão que contém a data. */
     findInvoicePeriod: (cardId: number, date: string) => Promise<CycleRange | null>;
     createEntry: (contextId: number, entry: EntryRecord) => Promise<{ id: number }>;
+    /** Grava a categoria no acordo que ainda não tem. */
+    setAgreementCategory: (agreementId: number, contextId: number, categoryId: number) => Promise<void>;
     now?: () => Date;
 };
 
@@ -32,6 +34,8 @@ export interface SettleCycleInput {
     amount: number;
     paidOn: string;
     payer: { kind: "WALLET" | "CREDIT"; id: number };
+    /** A subcategoria escolhida ao pagar, só no acordo que ainda não tem uma. */
+    categoryId: number | null;
 }
 
 /**
@@ -45,9 +49,10 @@ export function makeSettleCycle({
     findCard,
     findInvoicePeriod,
     createEntry,
+    setAgreementCategory,
     now = () => new Date(),
 }: SettleCycleTx) {
-    return async (contextId: number, { cycle: ref, remaining, total, amount, paidOn, payer }: SettleCycleInput): Promise<{ id: number }> => {
+    return async (contextId: number, { cycle: ref, remaining, total, amount, paidOn, payer, categoryId }: SettleCycleInput): Promise<{ id: number }> => {
         const today = now();
         await lockBalance(contextId, ref.id);
         const { cycle } = await loadCycleToPay(contextId, ref, today);
@@ -59,7 +64,7 @@ export function makeSettleCycle({
         else assertWalletAcceptsEntry(await findWallet(payer.id, contextId));
 
         const entries = planCyclePayment(
-            cycle,
+            { ...cycle, categoryId: cycle.categoryId ?? categoryId },
             {
                 total,
                 amount,
@@ -71,6 +76,12 @@ export function makeSettleCycle({
             },
             toCivilString(today),
         );
+
+        // A categoria que o acordo ganhou nesse meio tempo não é trocada pela escolhida aqui.
+        if (categoryId !== null && !needsCategoryToPay(cycle)) {
+            throw new DomainError("Este acordo ganhou uma categoria enquanto a tela estava aberta. Feche e tente de novo.");
+        }
+        if (categoryId !== null) await setAgreementCategory(ref.id, contextId, categoryId);
 
         let payment = { id: 0 };
         for (const entry of entries) payment = await createEntry(contextId, buildLedgerEntry(entry));

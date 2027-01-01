@@ -56,11 +56,17 @@ export function RecurrenceReviewContent({
           label="Categoria"
           value={
             <span className="text-sm font-semibold">
-              {classification.category ?? "—"}
-              {classification.isNewCategory && <NewBadge />}
-              <span className="mx-1 text-muted-foreground">›</span>
-              {classification.subcategory ?? "—"}
-              {classification.isNewSubcategory && <NewBadge />}
+              {classification.category === null && classification.subcategory === null ? (
+                "Escolher ao pagar"
+              ) : (
+                <>
+                  {classification.category ?? "—"}
+                  {classification.isNewCategory && <NewBadge />}
+                  <span className="mx-1 text-muted-foreground">›</span>
+                  {classification.subcategory ?? "—"}
+                  {classification.isNewSubcategory && <NewBadge />}
+                </>
+              )}
             </span>
           }
           stepId="category"

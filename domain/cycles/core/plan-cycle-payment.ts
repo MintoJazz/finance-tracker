@@ -48,7 +48,7 @@ export const cycleAcceptsCard = ({ ref, direction }: Pick<CycleToPay, "ref" | "d
 const clamp = (day: string, { from, to }: CycleRange) => (day < from ? from : day > to ? to : day);
 
 /** O que impede o ciclo de ser pago, qualquer que seja o pagamento; `null` quando ele pode. */
-export function cyclePaymentBlocker({ ref, hasEntries, remaining, categoryId, direction }: CycleToPay): string | null {
+export function cyclePaymentBlocker({ ref, hasEntries, remaining, direction }: CycleToPay): string | null {
     if (hasEntries) {
         if (remaining > 0) return null;
         return direction === "CREDIT"
@@ -56,8 +56,11 @@ export function cyclePaymentBlocker({ ref, hasEntries, remaining, categoryId, di
             : "Não há nada a pagar neste ciclo: ele já foi pago, transferido ou dispensado.";
     }
     if (ref.type === "INSTALLMENT" || ref.type === "CARD_INVOICE") return "Não há nada lançado neste ciclo para pagar.";
-    return categoryId === null ? "Este acordo não tem categoria. Escolha uma categoria para ele antes de registrar o pagamento." : null;
+    return null;
 }
+
+/** A conta nasce com o pagamento e toda conta tem categoria: a do acordo sem uma é escolhida ao pagar (`DEC-039`). */
+export const needsCategoryToPay = ({ hasEntries, categoryId }: Pick<CycleToPay, "hasEntries" | "categoryId">): boolean => !hasEntries && categoryId === null;
 
 /**
  * Decide se o ciclo pode ser pago assim e quais lançamentos nascem. O ciclo sem lançamento ganha dois:
@@ -72,6 +75,7 @@ export function planCyclePayment(cycle: CycleToPay, payment: CyclePayment, today
     if (paidOn > today) throw new DomainError(FUTURE_PAYMENT_DATE_MESSAGE);
     const blocker = cyclePaymentBlocker(cycle);
     if (blocker) throw new DomainError(blocker);
+    if (needsCategoryToPay(cycle)) throw new DomainError("Escolha a categoria deste acordo para registrar o pagamento.");
     if (payer.kind === "CREDIT" && !cycleAcceptsCard(cycle)) {
         throw new DomainError("O cartão só pode pagar recorrências e acordos avulsos a pagar. Escolha uma carteira.");
     }

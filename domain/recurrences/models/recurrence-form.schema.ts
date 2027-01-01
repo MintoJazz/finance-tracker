@@ -110,8 +110,8 @@ export function refineDeadlines(data: DeadlinesData, ctx: z.RefinementCtx) {
 export const RecurrenceDeadlinesSchema =
     RecurrenceDeadlinesBaseSchema.superRefine(refineDeadlines);
 
-/** O que o repositório precisa para criar (a subcategoria já resolvida). */
+/** O que o repositório precisa para criar: a subcategoria já resolvida, ou `null` enquanto ela não foi escolhida. */
 export type NewRecurrence = Omit<RecurrenceBaseValues, "paymentMethod"> & {
     contextId: number;
-    subcategoryId: number;
+    subcategoryId: number | null;
 };

@@ -45,7 +45,7 @@ export class RecurrencePrismaRepository {
         };
     };
 
-    update = async (id: number, contextId: number, data: { name: string; subcategoryId: number }): Promise<RecurrenceRef> => {
+    update = async (id: number, contextId: number, data: { name: string; subcategoryId: number | null }): Promise<RecurrenceRef> => {
         return this.write(id, contextId, { name: data.name.trim(), parentId: data.subcategoryId });
     };
 
@@ -63,7 +63,7 @@ export class RecurrencePrismaRepository {
         return { id, name, isActive };
     };
 
-    private write = async (id: number, contextId: number, data: { name?: string; parentId?: number; removedAt?: Date | null }) => {
+    private write = async (id: number, contextId: number, data: { name?: string; parentId?: number | null; removedAt?: Date | null }) => {
         const { balanceType } = await this.require(id, contextId);
         return this.db.balance.update({
             where: { id_contextId_balanceType: { id, contextId, balanceType } },

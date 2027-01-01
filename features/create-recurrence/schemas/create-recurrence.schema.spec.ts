@@ -41,6 +41,14 @@ describe("CreateRecurrenceSchema", () => {
         assert.equal(parse({ paymentMethod: { id: 8, kind: "WALLET" } }).success, true);
     });
 
+    it("aceita sem categoria, mas não pela metade", () => {
+        for (const schema of [CreateRecurrenceSchema, CreateRecurrenceMainStepSchema]) {
+            assert.equal(schema.safeParse({ ...base, categoryId: null, subcategoryId: null }).success, true);
+            assert.equal(schema.safeParse({ ...base, subcategoryId: null }).success, false);
+            assert.equal(schema.safeParse({ ...base, categoryId: null, subcategoryId: null, newCategory: draft("Casa") }).success, false);
+        }
+    });
+
     it("rejeita nome vazio", () => {
         assert.equal(parse({ name: "  " }).success, false);
     });

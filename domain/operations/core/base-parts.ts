@@ -14,9 +14,14 @@ export const rulesOf = (draft: WithIntents, rules: readonly AnyIntentRule[]): An
 export const activeRules = (draft: WithIntents, rules: readonly AnyIntentRule[]): AnyIntentRule[] =>
     rulesOf(draft, rules).filter((rule) => draft.intents?.[rule.key] != null).sort((a, b) => a.key.localeCompare(b.key));
 
+const partsOf = (draft: WithIntents): readonly BasePart[] => {
+    const { parts } = baseOf(draft);
+    return typeof parts === "function" ? parts(draft.kind?.slice as never) : parts;
+};
+
 /** As partes que a base não usa e as que alguma intenção ativa substitui: a base não as pede, não as mostra nem as grava. */
 export const replacedParts = (draft: WithIntents, rules: readonly AnyIntentRule[]): ReadonlySet<BasePart> =>
-    new Set([...ALL_PARTS.filter((part) => !baseOf(draft).parts.includes(part)), ...activeRules(draft, rules).flatMap((rule) => rule.replaces ?? [])]);
+    new Set([...ALL_PARTS.filter((part) => !partsOf(draft).includes(part)), ...activeRules(draft, rules).flatMap((rule) => rule.replaces ?? [])]);
 
 const touches = (rule: AnyIntentRule, part: BasePart) => !!rule.replaces?.includes(part) || !!rule.changes?.includes(part);
 

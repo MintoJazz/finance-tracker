@@ -34,7 +34,7 @@ export const RECURRENCE_COLUMNS: ColumnDef<RecurrenceSummary>[] = [
                             {item.name}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
-                            {item.category?.name ?? "Sem categoria"}
+                            {item.category?.name ?? "A classificar"}
                         </span>
                     </div>
                 </div>

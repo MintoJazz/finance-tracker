@@ -1,5 +1,5 @@
 import "server-only";
-import { agreementQueries, bindAgreementQueries } from "@/domain/agreements/infra/instances";
+import { agreementQueries, bindAgreementQueries, bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { bindCardRepository } from "@/domain/cards/infra/instances";
 import { bindCyclePeriodFetcher, bindCycleQueries, cycleQueries } from "@/domain/cycles/infra/instances";
 import { bindInstallmentRepository, installmentRepository } from "@/domain/installments/infra/instances";
@@ -49,6 +49,7 @@ export const bindSettleCycle = (client: DbClient) =>
         findCard: bindCardRepository(client).findByIdAndContextId,
         findInvoicePeriod: bindFindInvoicePeriod(client),
         createEntry: bindMovementRepository(client).createEntry,
+        setAgreementCategory: bindAgreementRepository(client).setCategory,
     });
 
 export const undoCyclePayment = makeUndoCyclePayment({

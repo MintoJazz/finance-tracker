@@ -99,21 +99,22 @@ async function setup(tx: Prisma.TransactionClient) {
     } satisfies Record<string, CycleRef>;
 
     const settle = (cycle: CycleRef, patch: Partial<Omit<SettleCycleInput, "cycle">> = {}) =>
-        factory.bindSettleCycle(tx)(contextId, { cycle, remaining: 0, total: 2190, amount: 2190, paidOn: TODAY, payer: { kind: "WALLET", id: wallet }, ...patch });
+        factory.bindSettleCycle(tx)(contextId, { cycle, remaining: 0, total: 2190, amount: 2190, paidOn: TODAY, payer: { kind: "WALLET", id: wallet }, categoryId: null, ...patch });
     const undo = (ref: CycleRef) => factory.undoCyclePayment({ contextId, partyId }, ref);
     /** O caminho da tela: o ciclo lido ao abrir vira o rascunho, e a operação grava. */
     const open = (ref: CycleRef) => factory.getCycleToPay({ contextId, partyId }, ref);
-    const operate = async (ref: CycleRef, base: Record<string, unknown> = {}, slice: Record<string, unknown> = {}) => {
+    const operate = async (ref: CycleRef, base: Record<string, unknown> = {}, slice: Record<string, unknown> = {}, draft: Record<string, unknown> = {}) => {
         const opened = await open(ref);
         if (!opened.success) throw new Error(opened.error);
-        const { nature, agreement, parcel, dueDate, suggestedAmount, remaining } = opened.data;
+        const { nature, agreement, parcel, dueDate, suggestedAmount, remaining, needsCategory } = opened.data;
         return executeOperation(
             { contextId, partyId },
             {
                 nature,
                 base: { accountId: wallet, accountKind: "WALLET", amount: suggestedAmount, dueDate: TODAY, description: "", ...base },
-                kind: { key: "PAY_CYCLE", slice: { cycle: ref, remaining, total: suggestedAmount, preview: { agreement, parcel, dueDate, expected: suggestedAmount }, ...slice } },
+                kind: { key: "PAY_CYCLE", slice: { cycle: ref, remaining, total: suggestedAmount, needsCategory, preview: { agreement, parcel, dueDate, expected: suggestedAmount }, ...slice } },
                 intents: {},
+                ...draft,
             },
         );
     };
@@ -218,6 +219,25 @@ describe("pagar um ciclo grava", () => {
         await settle(refs.invoice, { remaining: 80000, amount: 80000 });
         expect((await ledger(card)).at(-1)).toEqual(["SETTLEMENT", "2026-12-30", "2026-12-25", [wallet, -80000], [card, 80000]]);
         expect(await read(refs.invoice)).toMatchObject({ remaining: 0 });
+    }));
+});
+
+describe("pagar a recorrência sem categoria", () => {
+    it("recusa sem escolher; com a escolha, grava no acordo, na conta e no pagamento, e não pergunta de novo", inWorld(async ({ tx, open, operate, ledger, undo, refs, recurrence, category, wallet }) => {
+        await tx.balance.update({ where: { id: recurrence }, data: { parentId: null } });
+        expect(await open(refs.recurrence)).toMatchObject({ success: true, data: { needsCategory: true } });
+        expect(await operate(refs.recurrence)).toMatchObject({ success: false, error: expect.stringMatching(/subcategoria/) });
+        expect(await operate(refs.recurrence, {}, { needsCategory: false })).toMatchObject({ success: false, error: expect.stringMatching(/Escolha a categoria/) });
+        expect(await ledger(recurrence)).toEqual([]);
+
+        expect(await operate(refs.recurrence, {}, {}, { subcategoryId: category })).toMatchObject({ success: true });
+        expect(await tx.balance.findUnique({ where: { id: recurrence } })).toMatchObject({ parentId: category });
+        expect(await ledger(recurrence)).toEqual([
+            ["ACCRUAL", "2026-12-10", "2026-12-10", [recurrence, -2190], [category, 2190]],
+            ["SETTLEMENT", "2026-12-30", "2026-12-10", [wallet, -2190], [recurrence, 2190]],
+        ]);
+        expect(await undo(refs.recurrence)).toMatchObject({ success: true });
+        expect(await open(refs.recurrence)).toMatchObject({ data: { needsCategory: false } });
     }));
 });
 
