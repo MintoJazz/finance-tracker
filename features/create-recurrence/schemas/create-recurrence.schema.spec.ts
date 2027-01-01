@@ -9,6 +9,7 @@ import {
 const base: CreateRecurrenceFormValues = {
     direction: "DEBIT",
     name: "Aluguel",
+    hasAmount: true,
     amount: 150000,
     frequency: "MONTHLY",
     startDate: "2026-11-17",
@@ -49,6 +50,13 @@ describe("CreateRecurrenceSchema", () => {
             assert.deepEqual(schema.safeParse({ ...base, hasPaymentMethod: true }).error?.issues.map(({ path }) => path), [["paymentMethod"]]);
         }
         assert.equal(CreateRecurrenceSchema.parse({ ...base, direction: "CREDIT", paymentMethod: { id: 7, kind: "CREDIT" } }).paymentMethod, null);
+    });
+
+    it("o valor só é exigido com a opção ligada, e zero não vale", () => {
+        for (const schema of [CreateRecurrenceSchema, CreateRecurrenceMainStepSchema]) {
+            assert.equal(schema.safeParse({ ...base, hasAmount: false, amount: 0 }).success, true);
+            assert.deepEqual(schema.safeParse({ ...base, amount: 0 }).error?.issues.map(({ path }) => path), [["amount"]]);
+        }
     });
 
     it("a categoria só é exigida com a opção ligada, e aí inteira", () => {

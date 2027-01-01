@@ -375,6 +375,42 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Status:** decidida (01/01/2027) para recorrência e pontual; o parcelamento mês a mês espera aprovação
 - **Responsável:** eu
 - **Pergunta:** obrigar a escolher uma categoria ao cadastrar um acordo gera atrito. Como torná-la opcional sem deixar lançamento sem categoria nem depender de uma categoria de sistema no banco?
-- **Decisão:** (1) a recorrência e o pontual podem ser criados sem categoria; (2) o pontual deixa de ser lançado na criação, como a recorrência: a conta (`ACCRUAL`) nasce com o pagamento, que pede a categoria se faltar e a grava no acordo; (3) sem lançamento, o pontual é dívida certa pelo contrato, Pendente ou Atrasado; (4) editar antes de pagar muda só o contrato, e desfazer o pagamento tira também a conta; (5) com lançamento que valha, a categoria se troca, mas não se tira; (6) na recorrência e no pontual, a categoria e o meio de pagamento só viram etapa com as pílulas "Escolher categoria" e "Escolher meio de pagamento" ligadas, e aí são exigidos; o lançamento simples continua exigindo os dois, e o parcelamento não muda, porque nele o meio decide se é em fatura; (7) na operação, na recorrência, no parcelamento e na edição do pontual, a cor e o ícone de uma categoria nova só são pedidos com a pílula "Escolher cor e ícone"; (8) os acordos com outra pessoa não mudam.
+- **Decisão:** (1) a recorrência e o pontual podem ser criados sem categoria; (2) o pontual deixa de ser lançado na criação, como a recorrência: a conta (`ACCRUAL`) nasce com o pagamento, que pede a categoria se faltar e a grava no acordo; (3) sem lançamento, o pontual é dívida certa pelo contrato, Pendente ou Atrasado; (4) editar antes de pagar muda só o contrato, e desfazer o pagamento tira também a conta; (5) com lançamento que valha, a categoria se troca, mas não se tira; (6) na recorrência e no pontual, a categoria e o meio de pagamento só viram etapa com as pílulas "Escolher categoria" e "Escolher meio de pagamento" ligadas, e aí são exigidos (no computador, as pílulas da recorrência viraram as linhas de `DEC-041`); o lançamento simples continua exigindo os dois, e o parcelamento não muda, porque nele o meio decide se é em fatura; (7) na operação, na recorrência, no parcelamento e na edição do pontual, a cor e o ícone de uma categoria nova só são pedidos com a pílula "Escolher cor e ícone" (no computador, em recorrência e parcelamento, ficam à vista no painel de `DEC-041`); (8) os acordos com outra pessoa não mudam.
 - **Por quê:** quem cadastra uma conta futura muitas vezes não sabe a categoria. Uma categoria "Sem categoria" faria a estrutura depender de uma linha do banco. Lançando só ao pagar, a regra de que todo lançamento tem categoria continua sem exceção.
 - **Impacto:** revê a decisão de 28/12/2026 de que o pontual nasce lançado (`.agents/screens/agreements-planner.md`, 11), `DEC-035` e `DEC-036`; `DIR-DOM-009`, `DIR-DOM-018`, `DIR-DOM-037`, `DIR-DOM-042`, `DIR-DB-010`, `DIR-DB-019`, `DIR-DB-021`, `DIR-DB-046`. Não exige migração de schema. A despesa de um pontual em aberto deixa de contar na categoria até o pagamento. Os pontuais antigos em aberto continuam funcionando; `npm run db:unpost-one-times` os passa para a regra nova.
+
+### [DEC-040] Nas telas, o acordo pontual é "Marcar lançamento"
+
+- **Status:** decidida (01/01/2027)
+- **Responsável:** eu
+- **Pergunta:** que nome a pessoa vê para o acordo pontual?
+- **Decisão:** a ação é "Marcar lançamento"; o que ela cria é um "lançamento marcado", no tipo, no filtro, na revisão e nas mensagens. "Acordo" continua sendo o nome comum a recorrência, parcelamento e lançamento marcado. Nas regras, no código e no banco, o nome continua acordo pontual (`ONE_TIME`).
+- **Por quê:** quem usa quer deixar um lançamento marcado para um dia, e não fazer um acordo.
+- **Impacto:** só textos; `.agents/screens/agreements-planner.md`. Não exige migração.
+
+### [DEC-041] No computador, o que é opcional fica em linhas fixas, e criar categoria é um painel por cima
+
+- **Status:** decidida (01/01/2027) para recorrência e parcelamento
+- **Responsável:** eu
+- **Pergunta:** no computador, como oferecer os campos opcionais sem pesar o formulário nem fazer campos aparecerem do nada?
+- **Decisão:** (1) o obrigatório fica em cima, como campo comum; o opcional, num bloco "Opcional" no fim, com uma linha de altura fixa por opção, que diz o que acontece se ninguém mexer (`DIR-UX-016`); (2) na recorrência são o valor (`DEC-042`), o fechamento, o meio de pagamento e a categoria; no parcelamento não há bloco: o meio de pagamento é um campo comum antes da data, porque o cartão muda o que ela é, e diz "Mês a mês, escolher ao pagar" enquanto vazio, e a categoria vazia diz "Escolher categoria" com cartão e "Escolher ao pagar" sem ele (por enquanto só a mensagem muda: sem cartão, salvar ainda exige a categoria, até ela poder ficar para o pagamento); (3) a lista de escolha abre ao lado do formulário, sempre com busca, e a da categoria tem duas etapas, categoria e subcategoria; o valor e o fechamento são digitados na linha; criar uma categoria é um painel por cima do formulário, com os nomes, a cor e o ícone juntos, e a cor e o ícone já preenchidos; (4) trocar a frequência da recorrência devolve o fechamento ao padrão; (5) no celular nada muda: continuam as pílulas.
+- **Por quê:** com pílulas, cada opção ligada empurrava o formulário. Com as linhas, tudo o que existe está à vista desde o começo, e nada sai do lugar.
+- **Impacto:** `DIR-UX-016` (nova), `DEC-038` e `DEC-039`. O lançamento marcado e a operação continuam com as pílulas no computador. Não exige migração.
+
+### [DEC-042] A recorrência pode não ter valor definido
+
+- **Status:** decidida (01/01/2027)
+- **Responsável:** eu
+- **Pergunta:** como cadastrar uma conta que varia, como luz e água, e o que o planner faz com o ciclo dela?
+- **Decisão:** (1) a recorrência pode ser criada sem valor; no formulário, ele só é pedido com a opção "Definir valor" ligada, e aí é exigido (no computador, é uma linha do bloco "Opcional", `DEC-041`); (2) sem valor é a ausência de linha no livro de valores (ou soma zero), e nunca um valor zero; (3) o ciclo dela aparece como "Sem valor", com a situação normal, fora dos totais e da simulação, e o total avisa quantas contas ficaram de fora; (4) o valor é informado ao marcar o pagamento e vale só naquele ciclo; (5) a recorrência com valor continua com o valor da conta editável ao pagar; (6) "Ajustar valor" dá um valor a quem não tem e, com zero, o tira a partir da data escolhida.
+- **Por quê:** somar zero faria a previsão parecer menor do que é, e prever pela média inventaria um número.
+- **Impacto:** `DIR-DOM-018`, `DIR-DOM-037`, `DIR-DB-019`, `DIR-DB-046`; `.agents/screens/agreements-planner.md`. Não exige migração. A recorrência gravada antes com R$ 0,00 passa a aparecer como sem valor.
+
+### [DEC-043] O lançamento marcado também pode não ter valor definido
+
+- **Status:** decidida (01/01/2027)
+- **Responsável:** eu
+- **Pergunta:** a opção de deixar o valor para a hora de pagar, da recorrência (`DEC-042`), vale também em "Marcar lançamento"?
+- **Decisão:** sim, com as mesmas regras: (1) o valor só é pedido com a pílula "Definir valor" ligada, na criação e na edição; quem já digitou um valor antes de ligar "Marcar lançamento" não o perde, e quem liga a opção na tela do valor continua nela; (2) sem valor, aparece como "Sem valor", fora dos totais e da simulação, e o valor é informado ao marcar o pagamento; (3) vencido sem valor, continua Atrasado, porque é conta certa (`DEC-039`); (4) enquanto nada foi pago, a edição define, muda ou tira o valor; com a conta já lançada, o valor muda, mas não sai.
+- **Por quê:** quem marca uma conta para um dia muitas vezes ainda não sabe de quanto ela vem.
+- **Impacto:** `DIR-DOM-018`, `DIR-DOM-037`, `DIR-DB-019`, `DIR-DB-046`; `.agents/screens/agreements-planner.md`. Não exige migração.

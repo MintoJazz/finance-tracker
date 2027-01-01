@@ -4,7 +4,7 @@ import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schem
 import { CycleAvatar, CycleStatusPill } from "@/domain/cycles/ui/components/cycle-list/item";
 import { CyclePaymentSummary } from "@/domain/cycles/ui/components/cycle-list/payment-summary";
 import { AccountLinkDetails, AccountLinks } from "@/domain/movements/ui/references/account-links";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import { formatCivilDate, formatMoney, formatOptionalMoney } from "@/lib/formatters";
 import { toAgreementLink } from "../../themes/cycle-agreement";
 import { CYCLE_AGREEMENT_TYPE_LABELS, resolveCycleAmountTone, resolveCycleMainAmount } from "../../themes/cycle-status";
 
@@ -37,7 +37,7 @@ export function CycleItemDetails({ item, amountLabel, titleRender }: Props) {
                 </DrawerHeader.Leading>
                 <DrawerHeader.Title render={titleRender}>{item.title}</DrawerHeader.Title>
                 <DrawerHeader.Value tone={resolveCycleAmountTone(item)}>
-                    {formatMoney(main.amount)}
+                    {formatOptionalMoney(main.amount)}
                 </DrawerHeader.Value>
                 <DrawerHeader.Meta>
                     <DrawerHeader.Context>
@@ -61,7 +61,7 @@ export function CycleItemDetails({ item, amountLabel, titleRender }: Props) {
                     </EntityDrawer.Detail>
                 )}
                 <EntityDrawer.Detail label={amountLabel}>
-                    <Money value={item.amount} />
+                    {item.amount === null ? "A informar ao pagar" : <Money value={item.amount} />}
                 </EntityDrawer.Detail>
                 <EntityDrawer.Detail label="Vigência">
                     {formatCivilDate(item.from)} a {formatCivilDate(item.to)}

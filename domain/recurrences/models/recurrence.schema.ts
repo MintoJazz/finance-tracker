@@ -18,7 +18,8 @@ export const RecurrenceSummarySchema = EntityOptionSchema.extend({
     dueMonth: z.number().int().min(1).max(12).nullable(),
     closingDay: z.number().int().min(0).max(31).nullable().optional(),
     closingMonth: z.number().int().min(1).max(12).nullable().optional(),
-    currentAmount: z.number().int().nonnegative(),
+    /** Valor vigente; `null` quando não há um definido e cada pagamento o informa (`DEC-042`). */
+    currentAmount: z.number().int().positive().nullable(),
     nextDueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
     isActive: z.boolean(),
     isOverdue: z.boolean(),

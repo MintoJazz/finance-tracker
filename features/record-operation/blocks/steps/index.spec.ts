@@ -43,7 +43,7 @@ describe("lançamento simples: etapas", () => {
 
     it("o pontual é oferecido nas etapas do lançamento, mesmo com a fatura ligada, e não acrescenta etapa", () => {
         const invoice = draft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } });
-        const on = draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} } });
+        const on = draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} } });
         for (const current of [invoice, on]) {
             expect(screens("desktop", current, [oneTimeFlow]).offers).toEqual(["identity", "funding"]);
             expect(screens("mobile", current, [oneTimeFlow]).offers).toEqual(["details", "classification", "account", "amount"]);
@@ -51,13 +51,13 @@ describe("lançamento simples: etapas", () => {
         expect(ids("desktop", on)).toEqual(ids("desktop"));
     });
 
-    it("no pontual, a categoria e o meio de pagamento só viram etapa com a opção deles ligada", () => {
+    it("no pontual, a categoria, o meio de pagamento e o valor só viram etapa com a opção deles ligada", () => {
         const off = draft({ intents: { CREATE_ONE_TIME: {} }, newSubcategory: { name: "Ração", color: null, icon: null } });
-        const on = draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} } });
+        const on = draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} } });
         const classified = draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} } });
-        expect(ids("mobile", off)).toEqual(["nature", "details.description", "details.date", "amount", "review"]);
-        expect(ids("mobile", classified)).toEqual(ids("mobile").filter((id) => id !== "account"));
-        expect(ids("desktop", off)).toEqual(["nature", "identity", "funding", "review"]);
+        expect(ids("mobile", off)).toEqual(["nature", "details.description", "details.date", "review"]);
+        expect(ids("mobile", classified)).toEqual(ids("mobile").filter((id) => id !== "account" && id !== "amount"));
+        expect(ids("desktop", off)).toEqual(["nature", "identity", "review"]);
         expect(ids("mobile", on)).toEqual(ids("mobile"));
         expect(screens("desktop", off, [classifyFlow]).offers).toEqual(["identity"]);
         expect(screens("desktop", draft(), [classifyFlow]).offers).toEqual([]);
@@ -104,14 +104,15 @@ describe("lançamento simples: o que cada etapa do computador exige", () => {
         expect(issues("identity", draft({ base: { ...base, dueDate: "" }, subcategoryId: null })).sort()).toEqual(["base.dueDate", "subcategoryId"]);
     });
 
-    it("no pontual, a conta só é pedida com a opção ligada; o valor continua obrigatório", () => {
+    it("no pontual, a conta e o valor só são pedidos com a opção de cada um ligada", () => {
         const funding = (intents: PartialOperationDraft["intents"]) => {
             const current = draft({ base: { ...base, accountId: null, accountKind: null, amount: 0 }, intents });
             const step = screens("desktop", current).steps.find(({ id }) => id === "funding") as unknown as { schema: z.ZodType; fields: unknown[] };
             return [step.fields.length, step.schema.safeParse(current).error?.issues.map(({ path }) => path.join(".")).sort()];
         };
-        expect(funding({ CREATE_ONE_TIME: {} })).toEqual([1, ["base.amount"]]);
-        expect(funding({ CREATE_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} })).toEqual([2, ["base.accountId", "base.amount"]]);
+        expect(funding({ CREATE_ONE_TIME: {}, SET_ONE_TIME_AMOUNT: {} })).toEqual([1, ["base.amount"]]);
+        expect(funding({ CREATE_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} })).toEqual([1, ["base.accountId"]]);
+        expect(funding({ CREATE_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} })).toEqual([2, ["base.accountId", "base.amount"]]);
     });
 
     it("a conta e o valor; os dois erros aparecem juntos", () => {

@@ -5,7 +5,7 @@ import type { BasePart } from "./intents/intent.types";
 
 type WithIntents = { kind?: { key: string; slice?: unknown }; intents?: Record<string, unknown> };
 
-const ALL_PARTS: readonly BasePart[] = ["entry", "classification", "description", "account"];
+const ALL_PARTS: readonly BasePart[] = ["entry", "classification", "description", "account", "amount"];
 
 /** As intenções que complementam a base do rascunho. */
 export const rulesOf = (draft: WithIntents, rules: readonly AnyIntentRule[]): AnyIntentRule[] => rules.filter(({ bases = ["SIMPLE"] }) => bases.includes(baseOf(draft).key));

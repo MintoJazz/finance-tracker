@@ -1,7 +1,7 @@
 import type { WizardStep } from "@/components/wizard";
 import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
-import { classificationMobileSteps, newCategoryDesktopSteps } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
+import { classificationMobileSteps } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import { createInstallmentMainStep } from "@/features/create-installment/blocks/installment-wizard/steps/main";
 import {
@@ -26,12 +26,9 @@ export function buildInstallmentMobileSteps(
   ];
 }
 
-/** Desktop: 1 passo; escolher a cor e o ícone do que se cria adiciona até 2. */
+/** Desktop: 1 passo; criar uma categoria é um painel por cima dele. */
 export function buildInstallmentDesktopSteps(
   options: InstallmentFormOptions
 ): WizardStep<InstallmentFormValues>[] {
-  return [
-    createInstallmentMainStep(options),
-    ...newCategoryDesktopSteps<InstallmentFormValues>(options, translateIconSearchAction),
-  ];
+  return [createInstallmentMainStep(options)];
 }

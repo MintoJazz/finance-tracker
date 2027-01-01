@@ -64,7 +64,7 @@ export const oneTimeEdgeCasesModule: SeedModule = {
     }
 
     // Meio de pagamento sugerido, inclusive o que deixou de existir
-    const { onWallet, onCard, archivedWallet, archivedCategory, paidOnCard, uncategorized, posted } = CASES;
+    const { onWallet, onCard, archivedWallet, archivedCategory, paidOnCard, uncategorized, withoutAmount, withoutAmountLate, posted } = CASES;
     await oneTime(onWallet.name, day(onWallet.due), { paymentMethodId: wallet.id });
     await oneTime(onCard.name, day(onCard.due), { paymentMethodId: card.id });
     await oneTime(archivedWallet.name, day(archivedWallet.due), { paymentMethodId: oldWallet.id });
@@ -80,6 +80,7 @@ export const oneTimeEdgeCasesModule: SeedModule = {
     });
 
     await oneTime(uncategorized.name, day(uncategorized.due), { categoryId: null });
+    for (const { name, due } of [withoutAmount, withoutAmountLate]) await oneTime(name, day(due), { amount: undefined });
     await oneTime(posted.name, day(posted.due), { isPosted: true });
 
     await oneTime(CASES.yearEnd.name, inYear(0, 12, 31));

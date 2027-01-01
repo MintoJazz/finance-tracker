@@ -52,6 +52,7 @@ const PLANNER_EXPECTED: ExpectedCycle[] = [
   onDay(PLANNER_CASES.disabledRecorded),
   onDay(PLANNER_CASES.disabledEmpty),
   onDay(PLANNER_CASES.closed),
+  ...Object.values(PLANNER_CASES.withoutAmount).map(onDay),
   { ...open, dueDate: due(0) },
   { ...projected, dueDate: inMonth(1, 10) },
   ...onCard.cycles.flatMap(({ invoice, status, invoiceStatus }) => [

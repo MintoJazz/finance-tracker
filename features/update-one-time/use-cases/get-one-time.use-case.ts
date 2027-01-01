@@ -17,7 +17,7 @@ export function makeGetOneTime({ findSpaceAccess, runInTransaction }: GetOneTime
             {
                 useCase: "GetOneTime",
                 permission: "canManageBalances",
-                deniedMessage: "Sem permissão para editar acordos neste contexto!",
+                deniedMessage: "Sem permissão para editar lançamentos marcados neste contexto!",
             },
             findSpaceAccess,
             async () => success(await runInTransaction((tx) => loadOneTime(tx, session.contextId, id))),

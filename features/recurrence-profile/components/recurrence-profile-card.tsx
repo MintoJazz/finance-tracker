@@ -10,7 +10,7 @@ import {
     ProfileCardContent,
 } from "@/components/profile-card";
 import { getHashColorStyle } from "@/lib/avatar-utils";
-import { formatMoney } from "@/lib/formatters";
+import { formatOptionalMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { RecurrenceStatusBadge } from "@/domain/recurrences/ui/components/recurrence-status-badge";
 import {
@@ -144,7 +144,7 @@ export function RecurrenceProfileCard({
                             !isActive && "opacity-75"
                         )}
                     >
-                        {isVisible ? formatMoney(currentAmount) : "R$ ••••••"}
+                        {isVisible ? formatOptionalMoney(currentAmount) : "R$ ••••••"}
                     </div>
                 </div>
 

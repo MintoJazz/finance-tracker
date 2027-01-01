@@ -165,6 +165,27 @@ describe("pagar um ciclo grava", () => {
         expect(await read(refs.recurrence)).toMatchObject({ hasEntries: true, remaining: 0 });
     }));
 
+    it("recorrência sem valor definido: o valor é o informado ao pagar, vale só no ciclo, e desfazer o tira", inWorld(async ({ tx, operate, open, undo, ledger, read, refs, recurrence, wallet, category }) => {
+        await tx.agreementAmountEntry.deleteMany({ where: { agreementId: recurrence } });
+        expect(await open(refs.recurrence)).toMatchObject({ success: true, data: { remaining: 0, suggestedAmount: 0 } });
+        expect((await operate(refs.recurrence)).success).toBe(false);
+
+        expect((await operate(refs.recurrence, { amount: 8734 }, { total: 8734 })).success).toBe(true);
+        expect(await ledger(recurrence)).toEqual([
+            ["ACCRUAL", "2026-12-10", "2026-12-10", [recurrence, -8734], [category, 8734]],
+            ["SETTLEMENT", "2026-12-30", "2026-12-10", [wallet, -8734], [recurrence, 8734]],
+        ]);
+        expect(await open({ ...refs.recurrence, from: "2027-01-01" })).toMatchObject({ data: { suggestedAmount: 0 } });
+
+        expect((await undo(refs.recurrence)).success).toBe(true);
+        expect(await read(refs.recurrence)).toMatchObject({ hasEntries: false, expected: 0 });
+    }));
+
+    it.each([["menor", 1900], ["maior", 2500]])("recorrência com valor, conta que veio %s: o informado quita o ciclo", (_, amount) => inWorld(async ({ operate, read, refs }) => {
+        expect((await operate(refs.recurrence, { amount }, { total: amount })).success).toBe(true);
+        expect(await read(refs.recurrence)).toMatchObject({ hasEntries: true, remaining: 0, expected: 2190 });
+    })());
+
     it("recorrência no cartão: a dívida vai para a fatura da data, e o ciclo zera", inWorld(async ({ settle, ledger, read, refs, recurrence, card, category, overdue }) => {
         await settle(refs.recurrence, { paidOn: "2026-12-28", payer: { kind: "CREDIT", id: card } });
         expect(await ledger(recurrence)).toEqual([

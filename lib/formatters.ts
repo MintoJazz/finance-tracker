@@ -10,6 +10,10 @@ export const formatMoney = (valorCentavos: number | bigint): string =>  new Intl
     currency: "BRL",
 }).format(Number(valorCentavos) / 100);
 
+/** O valor ou, quando ele ainda não foi definido (`null`), o texto que fica no lugar do número. */
+export const formatOptionalMoney = (valorCentavos: number | null): string =>
+  valorCentavos === null ? "Sem valor" : formatMoney(valorCentavos);
+
 /**
  * Valor curto, sem símbolo e sem centavos quando inteiro ("35.000", "1.234,50").
  * Para legendas em que a moeda já está implícita pelo valor ao lado.

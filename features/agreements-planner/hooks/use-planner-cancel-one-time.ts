@@ -11,16 +11,16 @@ type OneTime = { id: number; name: string };
 const cancel = ({ id }: OneTime) => cancelOneTimeAction({ id });
 
 const MESSAGES: ConfirmActionMessages<OneTime> = {
-    successTitle: "Acordo cancelado",
+    successTitle: "Lançamento cancelado",
     successDescription: ({ name }) => `"${name}" saiu do planner.`,
-    errorTitle: "Erro ao cancelar acordo",
+    errorTitle: "Erro ao cancelar lançamento",
 };
 
 const COPY: ConfirmDialogCopy = {
-    title: "Cancelar acordo",
+    title: "Cancelar lançamento",
     descriptionBefore: "Deseja cancelar ",
-    descriptionAfter: "? O acordo sai do planner e o valor sai da categoria. Não dá para reativar depois. O histórico guarda o lançamento e o estorno.",
-    confirmLabel: "Sim, cancelar acordo",
+    descriptionAfter: "? O lançamento marcado sai do planner, e não dá para reativar depois. O que já tiver sido registrado continua no histórico, com o estorno.",
+    confirmLabel: "Sim, cancelar lançamento",
     submittingLabel: "Cancelando...",
     icon: Ban,
     tone: "destructive",

@@ -21,7 +21,7 @@ export type CreateRecurrenceDeps = {
 };
 
 export function makeCreateRecurrence({ findSpaceAccess, runInTransaction }: CreateRecurrenceDeps) {
-    return (session: Session, { hasPaymentMethod, paymentMethod: chosenMethod, hasCategory, ...data }: CreateRecurrenceFormValues): Promise<Result<RecurrenceRef>> =>
+    return (session: Session, { hasPaymentMethod, paymentMethod: chosenMethod, hasCategory, hasAmount, amount, ...data }: CreateRecurrenceFormValues): Promise<Result<RecurrenceRef>> =>
         runWithSpaceAccess(session, { useCase: "CreateRecurrence", permission: "canManageBalances", deniedMessage: "Sem permissão para criar recorrências neste contexto!" }, findSpaceAccess, async () =>
             // Meio de pagamento, categoria, subcategoria e recorrência na mesma transação.
             success(
@@ -34,7 +34,8 @@ export function makeCreateRecurrence({ findSpaceAccess, runInTransaction }: Crea
                     }
                     // Sem categoria, o primeiro pagamento a pede (DEC-039).
                     const subcategoryId = hasCategory ? await tx.resolveSubcategoryId(session.contextId, data) : null;
-                    const recurrence = await tx.create({ ...data, contextId: session.contextId, subcategoryId });
+                    // Sem valor, cada pagamento o informa (DEC-042).
+                    const recurrence = await tx.create({ ...data, amount: hasAmount ? amount : null, contextId: session.contextId, subcategoryId });
                     // Só a sugestão; cada ciclo é gravado quando acontece (DIR-DB-050).
                     if (paymentMethod) await tx.saveSettlementRule({ agreementId: recurrence.id, destinationBalanceId: paymentMethod.id, mode: "AUTO", effectiveFrom: data.startDate });
                     return recurrence;

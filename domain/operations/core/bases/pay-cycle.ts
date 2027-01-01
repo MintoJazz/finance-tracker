@@ -14,7 +14,7 @@ export const payCycleBase: OperationBase<"PAY_CYCLE", PayCycleSlice> = {
     key: "PAY_CYCLE",
     slice: PayCycleSliceSchema,
     seed: PayCycleSeedSchema,
-    parts: (slice) => (slice?.needsCategory ? ["account", "classification"] : ["account"]),
+    parts: (slice) => (slice?.needsCategory ? ["account", "amount", "classification"] : ["account", "amount"]),
     acceptsAccount: (kind, { cycle }) => kind === "WALLET" || cycleAcceptsCard({ ref: cycle, direction: "DEBIT" }),
     refusesFutureDate: FUTURE_PAYMENT_DATE_MESSAGE,
     plan: ({ draft, pointers, replaced, addNode }, { cycle, remaining, total }) => {

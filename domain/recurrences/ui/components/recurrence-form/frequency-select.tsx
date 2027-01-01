@@ -33,6 +33,8 @@ export function RecurrenceFrequencySelect({ value, onChange, ...props }: Props) 
                 if (!next) return;
                 const freq = next as RecurrenceFormFrequency;
                 applyFrequencyDefaults(freq, value, setValue);
+                // O fechamento escolhido era o da outra frequência: volta ao padrão, em vez de virar um dia que ninguém escolheu.
+                if (freq !== value) setValue("hasCustomClosingDate", false);
                 onChange(freq);
             }}
         >

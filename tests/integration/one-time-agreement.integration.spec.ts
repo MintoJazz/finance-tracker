@@ -65,7 +65,7 @@ async function setup(tx: Prisma.TransactionClient) {
         executeOperation(who, {
             nature: "PAY", categoryId: root, subcategoryId: category, newCategory: null, newSubcategory: null,
             base: { amount: 85000, dueDate: DUE, description: "Conserto do carro", ...base },
-            intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, ...("accountId" in base && { SUGGEST_PAYMENT_METHOD: {} }) },
+            intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SET_ONE_TIME_AMOUNT: {}, ...("accountId" in base && { SUGGEST_PAYMENT_METHOD: {} }) },
             ...patch,
         });
     const accounts = () => tx.balance.findMany({ where: { contextId, balanceType: { in: ["PAYABLE", "RECEIVABLE"] } }, include: { agreement: { include: { rules: true, amountEntries: true, settlementRules: true } } } });
@@ -167,7 +167,7 @@ describe("criar o pontual grava", () => {
     }));
 
     it("sem categoria: a conta nasce sem uma, e pagar a pede, grava e lança nela", inWorld(async ({ create, settle, open, accounts, ledger, category, wallet }) => {
-        const { account, ref } = await create({ intents: { CREATE_ONE_TIME: {} } });
+        const { account, ref } = await create({ intents: { CREATE_ONE_TIME: {}, SET_ONE_TIME_AMOUNT: {} } });
         expect(account.parentId).toBeNull();
         expect(await open(ref)).toMatchObject({ success: true, data: { needsCategory: true } });
         await expect(settle(ref, { kind: "WALLET", id: wallet })).rejects.toThrow(/Escolha a categoria/);
@@ -175,6 +175,22 @@ describe("criar o pontual grava", () => {
         await settle(ref, { kind: "WALLET", id: wallet }, 85000, { categoryId: category });
         expect((await accounts())[0].parentId).toBe(category);
         expect(await ledger(category)).toEqual([["ACCRUAL", DUE, DUE, [account.id, -85000], [category, 85000]]]);
+    }));
+
+    it("sem valor: nasce sem linha de valor, atrasa como os outros, e o valor é o informado ao pagar", inWorld(async ({ create, settle, undo, open, read, ledger, status, category, wallet }) => {
+        const intents = { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} };
+        const { account, ref } = await create({ intents });
+        expect(account.agreement?.amountEntries).toEqual([]);
+        expect(await status(ref)).toBe("PENDING");
+        expect(await status((await create({ intents, base: { dueDate: "2026-12-10" } })).ref)).toBe("OVERDUE");
+        expect(await open(ref)).toMatchObject({ success: true, data: { remaining: 0, suggestedAmount: 0 } });
+
+        await settle(ref, { kind: "WALLET", id: wallet }, 7300, { total: 7300 });
+        expect(await status(ref)).toBe("PAID");
+        expect(await ledger(category)).toEqual([["ACCRUAL", DUE, DUE, [account.id, -7300], [category, 7300]]]);
+        expect(await undo(ref)).toMatchObject({ success: true });
+        expect(await read(ref)).toMatchObject({ hasEntries: false, expected: 0 });
+        expect(await status(ref)).toBe("PENDING");
     }));
 
     it("com carteira ou cartão: guarda a sugestão, que vem marcada ao pagar, sem mexer na conta", inWorld(async ({ create, open, ledger, wallet, card }) => {
@@ -357,6 +373,17 @@ describe("editar o pontual", () => {
         expect((await accounts())[0].parentId).toBe(category);
         await edit(account.id, { hasCategory: false });
         expect((await accounts())[0].parentId).toBeNull();
+    }));
+
+    it("o valor entra e sai enquanto nada foi pago; depois, não sai", inWorld(async ({ create, edit, read, settle, wallet }) => {
+        const { account, ref } = await create({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} } });
+        expect(await edit(account.id)).toMatchObject({ success: true });
+        for (const amount of [9000, null, 5000]) {
+            expect(await edit(account.id, { terms: { amount } })).toMatchObject({ success: true });
+            expect(await read(ref)).toMatchObject({ expected: amount ?? 0 });
+        }
+        await settle(ref, { kind: "WALLET", id: wallet }, 1000, { total: 5000 });
+        expect(await edit(account.id, { terms: { amount: null } })).toMatchObject({ success: false, error: expect.stringMatching(/mas não tirar/) });
     }));
 
     it("só a data: um atrasado adiado sai do atraso e leva a sugestão junto", inWorld(async ({ create, edit, status, accounts, card }) => {

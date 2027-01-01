@@ -3,6 +3,7 @@ import { describe, it } from "vitest";
 import {
     hasEntriesAfter,
     resolveDisplayAmount,
+    toDefinedAmount,
     resolveEffectiveRule,
     sumEffectiveAmount,
     toAmountDelta,
@@ -79,5 +80,12 @@ describe("resolveEffectiveRule", () => {
 
     it("retorna undefined sem regras", () => {
         assert.equal(resolveEffectiveRule([], today), undefined);
+    });
+});
+
+describe("toDefinedAmount", () => {
+    it("soma zero é contrato sem valor", () => {
+        assert.equal(toDefinedAmount(0), null);
+        assert.equal(toDefinedAmount(100), 100);
     });
 });

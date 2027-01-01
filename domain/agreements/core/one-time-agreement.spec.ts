@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildOneTimeAccount, buildOneTimeAccrual, type NewOneTimeAgreement } from "./one-time-agreement";
 
-const data: NewOneTimeAgreement = { nature: "PAY", name: " Conserto do carro ", amount: 85000, dueDate: "2027-01-31" };
+const data: NewOneTimeAgreement & { amount: number } = { nature: "PAY", name: " Conserto do carro ", amount: 85000, dueDate: "2027-01-31" };
 
 describe("buildOneTimeAccount", () => {
     it("começa, termina e vence no dia escolhido, com o valor inteiro valendo nele", () => {
@@ -19,6 +19,10 @@ describe("buildOneTimeAccount", () => {
 
     it("a receber vira direito", () => {
         expect(buildOneTimeAccount({ ...data, nature: "RECEIVE" }).type).toBe("RECEIVABLE");
+    });
+
+    it("sem valor definido, não grava linha no livro de valores", () => {
+        expect("amountEntries" in buildOneTimeAccount({ ...data, amount: null }).agreement).toBe(false);
     });
 });
 

@@ -14,15 +14,16 @@ import type { InstallmentFormOptions } from "@/features/create-installment/schem
 import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
 import { installmentTypeFor } from "@/domain/installments/core/installment-status";
 import { paymentMethodField } from "@/domain/operations/ui/components/payment-method-field";
+import { PaymentMethodSelect } from "@/domain/operations/ui/components/payment-method-picker";
 import { computeInstallmentAmount } from "@/domain/installments/core/installment-split";
 import { fromDateString, toDateString } from "@/features/create-installment/components/form-defaults";
 
 type Item = FormFieldItem<InstallmentFormValues>;
 type Row = FormFieldRow<InstallmentFormValues>;
 
+/** As medidas do `Input`, que fica ao lado. */
 const MONEY_INPUT_CLASS =
-    "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 font-mono text-base tabular-nums shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
-
+    "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 font-mono text-base tabular-nums transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30";
 
 /** O que o meio escolhido faz com as parcelas: o tipo não é perguntado, sai daqui. */
 function PaymentMethodHint() {
@@ -32,13 +33,23 @@ function PaymentMethodHint() {
     return "Sem escolher, as parcelas são pagas mês a mês.";
 }
 
-/** Desktop: numa linha só. */
-export const createPaymentMethodField = ({ accounts }: InstallmentFormOptions): Item =>
-    paymentMethodField<InstallmentFormValues>(accounts, { variant: "compact", label: "Meio de pagamento", description: <PaymentMethodHint /> });
-
 /** Mobile: a lista aberta, numa tela só dela. */
 export const createPaymentMethodListField = ({ accounts }: InstallmentFormOptions): Item =>
-    paymentMethodField<InstallmentFormValues>(accounts, { variant: "list", description: <PaymentMethodHint /> });
+    paymentMethodField<InstallmentFormValues>(accounts, <PaymentMethodHint />);
+
+/** Computador: vem antes da data, porque o cartão muda o que ela é (`installmentTypeFor`). */
+export const createPaymentMethodSelectField = ({ accounts }: InstallmentFormOptions): Item => ({
+    name: "paymentMethod",
+    label: "Meio de pagamento",
+    children: (_ctx, field) => (
+        <PaymentMethodSelect
+            accounts={accounts}
+            placeholder="Mês a mês, escolher ao pagar"
+            value={field.value as InstallmentFormValues["paymentMethod"]}
+            onChange={field.onChange}
+        />
+    ),
+});
 
 export const createNameField = (
     placeholder: string,
@@ -120,11 +131,16 @@ const dateControl = (field: {
     />
 );
 
-/** Fatura: data da compra. */
 /** O mesmo campo guarda a data da compra (em fatura) ou o vencimento da 1ª parcela (mês a mês). */
 function DateLabel() {
     const method = useWatch<InstallmentFormValues, "paymentMethod">({ name: "paymentMethod" });
     return installmentTypeFor(method) === "INVOICE" ? "Data da compra" : "Vencimento da 1ª parcela";
+}
+
+/** Com cartão a categoria é exigida; mês a mês, vai poder ficar para o pagamento. Por ora só a mensagem muda: o schema ainda a exige sempre (`DEC-041`). */
+export function CategoryPlaceholder() {
+    const method = useWatch<InstallmentFormValues, "paymentMethod">({ name: "paymentMethod" });
+    return installmentTypeFor(method) === "INVOICE" ? "Escolher categoria" : "Escolher ao pagar";
 }
 
 export const dateField: Item = {

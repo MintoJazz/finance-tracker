@@ -1,4 +1,5 @@
 import type { LiveEntry } from "@/domain/movements/models/entry.schema";
+import { toDefinedAmount } from "@/domain/agreements/core/agreement-ledger";
 import { DomainError } from "@/lib/domain-error";
 import { formatMoney } from "@/lib/formatters";
 import type { CycleToPay } from "./plan-cycle-payment";
@@ -6,15 +7,15 @@ import { isPayment } from "./plan-cycle-undo";
 
 /** O que muda por estorno e novo lançamento: quanto vale e quando vence. */
 export interface OneTimeTerms {
-    /** Centavos, positivo. */
-    amount: number;
+    /** Centavos, positivo; `null` sem valor definido (`DEC-043`). */
+    amount: number | null;
     dueDate: string;
 }
 
 export interface OneTimeState extends OneTimeTerms {
     /** O lançamento da dívida ou do direito; `null` enquanto nada foi pago. */
     accrualId: number | null;
-    /** O valor do contrato, que pode não ser o da conta: ao pagar, dá para informar outro. */
+    /** O valor do contrato, zero sem um definido; ele pode não ser o da conta: ao pagar, dá para informar outro. */
     contractAmount: number;
     /** Já pago, recebido ou enviado para a fatura. */
     paid: number;
@@ -23,13 +24,13 @@ export interface OneTimeState extends OneTimeTerms {
 }
 
 /** A situação do pontual: sem lançamento, vale o contrato; com pagamento, a conta que nasceu com ele e o que já baixou dela. */
-export function readOneTime(id: number, direction: CycleToPay["direction"], entries: LiveEntry[], contract: OneTimeTerms): OneTimeState {
+export function readOneTime(id: number, direction: CycleToPay["direction"], entries: LiveEntry[], contract: { amount: number; dueDate: string }): OneTimeState {
     const { amount: contractAmount, dueDate } = contract;
-    if (entries.length === 0) return { accrualId: null, amount: contractAmount, contractAmount, dueDate, paid: 0, isSettled: false };
+    if (entries.length === 0) return { accrualId: null, amount: toDefinedAmount(contractAmount), contractAmount, dueDate, paid: 0, isSettled: false };
 
     const own = ({ movements }: LiveEntry) => Math.abs(movements.find(({ balanceId }) => balanceId === id)?.amount ?? 0);
     const [accrual, ...others] = entries.filter(({ type }) => type === "ACCRUAL");
-    if (!accrual || others.length > 0) throw new DomainError("Este acordo não pode ser editado por aqui.");
+    if (!accrual || others.length > 0) throw new DomainError("Este lançamento não pode ser editado por aqui.");
 
     const amount = own(accrual);
     const paid = entries.filter((entry) => isPayment({ type: "ONE_TIME", id, from: dueDate }, direction, entry)).reduce((sum, entry) => sum + own(entry), 0);
@@ -47,9 +48,10 @@ export const oneTimeAmountRefusal = (amount: number, paid: number): string | nul
  */
 export function planOneTimeEdit(state: OneTimeState, next: OneTimeTerms): { reverse: number | null; amountDelta: number } | null {
     if (next.amount === state.amount && next.dueDate === state.dueDate) return null;
-    if (state.isSettled) throw new DomainError("Este acordo já está pago. Para mudar a data ou o valor, desfaça primeiro o pagamento.");
+    if (state.isSettled) throw new DomainError("Este lançamento já está pago. Para mudar a data ou o valor, desfaça primeiro o pagamento.");
 
-    const refusal = oneTimeAmountRefusal(next.amount, state.paid);
+    if (next.amount === null && state.accrualId !== null) throw new DomainError("Este lançamento já foi registrado. Dá para mudar o valor, mas não tirar.");
+    const refusal = oneTimeAmountRefusal(next.amount ?? 0, state.paid);
     if (refusal) throw new DomainError(refusal);
-    return { reverse: state.accrualId, amountDelta: next.amount - state.contractAmount };
+    return { reverse: state.accrualId, amountDelta: (next.amount ?? 0) - state.contractAmount };
 }

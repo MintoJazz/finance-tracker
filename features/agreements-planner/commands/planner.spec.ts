@@ -3,7 +3,7 @@ import { resolveActions } from "@/components/actions/resolve";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
 import { PLANNER_COMMANDS, PLANNER_DESKTOP_COMMANDS } from "./planner";
 
-describe("Novo acordo pontual", () => {
+describe("Marcar lançamento", () => {
     it("abre a operação com a opção ligada e sem escolher entre pagar e receber, nos dois tamanhos de tela", () => {
         const context = { onOpenRecurrences: vi.fn(), onShowSimulation: vi.fn(), simulatedCount: 0, frontDrawer: null };
         for (const actions of [resolveActions(PLANNER_DESKTOP_COMMANDS, context), resolveActions(PLANNER_COMMANDS, context)]) {

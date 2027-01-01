@@ -8,6 +8,8 @@ interface TotalProps {
     label: string;
     /** O que falta. */
     amount: number;
+    /** Contas ainda sem valor, que o número não inclui. */
+    undefinedCount: number;
     settled: number;
     settledLabel: string;
     indicatorClassName: string;
@@ -15,7 +17,7 @@ interface TotalProps {
     compact?: boolean;
 }
 
-function Total({ label, amount, settled, settledLabel, indicatorClassName, compact }: TotalProps) {
+function Total({ label, amount, undefinedCount, settled, settledLabel, indicatorClassName, compact }: TotalProps) {
     const total = settled + amount;
 
     return (
@@ -24,6 +26,11 @@ function Total({ label, amount, settled, settledLabel, indicatorClassName, compa
             <span className={cn("truncate font-mono font-semibold tabular-nums", compact ? "text-base" : "text-xl")}>
                 {formatMoney(amount)}
             </span>
+            {undefinedCount > 0 && (
+                <span className="text-xs text-muted-foreground tabular-nums">
+                    + {undefinedCount} {undefinedCount === 1 ? "conta" : "contas"} sem valor
+                </span>
+            )}
             <Progress
                 value={toPercent(settled, total)}
                 aria-label={settledLabel}
@@ -70,6 +77,7 @@ export function Totals({ totals, compact }: { totals: PlannerTotals; compact?: b
         <Total
             label="Falta pagar"
             amount={totals.toPay}
+            undefinedCount={totals.undefinedAmount.toPay}
             settled={totals.paid}
             settledLabel="já pagos"
             indicatorClassName="bg-rose-500"
@@ -80,6 +88,7 @@ export function Totals({ totals, compact }: { totals: PlannerTotals; compact?: b
         <Total
             label="Falta receber"
             amount={totals.toReceive}
+            undefinedCount={totals.undefinedAmount.toReceive}
             settled={totals.received}
             settledLabel="já recebidos"
             indicatorClassName="bg-emerald-500"

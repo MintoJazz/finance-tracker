@@ -1,4 +1,5 @@
 import type { WizardStep } from "@/components/wizard";
+import { refineAmount } from "@/domain/agreements/models/optional-amount.schema";
 import { RecurrenceFormBaseSchema } from "@/domain/recurrences/models/recurrence-form.schema";
 import type { CreateRecurrenceFormValues } from "@/features/create-recurrence/schemas/create-recurrence.schema";
 import {
@@ -12,6 +13,7 @@ import {
  * (ex.: semanal usa 0–6) seja preservado ao avançar para o passo seguinte.
  */
 export const recurrenceValuesStepSchema = RecurrenceFormBaseSchema.pick({
+  hasAmount: true,
   amount: true,
   frequency: true,
   startDate: true,
@@ -19,7 +21,7 @@ export const recurrenceValuesStepSchema = RecurrenceFormBaseSchema.pick({
   closingDay: true,
   dueMonth: true,
   closingMonth: true,
-});
+}).superRefine(refineAmount);
 
 export const recurrenceValuesStep: WizardStep<CreateRecurrenceFormValues> = {
   id: "values",

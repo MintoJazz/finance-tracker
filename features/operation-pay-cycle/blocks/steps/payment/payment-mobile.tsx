@@ -4,7 +4,7 @@ import * as React from "react";
 import { Pencil } from "lucide-react";
 import { EntityAvatar } from "@/components/entity-avatar";
 import type { StepProps } from "@/domain/operations/ui/extension.types";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import { formatCivilDate, formatMoney, formatOptionalMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import { PaymentAmountInput } from "../../../components/payment-amount-input";
 import { PaymentDateField } from "../../../components/payment-date-field";
@@ -21,9 +21,7 @@ export function PaymentAmountMobile(props: StepProps) {
     const id = React.useId();
     const payment = useCyclePayment(props);
     if (!payment) return null;
-    const { preview, wording, account, total, amount, isTotalFixed, onCard, state } = payment;
-    // Sem previsto não há parte a digitar antes de dizer de quanto é a conta.
-    const startsAtTotal = !isTotalFixed && (onCard || preview.expected === 0);
+    const { preview, wording, account, total, amount, isTotalFixed, onCard, state, startsAtTotal } = payment;
 
     return (
         <div className="overflow-hidden rounded-xl border border-border/70 bg-card/60">
@@ -73,7 +71,7 @@ export function PaymentDateMobile(props: StepProps) {
                     <p className="text-xs text-muted-foreground">Vence {formatCivilDate(preview.dueDate)}</p>
                 </div>
                 <div className="shrink-0 text-right">
-                    <p className="font-mono text-sm font-semibold tabular-nums">{formatMoney(preview.expected)}</p>
+                    <p className="font-mono text-sm font-semibold tabular-nums">{formatOptionalMoney(preview.expected === 0 ? null : preview.expected)}</p>
                     <p className="text-xs text-muted-foreground">{isTotalFixed ? wording.missing : "Previsto"}</p>
                 </div>
             </div>

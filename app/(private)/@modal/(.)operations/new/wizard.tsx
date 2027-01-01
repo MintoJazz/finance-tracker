@@ -5,7 +5,7 @@ import type { OperationOptions } from "@/domain/operations/models/operation-opti
 import type { OperationSeed } from "@/domain/operations/models/operation-seed.schema";
 import type { OperationBaseView, OperationExtension } from "@/domain/operations/ui/extension.types";
 import { chooseCardInvoiceExtension } from "@/features/operation-choose-card-invoice/presentation";
-import { classifyOneTimeExtension, createOneTimeExtension, suggestPaymentMethodExtension } from "@/features/operation-create-one-time/presentation";
+import { classifyOneTimeExtension, createOneTimeExtension, setOneTimeAmountExtension, suggestPaymentMethodExtension } from "@/features/operation-create-one-time/presentation";
 import { payCycleBaseView } from "@/features/operation-pay-cycle/presentation";
 import { styleNewCategoryExtension } from "@/features/operation-style-category/presentation";
 import { RecordOperationConfig } from "@/features/record-operation/view";
@@ -20,6 +20,7 @@ const EXTENSIONS: readonly OperationExtension[] = [
     chooseCardInvoiceExtension as OperationExtension,
     createOneTimeExtension as OperationExtension,
     classifyOneTimeExtension as OperationExtension,
+    setOneTimeAmountExtension as OperationExtension,
     suggestPaymentMethodExtension as OperationExtension,
 ];
 

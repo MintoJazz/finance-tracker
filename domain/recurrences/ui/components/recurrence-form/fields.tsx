@@ -42,7 +42,10 @@ function NatureControl({ value, onChange }: { value: Direction; onChange: (direc
         <RecurrenceNaturePicker
             value={value}
             onChange={(direction) => {
-                if (direction === "CREDIT" && getValues("paymentMethod")?.kind === "CREDIT") setValue("paymentMethod", null);
+                if (direction === "CREDIT" && getValues("paymentMethod")?.kind === "CREDIT") {
+                    setValue("paymentMethod", null);
+                    setValue("hasPaymentMethod", false);
+                }
                 onChange(direction);
             }}
         />
@@ -73,6 +76,7 @@ export const nameField: Item = createNameField("Digite o nome da recorrência");
 export const amountField: Item = {
     name: "amount",
     label: "Valor recorrente",
+    hidden: ({ hasAmount }) => !hasAmount,
     children: <MoneyInput placeholder="R$ 0,00" className={MONEY_INPUT_CLASS} />,
 };
 
@@ -231,6 +235,23 @@ export const deadlineFields: FormField<RecurrenceBaseValues>[] = [
     ...weeklyFields,
     yearlyRow,
 ];
+
+/** Só o vencimento, para a tela em que o fechamento é uma opção à parte: um campo, que muda com a frequência. */
+export const dueDateFields: Item[] = [
+    {
+        name: "dueDay",
+        label: "Dia de vencimento",
+        hidden: (values) => values.frequency === "YEARLY",
+        children: (_ctx, field) => <DueDayControl value={field.value as number | null} onChange={field.onChange} onBlur={field.onBlur} />,
+    },
+    { ...yearlyRow.row[0], hidden: isFreq("YEARLY") },
+];
+
+function DueDayControl({ value, onChange, onBlur, ...a11y }: { value: number | null; onChange: (day: number | "") => void; onBlur: () => void; id?: string; "aria-invalid"?: boolean }) {
+    const { watch } = useFormContext<RecurrenceBaseValues>();
+    if (watch("frequency") === "WEEKLY") return <RecurrenceWeekdayPicker {...a11y} value={value} onChange={onChange} />;
+    return <DayNumberInput {...a11y} placeholder="Ex: 10" value={value} onChange={onChange} onBlur={onBlur} />;
+}
 
 /* ----- Controles anuais: ligam o campo de mês ao dia via form context ----- */
 function YearlyDueControl({

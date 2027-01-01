@@ -4,7 +4,6 @@ import {
     WizardReviewCard,
     WizardReviewHint,
     WizardReviewRow,
-    wizardOptionsField,
     type CustomStepProps,
     type WizardStep,
 } from "@/components/wizard";
@@ -13,9 +12,8 @@ import { resolveCategorySelection } from "@/domain/categories/core/resolve-categ
 import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
-import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
-import { classificationMobileSteps, classificationRow, newCategoryDesktopSteps } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
-import { APPEARANCE_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
+import { classificationMobileSteps } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
+import { categorySelectField } from "@/domain/categories/ui/blocks/category-selection";
 import { ScopeControl } from "@/features/change-installment-category/components/scope-control";
 import {
     ChangeInstallmentCategoryMainStepSchema,
@@ -49,7 +47,7 @@ function NewBadge() {
     );
 }
 
-/** Desktop: classificação e escopo numa tela; a cor e o ícone do que se cria, quando pedidos, acrescentam passos. */
+/** Desktop: categoria e escopo numa tela; criar uma categoria é um painel por cima dela. */
 export function buildCategoryDesktopSteps(installment: InstallmentSummary, options: CategoryOptions): Step[] {
     const openCount = getOpenInstallmentsCount(installment);
     const defaultScope: InstallmentCategoryScope = openCount > 0 ? "OPEN_ONLY" : "ALL";
@@ -61,8 +59,7 @@ export function buildCategoryDesktopSteps(installment: InstallmentSummary, optio
             description: `Escolha a nova categoria para "${installment.name}" e defina o escopo.`,
             schema: ChangeInstallmentCategoryMainStepSchema,
             fields: [
-                classificationRow<ChangeInstallmentCategoryValues>(options, ROW_CLASS),
-                wizardOptionsField([APPEARANCE_OPTION]),
+                categorySelectField({ options, searchTokens: translateIconSearchAction }),
                 {
                     name: "scope",
                     label: "Escopo da alteração",
@@ -78,7 +75,6 @@ export function buildCategoryDesktopSteps(installment: InstallmentSummary, optio
                 },
             ],
         },
-        ...newCategoryDesktopSteps<ChangeInstallmentCategoryValues>(options, translateIconSearchAction),
     ];
 }
 

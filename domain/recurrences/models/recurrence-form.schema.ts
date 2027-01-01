@@ -28,6 +28,8 @@ export const RecurrenceFormBaseSchema = z.object({
         .trim()
         .min(1, "O nome da recorrência é obrigatório")
         .max(100, "O nome deve ter no máximo 100 caracteres"),
+    /** A opção ligada na tela (`DEC-042`). Desligada, a recorrência fica sem valor, e cada pagamento o informa. */
+    hasAmount: z.boolean(),
     amount: z
         .number({ message: "Informe um valor válido" })
         .int("O valor deve ser em centavos")
@@ -112,7 +114,9 @@ export const RecurrenceDeadlinesSchema =
     RecurrenceDeadlinesBaseSchema.superRefine(refineDeadlines);
 
 /** O que o repositório precisa para criar: a subcategoria já resolvida, ou `null` enquanto ela não foi escolhida. */
-export type NewRecurrence = Omit<RecurrenceBaseValues, "hasPaymentMethod" | "paymentMethod"> & {
+export type NewRecurrence = Omit<RecurrenceBaseValues, "hasAmount" | "amount" | "hasPaymentMethod" | "paymentMethod"> & {
     contextId: number;
+    /** `null` enquanto a recorrência não tem valor definido. */
+    amount: number | null;
     subcategoryId: number | null;
 };

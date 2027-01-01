@@ -61,6 +61,11 @@ export const PLANNER_CASES = {
   open: { name: "Mensal com a janela aberta", status: "OPEN" },
   /** Janela fechada anteontem, vence em três dias, sem lançamento. */
   closed: { name: "Mensal fechada, à espera da conta", due: 3, status: "PENDING" },
+  /** Sem valor definido: o ciclo aparece sem número e fica fora dos totais. */
+  withoutAmount: {
+    closed: { name: "Mensal sem valor, à espera da conta", due: 3, status: "PENDING" },
+    unrecorded: { name: "Mensal sem valor, a confirmar", due: -1, status: "UNRECORDED" },
+  },
   /** Começa no mês que vem. */
   projected: { name: "Mensal que começa no mês que vem", status: "PROJECTED" },
   /** Um ciclo em cada fatura: paga, vencida e aberta. O atraso é cobrado na linha da fatura. */
@@ -90,6 +95,9 @@ export const ONE_TIME_CASES = {
   /** Antigo, mudou de valor e de data: a conta foi estornada e lançada de novo. */
   edited: { name: "Pontual editado", from: 1, due: 8, status: "PENDING" },
   uncategorized: { name: "Pontual sem categoria", due: 5, status: "PENDING" },
+  /** Sem valor definido: fica fora dos totais, e atrasa como os outros. */
+  withoutAmount: { name: "Pontual sem valor", due: 5, status: "PENDING" },
+  withoutAmountLate: { name: "Pontual sem valor, vencido", due: -2, status: "OVERDUE" },
   /** Criado antes de `DEC-039`: a conta já está lançada. */
   posted: { name: "Pontual antigo, já lançado", due: 6, status: "PENDING" },
   cancelled: { name: "Pontual cancelado", due: 4, status: null },

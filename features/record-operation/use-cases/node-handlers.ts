@@ -63,7 +63,7 @@ const PayCycleInputSchema = z.object({
 const OneTimeInputSchema = z.object({
     nature: DirectEntryNatureSchema,
     name: z.string(),
-    amount: z.number(),
+    amount: z.number().nullable(),
     dueDate: CivilDateSchema,
     accountKind: AccountKindSchema.nullable(),
 });

@@ -33,7 +33,7 @@ export function makeCancelOneTime({ findSpaceAccess, runInTransaction }: CancelO
             {
                 useCase: "CancelOneTime",
                 permission: "canManageBalances",
-                deniedMessage: "Sem permissão para cancelar acordos neste contexto!",
+                deniedMessage: "Sem permissão para cancelar lançamentos marcados neste contexto!",
             },
             findSpaceAccess,
             async () => {
@@ -43,11 +43,11 @@ export function makeCancelOneTime({ findSpaceAccess, runInTransaction }: CancelO
                     await tx.lockBalance(contextId, id);
                     const accounts = await tx.listAgreementAccounts(contextId);
                     const account = accounts.find((candidate) => candidate.id === id);
-                    if (!account || !isOneTime(account)) throw new DomainError("Este acordo não existe mais. Atualize a página e tente de novo.");
+                    if (!account || !isOneTime(account)) throw new DomainError("Este lançamento não existe mais. Atualize a página e tente de novo.");
 
                     const links = await tx.listSettlementLinks(accounts.map((candidate) => candidate.id), contextId);
                     if (resolveSettlementRoute(id, contextId, links).kind === "OTHER_SPACE") {
-                        throw new DomainError("Este acordo é com outra pessoa e não pode ser cancelado por aqui.");
+                        throw new DomainError("Este lançamento é com outra pessoa e não pode ser cancelado por aqui.");
                     }
 
                     for (const entry of planOneTimeCancel(await tx.listLiveEntries(id, contextId, null))) await tx.createReversal(contextId, entry.id);

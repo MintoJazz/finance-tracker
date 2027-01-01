@@ -112,6 +112,19 @@ describe("makeLoadPlannerCycles", () => {
         expect(cycles).toMatchObject([{ title: "Antiga", amount: 7000, remaining: 0, hasEntries: false, category: HOME }]);
     });
 
+    it("recorrência sem valor: o ciclo aparece sem número até ter lançamento", async () => {
+        const noAmount = { expectedAmount: 0, totalAmount: 0, remainingAmount: 0 };
+        const { load } = setup({
+            accounts: [account(1, "Água"), account(2, "Luz"), account(3, "Luz paga")],
+            rows: {
+                1: { ...noAmount, movementsCount: 0, status: "OPEN" },
+                2: { ...noAmount, movementsCount: 0, status: "UNRECORDED" },
+                3: { ...noAmount, movementsCount: 2, status: "PAID", totalAmount: 9000, paidAmount: 9000 },
+            },
+        });
+        expect((await load(CONTEXT, december, today)).map(({ title, amount }) => [title, amount])).toEqual([["Água", null], ["Luz", null], ["Luz paga", 9000]]);
+    });
+
     it("o que foi para a fatura fica como transferido, mesmo com a fatura atrasada", async () => {
         const { load } = setup({
             accounts: [account(1, "Internet")],

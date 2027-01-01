@@ -10,5 +10,5 @@ export const createRecurrencePaymentMethodStep = (accounts: readonly AccountOpti
   title: "Meio de pagamento",
   when: ({ hasPaymentMethod }) => Boolean(hasPaymentMethod),
   schema: PaymentMethodStepSchema,
-  fields: [createPaymentMethodField(accounts, "list")],
+  fields: [createPaymentMethodField(accounts)],
 });

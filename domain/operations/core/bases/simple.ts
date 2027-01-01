@@ -7,7 +7,7 @@ import { addClassificationNode } from "./classification-node";
 export const simpleBase: OperationBase<"SIMPLE", undefined> = {
     key: "SIMPLE",
     slice: z.undefined().optional(),
-    parts: ["entry", "classification", "description", "account"],
+    parts: ["entry", "classification", "description", "account", "amount"],
     plan: ({ draft, pointers, replaced, addNode }) => {
         if (!replaced.has("classification")) {
             pointers.counterpart = addClassificationNode({ draft, addNode });

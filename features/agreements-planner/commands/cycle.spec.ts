@@ -85,7 +85,7 @@ describe("Desfazer pagamento", () => {
     });
 });
 
-describe("Editar acordo", () => {
+describe("Editar lançamento", () => {
     const edit = (patch: Partial<PlannerCycle>, commands = PLANNER_CYCLE_COMMANDS) =>
         resolveActions(commands, contextOf(plannerCycle(7, 1000, { agreement: { type: "ONE_TIME", target: option(7, "Conserto") }, ...patch }))).find(({ id }) => id === "edit-one-time");
 
@@ -107,7 +107,7 @@ describe("Editar acordo", () => {
     });
 });
 
-describe("Cancelar acordo", () => {
+describe("Cancelar lançamento", () => {
     const cancel = (patch: Partial<PlannerCycle>, commands = PLANNER_CYCLE_COMMANDS) => {
         const context = contextOf(plannerCycle(7, 1000, { agreement: { type: "ONE_TIME", target: option(7, "Conserto") }, ...patch }));
         return { context, action: resolveActions(commands, context).find(({ id }) => id === "cancel-one-time") };

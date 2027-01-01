@@ -7,7 +7,7 @@ import { DomainError } from "@/lib/domain-error";
  */
 export function planOneTimeCancel(entries: LiveEntry[]): LiveEntry[] {
     if (entries.some(({ type }) => type === "SETTLEMENT" || type === "TRANSFER")) {
-        throw new DomainError("Este acordo já tem pagamento. Desfaça primeiro o pagamento e depois cancele.");
+        throw new DomainError("Este lançamento já tem pagamento. Desfaça primeiro o pagamento e depois cancele.");
     }
     return entries;
 }

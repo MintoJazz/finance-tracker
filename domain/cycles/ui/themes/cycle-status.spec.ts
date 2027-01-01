@@ -17,17 +17,21 @@ describe("resolveCycleStatusLabel", () => {
 
 describe("resolveCycleAmountTone", () => {
     it("segue a direção, também depois de quitada", () => {
-        assert.equal(resolveCycleAmountTone({ status: "PENDING", direction: "DEBIT" }), "danger");
-        assert.equal(resolveCycleAmountTone({ status: "PAID", direction: "CREDIT" }), "success");
+        assert.equal(resolveCycleAmountTone({ status: "PENDING", direction: "DEBIT", amount: 100 }), "danger");
+        assert.equal(resolveCycleAmountTone({ status: "PAID", direction: "CREDIT", amount: 100 }), "success");
     });
 
     it("fica apagado enquanto é só previsão", () => {
-        assert.equal(resolveCycleAmountTone({ status: "PROJECTED", direction: "DEBIT" }), "muted");
-        assert.equal(resolveCycleAmountTone({ status: "UNRECORDED", direction: "CREDIT" }), "muted");
+        assert.equal(resolveCycleAmountTone({ status: "PROJECTED", direction: "DEBIT", amount: 100 }), "muted");
+        assert.equal(resolveCycleAmountTone({ status: "UNRECORDED", direction: "CREDIT", amount: 100 }), "muted");
+    });
+
+    it("fica apagado sem valor definido", () => {
+        assert.equal(resolveCycleAmountTone({ status: "PENDING", direction: "DEBIT", amount: null }), "muted");
     });
 
     it("fica apagado quando não houve cobrança", () => {
-        assert.equal(resolveCycleAmountTone({ status: "WAIVED", direction: "DEBIT" }), "muted");
+        assert.equal(resolveCycleAmountTone({ status: "WAIVED", direction: "DEBIT", amount: 100 }), "muted");
     });
 });
 

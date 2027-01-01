@@ -44,6 +44,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 
 - Mostra: falta pagar, falta receber, já pago e já recebido.
 - Mostra à parte: a soma esperada dos sem registro, que fica **fora** dos quatro totais; e quantos ciclos do período ainda são projetados, que ficam **dentro** deles.
+- Ciclo de recorrência ou pontual sem valor definido aparece como "Sem valor" e não soma. O total diz quantos ficaram de fora ("+ 2 contas sem valor"), e eles não podem ser simulados (53, 54).
 - Atrasados de antes do período não entram nos totais.
 - Busca e filtros não mudam os totais.
 
@@ -69,15 +70,17 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
   - na fatura, a conta afetada é o cartão, cuja dívida diminui. As compras dela já contaram nas categorias e não somam de novo;
   - a carteira de cada pagamento não é conhecida antes dele, por isso o saldo é o da soma das carteiras.
 
-### Novo acordo pontual
+### Marcar lançamento
 
-- "Novo acordo pontual" abre a **operação** com a opção "Acordo pontual" ligada (`DEC-035`). Não há formulário próprio: as etapas são as do lançamento simples, e a mesma opção aparece em qualquer lançamento.
-- Pergunta: direção (pagamento planejado ou recebimento esperado), descrição, data prevista e valor. A data pode ser passada: o acordo nasce atrasado.
-- A **categoria** é opcional (`DEC-039`): a pílula "Escolher categoria" aparece a partir da descrição, e só com ela ligada a categoria vira etapa. Sem ela, é pedida em "Marcar pagamento" e fica gravada no acordo. Quem já escolheu a categoria antes de ligar "Acordo pontual" não a perde. A mesma pílula existe na criação e na edição da recorrência e na edição do pontual.
+- Nas telas, o acordo pontual é um **lançamento marcado** (`DEC-040`); nas regras e no código, continua sendo o acordo pontual.
+- "Marcar lançamento" abre a **operação** com a opção de mesmo nome ligada (`DEC-035`). Não há formulário próprio: as etapas são as do lançamento simples, e a mesma opção aparece em qualquer lançamento.
+- Pergunta: direção (pagamento planejado ou recebimento esperado), descrição e data prevista. A data pode ser passada: o acordo nasce atrasado.
+- A **categoria** é opcional (`DEC-039`): a pílula "Escolher categoria" aparece a partir da descrição, e só com ela ligada a categoria vira etapa. Sem ela, é pedida em "Marcar pagamento" e fica gravada no acordo. Quem já escolheu a categoria antes de ligar "Marcar lançamento" não a perde. A mesma pílula existe na criação e na edição da recorrência e na edição do pontual.
 - Nada é lançado ao criar: a conta nasce com o pagamento, e até lá a dívida é a do contrato (`DEC-039`).
 - O **meio de pagamento** segue o mesmo padrão, com a pílula "Escolher meio de pagamento" (`DEC-039`). Só sugere: vem marcado em "Marcar pagamento" e não movimenta nada antes disso.
-- Permite: criar, editar e cancelar. Editar muda descrição, data, categoria, meio de pagamento e valor, numa janela só no computador e numa etapa por assunto no celular. Com pagamento em parte, o valor não desce do já pago; quitado, só mudam a descrição e a categoria. Cancelar é o arquivamento do pontual: não há lista de cancelados nem restaurar (`DEC-036`).
-- "Cancelar acordo", no menu da linha, no detalhe e na gaveta, arquiva a conta, com confirmação, e estorna o que houver lançado. Só aparece sem pagamento nenhum: com pagamento, primeiro "Desfazer pagamento". Não dá para reativar.
+- O **valor** também, com a pílula "Definir valor" (`DEC-043`): sem ele, o lançamento aparece como "Sem valor", fora da soma, e o valor é informado em "Marcar pagamento".
+- Permite: criar, editar e cancelar. Editar muda descrição, data, categoria, meio de pagamento e valor, numa janela só no computador e numa etapa por assunto no celular. O valor pode ser tirado enquanto nada foi pago. Com pagamento em parte, ele não desce do já pago; quitado, só mudam a descrição e a categoria. Cancelar é o arquivamento do pontual: não há lista de cancelados nem restaurar (`DEC-036`).
+- "Cancelar lançamento", no menu da linha, no detalhe e na gaveta, arquiva a conta, com confirmação, e estorna o que houver lançado. Só aparece sem pagamento nenhum: com pagamento, primeiro "Desfazer pagamento". Não dá para reativar.
 
 ## Fora desta iteração
 
@@ -172,6 +175,8 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
     - o pagamento que o credor ainda não confirmou continua em "Deve a você", como na `DIR-DOM-030`, também pendente de confirmação;
     - cobrança arquivada fica fora, como no resto do planner;
     - a alternativa era somar também o previsto do período, com um total que mudaria conforme o período aberto.
+53. Recorrência pode não ter valor definido (01/01/2027: "vamos mostrar como sem valor, mas isso nao faz com que, as que tenha valor, deixem de poder ser editadas no processo de pagto"). O ciclo aparece sem número, fora da soma, e o valor é informado ao pagar. Quem tem valor continua com o valor da conta editável no pagamento (`DEC-042`).
+54. O pontual também pode não ter valor (01/01/2027: "Marcar lançamento tambem ficaria com o valor opcional"). Vale a 53; vencido, ele continua Atrasado (`DEC-043`).
 
 ### No protótipo ou nas regras, sem confirmação expressa
 

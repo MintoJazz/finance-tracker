@@ -8,7 +8,7 @@ const options = {
     subcategories: [{ id: 2, name: "Reparos", parentId: 1, parentName: "Casa", icon: null, color: null }],
 };
 const draft = (patch: Partial<PartialOperationDraft> = {}): PartialOperationDraft => ({
-    nature: "PAY", categoryId: 1, subcategoryId: 2, intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} },
+    nature: "PAY", categoryId: 1, subcategoryId: 2, intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} },
     base: { amount: 85000, dueDate: "2027-01-15", description: "Conserto", accountId: 10, accountKind: "WALLET" }, ...patch,
 });
 const card = (current: PartialOperationDraft) => createOneTimeExtension.summary?.(current, options);
@@ -16,7 +16,7 @@ const text = (current: PartialOperationDraft, id: string) => card(current)?.rows
 
 describe("createOneTimeExtension", () => {
     it("a revisão tem um cartão só, com os textos do acordo", () => {
-        expect(card(draft())).toMatchObject({ title: "Acordo pontual", badge: { label: "A pagar" } });
+        expect(card(draft())).toMatchObject({ title: "Lançamento marcado", badge: { label: "A pagar" } });
         expect(card(draft())?.rows.map(({ label, stepId }) => [label, stepId])).toEqual([
             ["Valor", "amount"], ["Data prevista", "details"], ["Descrição", "details"], ["Meio de pagamento sugerido", "account"], ["Categoria", "classification"],
         ]);
@@ -29,8 +29,9 @@ describe("createOneTimeExtension", () => {
         expect(text(draft(), "account")).toEqual({ kind: "text", text: "Nubank" });
     });
 
-    it("sem a categoria nem o meio de pagamento, a revisão diz quando serão pedidos", () => {
-        expect(card(draft({ intents: { CREATE_ONE_TIME: {} } }))?.rows.slice(-2)).toEqual([
+    it("sem o valor, a categoria nem o meio de pagamento, a revisão diz quando serão pedidos", () => {
+        expect(card(draft({ intents: { CREATE_ONE_TIME: {} } }))?.rows.slice(-3)).toEqual([
+            { id: "amount", label: "Valor", value: { kind: "text", text: "Informar ao pagar" } },
             { id: "account", label: "Meio de pagamento", value: { kind: "text", text: "Escolher ao pagar" } },
             { id: "classification", label: "Categoria", value: { kind: "text", text: "Escolher ao pagar" } },
         ]);

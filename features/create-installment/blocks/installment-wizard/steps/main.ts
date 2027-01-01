@@ -1,14 +1,15 @@
-import { wizardOptionsField, type WizardStep } from "@/components/wizard";
+import { createElement } from "react";
+import type { WizardStep } from "@/components/wizard";
 import {
   InstallmentMainStepSchema,
   type InstallmentFormValues,
 } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
-import { classificationRow } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
-import { APPEARANCE_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
-import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
+import { categorySelectField } from "@/domain/categories/ui/blocks/category-selection";
+import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import {
-  createPaymentMethodField,
+  CategoryPlaceholder,
+  createPaymentMethodSelectField,
   dateField,
   nameField,
   valuesRow,
@@ -27,10 +28,9 @@ export function createInstallmentMainStep(
     fields: [
       nameField,
       valuesRow,
-      createPaymentMethodField(options),
+      createPaymentMethodSelectField(options),
       dateField,
-      classificationRow<InstallmentFormValues>(options, ROW_CLASS),
-      wizardOptionsField([APPEARANCE_OPTION]),
+      categorySelectField({ options, searchTokens: translateIconSearchAction, placeholder: createElement(CategoryPlaceholder) }),
     ],
   };
 }

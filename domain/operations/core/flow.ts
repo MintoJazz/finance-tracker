@@ -7,10 +7,10 @@ import { computePointers } from "./pointers";
 
 /**
  * Um passo do fluxo: a posição fixa que ele ocupa entre os outros e, no passo base que só existe para
- * uma parte da base, qual é ela (sem a parte, o passo some). `covers` são os assuntos que ele reúne
+ * partes da base, quais são elas (sem nenhuma delas, o passo some). `covers` são os assuntos que ele reúne
  * numa tela: as intenções e a revisão falam do assunto, sem saber como cada base o agrupa.
  */
-export type StepDecl = { id: string; order: number; part?: BasePart; covers?: readonly string[] };
+export type StepDecl = { id: string; order: number; parts?: readonly BasePart[]; covers?: readonly string[] };
 
 /** O passo onde um assunto é preenchido: o que o reúne ou, sem nenhum, o que tem o nome dele. */
 export const stepOf = (steps: readonly StepDecl[], subject: string): string => steps.find(({ covers }) => covers?.includes(subject))?.id ?? subject;
@@ -117,6 +117,18 @@ export function toggleIntent(draft: FlowDraft, key: string, allRules: readonly A
     };
 }
 
+/**
+ * O que ligar junto para o passo onde se está não sumir: a intenção que traz de volta a última parte dele. Quem liga
+ * uma opção na tela do valor, sem ter digitado, continua nela. Vazio quando o passo fica ou ninguém o traz de volta.
+ */
+export function keepStepWith(draft: FlowDraft, key: string, step: StepDecl | undefined, allRules: readonly AnyIntentRule[]): Record<string, unknown> {
+    const replaced = replacedParts(draft, allRules);
+    if (!step?.parts?.every((part) => replaced.has(part))) return {};
+    const last = step.parts.at(-1);
+    const rule = allRules.find(({ requires, restores }) => requires?.includes(key) && last !== undefined && restores?.includes(last));
+    return rule ? { [rule.key]: rule.initialSlice?.(draft as Partial<DraftShape>) ?? {} } : {};
+}
+
 /** Os passos ativos em ordem e as opções oferecidas em cada passo, para o rascunho atual. */
 export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], flows: readonly IntentFlow[], allRules: readonly AnyIntentRule[]): Flow {
     const rules = rulesOf(draft, allRules);
@@ -125,7 +137,7 @@ export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], 
     const activeFlows = flows.filter((flow) => active.includes(flow.key));
 
     const replaced = replacedParts(draft, rules);
-    const steps = new Map(baseSteps.filter(({ part }) => !part || !replaced.has(part)).map((step) => [step.id, step]));
+    const steps = new Map(baseSteps.filter(({ parts }) => !parts || parts.some((part) => !replaced.has(part))).map((step) => [step.id, step]));
     for (const flow of activeFlows) for (const step of flow.addSteps) steps.set(step.id, step);
 
     const offers: Record<string, string[]> = {};

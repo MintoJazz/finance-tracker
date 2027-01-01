@@ -102,7 +102,7 @@ const replacing = {
 } satisfies IntentRule<string, { target: number }>;
 
 describe("fluxo com partes substituídas", () => {
-    const steps: StepDecl[] = [...BASE, { id: "classification", order: 5000, part: "classification" }];
+    const steps: StepDecl[] = [...BASE, { id: "classification", order: 5000, parts: ["classification"] }];
     const rules = [...INTENT_RULES, replacing];
 
     it("o passo da parte substituída some; os outros ficam", () => {
@@ -158,10 +158,10 @@ describe("categoria e meio de pagamento do pontual", () => {
     const empty = { categoryId: null, subcategoryId: null };
 
     it("o que já foi escolhido não se perde ao virar pontual; o que não foi segue sem", () => {
-        expect(toggleIntent(validDraft(), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} });
-        expect(toggleIntent(validDraft(empty), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} });
+        expect(toggleIntent(validDraft(), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} });
+        expect(toggleIntent(validDraft(empty), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} });
         const noAccount = { ...validDraft(empty), base: { ...validDraft().base, accountId: null, accountKind: null } };
-        expect(toggleIntent(noAccount, "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {} });
+        expect(toggleIntent(noAccount, "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {}, SET_ONE_TIME_AMOUNT: {} });
     });
 
     it("saem junto com o pontual", () => {

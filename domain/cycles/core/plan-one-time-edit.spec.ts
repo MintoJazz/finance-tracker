@@ -23,6 +23,11 @@ describe("readOneTime", () => {
         expect(readOneTime(60, "DEBIT", [], CONTRACT)).toEqual({ accrualId: null, amount: 85000, contractAmount: 85000, dueDate: DUE, paid: 0, isSettled: false });
     });
 
+    it("sem valor definido nem lançamento, não há número; pago, vale o que foi informado", () => {
+        expect(readOneTime(60, "DEBIT", [], { ...CONTRACT, amount: 0 })).toMatchObject({ amount: null, contractAmount: 0 });
+        expect(readOneTime(60, "DEBIT", [live(1, "ACCRUAL", -7000)], { ...CONTRACT, amount: 0 })).toMatchObject({ amount: 7000, contractAmount: 0 });
+    });
+
     it.each([["com pagamento e sem", [live(2, "SETTLEMENT", 1)]], ["com mais de um", [live(1, "ACCRUAL", -1), live(2, "ACCRUAL", -1)]]])("recusa %s lançamento da dívida", (_, entries) => {
         expect(() => readOneTime(60, "DEBIT", entries, CONTRACT)).toThrow(/não pode ser editado/);
     });
@@ -44,6 +49,14 @@ describe("planOneTimeEdit", () => {
 
     it("sem lançamento, só ajusta o contrato", () => {
         expect(planOneTimeEdit({ ...state, accrualId: null, paid: 0 }, { amount: 90000, dueDate: DUE })).toEqual({ reverse: null, amountDelta: 5000 });
+    });
+
+    it("o valor entra e sai enquanto nada foi lançado; depois, não sai", () => {
+        const open = { ...state, accrualId: null, paid: 0 };
+        expect(planOneTimeEdit({ ...open, amount: null, contractAmount: 0 }, { amount: 9000, dueDate: DUE })).toEqual({ reverse: null, amountDelta: 9000 });
+        expect(planOneTimeEdit(open, { amount: null, dueDate: DUE })).toEqual({ reverse: null, amountDelta: -85000 });
+        expect(planOneTimeEdit({ ...open, amount: null, contractAmount: 0 }, { amount: null, dueDate: DUE })).toBeNull();
+        expect(() => planOneTimeEdit({ ...state, paid: 0 }, { amount: null, dueDate: DUE })).toThrow(/mas não tirar/);
     });
 
     it("a conta paga com outro valor: o contrato vai para o valor novo", () => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 
 /** Precisa de atenção, a vencer e concluídos. */
@@ -22,3 +23,7 @@ export const PLANNER_GROUP_BY_STATUS: Record<CycleStatus, PlannerGroup> = {
     WAIVED: "DONE",
     TRANSFERRED: "DONE",
 };
+
+/** Concluído não se simula, e o ciclo sem valor definido não tem quanto somar (`DEC-042`). */
+export const canSimulateCycle = ({ status, amount }: Pick<CycleListItem, "status" | "amount">): boolean =>
+    PLANNER_GROUP_BY_STATUS[status] !== "DONE" && amount !== null;

@@ -1,7 +1,7 @@
 import type { WizardStep } from "@/components/wizard";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
-import { optionalClassificationMobileSteps, optionalNewCategoryDesktopSteps } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
+import { optionalClassificationMobileSteps } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
 import type { CreateRecurrenceFormValues } from "@/features/create-recurrence/schemas/create-recurrence.schema";
 import { recurrenceBasicsStep } from "./basics.step";
 import { recurrenceDeadlinesStep } from "./deadlines.step";
@@ -24,10 +24,7 @@ export function buildRecurrenceMobileSteps(options: OperationOptions, searchToke
     ];
 }
 
-/** Desktop: 1 passo; escolher a cor e o ícone do que se cria adiciona até 2. */
+/** Desktop: 1 passo; criar uma categoria é um painel por cima dele. */
 export function buildRecurrenceDesktopSteps(options: OperationOptions, searchTokens: SearchTokens): Step[] {
-    return [
-        createRecurrenceMainStep(options),
-        ...optionalNewCategoryDesktopSteps<CreateRecurrenceFormValues>(options, searchTokens),
-    ];
+    return [createRecurrenceMainStep(options, searchTokens)];
 }

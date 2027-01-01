@@ -18,7 +18,7 @@ interface Props {
 /**
  * Linha × painel (DIR-UX-012)
  * - Meta: categoria (subcategoria)
- * - Valor: valor vigente; cor pela direção (receita × despesa), riscado se inativa ou arquivada
+ * - Valor: valor vigente, ou "Sem valor"; cor pela direção (receita × despesa), riscado se inativa ou arquivada
  * - Legenda: arquivada ou situação (em atraso, inativa); sem nenhuma, o vencimento ("Vence dia 15")
  * - Imagem/cor: ícone e cor da categoria, apagados quando inativa
  * - Só no painel: frequência, próximo vencimento
