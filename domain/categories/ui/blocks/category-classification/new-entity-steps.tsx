@@ -16,6 +16,9 @@ import { CategoryIconPicker } from "@/domain/categories/ui/blocks/icon-picker";
 type Step = WizardStep<CategoryClassificationValues>;
 type Entity = "category" | "subcategory";
 
+/** A tela do nome não busca ícones. */
+const NO_SEARCH: SearchTokens = async () => ({ success: true, data: [] });
+
 const SLICE = { category: "newCategory", subcategory: "newSubcategory" } as const;
 
 const LABELS = {
@@ -173,4 +176,10 @@ export function createNewEntitySteps(
       ],
     },
   ] as Step[];
+}
+
+/** Só o nome da subcategoria nova, para quem não escolhe a cor nem o ícone dela. */
+export function createNewSubcategoryNameStep(options: CategoryOptions): Step {
+  const [name] = createNewEntitySteps("subcategory", options, NO_SEARCH);
+  return { ...name, id: `${SLICE.subcategory}.name` };
 }

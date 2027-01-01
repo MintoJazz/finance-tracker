@@ -50,6 +50,8 @@ export const PLANNER_CASES = {
     { name: "Mensal sem registro, a confirmar", due: -1, unrecorded: true, status: "UNRECORDED" },
     { name: "Mensal a receber sem registro", nature: "RECEIVE", due: -2, unrecorded: true, status: "UNRECORDED" },
   ] satisfies CycleCase[],
+  /** Sem categoria nem registro: a categoria é pedida ao pagar. */
+  uncategorized: { name: "Mensal sem categoria, a confirmar", due: -1, status: "UNRECORDED" },
   /** Venceu ontem, mas foi cadastrada hoje: não é pendência. */
   registeredToday: { name: "Mensal cadastrada depois do vencimento", due: -1, status: null },
   /** Desativada: o ciclo com registro continua; o sem registro some. */
@@ -85,8 +87,11 @@ export const ONE_TIME_CASES = {
   onCard: { name: "Pontual com cartão sugerido", due: 5, status: "PENDING" },
   archivedWallet: { name: "Pontual com carteira arquivada", due: 5, status: "PENDING" },
   archivedCategory: { name: "Pontual em categoria arquivada", due: 5, status: "PENDING" },
-  /** Mudou de valor e de data: o lançamento antigo foi estornado. */
+  /** Antigo, mudou de valor e de data: a conta foi estornada e lançada de novo. */
   edited: { name: "Pontual editado", from: 1, due: 8, status: "PENDING" },
+  uncategorized: { name: "Pontual sem categoria", due: 5, status: "PENDING" },
+  /** Criado antes de `DEC-039`: a conta já está lançada. */
+  posted: { name: "Pontual antigo, já lançado", due: 6, status: "PENDING" },
   cancelled: { name: "Pontual cancelado", due: 4, status: null },
   paidOnCard: { name: "Pontual pago no cartão", due: -1, status: "TRANSFERRED" },
   yearEnd: { name: "Pontual no último dia do ano", status: "PENDING" },

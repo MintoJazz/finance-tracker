@@ -100,7 +100,7 @@ export function reconcileIntents(draft: FlowDraft, flows: readonly IntentFlow[],
 
 /**
  * As fatias que mudam ao tocar na opção: desliga a que está ativa ou liga a outra, com a fatia inicial, e
- * desliga as que não convivem com ela. O que já foi preenchido na base não muda.
+ * desliga as que não convivem com ela, e liga junto as que a completam e já têm o que precisam (`startsWith`). O que já foi preenchido na base não muda.
  */
 export function toggleIntent(draft: FlowDraft, key: string, allRules: readonly AnyIntentRule[]): Record<string, unknown> {
     const active = activeKeys(draft);
@@ -108,7 +108,13 @@ export function toggleIntent(draft: FlowDraft, key: string, allRules: readonly A
 
     const rule = allRules.find((candidate) => candidate.key === key);
     const conflicting = rule ? active.filter((other) => conflictsWith(rule, [other], allRules)) : [];
-    return { ...Object.fromEntries(conflicting.map((other) => [other, null])), [key]: rule?.initialSlice?.(draft as Partial<DraftShape>) ?? {} };
+    const sliceOf = (of?: AnyIntentRule) => of?.initialSlice?.(draft as Partial<DraftShape>) ?? {};
+    const together = allRules.filter((other) => other.requires?.includes(key) && other.startsWith?.(draft as Partial<DraftShape>));
+    return {
+        ...Object.fromEntries(conflicting.map((other) => [other, null])),
+        ...Object.fromEntries(together.map((other) => [other.key, sliceOf(other)])),
+        [key]: sliceOf(rule),
+    };
 }
 
 /** Os passos ativos em ordem e as opções oferecidas em cada passo, para o rascunho atual. */

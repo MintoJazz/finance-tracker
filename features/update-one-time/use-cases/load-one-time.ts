@@ -1,4 +1,5 @@
 import { resolveSettlementRoute, type SettlementRoute } from "@/domain/agreements/core/settlement-route";
+import type { AgreementContract } from "@/domain/agreements/models/agreement.schema";
 import type { AgreementAccount, SettlementLink } from "@/domain/agreements/models/agreement-account.schema";
 import { readOneTime, type OneTimeState } from "@/domain/cycles/core/plan-one-time-edit";
 import type { DirectEntryNature } from "@/domain/movements/models/direct-entry.schema";
@@ -9,6 +10,7 @@ import { DomainError } from "@/lib/domain-error";
 export type LoadOneTimeTx = {
     listAgreementAccounts: (contextId: number) => Promise<AgreementAccount[]>;
     listSettlementLinks: (balanceIds: number[], contextId: number) => Promise<SettlementLink[]>;
+    findContract: (balanceId: number, contextId: number) => Promise<Pick<AgreementContract, "amountEntries"> | null>;
     listLiveEntries: (balanceId: number, contextId: number, period: null) => Promise<LiveEntry[]>;
 };
 
@@ -40,11 +42,14 @@ export async function loadOneTime(tx: LoadOneTimeTx, contextId: number, id: numb
     const route = resolveSettlementRoute(id, contextId, links);
     if (route.kind === "OTHER_SPACE") throw new DomainError("Este acordo é com outra pessoa e não pode ser editado por aqui.");
 
+    const contract = await tx.findContract(id, contextId);
+    const terms = { amount: (contract?.amountEntries ?? []).reduce((sum, { amount }) => sum + amount, 0), dueDate: account.contract.startsAt };
+
     return {
         name: account.name,
         nature,
         categoryId: account.category?.id ?? null,
         account: accountOf(route),
-        state: readOneTime(id, nature === "PAY" ? "DEBIT" : "CREDIT", await tx.listLiveEntries(id, contextId, null)),
+        state: readOneTime(id, nature === "PAY" ? "DEBIT" : "CREDIT", await tx.listLiveEntries(id, contextId, null), terms),
     };
 }

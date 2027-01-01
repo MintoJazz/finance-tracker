@@ -9,6 +9,8 @@ export interface PreFilterSqlContext {
     isOnce: boolean;
 }
 
+export type PostFilterSqlContext = Pick<PreFilterSqlContext, "today" | "isOnce">;
+
 export interface CycleStatusSqlRule {
     readonly status: CycleStatus;
     readonly priority: number;
@@ -23,7 +25,7 @@ export interface CycleStatusSqlRule {
      * 2. Pós-filtro SQL (aplicado sobre `normalized_cycles c` DEPOIS do SUM).
      * Define a condição algébrica exata para inferência no CASE WHEN.
      */
-    postFilterSql(today: Date): Prisma.Sql;
+    postFilterSql(ctx: PostFilterSqlContext): Prisma.Sql;
 }
 
 /**
@@ -54,6 +56,9 @@ function existsActiveMovementSql(
     )`;
 }
 
+/** Há o que dever: algum lançamento ou o contrato de vencimento único, que é dívida certa mesmo sem nenhum (`DEC-039`). */
+const isOwedSql = (ctx: PreFilterSqlContext): Prisma.Sql => (ctx.isOnce ? Prisma.sql`TRUE` : existsActiveMovementSql(ctx));
+
 /**
  * Pernas que REDUZEM o saldo (`m.amount * polaridade < 0`) de liquidação: são as únicas que contam como
  * "pago". Mesmo critério de `paid_amount` em `aggregateCycles`; perna de liquidação que aumenta o saldo
@@ -75,9 +80,9 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
         status: "PROJECTED",
         priority: 1,
         preFilterSql: (ctx) =>
-            Prisma.sql`NOT ${existsActiveMovementSql(ctx)}`,
-        postFilterSql: (today) =>
-            Prisma.sql`(c.movements_count = 0 AND c.win_from > ${today}::date)`,
+            Prisma.sql`(${!ctx.isOnce} AND NOT ${existsActiveMovementSql(ctx)})`,
+        postFilterSql: ({ today, isOnce }) =>
+            Prisma.sql`(${!isOnce} AND c.movements_count = 0 AND c.win_from > ${today}::date)`,
     },
 
     PAID: {
@@ -110,8 +115,8 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
         status: "OVERDUE",
         priority: 4,
         preFilterSql: (ctx) =>
-            Prisma.sql`(w.due_date < ${ctx.today}::date AND ${existsActiveMovementSql(ctx)})`,
-        postFilterSql: (today) =>
+            Prisma.sql`(w.due_date < ${ctx.today}::date AND ${isOwedSql(ctx)})`,
+        postFilterSql: ({ today }) =>
             Prisma.sql`(c.remaining_amount > 0 AND c.due_date < ${today}::date)`,
     },
 
@@ -123,7 +128,7 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
                 ctx,
                 reducingSettlementSql(ctx)
             )})`,
-        postFilterSql: (today) =>
+        postFilterSql: ({ today }) =>
             Prisma.sql`(c.paid_amount > 0 AND c.paid_amount < c.total_amount AND c.due_date >= ${today}::date)`,
     },
 
@@ -131,9 +136,9 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
         status: "PENDING",
         priority: 6,
         preFilterSql: (ctx) =>
-            Prisma.sql`(w.due_date >= ${ctx.today}::date AND ${existsActiveMovementSql(ctx)})`,
-        postFilterSql: (today) =>
-            Prisma.sql`(c.paid_amount = 0 AND c.remaining_amount > 0 AND c.due_date >= ${today}::date AND (${today}::date > c.win_to OR c.recognized_amount > 0))`,
+            Prisma.sql`(w.due_date >= ${ctx.today}::date AND ${isOwedSql(ctx)})`,
+        postFilterSql: ({ today, isOnce }) =>
+            Prisma.sql`(c.paid_amount = 0 AND c.remaining_amount > 0 AND c.due_date >= ${today}::date AND (${isOnce} OR ${today}::date > c.win_to OR c.recognized_amount > 0))`,
     },
 
     OPEN: {
@@ -158,14 +163,14 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
             Prisma.sql`(c.total_amount > 0 AND c.paid_amount >= c.total_amount)`,
     },
 
-    // Ciclo vencido sem nenhum lançamento: o passado não é projetado (DIR-DOM-037).
+    // Ciclo vencido sem nenhum lançamento: o passado não é projetado (DIR-DOM-037). O pontual não é projeção (DEC-039).
     UNRECORDED: {
         status: "UNRECORDED",
         priority: 2,
         preFilterSql: (ctx) =>
-            Prisma.sql`(w.due_date < ${ctx.today}::date AND NOT ${existsActiveMovementSql(ctx)})`,
-        postFilterSql: (today) =>
-            Prisma.sql`(c.movements_count = 0 AND c.due_date < ${today}::date)`,
+            Prisma.sql`(${!ctx.isOnce} AND w.due_date < ${ctx.today}::date AND NOT ${existsActiveMovementSql(ctx)})`,
+        postFilterSql: ({ today, isOnce }) =>
+            Prisma.sql`(${!isOnce} AND c.movements_count = 0 AND c.due_date < ${today}::date)`,
     },
 
     // Ainda não calculada (DIR-DB-046): nunca casa e fica fora de `EVALUATION_ORDER`.
@@ -211,10 +216,10 @@ export class CycleStatusSqlBuilder {
     /**
      * Gera a expressão CASE WHEN da CTE `evaluated_cycles` (pós-SUM).
      */
-    static buildStatusCaseWhen(today: Date): Prisma.Sql {
+    static buildStatusCaseWhen(ctx: PostFilterSqlContext): Prisma.Sql {
         const whenBranches = this.EVALUATION_ORDER.map((status) => {
             const rule = CYCLE_STATUS_SQL_REGISTRY[status];
-            return Prisma.sql`WHEN ${rule.postFilterSql(today)} THEN ${status}`;
+            return Prisma.sql`WHEN ${rule.postFilterSql(ctx)} THEN ${status}`;
         });
 
         return Prisma.sql`

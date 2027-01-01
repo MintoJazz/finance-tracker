@@ -153,3 +153,17 @@ describe("opção que desliga a outra", () => {
         expect(toggleIntent(cardDraft(), "CHOOSE_CARD_INVOICE", rules)).toEqual({ CHOOSE_CARD_INVOICE: { from: "", to: "", dueDate: "", label: "" } });
     });
 });
+
+describe("categoria do pontual", () => {
+    const empty = { categoryId: null, subcategoryId: null };
+
+    it("quem já escolheu a categoria não a perde ao virar pontual; quem não escolheu segue sem", () => {
+        expect(toggleIntent(validDraft(), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} });
+        expect(toggleIntent(validDraft(empty), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {} });
+    });
+
+    it("sai junto com o pontual", () => {
+        const draft = validDraft({ intents: { CREATE_ONE_TIME: null, CLASSIFY_ONE_TIME: {} } });
+        expect(reconcileIntents(draft, [], INTENT_RULES).intents).toEqual({ CREATE_ONE_TIME: null, CLASSIFY_ONE_TIME: null });
+    });
+});

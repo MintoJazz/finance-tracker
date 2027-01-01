@@ -60,6 +60,12 @@ export const plannerEdgeCasesModule: SeedModule = {
         nature,
       });
 
+    const { uncategorized } = CASES;
+    await recurrence(uncategorized.name, day(uncategorized.due), {
+      categoryId: null,
+      registeredAt: upToToday(startOfMonth(day(uncategorized.due))),
+    });
+
     const recurrences: readonly CycleCase[] = CASES.recurrences;
     for (const { name, nature, due, unrecorded, paid, paidOn = 0 } of recurrences) {
       const dueDate = day(due);

@@ -1,12 +1,12 @@
 import type { WizardStep } from "@/components/wizard";
 import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
-import { createClassificationRow } from "@/domain/categories/ui/blocks/category-classification/classification-fields";
 import {
     createCategoryStep,
     createNewCategoryStep,
     createNewSubcategoryStep,
     createSubcategoryStep,
 } from "@/domain/categories/ui/blocks/category-classification/classification-steps";
+import { createOptionalClassificationFields, onlyWithCategory } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
 import { createNewEntitySteps } from "@/domain/categories/ui/blocks/category-classification/new-entity-steps";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import {
@@ -37,29 +37,28 @@ export const SUBMIT_TEXT = "Salvar alterações";
 
 /** Computador: tudo numa janela; criar uma categoria ou subcategoria abre a tela dela em seguida. */
 export function buildOneTimeDesktopSteps({ title, options, paid, isSettled }: OneTimeStepsInput, searchTokens: SearchTokens): Step[] {
-    const classification = createClassificationRow(options);
+    const classification = createOptionalClassificationFields(options);
     const main = isSettled
-        ? { description: SETTLED_HINT, schema: IdentityStepSchema, fields: [descriptionField, classification] }
+        ? { description: SETTLED_HINT, schema: IdentityStepSchema, fields: [descriptionField, ...classification] }
         : {
               description: "Mude o que precisar e salve.",
               schema: fullStepSchema(paid),
-              fields: [{ row: [descriptionField, dateField] }, classification, accountField(options.accounts, "grid"), amountField(paid)],
+              fields: [{ row: [descriptionField, dateField] }, ...classification, accountField(options.accounts, "grid"), amountField(paid)],
           };
     return [
         asStep({ id: "main", title, ...main }),
-        asStep(createNewCategoryStep(searchTokens)),
-        asStep(createNewSubcategoryStep(options, searchTokens)),
+        ...onlyWithCategory([createNewCategoryStep(searchTokens), createNewSubcategoryStep(options, searchTokens)]).map(asStep),
     ];
 }
 
-/** Celular: um assunto por tela, na ordem da criação. */
+/** Celular: um assunto por tela, na ordem da criação; a categoria, só com a opção ligada. */
 export function buildOneTimeMobileSteps({ title, options, paid, isSettled }: OneTimeStepsInput, searchTokens: SearchTokens): Step[] {
-    const classification = [
+    const classification = onlyWithCategory([
         createCategoryStep(options),
         ...createNewEntitySteps("category", options, searchTokens),
         createSubcategoryStep(options),
         ...createNewEntitySteps("subcategory", options, searchTokens),
-    ].map(asStep);
+    ]).map(asStep);
     const description = asStep({ id: "description", title, schema: DescriptionStepSchema, fields: [isSettled ? { ...descriptionField, description: SETTLED_HINT } : descriptionField] });
     if (isSettled) return [description, ...classification];
 

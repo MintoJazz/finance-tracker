@@ -2,6 +2,7 @@
 
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { RecurrenceDrawerWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/drawer";
+import { CategoryOption } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
 import type { EditOneTimeModalProps } from "../types";
 
 export default function EditOneTimeModalViewMobile({ isOpen, title, onClose, onOpenChangeComplete, ...wizard }: EditOneTimeModalProps) {
@@ -18,7 +19,7 @@ export default function EditOneTimeModalViewMobile({ isOpen, title, onClose, onO
                 <DrawerTitle className="sr-only">{title}</DrawerTitle>
                 <DrawerDescription className="sr-only">Mude os dados do acordo pontual.</DrawerDescription>
                 <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
-                    <RecurrenceDrawerWizard {...wizard} onClose={onClose} />
+                    <RecurrenceDrawerWizard {...wizard} onClose={onClose} footerExtra={<CategoryOption steps={["description", "category"]} />} />
                 </div>
             </DrawerContent>
         </Drawer>

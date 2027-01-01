@@ -1,4 +1,4 @@
-/** Acordo pontual (`DEC-035`): conta com contrato de vencimento único, já lançada na categoria. */
+/** Acordo pontual (`DEC-035`): conta com contrato de vencimento único, lançada só ao pagar (`DEC-039`). */
 import { BalanceType, CycleFrequency } from "../../generated/prisma/enums";
 import type { SeedPrisma } from "../types";
 import { at } from "../utils/timeline";
@@ -12,13 +12,16 @@ export interface OneTimeInput {
   amount: number;
   /** Dia civil "YYYY-MM-DD". */
   dueDate: string;
-  categoryId: number;
+  /** `null`: escolhida ao pagar. */
+  categoryId: number | null;
+  /** Lança a conta: para quem será pago em seguida ou imita o que foi criado antes de `DEC-039`. */
+  isPosted?: boolean;
   /** Carteira ou cartão sugerido; não movimenta nada. */
   paymentMethodId?: number;
 }
 
 export async function createOneTime(prisma: SeedPrisma, scope: ContextScope, input: OneTimeInput) {
-  const { name, nature = "PAY", amount, dueDate, categoryId } = input;
+  const { name, nature = "PAY", amount, dueDate, categoryId, isPosted } = input;
   const account = await createAgreement(prisma, scope, {
     name,
     balanceType: nature === "PAY" ? BalanceType.PAYABLE : BalanceType.RECEIVABLE,
@@ -31,6 +34,9 @@ export async function createOneTime(prisma: SeedPrisma, scope: ContextScope, inp
     ],
     paymentMethods: input.paymentMethodId ? [{ balanceId: input.paymentMethodId }] : [],
   });
+  if (!isPosted) return { ...account, accrualId: null };
+  if (categoryId === null) throw new Error(`${name}: a conta lançada precisa de categoria.`);
+
   const accrual = await createAccrual(prisma, {
     commitmentBalanceId: account.id,
     categoryBalanceId: categoryId,

@@ -103,18 +103,18 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-009] Compromissos são classificados pela categoria acima deles; repasses, pela contraparte
 
 - **Conceitos:** compromisso, categoria, repasse, cobrança
-- **Invariante:** Conta a pagar, conta a receber e parcelamento herdam sua classificação orçamentária da primeira categoria acima deles. Um **repasse** é uma conta a pagar ou a receber cuja única função é repassar seus valores para uma contraparte de sentido oposto (a receber ↔ a pagar): ele fica ligado à contraparte, não a uma categoria — da dupla, um tem a categoria e o outro tem a contraparte. O repasse alcança a categoria pela contraparte, e repasses podem se encadear. **Exceção:** um compromisso aguardando aceite (conta a pagar de cobrança ainda não aceita pelo devedor) fica sem categoria até o aceite — e, por consequência, o repasse ligado a ele também.
+- **Invariante:** Conta a pagar, conta a receber e parcelamento herdam sua classificação orçamentária da primeira categoria acima deles. Um **repasse** é uma conta a pagar ou a receber cuja única função é repassar seus valores para uma contraparte de sentido oposto (a receber ↔ a pagar): ele fica ligado à contraparte, não a uma categoria — da dupla, um tem a categoria e o outro tem a contraparte. O repasse alcança a categoria pela contraparte, e repasses podem se encadear. **Exceção:** um compromisso aguardando aceite (conta a pagar de cobrança ainda não aceita pelo devedor) fica sem categoria até o aceite — e, por consequência, o repasse ligado a ele também. **Categoria opcional (`DEC-039`):** a recorrência e o acordo pontual podem não ter categoria enquanto nada foi lançado neles; o lançamento sempre tem. A categoria que faltar é pedida ao registrar o primeiro pagamento, e daí em diante pode ser trocada, mas não tirada. O parcelamento continua exigindo.
 - **Gatilho (WHEN):** Ao criar um compromisso ou repasse, aceitar uma cobrança ou exibir a categoria de um compromisso.
-- **Ação obrigatória (THEN):** Ligar o compromisso a uma subcategoria, ou, se for repasse, à sua contraparte; garantir que todo compromisso alcance uma categoria, salvo na exceção do aceite pendente.
-- **Antipadrão (NEVER):** Ligar um repasse diretamente a uma categoria; deixar sem categoria um compromisso que não é repasse nem aguarda aceite; manter cobrança aceita sem categoria.
+- **Ação obrigatória (THEN):** Ligar o compromisso a uma subcategoria, ou, se for repasse, à sua contraparte; garantir que todo compromisso com lançamento alcance uma categoria, salvo na exceção do aceite pendente.
+- **Antipadrão (NEVER):** Ligar um repasse diretamente a uma categoria; lançar em um compromisso sem categoria que não é repasse nem aguarda aceite; criar uma categoria "Sem categoria" para preencher a falta; manter cobrança aceita sem categoria.
 - **Implementada por:** `DIR-DB-010`
 - **Status:** confirmada
-- **Origem:** `DIR-DB-010`, Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`); definição de repasse pelo usuário (2026-12-02)
+- **Origem:** `DIR-DB-010`, Spec 2 (removida; ver git `769b4fd:specs/arvore_cobrancas.md`); definição de repasse pelo usuário (2026-12-02); categoria opcional decidida em 01/01/2027 (`DEC-039`)
 
 ### [DIR-DOM-010] Arquivar preserva o histórico e congela a conta
 
 - **Conceitos:** conta, arquivamento
-- **Invariante:** Arquivar uma conta preserva todo o seu histórico; uma conta arquivada continua consultável, mas não recebe lançamentos novos. Arquivar é reversível (restaurar), exceto o parcelamento, cujo arquivamento é um encerramento antecipado e irreversível (`DIR-DOM-041`), e o acordo pontual, em que arquivar é cancelar: estorna o que ele lançou e não se restaura (`DEC-036`).
+- **Invariante:** Arquivar uma conta preserva todo o seu histórico; uma conta arquivada continua consultável, mas não recebe lançamentos novos. Arquivar é reversível (restaurar), exceto o parcelamento, cujo arquivamento é um encerramento antecipado e irreversível (`DIR-DOM-041`), e o acordo pontual, em que arquivar é cancelar: estorna o que ele tiver lançado e não se restaura (`DEC-036`).
 - **Gatilho (WHEN):** Ao arquivar, consultar ou lançar em uma conta.
 - **Ação obrigatória (THEN):** Recusar lançamentos novos em conta arquivada e mantê-la acessível para consulta e restauração.
 - **Antipadrão (NEVER):** Excluir definitivamente conta com histórico; tratar conta arquivada como inexistente.
@@ -204,10 +204,10 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-018] Valor esperado do ciclo e reajustes
 
 - **Conceitos:** contrato, ciclo, reajuste
-- **Invariante:** O valor esperado de um ciclo é a soma dos valores e reajustes do contrato que já vigoravam na data do ciclo. Um reajuste vale a partir da sua data; ciclos anteriores mantêm o valor antigo. O esperado é **projeção**: só ocupa o lugar dos valores de um ciclo sem lançamentos enquanto o vencimento dele não passou (ciclo futuro, em curso ou fechado aguardando pagamento). Não existe projeção no passado: ciclo vencido mostra só o que foi registrado (`DIR-DOM-036`), e a lista de ciclos no perfil de um compromisso não mostra ciclo vencido em que nada foi registrado. **Exceção:** no planner, esse ciclo pode ser um esquecimento e aparece como pendência a confirmar, com o valor esperado apenas como referência (`DIR-DOM-042`).
+- **Invariante:** O valor esperado de um ciclo é a soma dos valores e reajustes do contrato que já vigoravam na data do ciclo. Um reajuste vale a partir da sua data; ciclos anteriores mantêm o valor antigo. O esperado é **projeção**: só ocupa o lugar dos valores de um ciclo sem lançamentos enquanto o vencimento dele não passou (ciclo futuro, em curso ou fechado aguardando pagamento). Não existe projeção no passado: ciclo vencido mostra só o que foi registrado (`DIR-DOM-036`), e a lista de ciclos no perfil de um compromisso não mostra ciclo vencido em que nada foi registrado. **Exceção:** no planner, esse ciclo pode ser um esquecimento e aparece como pendência a confirmar, com o valor esperado apenas como referência (`DIR-DOM-042`). **Pontual (`DEC-039`):** o contrato de vencimento único é dívida ou direito certo, e não projeção: sem lançamento, o valor dele continua valendo depois do vencimento.
 - **Gatilho (WHEN):** Ao reajustar um contrato ou exibir o valor esperado de um ciclo.
 - **Ação obrigatória (THEN):** Calcular o esperado acumulando os reajustes vigentes até a data do ciclo.
-- **Antipadrão (NEVER):** Usar só o último valor, ou aplicar reajuste retroativamente; somar a dívidas ou totais o esperado de um ciclo vencido (o que transformaria em dívida atrasada um mês em que nada foi registrado, ex.: contrato cadastrado com início retroativo).
+- **Antipadrão (NEVER):** Usar só o último valor, ou aplicar reajuste retroativamente; somar a dívidas ou totais o esperado de um ciclo vencido (o que transformaria em dívida atrasada um mês em que nada foi registrado, ex.: contrato cadastrado com início retroativo), salvo no pontual.
 - **Implementada por:** `DIR-DB-019`
 - **Status:** confirmada
 - **Origem:** `DIR-DB-019` (Bloco 4, Pergunta 10); exceção do planner decidida em 27/12/2026 (`DEC-033`)
@@ -439,16 +439,18 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
   3. **Dispensado:** ciclo de conta a pagar ou a receber em que tudo o que está registrado são ajustes de valor zero: a pessoa confirmou que não houve cobrança (`DIR-DOM-042`). Não é dívida e aparece no perfil do compromisso.
   4. **Pago:** pago ≥ total (com total > 0), ou a dívida transferida foi toda quitada no destino.
   5. **Transferido:** algo foi transferido, restante zero, pago < total e a dívida segue em aberto no destino.
-  6. **Atrasado:** há restante e o vencimento passou (só acontece com algo registrado no ciclo), ou a dívida transferida venceu em aberto no destino.
+  6. **Atrasado:** há restante e o vencimento passou (só acontece com algo registrado no ciclo, ou no pontual), ou a dívida transferida venceu em aberto no destino.
   7. **Parcial:** algo pago, menos que o total, vencimento ainda não passou.
   8. **Pendente:** nada pago, há restante, vencimento não passou, e a janela já fechou ou já há valor reconhecido.
   9. **Aberto:** demais casos (janela em curso, vencimento futuro).
   Variação usada em filtros/assistentes: **Quitado** (= Pago).
 
+  **Pontual sem lançamento (`DEC-039`):** nunca é Projetado nem Não registrado. É Pendente até o vencimento e Atrasado depois dele, pelo valor do contrato.
+
   **Transferir uma dívida não a paga.** A situação de um ciclo transferido acompanha o ciclo da conta de destino em que a dívida caiu: Pago quando esse ciclo é quitado por inteiro, Atrasado quando ele vence em aberto, Transferido nos demais casos. Com mais de um destino, um destino atrasado basta para Atrasado, e Pago exige todos quitados. Só a situação acompanha o destino: os valores do ciclo não mudam, e o transferido continua não contando como pago (`DIR-DOM-036`). A parcela no cartão é um caso desta regra (`DIR-DOM-022`).
 - **Gatilho (WHEN):** Ao exibir ou filtrar ciclos por situação.
 - **Ação obrigatória (THEN):** Usar exatamente essas situações e essa precedência.
-- **Antipadrão (NEVER):** Mostrar como Pago um ciclo cuja dívida transferida ainda não foi quitada no destino; mostrar como Atrasado um ciclo vencido em que nada foi registrado; mostrar como Dispensado um ciclo que só zerou porque uma despesa foi compensada por um ajuste; criar situação nova na tela sem regra aqui.
+- **Antipadrão (NEVER):** Mostrar como Pago um ciclo cuja dívida transferida ainda não foi quitada no destino; mostrar como Atrasado um ciclo vencido de recorrência em que nada foi registrado; mostrar como Dispensado um ciclo que só zerou porque uma despesa foi compensada por um ajuste; criar situação nova na tela sem regra aqui.
 - **Implementada por:** `DIR-DB-046`
 - **Status:** pendente de confirmação (extraída do código)
 - **Origem:** `DIR-DB-046`; `domain/cycles/infra/repositories/cycle-status-sql.registry.ts`; "Não registrado" como situação de ciclo vencido sem lançamento decidido em 11/12/2026 (não há projeção no passado); situação do ciclo transferido acompanha o destino, decidido em 12/12/2026; "Dispensado" decidido em 27/12/2026 (`DEC-033`)
@@ -510,7 +512,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 
 - **Conceitos:** ciclo, compromisso, planner, dispensa
 - **Invariante:** Um ciclo vencido em que nada foi registrado (`DIR-DOM-037`, Não registrado) pode ser só um esquecimento. No planner, ele é uma **pendência a confirmar**: aparece com o valor esperado como referência, separado dos totais, até a pessoa escolher uma saída.
-  - **É pendência** quando as três condições valem: o compromisso é conta a pagar ou a receber (fatura de cartão sem compras não é pendência); o vencimento é igual ou posterior ao dia em que o compromisso foi cadastrado; e o compromisso não está desativado (`DIR-DOM-013`).
+  - **É pendência** quando as três condições valem: o compromisso é conta a pagar ou a receber (fatura de cartão sem compras não é pendência); o vencimento é igual ou posterior ao dia em que o compromisso foi cadastrado; e o compromisso não está desativado (`DIR-DOM-013`). O acordo pontual nunca é pendência: sem lançamento, ele já é dívida (`DIR-DOM-037`).
   - **Período:** o planner mostra só os ciclos que vencem no período escolhido (um mês, um trimestre ou outro intervalo). Pendências e atrasados de fora dele não aparecem nem entram nos totais.
   - **Saídas:** *ainda vou pagar* (ou receber) registra a despesa ou a receita naquele ciclo, que passa a Atrasado; *já paguei* (ou recebi) registra a despesa ou a receita e o pagamento juntos, com a data real (`DIR-DOM-024`); *não houve cobrança* dispensa o ciclo.
   - **Dispensar** é registrar um ajuste de valor zero na competência do ciclo (`DIR-DOM-028`). Vale só para aquele ciclo. Lançar depois uma despesa ou um pagamento no ciclo faz a situação voltar a ser calculada por eles; estornar a dispensa devolve o ciclo a Não registrado.

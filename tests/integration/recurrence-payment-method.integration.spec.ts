@@ -53,7 +53,7 @@ describe("Meio de pagamento da recorrência", () => {
                     const draft = (name: string) => ({ name, color: "#06B6D4", icon: "Tag" });
 
                     const created = await makeCreateRecurrence(deps)(session, {
-                        ...getCreateRecurrenceDefaults({ name: "Streaming", amount: 5000, startDate: "2026-01-10", newCategory: draft("Lazer"), newSubcategory: draft("Vídeo") }),
+                        ...getCreateRecurrenceDefaults({ name: "Streaming", amount: 5000, startDate: "2026-01-10", hasCategory: true, newCategory: draft("Lazer"), newSubcategory: draft("Vídeo") }),
                         paymentMethod: card,
                     });
                     if (!created.success) throw new Error(created.error);
@@ -65,7 +65,7 @@ describe("Meio de pagamento da recorrência", () => {
 
                     const { parentId: subcategoryId } = await tx.balance.findUniqueOrThrow({ where: { id } });
                     const { parentId: categoryId } = await tx.balance.findUniqueOrThrow({ where: { id: subcategoryId! } });
-                    const edit = (change: { paymentMethod?: PaymentMethodRef | null }) => makeUpdateRecurrence(deps)(session, { id, name: "Streaming", categoryId, subcategoryId, ...change });
+                    const edit = (change: { paymentMethod?: PaymentMethodRef | null }) => makeUpdateRecurrence(deps)(session, { id, name: "Streaming", hasCategory: true, categoryId, subcategoryId, ...change });
 
                     expect((await edit({ paymentMethod: wallet })).success).toBe(true);
                     expect(await read()).toMatchObject({ ...wallet, name: "Conta" });

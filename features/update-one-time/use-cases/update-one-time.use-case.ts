@@ -17,7 +17,7 @@ import { loadOneTime, type LoadOneTimeTx } from "./load-one-time";
 export type UpdateOneTimeTx = LoadOneTimeTx & PaymentMethodPorts & {
     lockBalance: (contextId: number, balanceId: number) => Promise<void>;
     resolveSubcategoryId: (contextId: number, data: CategoryClassificationValues) => Promise<number>;
-    updateAccount: (balanceId: number, contextId: number, data: { name: string; parentId: number }) => Promise<void>;
+    updateAccount: (balanceId: number, contextId: number, data: { name: string; parentId: number | null }) => Promise<void>;
     renameLiveEntries: (balanceId: number, contextId: number, description: string) => Promise<void>;
     reclassifyAccrual: (contextId: number, entryId: number, categoryId: number) => Promise<void>;
     createReversal: (contextId: number, entryId: number) => Promise<{ id: number }>;
@@ -34,11 +34,12 @@ export type UpdateOneTimeDeps = {
 };
 
 /**
- * Edita o pontual numa gravação só: descrição e categoria no lugar; valor e data por estorno e novo
- * lançamento (`DIR-DOM-027`); o meio de pagamento troca a sugestão. Grava apenas o que mudou.
+ * Edita o pontual numa gravação só. Sem pagamento, só o contrato muda. Com a conta já lançada, a descrição e a
+ * categoria mudam no lugar; o valor e a data, por estorno e novo lançamento (`DIR-DOM-027`). O meio de pagamento
+ * troca a sugestão. Grava apenas o que mudou.
  */
 export function makeUpdateOneTime({ findSpaceAccess, runInTransaction }: UpdateOneTimeDeps) {
-    return (session: Session, { id, description, terms, ...classification }: UpdateOneTimeInput): Promise<Result<void>> =>
+    return (session: Session, { id, description, terms, hasCategory, ...classification }: UpdateOneTimeInput): Promise<Result<void>> =>
         runWithSpaceAccess(
             session,
             {
@@ -64,16 +65,21 @@ export function makeUpdateOneTime({ findSpaceAccess, runInTransaction }: UpdateO
 
                     // A categoria atual pode estar arquivada: só se confere a que mudou.
                     const keepsCategory = !classification.newCategory && !classification.newSubcategory && classification.subcategoryId === categoryId;
-                    const parentId = keepsCategory && categoryId !== null ? categoryId : await tx.resolveSubcategoryId(contextId, classification);
+                    const parentId = !hasCategory ? null : keepsCategory && categoryId !== null ? categoryId : await tx.resolveSubcategoryId(contextId, classification);
+                    if (parentId === null && state.accrualId !== null) {
+                        throw new DomainError("Este acordo já tem lançamento. Dá para trocar a categoria, mas não tirar.");
+                    }
 
                     if (description !== name || parentId !== categoryId) await tx.updateAccount(id, contextId, { name: description, parentId });
                     if (description !== name) await tx.renameLiveEntries(id, contextId, description);
-                    if (parentId !== categoryId) await tx.reclassifyAccrual(contextId, state.accrualId, parentId);
+                    if (parentId !== categoryId && parentId !== null && state.accrualId !== null) await tx.reclassifyAccrual(contextId, state.accrualId, parentId);
 
                     if (rewrite) {
                         const { amount, dueDate } = next;
-                        await tx.createReversal(contextId, rewrite.reverse);
-                        await tx.createEntry(contextId, buildLedgerEntry(buildOneTimeAccrual({ nature, name: description, amount, dueDate }, id, parentId)));
+                        if (rewrite.reverse !== null && parentId !== null) {
+                            await tx.createReversal(contextId, rewrite.reverse);
+                            await tx.createEntry(contextId, buildLedgerEntry(buildOneTimeAccrual({ nature, name: description, amount, dueDate }, id, parentId)));
+                        }
                         if (dueDate !== state.dueDate) await tx.moveOneTime(id, dueDate);
                         if (rewrite.amountDelta !== 0) {
                             await tx.addAmountEntry({ agreementId: id, delta: rewrite.amountDelta, effectiveAt: civilToLocalNoon(dueDate), reason: "Ajuste de valor" });

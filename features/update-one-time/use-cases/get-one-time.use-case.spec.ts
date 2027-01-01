@@ -15,6 +15,7 @@ const get = (links: SettlementLink[]) =>
             work({
                 listAgreementAccounts: async () => [account],
                 listSettlementLinks: async () => links,
+                findContract: async () => ({ amountEntries: [{ amount: 80000, effectiveAt: DUE }, { amount: 5000, effectiveAt: DUE }] }),
                 listLiveEntries: async () => [
                     { id: 1, type: "ACCRUAL", competenceDate: DUE, movements: [{ balanceId: 60, amount: -85000 }, { balanceId: 9, amount: 85000 }] },
                     { id: 2, type: "SETTLEMENT", competenceDate: DUE, movements: [{ balanceId: 20, amount: -5000 }, { balanceId: 60, amount: 5000 }] },
@@ -26,7 +27,7 @@ describe("getOneTime", () => {
     it("traz o que a edição mostra, com o que já foi pago", async () => {
         expect(await get([])).toEqual({
             success: true,
-            data: { name: "Conserto", nature: "PAY", categoryId: 9, account: null, state: { accrualId: 1, amount: 85000, dueDate: DUE, paid: 5000, isSettled: false } },
+            data: { name: "Conserto", nature: "PAY", categoryId: 9, account: null, state: { accrualId: 1, amount: 85000, contractAmount: 85000, dueDate: DUE, paid: 5000, isSettled: false } },
         });
     });
 

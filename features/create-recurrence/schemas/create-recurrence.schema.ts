@@ -1,12 +1,12 @@
 import z from "zod";
 import {
-    CategoryClassificationBaseSchema,
+    OptionalClassificationBaseSchema,
     looseCategoryDrafts,
     refineOptionalClassification,
 } from "@/domain/categories/models/category-classification.schema";
 import { RecurrenceFormBaseSchema, refineDeadlines, refinePaymentMethod } from "@/domain/recurrences/models/recurrence-form.schema";
 
-export const CreateRecurrenceBaseSchema = RecurrenceFormBaseSchema.extend(CategoryClassificationBaseSchema.shape);
+export const CreateRecurrenceBaseSchema = RecurrenceFormBaseSchema.extend(OptionalClassificationBaseSchema.shape);
 
 export type CreateRecurrenceFormValues = z.infer<typeof CreateRecurrenceBaseSchema>;
 

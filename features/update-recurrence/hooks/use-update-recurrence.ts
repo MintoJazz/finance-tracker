@@ -23,7 +23,7 @@ function useEditRecurrence({ id, name, categoryId, subcategoryId, paymentMethod 
     const persist = useCallback((data: EditRecurrenceFormValues) => updateRecurrenceAction({ ...data, id }), [id]);
     const modal = useRouteFormModal<EditRecurrenceFormValues>({ persist, messages, closeTo });
     const initialData = useMemo<EditRecurrenceFormValues>(
-        () => ({ name, categoryId, subcategoryId, paymentMethod: paymentMethod && { id: paymentMethod.id, kind: paymentMethod.kind }, newCategory: null, newSubcategory: null }),
+        () => ({ name, hasCategory: subcategoryId !== null, categoryId, subcategoryId, paymentMethod: paymentMethod && { id: paymentMethod.id, kind: paymentMethod.kind }, newCategory: null, newSubcategory: null }),
         [name, categoryId, subcategoryId, paymentMethod],
     );
     return { ...modal, initialData };

@@ -10,6 +10,7 @@ export function RecurrenceDrawerWizard<TValues extends object>({
     initialData,
     onSubmit,
     onClose,
+    footerExtra,
     className,
 }: RecurrenceWizardProps<TValues>) {
     return (
@@ -22,7 +23,7 @@ export function RecurrenceDrawerWizard<TValues extends object>({
                 pruneInactive={true}
                 className="flex flex-col min-h-0 flex-1"
             >
-                <WizardDrawerLayout onClose={onClose} />
+                <WizardDrawerLayout onClose={onClose} footerExtra={footerExtra} />
             </Wizard>
         </div>
     );

@@ -52,7 +52,7 @@ Estados:
 | `DIR-DB-007` | revisão | Definição de modelagem (categoria = `Balance` `CATEGORY`) | revisão |
 | `DIR-DB-008` | check:db | `DIR-DB-008/category-movement-on-leaf` | ativo |
 | `DIR-DB-009` | check:db | `DIR-DB-009/patrimonial-is-root` | ativo |
-| `DIR-DB-010` | check:db | `DIR-DB-010/commitment-has-category-ancestor` (exclui contas de cobrança à espera de aceite) | ativo |
+| `DIR-DB-010` | check:db | `DIR-DB-010/commitment-has-category-ancestor` (só contas com lançamento que valha; exclui cobrança à espera de aceite), `DIR-DB-010/accrual-has-category` | ativo |
 | `DIR-DB-011` | check:db | `DIR-DB-011/no-movement-after-removal` (2 ocorrências do seed na allowlist) | catraca |
 | `DIR-DB-012` | revisão | Sem regra operacional definida | revisão |
 | `DIR-DB-013` | revisão | Semântica de `endsAt` × `isActive` | revisão |

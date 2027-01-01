@@ -47,6 +47,7 @@ const onDay = ({ name, due: offset, status }: { name: string; due: number; statu
 const { onCard, open, projected } = PLANNER_CASES;
 const PLANNER_EXPECTED: ExpectedCycle[] = [
   ...PLANNER_CASES.recurrences.map(onDay),
+  onDay(PLANNER_CASES.uncategorized),
   onDay(PLANNER_CASES.registeredToday),
   onDay(PLANNER_CASES.disabledRecorded),
   onDay(PLANNER_CASES.disabledEmpty),

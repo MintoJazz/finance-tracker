@@ -5,13 +5,14 @@ import type { OperationOptions } from "@/domain/operations/models/operation-opti
 import type { OperationSeed } from "@/domain/operations/models/operation-seed.schema";
 import type { OperationBaseView, OperationExtension } from "@/domain/operations/ui/extension.types";
 import { chooseCardInvoiceExtension } from "@/features/operation-choose-card-invoice/presentation";
-import { createOneTimeExtension } from "@/features/operation-create-one-time/presentation";
+import { classifyOneTimeExtension, createOneTimeExtension } from "@/features/operation-create-one-time/presentation";
 import { payCycleBaseView } from "@/features/operation-pay-cycle/presentation";
+import { styleNewCategoryExtension } from "@/features/operation-style-category/presentation";
 import { RecordOperationConfig } from "@/features/record-operation/view";
 import type { ViewPort } from "@/types/adaptive.types";
 
 /** As extensões ligadas ao assistente: uma intenção nova é uma linha aqui (e uma no registro de regras). */
-const EXTENSIONS: readonly OperationExtension[] = [chooseCardInvoiceExtension as OperationExtension, createOneTimeExtension as OperationExtension];
+const EXTENSIONS: readonly OperationExtension[] = [chooseCardInvoiceExtension as OperationExtension, createOneTimeExtension as OperationExtension, classifyOneTimeExtension as OperationExtension, styleNewCategoryExtension as OperationExtension];
 
 /** As bases além do lançamento simples, que é da anfitriã. */
 const BASES: readonly OperationBaseView[] = [payCycleBaseView as OperationBaseView];

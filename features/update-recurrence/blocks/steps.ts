@@ -1,4 +1,4 @@
-import type { FormFieldRow } from "@/types/form.types";
+import type { FormField, FormFieldRow } from "@/types/form.types";
 import type { WizardStep } from "@/components/wizard";
 import { RecurrenceFormBaseSchema } from "@/domain/recurrences/models/recurrence-form.schema";
 import { RecurrenceEditStepSchema, type EditRecurrenceFormValues } from "@/features/update-recurrence/schemas/update-recurrence.schema";
@@ -7,7 +7,7 @@ import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classi
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import { paymentMethodField } from "@/domain/operations/ui/components/payment-method-field";
 import { createNameField, nameField } from "@/domain/recurrences/ui/components/recurrence-form/fields";
-import { createClassificationRow } from "@/domain/categories/ui/blocks/category-classification/classification-fields";
+import { createOptionalClassificationFields, onlyWithCategory } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
 import {
   createCategoryStep,
   createNewCategoryStep,
@@ -44,7 +44,7 @@ export function createRecurrenceEditMainStep(options: OperationOptions, directio
     schema: RecurrenceEditStepSchema as unknown as Step["schema"],
     fields: [
       nameField as unknown as FormFieldRow<EditRecurrenceFormValues>,
-      createClassificationRow(options, true) as unknown as FormFieldRow<EditRecurrenceFormValues>,
+      ...(createOptionalClassificationFields(options) as unknown as FormField<EditRecurrenceFormValues>[]),
       editPaymentMethodField(options, direction, "compact"),
     ],
   };
@@ -53,33 +53,32 @@ export function createRecurrenceEditMainStep(options: OperationOptions, directio
 export function buildRecurrenceEditDesktopSteps(options: OperationOptions, direction: Direction, searchTokens: SearchTokens): Step[] {
   return [
     createRecurrenceEditMainStep(options, direction),
-    asStep(createNewCategoryStep(searchTokens)),
-    asStep(createNewSubcategoryStep(options, searchTokens)),
+    ...onlyWithCategory([createNewCategoryStep(searchTokens), createNewSubcategoryStep(options, searchTokens)]).map(asStep),
   ];
 }
 
-/** Mobile: nome → meio de pagamento → categoria → subcategoria (criar nova adiciona seus passos). */
+/** Mobile: nome → categoria → subcategoria (só com a opção ligada; criar nova adiciona seus passos) → meio de pagamento. */
 export function buildRecurrenceEditMobileSteps(options: OperationOptions, direction: Direction, searchTokens: SearchTokens, submitText = "Salvar alterações"): Step[] {
-  const steps: Step[] = [
+  return [
     {
       id: "basics",
       title: "Nome",
       schema: recurrenceEditNameStepSchema,
       fields: [createNameField("Ex: Aluguel, Internet...", "h-9 text-sm") as unknown as FormFieldRow<EditRecurrenceFormValues>],
     },
+    ...onlyWithCategory([
+      createCategoryStep(options),
+      ...createNewEntitySteps("category", options, searchTokens),
+      createSubcategoryStep(options),
+      ...createNewEntitySteps("subcategory", options, searchTokens),
+    ]).map(asStep),
+    // Por último: é o único passo que sempre existe depois do nome.
     {
       id: "paymentMethod",
       title: "Meio de pagamento",
       schema: recurrenceEditPaymentStepSchema,
       fields: [editPaymentMethodField(options, direction, "list")],
+      submitText,
     },
-    asStep(createCategoryStep(options, true)),
-    ...createNewEntitySteps("category", options, searchTokens).map(asStep),
-    asStep(createSubcategoryStep(options, true)),
-    ...createNewEntitySteps("subcategory", options, searchTokens).map(asStep),
   ];
-  // O último passo possível é sempre o de subcategoria ou a criação dela
-  const last = steps.length - 1;
-  steps[last] = { ...steps[last], submitText };
-  return steps;
 }

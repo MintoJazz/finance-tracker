@@ -6,6 +6,7 @@ import { createClassificationRow } from "@/domain/categories/ui/blocks/category-
 import { createCategoryStep, createNewCategoryStep, createNewSubcategoryStep, createSubcategoryStep } from "@/domain/categories/ui/blocks/category-classification/classification-steps";
 import { createNewEntitySteps } from "@/domain/categories/ui/blocks/category-classification/new-entity-steps";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
+import { newCategoryScreens, newSubcategoryNameScreen } from "./new-category-style";
 
 type Step = WizardStep<PartialOperationDraft>;
 const STEP_ID = "classification";
@@ -20,14 +21,15 @@ const asStep = (step: unknown): Step => ({ ...(step as Step), id: `${STEP_ID}.${
 export function classificationSteps(options: CategoryOptions, searchTokens: SearchTokens): Step[] {
     return [
         createCategoryStep(options),
-        ...createNewEntitySteps("category", options, searchTokens),
+        ...newCategoryScreens(createNewEntitySteps("category", options, searchTokens)),
         createSubcategoryStep(options),
-        ...createNewEntitySteps("subcategory", options, searchTokens),
+        ...newCategoryScreens(createNewEntitySteps("subcategory", options, searchTokens)),
+        newSubcategoryNameScreen(options),
     ].map(asStep);
 }
 
 /** O mesmo passo no computador, para a base que não tem a tela de descrição e categoria: os dois campos numa tela. */
 export function classificationDesktopSteps(options: CategoryOptions, searchTokens: SearchTokens): Step[] {
     const main = { id: "category", title: "Categoria", description: "Escolha em que categoria este acordo entra.", schema: SubcategoryStepSchema, fields: [createClassificationRow(options)] };
-    return [main, createNewCategoryStep(searchTokens), createNewSubcategoryStep(options, searchTokens)].map(asStep);
+    return [main, ...newCategoryScreens([createNewCategoryStep(searchTokens), createNewSubcategoryStep(options, searchTokens)]), newSubcategoryNameScreen(options)].map(asStep);
 }

@@ -27,8 +27,8 @@ export interface AgreementInput {
   name: string;
   /** Padrão: PAYABLE. */
   balanceType?: BalanceType;
-  /** Subcategoria padrão (ou a obrigação pai, no caso de repasse). */
-  categoryId: number;
+  /** Subcategoria padrão (ou a obrigação pai, no caso de repasse); `null`: escolhida ao pagar. */
+  categoryId: number | null;
   appearance?: Appearance;
   /** Valor inicial; ignorado quando há `amountEntries`. */
   amount?: number;

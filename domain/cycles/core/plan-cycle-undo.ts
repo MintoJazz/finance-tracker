@@ -11,15 +11,16 @@ export interface CycleUndo {
 }
 
 /**
- * O que desfazer num ciclo pago: só os pagamentos. Na recorrência sai também a conta que nasceu com o
- * pagamento, e o ciclo volta a ficar sem lançamento; o pontual já nasce lançado e volta a ficar em aberto.
+ * O que desfazer num ciclo pago: só os pagamentos. Na recorrência e no pontual sai também a conta que nasceu
+ * com o pagamento, e o ciclo volta a ficar sem lançamento. O pontual antigo, que nascia lançado, fica igual a
+ * um novo: a dívida dele passa a ser a do contrato (`DEC-039`).
  */
 export function planCycleUndo({ ref, direction }: Pick<CycleToPay, "ref" | "direction">, entries: LiveEntry[]): CycleUndo {
     const payments = entries.filter((entry) => isPayment(ref, direction, entry));
     if (payments.length === 0) throw new DomainError("Não há pagamento para desfazer neste ciclo.");
 
-    // Só na recorrência a conta nasce com o pagamento.
-    const ownsBill = ref.type === "RECURRENCE";
+    // A parcela e a fatura têm lançamento antes de serem pagas.
+    const ownsBill = ref.type === "RECURRENCE" || ref.type === "ONE_TIME";
     return {
         entries: [...payments, ...(ownsBill ? entries.filter(({ type }) => type === "ACCRUAL") : [])],
         invoices: payments

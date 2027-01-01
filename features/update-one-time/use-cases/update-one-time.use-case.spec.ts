@@ -26,6 +26,7 @@ function setup({ accounts = [account()], links = [] as SettlementLink[], entries
         lockBalance: async () => undefined,
         listAgreementAccounts: async () => accounts,
         listSettlementLinks: async () => links,
+        findContract: async () => ({ amountEntries: [{ amount: 85000, effectiveAt: DUE }] }),
         listLiveEntries: async () => entries,
         resolveSubcategoryId: async (_, { subcategoryId }) => subcategoryId ?? 99,
         findWallet: async (id) => ({ id, isArchived: id === 404 }) as WalletEntity,
@@ -50,7 +51,7 @@ function setup({ accounts = [account()], links = [] as SettlementLink[], entries
     const session = { partyId: 5, contextId: 1 };
     const update = makeUpdateOneTime(deps);
     const terms = (patch: Partial<NonNullable<UpdateOneTimeInput["terms"]>> = {}) => ({ amount: 85000, dueDate: DUE, account: null, ...patch });
-    const run = (patch: Partial<UpdateOneTimeInput> = {}) => update(session, { id: 60, description: "Conserto", categoryId: 8, subcategoryId: 9, terms: terms(), ...patch });
+    const run = (patch: Partial<UpdateOneTimeInput> = {}) => update(session, { id: 60, description: "Conserto", hasCategory: true, categoryId: 8, subcategoryId: 9, terms: terms(), ...patch });
     return { calls, run, terms, get: () => makeGetOneTime(deps)(session, 60) };
 }
 
@@ -95,6 +96,21 @@ describe("updateOneTime grava só o que mudou", () => {
         await run({ terms: terms({ account: { id: 21, kind: "CREDIT" } }) });
         await run();
         expect(calls).toEqual([["tira meio", 60], ["põe meio", 21, DUE], ["tira meio", 60]]);
+    });
+});
+
+describe("updateOneTime sem lançamento", () => {
+    it("o valor e a data mudam só no contrato; a categoria, só na conta, e pode sair", async () => {
+        const { calls, run, terms } = setup({ entries: [] });
+        await run({ subcategoryId: 10, terms: terms({ amount: 90000, dueDate: "2027-02-01" }) });
+        await run({ hasCategory: false });
+        expect(calls).toEqual([["conta", 60, 1, { name: "Conserto", parentId: 10 }], ["move", 60, "2027-02-01"], ["valor", 5000], ["conta", 60, 1, { name: "Conserto", parentId: null }]]);
+    });
+
+    it("com lançamento, a categoria não sai", async () => {
+        const { calls, run } = setup();
+        expect(await run({ hasCategory: false })).toMatchObject({ success: false, error: expect.stringMatching(/não tirar/) });
+        expect(calls).toEqual([]);
     });
 });
 

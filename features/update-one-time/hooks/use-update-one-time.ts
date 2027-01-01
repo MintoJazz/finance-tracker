@@ -44,6 +44,7 @@ function useEditOneTime({ id, oneTime, options }: EditOneTimeModalInput) {
             description: name,
             dueDate,
             amount,
+            hasCategory: categoryId !== null,
             // A categoria só filtra a lista; a carteira arquivada deixa de vir marcada, como ao pagar.
             categoryId: options.subcategories.find((option) => option.id === categoryId)?.parentId ?? null,
             subcategoryId: categoryId,

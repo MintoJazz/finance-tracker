@@ -110,26 +110,28 @@ describe("PAY_CYCLE", () => {
 });
 
 describe("CREATE_ONE_TIME_AGREEMENT", () => {
-    const run = (p: NodePorts, accountKind: "WALLET" | "CREDIT" | null, nature = "PAY") => {
+    const run = (p: NodePorts, accountKind: "WALLET" | "CREDIT" | null, nature = "PAY", hasCategory = true) => {
         const node: PlanNode = {
             id: "createOneTime.agreement",
             action: "CREATE_ONE_TIME_AGREEMENT",
             input: { nature, name: "Conserto", amount: 85000, dueDate: "2027-01-15", accountKind },
-            refs: { category: { kind: "existing", id: 77 }, ...(accountKind && { account: { kind: "existing", id: 10 } }) },
+            refs: { ...(hasCategory && { category: { kind: "existing", id: 77 } }), ...(accountKind && { account: { kind: "existing", id: 10 } }) },
         };
         return makeNodeHandlers(p).CREATE_ONE_TIME_AGREEMENT({ node, contextId: 1, ref: (name) => (name === "account" ? 10 : 77) });
     };
 
-    it("cria a conta na categoria, guarda a sugestão e lança a dívida, sem pagamento", async () => {
+    it("cria a conta na categoria e guarda a sugestão, sem lançar nada", async () => {
         const p = ports();
-        expect(await run(p, "WALLET")).toEqual({ id: 500 });
+        expect(await run(p, "WALLET")).toEqual({ id: 60 });
         expect(p.createAgreementAccount).toHaveBeenCalledWith(expect.objectContaining({ contextId: 1, parentId: 77, name: "Conserto", type: "PAYABLE" }));
         expect(p.saveSettlementRule).toHaveBeenCalledWith({ agreementId: 60, destinationBalanceId: 10, mode: "AUTO", effectiveFrom: "2027-01-15" });
-        expect(p.createEntry).toHaveBeenCalledOnce();
-        expect(p.createEntry).toHaveBeenCalledWith(1, expect.objectContaining({
-            type: "ACCRUAL", dueDate: "2027-01-15", competenceDate: "2027-01-15",
-            movements: [expect.objectContaining({ balanceId: 60, amount: -85000 }), expect.objectContaining({ balanceId: 77, amount: 85000 })],
-        }));
+        expect(p.createEntry).not.toHaveBeenCalled();
+    });
+
+    it("sem categoria, a conta nasce sem uma", async () => {
+        const p = ports();
+        await run(p, null, "PAY", false);
+        expect(p.createAgreementAccount).toHaveBeenCalledWith(expect.objectContaining({ parentId: null }));
     });
 
     it("sem meio de pagamento não guarda sugestão", async () => {
@@ -137,7 +139,6 @@ describe("CREATE_ONE_TIME_AGREEMENT", () => {
         await run(p, null);
         expect(p.saveSettlementRule).not.toHaveBeenCalled();
         expect(p.findWallet).not.toHaveBeenCalled();
-        expect(p.createEntry).toHaveBeenCalledOnce();
     });
 
     it("confere a conta sugerida antes de gravar qualquer coisa", async () => {

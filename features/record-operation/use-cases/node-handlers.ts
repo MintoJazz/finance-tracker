@@ -1,11 +1,10 @@
-import { buildOneTimeAccount, buildOneTimeAccrual } from "@/domain/agreements/core/one-time-agreement";
+import { buildOneTimeAccount } from "@/domain/agreements/core/one-time-agreement";
 import type { NewSettlementRuleVersion } from "@/domain/agreements/models/agreement.schema";
 import { assertCardAcceptsEntry } from "@/domain/cards/core/card-entry-rule";
 import type { CardEntity } from "@/domain/cards/models/card.schema";
 import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import { CycleRefSchema, type CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import { buildDirectEntry } from "@/domain/movements/core/build-direct-entry";
-import { buildLedgerEntry } from "@/domain/movements/core/build-ledger-entry";
 import { DirectEntryNatureSchema } from "@/domain/movements/models/direct-entry.schema";
 import type { EntryRecord } from "@/domain/movements/models/entry.schema";
 import type { NodeHandlers } from "@/domain/operations/core/execute-plan";
@@ -38,7 +37,7 @@ export type NodePorts = {
     /** Grava o pagamento de um ciclo (`pay-cycle`), com a trava e as conferências dele. */
     settleCycle: (contextId: number, payment: CyclePaymentRequest) => Promise<{ id: number }>;
     /** A conta a pagar ou a receber com o contrato dela (`agreements`). */
-    createAgreementAccount: (account: ReturnType<typeof buildOneTimeAccount> & { contextId: number; parentId: number }) => Promise<{ id: number }>;
+    createAgreementAccount: (account: ReturnType<typeof buildOneTimeAccount> & { contextId: number; parentId: number | null }) => Promise<{ id: number }>;
     saveSettlementRule: (rule: NewSettlementRuleVersion) => Promise<void>;
 };
 
@@ -120,15 +119,15 @@ export function makeNodeHandlers(ports: NodePorts): NodeHandlers {
 
         CREATE_ONE_TIME_AGREEMENT: async ({ node, contextId, ref }) => {
             const { accountKind, ...data } = OneTimeInputSchema.parse(node.input);
-            const categoryId = ref("category");
             const accountId = node.refs.account ? ref("account") : null;
             if (accountId !== null) await assertAccountAcceptsEntry(accountKind ?? "WALLET", accountId, contextId);
 
-            const { id: agreementId } = await ports.createAgreementAccount({ ...buildOneTimeAccount(data), contextId, parentId: categoryId });
+            const { id: agreementId } = await ports.createAgreementAccount({ ...buildOneTimeAccount(data), contextId, parentId: node.refs.category ? ref("category") : null });
             if (accountId !== null) {
                 await ports.saveSettlementRule({ agreementId, destinationBalanceId: accountId, mode: "AUTO", effectiveFrom: data.dueDate });
             }
-            return ports.createEntry(contextId, buildLedgerEntry(buildOneTimeAccrual(data, agreementId, categoryId)));
+            // Nada é lançado aqui: a conta nasce com o pagamento (DEC-039).
+            return { id: agreementId };
         },
     };
 }

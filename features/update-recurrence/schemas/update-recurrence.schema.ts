@@ -1,6 +1,6 @@
 import z from "zod";
 import {
-    CategoryClassificationBaseSchema,
+    OptionalClassificationBaseSchema,
     looseCategoryDrafts,
     refineOptionalClassification,
 } from "@/domain/categories/models/category-classification.schema";
@@ -10,7 +10,7 @@ import { idSchema } from "@/lib/schemas/id.schema";
 /** Edição: renomear, trocar a subcategoria padrão e o meio de pagamento sugerido. */
 export const EditRecurrenceFormBaseSchema = RecurrenceFormBaseSchema.pick({ name: true, paymentMethod: true })
     .partial({ paymentMethod: true })
-    .extend(CategoryClassificationBaseSchema.shape);
+    .extend(OptionalClassificationBaseSchema.shape);
 
 export type EditRecurrenceFormValues = z.infer<typeof EditRecurrenceFormBaseSchema>;
 

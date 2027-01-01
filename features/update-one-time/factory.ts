@@ -12,7 +12,7 @@ import { makeUpdateOneTime } from "./use-cases/update-one-time.use-case";
 
 const bindLoadPorts = (client: DbClient) => {
     const { listAgreementAccounts, listSettlementLinks } = bindAgreementQueries(client);
-    return { listAgreementAccounts, listSettlementLinks, listLiveEntries: bindMovementRepository(client).listLiveEntries };
+    return { listAgreementAccounts, listSettlementLinks, findContract: bindAgreementRepository(client).findContract, listLiveEntries: bindMovementRepository(client).listLiveEntries };
 };
 
 export const getOneTime = makeGetOneTime({

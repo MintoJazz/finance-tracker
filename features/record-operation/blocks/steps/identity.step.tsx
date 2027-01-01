@@ -6,16 +6,20 @@ import { createClassificationRow } from "@/domain/categories/ui/blocks/category-
 import { createNewCategoryStep, createNewSubcategoryStep } from "@/domain/categories/ui/blocks/category-classification/classification-steps";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import { detailsForm } from "./details.step";
+import { newCategoryScreens, newSubcategoryNameScreen } from "./new-category-style";
 
 type Step = WizardStep<PartialOperationDraft>;
 export const IDENTITY_STEP_ID = "identity";
 
 /**
- * Passo base do computador: o que é a operação. A descrição, a data e a classificação numa tela;
- * criar uma categoria ou uma subcategoria abre a tela dela em seguida.
+ * Passo base do computador: o que é a operação. A descrição, a data e a classificação, quando pedida, numa tela;
+ * criar uma categoria abre em seguida a tela do que faltar dela.
  */
-export function identitySteps(options: CategoryOptions, searchTokens: SearchTokens, withDescription: boolean, futureRefusal: string | null): Step[] {
+export function identitySteps(options: CategoryOptions, searchTokens: SearchTokens, withDescription: boolean, futureRefusal: string | null, withClassification = true): Step[] {
     const details = detailsForm(withDescription, futureRefusal);
+    if (!withClassification) {
+        return [{ id: IDENTITY_STEP_ID, title: "Descrição e Data", description: "Identifique a operação e quando ela ocorre.", schema: details.schema, fields: [{ row: details.fields }] } as unknown as Step];
+    }
     const identity = {
         id: IDENTITY_STEP_ID,
         title: "Descrição e Categoria",
@@ -23,6 +27,6 @@ export function identitySteps(options: CategoryOptions, searchTokens: SearchToke
         schema: details.schema.and(SubcategoryStepSchema),
         fields: [{ row: details.fields }, createClassificationRow(options)],
     };
-    const created = [createNewCategoryStep(searchTokens), createNewSubcategoryStep(options, searchTokens)].map((step) => ({ ...step, id: `${IDENTITY_STEP_ID}.${step.id}` }));
+    const created = [...newCategoryScreens([createNewCategoryStep(searchTokens), createNewSubcategoryStep(options, searchTokens)]), newSubcategoryNameScreen(options)].map((step) => ({ ...step, id: `${IDENTITY_STEP_ID}.${step.id}` }));
     return [identity, ...created] as unknown as Step[];
 }

@@ -9,6 +9,7 @@ import { baseWizardSteps, simpleBaseView } from "./index";
 const base = { accountId: 20, accountKind: "CREDIT", amount: 4590, dueDate: "2026-03-05", description: "Padaria" } as const;
 const draft = (patch: Partial<PartialOperationDraft> = {}): PartialOperationDraft => ({ nature: "PAY", base, categoryId: 1, subcategoryId: 2, newCategory: null, newSubcategory: null, intents: {}, ...patch });
 const oneTimeFlow: IntentFlow = { key: "CREATE_ONE_TIME", addSteps: [], offerAt: ["details", "classification", "account", "amount"], takesOver: true };
+const classifyFlow: IntentFlow = { key: "CLASSIFY_ONE_TIME", addSteps: [], offerAt: ["details", "classification"] };
 const INVOICE = { from: "2026-02-21", to: "2026-03-20", dueDate: "2026-03-28", label: "Março" };
 const invoiceFlow: IntentFlow = { key: "CHOOSE_CARD_INVOICE", addSteps: [{ id: "invoice", order: 3100 }], offerAt: ["account", "invoice", "amount"] };
 
@@ -48,16 +49,34 @@ describe("lançamento simples: etapas", () => {
             expect(screens("mobile", current, [oneTimeFlow]).offers).toEqual(["details", "classification", "account", "amount"]);
         }
         expect(ids("desktop", on)).toEqual(ids("desktop"));
+    });
+
+    it("no pontual, a categoria só vira etapa com a opção dela ligada", () => {
+        const off = draft({ intents: { CREATE_ONE_TIME: {} }, newSubcategory: { name: "Ração", color: null, icon: null } });
+        const on = draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} } });
+        expect(ids("mobile", off)).toEqual(["nature", "details.description", "details.date", "account", "amount", "review"]);
+        expect(ids("desktop", off)).toEqual(["nature", "identity", "funding", "review"]);
         expect(ids("mobile", on)).toEqual(ids("mobile"));
+        expect(screens("desktop", off, [classifyFlow]).offers).toEqual(["identity"]);
+        expect(screens("desktop", draft(), [classifyFlow]).offers).toEqual([]);
     });
 
     it("com o pontual ligado, a fatura deixa de ser oferecida", () => {
         expect(screens("mobile", draft({ intents: { CREATE_ONE_TIME: {} } })).offers).toEqual([]);
     });
 
-    it("a categoria e a subcategoria novas têm tela própria no computador", () => {
+    it("ao criar categoria, a cor e o ícone só viram etapa com a opção ligada", () => {
         const novo = { name: "Pets", color: "#10B981", icon: "Dog" };
-        expect(ids("desktop", draft({ categoryId: null, subcategoryId: null, newCategory: novo, newSubcategory: novo }))).toEqual(["nature", "identity", "identity.newCategory", "identity.newSubcategory", "funding", "review"]);
+        const both = { categoryId: null, subcategoryId: null, newCategory: novo, newSubcategory: novo };
+        const styled = { intents: { STYLE_NEW_CATEGORY: {} } };
+        const created = (viewport: "desktop" | "mobile", current: PartialOperationDraft) => ids(viewport, current).filter((id) => id.includes(".new"));
+
+        expect(created("desktop", draft(both))).toEqual(["identity.newSubcategory.name"]);
+        expect(created("mobile", draft(both))).toEqual(["classification.newSubcategory.name"]);
+        expect(created("desktop", draft({ ...both, ...styled }))).toEqual(["identity.newCategory", "identity.newSubcategory"]);
+        expect(created("mobile", draft({ ...both, ...styled }))).toEqual(["", ".color", ".icon"].map((id) => `classification.newCategory${id}`).concat(["", ".color", ".icon"].map((id) => `classification.newSubcategory${id}`)));
+        // Só a subcategoria é nova, e o nome dela já foi digitado na busca.
+        expect(created("mobile", draft({ subcategoryId: null, newSubcategory: novo }))).toEqual([]);
     });
 
     it("a revisão leva cada linha à etapa que a preenche", () => {

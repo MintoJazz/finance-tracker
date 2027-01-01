@@ -2,6 +2,7 @@
 
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { RecurrenceDrawerWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/drawer";
+import { CategoryOption } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
 import type { EditRecurrenceModalProps } from "../types";
 
 export default function EditRecurrenceModalViewMobile({ isOpen, onClose, onOpenChangeComplete, ...wizard }: EditRecurrenceModalProps) {
@@ -20,7 +21,7 @@ export default function EditRecurrenceModalViewMobile({ isOpen, onClose, onOpenC
                     Mude o nome, a categoria padrão ou o meio de pagamento.
                 </DrawerDescription>
                 <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
-                    <RecurrenceDrawerWizard {...wizard} onClose={onClose} />
+                    <RecurrenceDrawerWizard {...wizard} onClose={onClose} footerExtra={<CategoryOption steps={["basics", "category"]} />} />
                 </div>
             </DrawerContent>
         </Drawer>

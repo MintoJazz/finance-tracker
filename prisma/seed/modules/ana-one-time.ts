@@ -28,7 +28,8 @@ export const anaOneTimeModule: SeedModule = {
       name: "Conserto do carro",
       amount: 85000,
       dueDate: day(-2),
-      categoryId: sub.ipvaSeguroAuto.id,
+      // Ainda sem categoria: é pedida ao pagar
+      categoryId: null,
     });
     await createOneTime(prisma, space, {
       name: "Vacina do Thor",
@@ -51,6 +52,7 @@ export const anaOneTimeModule: SeedModule = {
       amount: 30000,
       dueDate: day(-5),
       categoryId: sub.comprasHobbies.id,
+      isPosted: true,
     });
     await createSettlement(prisma, {
       walletBalanceId: nubank.id,

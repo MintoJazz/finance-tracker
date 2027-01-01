@@ -72,16 +72,18 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 ### Novo acordo pontual
 
 - "Novo acordo pontual" abre a **operação** com a opção "Acordo pontual" ligada (`DEC-035`). Não há formulário próprio: as etapas são as do lançamento simples, e a mesma opção aparece em qualquer lançamento.
-- Pergunta: direção (pagamento planejado ou recebimento esperado), descrição, data prevista, **categoria**, meio de pagamento e valor. A data pode ser passada: o acordo nasce atrasado.
+- Pergunta: direção (pagamento planejado ou recebimento esperado), descrição, data prevista, meio de pagamento e valor. A data pode ser passada: o acordo nasce atrasado.
+- A **categoria** é opcional (`DEC-039`): a pílula "Escolher categoria" aparece a partir da descrição, e só com ela ligada a categoria vira etapa. Sem ela, é pedida em "Marcar pagamento" e fica gravada no acordo. Quem já escolheu a categoria antes de ligar "Acordo pontual" não a perde. A mesma pílula existe na criação e na edição da recorrência e na edição do pontual.
+- Nada é lançado ao criar: a conta nasce com o pagamento, e até lá a dívida é a do contrato (`DEC-039`).
 - O meio de pagamento é opcional e só sugere: vem marcado em "Marcar pagamento" e não movimenta nada antes disso.
 - Permite: criar, editar e cancelar. Editar muda descrição, data, categoria, meio de pagamento e valor, numa janela só no computador e numa etapa por assunto no celular. Com pagamento em parte, o valor não desce do já pago; quitado, só mudam a descrição e a categoria. Cancelar é o arquivamento do pontual: não há lista de cancelados nem restaurar (`DEC-036`).
-- "Cancelar acordo", no menu da linha, no detalhe e na gaveta, estorna o lançamento e arquiva a conta, com confirmação. Só aparece sem pagamento nenhum: com pagamento, primeiro "Desfazer pagamento". Não dá para reativar.
+- "Cancelar acordo", no menu da linha, no detalhe e na gaveta, arquiva a conta, com confirmação, e estorna o que houver lançado. Só aparece sem pagamento nenhum: com pagamento, primeiro "Desfazer pagamento". Não dá para reativar.
 
 ## Fora desta iteração
 
 - ~~Registrar pagamento ou recebimento e "Já paguei" / "Já recebi": vêm na etapa seguinte, com as ações do formulário de operações.~~ Desde 30/12/2026, "Marcar pagamento", no menu da linha, no detalhe e na gaveta, abre a operação já com o ciclo. Não aparece no ciclo concluído nem no acordo com outra pessoa.
 - O pagamento pode ser em parte desde 30/12/2026. "Marcar pagamento" pergunta o meio e depois os valores e a data. Começa com tudo pago; a pessoa pode baixar o valor pago, e o ciclo fica Parcial com o que falta. O valor da conta só muda na recorrência e no pontual ainda sem lançamento; na parcela, na fatura e no que já foi lançado, a conta é o que falta. Não dá para pagar mais do que a conta. No cartão, o pagamento é sempre do valor todo.
-- "Desfazer pagamento" existe desde 30/12/2026, no menu da linha, no detalhe e na gaveta. Estorna juntos todos os pagamentos do ciclo, e cada valor volta para o meio de onde saiu. Na recorrência, a conta que nasceu com o pagamento sai junto; na parcela, na fatura e no pontual, ela continua em aberto. Não aparece sem pagamento nem no acordo com outra pessoa. O ciclo pago no cartão só se desfaz depois do pagamento da fatura em que caiu, também pelo planner.
+- "Desfazer pagamento" existe desde 30/12/2026, no menu da linha, no detalhe e na gaveta. Estorna juntos todos os pagamentos do ciclo, e cada valor volta para o meio de onde saiu. Na recorrência e no pontual, a conta que nasceu com o pagamento sai junto; na parcela e na fatura, ela continua em aberto. Não aparece sem pagamento nem no acordo com outra pessoa. O ciclo pago no cartão só se desfaz depois do pagamento da fatura em que caiu, também pelo planner.
 - Criar, aceitar, pagar ou confirmar cobranças e rateios: núcleo social. O planner só mostra e simula os que já existem (45, 47).
 - Criar recorrência ou parcelamento a partir do planner.
 - Simulação por carteira. O pontual já guarda a carteira sugerida (30/12/2026), mas a simulação continua usando a soma das carteiras.
@@ -103,7 +105,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 8. Título e subtítulo são definidos pelo backend. O frontend não recebe escopo nem parâmetro para isso.
 9. O pagamento de ciclos vem depois do planner.
 10. Nos perfis de recorrência e de parcelamento, a situação também perde a etiqueta e o valor ganha cor, como no planner (28/12/2026, antiga A5).
-11. O pontual já nasce lançado, como dívida ou direito. Por isso o cadastro pede a categoria, e dá para cancelar um plano que não aconteceu (28/12/2026, antiga A2). O dono respondeu só "sim" a uma pergunta com duas opções; esta é a leitura da opção recomendada, salvo correção dele. O protótipo final mostra "Editar", mas não "Cancelar"; o cancelamento continua valendo.
+11. ~~O pontual já nasce lançado, como dívida ou direito. Por isso o cadastro pede a categoria.~~ Revista em 01/01/2027 (`DEC-039`): o pontual só é lançado ao pagar, e a categoria é opcional no cadastro. Continua valendo que dá para cancelar um plano que não aconteceu (28/12/2026, antiga A2). O dono respondeu só "sim" a uma pergunta com duas opções; esta é a leitura da opção recomendada, salvo correção dele. O protótipo final mostra "Editar", mas não "Cancelar"; o cancelamento continua valendo.
 12. A fatura de cartão aparece como uma linha (28/12/2026: "acho que da de mostrar a fatura").
 13. Cada tipo de acordo tem a sua formatação de título. No parcelamento, o número da parcela fica no título, junto com o nome e sem a palavra "Parcela": "Notebook · 3 de 10" (28/12/2026, antiga A6). Vale no desktop e no mobile, porque o título vem pronto do backend (8).
 14. O planner mostra só os ciclos do período escolhido, sem puxar pendências de fora dele (28/12/2026: "por que ele iria pegar coisas de fora do periodo planejado??").
@@ -214,7 +216,7 @@ O dono perguntou (28/12/2026) o que o pontual precisa além de `agreements` e se
 | Mecânica | Parcelamento | Recorrência | Pontual | Onde fica |
 | --- | --- | --- | --- | --- |
 | Conta com contrato: nome, categoria, datas e valor | Grava conta e contrato juntos | Igual | Igual, com `frequency = ONCE` | `agreements`. Hoje cada um repete a gravação da conta. |
-| Lançar a despesa ou a receita de um ciclo na categoria (`ACCRUAL`) | Existe (`buildSingleInstallmentEntries`), só para o sentido a pagar | Não existe; é o "Ainda vou pagar" | Não existe; é o cadastro | `movements`, dono do razão, ao lado de `buildDirectEntry`, nos dois sentidos. |
+| Lançar a despesa ou a receita de um ciclo na categoria (`ACCRUAL`) | Existe (`buildSingleInstallmentEntries`), só para o sentido a pagar | Não existe; é o "Ainda vou pagar" | Nasce com o pagamento (`DEC-039`) | `movements`, dono do razão, ao lado de `buildDirectEntry`, nos dois sentidos. |
 | Desfazer o lançamento (`REVERSAL`) | Existe, escrito duas vezes (`changeCard` e `adjustValues`) | Não existe | Não existe; é o cancelamento | `movements`. |
 | Mudar o valor lançado (estorno e lançamento novo) | Existe (`adjustValues`) | Não existe | Não existe; é a edição | `movements`. |
 | Resolver ou criar a categoria | Feature usa `categories` | Igual | Igual | `categories`, como hoje. |

@@ -12,24 +12,28 @@ export interface OneTimeTerms {
 }
 
 export interface OneTimeState extends OneTimeTerms {
-    /** O lançamento da dívida ou do direito. */
-    accrualId: number;
+    /** O lançamento da dívida ou do direito; `null` enquanto nada foi pago. */
+    accrualId: number | null;
+    /** O valor do contrato, que pode não ser o da conta: ao pagar, dá para informar outro. */
+    contractAmount: number;
     /** Já pago, recebido ou enviado para a fatura. */
     paid: number;
     /** Quitado por inteiro: o valor e a data ficam como estão até desfazer o pagamento. */
     isSettled: boolean;
 }
 
-/** A situação do pontual pelo razão: a dívida que ele lançou e o que já baixou dela. */
-export function readOneTime(id: number, direction: CycleToPay["direction"], entries: LiveEntry[]): OneTimeState {
+/** A situação do pontual: sem lançamento, vale o contrato; com pagamento, a conta que nasceu com ele e o que já baixou dela. */
+export function readOneTime(id: number, direction: CycleToPay["direction"], entries: LiveEntry[], contract: OneTimeTerms): OneTimeState {
+    const { amount: contractAmount, dueDate } = contract;
+    if (entries.length === 0) return { accrualId: null, amount: contractAmount, contractAmount, dueDate, paid: 0, isSettled: false };
+
     const own = ({ movements }: LiveEntry) => Math.abs(movements.find(({ balanceId }) => balanceId === id)?.amount ?? 0);
     const [accrual, ...others] = entries.filter(({ type }) => type === "ACCRUAL");
     if (!accrual || others.length > 0) throw new DomainError("Este acordo não pode ser editado por aqui.");
 
     const amount = own(accrual);
-    const dueDate = accrual.competenceDate;
     const paid = entries.filter((entry) => isPayment({ type: "ONE_TIME", id, from: dueDate }, direction, entry)).reduce((sum, entry) => sum + own(entry), 0);
-    return { accrualId: accrual.id, amount, dueDate, paid, isSettled: paid >= amount };
+    return { accrualId: accrual.id, amount, contractAmount, dueDate, paid, isSettled: paid >= amount };
 }
 
 /** Por que o valor não serve: não pode ficar abaixo do que já foi pago; `null` quando serve. */
@@ -37,14 +41,15 @@ export const oneTimeAmountRefusal = (amount: number, paid: number): string | nul
     amount < paid ? `O valor não pode ser menor que o que já foi pago (${formatMoney(paid)}).` : null;
 
 /**
- * O que a troca de valor e data pede: estornar a dívida e lançar de novo (`DIR-DOM-027`), uma vez só mesmo
- * quando os dois mudam. Os pagamentos ficam como estão. `null` quando nada mudou.
+ * O que a troca de valor e data pede: o ajuste do contrato e, se a conta já foi lançada, estorná-la e lançar de
+ * novo (`DIR-DOM-027`), uma vez só mesmo quando os dois mudam. Os pagamentos ficam como estão. `null` quando
+ * nada mudou.
  */
-export function planOneTimeEdit(state: OneTimeState, next: OneTimeTerms): { reverse: number; amountDelta: number } | null {
+export function planOneTimeEdit(state: OneTimeState, next: OneTimeTerms): { reverse: number | null; amountDelta: number } | null {
     if (next.amount === state.amount && next.dueDate === state.dueDate) return null;
     if (state.isSettled) throw new DomainError("Este acordo já está pago. Para mudar a data ou o valor, desfaça primeiro o pagamento.");
 
     const refusal = oneTimeAmountRefusal(next.amount, state.paid);
     if (refusal) throw new DomainError(refusal);
-    return { reverse: state.accrualId, amountDelta: next.amount - state.amount };
+    return { reverse: state.accrualId, amountDelta: next.amount - state.contractAmount };
 }

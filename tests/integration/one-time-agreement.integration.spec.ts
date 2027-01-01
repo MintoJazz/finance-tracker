@@ -4,7 +4,7 @@ import { bindCardRepository } from "@/domain/cards/infra/instances";
 import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import { bindCycleQueries } from "@/domain/cycles/infra/instances";
 import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
-import { OverdueBalancePrismaQueries } from "@/domain/movements/infra/repositories/overdue-balance-prisma.queries";
+import type { AggregateCyclesParams } from "@/domain/cycles/core/cycle.types";
 import { makeLoadCycleToPay } from "@/features/pay-cycle/use-cases/load-cycle-to-pay";
 import type { UpdateOneTimeInput } from "@/features/update-one-time/schemas/update-one-time.schema";
 import { prisma } from "@/lib/server/prisma";
@@ -65,7 +65,7 @@ async function setup(tx: Prisma.TransactionClient) {
         executeOperation(who, {
             nature: "PAY", categoryId: root, subcategoryId: category, newCategory: null, newSubcategory: null,
             base: { amount: 85000, dueDate: DUE, description: "Conserto do carro", ...base },
-            intents: { CREATE_ONE_TIME: {} },
+            intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} },
             ...patch,
         });
     const accounts = () => tx.balance.findMany({ where: { contextId, balanceType: { in: ["PAYABLE", "RECEIVABLE"] } }, include: { agreement: { include: { rules: true, amountEntries: true, settlementRules: true } } } });
@@ -77,15 +77,25 @@ async function setup(tx: Prisma.TransactionClient) {
         const from = account.agreement!.startsAt.toISOString().slice(0, 10);
         return { account, ref: { type: "ONE_TIME", id: account.id, from } satisfies CycleRef };
     };
+    let lastStatus: string | undefined;
     const load = makeLoadCycleToPay({
         ...bindAgreementQueries(tx),
-        aggregateCycles: bindCycleQueries(tx).aggregateCycles,
+        aggregateCycles: async (params: AggregateCyclesParams) => {
+            const rows = await bindCycleQueries(tx).aggregateCycles(params);
+            lastStatus = rows[0]?.status;
+            return rows;
+        },
         listParcelsStatus: bindInstallmentRepository(tx).listParcelsStatus,
     });
     const read = async (ref: CycleRef) => (await load(contextId, ref, new Date())).cycle;
+    /** A situação do ciclo, como as listas a mostram. */
+    const status = async (ref: CycleRef) => {
+        await read(ref);
+        return lastStatus;
+    };
     const open = (ref: CycleRef) => payCycle.getCycleToPay(who, ref);
-    const settle = (cycle: CycleRef, payer: { kind: "WALLET" | "CREDIT"; id: number }, amount = 85000, remaining = 85000) =>
-        payCycle.bindSettleCycle(tx)(contextId, { cycle, remaining, total: 85000, amount, paidOn: TODAY, payer, categoryId: null });
+    const settle = (cycle: CycleRef, payer: { kind: "WALLET" | "CREDIT"; id: number }, amount = 85000, { remaining = 0, total = 85000, categoryId = null }: { remaining?: number; total?: number; categoryId?: number | null } = {}) =>
+        payCycle.bindSettleCycle(tx)(contextId, { cycle, remaining, total, amount, paidOn: TODAY, payer, categoryId });
     const undo = (ref: CycleRef) => payCycle.undoCyclePayment(who, ref);
     const cancel = (id: number) => cancelOneTime(who, { id });
     /** Edita a partir do que está gravado, mudando só o que vem em `patch`. */
@@ -94,7 +104,7 @@ async function setup(tx: Prisma.TransactionClient) {
         if (!current.success) return current;
         const { name, categoryId, account, state } = current.data;
         return editing.updateOneTime(who, {
-            id, description: name, categoryId: root, subcategoryId: categoryId, ...patch,
+            id, description: name, hasCategory: categoryId !== null, categoryId: root, subcategoryId: categoryId, ...patch,
             terms: terms === null ? null : { amount: state.amount, dueDate: state.dueDate, account, ...terms },
         });
     };
@@ -107,8 +117,15 @@ async function setup(tx: Prisma.TransactionClient) {
                 orderBy: { id: "asc" },
             })
         ).map((e) => [e.type, e.dueDate.toISOString().slice(0, 10), e.competanceDate?.toISOString().slice(0, 10), ...e.movements.map((m) => [m.balanceId, m.amount])]);
-    const overdue = () => new OverdueBalancePrismaQueries(tx).findOverdueBalanceIds(contextId, TODAY);
-    return { tx, contextId, who, wallet, root, category, card, operate, create, accounts, read, open, settle, undo, cancel, edit, ledger, overdue };
+    /** Como o pontual nascia antes de `DEC-039`: já lançado na categoria. */
+    const post = (id: number, { amount = 85000, due = DUE } = {}) =>
+        tx.entry.create({
+            data: {
+                type: "ACCRUAL", description: "Conserto do carro", dueDate: new Date(`${due}T00:00:00.000Z`), competanceDate: new Date(`${due}T00:00:00.000Z`),
+                movements: { create: [{ balanceId: id, amount: -amount, direction: "DEBIT" }, { balanceId: category, amount, direction: "CREDIT" }] },
+            },
+        });
+    return { tx, contextId, who, wallet, root, category, card, operate, create, accounts, read, open, settle, undo, cancel, edit, ledger, status, post };
 }
 type World = Awaited<ReturnType<typeof setup>>;
 
@@ -130,29 +147,40 @@ const inWorld = (work: (world: World) => Promise<void>) => async () => {
 };
 
 describe("criar o pontual grava", () => {
-    it("a pagar, sem meio de pagamento: conta, contrato, regra, valor e a dívida; nenhum lançamento comum", inWorld(async ({ tx, contextId, create, ledger, category, read }) => {
+    it("a pagar, sem meio de pagamento: conta, contrato, regra e valor; nada é lançado, e a dívida já conta", inWorld(async ({ tx, contextId, create, category, read, status }) => {
         const { account, ref } = await create();
         const day = new Date(`${DUE}T00:00:00.000Z`);
         expect(account).toMatchObject({ contextId, name: "Conserto do carro", balanceType: "PAYABLE", parentId: category, removedAt: null });
         expect(account.agreement).toMatchObject({ frequency: "ONCE", interval: 1, isActive: true, startsAt: day, endsAt: day, settlementRules: [] });
         expect(account.agreement?.rules).toMatchObject([{ effectiveFrom: day, dueDay: 15, dueMonth: null, closingDay: null, closingMonth: null }]);
         expect(account.agreement?.amountEntries).toMatchObject([{ amount: 85000 }]);
-        expect(await ledger(account.id)).toEqual([["ACCRUAL", DUE, DUE, [account.id, -85000], [category, 85000]]]);
-        expect(await tx.entry.count({ where: { movements: { some: { balance: { contextId } } } } })).toBe(1);
-        expect(await read(ref)).toMatchObject({ dueDate: DUE, hasEntries: true, expected: 85000, remaining: 85000 });
+        expect(await tx.entry.count({ where: { movements: { some: { balance: { contextId } } } } })).toBe(0);
+        expect(await read(ref)).toMatchObject({ dueDate: DUE, hasEntries: false, expected: 85000 });
+        expect(await status(ref)).toBe("PENDING");
     }));
 
-    it("a receber: o direito, com os sinais invertidos", inWorld(async ({ create, ledger, category, read }) => {
+    it("a receber: a conta é de direito, também sem lançamento", inWorld(async ({ create, ledger, status }) => {
         const { account, ref } = await create({ nature: "RECEIVE" });
         expect(account.balanceType).toBe("RECEIVABLE");
-        expect(await ledger(account.id)).toEqual([["ACCRUAL", DUE, DUE, [category, -85000], [account.id, 85000]]]);
-        expect(await read(ref)).toMatchObject({ remaining: 85000 });
+        expect(await ledger(account.id)).toEqual([]);
+        expect(await status(ref)).toBe("PENDING");
+    }));
+
+    it("sem categoria: a conta nasce sem uma, e pagar a pede, grava e lança nela", inWorld(async ({ create, settle, open, accounts, ledger, category, wallet }) => {
+        const { account, ref } = await create({ intents: { CREATE_ONE_TIME: {} } });
+        expect(account.parentId).toBeNull();
+        expect(await open(ref)).toMatchObject({ success: true, data: { needsCategory: true } });
+        await expect(settle(ref, { kind: "WALLET", id: wallet })).rejects.toThrow(/Escolha a categoria/);
+
+        await settle(ref, { kind: "WALLET", id: wallet }, 85000, { categoryId: category });
+        expect((await accounts())[0].parentId).toBe(category);
+        expect(await ledger(category)).toEqual([["ACCRUAL", DUE, DUE, [account.id, -85000], [category, 85000]]]);
     }));
 
     it("com carteira ou cartão: guarda a sugestão, que vem marcada ao pagar, sem mexer na conta", inWorld(async ({ create, open, ledger, wallet, card }) => {
         const onWallet = await create({ base: { accountId: wallet, accountKind: "WALLET" } });
         expect(onWallet.account.agreement?.settlementRules).toMatchObject([{ destinationBalanceId: wallet, mode: "AUTO", effectiveFrom: new Date(`${DUE}T00:00:00.000Z`) }]);
-        expect(await open(onWallet.ref)).toMatchObject({ success: true, data: { walletId: wallet, cardId: null, suggestedAmount: 85000 } });
+        expect(await open(onWallet.ref)).toMatchObject({ success: true, data: { walletId: wallet, cardId: null, suggestedAmount: 85000, needsCategory: false } });
 
         const onCard = await create({ base: { accountId: card, accountKind: "CREDIT" } });
         expect(await open(onCard.ref)).toMatchObject({ data: { walletId: null, cardId: card } });
@@ -165,12 +193,12 @@ describe("criar o pontual grava", () => {
         expect(await open(ref)).toMatchObject({ success: true, data: { walletId: null } });
     }));
 
-    it("em data passada, nasce em atraso; no dia 31, fica no dia 31", inWorld(async ({ create, overdue, read }) => {
+    it("em data passada, nasce em atraso; no dia 31, fica no dia 31", inWorld(async ({ create, status, read }) => {
         const late = await create({ base: { dueDate: "2026-12-10" } });
-        expect(await overdue()).toContain(late.account.id);
+        expect(await status(late.ref)).toBe("OVERDUE");
         const lastDay = await create({ base: { dueDate: "2027-03-31" } });
-        expect(await read(lastDay.ref)).toMatchObject({ dueDate: "2027-03-31", remaining: 85000 });
-        expect(await overdue()).not.toContain(lastDay.account.id);
+        expect(await read(lastDay.ref)).toMatchObject({ dueDate: "2027-03-31", expected: 85000 });
+        expect(await status(lastDay.ref)).toBe("PENDING");
     }));
 
     it("com categoria nova: cria a categoria e liga a conta a ela", inWorld(async ({ tx, create, root }) => {
@@ -197,7 +225,7 @@ describe("criar o pontual recusa", () => {
 });
 
 describe("pagar e desfazer o pontual", () => {
-    it("na carteira: quita; desfazer devolve o restante inteiro e dá para pagar de novo", inWorld(async ({ create, settle, undo, read, ledger, wallet, category }) => {
+    it("na carteira: a conta nasce com o pagamento; desfazer tira os dois e dá para pagar de novo", inWorld(async ({ create, settle, undo, read, ledger, status, wallet, category }) => {
         const { account, ref } = await create();
         const before = await read(ref);
         await settle(ref, { kind: "WALLET", id: wallet });
@@ -205,36 +233,62 @@ describe("pagar e desfazer o pontual", () => {
             ["ACCRUAL", DUE, DUE, [account.id, -85000], [category, 85000]],
             ["SETTLEMENT", TODAY, DUE, [wallet, -85000], [account.id, 85000]],
         ]);
-        expect(await read(ref)).toMatchObject({ remaining: 0 });
+        expect(await status(ref)).toBe("PAID");
 
         expect(await undo(ref)).toMatchObject({ success: true });
         expect(await read(ref)).toEqual(before);
-        expect(await ledger(wallet)).toEqual([]);
+        expect([await ledger(wallet), await ledger(category), await ledger(account.id)]).toEqual([[], [], []]);
+        expect(await status(ref)).toBe("PENDING");
         await settle(ref, { kind: "WALLET", id: wallet }, 5000);
         expect(await read(ref)).toMatchObject({ remaining: 80000 });
     }));
 
-    it("no cartão: a dívida vai para a fatura e volta ao desfazer", inWorld(async ({ create, settle, undo, read, ledger, card }) => {
+    it("a conta que veio com outro valor: vale a paga, e o contrato não muda", inWorld(async ({ create, settle, read, accounts, status, wallet }) => {
+        const { ref } = await create();
+        await settle(ref, { kind: "WALLET", id: wallet }, 91000, { total: 91000 });
+        expect(await status(ref)).toBe("PAID");
+        expect(await read(ref)).toMatchObject({ remaining: 0 });
+        expect((await accounts())[0].agreement?.amountEntries).toHaveLength(1);
+    }));
+
+    it("no cartão: a dívida vai para a fatura e volta ao desfazer", inWorld(async ({ create, settle, undo, ledger, status, card, category }) => {
         const { ref } = await create({ base: { dueDate: "2027-01-10" } });
         await settle(ref, { kind: "CREDIT", id: card });
         expect((await ledger(card)).map(([type]) => type)).toEqual(["TRANSFER"]);
         expect(await undo(ref)).toMatchObject({ success: true });
-        expect(await ledger(card)).toEqual([]);
-        expect(await read(ref)).toMatchObject({ remaining: 85000 });
+        expect([await ledger(card), await ledger(category)]).toEqual([[], []]);
+        expect(await status(ref)).toBe("PENDING");
+    }));
+
+    it("o antigo, que já nascia lançado: paga o que falta e, desfeito, fica igual a um novo", inWorld(async ({ create, post, settle, undo, ledger, status, wallet }) => {
+        const { account, ref } = await create();
+        await post(account.id);
+        expect(await status(ref)).toBe("PENDING");
+        await settle(ref, { kind: "WALLET", id: wallet }, 85000, { remaining: 85000 });
+        expect(await ledger(account.id)).toHaveLength(2);
+        expect(await undo(ref)).toMatchObject({ success: true });
+        expect(await ledger(account.id)).toEqual([]);
+        expect(await status(ref)).toBe("PENDING");
     }));
 });
 
 describe("cancelar o pontual", () => {
-    it("estorna o lançamento, arquiva a conta e some do que se paga, sem apagar nada", inWorld(async ({ tx, contextId, create, cancel, open, ledger, category, overdue }) => {
+    it("arquiva a conta e some do que se paga, sem lançar nada", inWorld(async ({ tx, contextId, create, cancel, open }) => {
         const { account, ref } = await create({ base: { dueDate: "2026-12-10" } });
         expect(await cancel(account.id)).toEqual({ success: true, data: undefined });
         expect(await tx.balance.findUnique({ where: { id: account.id } })).toMatchObject({ removedAt: expect.any(Date) });
+        expect(await tx.entry.count({ where: { movements: { some: { balance: { contextId } } } } })).toBe(0);
+        expect(await open(ref)).toMatchObject({ success: false });
+        expect(await cancel(account.id)).toMatchObject({ success: false, error: expect.stringMatching(/não existe mais/) });
+    }));
+
+    it("o antigo, já lançado: estorna sem apagar nada", inWorld(async ({ tx, contextId, create, post, cancel, ledger, category }) => {
+        const { account } = await create();
+        await post(account.id);
+        expect(await cancel(account.id)).toMatchObject({ success: true });
         expect([await ledger(account.id), await ledger(category)]).toEqual([[], []]);
         expect(await tx.entry.count({ where: { movements: { some: { balance: { contextId } } } } })).toBe(2);
         expect((await tx.movement.aggregate({ where: { balanceId: category }, _sum: { amount: true } }))._sum.amount).toBe(0);
-        expect(await open(ref)).toMatchObject({ success: false });
-        expect(await overdue()).not.toContain(account.id);
-        expect(await cancel(account.id)).toMatchObject({ success: false, error: expect.stringMatching(/não existe mais/) });
     }));
 
     it("com pagamento, mesmo em parte, recusa; depois de desfazer, cancela", inWorld(async ({ create, settle, undo, cancel, ledger, wallet }) => {
@@ -264,10 +318,10 @@ describe("editar o pontual", () => {
         const before = await accounts();
         expect(await edit(account.id)).toEqual({ success: true, data: undefined });
         expect(await accounts()).toEqual(before);
-        expect(await tx.entry.count({ where: { movements: { some: { balance: { contextId } } } } })).toBe(1);
+        expect(await tx.entry.count({ where: { movements: { some: { balance: { contextId } } } } })).toBe(0);
     }));
 
-    it.each(["PAY", "RECEIVE"] as const)("%s: tudo de uma vez, com um estorno e um lançamento", (nature) => inWorld(async ({ tx, contextId, create, edit, accounts, ledger, read, open, root, category, wallet }) => {
+    it.each(["PAY", "RECEIVE"] as const)("%s: tudo de uma vez, sem lançar nada", (nature) => inWorld(async ({ tx, contextId, create, edit, accounts, read, open, status, root, wallet }) => {
         const { account, ref } = await create({ nature });
         const newSubcategory = { name: "Mecânico", color: "#10B981", icon: "Wrench" };
         expect(await edit(account.id, { description: "Freio", categoryId: root, subcategoryId: null, newSubcategory, terms: { amount: 90000, dueDate: LATER, account: { id: wallet, kind: "WALLET" } } })).toMatchObject({ success: true });
@@ -281,28 +335,40 @@ describe("editar o pontual", () => {
         expect(saved.agreement?.amountEntries.map(({ amount, reason }) => [amount, reason])).toEqual([[85000, "Valor inicial"], [5000, "Ajuste de valor"]]);
         expect(saved.agreement?.settlementRules).toMatchObject([{ destinationBalanceId: wallet, effectiveFrom: day(LATER) }]);
 
-        const sign = nature === "PAY" ? 1 : -1;
-        const legs = [[account.id, -90000 * sign], [target, 90000 * sign]];
-        expect(await ledger(account.id)).toEqual([["ACCRUAL", LATER, LATER, ...(nature === "PAY" ? legs : legs.reverse())]]);
-        expect(await ledger(category)).toEqual([]);
-        expect((await tx.movement.aggregate({ where: { balanceId: category }, _sum: { amount: true } }))._sum.amount).toBe(null);
-        expect(await tx.entry.count({ where: { movements: { some: { balance: { contextId } } } } })).toBe(3);
+        expect(await tx.entry.count({ where: { movements: { some: { balance: { contextId } } } } })).toBe(0);
 
         const moved = { ...ref, from: LATER };
-        expect(await read(moved)).toMatchObject({ dueDate: LATER, expected: 90000, remaining: 90000 });
+        expect(await read(moved)).toMatchObject({ dueDate: LATER, expected: 90000 });
+        expect(await status(moved)).toBe("PENDING");
         expect(await open(moved)).toMatchObject({ data: { walletId: wallet, suggestedAmount: 90000 } });
     })());
 
-    it("só a data: um atrasado adiado sai do atraso e leva a sugestão junto", inWorld(async ({ create, edit, overdue, accounts, card }) => {
-        const { account } = await create({ base: { dueDate: "2026-12-10", accountId: card, accountKind: "CREDIT" } });
-        expect(await overdue()).toContain(account.id);
+    it("o antigo, já lançado: estorna e lança de novo, e a categoria não sai", inWorld(async ({ create, post, edit, ledger, category }) => {
+        const { account } = await create();
+        await post(account.id);
+        expect(await edit(account.id, { hasCategory: false })).toMatchObject({ success: false, error: expect.stringMatching(/não tirar/) });
+        expect(await edit(account.id, { terms: { amount: 90000, dueDate: LATER } })).toMatchObject({ success: true });
+        expect(await ledger(account.id)).toEqual([["ACCRUAL", LATER, LATER, [account.id, -90000], [category, 90000]]]);
+    }));
+
+    it("a categoria entra e sai enquanto nada foi pago", inWorld(async ({ create, edit, accounts, root, category }) => {
+        const { account } = await create({ intents: { CREATE_ONE_TIME: {} } });
+        await edit(account.id, { hasCategory: true, categoryId: root, subcategoryId: category });
+        expect((await accounts())[0].parentId).toBe(category);
+        await edit(account.id, { hasCategory: false });
+        expect((await accounts())[0].parentId).toBeNull();
+    }));
+
+    it("só a data: um atrasado adiado sai do atraso e leva a sugestão junto", inWorld(async ({ create, edit, status, accounts, card }) => {
+        const { account, ref } = await create({ base: { dueDate: "2026-12-10", accountId: card, accountKind: "CREDIT" } });
+        expect(await status(ref)).toBe("OVERDUE");
         await edit(account.id, { terms: { dueDate: LATER } });
-        expect(await overdue()).not.toContain(account.id);
+        expect(await status({ ...ref, from: LATER })).toBe("PENDING");
         const [saved] = await accounts();
         expect(saved.agreement?.amountEntries).toHaveLength(1);
         expect(saved.agreement?.settlementRules).toMatchObject([{ destinationBalanceId: card, effectiveFrom: day(LATER) }]);
         await edit(account.id, { terms: { dueDate: "2026-12-05" } });
-        expect(await overdue()).toContain(account.id);
+        expect(await status({ ...ref, from: "2026-12-05" })).toBe("OVERDUE");
     }));
 
     it("só o meio de pagamento: troca e tira, sem mexer no razão", inWorld(async ({ create, edit, accounts, ledger, wallet, card }) => {
@@ -329,7 +395,7 @@ describe("editar o pontual", () => {
         expect(await ledger(wallet)).toEqual(payment);
 
         expect(await undo(moved)).toMatchObject({ success: true });
-        expect(await read(moved)).toMatchObject({ remaining: 5000 });
+        expect(await read(moved)).toMatchObject({ hasEntries: false, expected: 5000 });
         expect(await cancel(account.id)).toMatchObject({ success: true });
         expect(await ledger(account.id)).toEqual([]);
     }));

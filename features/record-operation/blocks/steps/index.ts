@@ -68,7 +68,7 @@ export function baseWizardSteps(stepId: string, { viewport, options, searchToken
         case "classification":
             return viewport === "desktop" ? classificationDesktopSteps(options, searchTokens) : classificationSteps(options, searchTokens);
         case IDENTITY_STEP_ID:
-            return identitySteps(options, searchTokens, !replaced.has("description"), futureRefusal);
+            return identitySteps(options, searchTokens, !replaced.has("description"), futureRefusal, !replaced.has("classification"));
         case FUNDING_STEP_ID:
             return fundingSteps(options, optionalAccount);
         case "review":

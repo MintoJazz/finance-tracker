@@ -50,7 +50,7 @@ export const oneTimeEdgeCasesModule: SeedModule = {
       });
 
     for (const { name, nature, due, paid, paidOn = 0 } of CASES.states) {
-      const account = await oneTime(name, day(due), { nature });
+      const account = await oneTime(name, day(due), { nature, isPosted: paid !== undefined });
       if (!paid) continue;
       await createSettlement(prisma, {
         walletBalanceId: wallet.id,
@@ -64,13 +64,13 @@ export const oneTimeEdgeCasesModule: SeedModule = {
     }
 
     // Meio de pagamento sugerido, inclusive o que deixou de existir
-    const { onWallet, onCard, archivedWallet, archivedCategory, paidOnCard } = CASES;
+    const { onWallet, onCard, archivedWallet, archivedCategory, paidOnCard, uncategorized, posted } = CASES;
     await oneTime(onWallet.name, day(onWallet.due), { paymentMethodId: wallet.id });
     await oneTime(onCard.name, day(onCard.due), { paymentMethodId: card.id });
     await oneTime(archivedWallet.name, day(archivedWallet.due), { paymentMethodId: oldWallet.id });
     await oneTime(archivedCategory.name, day(archivedCategory.due), { categoryId: oldCategory.id });
 
-    const charged = await oneTime(paidOnCard.name, day(paidOnCard.due), { paymentMethodId: card.id });
+    const charged = await oneTime(paidOnCard.name, day(paidOnCard.due), { paymentMethodId: card.id, isPosted: true });
     await createTransfer(prisma, {
       fromBalanceId: card.id,
       toBalanceId: charged.id,
@@ -79,27 +79,27 @@ export const oneTimeEdgeCasesModule: SeedModule = {
       date: at(day(paidOnCard.due)),
     });
 
+    await oneTime(uncategorized.name, day(uncategorized.due), { categoryId: null });
+    await oneTime(posted.name, day(posted.due), { isPosted: true });
+
     await oneTime(CASES.yearEnd.name, inYear(0, 12, 31));
     await oneTime(CASES.newYear.name, inYear(1, 1, 1));
     await oneTime(CASES.leapDay.name, inYear(1, 2, 29));
 
-    /** O razão não apaga: editar ou cancelar estorna o lançamento da conta. */
-    const reverseAccrual = (account: { id: number; accrualId: number }, name: string, dueDate: string) =>
-      reverseEntry(prisma, {
-        originalEntryId: account.accrualId,
-        balanceId: account.id,
-        counterpartBalanceId: category.id,
-        description: `Estorno: ${name}`,
-        amount: CASE_AMOUNT,
-        originalDirection: MovementDirection.DEBIT,
-        date: at(dueDate),
-      });
-
+    // Editado antes de DEC-039: o razão não apaga, então a conta foi estornada e lançada de novo
     const { edited, cancelled } = CASES;
     const [oldDate, newDate] = [day(edited.from), day(edited.due)];
     const raise = 5000;
-    const moved = await oneTime(edited.name, oldDate);
-    await reverseAccrual(moved, edited.name, oldDate);
+    const moved = await oneTime(edited.name, oldDate, { isPosted: true });
+    await reverseEntry(prisma, {
+      originalEntryId: moved.accrualId!,
+      balanceId: moved.id,
+      counterpartBalanceId: category.id,
+      description: `Estorno: ${edited.name}`,
+      amount: CASE_AMOUNT,
+      originalDirection: MovementDirection.DEBIT,
+      date: at(oldDate),
+    });
     await createAccrual(prisma, {
       commitmentBalanceId: moved.id,
       categoryBalanceId: category.id,
@@ -124,7 +124,6 @@ export const oneTimeEdgeCasesModule: SeedModule = {
     });
 
     const dropped = await oneTime(cancelled.name, day(cancelled.due));
-    await reverseAccrual(dropped, cancelled.name, day(cancelled.due));
 
     await prisma.balance.updateMany({
       where: { id: { in: [dropped.id, oldWallet.id, oldCategory.id] } },

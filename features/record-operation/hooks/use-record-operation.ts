@@ -48,7 +48,7 @@ const NO_OPTIONS: OperationOptions = { accounts: [], categories: [], subcategori
 
 const messages = {
     successTitle: "Operação registrada",
-    successDescription: "O lançamento foi salvo com sucesso.",
+    successDescription: "Tudo foi salvo com sucesso.",
     errorTitle: "Erro ao registrar operação",
 };
 

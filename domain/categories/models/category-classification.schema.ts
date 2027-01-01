@@ -71,12 +71,23 @@ export function refineClassification(
 export const isClassificationEmpty = (data: CategoryClassificationValues): boolean =>
   data.categoryId == null && data.newCategory == null && data.subcategoryId == null && data.newSubcategory == null;
 
-/** Para quem pode ficar sem categoria (`DEC-039`): ou nada, ou a classificação inteira. */
+/**
+ * Classificação de quem pode ficar sem categoria (`DEC-039`): `hasCategory` é a opção ligada na tela. Desligada,
+ * nada é pedido, e o que tiver sido escolhido antes não vale.
+ */
+export const OptionalClassificationBaseSchema = CategoryClassificationBaseSchema.extend({
+  hasCategory: z.boolean(),
+});
+
+export type OptionalClassificationValues = z.infer<
+  typeof OptionalClassificationBaseSchema
+>;
+
 export function refineOptionalClassification(
-  data: CategoryClassificationValues,
+  data: OptionalClassificationValues,
   ctx: z.RefinementCtx
 ) {
-  if (!isClassificationEmpty(data)) refineClassification(data, ctx);
+  if (data.hasCategory) refineClassification(data, ctx);
 }
 
 export const CategoryClassificationSchema =
@@ -95,10 +106,21 @@ export const looseCategoryDrafts = {
   newSubcategory: LooseCategoryDraftSchema.nullable().optional(),
 };
 
+const NameSchema = CategoryDraftSchema.shape.name;
+
+/** O nome já digitado na busca pode não ter tela própria: o que não couber é apontado onde foi escolhido. O vazio ainda será preenchido. */
+function refineTypedNames({ newCategory, newSubcategory }: CategoryClassificationValues, ctx: z.RefinementCtx) {
+  for (const [path, draft] of [["categoryId", newCategory], ["subcategoryId", newSubcategory]] as const) {
+    const result = draft?.name ? NameSchema.safeParse(draft.name) : null;
+    if (result?.error) ctx.addIssue({ code: "custom", path: [path], message: result.error.issues[0].message });
+  }
+}
+
 /** Passo de categoria (mobile): escolher uma existente ou criar. */
 export const CategoryStepSchema = CategoryClassificationBaseSchema.extend(
   looseCategoryDrafts
 ).superRefine((data, ctx) => {
+  refineTypedNames(data, ctx);
   if ((data.categoryId != null) === (data.newCategory != null)) {
     ctx.addIssue({
       code: "custom",
@@ -108,20 +130,13 @@ export const CategoryStepSchema = CategoryClassificationBaseSchema.extend(
   }
 });
 
-/** Passo de categoria quando dá para seguir sem escolher. */
-export const OptionalCategoryStepSchema =
-  CategoryClassificationBaseSchema.extend(looseCategoryDrafts);
-
 /** Passo de subcategoria (mobile). */
 export const SubcategoryStepSchema = CategoryClassificationBaseSchema.extend(
   looseCategoryDrafts
-).superRefine(refineClassification);
-
-/** Categoria e subcategoria na mesma tela (desktop), quando dá para seguir sem escolher. */
-export const OptionalClassificationStepSchema =
-  CategoryClassificationBaseSchema.extend(looseCategoryDrafts).superRefine(
-    refineOptionalClassification
-  );
+).superRefine((data, ctx) => {
+  refineTypedNames(data, ctx);
+  refineClassification(data, ctx);
+});
 
 export const NewCategoryStepSchema = z.object({
   newCategory: CategoryDraftSchema,

@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useWizard } from "@/components/wizard";
 import { interpretFlow, reconcileIntents, stepOf, toggleIntent, type FlowDraft, type IntentFlow, type StepDecl } from "@/domain/operations/core/flow";
-import { isAccountOptional } from "@/domain/operations/core/base-parts";
+import { isAccountOptional, replacedParts } from "@/domain/operations/core/base-parts";
+import { isClassificationEmpty } from "@/domain/categories/models/category-classification.schema";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationExtension } from "@/domain/operations/ui/extension.types";
@@ -38,12 +39,18 @@ export function FlowFooter({ baseSteps, extensions, onDraftChange }: { baseSteps
 
     const toggle = (key: string) => {
         const intents = toggleIntent(data as FlowDraft, key, INTENT_RULES);
-        // A conta que era opcional volta a ser exigida: quem já passou por ela sem escolher volta para lá.
+        const next = { ...data, intents: { ...data.intents, ...intents } };
+        // O que era opcional volta a ser exigido: quem já passou por ele sem escolher volta para lá.
         const orderOf = (id: string) => flow.steps.find((candidate) => candidate.id === id)?.order ?? 0;
         const accountStep = stepOf(baseSteps, "account");
-        const isRequired = !isAccountOptional({ ...data, intents: { ...data.intents, ...intents } }, INTENT_RULES);
+        const isRequired = !isAccountOptional(next, INTENT_RULES);
         // Antes do `update`: `goTo` grava o que está na tela por cima do rascunho.
-        if (isRequired && !data.base?.accountId && orderOf(logicalStepId(step.id)) > orderOf(accountStep)) goTo(accountStep);
+        const isPast = (id: string) => orderOf(logicalStepId(step.id)) > orderOf(id);
+        // A etapa da categoria ainda não existe no celular: volta para a de antes dela.
+        const needsCategory = isClassificationEmpty(data) && !replacedParts(next, INTENT_RULES).has("classification");
+        const beforeCategory = stepOf(baseSteps, "details");
+        if (needsCategory && isPast(beforeCategory)) goTo(beforeCategory);
+        else if (isRequired && !data.base?.accountId && isPast(accountStep)) goTo(accountStep);
         update({ intents } as Partial<PartialOperationDraft>);
     };
 

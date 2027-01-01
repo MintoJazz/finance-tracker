@@ -25,7 +25,7 @@ export function buildOneTimeAccount({ nature, name, amount, dueDate }: NewOneTim
     };
 }
 
-/** O pontual já nasce lançado na categoria: a pagar, a conta fica devendo; a receber, fica com o direito. */
+/** A conta do pontual na categoria: a pagar, o acordo fica devendo; a receber, fica com o direito. Nasce ao pagar; aqui, é relançada na edição (`DEC-039`). */
 export function buildOneTimeAccrual({ nature, name, amount, dueDate }: NewOneTimeAgreement, agreementId: number, categoryId: number) {
     const [outOf, into] = nature === "PAY" ? [agreementId, categoryId] : [categoryId, agreementId];
     return { type: "ACCRUAL" as const, outOf, into, amount, description: name, dueDate, competenceDate: dueDate };

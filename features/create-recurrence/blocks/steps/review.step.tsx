@@ -14,6 +14,7 @@ import type { CreateRecurrenceFormValues } from "@/features/create-recurrence/sc
 import { RECURRENCE_FORM_FREQUENCY_LABELS } from "@/domain/recurrences/ui/themes/recurrence";
 import { describeDeadlines } from "@/domain/recurrences/ui/themes/recurrence";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
+import { NO_CATEGORY_TEXT } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 
 function NewBadge() {
@@ -56,8 +57,8 @@ export function RecurrenceReviewContent({
           label="Categoria"
           value={
             <span className="text-sm font-semibold">
-              {classification.category === null && classification.subcategory === null ? (
-                "Escolher ao pagar"
+              {!data.hasCategory ? (
+                NO_CATEGORY_TEXT
               ) : (
                 <>
                   {classification.category ?? "—"}
@@ -69,7 +70,7 @@ export function RecurrenceReviewContent({
               )}
             </span>
           }
-          stepId="category"
+          stepId={data.hasCategory ? "category" : "basics"}
         />
 
         <WizardReviewRow

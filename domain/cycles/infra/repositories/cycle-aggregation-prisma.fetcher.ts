@@ -235,7 +235,7 @@ export class CycleAggregationPrismaFetcher {
         });
 
         // 2. Expressão CASE WHEN de inferência de status pós-soma
-        const statusCaseWhenSql = CycleStatusSqlBuilder.buildStatusCaseWhen(today);
+        const statusCaseWhenSql = CycleStatusSqlBuilder.buildStatusCaseWhen({ today, isOnce });
 
         // 3. Filtro final exato sobre o status inferido
         const finalStatusFilterSql =
@@ -379,14 +379,15 @@ export class CycleAggregationPrismaFetcher {
                     r.expected_amount,
                     -- Projeção só existe enquanto o vencimento não passou (ciclo futuro, em curso ou
                     -- fechado aguardando pagamento). Ciclo vencido mostra só o que foi registrado
-                    -- (DIR-DOM-018 / DIR-DOM-036): sem lançamento, os valores são zero.
+                    -- (DIR-DOM-018 / DIR-DOM-036): sem lançamento, os valores são zero. O pontual não é
+                    -- projeção: sem lançamento, deve o valor do contrato até ser pago (DEC-039).
                     CASE
-                        WHEN r.movements_count = 0 AND r.due_date >= ${today}::date THEN r.expected_amount
+                        WHEN r.movements_count = 0 AND (${isOnce} OR r.due_date >= ${today}::date) THEN r.expected_amount
                         WHEN r.movements_count = 0 THEN 0
                         ELSE r.net_open_amount
                     END::int AS remaining_amount,
                     CASE
-                        WHEN r.movements_count = 0 AND r.due_date >= ${today}::date THEN r.expected_amount
+                        WHEN r.movements_count = 0 AND (${isOnce} OR r.due_date >= ${today}::date) THEN r.expected_amount
                         WHEN r.movements_count = 0 THEN 0
                         WHEN r.recognized_amount > 0 THEN r.recognized_amount
                         ELSE r.paid_amount
@@ -421,7 +422,7 @@ export class CycleAggregationPrismaFetcher {
             SELECT *
             FROM evaluated_cycles ec
             -- "Ocultar projetadas" esconde só ciclos com valor projetado; o não registrado é passado, não projeção.
-            WHERE (${includeProjected} = true OR ec."isConsolidated" = true OR ec."status" = 'UNRECORDED')
+            WHERE (${includeProjected} = true OR ${isOnce} OR ec."isConsolidated" = true OR ec."status" = 'UNRECORDED')
               AND (${includeUnrecorded} = true OR ec."status" <> 'UNRECORDED')
                 ${finalStatusFilterSql}
             ORDER BY ec."dueDate" ASC, ec."from" ASC;

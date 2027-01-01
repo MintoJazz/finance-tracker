@@ -336,7 +336,7 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 
 ### [DEC-035] Acordo pontual é uma opção do lançamento simples
 
-- **Status:** decidida (30/12/2026)
+- **Status:** decidida (30/12/2026); o lançamento na criação e o efeito de desfazer foram substituídos por `DEC-039`
 - **Responsável:** eu
 - **Pergunta:** criar um acordo pontual precisa de um formulário no planner, de uma base nova ou cabe na operação?
 - **Decisão:** é uma intenção do lançamento simples (`CREATE_ONE_TIME`), sem etapa nem campo próprio. Com ela, a operação cria a conta e o contrato de vencimento único e lança a despesa ou a receita na categoria (`ACCRUAL`), no lugar do lançamento comum. O meio de pagamento fica opcional e vira a sugestão do acordo (`SettlementRule`), usada ao marcar o pagamento. Ligar o pontual desliga a escolha de fatura. O planner só abre a operação com a opção ligada.
@@ -345,7 +345,7 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 
 ### [DEC-036] Acordo pontual: edição numa janela só, e arquivar é cancelar
 
-- **Status:** decidida (31/12/2026)
+- **Status:** decidida (31/12/2026); sem nada lançado, a edição só muda o contrato (`DEC-039`)
 - **Responsável:** eu
 - **Pergunta:** o pontual precisa de ações separadas de ajuste, como recorrência e parcelamento, e de um arquivamento além do cancelar?
 - **Decisão:** (1) uma edição só, com descrição, data, categoria, meio de pagamento e valor; (2) descrição e categoria mudam no lugar, inclusive nos lançamentos que valem; valor e data, por um estorno e um lançamento novo, e os pagamentos não mudam; (3) com pagamento em parte, o valor não desce do já pago; quitado, só descrição e categoria; (4) arquivar o pontual é o cancelar que já existe, sem lista de arquivados nem restaurar.
@@ -369,3 +369,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** (1) os formulários de recorrência e de parcelamento têm um campo opcional de meio de pagamento, gravado como regra de baixa (`DIR-DB-050`), sem coluna nova; (2) o tipo do parcelamento sai do formulário e é inferido: cartão é em fatura, carteira ou nenhum é mês a mês; (3) na recorrência e no mês a mês, o meio é uma sugestão que já vem marcada ao pagar e pode ser trocada; uma receita só aceita carteira; (4) as tabelas ganham a coluna Pagamento, que no parcelamento substitui a barra de progresso; (5) um parcelamento que já existe não passa de fatura para mês a mês nem o contrário.
 - **Por quê:** perguntar o tipo e depois o cartão era perguntar duas vezes a mesma coisa. A troca de modalidade de um parcelamento em andamento misturaria parcelas transferidas e parcelas pagas pela carteira.
 - **Impacto:** `DIR-DB-022`, `DIR-DB-050`, `DIR-DOM-022`.
+
+### [DEC-039] O acordo pode não ter categoria; o lançamento sempre tem
+
+- **Status:** decidida (01/01/2027) para recorrência e pontual; o parcelamento mês a mês espera aprovação
+- **Responsável:** eu
+- **Pergunta:** obrigar a escolher uma categoria ao cadastrar um acordo gera atrito. Como torná-la opcional sem deixar lançamento sem categoria nem depender de uma categoria de sistema no banco?
+- **Decisão:** (1) a recorrência e o pontual podem ser criados sem categoria; (2) o pontual deixa de ser lançado na criação, como a recorrência: a conta (`ACCRUAL`) nasce com o pagamento, que pede a categoria se faltar e a grava no acordo; (3) sem lançamento, o pontual é dívida certa pelo contrato, Pendente ou Atrasado; (4) editar antes de pagar muda só o contrato, e desfazer o pagamento tira também a conta; (5) com lançamento que valha, a categoria se troca, mas não se tira; (6) nos formulários de acordo, a categoria só vira etapa com a pílula "Escolher categoria" ligada, e o lançamento simples continua exigindo; (7) na operação, a cor e o ícone de uma categoria nova só são pedidos com a pílula "Escolher cor e ícone"; (8) os acordos com outra pessoa não mudam.
+- **Por quê:** quem cadastra uma conta futura muitas vezes não sabe a categoria. Uma categoria "Sem categoria" faria a estrutura depender de uma linha do banco. Lançando só ao pagar, a regra de que todo lançamento tem categoria continua sem exceção.
+- **Impacto:** revê a decisão de 28/12/2026 de que o pontual nasce lançado (`.agents/screens/agreements-planner.md`, 11), `DEC-035` e `DEC-036`; `DIR-DOM-009`, `DIR-DOM-018`, `DIR-DOM-037`, `DIR-DOM-042`, `DIR-DB-010`, `DIR-DB-019`, `DIR-DB-021`, `DIR-DB-046`. Não exige migração de schema. A despesa de um pontual em aberto deixa de contar na categoria até o pagamento. Os pontuais antigos em aberto continuam funcionando; `npm run db:unpost-one-times` os passa para a regra nova.

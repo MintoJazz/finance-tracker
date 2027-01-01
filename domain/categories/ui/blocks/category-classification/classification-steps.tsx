@@ -3,7 +3,6 @@ import {
   CategoryStepSchema,
   NewCategoryStepSchema,
   NewSubcategoryStepSchema,
-  OptionalCategoryStepSchema,
   SubcategoryStepSchema,
   type CategoryClassificationValues,
 } from "@/domain/categories/models/category-classification.schema";
@@ -18,28 +17,22 @@ import {
 
 type Step = WizardStep<CategoryClassificationValues>;
 
-export const OPTIONAL_CATEGORY_HINT = "Opcional: sem categoria, ela é pedida ao pagar.";
-
-/** Mobile: escolhe a categoria (filtro da subcategoria) ou cria uma nova; opcional, dá para seguir sem. */
-export function createCategoryStep(options: CategoryOptions, isOptional = false): Step {
+/** Mobile: escolhe a categoria (filtro da subcategoria) ou cria uma nova. */
+export function createCategoryStep(options: CategoryOptions): Step {
   return {
     id: "category",
     title: "Categoria",
-    description: isOptional ? OPTIONAL_CATEGORY_HINT : undefined,
-    schema: isOptional ? OptionalCategoryStepSchema : CategoryStepSchema,
+    schema: CategoryStepSchema,
     fields: [createCategoryPickerField(options)],
   };
 }
 
-/**
- * Mobile: com categoria nova não há subcategorias existentes, então o passo é pulado; também quando a
- * classificação é opcional e nenhuma categoria foi escolhida.
- */
-export function createSubcategoryStep(options: CategoryOptions, isOptional = false): Step {
+/** Mobile: com categoria nova não há subcategorias existentes, então o passo é pulado. */
+export function createSubcategoryStep(options: CategoryOptions): Step {
   return {
     id: "subcategory",
     title: "Subcategoria",
-    when: (data) => !data.newCategory && !(isOptional && data.categoryId == null),
+    when: (data) => !data.newCategory,
     schema: SubcategoryStepSchema,
     fields: [createSubcategoryPickerField(options)],
   };

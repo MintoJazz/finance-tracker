@@ -18,6 +18,7 @@ beforeEach(() => {
 const data: UpdateRecurrenceInput = {
     id: 900,
     name: "Aluguel novo",
+    hasCategory: true,
     categoryId: 1,
     newCategory: null,
     subcategoryId: 11,
@@ -52,7 +53,7 @@ describe("updateRecurrence", () => {
     });
 
     describe("sem categoria", () => {
-        const input = { ...data, categoryId: null, subcategoryId: null };
+        const input = { ...data, hasCategory: false };
 
         it("sem lançamento, tira a categoria", async () => {
             const { calls, run } = setup({ input });

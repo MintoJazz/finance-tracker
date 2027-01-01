@@ -18,6 +18,7 @@ const base: CreateRecurrenceFormValues = {
     dueMonth: 11,
     closingMonth: 11,
     paymentMethod: null,
+    hasCategory: true,
     categoryId: 1,
     newCategory: null,
     subcategoryId: 11,
@@ -41,11 +42,11 @@ describe("CreateRecurrenceSchema", () => {
         assert.equal(parse({ paymentMethod: { id: 8, kind: "WALLET" } }).success, true);
     });
 
-    it("aceita sem categoria, mas não pela metade", () => {
+    it("a categoria só é exigida com a opção ligada, e aí inteira", () => {
         for (const schema of [CreateRecurrenceSchema, CreateRecurrenceMainStepSchema]) {
-            assert.equal(schema.safeParse({ ...base, categoryId: null, subcategoryId: null }).success, true);
+            assert.equal(schema.safeParse({ ...base, hasCategory: false, categoryId: null, subcategoryId: null }).success, true);
+            assert.equal(schema.safeParse({ ...base, hasCategory: false, subcategoryId: null }).success, true);
             assert.equal(schema.safeParse({ ...base, subcategoryId: null }).success, false);
-            assert.equal(schema.safeParse({ ...base, categoryId: null, subcategoryId: null, newCategory: draft("Casa") }).success, false);
         }
     });
 

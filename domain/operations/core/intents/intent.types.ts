@@ -48,6 +48,12 @@ export interface IntentRule<K extends string = string, S = unknown> {
     implies?: readonly string[];
     /** Partes da base que a intenção assume. Quem substitui a classificação ou a conta substitui o lançamento também. */
     replaces?: readonly BasePart[];
+    /** Partes que deixam de ser pedidas enquanto ela está ativa, a menos que outra intenção ativa as traga de volta. */
+    defers?: readonly BasePart[];
+    /** Partes adiadas que a intenção volta a pedir. */
+    restores?: readonly BasePart[];
+    /** Se já liga junto com a intenção que ela requer; sem isto, só pela pílula. */
+    startsWith?(draft: Partial<DraftShape>): boolean;
     /** Partes da base que a intenção só ajusta: não convive com quem as substitui. */
     changes?: readonly BasePart[];
     /** A conta continua sendo perguntada, mas dá para seguir sem escolher. O plano recebe `pointers.account` vazio. */

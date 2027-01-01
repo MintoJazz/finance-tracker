@@ -1,6 +1,6 @@
 import type { NewSettlementRuleVersion } from "@/domain/agreements/models/agreement.schema";
 import { assertPaymentMethod, type PaymentMethodPorts } from "@/domain/operations/core/assert-payment-method";
-import { isClassificationEmpty, type CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
+import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import type { NewRecurrence } from "@/domain/recurrences/models/recurrence-form.schema";
 import type { RecurrenceRef } from "@/domain/recurrences/models/recurrence.schema";
 import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
@@ -21,7 +21,7 @@ export type CreateRecurrenceDeps = {
 };
 
 export function makeCreateRecurrence({ findSpaceAccess, runInTransaction }: CreateRecurrenceDeps) {
-    return (session: Session, { paymentMethod, ...data }: CreateRecurrenceFormValues): Promise<Result<RecurrenceRef>> =>
+    return (session: Session, { paymentMethod, hasCategory, ...data }: CreateRecurrenceFormValues): Promise<Result<RecurrenceRef>> =>
         runWithSpaceAccess(session, { useCase: "CreateRecurrence", permission: "canManageBalances", deniedMessage: "Sem permissão para criar recorrências neste contexto!" }, findSpaceAccess, async () =>
             // Meio de pagamento, categoria, subcategoria e recorrência na mesma transação.
             success(
@@ -31,7 +31,7 @@ export function makeCreateRecurrence({ findSpaceAccess, runInTransaction }: Crea
                         assertPaymentMethod(data.direction === "CREDIT" ? "RECEIVE" : "PAY", paymentMethod, account);
                     }
                     // Sem categoria, o primeiro pagamento a pede (DEC-039).
-                    const subcategoryId = isClassificationEmpty(data) ? null : await tx.resolveSubcategoryId(session.contextId, data);
+                    const subcategoryId = hasCategory ? await tx.resolveSubcategoryId(session.contextId, data) : null;
                     const recurrence = await tx.create({ ...data, contextId: session.contextId, subcategoryId });
                     // Só a sugestão; cada ciclo é gravado quando acontece (DIR-DB-050).
                     if (paymentMethod) await tx.saveSettlementRule({ agreementId: recurrence.id, destinationBalanceId: paymentMethod.id, mode: "AUTO", effectiveFrom: data.startDate });
