@@ -8,7 +8,7 @@ const PAY = {
     account: "Meio de pagamento",
     missing: "Falta pagar",
     now: "Pagando agora",
-    settleAll: "Pagar tudo",
+    settleAll: "Quitar tudo",
     empty: "Digite quanto você pagou",
     summaryTitle: "Pagamento de Ciclo",
     submit: "Registrar pagamento",

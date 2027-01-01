@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { CircleDollarSign } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { MONEY_INPUT_CLASS, VerticalLayout } from "@/components/form";
+import { OptionRows, ROW_INPUT_CLASS, TypedOptionRow } from "@/components/option-rows";
 import { CategorySelect } from "@/domain/categories/ui/blocks/category-selection";
 import { acceptsAccount } from "@/domain/operations/core/base-parts";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
@@ -21,8 +23,8 @@ import { useCyclePayment } from "../../../hooks/use-cycle-payment";
 const FIXED_AMOUNT = cn(MONEY_INPUT_CLASS, "flex items-center border-transparent bg-muted/50");
 
 /**
- * Desktop: uma etapa só, em uma coluna. O meio de pagamento vem antes dos valores porque o cartão paga sempre a conta
- * inteira; a categoria, só no acordo que não tem uma.
+ * Desktop: uma etapa só, em uma coluna. A conta inteira é o comum: pagar só uma parte é opcional, e não existe
+ * no cartão. A categoria, só no acordo que não tem uma.
  */
 export function PaymentStepDesktop(props: StepProps) {
     const id = React.useId();
@@ -31,7 +33,7 @@ export function PaymentStepDesktop(props: StepProps) {
     if (!payment) return null;
 
     const { draft, options, setBase } = props;
-    const { wording, account, total, amount, isTotalFixed, onCard, state, startsAtTotal } = payment;
+    const { wording, account, total, part, isTotalFixed, onCard, state, startsAtTotal } = payment;
     const isIncome = draft.nature === "RECEIVE";
 
     return (
@@ -54,29 +56,22 @@ export function PaymentStepDesktop(props: StepProps) {
                     <PaymentAmountInput id={`${id}-total`} value={total} onChange={payment.setTotal} data-initial-focus={startsAtTotal || undefined} className={MONEY_INPUT_CLASS} />
                 )}
             </VerticalLayout>
-            <div>
-                <VerticalLayout id={`${id}-amount`} label={wording.now}>
-                    {onCard ? (
-                        <output id={`${id}-amount`} className={FIXED_AMOUNT}>{formatMoney(amount)}</output>
-                    ) : (
-                        <PaymentAmountInput
-                            id={`${id}-amount`}
-                            value={amount}
-                            onChange={payment.setAmount}
-                            data-initial-focus={!startsAtTotal || undefined}
-                            aria-invalid={state === "EXCESS"}
-                            className={MONEY_INPUT_CLASS}
-                        />
-                    )}
-                </VerticalLayout>
-                <PaymentSituation {...payment} onSettleAll={payment.settleAll} onRaiseTotal={payment.raiseTotal} className="h-9" />
-            </div>
             <PaymentDateField label={wording.dateTitle} value={payment.dueDate} onChange={payment.setDueDate} />
             {payment.needsCategory && (
                 <VerticalLayout id={`${id}-category`} label="Categoria" error={errors.subcategoryId}>
                     <CategorySelect id={`${id}-category`} aria-invalid={!!errors.subcategoryId} options={options} searchTokens={props.searchTokens} />
                 </VerticalLayout>
             )}
+            <div>
+                {!onCard && (
+                    <OptionRows>
+                        <TypedOptionRow icon={CircleDollarSign} label={wording.now} value={part === null ? null : formatMoney(part)} fallback={wording.settleAll} onClear={payment.settleAll}>
+                            {(inputId) => <PaymentAmountInput id={inputId} value={part ?? 0} onChange={payment.setPart} aria-invalid={state === "EXCESS"} className={ROW_INPUT_CLASS} />}
+                        </TypedOptionRow>
+                    </OptionRows>
+                )}
+                <PaymentSituation {...payment} onSettleAll={payment.settleAll} onRaiseTotal={payment.raiseTotal} className="h-9" />
+            </div>
         </div>
     );
 }

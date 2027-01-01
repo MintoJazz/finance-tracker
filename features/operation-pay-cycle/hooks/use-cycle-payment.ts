@@ -13,6 +13,10 @@ export function useCyclePayment({ draft, options, setBase, setKindSlice }: StepP
     const amount = base?.amount ?? 0;
     const onCard = base?.accountKind === "CREDIT";
 
+    // A parte digitada fica mesmo que a conta passe pelo mesmo valor enquanto é digitada.
+    const [typedPart, setTypedPart] = React.useState(() => (amount === total ? null : amount));
+    const part = typedPart === amount ? typedPart : null;
+
     // Quem digitou uma parte e depois trocou para o cartão volta ao valor inteiro.
     const payWhole = React.useEffectEvent(() => setBase({ amount: total }));
     React.useEffect(() => {
@@ -23,7 +27,11 @@ export function useCyclePayment({ draft, options, setBase, setKindSlice }: StepP
 
     const setTotal = (next: number) => {
         setKindSlice({ total: next });
-        setBase({ amount: changeBillTotal({ total, amount }, next, onCard).amount });
+        if (part === null || onCard) setBase({ amount: changeBillTotal({ total, amount }, next, onCard).amount });
+    };
+    const settleAll = () => {
+        setTypedPart(null);
+        setBase({ amount: total });
     };
 
     return {
@@ -35,6 +43,8 @@ export function useCyclePayment({ draft, options, setBase, setKindSlice }: StepP
         dueDate: base?.dueDate,
         total,
         amount,
+        /** O que foi digitado para pagar agora; `null` enquanto vale a conta inteira. */
+        part,
         onCard,
         /** O ciclo já lançado tem o valor da conta no razão. */
         isTotalFixed: slice.remaining > 0,
@@ -42,10 +52,22 @@ export function useCyclePayment({ draft, options, setBase, setKindSlice }: StepP
         startsAtTotal: slice.remaining === 0 && (onCard || slice.preview.expected === 0),
         state: resolvePaymentState({ total, amount }, onCard),
         setTotal,
-        setAmount: (next: number) => setBase({ amount: next }),
-        settleAll: () => setBase({ amount: total }),
+        setAmount: (next: number) => {
+            setTypedPart(next === total ? null : next);
+            setBase({ amount: next });
+        },
+        /** Como opcional: sem parte, paga tudo. */
+        setPart: (next: number) => {
+            if (next <= 0) return settleAll();
+            setTypedPart(next);
+            setBase({ amount: next });
+        },
+        settleAll,
         /** A conta sobe até o que foi pago. */
-        raiseTotal: () => setKindSlice({ total: amount }),
+        raiseTotal: () => {
+            setTypedPart(null);
+            setKindSlice({ total: amount });
+        },
         setDueDate: (next: string) => setBase({ dueDate: next }),
     };
 }
