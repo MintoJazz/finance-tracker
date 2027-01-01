@@ -1,5 +1,5 @@
 import type { WizardStep } from "@/components/wizard";
-import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
+import { isCategoryRequired, type InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { classificationMobileSteps } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
@@ -12,15 +12,20 @@ import {
 } from "@/features/create-installment/blocks/installment-wizard/steps/mobile";
 import { createInstallmentReviewStep } from "@/features/create-installment/blocks/installment-wizard/steps/review";
 
-/** Mobile: um assunto por tela; a cor e o ícone do que se cria, só com a opção ligada. */
+/** Se a categoria é pedida no celular: sempre no cartão, e mês a mês só com a opção ligada. */
+export const asksCategory = (data: Partial<InstallmentFormValues>): boolean => isCategoryRequired(data) || Boolean(data.hasCategory);
+
+/** Mobile: um assunto por tela. A categoria vem depois do meio de pagamento, que diz se ela é exigida. */
 export function buildInstallmentMobileSteps(
   options: InstallmentFormOptions
 ): WizardStep<InstallmentFormValues>[] {
   return [
     installmentBasicsStep,
-    ...classificationMobileSteps<InstallmentFormValues>(options, translateIconSearchAction),
     installmentValuesStep,
     createInstallmentPaymentStep(options),
+    ...classificationMobileSteps<InstallmentFormValues>(options, translateIconSearchAction).map(
+      (step): WizardStep<InstallmentFormValues> => ({ ...step, when: (data) => asksCategory(data) && (step.when?.(data) ?? true) }),
+    ),
     installmentDateStep,
     createInstallmentReviewStep(options),
   ];

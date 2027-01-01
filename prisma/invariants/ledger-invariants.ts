@@ -245,12 +245,20 @@ export const LEDGER_INVARIANTS: LedgerInvariant[] = [
   {
     rule: "DIR-DB-022",
     id: "installment-under-subcategory",
-    description: "INSTALLMENT é filho de uma subcategoria CATEGORY",
+    description: "INSTALLMENT com categoria é filho de uma subcategoria CATEGORY; sem ela, só mês a mês e sem lançamento que valha",
     sql: `
       SELECT 'balance:' || b.id AS ref
       FROM "Balance" b LEFT JOIN "Balance" p ON p.id = b."parentId"
       WHERE b."balanceType" = 'INSTALLMENT'
-        AND (p.id IS NULL OR p."balanceType" <> 'CATEGORY' OR p."parentId" IS NULL)`,
+        AND (p.id IS NULL OR p."balanceType" <> 'CATEGORY' OR p."parentId" IS NULL)
+        AND (p.id IS NOT NULL
+          OR EXISTS (
+            SELECT 1 FROM "Movement" m JOIN "Entry" e ON e.id = m."entryId"
+            WHERE m."balanceId" = b.id AND e."reversesEntryId" IS NULL
+              AND NOT EXISTS (SELECT 1 FROM "Entry" r WHERE r."reversesEntryId" = e.id))
+          OR EXISTS (
+            SELECT 1 FROM "SettlementRule" sr JOIN "Balance" d ON d.id = sr."destinationBalanceId"
+            WHERE sr."agreementId" = b.id AND d."balanceType" = 'CREDIT'))`,
   },
   {
     rule: "DIR-DB-024",

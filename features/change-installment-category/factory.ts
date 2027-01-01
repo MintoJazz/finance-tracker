@@ -1,6 +1,7 @@
 import "server-only";
 import { bindCategoryRepository, categoryQueries } from "@/domain/categories/infra/instances";
 import { bindInstallmentRepository, installmentQueries } from "@/domain/installments/infra/instances";
+import { bindMovementRepository } from "@/domain/movements/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
 import { makeChangeInstallmentCategory } from "./use-cases/change-installment-category.use-case";
@@ -24,6 +25,7 @@ export const changeInstallmentCategory = makeChangeInstallmentCategory({
         (client) => {
             const installments = bindInstallmentRepository(client);
             return {
+                lockBalance: bindMovementRepository(client).lockBalance,
                 findByIdAndContextId: installments.findByIdAndContextId,
                 listParcelsStatus: installments.listParcelsStatus,
                 changeCategory: installments.changeCategory,

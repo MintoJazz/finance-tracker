@@ -133,6 +133,8 @@ export const INSTALLMENT_CASES = {
   prepaid: { name: "Carnê quitado adiantado", status: "PAID", paid: 3, total: 3 },
   onWallet: { name: "Carnê com carteira sugerida", status: "ACTIVE", paid: 0, total: 3 },
   archivedWallet: { name: "Carnê com carteira arquivada", status: "ACTIVE", paid: 0, total: 3 },
+  noCategory: { name: "Carnê sem categoria", status: "ACTIVE", paid: 0, total: 3 },
+  posted: { name: "Carnê lançado na criação", status: "ACTIVE", paid: 0, total: 3 },
   day31: { name: "Carnê no dia 31", status: "PAID", paid: 3, total: 3 },
   long: { name: "Financiamento em 24 vezes", status: "ACTIVE", paid: 11, total: 24 },
   lastInvoice: { name: "Última parcela na fatura aberta", status: "ACTIVE", paid: 2, total: 3 },

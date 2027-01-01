@@ -20,7 +20,7 @@ const parcel = (dueDate: string, overrides: Partial<InstallmentParcel> = {}): In
     dueDate,
     windowFrom: "2026-11-01",
     windowTo: "2026-11-30",
-    settledAmount: 0,
+    settledAmount: 0, contractAmount: null,
     card: null,
     ...overrides,
 });

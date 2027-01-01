@@ -11,18 +11,21 @@ export interface CycleUndo {
 }
 
 /**
- * O que desfazer num ciclo pago: só os pagamentos. Na recorrência e no pontual sai também a conta que nasceu
- * com o pagamento, e o ciclo volta a ficar sem lançamento. O pontual antigo, que nascia lançado, fica igual a
- * um novo: a dívida dele passa a ser a do contrato (`DEC-039`).
+ * O que desfazer num ciclo pago: só os pagamentos. Na recorrência, no pontual e na parcela sai também a conta que
+ * nasceu com o pagamento, e o ciclo volta a ficar sem lançamento. O pontual e a parcela antigos, que nasciam lançados,
+ * ficam iguais aos novos: a dívida deles passa a ser a do contrato (`DEC-039`, `DEC-045`). A parcela lançada com um
+ * valor diferente do contrato fica, porque sem ela a dívida mudaria.
  */
-export function planCycleUndo({ ref, direction }: Pick<CycleToPay, "ref" | "direction">, entries: LiveEntry[]): CycleUndo {
+export function planCycleUndo({ ref, direction, expected }: Pick<CycleToPay, "ref" | "direction" | "expected">, entries: LiveEntry[]): CycleUndo {
     const payments = entries.filter((entry) => isPayment(ref, direction, entry));
     if (payments.length === 0) throw new DomainError("Não há pagamento para desfazer neste ciclo.");
 
-    // A parcela e a fatura têm lançamento antes de serem pagas.
-    const ownsBill = ref.type === "RECURRENCE" || ref.type === "ONE_TIME";
+    const bills = entries.filter(({ type }) => type === "ACCRUAL");
+    const billed = bills.reduce((sum, { movements }) => sum + Math.abs(movements.find(({ balanceId }) => balanceId === ref.id)?.amount ?? 0), 0);
+    // A fatura tem lançamento antes de ser paga.
+    const ownsBill = ref.type === "RECURRENCE" || ref.type === "ONE_TIME" || (ref.type === "INSTALLMENT" && billed === expected);
     return {
-        entries: [...payments, ...(ownsBill ? entries.filter(({ type }) => type === "ACCRUAL") : [])],
+        entries: [...payments, ...(ownsBill ? bills : [])],
         invoices: payments
             .filter(({ type }) => type === "TRANSFER")
             .flatMap(({ movements, competenceDate }) =>

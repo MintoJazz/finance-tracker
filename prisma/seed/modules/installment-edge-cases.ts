@@ -50,6 +50,9 @@ export const installmentEdgeCasesModule: SeedModule = {
     await installment(CASES.prepaid, soon, { paidIndices: [0, 1, 2] });
     await installment(CASES.onWallet, soon, { suggestedWalletId: wallet.id });
     await installment(CASES.archivedWallet, soon, { suggestedWalletId: oldWallet.id });
+    await installment(CASES.noCategory, soon, { categoryId: null });
+    // Como nasciam antes de `DEC-045`; `npm run db:unpost-installments` os passa para a regra nova
+    await installment(CASES.posted, soon, { postedIndices: [0, 1, 2] });
     await prisma.balance.update({ where: { id: oldWallet.id }, data: { removedAt: new Date() } });
 
     // Entre dois meses seguidos, sempre há um de 31 dias
@@ -68,7 +71,7 @@ export const installmentEdgeCasesModule: SeedModule = {
       [CASES.partial, soon],
       [CASES.partialLate, repeatableDay(-3)],
     ] as const) {
-      const account = await installment(option, addCivilMonths(secondDue, -1), { paidIndices: [0] });
+      const account = await installment(option, addCivilMonths(secondDue, -1), { paidIndices: [0], postedIndices: [1] });
       await createSettlement(prisma, {
         walletBalanceId: wallet.id,
         commitmentBalanceId: account.id,

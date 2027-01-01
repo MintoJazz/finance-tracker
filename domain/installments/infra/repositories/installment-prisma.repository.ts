@@ -14,6 +14,7 @@ import type {
     UpdateInstallmentNameRepositoryDTO,
     UpdateInstallmentNameRepositoryResult,
 } from "@/domain/installments/models/installment-records";
+import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
 import type { InstallmentCardRecord } from "@/domain/installments/models/installment-records";
 import {
     buildInstallmentAgreementCreate,
@@ -41,11 +42,15 @@ export class InstallmentPrismaRepository {
             select: { id: true, name: true },
         });
 
+        // Mês a mês, a parcela é lançada ao pagar (`DEC-045`): só a fatura precisa dela desde a criação.
+        if (data.type === "MONTHLY") return balance;
+        if (data.subcategoryId === null) throw new InstallmentDomainError("Escolha a categoria do parcelamento no cartão.", "SUBCATEGORY_REQUIRED");
+
         const entries = buildInstallmentEntries({
             name,
             installmentId: balance.id,
             subcategoryId: data.subcategoryId,
-            cardId: data.type === "INVOICE" ? data.cardId : null,
+            cardId: data.cardId,
             schedule: data.schedule,
         });
 
@@ -140,9 +145,43 @@ export class InstallmentPrismaRepository {
                 AND NOT EXISTS (SELECT 1 FROM "Entry" r WHERE r."reversesEntryId" = e.id)
               GROUP BY i."balanceId", COALESCE(e."competanceDate", e."dueDate")::date
             ),
+            slot AS NOT MATERIALIZED (
+              -- Mês a mês, a parcela existe pelo contrato: uma por mês, do início ao fim, com o valor que já valia na data
+              -- original dela. Valor zero é parcela cancelada no meio do contrato. Em fatura, a parcela é só o lançamento.
+              SELECT i."balanceId", d.ref, v.amount
+              FROM inst i
+              JOIN "Agreement" a ON a."balanceId" = i."balanceId"
+              -- Série fixa pela estimativa de linhas do banco, como na vw_installment_summary.
+              CROSS JOIN generate_series(0, 239) AS n
+              CROSS JOIN LATERAL (SELECT (a."startsAt"::date + n * INTERVAL '1 month')::date AS ref) d
+              CROSS JOIN LATERAL (
+                SELECT COALESCE(SUM(ae.amount), 0)::int AS amount
+                FROM "AgreementAmountEntry" ae
+                WHERE ae."agreementId" = i."balanceId" AND ae."effectiveAt"::date <= d.ref
+              ) v
+              WHERE v.amount > 0
+                AND n <= (EXTRACT(year FROM a."endsAt") - EXTRACT(year FROM a."startsAt")) * 12
+                       + EXTRACT(month FROM a."endsAt") - EXTRACT(month FROM a."startsAt")
+                AND NOT EXISTS (
+                  SELECT 1 FROM "SettlementRule" sr
+                  JOIN "Balance" sb ON sb.id = sr."destinationBalanceId" AND sb."balanceType" = 'CREDIT'
+                  WHERE sr."agreementId" = i."balanceId")
+                AND NOT EXISTS (SELECT 1 FROM xfer x WHERE x."balanceId" = i."balanceId")
+            ),
+            parcel AS NOT MATERIALIZED (
+              SELECT a.*, s.amount AS "contractAmount"
+              FROM acc a
+              LEFT JOIN slot s ON s."balanceId" = a."balanceId" AND date_trunc('month', s.ref) = date_trunc('month', a.ref)
+              UNION ALL
+              SELECT s."balanceId", NULL, s.ref + INTERVAL '12 hours', s.ref, s.amount, s.amount
+              FROM slot s
+              WHERE NOT EXISTS (
+                SELECT 1 FROM acc a
+                WHERE a."balanceId" = s."balanceId" AND date_trunc('month', a.ref) = date_trunc('month', s.ref))
+            ),
             part AS NOT MATERIALIZED (
               SELECT a.*, x."transferEntryId", x."cardId"
-              FROM acc a
+              FROM parcel a
               LEFT JOIN xfer x ON x."balanceId" = a."balanceId" AND x.ref = a.ref
             ),
             part_closing AS NOT MATERIALIZED (
@@ -221,6 +260,7 @@ export class InstallmentPrismaRepository {
                      pw."transferEntryId",
                      pw.ref,
                      pw.amount,
+                     pw."contractAmount",
                      pw."cardId",
                      pw."winTo",
                      pw."winFrom",
@@ -263,6 +303,7 @@ export class InstallmentPrismaRepository {
                    pp."cardId"::int AS "cardId",
                    to_char(pp.ref, 'YYYY-MM-DD') AS "refDate",
                    pp.amount::int AS amount,
+                   pp."contractAmount"::int AS "contractAmount",
                    pp."isPaid" AS "isPaid",
                    to_char(pp."effectiveDue", 'YYYY-MM-DD') AS "dueDate",
                    to_char(pp."winFrom", 'YYYY-MM-DD') AS "windowFrom",
@@ -485,11 +526,11 @@ export class InstallmentPrismaRepository {
     ): Promise<AdjustInstallmentValuesRepositoryResult> => {
         const entryIdsToLoad = new Set<number>();
         for (const item of data.updates) {
-            entryIdsToLoad.add(item.accrualEntryId);
+            if (item.accrualEntryId != null) entryIdsToLoad.add(item.accrualEntryId);
             if (item.transferEntryId != null) entryIdsToLoad.add(item.transferEntryId);
         }
         for (const item of data.cancellations) {
-            entryIdsToLoad.add(item.accrualEntryId);
+            if (item.accrualEntryId != null) entryIdsToLoad.add(item.accrualEntryId);
             if (item.transferEntryId != null) entryIdsToLoad.add(item.transferEntryId);
         }
 
@@ -556,6 +597,11 @@ export class InstallmentPrismaRepository {
 
         let updatedCount = 0;
         for (const item of data.updates) {
+            // A parcela sem lançamento muda só no contrato.
+            if (item.accrualEntryId === null) {
+                updatedCount += 1;
+                continue;
+            }
             const accrualEntry = entryById.get(item.accrualEntryId);
             if (!accrualEntry) continue;
 
@@ -636,6 +682,10 @@ export class InstallmentPrismaRepository {
 
         let cancelledCount = 0;
         for (const item of data.cancellations) {
+            if (item.accrualEntryId === null) {
+                cancelledCount += 1;
+                continue;
+            }
             const accrualEntry = entryById.get(item.accrualEntryId);
             if (!accrualEntry) continue;
 
@@ -651,8 +701,9 @@ export class InstallmentPrismaRepository {
             cancelledCount += 1;
         }
 
-        let addedCount = 0;
-        if (data.additions.length > 0 && data.subcategoryId != null) {
+        // Mês a mês, a parcela acrescentada também só é lançada ao pagar.
+        let addedCount = data.cardId === null ? data.additions.length : 0;
+        if (data.cardId !== null && data.subcategoryId !== null) {
             for (const item of data.additions) {
                 const newEntries = buildSingleInstallmentEntries({
                     description: item.description,

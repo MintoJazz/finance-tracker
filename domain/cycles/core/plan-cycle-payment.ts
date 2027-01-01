@@ -16,12 +16,14 @@ export interface CycleToPay {
     dueDate: string;
     /** Nome do acordo, que vira a descrição dos lançamentos. */
     description: string;
+    /** Descrição da conta que nasce com o pagamento, quando não é o nome do acordo: a parcela leva o número dela. */
+    billDescription?: string;
     /** A pagar (`DEBIT`) ou a receber (`CREDIT`). */
     direction: CycleDirection;
     hasEntries: boolean;
-    /** O que falta quitar do que já foi lançado; zero no ciclo sem lançamento. */
+    /** O que falta quitar: do que já foi lançado ou da parcela, que é dívida certa. Zero no resto sem lançamento. */
     remaining: number;
-    /** Valor previsto pelo contrato, só para preencher a tela. */
+    /** Valor previsto pelo contrato. */
     expected: number;
     categoryId: number | null;
     /** Só na parcela: a data dela no parcelamento. */
@@ -29,7 +31,7 @@ export interface CycleToPay {
 }
 
 export interface CyclePayment {
-    /** Valor da conta que nasce com o pagamento. O ciclo já lançado o ignora: nele vale o que falta. */
+    /** Valor da conta que nasce com o pagamento. O ciclo já lançado e a parcela o ignoram: neles vale o que falta. */
     total: number;
     /** O que foi pago agora: a conta inteira ou uma parte dela. */
     amount: number;
@@ -56,15 +58,19 @@ export const invoiceFitsCycle = (period: CycleRange | null, invoice: CycleRange)
 
 const clamp = (day: string, { from, to }: CycleRange) => (day < from ? from : day > to ? to : day);
 
+/** A conta tem valor certo: já foi lançada ou é uma parcela, que só muda em "Ajustar valores". Nas outras, ele é informado ao pagar. */
+const hasFixedBill = ({ ref, hasEntries }: Pick<CycleToPay, "ref" | "hasEntries">): boolean => hasEntries || ref.type === "INSTALLMENT";
+
 /** O que impede o ciclo de ser pago, qualquer que seja o pagamento; `null` quando ele pode. */
-export function cyclePaymentBlocker({ ref, hasEntries, remaining, direction }: CycleToPay): string | null {
-    if (hasEntries) {
+export function cyclePaymentBlocker(cycle: CycleToPay): string | null {
+    const { ref, remaining, direction } = cycle;
+    if (hasFixedBill(cycle)) {
         if (remaining > 0) return null;
         return direction === "CREDIT"
             ? "Não há nada a receber neste ciclo: ele já foi recebido ou dispensado."
             : "Não há nada a pagar neste ciclo: ele já foi pago, transferido ou dispensado.";
     }
-    if (ref.type === "INSTALLMENT" || ref.type === "CARD_INVOICE") return "Não há nada lançado neste ciclo para pagar.";
+    if (ref.type === "CARD_INVOICE") return "Não há nada lançado neste ciclo para pagar.";
     return null;
 }
 
@@ -88,8 +94,9 @@ export function planCyclePayment(cycle: CycleToPay, payment: CyclePayment, today
     if (payer.kind === "CREDIT" && !cycleAcceptsCard(cycle)) {
         throw new DomainError("O cartão só pode pagar recorrências e acordos avulsos a pagar. Escolha uma carteira.");
     }
-    const total = hasEntries ? remaining : payment.total;
-    const refusal = paymentAmountsRefusal({ total, amount }, { hasEntries, onCard: payer.kind === "CREDIT" });
+    const isFixed = hasFixedBill(cycle);
+    const total = isFixed ? remaining : payment.total;
+    const refusal = paymentAmountsRefusal({ total, amount }, { hasEntries: isFixed, onCard: payer.kind === "CREDIT" });
     if (refusal) throw new DomainError(refusal);
 
     const range = { from: ref.from, to: cycle.to };
@@ -102,7 +109,7 @@ export function planCyclePayment(cycle: CycleToPay, payment: CyclePayment, today
         const [outOf, into] = isToPay ? [ref.id, categoryId] : [categoryId, ref.id];
         // A conta nunca fica depois da baixa: quem apura o atraso liga a baixa à conta anterior a ela.
         const accrualDay = competenceDate < billDay ? competenceDate : billDay;
-        entries.push({ amount: total, description, type: "ACCRUAL", outOf, into, dueDate: billDay, competenceDate: accrualDay });
+        entries.push({ amount: total, description: cycle.billDescription ?? description, type: "ACCRUAL", outOf, into, dueDate: billDay, competenceDate: accrualDay });
     }
 
     const [outOf, into] = isToPay ? [payer.id, ref.id] : [ref.id, payer.id];

@@ -8,6 +8,8 @@ import type { Session } from "@/types/session.types";
 import type { RunInTransaction } from "@/types/transaction.types";
 
 export type ChangeInstallmentCategoryTx = {
+    /** Põe o ajuste em fila com o pagamento, que lança a parcela. */
+    lockBalance: (contextId: number, balanceId: number) => Promise<void>;
     findByIdAndContextId: (id: number, contextId: number) => Promise<InstallmentRecord | null>;
     listParcelsStatus: (id: number, contextId: number) => Promise<InstallmentParcelStatusRecord[]>;
     resolveSubcategoryId: (contextId: number, data: CategoryClassificationValues) => Promise<number>;
@@ -26,6 +28,7 @@ export function makeChangeInstallmentCategory({ findSpaceAccess, runInTransactio
 
             return success(
                 await runInTransaction(async (tx) => {
+                    await tx.lockBalance(contextId, id);
                     const existing = await tx.findByIdAndContextId(id, contextId);
                     if (!existing) throw new InstallmentDomainError("Parcelamento não encontrado.", "INSTALLMENT_NOT_FOUND");
                     InstallmentPolicy.assertNotArchived(existing.isArchived);
@@ -33,9 +36,10 @@ export function makeChangeInstallmentCategory({ findSpaceAccess, runInTransactio
                     let accrualEntryIds: number[] | "ALL" = "ALL";
                     if (data.scope === "OPEN_ONLY") {
                         const parcels = await tx.listParcelsStatus(id, contextId);
-                        const openIds = parcels.filter((p) => !p.isConsolidated).map((p) => p.accrualEntryId);
-                        InstallmentPolicy.assertHasOpenParcels(parcels.length - openIds.length, parcels.length);
-                        accrualEntryIds = openIds;
+                        const open = parcels.filter((p) => !p.isConsolidated);
+                        InstallmentPolicy.assertHasOpenParcels(parcels.length - open.length, parcels.length);
+                        // A que ainda não foi lançada recebe a categoria nova ao ser paga.
+                        accrualEntryIds = open.flatMap(({ accrualEntryId }) => (accrualEntryId === null ? [] : [accrualEntryId]));
                     }
 
                     const subcategoryId = await tx.resolveSubcategoryId(contextId, data);

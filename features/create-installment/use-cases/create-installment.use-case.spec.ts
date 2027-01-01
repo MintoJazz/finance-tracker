@@ -178,6 +178,17 @@ describe("CreateInstallment", () => {
         assert.deepEqual(rules, []);
     });
 
+    it("sem categoria: aceita mês a mês, e recusa no cartão", async () => {
+        const empty = { categoryId: null, subcategoryId: null };
+        const monthly = setup({ categories: existingCategories });
+        assert.equal((await monthly.useCase.execute({ session, data: { ...baseInvoice, ...empty, paymentMethod: null } })).success, true);
+        assert.equal(monthly.created[0].subcategoryId, null);
+
+        const invoice = setup({ categories: existingCategories, cards: [activeCard()] });
+        assert.equal((await invoice.useCase.execute({ session, data: { ...baseInvoice, ...empty } })).success, false);
+        assert.deepEqual(invoice.created, []);
+    });
+
     it("categoria e subcategoria novas: cria na ordem e usa a subcategoria criada", async () => {
         const { useCase, calls, created, createdCategories } = setup({ cards: [activeCard()] });
         const result = await useCase.execute({

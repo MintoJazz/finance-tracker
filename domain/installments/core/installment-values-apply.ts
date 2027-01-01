@@ -1,4 +1,4 @@
-import { addMonths } from "date-fns";
+import { addMonths, differenceInCalendarMonths } from "date-fns";
 import { civilToLocalNoon, toCivilString } from "@/lib/civil-date";
 import type {
     AdjustInstallmentValuesAddItem,
@@ -19,7 +19,7 @@ export interface InstallmentValuesApplicationInput {
     parcels: InstallmentParcelStatusRecord[];
     /** Nome do parcelamento, base da descrição "Nome (k/N)". */
     name: string;
-    /** Subcategoria padrão (`Balance.parentId`), exigida para acrescentar parcelas. */
+    /** Subcategoria padrão (`Balance.parentId`), exigida para acrescentar parcelas em fatura, que nascem lançadas. */
     subcategoryId: number | null;
     newTotalInstallments: number;
     editMode: InstallmentValuesEditMode;
@@ -40,7 +40,10 @@ export interface InstallmentValuesApplication {
     willWriteCardTransfers: boolean;
     /** Último vencimento depois do ajuste. */
     newEndsAt: string;
-    /** Cauda em aberto depois do ajuste (data e valor), para o livro de valores do contrato. */
+    /**
+     * Cauda depois do ajuste (data e valor), para o livro de valores do contrato. Em fatura, só as parcelas em aberto;
+     * mês a mês, todos os meses desde a primeira em aberto, porque a parcela existe pelo contrato.
+     */
     openTail: AdjustInstallmentValuesTailPoint[];
 }
 
@@ -57,6 +60,22 @@ function findActiveCardId(parcels: InstallmentParcelStatusRecord[], openParcels:
         if (parcels[i].cardId != null) return parcels[i].cardId;
     }
     return null;
+}
+
+/**
+ * O valor de cada mês do contrato, da primeira parcela em aberto à última que fica. A parcela já paga no meio mantém o
+ * dela, para valer o mesmo se o pagamento for desfeito; o mês sem parcela vale zero, para a cancelada não voltar.
+ */
+function toContractTail(firstDate: string, fromDate: string, points: AdjustInstallmentValuesTailPoint[]): AdjustInstallmentValuesTailPoint[] {
+    const byMonth = new Map(points.map((point) => [point.date.slice(0, 7), point]));
+    const lastMonth = [...byMonth.keys()].sort().at(-1) ?? "";
+    const first = civilToLocalNoon(firstDate);
+    const tail: AdjustInstallmentValuesTailPoint[] = [];
+    for (let n = differenceInCalendarMonths(civilToLocalNoon(fromDate), first); ; n += 1) {
+        const date = toCivilString(addMonths(first, n));
+        if (date.slice(0, 7) > lastMonth) return tail;
+        tail.push(byMonth.get(date.slice(0, 7)) ?? { date, amount: 0 });
+    }
 }
 
 /**
@@ -100,8 +119,10 @@ export function planInstallmentValuesApplication(input: InstallmentValuesApplica
                 "NO_BASE_PARCEL",
             );
         }
-        const baseDate = civilToLocalNoon(lastExistingRefDate);
-        for (let i = 1; i <= plan.addedCount; i += 1) addedDates.push(toCivilString(addMonths(baseDate, i)));
+        // Mês a mês, a data conta da primeira parcela, como no contrato: o dia 31 não vira 28 depois de fevereiro.
+        const baseDate = civilToLocalNoon(isInvoice ? lastExistingRefDate : parcels[0].refDate);
+        const elapsed = differenceInCalendarMonths(civilToLocalNoon(lastExistingRefDate), baseDate);
+        for (let i = 1; i <= plan.addedCount; i += 1) addedDates.push(toCivilString(addMonths(baseDate, elapsed + i)));
     }
 
     // Ordenação cronológica final para atribuir numeração (k/N) consistente.
@@ -151,7 +172,7 @@ export function planInstallmentValuesApplication(input: InstallmentValuesApplica
 
     const additions: AdjustInstallmentValuesAddItem[] = [];
     if (addedDates.length > 0) {
-        if (subcategoryId == null) {
+        if (isInvoice && subcategoryId == null) {
             throw new InstallmentDomainError("Subcategoria do parcelamento não encontrada.", "SUBCATEGORY_NOT_FOUND");
         }
         for (let i = 0; i < addedDates.length; i += 1) {
@@ -166,10 +187,17 @@ export function planInstallmentValuesApplication(input: InstallmentValuesApplica
 
     const willWriteCardTransfers = isInvoice && (updates.some((u) => u.transferEntryId !== null) || additions.length > 0);
 
-    const openTail: AdjustInstallmentValuesTailPoint[] = [
+    const openPoints: AdjustInstallmentValuesTailPoint[] = [
         ...keptOpen.map((parcel, idx) => ({ date: parcel.refDate, amount: openAmounts[idx] })),
         ...addedDates.map((date, idx) => ({ date, amount: openAmounts[keptOpen.length + idx] })),
     ];
+
+    const openTail = isInvoice
+        ? openPoints
+        : toContractTail(parcels[0].refDate, openParcels[0].refDate, [
+              ...consolidatedParcels.map(({ refDate, amount }) => ({ date: refDate, amount })),
+              ...openPoints,
+          ]);
 
     return {
         plan,

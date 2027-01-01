@@ -232,12 +232,14 @@ describe("pagar um ciclo grava", () => {
         expect(await read(ref)).toMatchObject({ remaining: 0 });
     }));
 
-    it("parcela em partes: cada uma abate o restante, até quitar", inWorld(async ({ settle, ledger, read, refs, installment, wallet }) => {
+    it("parcela em partes: a primeira lança a parcela inteira, e cada uma abate o restante, até quitar", inWorld(async ({ settle, ledger, read, refs, installment, wallet, category }) => {
+        expect(await ledger(installment)).toEqual([]);
         await settle(refs.installment, { remaining: 12000, amount: 5000 });
         expect(await read(refs.installment)).toMatchObject({ remaining: 7000 });
         await settle(refs.installment, { remaining: 7000, amount: 7000 });
         expect(await read(refs.installment)).toMatchObject({ remaining: 0 });
-        expect((await ledger(installment)).filter(([type]) => type === "SETTLEMENT")).toEqual([
+        expect(await ledger(installment)).toEqual([
+            ["ACCRUAL", "2026-12-07", "2026-12-07", [installment, -12000], [category, 12000]],
             ["SETTLEMENT", "2026-12-30", "2026-12-07", [wallet, -5000], [installment, 5000]],
             ["SETTLEMENT", "2026-12-30", "2026-12-07", [wallet, -7000], [installment, 7000]],
         ]);
@@ -268,6 +270,27 @@ describe("pagar a recorrência sem categoria", () => {
         ]);
         expect(await undo(refs.recurrence)).toMatchObject({ success: true });
         expect(await open(refs.recurrence)).toMatchObject({ data: { needsCategory: false } });
+    }));
+});
+
+describe("pagar o parcelamento sem categoria", () => {
+    it("recusa sem escolher; a escolhida na primeira parcela vale para as outras", inWorld(async ({ tx, open, operate, ledger, refs, installment, category, wallet }) => {
+        await tx.balance.update({ where: { id: installment }, data: { parentId: null } });
+        const second = { ...refs.installment, from: "2027-01-01" };
+        expect(await open(refs.installment)).toMatchObject({ success: true, data: { needsCategory: true, suggestedAmount: 12000 } });
+        expect(await operate(refs.installment)).toMatchObject({ success: false, error: expect.stringMatching(/subcategoria/) });
+        expect(await operate(refs.installment, {}, { needsCategory: false })).toMatchObject({ success: false, error: expect.stringMatching(/Escolha a categoria/) });
+        expect(await ledger(installment)).toEqual([]);
+
+        expect(await operate(refs.installment, {}, {}, { subcategoryId: category })).toMatchObject({ success: true });
+        expect(await open(second)).toMatchObject({ data: { needsCategory: false } });
+        expect(await operate(second)).toMatchObject({ success: true });
+        expect(await ledger(installment)).toEqual([
+            ["ACCRUAL", "2026-12-07", "2026-12-07", [installment, -12000], [category, 12000]],
+            ["SETTLEMENT", "2026-12-30", "2026-12-07", [wallet, -12000], [installment, 12000]],
+            ["ACCRUAL", "2027-01-07", "2027-01-07", [installment, -12000], [category, 12000]],
+            ["SETTLEMENT", "2026-12-30", "2027-01-07", [wallet, -12000], [installment, 12000]],
+        ]);
     }));
 });
 
@@ -331,11 +354,29 @@ describe("desfazer o pagamento", () => {
         expect(await ledger(recurrence)).toHaveLength(2);
     }));
 
-    it("parcela: só os pagamentos saem, e o restante volta", inWorld(async ({ settle, undo, read, refs }) => {
+    it("parcela: volta a ficar sem lançamento, e pagar de novo termina com um pagamento que vale", inWorld(async ({ settle, undo, read, ledger, refs, installment }) => {
         await settle(refs.installment, { remaining: 12000, amount: 5000 });
         await settle(refs.installment, { remaining: 7000, amount: 7000 });
         await undo(refs.installment);
-        expect(await read(refs.installment)).toMatchObject({ hasEntries: true, remaining: 12000 });
+        expect(await read(refs.installment)).toMatchObject({ hasEntries: false, remaining: 12000 });
+        expect(await ledger(installment)).toEqual([]);
+
+        await settle(refs.installment, { remaining: 12000, amount: 12000 });
+        expect((await ledger(installment)).map(([type]) => type)).toEqual(["ACCRUAL", "SETTLEMENT"]);
+        expect(await read(refs.installment)).toMatchObject({ hasEntries: true, remaining: 0 });
+    }));
+
+    it("parcela lançada com valor diferente do contrato: o lançamento fica, e a dívida não muda", inWorld(async ({ tx, settle, undo, read, ledger, refs, installment, category }) => {
+        await tx.entry.create({
+            data: {
+                type: "ACCRUAL", description: "Sofá (1/2)", dueDate: new Date("2026-12-07"), competanceDate: new Date("2026-12-07"),
+                movements: { create: [{ balanceId: installment, amount: -9000, direction: "DEBIT" }, { balanceId: category, amount: 9000, direction: "CREDIT" }] },
+            },
+        });
+        await settle(refs.installment, { remaining: 9000, amount: 9000 });
+        await undo(refs.installment);
+        expect((await ledger(installment)).map(([type]) => type)).toEqual(["ACCRUAL"]);
+        expect(await read(refs.installment)).toMatchObject({ hasEntries: true, remaining: 9000 });
     }));
 
     it("pago por duas carteiras: cada valor volta para a sua", inWorld(async ({ tx, contextId, settle, undo, read, ledger, refs, recurrence, installment, wallet, category }) => {

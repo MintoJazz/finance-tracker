@@ -12,6 +12,8 @@ import {
 } from "@/components/wizard";
 import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
+import { NO_CATEGORY_TEXT } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
+import { NO_PAYMENT_METHOD_TEXT } from "@/domain/operations/ui/components/payment-method-option";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
 import { installmentTypeFor } from "@/domain/installments/core/installment-status";
 import {
@@ -47,6 +49,7 @@ export function InstallmentReviewContent({
   const classification = describeClassification(data, options);
   const isInvoice = installmentTypeFor(data.paymentMethod) === "INVOICE";
   const account = options.accounts.find(({ id }) => id === data.paymentMethod?.id);
+  const hasCategory = isInvoice || Boolean(data.hasCategory);
   const installmentAmount = computeInstallmentAmount(
     data.totalAmount,
     data.totalInstallments
@@ -81,14 +84,20 @@ export function InstallmentReviewContent({
           label="Categoria"
           value={
             <span className="text-sm font-semibold">
-              {classification.category ?? "—"}
-              {classification.isNewCategory && <NewBadge />}
-              <span className="mx-1 text-muted-foreground">›</span>
-              {classification.subcategory ?? "—"}
-              {classification.isNewSubcategory && <NewBadge />}
+              {!hasCategory ? (
+                NO_CATEGORY_TEXT
+              ) : (
+                <>
+                  {classification.category ?? "—"}
+                  {classification.isNewCategory && <NewBadge />}
+                  <span className="mx-1 text-muted-foreground">›</span>
+                  {classification.subcategory ?? "—"}
+                  {classification.isNewSubcategory && <NewBadge />}
+                </>
+              )}
             </span>
           }
-          stepId="category"
+          stepId={hasCategory ? "category" : "paymentMethod"}
         />
 
         <WizardReviewRow
@@ -111,7 +120,7 @@ export function InstallmentReviewContent({
         <WizardReviewRow
           icon={isInvoice ? <CreditCard className="size-4" /> : <Wallet className="size-4" />}
           label="Meio de pagamento"
-          value={account?.name ?? "Escolher ao pagar"}
+          value={account?.name ?? NO_PAYMENT_METHOD_TEXT}
           stepId="paymentMethod"
         />
 

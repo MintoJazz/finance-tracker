@@ -51,10 +51,12 @@ export function makeLoadCycleToPay({ listAgreementAccounts, listSettlementLinks,
                 cycle: {
                     to: item.to,
                     dueDate: parcel.dueDate,
-                    hasEntries: true,
+                    hasEntries: parcel.accrualEntryId !== null,
                     // A parcela no cartão já foi para a fatura: não resta nada nela.
                     remaining: parcel.cardId === null ? item.remaining : 0,
-                    expected: parcel.amount,
+                    // Zero quando o contrato não conhece a parcela: aí ela é só o que foi lançado.
+                    expected: parcel.contractAmount ?? 0,
+                    billDescription: `${account.name} (${index + 1}/${parcels.length})`,
                     competence: parcel.refDate,
                 },
             };

@@ -30,6 +30,7 @@ function makeUseCase(opts: {
     // Só o contrato muda; as escritas em `agreements` são reunidas num único objeto.
     const written = {} as Written;
     const tx = {
+        lockBalance: async () => {},
         findByIdAndContextId: async () => opts.existing ?? null,
         listParcelsStatus: async () => opts.parcels ?? [],
         findContract: async (id: number, contextId: number) => {

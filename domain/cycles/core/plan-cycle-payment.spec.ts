@@ -66,6 +66,14 @@ describe("planCyclePayment: o que grava", () => {
         expect(planCyclePayment(parcel, pay({ amount: 5000 }), TODAY)).toEqual([entry("SETTLEMENT", 3, 40, "2026-12-30", "2026-12-07", 5000)]);
     });
 
+    it("parcela sem lançamento: lança o valor inteiro dela, com o número, e baixa o que foi pago", () => {
+        const parcel = cycle({ ref: ref("INSTALLMENT"), remaining: 12000, expected: 12000, competence: "2026-12-07", billDescription: "Streaming (3/10)" });
+        expect(planCyclePayment(parcel, pay({ total: 999999, amount: 5000 }), TODAY)).toEqual([
+            { ...entry("ACCRUAL", 40, 7, "2026-12-07", "2026-12-07", 12000), description: "Streaming (3/10)" },
+            entry("SETTLEMENT", 3, 40, "2026-12-30", "2026-12-07", 5000),
+        ]);
+    });
+
     it("fatura: o vencimento depois do fechamento é trazido para o último dia dela", () => {
         const invoice = recorded({ ref: { type: "CARD_INVOICE", id: 40, from: "2026-11-26" }, to: "2026-12-25", dueDate: "2027-01-02", remaining: 80000 });
         expect(planCyclePayment(invoice, pay({ amount: 80000 }), TODAY)).toEqual([entry("SETTLEMENT", 3, 40, "2026-12-30", "2026-12-25", 80000)]);
@@ -109,7 +117,9 @@ describe("planCyclePayment: o que grava", () => {
 describe("planCyclePayment: o que recusa", () => {
     it.each<[string, CycleToPay, CyclePayment, RegExp]>([
         ["data futura", cycle(), pay({ paidOn: "2026-12-31" }), /futura/],
-        ["parcela sem lançamento", cycle({ ref: ref("INSTALLMENT") }), pay(), /nada lançado/],
+        ["parcela sem lançamento e sem valor no contrato", cycle({ ref: ref("INSTALLMENT"), remaining: 0 }), pay(), /já foi pag/],
+        ["parcela sem lançamento, acima do que falta", cycle({ ref: ref("INSTALLMENT"), remaining: 2190 }), pay({ amount: 2191 }), /que falta/],
+        ["parcela sem lançamento e sem categoria", cycle({ ref: ref("INSTALLMENT"), remaining: 2190, categoryId: null }), pay(), /categoria/],
         ["fatura sem lançamento", cycle({ ref: ref("CARD_INVOICE") }), pay(), /nada lançado/],
         ["restante zero", recorded({ remaining: 0 }), pay(), /já foi pago/],
         ["restante zero, a receber", recorded({ remaining: 0, direction: "CREDIT" }), pay(), /já foi recebido/],

@@ -6,8 +6,8 @@ import { hasPaymentToUndo, planCycleUndo } from "./plan-cycle-undo";
 const live = (id: number, type: LiveEntry["type"], own: number, other = 3): LiveEntry => ({
     id, type, competenceDate: "2026-12-26", movements: [{ balanceId: 40, amount: own }, { balanceId: other, amount: -own }],
 });
-const target = (type: "RECURRENCE" | "ONE_TIME" | "INSTALLMENT" | "CARD_INVOICE", direction: "DEBIT" | "CREDIT" = "DEBIT") => ({
-    ref: { type, id: 40, from: "2026-12-01" }, direction,
+const target = (type: "RECURRENCE" | "ONE_TIME" | "INSTALLMENT" | "CARD_INVOICE", direction: "DEBIT" | "CREDIT" = "DEBIT", expected = 500) => ({
+    ref: { type, id: 40, from: "2026-12-01" }, direction, expected,
 });
 const idsOf = (...args: Parameters<typeof planCycleUndo>) => planCycleUndo(...args).entries.map(({ id }) => id);
 
@@ -45,8 +45,12 @@ describe("planCycleUndo", () => {
         expect(idsOf(target("RECURRENCE", "CREDIT"), [live(1, "ACCRUAL", 500, 7), live(2, "SETTLEMENT", -500)])).toEqual([2, 1]);
     });
 
-    it("parcela: só os pagamentos", () => {
-        expect(idsOf(target("INSTALLMENT"), [live(1, "ACCRUAL", -500, 7), live(2, "SETTLEMENT", 500)])).toEqual([2]);
+    it("parcela: os pagamentos e o lançamento, que volta a sair do contrato", () => {
+        expect(idsOf(target("INSTALLMENT"), [live(1, "ACCRUAL", -500, 7), live(2, "SETTLEMENT", 500)])).toEqual([2, 1]);
+    });
+
+    it("parcela lançada com valor diferente do contrato: só os pagamentos, para a dívida não mudar", () => {
+        expect(idsOf(target("INSTALLMENT", "DEBIT", 400), [live(1, "ACCRUAL", -500, 7), live(2, "SETTLEMENT", 500)])).toEqual([2]);
     });
 
     it("fatura: só os pagamentos dela, nunca as compras nem o que foi transferido para ela", () => {

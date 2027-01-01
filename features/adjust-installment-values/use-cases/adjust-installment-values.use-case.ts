@@ -16,6 +16,8 @@ import type { Session } from "@/types/session.types";
 import type { RunInTransaction } from "@/types/transaction.types";
 
 export type AdjustInstallmentValuesTx = {
+    /** Põe o ajuste em fila com o pagamento, que lança a parcela. */
+    lockBalance: (contextId: number, balanceId: number) => Promise<void>;
     findByIdAndContextId: (id: number, contextId: number) => Promise<InstallmentRecord | null>;
     listParcelsStatus: (id: number, contextId: number) => Promise<InstallmentParcelStatusRecord[]>;
     findCardById: (contextId: number, cardId: number) => Promise<InstallmentCardRecord | null>;
@@ -37,6 +39,7 @@ export function makeAdjustInstallmentValues({ findSpaceAccess, runInTransaction 
 
             return success(
                 await runInTransaction(async (tx) => {
+                    await tx.lockBalance(contextId, id);
                     const existing = await tx.findByIdAndContextId(id, contextId);
                     if (!existing) throw new InstallmentDomainError("Parcelamento não encontrado.", "INSTALLMENT_NOT_FOUND");
                     InstallmentPolicy.assertNotArchived(existing.isArchived);

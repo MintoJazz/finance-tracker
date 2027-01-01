@@ -19,6 +19,7 @@
     "db:seed:reset": "tsx prisma/seed/index.ts --reset --profile=dev",
     "check:seed": "tsx prisma/seed/checks/entry-category.check.ts && tsx prisma/seed/checks/edge-cases.check.ts",
     "db:unpost-one-times": "tsx scripts/unpost-one-times/index.ts",
+    "db:unpost-installments": "tsx scripts/unpost-installments/index.ts",
     "minio:up": "docker compose up -d minio",
     "check:db": "tsx prisma/invariants/check.ts",
     "check:rules": "tsx scripts/check-rules/index.ts",

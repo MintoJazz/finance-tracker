@@ -82,6 +82,15 @@ describe("planInstallmentValuesApplication", () => {
         assert.equal(app.additions.length, 1);
     });
 
+    it("mês a mês, o contrato ganha um valor por mês: a paga guarda o dela, e o mês cancelado fica zerado", () => {
+        const open = { transferEntryId: null, cardId: null, accrualEntryId: null };
+        const monthly = [parcel(1, open), parcel(2, open), parcel(3, { ...open, accrualEntryId: 30, isPaid: true, isConsolidated: true })];
+        const app = planInstallmentValuesApplication({ ...base, subcategoryId: null, parcels: monthly, newTotalInstallments: 2, editMode: "INSTALLMENT_AMOUNT", targetAmount: 6000 });
+
+        assert.deepEqual(app.openTail, [{ date: "2026-01-15", amount: 6000 }, { date: "2026-02-15", amount: 0 }, { date: "2026-03-15", amount: 10000 }]);
+        assert.deepEqual(app.cancellations, [{ accrualEntryId: null, transferEntryId: null }]);
+    });
+
     it("usa o cartão da última parcela quando nenhuma aberta tem cartão", () => {
         const app = planInstallmentValuesApplication({
             ...base,

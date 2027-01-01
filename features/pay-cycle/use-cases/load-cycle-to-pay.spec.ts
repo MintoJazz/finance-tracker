@@ -22,7 +22,7 @@ const row = (patch: Partial<AggregatedCycleRow> = {}): AggregatedCycleRow => ({
 });
 const parcel = (patch: Partial<InstallmentParcelRecord> = {}): InstallmentParcelRecord => ({
     accrualEntryId: 1, transferEntryId: null, cardId: null, refDate: "2026-12-07", amount: 12000, isPaid: false, isConsolidated: false,
-    dueDate: "2026-12-07", windowFrom: "2026-12-01", windowTo: "2026-12-31", settledAmount: 5000, ...patch,
+    dueDate: "2026-12-07", windowFrom: "2026-12-01", windowTo: "2026-12-31", settledAmount: 5000, contractAmount: 12000, ...patch,
 });
 const loader = (deps: Partial<LoadCycleToPayDeps> = {}) => {
     const load = makeLoadCycleToPay({
@@ -68,6 +68,14 @@ describe("makeLoadCycleToPay", () => {
         expect(monthly.cycle).toMatchObject({ hasEntries: true, remaining: 7000, competence: "2026-12-07" });
         const onCard = await loader({ ...accounts, listParcelsStatus: async () => [parcel({ cardId: 9, settledAmount: 0 })] })("INSTALLMENT");
         expect(onCard.cycle.remaining).toBe(0);
+    });
+
+    it("parcela sem lançamento: o que falta e o número dela saem do contrato", async () => {
+        const { cycle } = await loader({
+            listAgreementAccounts: async () => [account({ type: "INSTALLMENT" })],
+            listParcelsStatus: async () => [parcel({ accrualEntryId: null, settledAmount: 0 })],
+        })("INSTALLMENT");
+        expect(cycle).toMatchObject({ hasEntries: false, remaining: 12000, expected: 12000, competence: "2026-12-07", billDescription: "Streaming (1/1)" });
     });
 
     it("traz o cartão ativo que paga o acordo", async () => {

@@ -20,8 +20,8 @@ export interface CreateInstallmentRepositoryDTO {
     contextId: number;
     name: string;
     type: InstallmentType;
-    /** Subcategoria padrão do parcelamento (`Balance.parentId`). */
-    subcategoryId: number;
+    /** Subcategoria do parcelamento (`Balance.parentId`); só o mês a mês pode nascer sem uma. */
+    subcategoryId: number | null;
     /** Cartão da fatura; obrigatório quando `type` é `INVOICE`, nulo no mês a mês. */
     cardId: number | null;
     schedule: InstallmentScheduleItem[];
@@ -35,7 +35,8 @@ export interface InstallmentRecord {
 }
 
 export interface InstallmentParcelStatusRecord {
-    accrualEntryId: number;
+    /** `null`: a parcela mês a mês que ainda não foi lançada, e existe só pelo contrato (`DEC-045`). */
+    accrualEntryId: number | null;
     transferEntryId: number | null;
     cardId: number | null;
     /** Data de referência da parcela (`YYYY-MM-DD`). */
@@ -53,6 +54,8 @@ export interface InstallmentParcelRecord extends InstallmentParcelStatusRecord {
     windowTo: string;
     /** Valor já pago da parcela no mês a mês, em centavos (0 em fatura). */
     settledAmount: number;
+    /** O que o contrato diz que a parcela vale; `null` em fatura, em que só o lançamento conta. */
+    contractAmount: number | null;
 }
 
 export interface UpdateInstallmentNameRepositoryDTO {
@@ -98,14 +101,15 @@ export interface ChangeInstallmentCardRepositoryResult {
 }
 
 export interface AdjustInstallmentValuesUpdateItem {
-    accrualEntryId: number;
+    /** `null`: parcela sem lançamento, que muda só no contrato. */
+    accrualEntryId: number | null;
     transferEntryId: number | null;
     newAmount: number;
     description: string;
 }
 
 export interface AdjustInstallmentValuesCancelItem {
-    accrualEntryId: number;
+    accrualEntryId: number | null;
     transferEntryId: number | null;
 }
 

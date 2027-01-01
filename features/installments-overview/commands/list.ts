@@ -29,7 +29,14 @@ export const INSTALLMENT_LIST_COMMANDS: InstallmentListCommand[] = [
         label: "Trocar categoria",
         icon: Tag,
         href: (ctx) => ctx.changeCategoryHref(ctx.item),
-        hidden: (ctx) => ctx.item.isArchived,
+        hidden: (ctx) => ctx.item.isArchived || !ctx.item.category,
+    },
+    {
+        id: "choose-category",
+        label: "Escolher categoria",
+        icon: Tag,
+        href: (ctx) => ctx.changeCategoryHref(ctx.item),
+        hidden: (ctx) => ctx.item.isArchived || Boolean(ctx.item.category),
     },
     {
         id: "adjust-values",

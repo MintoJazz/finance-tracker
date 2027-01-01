@@ -59,7 +59,7 @@ export function makeLoadPlannerCycles({
                       {
                           ...toInstallmentCycle(parcel, index + 1, parcels.length, toCivilString(today)),
                           title: `${account.name} · ${index + 1} de ${parcels.length}`,
-                          hasEntries: true,
+                          hasEntries: parcel.accrualEntryId !== null,
                       },
                   ],
         );

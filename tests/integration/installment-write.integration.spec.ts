@@ -3,6 +3,7 @@ import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
+import { bindMovementRepository } from "@/domain/movements/infra/instances";
 import { bindCardRepository } from "@/domain/cards/infra/instances";
 import { bindWalletRepository } from "@/domain/wallets/infra/instances";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
@@ -68,6 +69,7 @@ async function setup(tx: Prisma.TransactionClient) {
     const installments = bindInstallmentRepository(tx);
     const ports = {
         ...installments,
+        lockBalance: bindMovementRepository(tx).lockBalance,
         resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
         findContract: agreements.findContract,
         saveRule: agreements.saveRule,
@@ -133,6 +135,23 @@ async function setup(tx: Prisma.TransactionClient) {
         return rows[0];
     };
 
+    /** Lança e quita a parcela `number` de um parcelamento mês a mês, como o pagamento faz. */
+    const pay = async (installmentId: number, number: number, walletId: number) => {
+        const parcels = await installments.listParcelsStatus(installmentId, context.id);
+        const { amount, refDate } = parcels[number - 1];
+        const { name, parentId } = await tx.balance.findUniqueOrThrow({ where: { id: installmentId } });
+        const date = new Date(`${refDate}T12:00:00.000Z`);
+        const entry = (type: "ACCRUAL" | "SETTLEMENT", description: string, outOf: number, into: number) =>
+            tx.entry.create({
+                data: {
+                    type, description, dueDate: date, competanceDate: date,
+                    movements: { create: [{ balanceId: outOf, amount: -amount, direction: "DEBIT" }, { balanceId: into, amount, direction: "CREDIT" }] },
+                },
+            });
+        await entry("ACCRUAL", `${name} (${number}/${parcels.length})`, installmentId, parentId!);
+        await entry("SETTLEMENT", `Pagamento parcela ${number}`, walletId, installmentId);
+    };
+
     const entriesOf = (installmentId: number) =>
         tx.entry.findMany({
             where: { movements: { some: { balanceId: installmentId } } },
@@ -154,6 +173,7 @@ async function setup(tx: Prisma.TransactionClient) {
         form,
         summary,
         entriesOf,
+        pay,
     };
 }
 
@@ -216,7 +236,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             assert.equal(row.categoryBalanceId, balance.parentId);
         }));
 
-    it("mês a mês: N accruals, sem perna de cartão; tipo derivado sem cartão", () =>
+    it("mês a mês: nada é lançado ao criar; as parcelas saem do contrato, com ou sem categoria", () =>
         inRollback(async (tx) => {
             const { useCase, session, form, summary, entriesOf } = await setup(tx);
             const result = await useCase.execute({
@@ -227,13 +247,20 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             assert.ok(result.success);
 
             const entries = await entriesOf(result.data.id);
-            assert.equal(entries.length, 3);
-            assert.ok(entries.every((e) => e.type === "ACCRUAL"));
+            assert.equal(entries.length, 0);
 
             const row = await summary(result.data.id);
             assert.equal(row.cardBalanceId, null);
+            assert.equal(row.totalInstallments, 3);
             assert.equal(row.totalAmount, 10000);
             assert.equal(row.paidInstallments, 0);
+
+            const empty = { categoryId: null, newCategory: null, subcategoryId: null, newSubcategory: null };
+            const unclassified = await useCase.execute({ session, data: form({ paymentMethod: null, ...empty }) });
+            assert.ok(unclassified.success);
+            assert.equal((await summary(unclassified.data.id)).categoryBalanceId, null);
+            assert.equal((await summary(unclassified.data.id)).totalAmount, 10000);
+            assert.equal((await useCase.execute({ session, data: form(empty) })).success, false, "no cartão a categoria é exigida");
         }));
 
     it("o limite do cartão passa a refletir o total e a fatura reconhece as parcelas", () =>
@@ -316,7 +343,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
 
     it("renomear com syncEntryDescriptions=true atualiza Balance + ACCRUAL/TRANSFER preservando (k/N) e sem mexer em SETTLEMENT", () =>
         inRollback(async (tx) => {
-            const { useCase, updateNameUseCase, session, form, entriesOf } = await setup(tx);
+            const { useCase, updateNameUseCase, session, form, entriesOf, pay } = await setup(tx);
             const created = await useCase.execute({
                 session,
                 data: form({ paymentMethod: null, name: "Notebook" }),
@@ -328,21 +355,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
             });
 
-            // Simula pagamento (SETTLEMENT) da 1ª parcela
-            await tx.entry.create({
-                data: {
-                    description: "Pagamento parcela 1",
-                    type: "SETTLEMENT",
-                    dueDate: new Date("2030-11-15T12:00:00.000Z"),
-                    competanceDate: new Date("2030-11-15T12:00:00.000Z"),
-                    movements: {
-                        create: [
-                            { balanceId: created.data.id, amount: 3333, direction: "CREDIT" },
-                            { balanceId: wallet.id, amount: -3333, direction: "DEBIT" },
-                        ],
-                    },
-                },
-            });
+            await pay(created.data.id, 1, wallet.id);
 
             const updated = await updateNameUseCase.execute({
                 session,
@@ -353,7 +366,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             assert.ok(updated.success);
 
             assert.equal(updated.data.name, "MacBook Pro");
-            assert.equal(updated.data.updatedEntriesCount, 3);
+            assert.equal(updated.data.updatedEntriesCount, 1);
 
             const balance = await tx.balance.findUniqueOrThrow({ where: { id: created.data.id } });
             assert.equal(balance.name, "MacBook Pro");
@@ -361,7 +374,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             const entries = await entriesOf(created.data.id);
             assert.deepEqual(
                 entries.filter((e) => e.type === "ACCRUAL").map((e) => e.description),
-                ["MacBook Pro (1/3)", "MacBook Pro (2/3)", "MacBook Pro (3/3)"]
+                ["MacBook Pro (1/3)"]
             );
             assert.equal(
                 entries.find((e) => e.type === "SETTLEMENT")?.description,
@@ -435,7 +448,7 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
 
     it("trocar categoria com scope=OPEN_ONLY preserva categoria nas parcelas pagas/consolidadas e reclassifica só as em aberto", () =>
         inRollback(async (tx) => {
-            const { useCase, changeCategoryUseCase, session, form, summary, entriesOf } =
+            const { useCase, changeCategoryUseCase, session, form, summary, entriesOf, pay } =
                 await setup(tx);
             const created = await useCase.execute({
                 session,
@@ -453,21 +466,8 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
                 data: { contextId: session.contextId, name: "Carteira", balanceType: "WALLET" },
             });
 
-            // Liquida a 1ª parcela (2030-11-15) → fica consolidada
-            await tx.entry.create({
-                data: {
-                    description: "Pagamento 1/3",
-                    type: "SETTLEMENT",
-                    dueDate: new Date("2030-11-15T12:00:00.000Z"),
-                    competanceDate: new Date("2030-11-15T12:00:00.000Z"),
-                    movements: {
-                        create: [
-                            { balanceId: created.data.id, amount: 3333, direction: "CREDIT" },
-                            { balanceId: wallet.id, amount: -3333, direction: "DEBIT" },
-                        ],
-                    },
-                },
-            });
+            // Paga a 1ª parcela (2030-11-15) → fica consolidada
+            await pay(created.data.id, 1, wallet.id);
 
             const result = await changeCategoryUseCase.execute({
                 session,
@@ -483,18 +483,23 @@ describe("InstallmentPrismaRepository / CreateInstallmentUseCase - integração"
             assert.equal(result.success, true);
             assert.ok(result.success);
 
-            assert.equal(result.data.updatedEntriesCount, 2);
+            assert.equal(result.data.updatedEntriesCount, 0);
             const newSubId = result.data.subcategoryId;
 
             const row = await summary(created.data.id);
             assert.equal(row.categoryBalanceId, newSubId);
 
             const accruals = (await entriesOf(created.data.id)).filter((e) => e.type === "ACCRUAL");
-            assert.equal(accruals.length, 3);
+            assert.equal(accruals.length, 1);
             const catIdsByParcel = accruals.map(
                 (e) => e.movements.find((m) => m.balanceId !== created.data.id)?.balanceId
             );
-            assert.deepEqual(catIdsByParcel, [oldSubId, newSubId, newSubId]);
+            assert.deepEqual(catIdsByParcel, [oldSubId]);
+
+            // A 2ª, lançada depois da troca, já nasce na categoria nova
+            await pay(created.data.id, 2, wallet.id);
+            const second = (await entriesOf(created.data.id)).filter((e) => e.type === "ACCRUAL").at(-1);
+            assert.ok(second?.movements.some((m) => m.balanceId === newSubId));
         }));
 
     it("listParcelsStatus: installmentId de outro contexto retorna vazio", () =>

@@ -64,6 +64,34 @@ describe("InstallmentFormSchema", () => {
     });
 });
 
+describe("categoria mês a mês", () => {
+    const empty = { categoryId: null, newCategory: null, subcategoryId: null, newSubcategory: null };
+    const monthly = { ...base, paymentMethod: null };
+
+    it("sem cartão pode ficar para o pagamento; no cartão é exigida, mesmo com a opção desligada", () => {
+        assert.equal(firstMessage({ ...monthly, ...empty }), null);
+        assert.equal(firstMessage({ ...base, paymentMethod: { id: 2, kind: "WALLET" }, ...empty }), null);
+        assert.equal(firstMessage({ ...base, ...empty }), "Selecione ou crie uma subcategoria");
+        assert.equal(firstMessage({ ...base, ...empty, hasCategory: false }), "Selecione ou crie uma subcategoria");
+        assert.equal(InstallmentFormSchema.parse({ ...base, hasCategory: false }).subcategoryId, 11);
+    });
+
+    it("escolhida pela metade é apontada", () => {
+        assert.equal(firstMessage({ ...monthly, ...empty, categoryId: 1 }), "Selecione ou crie uma subcategoria");
+        assert.equal(InstallmentMainStepSchema.safeParse({ ...monthly, ...empty, categoryId: 1 }).success, false);
+        assert.equal(InstallmentMainStepSchema.safeParse({ ...monthly, ...empty }).success, true);
+    });
+
+    it("com a opção desligada no celular, o que foi escolhido antes não vale", () => {
+        assert.equal(InstallmentFormSchema.parse({ ...monthly, hasCategory: false }).subcategoryId, null);
+    });
+});
+
+it("cada parcela precisa de pelo menos um centavo", () => {
+    assert.match(firstMessage({ ...base, totalAmount: 11 }) ?? "", /um centavo/);
+    assert.equal(firstMessage({ ...base, totalAmount: 12 }), null);
+});
+
 describe("InstallmentMainStepSchema", () => {
     const draft = (name: string) => ({ name, color: "#06B6D4", icon: "Tag" });
     const issuesOf = (names: [string, string]) =>

@@ -25,6 +25,7 @@ function makeUseCase(opts: {
     // O contrato é de `agreements`: o que se grava nele é anotado no mesmo objeto capturado.
     let captured: Captured | null = null;
     const tx = {
+        lockBalance: async () => {},
         findByIdAndContextId: async () => opts.existing ?? null,
         findCardById: async () => opts.card ?? null,
         listParcelsStatus: async () => opts.parcels ?? [],

@@ -1,4 +1,4 @@
-/** Parcelamento (`Balance` INSTALLMENT + `Agreement` finito + parcelas ACCRUAL / TRANSFER / SETTLEMENT). */
+/** Parcelamento (`Balance` INSTALLMENT + `Agreement` finito). Na fatura, todas as parcelas nascem lançadas; mês a mês, só as pagas (`DEC-045`). */
 import { BalanceType, SettlementMode } from "../../generated/prisma/enums";
 import { toCivilString } from "@/lib/civil-date";
 import type { SeedPrisma } from "../types";
@@ -9,7 +9,8 @@ import type { Appearance, ContextScope } from "./types";
 
 export interface InstallmentInput {
   name: string;
-  categoryId: number;
+  /** `null` só mês a mês e sem nada lançado. */
+  categoryId: number | null;
   appearance?: Appearance;
   /** Dia civil da 1ª parcela ("YYYY-MM-DD"). As demais avançam mês a mês com clamping. */
   firstDueDate: string;
@@ -23,6 +24,8 @@ export interface InstallmentInput {
   settlementWalletId?: number;
   /** Índices 0-based das parcelas já pagas (apenas mês a mês). Parcela futura é paga hoje, adiantada. */
   paidIndices?: number[];
+  /** Índices 0-based das parcelas lançadas sem estarem pagas: pagas em parte, ou criadas antes de `DEC-045` (apenas mês a mês). */
+  postedIndices?: number[];
   /** Carteira sugerida ao pagar cada parcela (apenas mês a mês). */
   suggestedWalletId?: number;
   /** Arquiva o parcelamento após gravar os lançamentos (DIR-DB-011). */
@@ -71,8 +74,11 @@ export async function createInstallment(
 
   const today = toCivilString(new Date());
   const paidSet = new Set(input.paidIndices ?? []);
+  const postedSet = new Set([...paidSet, ...(input.postedIndices ?? [])]);
 
   for (const [k, amount] of input.amounts.entries()) {
+    if (input.cardId == null && !postedSet.has(k)) continue;
+    if (input.categoryId === null) throw new Error(`Parcelamento "${input.name}" não pode lançar parcela sem categoria.`);
     const isoNoon = at(dates[k]);
     const description = `${input.name} (${k + 1}/${total})`;
 

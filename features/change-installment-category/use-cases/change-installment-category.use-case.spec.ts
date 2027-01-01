@@ -29,6 +29,7 @@ function makeUseCase(opts: {
     } as unknown as Partial<CategoryPrismaRepository>);
 
     const tx = {
+        lockBalance: async () => {},
         findByIdAndContextId: async () => opts.existing ?? null,
         listParcelsStatus: async () => opts.parcels ?? [],
         resolveSubcategoryId: categoryRepo.resolveSubcategoryId,

@@ -133,7 +133,7 @@ function DateLabel() {
     return installmentTypeFor(method) === "INVOICE" ? "Data da compra" : "Vencimento da 1ª parcela";
 }
 
-/** Com cartão a categoria é exigida; mês a mês, vai poder ficar para o pagamento. Por ora só a mensagem muda: o schema ainda a exige sempre (`DEC-041`). */
+/** Com cartão a categoria é exigida; mês a mês, pode ficar para o primeiro pagamento (`isCategoryRequired`). */
 export function CategoryPlaceholder() {
     const method = useWatch<InstallmentFormValues, "paymentMethod">({ name: "paymentMethod" });
     return installmentTypeFor(method) === "INVOICE" ? "Escolher categoria" : "Escolher ao pagar";

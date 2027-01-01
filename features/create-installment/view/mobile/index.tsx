@@ -1,9 +1,17 @@
 "use client";
 
-import { WizardDrawer, WizardOptions } from "@/components/wizard";
-import { APPEARANCE_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
-import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
+import { WizardDrawer, WizardOptions, type WizardOption } from "@/components/wizard";
+import { APPEARANCE_OPTION, isCreatingCategory } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
+import { CATEGORY_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
+import { asksCategory } from "@/features/create-installment/blocks/installment-wizard/steps";
+import { isCategoryRequired, type InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { CreateInstallmentModalProps } from "@/features/create-installment/view/types";
+
+/** No cartão a categoria é sempre pedida, então a opção dela só existe mês a mês. */
+const OPTIONS: readonly WizardOption[] = [
+    { ...APPEARANCE_OPTION, when: (data) => isCreatingCategory({ ...data, hasCategory: asksCategory(data) }) },
+    { ...CATEGORY_OPTION, at: ["basics", "paymentMethod", "category"], when: (data) => !isCategoryRequired(data) },
+];
 
 export default function CreateInstallmentModalViewMobile({
     isOpen,
@@ -21,7 +29,7 @@ export default function CreateInstallmentModalViewMobile({
             steps={steps}
             initialData={initialData}
             pruneInactive={false}
-            footerExtra={<WizardOptions options={[APPEARANCE_OPTION]} />}
+            footerExtra={<WizardOptions options={OPTIONS} />}
             onComplete={onSubmit}
             onClose={onClose}
             onOpenChangeComplete={onOpenChangeComplete}

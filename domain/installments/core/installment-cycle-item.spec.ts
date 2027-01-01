@@ -13,7 +13,7 @@ const parcel: InstallmentParcel = {
     dueDate: "2026-02-10",
     windowFrom: "2026-01-04",
     windowTo: "2026-02-03",
-    settledAmount: 0,
+    settledAmount: 0, contractAmount: null,
     card: { id: 3, name: "Cartão", icon: null, color: null },
 };
 

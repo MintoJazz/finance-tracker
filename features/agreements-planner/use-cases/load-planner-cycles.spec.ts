@@ -40,7 +40,7 @@ const aggregate = (rows: Record<number, Partial<AggregatedCycleRow>>) =>
 
 const parcel = (dueDate: string, card: InstallmentParcel["card"]): InstallmentParcel => ({
     accrualEntryId: 1, transferEntryId: null, cardId: card?.id ?? null, refDate: dueDate, amount: 500, isPaid: false,
-    isConsolidated: false, dueDate, windowFrom: dueDate, windowTo: dueDate, settledAmount: 200, card,
+    isConsolidated: false, dueDate, windowFrom: dueDate, windowTo: dueDate, settledAmount: 200, contractAmount: null, card,
 });
 
 function setup({

@@ -22,7 +22,14 @@ export const INSTALLMENT_PROFILE_COMMANDS: InstallmentProfileCommand[] = [
         label: "Trocar categoria",
         icon: Tag,
         href: (ctx) => ctx.changeCategoryHref,
-        hidden: (ctx) => ctx.item.isArchived,
+        hidden: (ctx) => ctx.item.isArchived || !ctx.item.category,
+    },
+    {
+        id: "choose-category",
+        label: "Escolher categoria",
+        icon: Tag,
+        href: (ctx) => ctx.changeCategoryHref,
+        hidden: (ctx) => ctx.item.isArchived || Boolean(ctx.item.category),
     },
     {
         id: "adjust-values",

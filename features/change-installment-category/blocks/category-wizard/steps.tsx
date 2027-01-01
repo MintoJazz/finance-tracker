@@ -38,6 +38,13 @@ export function categoryInitialData(installment: InstallmentSummary, options: Ca
     };
 }
 
+/** O parcelamento que ficou sem categoria recebe a primeira: não há o que trocar nem parcela já classificada. */
+export function categoryTexts({ name, category }: InstallmentSummary) {
+    return category
+        ? { title: "Trocar categoria", description: `Escolha a nova categoria para "${name}" e defina o escopo.`, submit: "Confirmar troca" }
+        : { title: "Escolher categoria", description: `Escolha a categoria de "${name}". Ela vale para todas as parcelas.`, submit: "Confirmar categoria" };
+}
+
 function NewBadge() {
     return (
         <span className="ml-1 inline-flex items-center gap-0.5 rounded-full border border-primary/30 bg-primary/10 px-1.5 py-px text-[10px] font-medium text-primary align-middle">
@@ -55,14 +62,15 @@ export function buildCategoryDesktopSteps(installment: InstallmentSummary, optio
     return [
         {
             id: "main",
-            title: "Trocar categoria",
-            description: `Escolha a nova categoria para "${installment.name}" e defina o escopo.`,
+            title: categoryTexts(installment).title,
+            description: categoryTexts(installment).description,
             schema: ChangeInstallmentCategoryMainStepSchema,
             fields: [
                 categorySelectField({ options, searchTokens: translateIconSearchAction }),
                 {
                     name: "scope",
                     label: "Escopo da alteração",
+                    hidden: () => !installment.category,
                     children: (_ctx, field) => (
                         <ScopeControl
                             variant="dialog"
@@ -92,7 +100,7 @@ export function buildCategoryMobileSteps(installment: InstallmentSummary, option
                 <WizardReviewCard>
                     <WizardReviewRow
                         icon={<Tags className="size-4" />}
-                        label="Nova categoria"
+                        label={installment.category ? "Nova categoria" : "Categoria"}
                         value={
                             <span className="text-sm font-semibold">
                                 {classification.category ?? "—"}
@@ -105,12 +113,14 @@ export function buildCategoryMobileSteps(installment: InstallmentSummary, option
                         stepId="category"
                     />
 
-                    <WizardReviewRow
-                        icon={<Layers className="size-4" />}
-                        label="Vigência do ajuste"
-                        value={isAll ? `Todo o parcelamento (${affected}x)` : `Apenas parcelas em aberto (${affected}x)`}
-                        stepId="scope"
-                    />
+                    {installment.category && (
+                        <WizardReviewRow
+                            icon={<Layers className="size-4" />}
+                            label="Vigência do ajuste"
+                            value={isAll ? `Todo o parcelamento (${affected}x)` : `Apenas parcelas em aberto (${affected}x)`}
+                            stepId="scope"
+                        />
+                    )}
                 </WizardReviewCard>
 
                 <WizardReviewHint>
@@ -125,6 +135,7 @@ export function buildCategoryMobileSteps(installment: InstallmentSummary, option
         {
             id: "scope",
             title: "Vigência do ajuste",
+            when: () => installment.category !== null,
             schema: ScopeStepSchema,
             fields: [
                 {
@@ -141,6 +152,6 @@ export function buildCategoryMobileSteps(installment: InstallmentSummary, option
                 },
             ],
         },
-        { id: "review", title: "Resumo", submitText: "Confirmar troca", component: ReviewContent },
+        { id: "review", title: "Resumo", submitText: categoryTexts(installment).submit, component: ReviewContent },
     ];
 }

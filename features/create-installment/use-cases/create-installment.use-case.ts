@@ -1,5 +1,5 @@
 import type { NewSettlementRuleVersion } from "@/domain/agreements/models/agreement.schema";
-import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
+import { isClassificationEmpty, type CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import { assertPaymentMethod, type PaymentMethodPorts } from "@/domain/operations/core/assert-payment-method";
 import { buildInstallmentSchedule } from "@/domain/installments/core/installment-schedule";
 import { installmentTypeFor } from "@/domain/installments/core/installment-status";
@@ -39,7 +39,8 @@ export function makeCreateInstallment({ findSpaceAccess, runInTransaction }: Cre
                     const type = installmentTypeFor(paymentMethod);
                     const cardId = type === "INVOICE" && paymentMethod ? paymentMethod.id : null;
 
-                    const subcategoryId = await tx.resolveSubcategoryId(contextId, data);
+                    // Mês a mês, a categoria pode ficar para o primeiro pagamento (DEC-045).
+                    const subcategoryId = type === "MONTHLY" && isClassificationEmpty(data) ? null : await tx.resolveSubcategoryId(contextId, data);
                     const installment = await tx.create({ contextId, name: data.name, type, subcategoryId, cardId, schedule });
 
                     // Regra de baixa: o cartão das faturas ou a carteira sugerida, desde a 1ª parcela (DIR-DB-050).
