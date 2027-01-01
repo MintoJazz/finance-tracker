@@ -42,7 +42,7 @@ export function buildBaseSummary(draft: FlowDraft, options: OperationOptions, re
     const categoryText = [classification.category, classification.subcategory].filter(Boolean).join(" > ");
 
     const rows: SummaryRow[] = [
-        { id: "amount", label: replaced.has("entry") ? "Valor" : "Valor Total", value: amount ? { kind: "money", cents: amount } : null, stepId: editAt.amount ?? "amount" },
+        ...(replaced.has("amount") ? [] : [{ id: "amount", label: replaced.has("entry") ? "Valor" : "Valor Total", value: amount ? { kind: "money", cents: amount } : null, stepId: editAt.amount ?? "amount" } satisfies SummaryRow]),
         { id: "dueDate", label: replaced.has("entry") ? "Data da operação" : "Vencimento", value: draft.base?.dueDate ? { kind: "date", iso: draft.base.dueDate } : null, stepId: editAt.dueDate ?? "details" },
         ...(replaced.has("description") ? [] : [{ id: "description", label: "Descrição", value: { kind: "text", text: draft.base?.description?.trim() || "Sem descrição" }, stepId: "details" } satisfies SummaryRow]),
         ...(replaced.has("account") ? [] : [{ id: "account", label: "Meio de Pagamento", value: { kind: "text", text: account?.name ?? "Não selecionado" }, stepId: "account" } satisfies SummaryRow]),

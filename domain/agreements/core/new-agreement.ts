@@ -14,8 +14,8 @@ export interface NewAgreement {
     frequency: AgreementFrequency;
     interval?: number;
     deadlines: { dueDay: number; dueMonth?: number | null; closingDay?: number | null; closingMonth?: number | null };
-    /** Primeira linha do livro de valores. */
-    initialAmount: NewAgreementAmount;
+    /** Primeira linha do livro de valores; `null` no acordo sem valor definido, que não grava linha (`DIR-DB-019`). */
+    initialAmount: NewAgreementAmount | null;
     /** Linhas seguintes do livro, já datadas. Informado (mesmo vazio), o livro é gravado em lista. */
     extraAmounts?: NewAgreementAmount[];
 }
@@ -41,8 +41,10 @@ export function buildNewAgreement(input: NewAgreement) {
                 closingMonth: input.deadlines.closingMonth ?? null,
             },
         },
-        amountEntries: {
-            create: input.extraAmounts ? [input.initialAmount, ...input.extraAmounts] : input.initialAmount,
-        },
+        ...(input.initialAmount && {
+            amountEntries: {
+                create: input.extraAmounts ? [input.initialAmount, ...input.extraAmounts] : input.initialAmount,
+            },
+        }),
     };
 }

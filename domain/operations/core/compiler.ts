@@ -48,8 +48,8 @@ export function compileOperation(draft: DraftShape, rules: readonly AnyIntentRul
     };
 
     const replaced = replacedParts(draft, rules);
-    if (!replaced.has("entry") && (replaced.has("classification") || replaced.has("account"))) {
-        throw new Error("Uma intenção substitui a classificação ou a conta sem substituir o lançamento que as usa.");
+    if (!replaced.has("entry") && (replaced.has("classification") || replaced.has("account") || replaced.has("amount"))) {
+        throw new Error("Uma intenção substitui a classificação, a conta ou o valor sem substituir o lançamento que as usa.");
     }
 
     pointers.counterpart = null;

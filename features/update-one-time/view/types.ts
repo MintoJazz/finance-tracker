@@ -14,4 +14,6 @@ export interface EditOneTimeModalProps extends UseRouteFormModalReturn<EditOneTi
     title: string;
     steps: WizardStep<EditOneTimeFormValues>[];
     initialData: EditOneTimeFormValues;
+    /** Se a opção do valor pode ser desligada; com a conta já lançada, não. */
+    canDropAmount: boolean;
 }

@@ -1,5 +1,6 @@
 import type { WizardStep } from "@/components/wizard";
-import { RecurrenceFormBaseSchema, refineAmount } from "@/domain/recurrences/models/recurrence-form.schema";
+import { refineAmount } from "@/domain/agreements/models/optional-amount.schema";
+import { RecurrenceFormBaseSchema } from "@/domain/recurrences/models/recurrence-form.schema";
 import type { CreateRecurrenceFormValues } from "@/features/create-recurrence/schemas/create-recurrence.schema";
 import {
   amountField,

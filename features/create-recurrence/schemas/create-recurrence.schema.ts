@@ -7,7 +7,8 @@ import {
     refineOptionalClassification,
     refineOptionalNamedClassification,
 } from "@/domain/categories/models/category-classification.schema";
-import { RecurrenceFormBaseSchema, refineAmount, refineDeadlines, refinePaymentMethod } from "@/domain/recurrences/models/recurrence-form.schema";
+import { refineAmount } from "@/domain/agreements/models/optional-amount.schema";
+import { RecurrenceFormBaseSchema, refineDeadlines, refinePaymentMethod } from "@/domain/recurrences/models/recurrence-form.schema";
 
 export const CreateRecurrenceBaseSchema = RecurrenceFormBaseSchema.extend(OptionalClassificationBaseSchema.shape);
 

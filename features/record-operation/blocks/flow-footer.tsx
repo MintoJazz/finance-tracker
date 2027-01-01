@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useWizard } from "@/components/wizard";
-import { interpretFlow, reconcileIntents, stepOf, toggleIntent, type FlowDraft, type IntentFlow, type StepDecl } from "@/domain/operations/core/flow";
+import { interpretFlow, keepStepWith, reconcileIntents, stepOf, toggleIntent, type FlowDraft, type IntentFlow, type StepDecl } from "@/domain/operations/core/flow";
 import { replacedParts } from "@/domain/operations/core/base-parts";
 import { isClassificationEmpty } from "@/domain/categories/models/category-classification.schema";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
@@ -49,9 +49,12 @@ export function FlowFooter({ baseSteps, extensions, onDraftChange }: { baseSteps
     }, [hasScreen, goTo]);
 
     const toggle = (key: string) => {
-        const intents = toggleIntent(data as FlowDraft, key, INTENT_RULES);
-        const next = { ...data, intents: { ...data.intents, ...intents } };
         const current = logicalStepId(step.id);
+        const toggled = toggleIntent(data as FlowDraft, key, INTENT_RULES);
+        // Ligar não tira a pessoa da tela em que ela está.
+        const kept = toggled[key] === null ? {} : keepStepWith({ ...data, intents: { ...data.intents, ...toggled } } as FlowDraft, key, baseSteps.find(({ id }) => id === current), INTENT_RULES);
+        const intents: Record<string, unknown> = { ...toggled, ...kept };
+        const next = { ...data, intents: { ...data.intents, ...intents } };
         const orderOf = (id: string) => [...baseSteps, ...flow.steps].find((candidate) => candidate.id === id)?.order ?? 0;
         // O que volta a ser exigido e está vazio: quem já passou do lugar dele vai para lá, primeiro a categoria.
         const replaced = replacedParts(next, INTENT_RULES);

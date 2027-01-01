@@ -56,14 +56,6 @@ export const RecurrenceFormBaseSchema = z.object({
 
 export type RecurrenceBaseValues = z.infer<typeof RecurrenceFormBaseSchema>;
 
-/** O que a tela diz quando a opção do valor está ligada e ele ficou zerado. */
-export const AMOUNT_MISSING = "Informe o valor ou desligue a opção";
-
-/** Com a opção ligada, o valor é exigido: zero é o mesmo que não ter valor. */
-export function refineAmount({ hasAmount, amount }: Pick<RecurrenceBaseValues, "hasAmount" | "amount">, ctx: z.RefinementCtx) {
-    if (hasAmount && amount <= 0) ctx.addIssue({ code: "custom", path: ["amount"], message: AMOUNT_MISSING });
-}
-
 /** Com a opção ligada, o meio é exigido; e uma receita não entra num cartão. */
 export function refinePaymentMethod(data: Pick<RecurrenceBaseValues, "direction" | "hasPaymentMethod" | "paymentMethod">, ctx: z.RefinementCtx) {
     refineOptionalPaymentMethod(data, ctx);

@@ -32,28 +32,37 @@ function AmountField({ options, value, onChange, ...a11y }: { id?: string; "aria
 
 const fullSchema = accountSchema.and(amountSchema);
 
+const amountField = (options: OperationOptions): FormFieldItem<z.infer<typeof fullSchema>> => ({
+    name: "base.amount",
+    label: "Valor",
+    children: (_ctx, field) => <AmountField options={options} value={field.value as number | undefined} onChange={field.onChange} />,
+});
+
 const accountField = (options: OperationOptions): FormFieldItem<z.infer<typeof fullSchema>> => ({
     name: "base.accountId",
     label: "Meio de pagamento",
     children: (_ctx, field) => <AccountPicker accounts={options.accounts} variant="grid" value={field.value as number | undefined} onChange={field.onChange} />,
 });
 
-/** Passo base do computador: de onde sai (ou onde entra) o dinheiro e quanto. Sem a conta, fica só o valor. */
-export function fundingSteps(options: OperationOptions, asksAccount: boolean) {
-    const schema = (asksAccount ? fullSchema : amountSchema) as typeof fullSchema;
+const TEXTS = {
+    both: { title: "Meio de Pagamento e Valor", description: "Escolha o meio de pagamento e informe o valor da operação.", schema: fullSchema },
+    account: { title: "Meio de Pagamento", description: "Escolha o meio de pagamento desta operação.", schema: accountSchema },
+    amount: { title: "Valor", description: "Informe o valor da operação.", schema: amountSchema },
+};
+
+/** Passo base do computador: de onde sai (ou onde entra) o dinheiro e quanto. Fica só o que for pedido. */
+export function fundingSteps(options: OperationOptions, asks: { account: boolean; amount: boolean }) {
+    const { title, description, schema: asked } = TEXTS[asks.account && asks.amount ? "both" : asks.account ? "account" : "amount"];
+    const schema = asked as typeof fullSchema;
     return [
         defineStep<typeof schema, PartialOperationDraft>({
             id: FUNDING_STEP_ID,
-            title: asksAccount ? "Meio de Pagamento e Valor" : "Valor",
-            description: asksAccount ? "Escolha o meio de pagamento e informe o valor da operação." : "Informe o valor da operação.",
+            title,
+            description,
             schema,
             fields: [
-                ...(asksAccount ? [accountField(options)] : []),
-                {
-                    name: "base.amount",
-                    label: "Valor",
-                    children: (_ctx, field) => <AmountField options={options} value={field.value as number | undefined} onChange={field.onChange} />,
-                },
+                ...(asks.account ? [accountField(options)] : []),
+                ...(asks.amount ? [amountField(options)] : []),
             ],
         }),
     ];

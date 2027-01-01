@@ -20,19 +20,20 @@ const messages = ({ description }: EditOneTimeFormValues) => ({
 function useEditOneTime({ id, oneTime, options }: EditOneTimeModalInput) {
     const { name, nature, categoryId, account, state } = oneTime;
     const { amount, dueDate, paid, isSettled } = state;
+    const canDropAmount = state.accrualId === null;
     const title = TITLES[nature];
 
     const accounts = useMemo(() => options.accounts.filter(({ kind }) => acceptsAccount({ nature }, kind, [])), [options.accounts, nature]);
-    const stepsInput = useMemo<OneTimeStepsInput>(() => ({ title, options: { ...options, accounts }, paid, isSettled }), [title, options, accounts, paid, isSettled]);
+    const stepsInput = useMemo<OneTimeStepsInput>(() => ({ title, options: { ...options, accounts }, paid, isSettled, canDropAmount }), [title, options, accounts, paid, isSettled, canDropAmount]);
 
     const persist = useCallback(
-        ({ description, amount, dueDate, hasPaymentMethod, accountId, ...classification }: EditOneTimeFormValues) => {
+        ({ description, hasAmount, amount, dueDate, hasPaymentMethod, accountId, ...classification }: EditOneTimeFormValues) => {
             const chosen = hasPaymentMethod && accounts.find((option) => option.id === accountId);
             return updateOneTimeAction({
                 ...classification,
                 id,
                 description,
-                terms: isSettled ? null : { amount, dueDate, account: chosen ? { id: chosen.id, kind: chosen.kind } : null },
+                terms: isSettled ? null : { amount: hasAmount ? amount : null, dueDate, account: chosen ? { id: chosen.id, kind: chosen.kind } : null },
             });
         },
         [id, accounts, isSettled],
@@ -45,7 +46,8 @@ function useEditOneTime({ id, oneTime, options }: EditOneTimeModalInput) {
             return {
             description: name,
             dueDate,
-            amount,
+            hasAmount: amount !== null,
+            amount: amount ?? 0,
             hasCategory: categoryId !== null,
             // A categoria só filtra a lista; a carteira arquivada deixa de vir marcada, como ao pagar.
             categoryId: options.subcategories.find((option) => option.id === categoryId)?.parentId ?? null,
@@ -58,7 +60,7 @@ function useEditOneTime({ id, oneTime, options }: EditOneTimeModalInput) {
         },
         [name, dueDate, amount, options.subcategories, categoryId, accounts, account],
     );
-    return { modalProps: { ...modal, title, initialData }, stepsInput };
+    return { modalProps: { ...modal, title, initialData, canDropAmount }, stepsInput };
 }
 
 export function useEditOneTimeDesktop(input: EditOneTimeModalInput): EditOneTimeModalProps {

@@ -21,6 +21,7 @@ function baseSliceFor(replaced: ReadonlySet<BasePart>) {
     return BaseSliceSchema.extend({
         ...(replaced.has("description") && { description: z.unknown().optional().transform(() => "") }),
         ...(replaced.has("account") && { accountId: z.unknown().optional().transform(() => undefined), accountKind: z.unknown().optional().transform(() => undefined) }),
+        ...(replaced.has("amount") && { amount: z.unknown().optional().transform(() => undefined) }),
     });
 }
 

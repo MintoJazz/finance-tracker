@@ -9,7 +9,8 @@ export interface OneTimeInput {
   name: string;
   /** Padrão: PAY. */
   nature?: CommitmentNature;
-  amount: number;
+  /** Sem ele, é informado ao pagar. */
+  amount?: number;
   /** Dia civil "YYYY-MM-DD". */
   dueDate: string;
   /** `null`: escolhida ao pagar. */
@@ -35,7 +36,7 @@ export async function createOneTime(prisma: SeedPrisma, scope: ContextScope, inp
     paymentMethods: input.paymentMethodId ? [{ balanceId: input.paymentMethodId }] : [],
   });
   if (!isPosted) return { ...account, accrualId: null };
-  if (categoryId === null) throw new Error(`${name}: a conta lançada precisa de categoria.`);
+  if (categoryId === null || amount === undefined) throw new Error(`${name}: a conta lançada precisa de categoria e valor.`);
 
   const accrual = await createAccrual(prisma, {
     commitmentBalanceId: account.id,

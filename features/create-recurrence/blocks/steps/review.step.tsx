@@ -12,7 +12,7 @@ import {
 } from "@/components/wizard";
 import type { CreateRecurrenceFormValues } from "@/features/create-recurrence/schemas/create-recurrence.schema";
 import { RECURRENCE_FORM_FREQUENCY_LABELS } from "@/domain/recurrences/ui/themes/recurrence";
-import { NO_AMOUNT_TEXT } from "@/domain/recurrences/ui/components/recurrence-form/amount-option";
+import { NO_AMOUNT_TEXT } from "@/domain/agreements/ui/components/amount-option";
 import { describeDeadlines } from "@/domain/recurrences/ui/themes/recurrence";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
 import { NO_CATEGORY_TEXT } from "@/domain/categories/ui/blocks/category-classification/optional-classification";

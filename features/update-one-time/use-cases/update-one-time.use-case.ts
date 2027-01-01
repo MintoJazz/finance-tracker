@@ -76,7 +76,7 @@ export function makeUpdateOneTime({ findSpaceAccess, runInTransaction }: UpdateO
 
                     if (rewrite) {
                         const { amount, dueDate } = next;
-                        if (rewrite.reverse !== null && parentId !== null) {
+                        if (rewrite.reverse !== null && parentId !== null && amount !== null) {
                             await tx.createReversal(contextId, rewrite.reverse);
                             await tx.createEntry(contextId, buildLedgerEntry(buildOneTimeAccrual({ nature, name: description, amount, dueDate }, id, parentId)));
                         }

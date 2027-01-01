@@ -6,12 +6,12 @@ import type { EntityRef, PlanNode, Pointers } from "../../models/operation-plan"
 /** Um problema de validação, com o caminho a partir da raiz do rascunho. */
 export type Issue = { path: (string | number)[]; message: string };
 
-/** O que a base faz sozinha e uma intenção pode assumir: gravar o lançamento, classificar, descrever, pedir a conta. */
-export type BasePart = "entry" | "classification" | "description" | "account";
+/** O que a base faz sozinha e uma intenção pode assumir: gravar o lançamento, classificar, descrever, pedir a conta e o valor. */
+export type BasePart = "entry" | "classification" | "description" | "account" | "amount";
 
 /**
  * O rascunho como as regras o enxergam: as fatias das intenções são só `unknown`. Um campo de parte
- * substituída (descrição, classificação, conta) chega vazio.
+ * substituída (descrição, classificação, conta, valor) chega vazio.
  */
 export type DraftShape = {
     kind?: { key: string; slice?: unknown };

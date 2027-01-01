@@ -405,3 +405,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** (1) a recorrência pode ser criada sem valor; no formulário, ele só é pedido com a opção "Definir valor" ligada, e aí é exigido (no computador, é uma linha do bloco "Opcional", `DEC-041`); (2) sem valor é a ausência de linha no livro de valores (ou soma zero), e nunca um valor zero; (3) o ciclo dela aparece como "Sem valor", com a situação normal, fora dos totais e da simulação, e o total avisa quantas contas ficaram de fora; (4) o valor é informado ao marcar o pagamento e vale só naquele ciclo; (5) a recorrência com valor continua com o valor da conta editável ao pagar; (6) "Ajustar valor" dá um valor a quem não tem e, com zero, o tira a partir da data escolhida.
 - **Por quê:** somar zero faria a previsão parecer menor do que é, e prever pela média inventaria um número.
 - **Impacto:** `DIR-DOM-018`, `DIR-DOM-037`, `DIR-DB-019`, `DIR-DB-046`; `.agents/screens/agreements-planner.md`. Não exige migração. A recorrência gravada antes com R$ 0,00 passa a aparecer como sem valor.
+
+### [DEC-043] O lançamento marcado também pode não ter valor definido
+
+- **Status:** decidida (01/01/2027)
+- **Responsável:** eu
+- **Pergunta:** a opção de deixar o valor para a hora de pagar, da recorrência (`DEC-042`), vale também em "Marcar lançamento"?
+- **Decisão:** sim, com as mesmas regras: (1) o valor só é pedido com a pílula "Definir valor" ligada, na criação e na edição; quem já digitou um valor antes de ligar "Marcar lançamento" não o perde, e quem liga a opção na tela do valor continua nela; (2) sem valor, aparece como "Sem valor", fora dos totais e da simulação, e o valor é informado ao marcar o pagamento; (3) vencido sem valor, continua Atrasado, porque é conta certa (`DEC-039`); (4) enquanto nada foi pago, a edição define, muda ou tira o valor; com a conta já lançada, o valor muda, mas não sai.
+- **Por quê:** quem marca uma conta para um dia muitas vezes ainda não sabe de quanto ela vem.
+- **Impacto:** `DIR-DOM-018`, `DIR-DOM-037`, `DIR-DB-019`, `DIR-DB-046`; `.agents/screens/agreements-planner.md`. Não exige migração.

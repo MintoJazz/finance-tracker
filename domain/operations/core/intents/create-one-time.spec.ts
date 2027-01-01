@@ -5,7 +5,7 @@ import { INTENT_RULES } from ".";
 import type { DraftShape } from "./intent.types";
 
 const base = { amount: 85000, dueDate: "2027-01-15", description: "Conserto do carro", accountId: 10, accountKind: "WALLET" };
-const draft = (patch: object = {}) => ({ nature: "PAY", base, categoryId: 1, subcategoryId: 77, newCategory: null, newSubcategory: null, intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} }, ...patch });
+const draft = (patch: object = {}) => ({ nature: "PAY", base, categoryId: 1, subcategoryId: 77, newCategory: null, newSubcategory: null, intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} }, ...patch });
 const schema = composeDraftSchema(INTENT_RULES);
 const errorsOf = (input: unknown) => schema.safeParse(input).error?.issues.map(({ message }) => message) ?? [];
 const planOf = (input: unknown) => compileOperation(schema.parse(input) as DraftShape, INTENT_RULES);
@@ -33,7 +33,7 @@ describe("createOneTimeRule", () => {
         expect(node).toMatchObject({ input: { accountKind: "CREDIT" }, refs: { account: { kind: "existing", id: 20 } } });
     });
 
-    it("aceita data passada; descrição e valor continuam exigidos, e a categoria, com a opção ligada", () => {
+    it("aceita data passada; a descrição continua exigida, e o valor e a categoria, com a opção ligada", () => {
         expect(errorsOf(draft({ base: { ...base, dueDate: "2020-01-01" } }))).toEqual([]);
         expect(errorsOf(draft({ base: { ...base, description: " " } }))).toEqual(["Informe uma descrição para a operação"]);
         expect(errorsOf(draft({ base: { ...base, amount: 0 } }))).toEqual(["O valor deve ser maior que zero"]);

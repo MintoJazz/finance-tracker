@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildOneTimeDesktopSteps, buildOneTimeMobileSteps, SETTLED_HINT, type OneTimeStepsInput } from "./steps";
 
-const VALUES = { description: "Conserto", amount: 85000, dueDate: "2027-01-15", hasCategory: true, categoryId: 8, subcategoryId: 9, newCategory: null, newSubcategory: null, hasPaymentMethod: true, accountId: 10 };
-const input = (patch: Partial<OneTimeStepsInput> = {}): OneTimeStepsInput => ({ title: "Editar conta a pagar", options: { accounts: [], categories: [], subcategories: [] }, paid: 0, isSettled: false, ...patch });
+const VALUES = { description: "Conserto", hasAmount: true, amount: 85000, dueDate: "2027-01-15", hasCategory: true, categoryId: 8, subcategoryId: 9, newCategory: null, newSubcategory: null, hasPaymentMethod: true, accountId: 10 };
+const input = (patch: Partial<OneTimeStepsInput> = {}): OneTimeStepsInput => ({ title: "Editar conta a pagar", options: { accounts: [], categories: [], subcategories: [] }, paid: 0, isSettled: false, canDropAmount: true, ...patch });
 const tokens = async () => ({ success: true as const, data: [] as string[] });
 type Build = typeof buildOneTimeDesktopSteps;
 const active = (build: Build, patch?: Partial<OneTimeStepsInput>, values: object = VALUES) => build(input(patch), tokens as never).filter((step) => step.when?.(values) ?? true);
@@ -24,6 +24,15 @@ describe("passos da edição do pontual", () => {
         const [main, ...others] = active(buildOneTimeDesktopSteps, {}, values);
         expect(others).toEqual([]);
         expect(main.schema?.safeParse(values).success).toBe(true);
+    });
+
+    it("sem valor: não vira etapa nem é exigido; com a conta lançada, a opção não aparece", () => {
+        const values = { ...VALUES, hasAmount: false, amount: 0 };
+        expect(active(buildOneTimeMobileSteps, {}, values).map(({ id }) => id)).not.toContain("amount");
+        const [main] = active(buildOneTimeDesktopSteps, {}, values);
+        expect(main.schema?.safeParse(values).success).toBe(true);
+        expect(main.schema?.safeParse({ ...values, hasAmount: true }).error?.issues).toMatchObject([{ path: ["amount"], message: expect.stringMatching(/desligue a opção/) }]);
+        expect(main.fields).not.toEqual(active(buildOneTimeDesktopSteps, { canDropAmount: false }, values)[0].fields);
     });
 
     it("quitado: só descrição e categoria, com o aviso", () => {

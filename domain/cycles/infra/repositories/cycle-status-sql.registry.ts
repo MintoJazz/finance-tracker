@@ -118,8 +118,8 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
         priority: 4,
         preFilterSql: (ctx) =>
             Prisma.sql`(w.due_date < ${ctx.today}::date AND ${isOwedSql(ctx)})`,
-        postFilterSql: ({ today }) =>
-            Prisma.sql`(c.remaining_amount > 0 AND c.due_date < ${today}::date)`,
+        postFilterSql: ({ today, isOnce, isCommitment }) =>
+            Prisma.sql`((c.remaining_amount > 0 OR (${isOnce && isCommitment} AND c.movements_count = 0)) AND c.due_date < ${today}::date)`,
     },
 
     PARTIAL: {

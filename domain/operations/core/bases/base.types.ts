@@ -4,7 +4,7 @@ import type { BasePart, PlanContext } from "../intents/intent.types";
 
 /**
  * De onde uma operação parte: o que ela pede e o que grava. As intenções complementam uma base; elas
- * dizem em quais entram (`IntentRule.bases`). Toda base tem valor e data.
+ * dizem em quais entram (`IntentRule.bases`). Toda base tem data.
  */
 export interface OperationBase<K extends string = string, S = unknown> {
     key: K;
