@@ -3,7 +3,7 @@
 import * as React from "react"
 import { PanelLeft } from "lucide-react"
 import { SHELL_GROUP_CLASS } from "@/components/desktop-shell"
-import { GlobalActionsDesktop, HEADER_BUTTON_CLASS, HEADER_LABEL_CLASS } from "@/components/global-actions"
+import { GlobalActionsDesktop, HEADER_BUTTON_CLASS } from "@/components/global-actions"
 import { Button } from "@/components/ui/button"
 import { useSidebar } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
@@ -52,6 +52,7 @@ function MenuToggle() {
     <Button
       data-slot="menu-toggle"
       variant="ghost"
+      size="icon"
       aria-expanded={open}
       aria-keyshortcuts="Control+B Meta+B"
       title={open ? "Esconder menu (Ctrl B)" : "Mostrar menu (Ctrl B)"}
@@ -59,7 +60,6 @@ function MenuToggle() {
       onClick={toggleSidebar}
     >
       <PanelLeft />
-      <span className={HEADER_LABEL_CLASS}>Menu</span>
     </Button>
   )
 }
