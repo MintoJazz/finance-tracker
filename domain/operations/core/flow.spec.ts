@@ -154,16 +154,18 @@ describe("opção que desliga a outra", () => {
     });
 });
 
-describe("categoria do pontual", () => {
+describe("categoria e meio de pagamento do pontual", () => {
     const empty = { categoryId: null, subcategoryId: null };
 
-    it("quem já escolheu a categoria não a perde ao virar pontual; quem não escolheu segue sem", () => {
-        expect(toggleIntent(validDraft(), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} });
-        expect(toggleIntent(validDraft(empty), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {} });
+    it("o que já foi escolhido não se perde ao virar pontual; o que não foi segue sem", () => {
+        expect(toggleIntent(validDraft(), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} });
+        expect(toggleIntent(validDraft(empty), "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} });
+        const noAccount = { ...validDraft(empty), base: { ...validDraft().base, accountId: null, accountKind: null } };
+        expect(toggleIntent(noAccount, "CREATE_ONE_TIME", INTENT_RULES)).toEqual({ CREATE_ONE_TIME: {} });
     });
 
-    it("sai junto com o pontual", () => {
-        const draft = validDraft({ intents: { CREATE_ONE_TIME: null, CLASSIFY_ONE_TIME: {} } });
-        expect(reconcileIntents(draft, [], INTENT_RULES).intents).toEqual({ CREATE_ONE_TIME: null, CLASSIFY_ONE_TIME: null });
+    it("saem junto com o pontual", () => {
+        const draft = validDraft({ intents: { CREATE_ONE_TIME: null, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} } });
+        expect(reconcileIntents(draft, [], INTENT_RULES).intents).toEqual({ CREATE_ONE_TIME: null, CLASSIFY_ONE_TIME: null, SUGGEST_PAYMENT_METHOD: null });
     });
 });

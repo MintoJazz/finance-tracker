@@ -1,5 +1,5 @@
 import z from "zod";
-import { PaymentMethodRefSchema } from "@/domain/agreements/models/payment-method.schema";
+import { OptionalPaymentMethodBaseSchema, refineOptionalPaymentMethod } from "@/domain/agreements/models/payment-method.schema";
 
 export const RecurrenceFormDirectionSchema = z.enum(["DEBIT", "CREDIT"], {
     message: "Selecione a natureza da recorrência",
@@ -37,8 +37,8 @@ export const RecurrenceFormBaseSchema = z.object({
     startDate: StartDateSchema,
     hasCustomClosingDate: z.boolean(),
 
-    /** Carteira ou cartão sugerido ao pagar; receita só aceita carteira (`refinePaymentMethod`). */
-    paymentMethod: PaymentMethodRefSchema.nullable(),
+    /** Carteira ou cartão sugerido ao pagar, se a opção estiver ligada; receita só aceita carteira (`refinePaymentMethod`). */
+    ...OptionalPaymentMethodBaseSchema.shape,
 
     // Prazos — quais campos valem depende da frequência
     /** Mensal/Anual: dia do mês (1–31). Semanal: dia da semana (0–6). */
@@ -54,9 +54,10 @@ export const RecurrenceFormBaseSchema = z.object({
 
 export type RecurrenceBaseValues = z.infer<typeof RecurrenceFormBaseSchema>;
 
-/** Uma receita não entra num cartão. */
-export function refinePaymentMethod(data: Pick<RecurrenceBaseValues, "direction" | "paymentMethod">, ctx: z.RefinementCtx) {
-    if (data.direction === "CREDIT" && data.paymentMethod?.kind === "CREDIT") {
+/** Com a opção ligada, o meio é exigido; e uma receita não entra num cartão. */
+export function refinePaymentMethod(data: Pick<RecurrenceBaseValues, "direction" | "hasPaymentMethod" | "paymentMethod">, ctx: z.RefinementCtx) {
+    refineOptionalPaymentMethod(data, ctx);
+    if (data.hasPaymentMethod && data.direction === "CREDIT" && data.paymentMethod?.kind === "CREDIT") {
         ctx.addIssue({ code: "custom", path: ["paymentMethod"], message: "Uma receita não pode ser recebida num cartão" });
     }
 }
@@ -111,7 +112,7 @@ export const RecurrenceDeadlinesSchema =
     RecurrenceDeadlinesBaseSchema.superRefine(refineDeadlines);
 
 /** O que o repositório precisa para criar: a subcategoria já resolvida, ou `null` enquanto ela não foi escolhida. */
-export type NewRecurrence = Omit<RecurrenceBaseValues, "paymentMethod"> & {
+export type NewRecurrence = Omit<RecurrenceBaseValues, "hasPaymentMethod" | "paymentMethod"> & {
     contextId: number;
     subcategoryId: number | null;
 };

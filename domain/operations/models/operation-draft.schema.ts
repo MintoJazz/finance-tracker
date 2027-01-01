@@ -22,12 +22,6 @@ export const BaseSliceSchema = z.object({
 });
 export type BaseSlice = z.infer<typeof BaseSliceSchema>;
 
-/** A conta quando dá para seguir sem escolher: a ausente e a desmarcada (`null`) são a mesma coisa. */
-export const OptionalAccountSchema = z.object({
-    accountId: BaseSliceSchema.shape.accountId.nullish().transform((id) => id ?? undefined),
-    accountKind: BaseSliceSchema.shape.accountKind.nullish().transform((kind) => kind ?? undefined),
-});
-
 /**
  * O rascunho de uma operação. A classificação (categoria e subcategoria, existentes ou novas) fica
  * na raiz, com os quatro campos do bloco de `categories`, que os lê e escreve sem prefixo.

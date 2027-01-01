@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { acceptsAccount, activeRules, futureDateRefusal, isAccountOptional, replacedParts, rulesConflict } from "./base-parts";
+import { acceptsAccount, activeRules, futureDateRefusal, replacedParts, rulesConflict } from "./base-parts";
 import type { IntentRule } from "./intents";
 
 const rule = (key: string, extra: Partial<IntentRule> = {}): IntentRule => ({ key, slice: z.unknown(), ...extra });
@@ -61,15 +61,5 @@ describe("futureDateRefusal", () => {
         expect(futureDateRefusal({ intents: { A: {}, D: {} } }, [A, D])).toBe("Sem data futura.");
         expect(futureDateRefusal({ intents: { A: {}, D: null } }, [A, D])).toBeNull();
         expect(futureDateRefusal({}, [A, D])).toBeNull();
-    });
-});
-
-describe("isAccountOptional", () => {
-    const D = rule("D", { optionalAccount: true });
-
-    it("só com a intenção ativa, e só na base que ela complementa", () => {
-        expect(isAccountOptional({ intents: { D: {} } }, [...RULES, D])).toBe(true);
-        expect(isAccountOptional({ intents: { D: null, B: {} } }, [...RULES, D])).toBe(false);
-        expect(isAccountOptional({ kind: { key: "PAY_CYCLE" }, intents: { D: {} } }, [...RULES, D])).toBe(false);
     });
 });

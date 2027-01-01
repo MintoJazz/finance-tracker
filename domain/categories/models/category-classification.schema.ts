@@ -104,8 +104,8 @@ export const CategoryClassificationSchema =
   CategoryClassificationBaseSchema.superRefine(refineClassification);
 
 /**
- * Rascunho sem exigir nome: usado nos passos que só escolhem a classificação.
- * O nome é validado no passo de criação correspondente (e na action).
+ * Rascunho sem exigir nome: usado nos passos que escolhem a classificação, que apontam o nome que falta ou não cabe
+ * no campo onde ele foi digitado.
  */
 export const LooseCategoryDraftSchema = CategoryDraftSchema.extend({
   name: z.string(),
@@ -124,6 +124,20 @@ function refineTypedNames({ newCategory, newSubcategory }: CategoryClassificatio
     const result = draft?.name ? NameSchema.safeParse(draft.name) : null;
     if (result?.error) ctx.addIssue({ code: "custom", path: [path], message: result.error.issues[0].message });
   }
+}
+
+/** Os dois campos numa tela só, no computador: o nome da subcategoria nova é digitado ali, e pode não haver outra tela para ele. */
+export function refineNamedClassification(data: CategoryClassificationValues, ctx: z.RefinementCtx) {
+  refineTypedNames(data, ctx);
+  refineClassification(data, ctx);
+  if (data.newSubcategory && !data.newSubcategory.name.trim()) {
+    ctx.addIssue({ code: "custom", path: ["subcategoryId"], message: "Digite o nome da nova subcategoria" });
+  }
+}
+
+/** O mesmo, para quem pode ficar sem categoria. */
+export function refineOptionalNamedClassification(data: OptionalClassificationValues, ctx: z.RefinementCtx) {
+  if (data.hasCategory) refineNamedClassification(data, ctx);
 }
 
 /** Passo de categoria (mobile): escolher uma existente ou criar. */
@@ -148,12 +162,8 @@ export const SubcategoryStepSchema = CategoryClassificationBaseSchema.extend(
   refineClassification(data, ctx);
 });
 
-/** O mesmo passo no computador, onde o nome da subcategoria nova é digitado ali: ela não tem outra tela para o nome. */
-export const NamedSubcategoryStepSchema = SubcategoryStepSchema.superRefine(({ newSubcategory }, ctx) => {
-  if (newSubcategory && !newSubcategory.name.trim()) {
-    ctx.addIssue({ code: "custom", path: ["subcategoryId"], message: "Digite o nome da nova subcategoria" });
-  }
-});
+/** Os dois campos no computador. */
+export const NamedSubcategoryStepSchema = CategoryClassificationBaseSchema.extend(looseCategoryDrafts).superRefine(refineNamedClassification);
 
 export const NewCategoryStepSchema = z.object({
   newCategory: CategoryDraftSchema,

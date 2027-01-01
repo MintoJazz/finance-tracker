@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { WizardDrawer } from "@/components/wizard";
+import { WizardDrawer, WizardOptions } from "@/components/wizard";
+import { APPEARANCE_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
 import type { CategoryWizardProps } from "./types";
 import { buildCategoryMobileSteps, categoryInitialData } from "./steps";
 
@@ -16,7 +17,8 @@ export function CategoryWizardMobile({ isOpen, installment, options, onSubmit, o
             description={`Escolha a nova categoria para "${installment.name}".`}
             steps={steps}
             initialData={initialData}
-            pruneInactive={true}
+            pruneInactive={false}
+            footerExtra={<WizardOptions options={[APPEARANCE_OPTION]} />}
             onComplete={onSubmit}
             onClose={onClose}
             onOpenChangeComplete={onOpenChangeComplete}

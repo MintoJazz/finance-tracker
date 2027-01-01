@@ -25,6 +25,7 @@ export function CategoryWizardDesktop({
             description={`Escolha a nova categoria para "${installment.name}" e defina o escopo.`}
             steps={steps}
             initialData={initialData}
+            pruneInactive={false}
             submitText="Salvar"
             onSubmit={onSubmit}
         />

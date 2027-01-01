@@ -40,7 +40,7 @@ export function makeUpdateRecurrence({ findSpaceAccess, runInTransaction }: Upda
                         throw new RecurrenceDomainError("Esta recorrência já tem lançamentos. Dá para trocar a categoria, mas não tirar.");
                     }
                     const subcategoryId = data.hasCategory ? await tx.resolveSubcategoryId(session.contextId, data) : null;
-                    const change = planPaymentMethodChange(await tx.findSettlementRule(data.id, session.contextId), data.paymentMethod);
+                    const change = planPaymentMethodChange(await tx.findSettlementRule(data.id, session.contextId), data.hasPaymentMethod ? data.paymentMethod : null);
                     if (change.type === "REMOVE") await tx.deleteSettlementRules(data.id);
                     if (change.type === "SET") {
                         const { method } = change;

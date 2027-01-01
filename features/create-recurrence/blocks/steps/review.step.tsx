@@ -15,6 +15,7 @@ import { RECURRENCE_FORM_FREQUENCY_LABELS } from "@/domain/recurrences/ui/themes
 import { describeDeadlines } from "@/domain/recurrences/ui/themes/recurrence";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
 import { NO_CATEGORY_TEXT } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
+import { NO_PAYMENT_METHOD_TEXT } from "@/domain/operations/ui/components/payment-method-option";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 
 function NewBadge() {
@@ -34,7 +35,7 @@ export function RecurrenceReviewContent({
   const isExpense = data.direction !== "CREDIT";
   const Icon = isExpense ? ArrowUpRight : ArrowDownLeft;
   const deadlines = describeDeadlines(data);
-  const account = options.accounts.find(({ id }) => id === data.paymentMethod?.id);
+  const account = data.hasPaymentMethod && options.accounts.find(({ id }) => id === data.paymentMethod?.id);
 
   return (
     <div className="space-y-2.5 py-0.5">
@@ -132,8 +133,8 @@ export function RecurrenceReviewContent({
         <WizardReviewRow
           icon={<Wallet className="size-4" />}
           label="Meio de pagamento"
-          value={account?.name ?? "Escolher ao pagar"}
-          stepId="paymentMethod"
+          value={account ? account.name : NO_PAYMENT_METHOD_TEXT}
+          stepId={data.hasPaymentMethod ? "paymentMethod" : "basics"}
         />
       </WizardReviewCard>
 

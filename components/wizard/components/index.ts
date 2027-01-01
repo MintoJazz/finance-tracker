@@ -30,3 +30,4 @@ export {
   type WizardReviewRowProps,
   type WizardReviewHintProps,
 } from "./wizard-review-card"
+export { WizardOptions, wizardOptionsField, type WizardOption } from "./wizard-options"

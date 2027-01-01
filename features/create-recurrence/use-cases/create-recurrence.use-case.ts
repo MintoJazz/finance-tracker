@@ -21,11 +21,13 @@ export type CreateRecurrenceDeps = {
 };
 
 export function makeCreateRecurrence({ findSpaceAccess, runInTransaction }: CreateRecurrenceDeps) {
-    return (session: Session, { paymentMethod, hasCategory, ...data }: CreateRecurrenceFormValues): Promise<Result<RecurrenceRef>> =>
+    return (session: Session, { hasPaymentMethod, paymentMethod: chosenMethod, hasCategory, ...data }: CreateRecurrenceFormValues): Promise<Result<RecurrenceRef>> =>
         runWithSpaceAccess(session, { useCase: "CreateRecurrence", permission: "canManageBalances", deniedMessage: "Sem permissão para criar recorrências neste contexto!" }, findSpaceAccess, async () =>
             // Meio de pagamento, categoria, subcategoria e recorrência na mesma transação.
             success(
                 await runInTransaction(async (tx) => {
+                    // Sem meio de pagamento, cada pagamento o escolhe (DEC-039).
+                    const paymentMethod = hasPaymentMethod ? chosenMethod : null;
                     if (paymentMethod) {
                         const account = paymentMethod.kind === "WALLET" ? await tx.findWallet(paymentMethod.id, session.contextId) : await tx.findCard(paymentMethod.id, session.contextId);
                         assertPaymentMethod(data.direction === "CREDIT" ? "RECEIVE" : "PAY", paymentMethod, account);

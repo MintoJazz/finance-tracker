@@ -4,6 +4,7 @@ import {
     CategoryClassificationBaseSchema,
     looseCategoryDrafts,
     refineClassification,
+    refineNamedClassification,
 } from "@/domain/categories/models/category-classification.schema";
 
 /** Escopo da troca de categoria: apenas cauda em aberto (padrão) ou todo o parcelamento. */
@@ -19,13 +20,9 @@ export const ChangeInstallmentCategorySchema =
         refineClassification(data, ctx);
     });
 
-/** Desktop: passo principal sem exigir nome dos rascunhos (validados nos passos de criação). */
+/** Desktop: passo principal, com os nomes digitados nos campos. */
 export const ChangeInstallmentCategoryMainStepSchema =
-    ChangeInstallmentCategoryBaseSchema.extend(looseCategoryDrafts).superRefine(
-        (data, ctx) => {
-            refineClassification(data, ctx);
-        }
-    );
+    ChangeInstallmentCategoryBaseSchema.extend(looseCategoryDrafts).superRefine(refineNamedClassification);
 
 export type InstallmentCategoryScope = z.infer<
     typeof InstallmentCategoryScopeSchema

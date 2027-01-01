@@ -9,6 +9,7 @@ export default function CreateRecurrenceModalViewDesktop(props: CreateRecurrence
             {...props}
             title="Nova Recorrência"
             description="Cadastre um compromisso financeiro recorrente para acompanhar pagamentos e projeções."
+            pruneInactive={false}
             submitText="Criar recorrência"
         />
     );

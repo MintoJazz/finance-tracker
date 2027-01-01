@@ -128,40 +128,23 @@ describe("composeDraftSchema com partes substituídas", () => {
     });
 });
 
-describe("composeDraftSchema com a conta opcional", () => {
-    const optional: IntentRule = { key: "OPTIONAL_ACCOUNT", slice: z.object({}), replaces: ["entry"], optionalAccount: true };
-    const extended = composeDraftSchema([...INTENT_RULES, optional]);
-    const parse = (account: object, patch: Partial<DraftShape> = {}) => {
+describe("composeDraftSchema ao liquidar um ciclo", () => {
+    const slice = { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 4590, needsCategory: false, preview: { agreement: { id: 40, name: "x", icon: null, color: null }, parcel: null, dueDate: "2026-12-10", expected: 4590 } };
+    const parse = (account: object, { needsCategory = false, subcategoryId = null as number | null } = {}) => {
         const { amount, dueDate, description } = validDraft().base;
-        return extended.safeParse({ ...validDraft({ intents: { OPTIONAL_ACCOUNT: {} }, ...patch }), base: { amount, dueDate, description, ...account } });
+        return schema.safeParse({ ...validDraft({ intents: {}, subcategoryId }), kind: { key: "PAY_CYCLE", slice: { ...slice, needsCategory } }, base: { amount, dueDate, description, ...account } });
     };
+    const wallet = { accountId: 10, accountKind: "WALLET" };
     const messageOf = (result: ReturnType<typeof parse>) => result.error?.issues[0]?.message;
 
-    it.each([["ausente", {}], ["desmarcada", { accountId: null, accountKind: null }]])("aceita a conta %s", (_name, account) => {
-        const result = parse(account);
-        expect(result.success).toBe(true);
-        expect([result.data?.base.accountId, result.data?.base.accountKind]).toEqual([undefined, undefined]);
-    });
-
-    it("sem a intenção, a conta continua obrigatória, inclusive ao liquidar um ciclo", () => {
-        const slice = { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 4590, needsCategory: false, preview: { agreement: { id: 40, name: "x", icon: null, color: null }, parcel: null, dueDate: "2026-12-10", expected: 4590 } };
-        expect(messageOf(parse({}, { intents: { OPTIONAL_ACCOUNT: null } }))).toBe("Selecione onde a operação será registrada");
-        expect(messageOf(parse({}, { intents: {}, kind: { key: "PAY_CYCLE", slice } }))).toBe("Selecione onde a operação será registrada");
-        expect(parse({}, { kind: { key: "PAY_CYCLE", slice } }).success).toBe(false);
-    });
-
-    it("ao pagar um acordo sem categoria, ela é exigida; nos outros, é descartada", () => {
-        const slice = { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 4590, needsCategory: true, preview: { agreement: { id: 40, name: "x", icon: null, color: null }, parcel: null, dueDate: "2026-12-10", expected: 4590 } };
-        const pay = (needsCategory: boolean, subcategoryId: number | null) => parse({ accountId: 10, accountKind: "WALLET" }, { intents: {}, subcategoryId, kind: { key: "PAY_CYCLE", slice: { ...slice, needsCategory } } });
-        expect(messageOf(pay(true, null))).toBe("Selecione ou crie uma subcategoria");
-        expect(pay(true, 2).data?.subcategoryId).toBe(2);
-        expect(pay(false, 2).data?.subcategoryId).toBeNull();
-    });
-
-    it("escolhida, passa pelas mesmas conferências; pela metade, é recusada", () => {
-        expect(parse({ accountId: 10, accountKind: "WALLET" }).success).toBe(true);
-        expect(messageOf(parse({ accountId: 20, accountKind: "CREDIT" }, { nature: "RECEIVE" }))).toMatch(/não é permitido/);
+    it("a conta é obrigatória", () => {
+        expect(messageOf(parse({}))).toBe("Selecione onde a operação será registrada");
         expect(parse({ accountId: 10 }).success).toBe(false);
-        expect(parse({ accountKind: "WALLET" }).success).toBe(false);
+    });
+
+    it("no acordo sem categoria, ela é exigida; nos outros, é descartada", () => {
+        expect(messageOf(parse(wallet, { needsCategory: true }))).toBe("Selecione ou crie uma subcategoria");
+        expect(parse(wallet, { needsCategory: true, subcategoryId: 2 }).data?.subcategoryId).toBe(2);
+        expect(parse(wallet, { subcategoryId: 2 }).data?.subcategoryId).toBeNull();
     });
 });

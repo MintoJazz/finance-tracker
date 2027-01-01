@@ -4,6 +4,7 @@ import {
     WizardReviewCard,
     WizardReviewHint,
     WizardReviewRow,
+    wizardOptionsField,
     type CustomStepProps,
     type WizardStep,
 } from "@/components/wizard";
@@ -13,14 +14,8 @@ import type { CategoryOptions } from "@/domain/categories/models/category.schema
 import { getOpenInstallmentsCount } from "@/domain/installments/core/installment-status";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
-import {
-    classificationCategoryStep,
-    classificationRow,
-    classificationNewCategoryStep,
-    classificationNewEntitySteps,
-    classificationNewSubcategoryStep,
-    classificationSubcategoryStep,
-} from "@/domain/categories/ui/blocks/category-classification/generic-classification";
+import { classificationMobileSteps, classificationRow, newCategoryDesktopSteps } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
+import { APPEARANCE_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
 import { ScopeControl } from "@/features/change-installment-category/components/scope-control";
 import {
     ChangeInstallmentCategoryMainStepSchema,
@@ -54,7 +49,7 @@ function NewBadge() {
     );
 }
 
-/** Desktop: classificação e escopo numa tela; categoria ou subcategoria nova acrescentam passos. */
+/** Desktop: classificação e escopo numa tela; a cor e o ícone do que se cria, quando pedidos, acrescentam passos. */
 export function buildCategoryDesktopSteps(installment: InstallmentSummary, options: CategoryOptions): Step[] {
     const openCount = getOpenInstallmentsCount(installment);
     const defaultScope: InstallmentCategoryScope = openCount > 0 ? "OPEN_ONLY" : "ALL";
@@ -67,6 +62,7 @@ export function buildCategoryDesktopSteps(installment: InstallmentSummary, optio
             schema: ChangeInstallmentCategoryMainStepSchema,
             fields: [
                 classificationRow<ChangeInstallmentCategoryValues>(options, ROW_CLASS),
+                wizardOptionsField([APPEARANCE_OPTION]),
                 {
                     name: "scope",
                     label: "Escopo da alteração",
@@ -82,8 +78,7 @@ export function buildCategoryDesktopSteps(installment: InstallmentSummary, optio
                 },
             ],
         },
-        classificationNewCategoryStep<ChangeInstallmentCategoryValues>(translateIconSearchAction),
-        classificationNewSubcategoryStep<ChangeInstallmentCategoryValues>(options, translateIconSearchAction),
+        ...newCategoryDesktopSteps<ChangeInstallmentCategoryValues>(options, translateIconSearchAction),
     ];
 }
 
@@ -130,10 +125,7 @@ export function buildCategoryMobileSteps(installment: InstallmentSummary, option
     };
 
     return [
-        classificationCategoryStep<ChangeInstallmentCategoryValues>(options),
-        ...classificationNewEntitySteps<ChangeInstallmentCategoryValues>("category", options, translateIconSearchAction),
-        classificationSubcategoryStep<ChangeInstallmentCategoryValues>(options),
-        ...classificationNewEntitySteps<ChangeInstallmentCategoryValues>("subcategory", options, translateIconSearchAction),
+        ...classificationMobileSteps<ChangeInstallmentCategoryValues>(options, translateIconSearchAction),
         {
             id: "scope",
             title: "Vigência do ajuste",

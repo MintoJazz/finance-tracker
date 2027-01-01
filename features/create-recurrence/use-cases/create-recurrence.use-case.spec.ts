@@ -28,6 +28,7 @@ const data: CreateRecurrenceFormValues = {
     closingDay: 5,
     dueMonth: 11,
     closingMonth: 11,
+    hasPaymentMethod: false,
     paymentMethod: null,
     hasCategory: true,
     categoryId: 1,
@@ -66,11 +67,11 @@ function setup({ access = "ok" as Access, resolveError = null as Error | null, c
 }
 
 /** O que chega ao repositório: o meio de pagamento vai para a regra de baixa, não para a conta. */
-const { paymentMethod, hasCategory, ...account } = data;
+const { hasPaymentMethod, paymentMethod, hasCategory, ...account } = data;
 
 describe("createRecurrence", () => {
     it("guarda o meio de pagamento como sugestão, desde o início", async () => {
-        const { calls, run } = setup({ input: { ...data, paymentMethod: { id: 7, kind: "CREDIT" } } });
+        const { calls, run } = setup({ input: { ...data, hasPaymentMethod: true, paymentMethod: { id: 7, kind: "CREDIT" } } });
         expect((await run()).success).toBe(true);
         expect(calls).toEqual([
             ["card", 7, 100],
@@ -78,6 +79,13 @@ describe("createRecurrence", () => {
             ["create", { ...account, contextId: 100, subcategoryId: 11 }],
             ["rule", { agreementId: 900, destinationBalanceId: 7, mode: "AUTO", effectiveFrom: "2026-11-17" }],
         ]);
+    });
+
+    it("com a opção desligada, o meio de pagamento não vale", async () => {
+        const { calls, run } = setup({ input: { ...data, paymentMethod: { id: 7, kind: "CREDIT" } } });
+        expect((await run()).success).toBe(true);
+        expect(hasPaymentMethod).toBe(false);
+        expect(calls).toEqual([["resolve", 100], ["create", { ...account, contextId: 100, subcategoryId: 11 }]]);
     });
 
     it("sem categoria, cria sem resolver nenhuma", async () => {
@@ -88,7 +96,7 @@ describe("createRecurrence", () => {
     });
 
     it("não cria receita num cartão", async () => {
-        const { calls, run, isCommitted } = setup({ input: { ...data, direction: "CREDIT", paymentMethod: { id: 7, kind: "CREDIT" } } });
+        const { calls, run, isCommitted } = setup({ input: { ...data, direction: "CREDIT", hasPaymentMethod: true, paymentMethod: { id: 7, kind: "CREDIT" } } });
         expect((await run()).success).toBe(false);
         expect(calls).toEqual([["card", 7, 100]]);
         expect(isCommitted()).toBe(false);

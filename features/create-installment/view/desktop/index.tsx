@@ -9,6 +9,7 @@ export default function CreateInstallmentModalViewDesktop(props: CreateInstallme
             {...props}
             title="Novo parcelamento"
             description="Cadastre uma compra parcelada para acompanhar as parcelas e o que ainda falta pagar."
+            pruneInactive={false}
             submitText="Criar parcelamento"
         />
     );

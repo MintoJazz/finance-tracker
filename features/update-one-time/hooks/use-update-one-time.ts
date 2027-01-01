@@ -26,8 +26,8 @@ function useEditOneTime({ id, oneTime, options }: EditOneTimeModalInput) {
     const stepsInput = useMemo<OneTimeStepsInput>(() => ({ title, options: { ...options, accounts }, paid, isSettled }), [title, options, accounts, paid, isSettled]);
 
     const persist = useCallback(
-        ({ description, amount, dueDate, accountId, ...classification }: EditOneTimeFormValues) => {
-            const chosen = accounts.find((option) => option.id === accountId);
+        ({ description, amount, dueDate, hasPaymentMethod, accountId, ...classification }: EditOneTimeFormValues) => {
+            const chosen = hasPaymentMethod && accounts.find((option) => option.id === accountId);
             return updateOneTimeAction({
                 ...classification,
                 id,
@@ -40,7 +40,9 @@ function useEditOneTime({ id, oneTime, options }: EditOneTimeModalInput) {
     const modal = useRouteFormModal<EditOneTimeFormValues>({ persist, messages });
 
     const initialData = useMemo<EditOneTimeFormValues>(
-        () => ({
+        () => {
+            const suggested = accounts.find((option) => option.id === account?.id);
+            return {
             description: name,
             dueDate,
             amount,
@@ -50,8 +52,10 @@ function useEditOneTime({ id, oneTime, options }: EditOneTimeModalInput) {
             subcategoryId: categoryId,
             newCategory: null,
             newSubcategory: null,
-            accountId: accounts.some((option) => option.id === account?.id) ? (account?.id ?? null) : null,
-        }),
+            hasPaymentMethod: suggested !== undefined,
+            accountId: suggested?.id ?? null,
+            };
+        },
         [name, dueDate, amount, options.subcategories, categoryId, accounts, account],
     );
     return { modalProps: { ...modal, title, initialData }, stepsInput };

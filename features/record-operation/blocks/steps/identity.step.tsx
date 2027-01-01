@@ -3,10 +3,10 @@ import { NamedSubcategoryStepSchema } from "@/domain/categories/models/category-
 import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
 import { createClassificationRow } from "@/domain/categories/ui/blocks/category-classification/classification-fields";
-import { createNewCategoryStep, createNewSubcategoryStep } from "@/domain/categories/ui/blocks/category-classification/classification-steps";
+import { newCategoryDesktopSteps } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
+import { isStyled } from "./classification.step";
 import { detailsForm } from "./details.step";
-import { newCategoryScreens } from "./new-category-style";
 
 type Step = WizardStep<PartialOperationDraft>;
 export const IDENTITY_STEP_ID = "identity";
@@ -27,6 +27,6 @@ export function identitySteps(options: CategoryOptions, searchTokens: SearchToke
         schema: details.schema.and(NamedSubcategoryStepSchema),
         fields: [{ row: details.fields }, createClassificationRow(options)],
     };
-    const created = newCategoryScreens([createNewCategoryStep(searchTokens), createNewSubcategoryStep(options, searchTokens)]).map((step) => ({ ...step, id: `${IDENTITY_STEP_ID}.${step.id}` }));
+    const created = newCategoryDesktopSteps(options, searchTokens, isStyled).map((step) => ({ ...step, id: `${IDENTITY_STEP_ID}.${step.id}` }));
     return [identity, ...created] as unknown as Step[];
 }

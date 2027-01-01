@@ -23,7 +23,7 @@ interface OptionPillsProps {
   ref?: Ref<HTMLDivElement>
 }
 
-/** Opções rápidas em uma linha que rola para o lado, acima dos botões do rodapé de uma gaveta ou diálogo. */
+/** Opções rápidas em uma linha que rola para o lado no celular e quebra no computador, onde não há como arrastar, acima dos botões do rodapé de uma gaveta ou diálogo. */
 export function OptionPills({ options, onSelect, label, labelIcon: LabelIcon, ariaLabel, className, ref }: OptionPillsProps): ReactNode {
   if (options.length === 0) return null
 
@@ -36,7 +36,7 @@ export function OptionPills({ options, onSelect, label, labelIcon: LabelIcon, ar
       data-base-ui-swipe-ignore=""
       style={{ touchAction: "pan-x" }}
       aria-label={ariaLabel}
-      className={cn("flex select-none items-center gap-1.5 overflow-x-auto px-0.5 py-1 no-scrollbar", className)}
+      className={cn("flex select-none items-center gap-1.5 overflow-x-auto px-0.5 py-1 no-scrollbar md:flex-wrap md:overflow-visible", className)}
     >
       <span className="inline-flex shrink-0 items-center gap-1 pr-1 text-[11px] font-medium text-muted-foreground">
         <LabelIcon className="size-3 text-primary/80" />

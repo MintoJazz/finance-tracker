@@ -11,12 +11,13 @@ import { BaseSliceSchema, type PartialOperationDraft } from "@/domain/operations
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { useChosenAccount } from "./account.step";
 
 export const amountSchema = z.object({ base: BaseSliceSchema.pick({ amount: true }) });
 
 function AmountCard({ options, value, onChange }: { options: OperationOptions; value?: number; onChange: (value: number | undefined) => void }) {
-    const { data, goTo, steps } = useWizard<PartialOperationDraft>();
-    const account = options.accounts.find((a) => a.id === data.base?.accountId);
+    const { goTo, steps } = useWizard<PartialOperationDraft>();
+    const account = useChosenAccount(options);
     const canChangeAccount = steps.some((step) => step.id === "account");
     const theme = getEntityColorTheme(account?.color);
 

@@ -117,13 +117,12 @@ export const INTENT_RULES = [/* ... */] as const;   // os tipos são inferidos d
 
 A regra não tem texto de tela, ícone nem passo.
 
-Uma intenção também pode assumir partes da base (`"entry" | "classification" | "description" | "account"`), com cinco campos opcionais lidos por `core/base-parts.ts`:
+Uma intenção também pode assumir partes da base (`"entry" | "classification" | "description" | "account"`), com estes campos opcionais lidos por `core/base-parts.ts`:
 
 - `replaces`: o que ela substitui. O plano não cria o nó, o schema não exige o campo, o passo some e a revisão não mostra a linha. Quem substitui a classificação ou a conta substitui o lançamento também.
 - `changes`: o que ela só ajusta. Não convive com quem substitui a mesma parte.
 - `acceptsAccount`: restringe os tipos de conta, além da regra da base.
-- `optionalAccount`: a conta continua sendo perguntada, mas dá para seguir sem escolher. O schema aceita a conta vazia só com ela ativa, e o plano recebe `pointers.account` nulo.
-- `defers`, `restores` e `startsWith`: a intenção deixa de pedir uma parte da base (`defers`) até que outra, que depende dela, a traga de volta (`restores`). Com `startsWith`, a segunda já liga junto quando o rascunho tem o que ela pede.
+- `defers`, `restores` e `startsWith`: a intenção deixa de pedir uma parte da base (`defers`) até que outra, que depende dela, a traga de volta (`restores`). Com `startsWith`, a segunda já liga junto quando o rascunho tem o que ela pede. Adiada a conta, o plano recebe `pointers.account` nulo.
 - `refusesFutureDate`: a mensagem de quem só aceita data até hoje. O passo da data bloqueia os dias futuros no calendário e recusa o que for digitado; sem o campo, a data é livre. Quem grava confere de novo.
 
 Intenções registradas:
@@ -133,6 +132,7 @@ Intenções registradas:
 | `CHOOSE_CARD_INVOICE` | O lançamento do cartão cai na fatura escolhida | fatura |
 | `CREATE_ONE_TIME` | No lugar do lançamento, cria uma conta a pagar ou a receber de vencimento único; nada é lançado até o pagamento (`DEC-035`, `DEC-039`) | nenhuma |
 | `CLASSIFY_ONE_TIME` | No acordo pontual, a categoria volta a ser pedida (`DEC-039`) | nenhuma: traz de volta a da base |
+| `SUGGEST_PAYMENT_METHOD` | No acordo pontual, o meio de pagamento volta a ser pedido, como sugestão (`DEC-039`) | nenhuma: traz de volta a da base |
 | `STYLE_NEW_CATEGORY` | Ao criar uma categoria, pede também a cor e o ícone; sem ela, valem os padrões | nenhuma: liga as telas de aparência da classificação |
 
 Uma intenção com `seed` pode abrir já ligada pelo endereço (`intent={"key","slice"}` em JSON), como a base com `kind`. Sem ele, ou numa base que ela não complementa, o endereço é ignorado e a operação abre sem ela.
@@ -205,7 +205,7 @@ Comparação do assistente de hoje (desktop e mobile) com o bloco `category-clas
 | Nova categoria obriga nova subcategoria | `createCategoryPatch` cria o rascunho da subcategoria; `refineClassification` exige |
 | Categoria existente sem filhas obriga criar subcategoria | o mesmo resultado pela validação: a lista vem vazia, com "Digite para criar" |
 | Formulário de nova categoria no desktop: prévia ao vivo, nome, cor e ícone numa tela | `CategoryAppearanceFields` (o próprio arquivo diz que veio do `desktop-form` do assistente) |
-| Nova categoria no mobile em três telas: nome → cor → ícone | `createNewEntitySteps`; desde `DEC-039`, na operação só com `STYLE_NEW_CATEGORY` ligada. Sem ela, resta o nome da subcategoria de uma categoria nova; no computador, nem isso: os dois nomes são digitados na etapa da descrição |
+| Nova categoria no mobile em três telas: nome → cor → ícone | `createNewEntitySteps`; desde `DEC-039`, só com a opção "Escolher cor e ícone" ligada (na operação, `STYLE_NEW_CATEGORY`; nos formulários, `APPEARANCE_OPTION`). Sem ela, resta o nome da subcategoria de uma categoria nova; no computador, nem isso: os dois nomes são digitados na etapa da descrição |
 | Subcategoria nova herda a cor da categoria | `createSubcategoryPatch` e `createCategoryPatch` |
 | Busca de ícone com tradução | `searchTokens` injetado (a anfitriã passa `translateIconSearchAction`, como hoje) |
 | Cor e ícone padrão (`#06B6D4`, `Tag`) e nome até 50 caracteres | iguais (`category.schema`) |

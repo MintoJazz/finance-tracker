@@ -1,13 +1,8 @@
 import type { WizardStep } from "@/components/wizard";
 import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
-import {
-  installmentCategoryStep,
-  installmentNewCategoryStep,
-  installmentNewEntitySteps,
-  installmentNewSubcategoryStep,
-  installmentSubcategoryStep,
-} from "@/features/create-installment/blocks/installment-wizard/steps/classification";
+import { classificationMobileSteps, newCategoryDesktopSteps } from "@/domain/categories/ui/blocks/category-classification/generic-classification";
+import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import { createInstallmentMainStep } from "@/features/create-installment/blocks/installment-wizard/steps/main";
 import {
   createInstallmentPaymentStep,
@@ -17,16 +12,13 @@ import {
 } from "@/features/create-installment/blocks/installment-wizard/steps/mobile";
 import { createInstallmentReviewStep } from "@/features/create-installment/blocks/installment-wizard/steps/review";
 
-/** Mobile: um assunto por tela; criar categoria/subcategoria adiciona 3 passos cada. */
+/** Mobile: um assunto por tela; a cor e o ícone do que se cria, só com a opção ligada. */
 export function buildInstallmentMobileSteps(
   options: InstallmentFormOptions
 ): WizardStep<InstallmentFormValues>[] {
   return [
     installmentBasicsStep,
-    installmentCategoryStep(options),
-    ...installmentNewEntitySteps("category", options),
-    installmentSubcategoryStep(options),
-    ...installmentNewEntitySteps("subcategory", options),
+    ...classificationMobileSteps<InstallmentFormValues>(options, translateIconSearchAction),
     installmentValuesStep,
     createInstallmentPaymentStep(options),
     installmentDateStep,
@@ -34,13 +26,12 @@ export function buildInstallmentMobileSteps(
   ];
 }
 
-/** Desktop: 1 passo; criar categoria/subcategoria adiciona até 2 passos. */
+/** Desktop: 1 passo; escolher a cor e o ícone do que se cria adiciona até 2. */
 export function buildInstallmentDesktopSteps(
   options: InstallmentFormOptions
 ): WizardStep<InstallmentFormValues>[] {
   return [
     createInstallmentMainStep(options),
-    installmentNewCategoryStep(),
-    installmentNewSubcategoryStep(options),
+    ...newCategoryDesktopSteps<InstallmentFormValues>(options, translateIconSearchAction),
   ];
 }

@@ -26,6 +26,8 @@ export interface WizardDrawerLayoutProps {
   children?: React.ReactNode
   /** Conteúdo exibido acima dos botões de ação no rodapé (ex.: barra de pills) */
   footerExtra?: React.ReactNode
+  /** Texto do botão na última etapa, seja ela qual for */
+  submitText?: string
   /** Exibe o botão de voltar no rodapé (padrão: true quando não for primeiro passo) */
   showBack?: boolean
   /** Substituição completa do rodapé */
@@ -43,10 +45,11 @@ export function WizardDrawerLayout({
   className,
   children,
   footerExtra,
+  submitText,
   showBack,
   footer,
 }: WizardDrawerLayoutProps) {
-  const { index, steps, step, isFirst, goTo, onClose: contextOnClose } = useWizard()
+  const { index, steps, step, isFirst, isLast, goTo, onClose: contextOnClose } = useWizard()
   const handleClose = propOnClose ?? contextOnClose
 
   const renderBack = showBack ?? !isFirst
@@ -113,7 +116,9 @@ export function WizardDrawerLayout({
               "w-full",
               "h-9 text-xs font-semibold"
             )}
-          />
+          >
+            {isLast ? submitText : undefined}
+          </WizardNext>
         </div>
       )}
     </div>
@@ -133,6 +138,8 @@ export interface WizardDrawerProps<TData = any> extends WizardProps<TData> {
   description?: string
   /** Classes CSS adicionais para o DrawerContent */
   contentClassName?: string
+  /** Conteúdo acima do botão de avançar (ex.: pílulas de opções) */
+  footerExtra?: React.ReactNode
   /** Exibe a alça de arrasto do drawer (padrão: true) */
   showSwipeHandle?: boolean
 }
@@ -158,6 +165,7 @@ export function WizardDrawer<TData = any>({
   onClose,
   onChange,
   pruneInactive = true,
+  footerExtra,
   className,
   children,
 }: WizardDrawerProps<TData>) {
@@ -217,7 +225,7 @@ export function WizardDrawer<TData = any>({
                   children
                 )
               ) : (
-                <WizardDrawerLayout onClose={() => handleOpenChange(false)} />
+                <WizardDrawerLayout onClose={() => handleOpenChange(false)} footerExtra={footerExtra} />
               )
             }
           </Wizard>

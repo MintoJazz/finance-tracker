@@ -117,7 +117,10 @@ export interface WizardProps<TData> {
   onChange?: (state: { data: Partial<TData>; stepId: string }) => void
   /** Avisa quando passa a haver (ou deixa de haver) algo preenchido e não salvo */
   onDirtyChange?: (isDirty: boolean) => void
-  /** Se `true` (padrão), remove os dados de passos que foram desativados antes de concluir */
+  /**
+   * Se `true` (padrão), remove os dados de passos que foram desativados antes de concluir. Use `false` quando um
+   * campo também é preenchido em outra tela: sem as telas de cor e ícone, a categoria nova continua valendo.
+   */
   pruneInactive?: boolean
   className?: string
   children?:

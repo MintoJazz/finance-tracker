@@ -1,25 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { buildOneTimeDesktopSteps, buildOneTimeMobileSteps, SETTLED_HINT, type OneTimeStepsInput } from "./steps";
 
-const VALUES = { description: "Conserto", amount: 85000, dueDate: "2027-01-15", hasCategory: true, categoryId: 8, subcategoryId: 9, newCategory: null, newSubcategory: null, accountId: null };
+const VALUES = { description: "Conserto", amount: 85000, dueDate: "2027-01-15", hasCategory: true, categoryId: 8, subcategoryId: 9, newCategory: null, newSubcategory: null, hasPaymentMethod: true, accountId: 10 };
 const input = (patch: Partial<OneTimeStepsInput> = {}): OneTimeStepsInput => ({ title: "Editar conta a pagar", options: { accounts: [], categories: [], subcategories: [] }, paid: 0, isSettled: false, ...patch });
 const tokens = async () => ({ success: true as const, data: [] as string[] });
 type Build = typeof buildOneTimeDesktopSteps;
 const active = (build: Build, patch?: Partial<OneTimeStepsInput>, values: object = VALUES) => build(input(patch), tokens as never).filter((step) => step.when?.(values) ?? true);
 
 describe("passos da edição do pontual", () => {
-    it("no computador, uma janela só; com categoria nova, a tela dela em seguida", () => {
+    it("no computador, uma janela só; a cor e o ícone do que se cria, só quando pedidos", () => {
         expect(active(buildOneTimeDesktopSteps).map(({ id }) => id)).toEqual(["main"]);
-        expect(active(buildOneTimeDesktopSteps, {}, { ...VALUES, newSubcategory: { name: "Mecânico" } }).map(({ id }) => id)).toEqual(["main", "newSubcategory"]);
+        expect(active(buildOneTimeDesktopSteps, {}, { ...VALUES, newSubcategory: { name: "Mecânico" } }).map(({ id }) => id)).toEqual(["main"]);
+        expect(active(buildOneTimeDesktopSteps, {}, { ...VALUES, hasAppearance: true, newSubcategory: { name: "Mecânico" } }).map(({ id }) => id)).toEqual(["main", "newSubcategory"]);
     });
 
     it("no celular, um assunto por tela, na ordem da criação", () => {
         expect(active(buildOneTimeMobileSteps).map(({ id }) => id)).toEqual(["description", "date", "category", "subcategory", "account", "amount"]);
     });
 
-    it("com a opção desligada, a categoria não vira etapa nem é exigida", () => {
-        const values = { ...VALUES, hasCategory: false, subcategoryId: null, newSubcategory: { name: "Mecânico" } };
-        expect(active(buildOneTimeMobileSteps, {}, values).map(({ id }) => id)).toEqual(["description", "date", "account", "amount"]);
+    it("com as opções desligadas, a categoria e o meio de pagamento não viram etapa nem são exigidos", () => {
+        const values = { ...VALUES, hasCategory: false, hasPaymentMethod: false, accountId: null, subcategoryId: null, newSubcategory: { name: "Mecânico" } };
+        expect(active(buildOneTimeMobileSteps, {}, values).map(({ id }) => id)).toEqual(["description", "date", "amount"]);
         const [main, ...others] = active(buildOneTimeDesktopSteps, {}, values);
         expect(others).toEqual([]);
         expect(main.schema?.safeParse(values).success).toBe(true);
@@ -34,11 +35,12 @@ describe("passos da edição do pontual", () => {
         expect(mobile[0].fields).toMatchObject([{ description: SETTLED_HINT }]);
     });
 
-    it("o valor não desce do que já foi pago, e o meio de pagamento é opcional", () => {
+    it("o valor não desce do que já foi pago, e o que foi ligado é exigido", () => {
         const [main] = active(buildOneTimeDesktopSteps, { paid: 5000 });
         expect(main.schema?.safeParse(VALUES).success).toBe(true);
         expect(main.schema?.safeParse({ ...VALUES, amount: 4999 }).error?.issues).toMatchObject([{ path: ["amount"], message: expect.stringMatching(/já foi pago/) }]);
         expect(main.schema?.safeParse({ ...VALUES, dueDate: "" }).success).toBe(false);
         expect(main.schema?.safeParse({ ...VALUES, subcategoryId: null }).success).toBe(false);
+        expect(main.schema?.safeParse({ ...VALUES, accountId: null }).error?.issues).toMatchObject([{ path: ["accountId"], message: expect.stringMatching(/desligue a opção/) }]);
     });
 });

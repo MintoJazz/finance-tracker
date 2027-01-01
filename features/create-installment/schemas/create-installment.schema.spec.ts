@@ -65,14 +65,12 @@ describe("InstallmentFormSchema", () => {
 });
 
 describe("InstallmentMainStepSchema", () => {
-    it("aceita rascunho de categoria nova ainda sem nome", () => {
-        const r = InstallmentMainStepSchema.safeParse({
-            ...base,
-            categoryId: null,
-            subcategoryId: null,
-            newCategory: { name: "", color: "#06B6D4", icon: "Tag" },
-            newSubcategory: { name: "", color: "#06B6D4", icon: "Tag" },
-        });
-        assert.equal(r.success, true);
+    const draft = (name: string) => ({ name, color: "#06B6D4", icon: "Tag" });
+    const issuesOf = (names: [string, string]) =>
+        InstallmentMainStepSchema.safeParse({ ...base, categoryId: null, subcategoryId: null, newCategory: draft(names[0]), newSubcategory: draft(names[1]) }).error?.issues.map(({ path }) => path[0]) ?? [];
+
+    it("os nomes do que se cria são digitados ali, e o que falta é apontado no campo", () => {
+        assert.deepEqual(issuesOf(["Casa", "Reforma"]), []);
+        assert.deepEqual(issuesOf(["Casa", ""]), ["subcategoryId"]);
     });
 });

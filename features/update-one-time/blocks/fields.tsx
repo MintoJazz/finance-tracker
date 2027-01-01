@@ -27,7 +27,7 @@ export const accountField = (accounts: readonly AccountOption[], variant: "carou
     name: "accountId",
     label: "Meio de pagamento",
     children: (_ctx, field) => (
-        <AccountEntityPicker accounts={accounts} variant={variant} isOptional value={field.value as number | null} onChange={(account) => field.onChange(account?.id ?? null)} />
+        <AccountEntityPicker accounts={accounts} variant={variant} value={field.value as number | null} onChange={(account) => field.onChange(account?.id ?? null)} />
     ),
 });
 

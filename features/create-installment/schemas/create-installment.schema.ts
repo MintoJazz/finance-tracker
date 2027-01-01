@@ -3,6 +3,7 @@ import {
     CategoryClassificationBaseSchema,
     looseCategoryDrafts,
     refineClassification,
+    refineNamedClassification,
 } from "@/domain/categories/models/category-classification.schema";
 import {
     InstallmentFieldsSchema,
@@ -18,10 +19,10 @@ export const InstallmentFormSchema = InstallmentFormBaseSchema.superRefine(refin
 
 /* ---------------------------- Passos do wizard ---------------------------- */
 
-/** Desktop: tudo numa tela, exceto o nome dos rascunhos. */
+/** Desktop: tudo numa tela, com os nomes digitados nos campos. */
 export const InstallmentMainStepSchema = InstallmentFormBaseSchema.extend(
     looseCategoryDrafts
-).superRefine(refineClassification);
+).superRefine(refineNamedClassification);
 
 export const InstallmentBasicsStepSchema = InstallmentFormBaseSchema.pick({
     name: true,

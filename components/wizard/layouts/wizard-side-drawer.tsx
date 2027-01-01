@@ -7,7 +7,7 @@ import { Wizard, useWizard, type WizardProps } from "../core"
 import { WizardNext, WizardProgress, WizardStepContent } from "../components"
 
 export interface WizardSideDrawerProps<TData>
-  extends Pick<WizardProps<TData>, "steps" | "initialData"> {
+  extends Pick<WizardProps<TData>, "steps" | "initialData" | "pruneInactive"> {
   isOpen: boolean
   onClose: () => void
   onOpenChangeComplete?: (open: boolean) => void
@@ -52,6 +52,7 @@ export function WizardSideDrawer<TData>({
   steps,
   initialData,
   submitText,
+  pruneInactive,
   onSubmit,
 }: WizardSideDrawerProps<TData>) {
   const [isDirty, setIsDirty] = React.useState(false)
@@ -71,6 +72,7 @@ export function WizardSideDrawer<TData>({
         onComplete={onSubmit}
         onClose={onClose}
         onDirtyChange={setIsDirty}
+        pruneInactive={pruneInactive}
       >
         <WizardSideDrawerLayout onClose={onClose} submitText={submitText} />
       </Wizard>

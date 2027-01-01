@@ -2,8 +2,18 @@
 
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { RecurrenceDrawerWizard } from "@/domain/recurrences/ui/blocks/recurrence-wizard/drawer";
-import { CategoryOption } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
+import { WizardOptions, type WizardOption } from "@/components/wizard";
+import { APPEARANCE_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
+import { CATEGORY_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
+import { PAYMENT_METHOD_OPTION } from "@/domain/operations/ui/components/payment-method-option";
+import { SUBMIT_TEXT } from "../../blocks/steps";
 import type { EditOneTimeModalProps } from "../types";
+
+const OPTIONS: readonly WizardOption[] = [
+    APPEARANCE_OPTION,
+    { ...CATEGORY_OPTION, at: ["description", "category"] },
+    { ...PAYMENT_METHOD_OPTION, at: ["description", "category", "account"] },
+];
 
 export default function EditOneTimeModalViewMobile({ isOpen, title, onClose, onOpenChangeComplete, ...wizard }: EditOneTimeModalProps) {
     return (
@@ -19,7 +29,7 @@ export default function EditOneTimeModalViewMobile({ isOpen, title, onClose, onO
                 <DrawerTitle className="sr-only">{title}</DrawerTitle>
                 <DrawerDescription className="sr-only">Mude os dados do acordo pontual.</DrawerDescription>
                 <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
-                    <RecurrenceDrawerWizard {...wizard} onClose={onClose} footerExtra={<CategoryOption steps={["description", "category"]} />} />
+                    <RecurrenceDrawerWizard {...wizard} onClose={onClose} submitText={SUBMIT_TEXT} footerExtra={<WizardOptions options={OPTIONS} />} />
                 </div>
             </DrawerContent>
         </Drawer>

@@ -9,6 +9,7 @@ export default function EditRecurrenceModalViewDesktop(props: EditRecurrenceModa
             {...props}
             title="Editar Recorrência"
             description="Mude o nome, a categoria padrão ou o meio de pagamento."
+            pruneInactive={false}
             submitText="Salvar alterações"
         />
     );

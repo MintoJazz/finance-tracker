@@ -65,7 +65,7 @@ async function setup(tx: Prisma.TransactionClient) {
         executeOperation(who, {
             nature: "PAY", categoryId: root, subcategoryId: category, newCategory: null, newSubcategory: null,
             base: { amount: 85000, dueDate: DUE, description: "Conserto do carro", ...base },
-            intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} },
+            intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, ...("accountId" in base && { SUGGEST_PAYMENT_METHOD: {} }) },
             ...patch,
         });
     const accounts = () => tx.balance.findMany({ where: { contextId, balanceType: { in: ["PAYABLE", "RECEIVABLE"] } }, include: { agreement: { include: { rules: true, amountEntries: true, settlementRules: true } } } });

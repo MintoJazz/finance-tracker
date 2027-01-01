@@ -8,7 +8,7 @@ const options = {
     subcategories: [{ id: 2, name: "Reparos", parentId: 1, parentName: "Casa", icon: null, color: null }],
 };
 const draft = (patch: Partial<PartialOperationDraft> = {}): PartialOperationDraft => ({
-    nature: "PAY", categoryId: 1, subcategoryId: 2, intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} },
+    nature: "PAY", categoryId: 1, subcategoryId: 2, intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} },
     base: { amount: 85000, dueDate: "2027-01-15", description: "Conserto", accountId: 10, accountKind: "WALLET" }, ...patch,
 });
 const card = (current: PartialOperationDraft) => createOneTimeExtension.summary?.(current, options);
@@ -24,14 +24,16 @@ describe("createOneTimeExtension", () => {
         expect(createOneTimeExtension.replacesBaseSummary).toBe(true);
     });
 
-    it("a receber muda o marcador; sem meio de pagamento, diz que não foi definido", () => {
+    it("a receber muda o marcador", () => {
         expect(card(draft({ nature: "RECEIVE" }))?.badge).toEqual({ label: "A receber", tone: "success" });
         expect(text(draft(), "account")).toEqual({ kind: "text", text: "Nubank" });
-        expect(text(draft({ base: { amount: 1, accountId: null } }), "account")).toEqual({ kind: "text", text: "Não definido" });
     });
 
-    it("sem a categoria escolhida, a revisão diz quando ela será pedida", () => {
-        expect(card(draft({ intents: { CREATE_ONE_TIME: {} } }))?.rows.at(-1)).toEqual({ id: "classification", label: "Categoria", value: { kind: "text", text: "Escolher ao pagar" } });
+    it("sem a categoria nem o meio de pagamento, a revisão diz quando serão pedidos", () => {
+        expect(card(draft({ intents: { CREATE_ONE_TIME: {} } }))?.rows.slice(-2)).toEqual([
+            { id: "account", label: "Meio de pagamento", value: { kind: "text", text: "Escolher ao pagar" } },
+            { id: "classification", label: "Categoria", value: { kind: "text", text: "Escolher ao pagar" } },
+        ]);
     });
 
     it("não aparece com a opção desligada", () => {

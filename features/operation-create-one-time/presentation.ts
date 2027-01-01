@@ -1,10 +1,13 @@
 import { CalendarClock } from "lucide-react";
 import { CATEGORY_OPTION, NO_CATEGORY_TEXT } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
+import { NO_PAYMENT_METHOD_TEXT, PAYMENT_METHOD_OPTION } from "@/domain/operations/ui/components/payment-method-option";
 import { buildBaseSummary, type SummaryRow } from "@/domain/operations/core/summary";
 import type { OperationExtension } from "@/domain/operations/ui/extension.types";
 
 /** O que muda no texto das linhas da base: a data é a prevista, e o meio de pagamento é só sugestão. */
 const LABELS: Record<string, string> = { amount: "Valor", dueDate: "Data prevista", account: "Meio de pagamento sugerido" };
+
+const laterRow = (id: string, label: string, text: string): SummaryRow => ({ id, label, value: { kind: "text", text } });
 
 /**
  * A extensão do acordo pontual: não tem etapa nem campo próprio, só a opção nas etapas do lançamento e o
@@ -19,9 +22,12 @@ export const createOneTimeExtension: OperationExtension<"CREATE_ONE_TIME"> = {
     summary: (draft, options) => {
         if (!draft.intents?.CREATE_ONE_TIME) return null;
         const isPay = draft.nature !== "RECEIVE";
-        const hasAccount = draft.base?.accountId != null;
-        const isClassified = draft.intents.CLASSIFY_ONE_TIME != null;
-        const { rows, order } = buildBaseSummary(draft, options, new Set(isClassified ? [] : ["classification"]));
+        // O que ficou para a hora de pagar: a linha diz isso, sem etapa para editar.
+        const later = [
+            ...(draft.intents.SUGGEST_PAYMENT_METHOD != null ? [] : [{ part: "account" as const, row: laterRow("account", "Meio de pagamento", NO_PAYMENT_METHOD_TEXT) }]),
+            ...(draft.intents.CLASSIFY_ONE_TIME != null ? [] : [{ part: "classification" as const, row: laterRow("classification", "Categoria", NO_CATEGORY_TEXT) }]),
+        ];
+        const { rows, order } = buildBaseSummary(draft, options, new Set(later.map(({ part }) => part)));
         return {
             id: "summary.create-one-time",
             order,
@@ -29,12 +35,8 @@ export const createOneTimeExtension: OperationExtension<"CREATE_ONE_TIME"> = {
             icon: "CalendarClock",
             badge: { label: isPay ? "A pagar" : "A receber", tone: isPay ? "danger" : "success" },
             rows: [
-                ...rows.map((row): SummaryRow => ({
-                    ...row,
-                    label: LABELS[row.id] ?? row.label,
-                    ...(row.id === "account" && !hasAccount && { value: { kind: "text", text: "Não definido" } }),
-                })),
-                ...(isClassified ? [] : [{ id: "classification", label: "Categoria", value: { kind: "text", text: NO_CATEGORY_TEXT } } satisfies SummaryRow]),
+                ...rows.map((row): SummaryRow => ({ ...row, label: LABELS[row.id] ?? row.label })),
+                ...later.map(({ row }) => row),
             ],
         };
     },
@@ -45,5 +47,13 @@ export const classifyOneTimeExtension: OperationExtension<"CLASSIFY_ONE_TIME"> =
     key: "CLASSIFY_ONE_TIME",
     flow: { addSteps: [], offerAt: ["details", "classification"] },
     offer: CATEGORY_OPTION,
+    steps: {},
+};
+
+/** A pílula que traz o meio de pagamento de volta ao acordo pontual, como sugestão. A regra é `core/intents/suggest-payment-method`. */
+export const suggestPaymentMethodExtension: OperationExtension<"SUGGEST_PAYMENT_METHOD"> = {
+    key: "SUGGEST_PAYMENT_METHOD",
+    flow: { addSteps: [], offerAt: ["details", "classification", "account", "amount"] },
+    offer: PAYMENT_METHOD_OPTION,
     steps: {},
 };

@@ -56,7 +56,7 @@ export function EditDialogWizard({
             initialData={initialData}
             onComplete={onSubmit}
             onClose={onClose}
-            pruneInactive={true}
+            pruneInactive={false}
             className="flex min-h-0 flex-1 flex-col"
         >
             <WizardDialogLayout

@@ -1,6 +1,7 @@
 "use client";
 
-import { WizardDrawer } from "@/components/wizard";
+import { WizardDrawer, WizardOptions } from "@/components/wizard";
+import { APPEARANCE_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
 import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { CreateInstallmentModalProps } from "@/features/create-installment/view/types";
 
@@ -19,6 +20,8 @@ export default function CreateInstallmentModalViewMobile({
             description="Cadastre uma compra parcelada para acompanhar as parcelas e o que ainda falta pagar."
             steps={steps}
             initialData={initialData}
+            pruneInactive={false}
+            footerExtra={<WizardOptions options={[APPEARANCE_OPTION]} />}
             onComplete={onSubmit}
             onClose={onClose}
             onOpenChangeComplete={onOpenChangeComplete}

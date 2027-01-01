@@ -54,6 +54,7 @@ describe("Meio de pagamento da recorrência", () => {
 
                     const created = await makeCreateRecurrence(deps)(session, {
                         ...getCreateRecurrenceDefaults({ name: "Streaming", amount: 5000, startDate: "2026-01-10", hasCategory: true, newCategory: draft("Lazer"), newSubcategory: draft("Vídeo") }),
+                        hasPaymentMethod: true,
                         paymentMethod: card,
                     });
                     if (!created.success) throw new Error(created.error);
@@ -65,13 +66,11 @@ describe("Meio de pagamento da recorrência", () => {
 
                     const { parentId: subcategoryId } = await tx.balance.findUniqueOrThrow({ where: { id } });
                     const { parentId: categoryId } = await tx.balance.findUniqueOrThrow({ where: { id: subcategoryId! } });
-                    const edit = (change: { paymentMethod?: PaymentMethodRef | null }) => makeUpdateRecurrence(deps)(session, { id, name: "Streaming", hasCategory: true, categoryId, subcategoryId, ...change });
+                    const edit = (paymentMethod: PaymentMethodRef | null) => makeUpdateRecurrence(deps)(session, { id, name: "Streaming", hasCategory: true, categoryId, subcategoryId, hasPaymentMethod: paymentMethod !== null, paymentMethod });
 
-                    expect((await edit({ paymentMethod: wallet })).success).toBe(true);
+                    expect((await edit(wallet)).success).toBe(true);
                     expect(await read()).toMatchObject({ ...wallet, name: "Conta" });
-                    expect((await edit({})).success).toBe(true);
-                    expect(await read()).toMatchObject(wallet);
-                    expect((await edit({ paymentMethod: null })).success).toBe(true);
+                    expect((await edit(null)).success).toBe(true);
                     expect(await read()).toBeNull();
                     throw new Rollback();
                 },

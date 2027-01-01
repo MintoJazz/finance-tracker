@@ -4,8 +4,8 @@ import { composeDraftSchema } from "../schema";
 import { INTENT_RULES } from ".";
 import type { DraftShape } from "./intent.types";
 
-const base = { amount: 85000, dueDate: "2027-01-15", description: "Conserto do carro" };
-const draft = (patch: object = {}) => ({ nature: "PAY", base, categoryId: 1, subcategoryId: 77, newCategory: null, newSubcategory: null, intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} }, ...patch });
+const base = { amount: 85000, dueDate: "2027-01-15", description: "Conserto do carro", accountId: 10, accountKind: "WALLET" };
+const draft = (patch: object = {}) => ({ nature: "PAY", base, categoryId: 1, subcategoryId: 77, newCategory: null, newSubcategory: null, intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} }, ...patch });
 const schema = composeDraftSchema(INTENT_RULES);
 const errorsOf = (input: unknown) => schema.safeParse(input).error?.issues.map(({ message }) => message) ?? [];
 const planOf = (input: unknown) => compileOperation(schema.parse(input) as DraftShape, INTENT_RULES);
@@ -14,21 +14,21 @@ describe("createOneTimeRule", () => {
     it("o plano classifica e cria o acordo, sem lançamento comum", () => {
         const { nodes, pointers } = planOf(draft());
         expect(nodes.map(({ action }) => action)).toEqual(["RESOLVE_CLASSIFICATION", "CREATE_ONE_TIME_AGREEMENT"]);
-        expect(nodes[1]).toMatchObject({ input: { nature: "PAY", name: "Conserto do carro", amount: 85000, dueDate: "2027-01-15", accountKind: null }, refs: { category: { kind: "node", nodeId: nodes[0].id } } });
-        expect(nodes[1].refs.account).toBeUndefined();
+        expect(nodes[1]).toMatchObject({ input: { nature: "PAY", name: "Conserto do carro", amount: 85000, dueDate: "2027-01-15", accountKind: "WALLET" }, refs: { category: { kind: "node", nodeId: nodes[0].id } } });
+        expect(nodes[1].refs.account).toEqual({ kind: "existing", id: 10 });
         expect(pointers.mainEntry).toEqual({ kind: "node", nodeId: nodes[1].id });
     });
 
-    it("sem escolher a categoria, cria só o acordo, e a que tiver ficado no rascunho não vale", () => {
+    it("sem escolher a categoria nem o meio de pagamento, cria só o acordo, e o que tiver ficado no rascunho não vale", () => {
         const { nodes } = planOf(draft({ intents: { CREATE_ONE_TIME: {} } }));
         expect(nodes.map(({ action }) => action)).toEqual(["CREATE_ONE_TIME_AGREEMENT"]);
-        expect(nodes[0].refs).toEqual({});
+        expect(nodes[0]).toMatchObject({ refs: {}, input: { accountKind: null } });
         expect(errorsOf(draft({ subcategoryId: null, intents: { CREATE_ONE_TIME: {} } }))).toEqual([]);
         // Desligou a categoria antes de dar nome à subcategoria nova.
         expect(errorsOf(draft({ categoryId: null, subcategoryId: null, newCategory: { name: "Carro", color: null, icon: null }, newSubcategory: { name: "", color: null, icon: null }, intents: { CREATE_ONE_TIME: {} } }))).toEqual([]);
     });
 
-    it("com meio de pagamento, leva a conta como sugestão", () => {
+    it("o cartão também serve de sugestão", () => {
         const [, node] = planOf(draft({ base: { ...base, accountId: 20, accountKind: "CREDIT" } })).nodes;
         expect(node).toMatchObject({ input: { accountKind: "CREDIT" }, refs: { account: { kind: "existing", id: 20 } } });
     });

@@ -17,6 +17,7 @@ const base: CreateRecurrenceFormValues = {
     closingDay: 5,
     dueMonth: 11,
     closingMonth: 11,
+    hasPaymentMethod: false,
     paymentMethod: null,
     hasCategory: true,
     categoryId: 1,
@@ -36,10 +37,18 @@ describe("CreateRecurrenceSchema", () => {
     });
 
     it("receita só aceita carteira; despesa aceita os dois", () => {
-        assert.equal(parse({ direction: "CREDIT", paymentMethod: { id: 7, kind: "CREDIT" } }).success, false);
-        assert.equal(parse({ direction: "CREDIT", paymentMethod: { id: 8, kind: "WALLET" } }).success, true);
-        assert.equal(parse({ paymentMethod: { id: 7, kind: "CREDIT" } }).success, true);
-        assert.equal(parse({ paymentMethod: { id: 8, kind: "WALLET" } }).success, true);
+        assert.equal(parse({ hasPaymentMethod: true, direction: "CREDIT", paymentMethod: { id: 7, kind: "CREDIT" } }).success, false);
+        assert.equal(parse({ hasPaymentMethod: true, direction: "CREDIT", paymentMethod: { id: 8, kind: "WALLET" } }).success, true);
+        assert.equal(parse({ hasPaymentMethod: true, paymentMethod: { id: 7, kind: "CREDIT" } }).success, true);
+        assert.equal(parse({ hasPaymentMethod: true, paymentMethod: { id: 8, kind: "WALLET" } }).success, true);
+    });
+
+    it("o meio de pagamento só é exigido com a opção ligada; desligada, o escolhido é descartado", () => {
+        for (const schema of [CreateRecurrenceSchema, CreateRecurrenceMainStepSchema]) {
+            assert.equal(schema.safeParse(base).success, true);
+            assert.deepEqual(schema.safeParse({ ...base, hasPaymentMethod: true }).error?.issues.map(({ path }) => path), [["paymentMethod"]]);
+        }
+        assert.equal(CreateRecurrenceSchema.parse({ ...base, direction: "CREDIT", paymentMethod: { id: 7, kind: "CREDIT" } }).paymentMethod, null);
     });
 
     it("a categoria só é exigida com a opção ligada, e aí inteira", () => {
@@ -125,7 +134,7 @@ describe("CreateRecurrenceSchema", () => {
             );
         });
 
-        it("exige nome na subcategoria nova, mas o passo principal aceita o rascunho vazio", () => {
+        it("exige nome na subcategoria nova, e o passo principal aponta o campo", () => {
             const patch = {
                 categoryId: null,
                 newCategory: draft("Moradia"),
@@ -134,8 +143,8 @@ describe("CreateRecurrenceSchema", () => {
             };
             assert.equal(parse(patch).success, false);
             assert.equal(
-                CreateRecurrenceMainStepSchema.safeParse({ ...base, ...patch }).success,
-                true
+                CreateRecurrenceMainStepSchema.safeParse({ ...base, ...patch }).error?.issues[0].path[0],
+                "subcategoryId"
             );
         });
     });

@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import type { WizardStep } from "@/components/wizard";
-import { futureDateRefusal, isAccountOptional } from "@/domain/operations/core/base-parts";
+import { futureDateRefusal } from "@/domain/operations/core/base-parts";
 import { buildInitialDraft } from "@/domain/operations/core/initial-draft";
 import { interpretFlow, stepOf, type FlowDraft, type StepDecl } from "@/domain/operations/core/flow";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
@@ -70,7 +70,6 @@ function useRecordOperation({ bases, extensions, ...input }: RecordOperationInpu
     const flow = useMemo(() => interpretFlow(draft as FlowDraft, baseSteps, flows, INTENT_RULES), [draft, baseSteps, flows]);
 
     const futureRefusal = futureDateRefusal(draft, INTENT_RULES);
-    const optionalAccount = isAccountOptional(draft, INTENT_RULES);
     const hidesBase = extensions.some(({ key, replacesBaseSummary }) => replacesBaseSummary && flow.active.includes(key));
 
     // As telas só mudam quando muda o conjunto de passos, não a cada tecla.
@@ -83,7 +82,7 @@ function useRecordOperation({ bases, extensions, ...input }: RecordOperationInpu
 
         return flow.steps.flatMap(({ id }) => {
             const screens = base.screens?.[id] ?? extensions.find((candidate) => candidate.steps[id])?.steps[id];
-            if (!screens) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, optionalAccount, hidesBase, editAt: base.editAt ?? {}, futureRefusal, stepOf: stepIn });
+            if (!screens) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, hidesBase, editAt: base.editAt ?? {}, futureRefusal, stepOf: stepIn });
             return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, options, stepIn);
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
