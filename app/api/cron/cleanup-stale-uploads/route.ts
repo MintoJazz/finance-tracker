@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
 import { cleanupStaleUploads } from "@/features/cleanup-stale-uploads/factory";
+import { isCronAuthorized } from "@/lib/server/cron-auth";
 
 export async function POST(request: Request) {
-  // Verificação opcional de chave de autorização do cron
-  const authHeader = request.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
-
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
