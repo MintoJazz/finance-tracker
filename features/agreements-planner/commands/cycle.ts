@@ -71,14 +71,14 @@ export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
     },
     {
         id: "edit-one-time",
-        label: "Editar acordo",
+        label: "Editar lançamento",
         icon: Pencil,
         hidden: (context) => oneTimeCycle(context) === null,
         href: (context) => `/planner/one-time/${oneTimeCycle(context)?.agreement.target.id ?? ""}/edit`,
     },
     {
         id: "cancel-one-time",
-        label: "Cancelar acordo",
+        label: "Cancelar lançamento",
         icon: Ban,
         variant: "destructive",
         hidden: (context) => cancelableCycle(context) === null,

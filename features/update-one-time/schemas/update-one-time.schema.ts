@@ -18,7 +18,7 @@ const OneTimeTermsSchema = NewDirectEntrySchema.pick({ amount: true, dueDate: tr
 export const UpdateOneTimeSchema = dropUnusedClassification(
     OneTimeIdentitySchema.extend({
         ...OptionalClassificationBaseSchema.shape,
-        id: idSchema("Acordo inválido"),
+        id: idSchema("Lançamento inválido"),
         /** `null` deixa o valor, a data e o meio de pagamento como estão. */
         terms: OneTimeTermsSchema.nullable(),
     }).superRefine(refineOptionalClassification),

@@ -12,9 +12,9 @@ import type { EditOneTimeModalInput, EditOneTimeModalProps } from "../view/types
 const TITLES = { PAY: "Editar conta a pagar", RECEIVE: "Editar conta a receber" } as const;
 
 const messages = ({ description }: EditOneTimeFormValues) => ({
-    successTitle: "Acordo atualizado",
-    successDescription: `O acordo "${description}" foi atualizado.`,
-    errorTitle: "Erro ao editar o acordo",
+    successTitle: "Lançamento atualizado",
+    successDescription: `O lançamento "${description}" foi atualizado.`,
+    errorTitle: "Erro ao editar o lançamento",
 });
 
 function useEditOneTime({ id, oneTime, options }: EditOneTimeModalInput) {

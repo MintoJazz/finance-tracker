@@ -27,7 +27,7 @@ export default function EditOneTimeModalViewMobile({ isOpen, title, onClose, onO
         >
             <DrawerContent className="data-[swipe-axis=y]:[--drawer-content-max-height:calc(100dvh-calc(var(--drawer-inset,0px)*2))] max-h-[calc(100dvh-calc(var(--drawer-inset,0px)*2))]">
                 <DrawerTitle className="sr-only">{title}</DrawerTitle>
-                <DrawerDescription className="sr-only">Mude os dados do acordo pontual.</DrawerDescription>
+                <DrawerDescription className="sr-only">Mude os dados do lançamento marcado.</DrawerDescription>
                 <div className="flex flex-col min-h-0 flex-1 px-3.5 pt-1 pb-3">
                     <RecurrenceDrawerWizard {...wizard} onClose={onClose} submitText={SUBMIT_TEXT} footerExtra={<WizardOptions options={OPTIONS} />} />
                 </div>

@@ -16,7 +16,7 @@ export default function EditOneTimeModalViewDesktop({ isOpen, title, onClose, on
             <DialogContent className="sm:max-w-xl max-h-[88dvh] flex flex-col overflow-hidden p-5 gap-0">
                 <DialogHeader className="sr-only">
                     <DialogTitle>{title}</DialogTitle>
-                    <DialogDescription>Mude os dados do acordo pontual.</DialogDescription>
+                    <DialogDescription>Mude os dados do lançamento marcado.</DialogDescription>
                 </DialogHeader>
                 <EditDialogWizard {...wizard} onClose={onClose} />
             </DialogContent>

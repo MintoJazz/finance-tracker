@@ -29,7 +29,7 @@ export function readOneTime(id: number, direction: CycleToPay["direction"], entr
 
     const own = ({ movements }: LiveEntry) => Math.abs(movements.find(({ balanceId }) => balanceId === id)?.amount ?? 0);
     const [accrual, ...others] = entries.filter(({ type }) => type === "ACCRUAL");
-    if (!accrual || others.length > 0) throw new DomainError("Este acordo não pode ser editado por aqui.");
+    if (!accrual || others.length > 0) throw new DomainError("Este lançamento não pode ser editado por aqui.");
 
     const amount = own(accrual);
     const paid = entries.filter((entry) => isPayment({ type: "ONE_TIME", id, from: dueDate }, direction, entry)).reduce((sum, entry) => sum + own(entry), 0);
@@ -47,7 +47,7 @@ export const oneTimeAmountRefusal = (amount: number, paid: number): string | nul
  */
 export function planOneTimeEdit(state: OneTimeState, next: OneTimeTerms): { reverse: number | null; amountDelta: number } | null {
     if (next.amount === state.amount && next.dueDate === state.dueDate) return null;
-    if (state.isSettled) throw new DomainError("Este acordo já está pago. Para mudar a data ou o valor, desfaça primeiro o pagamento.");
+    if (state.isSettled) throw new DomainError("Este lançamento já está pago. Para mudar a data ou o valor, desfaça primeiro o pagamento.");
 
     const refusal = oneTimeAmountRefusal(next.amount, state.paid);
     if (refusal) throw new DomainError(refusal);

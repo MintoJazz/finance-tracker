@@ -10,13 +10,13 @@ const LABELS: Record<string, string> = { amount: "Valor", dueDate: "Data previst
 const laterRow = (id: string, label: string, text: string): SummaryRow => ({ id, label, value: { kind: "text", text } });
 
 /**
- * A extensão do acordo pontual: não tem etapa nem campo próprio, só a opção nas etapas do lançamento e o
+ * A extensão do acordo pontual, que nas telas é "Marcar lançamento": não tem etapa nem campo próprio, só a opção nas etapas do lançamento e o
  * cartão da revisão. A regra é `core/intents/create-one-time`.
  */
 export const createOneTimeExtension: OperationExtension<"CREATE_ONE_TIME"> = {
     key: "CREATE_ONE_TIME",
     flow: { addSteps: [], offerAt: ["details", "classification", "account", "amount"], takesOver: true },
-    offer: { label: "Acordo pontual", icon: CalendarClock, description: "Cria uma conta a pagar ou a receber para o dia escolhido, em vez de lançar agora." },
+    offer: { label: "Marcar lançamento", icon: CalendarClock, description: "Cria uma conta a pagar ou a receber para o dia escolhido, em vez de lançar agora." },
     steps: {},
     replacesBaseSummary: true,
     summary: (draft, options) => {
@@ -31,7 +31,7 @@ export const createOneTimeExtension: OperationExtension<"CREATE_ONE_TIME"> = {
         return {
             id: "summary.create-one-time",
             order,
-            title: "Acordo pontual",
+            title: "Lançamento marcado",
             icon: "CalendarClock",
             badge: { label: isPay ? "A pagar" : "A receber", tone: isPay ? "danger" : "success" },
             rows: [

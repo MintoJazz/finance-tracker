@@ -52,7 +52,7 @@ export function resolveCycleStatusLabel(status: CycleStatus, direction: CycleDir
 export const CYCLE_AGREEMENT_TYPE_LABELS: Record<CycleAgreementType, string> = {
     RECURRENCE: "Recorrência",
     INSTALLMENT: "Parcelamento",
-    ONE_TIME: "Pontual",
+    ONE_TIME: "Lançamento marcado",
     CARD_INVOICE: "Fatura",
 };
 

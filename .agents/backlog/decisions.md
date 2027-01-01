@@ -378,3 +378,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** (1) a recorrência e o pontual podem ser criados sem categoria; (2) o pontual deixa de ser lançado na criação, como a recorrência: a conta (`ACCRUAL`) nasce com o pagamento, que pede a categoria se faltar e a grava no acordo; (3) sem lançamento, o pontual é dívida certa pelo contrato, Pendente ou Atrasado; (4) editar antes de pagar muda só o contrato, e desfazer o pagamento tira também a conta; (5) com lançamento que valha, a categoria se troca, mas não se tira; (6) na recorrência e no pontual, a categoria e o meio de pagamento só viram etapa com as pílulas "Escolher categoria" e "Escolher meio de pagamento" ligadas, e aí são exigidos; o lançamento simples continua exigindo os dois, e o parcelamento não muda, porque nele o meio decide se é em fatura; (7) na operação, na recorrência, no parcelamento e na edição do pontual, a cor e o ícone de uma categoria nova só são pedidos com a pílula "Escolher cor e ícone"; (8) os acordos com outra pessoa não mudam.
 - **Por quê:** quem cadastra uma conta futura muitas vezes não sabe a categoria. Uma categoria "Sem categoria" faria a estrutura depender de uma linha do banco. Lançando só ao pagar, a regra de que todo lançamento tem categoria continua sem exceção.
 - **Impacto:** revê a decisão de 28/12/2026 de que o pontual nasce lançado (`.agents/screens/agreements-planner.md`, 11), `DEC-035` e `DEC-036`; `DIR-DOM-009`, `DIR-DOM-018`, `DIR-DOM-037`, `DIR-DOM-042`, `DIR-DB-010`, `DIR-DB-019`, `DIR-DB-021`, `DIR-DB-046`. Não exige migração de schema. A despesa de um pontual em aberto deixa de contar na categoria até o pagamento. Os pontuais antigos em aberto continuam funcionando; `npm run db:unpost-one-times` os passa para a regra nova.
+
+### [DEC-040] Nas telas, o acordo pontual é "Marcar lançamento"
+
+- **Status:** decidida (01/01/2027)
+- **Responsável:** eu
+- **Pergunta:** que nome a pessoa vê para o acordo pontual?
+- **Decisão:** a ação é "Marcar lançamento"; o que ela cria é um "lançamento marcado", no tipo, no filtro, na revisão e nas mensagens. "Acordo" continua sendo o nome comum a recorrência, parcelamento e lançamento marcado. Nas regras, no código e no banco, o nome continua acordo pontual (`ONE_TIME`).
+- **Por quê:** quem usa quer deixar um lançamento marcado para um dia, e não fazer um acordo.
+- **Impacto:** só textos; `.agents/screens/agreements-planner.md`. Não exige migração.

@@ -45,7 +45,7 @@ export function makeUpdateOneTime({ findSpaceAccess, runInTransaction }: UpdateO
             {
                 useCase: "UpdateOneTime",
                 permission: "canManageBalances",
-                deniedMessage: "Sem permissão para editar acordos neste contexto!",
+                deniedMessage: "Sem permissão para editar lançamentos marcados neste contexto!",
             },
             findSpaceAccess,
             async () => {
@@ -59,7 +59,7 @@ export function makeUpdateOneTime({ findSpaceAccess, runInTransaction }: UpdateO
                     const rewrite = planOneTimeEdit(state, next);
                     const isNewAccount = next.account?.id !== account?.id;
                     if (isNewAccount) {
-                        if (state.isSettled) throw new DomainError("Este acordo já está pago. Para mudar o meio de pagamento, desfaça primeiro o pagamento.");
+                        if (state.isSettled) throw new DomainError("Este lançamento já está pago. Para mudar o meio de pagamento, desfaça primeiro o pagamento.");
                         if (next.account) assertPaymentMethod(nature, next.account, next.account.kind === "WALLET" ? await tx.findWallet(next.account.id, contextId) : await tx.findCard(next.account.id, contextId));
                     }
 
@@ -67,7 +67,7 @@ export function makeUpdateOneTime({ findSpaceAccess, runInTransaction }: UpdateO
                     const keepsCategory = !classification.newCategory && !classification.newSubcategory && classification.subcategoryId === categoryId;
                     const parentId = !hasCategory ? null : keepsCategory && categoryId !== null ? categoryId : await tx.resolveSubcategoryId(contextId, classification);
                     if (parentId === null && state.accrualId !== null) {
-                        throw new DomainError("Este acordo já tem lançamento. Dá para trocar a categoria, mas não tirar.");
+                        throw new DomainError("Este lançamento já foi registrado. Dá para trocar a categoria, mas não tirar.");
                     }
 
                     if (description !== name || parentId !== categoryId) await tx.updateAccount(id, contextId, { name: description, parentId });

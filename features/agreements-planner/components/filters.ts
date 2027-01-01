@@ -20,7 +20,7 @@ export const PLANNER_FILTERS: Filter<PlannerFilters>[] = [
         options: [
             { value: "RECURRENCE", label: "Recorrências" },
             { value: "INSTALLMENT", label: "Parcelamentos" },
-            { value: "ONE_TIME", label: "Pontuais" },
+            { value: "ONE_TIME", label: "Lançamentos marcados" },
             { value: "CARD_INVOICE", label: "Faturas" },
         ],
     },

@@ -36,11 +36,11 @@ export async function loadOneTime(tx: LoadOneTimeTx, contextId: number, id: numb
     const accounts = await tx.listAgreementAccounts(contextId);
     const account = accounts.find((candidate) => candidate.id === id);
     const nature = account?.contract.frequency === "ONCE" ? NATURE[account.type] : undefined;
-    if (!account || !nature) throw new DomainError("Este acordo não existe mais. Atualize a página e tente de novo.");
+    if (!account || !nature) throw new DomainError("Este lançamento não existe mais. Atualize a página e tente de novo.");
 
     const links = await tx.listSettlementLinks(accounts.map((candidate) => candidate.id), contextId);
     const route = resolveSettlementRoute(id, contextId, links);
-    if (route.kind === "OTHER_SPACE") throw new DomainError("Este acordo é com outra pessoa e não pode ser editado por aqui.");
+    if (route.kind === "OTHER_SPACE") throw new DomainError("Este lançamento é com outra pessoa e não pode ser editado por aqui.");
 
     const contract = await tx.findContract(id, contextId);
     const terms = { amount: (contract?.amountEntries ?? []).reduce((sum, { amount }) => sum + amount, 0), dueDate: account.contract.startsAt };
