@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { CivilDateSchema } from "@/lib/schemas/civil-date.schema";
 import { idSchema } from "@/lib/schemas/id.schema";
-import type { DirectEntryRecord } from "./direct-entry.schema";
+import type { DirectEntryMovement, DirectEntryRecord } from "./direct-entry.schema";
 
 /**
  * Lançamento novo entre duas contas quaisquer, em que o valor sai de uma e entra na outra: provisão,
@@ -23,8 +23,23 @@ export const NewEntrySchema = z.object({
 });
 export type NewEntry = z.infer<typeof NewEntrySchema>;
 
-/** O lançamento pronto para gravar, de qualquer tipo: dois movimentos de soma zero (`DIR-DB-024`). */
-export type EntryRecord = Omit<DirectEntryRecord, "type"> & { type: DirectEntryRecord["type"] | NewEntry["type"] };
+/** Dispensa de um ciclo: a pessoa confirmou que não houve cobrança (`DIR-DOM-042`). Não move valor nenhum. */
+export const CycleWaiverSchema = z.object({
+    /** A conta do acordo. */
+    balanceId: idSchema(),
+    /** O motivo. */
+    description: z.string().trim().min(1),
+    /** O dia da dispensa. */
+    dueDate: CivilDateSchema,
+    /** O início do ciclo dispensado. */
+    competenceDate: CivilDateSchema,
+});
+export type CycleWaiver = z.infer<typeof CycleWaiverSchema>;
+
+/** O lançamento pronto para gravar: dois movimentos de soma zero (`DIR-DB-024`) ou, no ajuste, um só (`DIR-DB-028`). */
+export type EntryRecord =
+    | (Omit<DirectEntryRecord, "type"> & { type: DirectEntryRecord["type"] | NewEntry["type"] })
+    | (Omit<DirectEntryRecord, "type" | "movements"> & { type: "ADJUSTMENT"; movements: [DirectEntryMovement] });
 
 /** Lançamento do razão que ainda vale: não é estorno nem foi estornado (`DIR-DB-049`). */
 export const LiveEntrySchema = z.object({

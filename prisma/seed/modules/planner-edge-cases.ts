@@ -1,5 +1,5 @@
 /** Um ciclo de recorrência em cada situação do planner, todos perto do dia da carga. */
-import { BalanceType } from "../../generated/prisma/enums";
+import { BalanceType, EntryType, MovementDirection } from "../../generated/prisma/enums";
 import {
   createAccrual,
   createAgreement,
@@ -8,7 +8,7 @@ import {
 } from "../factories/agreement.factory";
 import { createCategory } from "../factories/category.factory";
 import { createCreditCard, payInvoice } from "../factories/credit-card.factory";
-import { createTransfer } from "../factories/entry.factory";
+import { createEntry, createTransfer } from "../factories/entry.factory";
 import { createUser } from "../factories/user.factory";
 import { createWallet } from "../factories/wallet.factory";
 import {
@@ -67,13 +67,23 @@ export const plannerEdgeCasesModule: SeedModule = {
     });
 
     const recurrences: readonly CycleCase[] = CASES.recurrences;
-    for (const { name, nature, due, unrecorded, paid, paidOn = 0 } of recurrences) {
+    for (const { name, nature, due, unrecorded, waived, paid, paidOn = 0 } of recurrences) {
       const dueDate = day(due);
       const account = await recurrence(name, dueDate, {
         balanceType: nature === "RECEIVE" ? BalanceType.RECEIVABLE : BalanceType.PAYABLE,
         registeredAt: upToToday(startOfMonth(dueDate)),
         paymentMethods: [{ balanceId: wallet.id }],
       });
+      // A dispensa fica no início do ciclo, com o dia em que foi registrada (DIR-DB-028)
+      if (waived) {
+        await createEntry(prisma, {
+          description: `${nature === "RECEIVE" ? "Não houve recebimento" : "Não houve cobrança"}: ${name}`,
+          type: EntryType.ADJUSTMENT,
+          dueDate: new Date(at(day(0))),
+          competanceDate: new Date(at(startOfMonth(dueDate))),
+          lines: [{ balanceId: account.id, amount: 0, direction: MovementDirection.CREDIT }],
+        });
+      }
       if (unrecorded) continue;
       await accrue(account.id, name, dueDate, nature);
       if (!paid) continue;

@@ -1,4 +1,4 @@
-import { Undo2 } from "lucide-react";
+import { CircleSlash, Undo2 } from "lucide-react";
 import type { ConfirmDialogCopy } from "@/components/confirm-dialog/types";
 import type { CycleAgreementType, CycleDirection } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { ConfirmActionMessages } from "@/hooks/use-confirm-action";
@@ -27,6 +27,39 @@ export const undoCyclePaymentDialog = (type: CycleAgreementType, direction: Cycl
     title: "Desfazer pagamento",
     descriptionBefore: "Deseja desfazer o pagamento de ",
     descriptionAfter: `? ${UNDO_AMOUNTS[direction]} ${UNDO_OUTCOMES[type]} O histórico guarda os lançamentos e os estornos.`,
+    confirmLabel: "Sim, desfazer",
+    submittingLabel: "Desfazendo...",
+    icon: Undo2,
+    tone: "default",
+});
+
+export const WAIVE_CYCLE_MESSAGES: ConfirmActionMessages<{ name: string }> = {
+    successTitle: "Ciclo dispensado",
+    successDescription: (cycle) => `"${cycle.name}" saiu das pendências. Dá para desfazer no próprio ciclo.`,
+    errorTitle: "Erro ao dispensar o ciclo",
+};
+
+/** O que se confirma ao dispensar, pela direção do ciclo. */
+export const waiveCycleDialog = (direction: CycleDirection): ConfirmDialogCopy => ({
+    title: direction === "DEBIT" ? "Não houve cobrança" : "Não houve recebimento",
+    descriptionBefore: direction === "DEBIT" ? "Confirma que não houve cobrança em " : "Confirma que não houve recebimento em ",
+    descriptionAfter: `? Só este ciclo sai das pendências, sem registrar ${direction === "DEBIT" ? "gasto" : "receita"}. A recorrência continua, e dá para desfazer depois.`,
+    confirmLabel: "Sim, dispensar",
+    submittingLabel: "Dispensando...",
+    icon: CircleSlash,
+    tone: "default",
+});
+
+export const UNDO_CYCLE_WAIVER_MESSAGES: ConfirmActionMessages<{ name: string }> = {
+    successTitle: "Dispensa desfeita",
+    successDescription: (cycle) => `"${cycle.name}" voltou a ficar a confirmar.`,
+    errorTitle: "Erro ao desfazer a dispensa",
+};
+
+export const undoCycleWaiverDialog = (direction: CycleDirection): ConfirmDialogCopy => ({
+    title: "Desfazer dispensa",
+    descriptionBefore: "Deseja desfazer a dispensa de ",
+    descriptionAfter: `? O ciclo volta a ficar a confirmar, e você escolhe de novo se ${direction === "DEBIT" ? "pagou, se ainda vai pagar ou se não houve cobrança" : "recebeu, se ainda vai receber ou se não houve recebimento"}.`,
     confirmLabel: "Sim, desfazer",
     submittingLabel: "Desfazendo...",
     icon: Undo2,

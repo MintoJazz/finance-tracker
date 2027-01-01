@@ -284,6 +284,9 @@ export class CycleAggregationPrismaFetcher {
                     w.rule_id,
                     COUNT(m.id)::int AS movements_count,
 
+                    -- Há lançamento, e todos são dispensas: ajustes de valor zero (DIR-DB-046)
+                    COALESCE(BOOL_AND(e.type = 'ADJUSTMENT'::"EntryType" AND m.amount = 0), false) AS only_waivers,
+
                     -- Classificação por perna: (m.amount * polaridade) > 0 AUMENTA o saldo do ciclo e < 0 o REDUZ.
                     -- Perna que aumenta é reconhecida (a dívida chegou), qualquer que seja o tipo do Entry;
                     -- perna que reduz é classificada pelo tipo (paga ou transferida).
@@ -373,6 +376,7 @@ export class CycleAggregationPrismaFetcher {
                     r.label,
                     r.rule_id,
                     r.movements_count,
+                    r.only_waivers,
                     (r.movements_count > 0) AS is_consolidated,
                     r.recognized_amount,
                     r.paid_amount,

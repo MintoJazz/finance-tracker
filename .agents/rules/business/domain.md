@@ -515,10 +515,11 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
   - **É pendência** quando as três condições valem: o compromisso é conta a pagar ou a receber (fatura de cartão sem compras não é pendência); o vencimento é igual ou posterior ao dia em que o compromisso foi cadastrado; e o compromisso não está desativado (`DIR-DOM-013`). O acordo pontual nunca é pendência: sem lançamento, ele já é dívida (`DIR-DOM-037`).
   - **Período:** o planner mostra só os ciclos que vencem no período escolhido (um mês, um trimestre ou outro intervalo). Pendências e atrasados de fora dele não aparecem nem entram nos totais.
   - **Saídas:** *ainda vou pagar* (ou receber) registra a despesa ou a receita naquele ciclo, que passa a Atrasado; *já paguei* (ou recebi) registra a despesa ou a receita e o pagamento juntos, com a data real (`DIR-DOM-024`); *não houve cobrança* dispensa o ciclo.
-  - **Dispensar** é registrar um ajuste de valor zero na competência do ciclo (`DIR-DOM-028`). Vale só para aquele ciclo. Lançar depois uma despesa ou um pagamento no ciclo faz a situação voltar a ser calculada por eles; estornar a dispensa devolve o ciclo a Não registrado.
+  - **Valor e categoria:** *ainda vou pagar* pede o valor, já preenchido com o esperado, que vale só naquele ciclo; e pede a categoria quando o compromisso não tem uma, que fica gravada nele (`DEC-039`).
+  - **Dispensar** é registrar um ajuste de valor zero na competência do ciclo (`DIR-DOM-028`). Vale só para aquele ciclo. A dispensa não pede categoria, porque não há valor a classificar. Lançar depois uma despesa ou um pagamento no ciclo faz a situação voltar a ser calculada por eles; estornar a dispensa devolve o ciclo a Não registrado.
 - **Gatilho (WHEN):** Ao listar ciclos no planner ou ao resolver um ciclo vencido sem registro.
 - **Ação obrigatória (THEN):** Mostrar a pendência fora dos totais e oferecer as três saídas.
 - **Antipadrão (NEVER):** Registrar a despesa automaticamente no vencimento (o valor pode ter mudado ou a cobrança não ter existido); mostrar a pendência no perfil do compromisso; registrar só o pagamento em *já paguei*, o que faria um valor parcial aparecer como Pago; tratar "a confirmar" como uma situação nova, porque a situação continua sendo Não registrado.
 - **Implementada por:** `DIR-DB-019`, `DIR-DB-028`, `DIR-DB-046`
-- **Status:** confirmada (ainda não implementada)
+- **Status:** confirmada
 - **Origem:** decisão de 27/12/2026 na definição do planner, com o período escolhido como limite em 28/12/2026 (`DEC-033`)

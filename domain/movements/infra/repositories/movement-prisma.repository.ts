@@ -29,10 +29,15 @@ export class MovementPrismaRepository {
         if (rows.length === 0) throw new MovementDomainError("A conta não existe neste espaço.", "BALANCE_NOT_FOUND");
     };
 
-    /** Se a conta tem algum lançamento que ainda vale (`DIR-DB-049`). */
+    /** Se a conta tem algum lançamento que ainda vale (`DIR-DB-049`). A dispensa de ciclo não conta: ela não tem valor nem categoria. */
     hasLiveEntries = async (balanceId: number, contextId: number): Promise<boolean> => {
         const entry = await this.db.entry.findFirst({
-            where: { reversesEntryId: null, reversedBy: { is: null }, movements: { some: { balanceId, balance: { contextId } } } },
+            where: {
+                reversesEntryId: null,
+                reversedBy: { is: null },
+                movements: { some: { balanceId, balance: { contextId } } },
+                NOT: { type: "ADJUSTMENT", movements: { every: { amount: 0 } } },
+            },
             select: { id: true },
         });
         return entry !== null;
@@ -92,7 +97,8 @@ export class MovementPrismaRepository {
                 movements: {
                     create: entry.movements.map(({ balanceId, amount }) => ({
                         balanceId,
-                        amount: -amount,
+                        // Subtraído, e não negado: a dispensa de ciclo vale zero, e `-0` não é um inteiro comum.
+                        amount: 0 - amount,
                         direction: -amount > 0 ? ("CREDIT" as const) : ("DEBIT" as const),
                     })),
                 },

@@ -70,7 +70,7 @@ Estados:
 | `DIR-DB-025` | check:db | `DIR-DB-025/direction-matches-sign` (enquanto `direction` existir) | ativo |
 | `DIR-DB-026` | revisão | Escolha de `DIRECT` × `TRANSFER` na escrita | revisão |
 | `DIR-DB-027` | revisão | `SETTLEMENT`/`CLAIM_*` sem escrita em produção | revisão |
-| `DIR-DB-028` | check:db | `DIR-DB-028/adjustment-single-movement` | ativo |
+| `DIR-DB-028` | check:db | `DIR-DB-028/adjustment-single-movement`, `DIR-DB-028/zero-adjustment-is-waiver` | ativo |
 | `DIR-DB-029` | check:db + teste | `DIR-DB-029/reversal-links-original`, `DIR-DB-029/reversal-mirrors-original`; escrita em `tests/integration/installment-write.integration.spec.ts` | ativo |
 | `DIR-DB-030` | revisão | Uso de `dueDate` × `competanceDate` por fluxo | revisão |
 | `DIR-DB-031` | check:db | `DIR-DB-031/competence-only-null-on-transfer` | ativo |

@@ -31,7 +31,7 @@ Condições que todo dado gravado precisa satisfazer.
 ## [DIR-DB-024] Invariante de circulação (soma zero para `type != ADJUSTMENT`)
 
 - **Escopo:** `Entry`, `EntryType`, `Movement`
-- **Invariante:** Para toda `Entry` com `type != ADJUSTMENT` (`DIRECT`, `TRANSFER`, `ACCRUAL`, `SETTLEMENT`, `CLAIM_*`, `REVERSAL`), deve haver obrigatoriamente $n \ge 2$ `Movements` e soma algébrica igual a zero ($\sum \text{Movement.amount} = 0$). **Exceção:** a `REVERSAL` de um `ADJUSTMENT` espelha a original (`DIR-DB-029`) e por isso também tem exatamente 1 `Movement`, sem soma zero própria. _(Pendente: `entry-sums-zero` ainda não prevê a exceção.)_
+- **Invariante:** Para toda `Entry` com `type != ADJUSTMENT` (`DIRECT`, `TRANSFER`, `ACCRUAL`, `SETTLEMENT`, `CLAIM_*`, `REVERSAL`), deve haver obrigatoriamente $n \ge 2$ `Movements` e soma algébrica igual a zero ($\sum \text{Movement.amount} = 0$). **Exceção:** a `REVERSAL` de um `ADJUSTMENT` espelha a original (`DIR-DB-029`) e por isso também tem exatamente 1 `Movement`, sem soma zero própria.
 - **Gatilho (WHEN):** Ao criar uma `Entry` com `type != ADJUSTMENT` e seus `Movements`.
 - **Ação obrigatória (THEN):** Garantir ao menos 2 `Movements` vinculados ao `entryId` cuja soma de `amount` seja exatamente `0`.
 - **Antipadrão (NEVER):** Persistir `Entry` de circulação (`type != ADJUSTMENT`) com menos de 2 `Movements` ou desbalanceada ($\sum \text{amount} \neq 0$).
@@ -42,11 +42,11 @@ Condições que todo dado gravado precisa satisfazer.
 ## [DIR-DB-028] Invariante de conciliação unilateral (`EntryType.ADJUSTMENT`)
 
 - **Escopo:** `Entry`, `EntryType`, `Movement`
-- **Invariante:** `Entry` com `type = ADJUSTMENT` é a única exceção unilateral do razão: deve conter exatamente 1 `Movement` ($n = 1$) apontando para a conta conciliada, com `amount` igual ao delta ($\Delta$) assinado necessário para que `SUM(amount)` alcance o saldo real apurado. `amount = 0` é reservado à **dispensa de ciclo**: `Movement` na própria conta `PAYABLE` ou `RECEIVABLE`, `competanceDate` no início do ciclo dispensado, `dueDate` no dia da dispensa e o motivo em `description`. _(Pendente: sem escrita em produção e sem checagem própria.)_
+- **Invariante:** `Entry` com `type = ADJUSTMENT` é a única exceção unilateral do razão: deve conter exatamente 1 `Movement` ($n = 1$) apontando para a conta conciliada, com `amount` igual ao delta ($\Delta$) assinado necessário para que `SUM(amount)` alcance o saldo real apurado. `amount = 0` é reservado à **dispensa de ciclo**: `Movement` na própria conta `PAYABLE` ou `RECEIVABLE`, `competanceDate` no início do ciclo dispensado, `dueDate` no dia da dispensa e o motivo em `description`.
 - **Gatilho (WHEN):** Ao criar uma `Entry` com `type = ADJUSTMENT`.
 - **Ação obrigatória (THEN):** Inserir exatamente 1 `Movement` na conta conciliada contendo o delta ($\Delta$) assinado da conciliação física.
 - **Antipadrão (NEVER):** Criar categorias de ajuste, contas técnicas de patrimônio ou pernas fictícias para "fechar" um `ADJUSTMENT` em soma zero; gravar `ADJUSTMENT` com `amount = 0` fora da dispensa de ciclo.
-- **Verificação:** check:db — `DIR-DB-028/adjustment-single-movement`. Estado: ativo (mapa em `.agents/rules/verification.md`).
+- **Verificação:** check:db — `DIR-DB-028/adjustment-single-movement` e `DIR-DB-028/zero-adjustment-is-waiver`. Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 13, Alinhamento arquitetural (item 1)
 - **Implementa:** `DIR-DOM-028`, `DIR-DOM-040`, `DIR-DOM-042`
