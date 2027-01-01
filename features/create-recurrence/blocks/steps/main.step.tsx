@@ -2,7 +2,6 @@ import type { WizardStep } from "@/components/wizard";
 import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import {
-  amountField,
   dueDateFields,
   frequencySelectField,
   nameField,
@@ -26,7 +25,6 @@ export function createRecurrenceMainStep(
     fields: [
       natureField,
       nameField,
-      amountField,
       { row: [frequencySelectField, startDateField] },
       ...dueDateFields,
       createOptionalFields({ options, searchTokens }),

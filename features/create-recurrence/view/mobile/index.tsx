@@ -6,12 +6,14 @@ import { WizardOptions, type WizardOption } from "@/components/wizard";
 import { APPEARANCE_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
 import { CATEGORY_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
 import { PAYMENT_METHOD_OPTION } from "@/domain/operations/ui/components/payment-method-option";
+import { AMOUNT_OPTION } from "@/domain/recurrences/ui/components/recurrence-form/amount-option";
 import type { CreateRecurrenceModalProps } from "../types";
 
 const OPTIONS: readonly WizardOption[] = [
     APPEARANCE_OPTION,
     { ...CATEGORY_OPTION, at: ["basics", "category"] },
     { ...PAYMENT_METHOD_OPTION, at: ["basics", "category", "paymentMethod"] },
+    { ...AMOUNT_OPTION, at: ["basics", "category", "values"] },
 ];
 
 export default function CreateRecurrenceModalViewMobile({ isOpen, onClose, onOpenChangeComplete, ...wizard }: CreateRecurrenceModalProps) {

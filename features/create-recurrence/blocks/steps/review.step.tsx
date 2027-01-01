@@ -12,6 +12,7 @@ import {
 } from "@/components/wizard";
 import type { CreateRecurrenceFormValues } from "@/features/create-recurrence/schemas/create-recurrence.schema";
 import { RECURRENCE_FORM_FREQUENCY_LABELS } from "@/domain/recurrences/ui/themes/recurrence";
+import { NO_AMOUNT_TEXT } from "@/domain/recurrences/ui/components/recurrence-form/amount-option";
 import { describeDeadlines } from "@/domain/recurrences/ui/themes/recurrence";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
 import { NO_CATEGORY_TEXT } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
@@ -77,9 +78,13 @@ export function RecurrenceReviewContent({
         <WizardReviewRow
           label="Valor recorrente"
           value={
-            <span className="text-base font-bold font-mono tabular-nums">
-              {formatMoney(data.amount ?? 0)}
-            </span>
+            data.hasAmount ? (
+              <span className="text-base font-bold font-mono tabular-nums">
+                {formatMoney(data.amount ?? 0)}
+              </span>
+            ) : (
+              NO_AMOUNT_TEXT
+            )
           }
           stepId="values"
         />

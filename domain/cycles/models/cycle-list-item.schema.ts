@@ -42,8 +42,8 @@ export const CycleListItemSchema = z.object({
     direction: CycleDirectionSchema,
     /** Situação já resolvida pelo contexto. */
     status: CycleStatusSchema,
-    /** Valor principal, em centavos. */
-    amount: z.number().int().nonnegative(),
+    /** Valor principal, em centavos; `null` no ciclo sem lançamento de uma recorrência sem valor definido (`DEC-042`). */
+    amount: z.number().int().nonnegative().nullable(),
     /** `null` quando pagamento por ciclo não se aplica ao contexto. */
     paid: z.number().int().nonnegative().nullable(),
     /** `null` quando transferência não se aplica ao contexto. */

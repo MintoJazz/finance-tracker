@@ -7,7 +7,7 @@ import {
     refineOptionalClassification,
     refineOptionalNamedClassification,
 } from "@/domain/categories/models/category-classification.schema";
-import { RecurrenceFormBaseSchema, refineDeadlines, refinePaymentMethod } from "@/domain/recurrences/models/recurrence-form.schema";
+import { RecurrenceFormBaseSchema, refineAmount, refineDeadlines, refinePaymentMethod } from "@/domain/recurrences/models/recurrence-form.schema";
 
 export const CreateRecurrenceBaseSchema = RecurrenceFormBaseSchema.extend(OptionalClassificationBaseSchema.shape);
 
@@ -16,6 +16,7 @@ export type CreateRecurrenceFormValues = z.infer<typeof CreateRecurrenceBaseSche
 export const CreateRecurrenceSchema = dropUnusedPaymentMethod(
     dropUnusedClassification(
         CreateRecurrenceBaseSchema.superRefine((data, ctx) => {
+            refineAmount(data, ctx);
             refineDeadlines(data, ctx);
             refinePaymentMethod(data, ctx);
             refineOptionalClassification(data, ctx);
@@ -26,6 +27,7 @@ export const CreateRecurrenceSchema = dropUnusedPaymentMethod(
 /** Passo principal do desktop: tudo, com os nomes digitados nos campos. */
 export const CreateRecurrenceMainStepSchema = CreateRecurrenceBaseSchema.extend(looseCategoryDrafts).superRefine(
     (data, ctx) => {
+        refineAmount(data, ctx);
         refineDeadlines(data, ctx);
         refinePaymentMethod(data, ctx);
         refineOptionalNamedClassification(data, ctx);

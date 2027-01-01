@@ -23,16 +23,23 @@ export function makeGetPlannerTotals({ findSpaceAccess, loadPlannerCycles, now =
             const sum = (items: PlannerCycle[], direction: PlannerCycle["direction"], value: (cycle: PlannerCycle) => number) =>
                 items.reduce((total, cycle) => total + (cycle.direction === direction ? value(cycle) : 0), 0);
 
+            // O vencido sem registro já é contado à parte, tenha ou não valor.
+            const undefinedAmount = cycles.filter(({ status, amount }) => amount === null && status !== "UNRECORDED");
+
             return success({
                 toPay: sum(cycles, "DEBIT", ({ remaining }) => remaining),
                 toReceive: sum(cycles, "CREDIT", ({ remaining }) => remaining),
                 paid: sum(cycles, "DEBIT", ({ paid }) => paid ?? 0),
                 received: sum(cycles, "CREDIT", ({ paid }) => paid ?? 0),
-                projectedCount: cycles.filter(({ status }) => status === "PROJECTED").length,
+                projectedCount: cycles.filter(({ status, amount }) => status === "PROJECTED" && amount !== null).length,
+                undefinedAmount: {
+                    toPay: sum(undefinedAmount, "DEBIT", () => 1),
+                    toReceive: sum(undefinedAmount, "CREDIT", () => 1),
+                },
                 unrecorded: {
                     count: unrecorded.length,
-                    toPay: sum(unrecorded, "DEBIT", ({ amount }) => amount),
-                    toReceive: sum(unrecorded, "CREDIT", ({ amount }) => amount),
+                    toPay: sum(unrecorded, "DEBIT", ({ amount }) => amount ?? 0),
+                    toReceive: sum(unrecorded, "CREDIT", ({ amount }) => amount ?? 0),
                 },
             });
         });

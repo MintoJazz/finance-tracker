@@ -6,6 +6,7 @@ import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classi
 import { CategoryOptionRow } from "@/domain/categories/ui/blocks/category-selection";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import { PaymentMethodRow } from "@/domain/operations/ui/components/payment-method-row";
+import { AmountRow } from "@/features/create-recurrence/components/amount-row";
 import { ClosingDateRow } from "@/features/create-recurrence/components/closing-date-row";
 import type { CreateRecurrenceFormValues } from "@/features/create-recurrence/schemas/create-recurrence.schema";
 import type { FormFieldItem } from "@/types/form.types";
@@ -22,6 +23,7 @@ function OptionalFields({ options, searchTokens }: Props) {
 
     return (
         <OptionRows>
+            <AmountRow />
             <ClosingDateRow />
             <PaymentMethodRow
                 accounts={isIncome ? options.accounts.filter(({ kind }) => kind === "WALLET") : options.accounts}
@@ -39,7 +41,7 @@ function OptionalFields({ options, searchTokens }: Props) {
     );
 }
 
-/** Computador: fechamento, meio de pagamento e categoria, que dá para deixar como estão. */
+/** Computador: valor, fechamento, meio de pagamento e categoria, que dá para deixar como estão. */
 export const createOptionalFields = (props: Props): FormFieldItem<CreateRecurrenceFormValues> => ({
     name: "hasCategory",
     render: () => <OptionalFields {...props} />,

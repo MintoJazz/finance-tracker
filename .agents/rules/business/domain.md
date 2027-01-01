@@ -204,10 +204,10 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-018] Valor esperado do ciclo e reajustes
 
 - **Conceitos:** contrato, ciclo, reajuste
-- **Invariante:** O valor esperado de um ciclo é a soma dos valores e reajustes do contrato que já vigoravam na data do ciclo. Um reajuste vale a partir da sua data; ciclos anteriores mantêm o valor antigo. O esperado é **projeção**: só ocupa o lugar dos valores de um ciclo sem lançamentos enquanto o vencimento dele não passou (ciclo futuro, em curso ou fechado aguardando pagamento). Não existe projeção no passado: ciclo vencido mostra só o que foi registrado (`DIR-DOM-036`), e a lista de ciclos no perfil de um compromisso não mostra ciclo vencido em que nada foi registrado. **Exceção:** no planner, esse ciclo pode ser um esquecimento e aparece como pendência a confirmar, com o valor esperado apenas como referência (`DIR-DOM-042`). **Pontual (`DEC-039`):** o contrato de vencimento único é dívida ou direito certo, e não projeção: sem lançamento, o valor dele continua valendo depois do vencimento.
+- **Invariante:** O valor esperado de um ciclo é a soma dos valores e reajustes do contrato que já vigoravam na data do ciclo. Um reajuste vale a partir da sua data; ciclos anteriores mantêm o valor antigo. O esperado é **projeção**: só ocupa o lugar dos valores de um ciclo sem lançamentos enquanto o vencimento dele não passou (ciclo futuro, em curso ou fechado aguardando pagamento). Não existe projeção no passado: ciclo vencido mostra só o que foi registrado (`DIR-DOM-036`), e a lista de ciclos no perfil de um compromisso não mostra ciclo vencido em que nada foi registrado. **Exceção:** no planner, esse ciclo pode ser um esquecimento e aparece como pendência a confirmar, com o valor esperado apenas como referência (`DIR-DOM-042`). **Pontual (`DEC-039`):** o contrato de vencimento único é dívida ou direito certo, e não projeção: sem lançamento, o valor dele continua valendo depois do vencimento. **Sem valor definido (`DEC-042`):** uma recorrência pode não ter valor; sem lançamento, o ciclo dela não tem esperado, aparece sem número e fica fora dos totais, e o valor é informado ao pagar e vale só naquele ciclo.
 - **Gatilho (WHEN):** Ao reajustar um contrato ou exibir o valor esperado de um ciclo.
 - **Ação obrigatória (THEN):** Calcular o esperado acumulando os reajustes vigentes até a data do ciclo.
-- **Antipadrão (NEVER):** Usar só o último valor, ou aplicar reajuste retroativamente; somar a dívidas ou totais o esperado de um ciclo vencido (o que transformaria em dívida atrasada um mês em que nada foi registrado, ex.: contrato cadastrado com início retroativo), salvo no pontual.
+- **Antipadrão (NEVER):** Mostrar ou somar como zero o ciclo sem valor definido, ou estimar um valor para ele; usar só o último valor, ou aplicar reajuste retroativamente; somar a dívidas ou totais o esperado de um ciclo vencido (o que transformaria em dívida atrasada um mês em que nada foi registrado, ex.: contrato cadastrado com início retroativo), salvo no pontual.
 - **Implementada por:** `DIR-DB-019`
 - **Status:** confirmada
 - **Origem:** `DIR-DB-019` (Bloco 4, Pergunta 10); exceção do planner decidida em 27/12/2026 (`DEC-033`)
@@ -441,7 +441,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
   5. **Transferido:** algo foi transferido, restante zero, pago < total e a dívida segue em aberto no destino.
   6. **Atrasado:** há restante e o vencimento passou (só acontece com algo registrado no ciclo, ou no pontual), ou a dívida transferida venceu em aberto no destino.
   7. **Parcial:** algo pago, menos que o total, vencimento ainda não passou.
-  8. **Pendente:** nada pago, há restante, vencimento não passou, e a janela já fechou ou já há valor reconhecido.
+  8. **Pendente:** nada pago, há restante (ou a recorrência não tem valor definido), vencimento não passou, e a janela já fechou ou já há valor reconhecido.
   9. **Aberto:** demais casos (janela em curso, vencimento futuro).
   Variação usada em filtros/assistentes: **Quitado** (= Pago).
 

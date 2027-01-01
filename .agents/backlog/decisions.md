@@ -393,6 +393,15 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Status:** decidida (01/01/2027) para recorrência e parcelamento; a linha do meio de pagamento no parcelamento espera a confirmação do responsável
 - **Responsável:** eu
 - **Pergunta:** no computador, como oferecer os campos opcionais sem pesar o formulário nem fazer campos aparecerem do nada?
-- **Decisão:** (1) o obrigatório fica em cima, como campo comum; o opcional, num bloco "Opcional" no fim, com uma linha de altura fixa por opção, que diz o que acontece se ninguém mexer (`DIR-UX-016`); (2) na recorrência são o fechamento, o meio de pagamento e a categoria; no parcelamento, só o meio de pagamento, e a categoria continua obrigatória; (3) escolher uma categoria é uma lista que abre no campo; criar uma é um painel por cima do formulário, com os nomes, a cor e o ícone juntos e já preenchidos com o padrão; (4) trocar a frequência da recorrência devolve o fechamento ao padrão; (5) no celular nada muda: continuam as pílulas.
+- **Decisão:** (1) o obrigatório fica em cima, como campo comum; o opcional, num bloco "Opcional" no fim, com uma linha de altura fixa por opção, que diz o que acontece se ninguém mexer (`DIR-UX-016`); (2) na recorrência são o valor (`DEC-042`), o fechamento, o meio de pagamento e a categoria; no parcelamento, só o meio de pagamento, e a categoria continua obrigatória; (3) escolher uma categoria é uma lista que abre no campo; criar uma é um painel por cima do formulário, com os nomes, a cor e o ícone juntos e já preenchidos com o padrão; (4) trocar a frequência da recorrência devolve o fechamento ao padrão; (5) no celular nada muda: continuam as pílulas.
 - **Por quê:** com pílulas, cada opção ligada empurrava o formulário. Com as linhas, tudo o que existe está à vista desde o começo, e nada sai do lugar.
 - **Impacto:** `DIR-UX-016` (nova), `DEC-038` e `DEC-039`. O lançamento marcado e a operação continuam com as pílulas no computador. Não exige migração.
+
+### [DEC-042] A recorrência pode não ter valor definido
+
+- **Status:** decidida (01/01/2027)
+- **Responsável:** eu
+- **Pergunta:** como cadastrar uma conta que varia, como luz e água, e o que o planner faz com o ciclo dela?
+- **Decisão:** (1) a recorrência pode ser criada sem valor; no formulário, ele só é pedido com a opção "Definir valor" ligada, e aí é exigido (no computador, é uma linha do bloco "Opcional", `DEC-041`); (2) sem valor é a ausência de linha no livro de valores (ou soma zero), e nunca um valor zero; (3) o ciclo dela aparece como "Sem valor", com a situação normal, fora dos totais e da simulação, e o total avisa quantas contas ficaram de fora; (4) o valor é informado ao marcar o pagamento e vale só naquele ciclo; (5) a recorrência com valor continua com o valor da conta editável ao pagar; (6) "Ajustar valor" dá um valor a quem não tem e, com zero, o tira a partir da data escolhida.
+- **Por quê:** somar zero faria a previsão parecer menor do que é, e prever pela média inventaria um número.
+- **Impacto:** `DIR-DOM-018`, `DIR-DOM-037`, `DIR-DB-019`, `DIR-DB-046`; `.agents/screens/agreements-planner.md`. Não exige migração. A recorrência gravada antes com R$ 0,00 passa a aparecer como sem valor.

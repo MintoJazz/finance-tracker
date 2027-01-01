@@ -35,11 +35,15 @@ describe("recurrence-write.mapper", () => {
         assert.equal(a.endsAt, null);
         assert.equal(a.startsAt.toISOString(), "2026-11-17T00:00:00.000Z");
         assert.equal(a.rules.create.effectiveFrom.getTime(), a.startsAt.getTime());
-        assert.deepEqual(a.amountEntries.create, {
+        assert.deepEqual(a.amountEntries?.create, {
             amount: 250000,
             effectiveAt: a.startsAt,
             reason: "Valor inicial",
         });
+    });
+
+    it("sem valor definido, não grava linha no livro de valores", () => {
+        assert.equal("amountEntries" in buildAgreementCreate({ ...base, amount: null }), false);
     });
 
     it("mensal: sem fechamento próprio, grava só o dia de vencimento", () => {

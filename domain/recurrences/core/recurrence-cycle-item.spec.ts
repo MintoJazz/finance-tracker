@@ -43,6 +43,11 @@ describe("toRecurrenceCycleItem", () => {
         });
     });
 
+    it("sem valor definido nem lançamento, não há número", () => {
+        const undefinedRow = row({ movementsCount: 0, recognizedAmount: 0, paidAmount: 0, totalAmount: 0, remainingAmount: 0, status: "OPEN" });
+        expect(toRecurrenceCycleItem(undefinedRow, "DEBIT")).toMatchObject({ amount: null, remaining: 0 });
+    });
+
     it("a direção é a da recorrência", () => {
         expect(toRecurrenceCycleItem(row(), "CREDIT").direction).toBe("CREDIT");
     });

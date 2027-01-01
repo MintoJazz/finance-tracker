@@ -7,9 +7,11 @@ export interface PreFilterSqlContext {
     polarity: 1 | -1;
     today: Date;
     isOnce: boolean;
+    /** Conta a pagar ou a receber: sem lançamento, o ciclo ainda é esperado, tenha ou não valor definido (`DEC-042`). */
+    isCommitment: boolean;
 }
 
-export type PostFilterSqlContext = Pick<PreFilterSqlContext, "today" | "isOnce">;
+export type PostFilterSqlContext = Pick<PreFilterSqlContext, "today" | "isOnce" | "isCommitment">;
 
 export interface CycleStatusSqlRule {
     readonly status: CycleStatus;
@@ -136,9 +138,9 @@ export const CYCLE_STATUS_SQL_REGISTRY: Record<CycleStatus, CycleStatusSqlRule> 
         status: "PENDING",
         priority: 6,
         preFilterSql: (ctx) =>
-            Prisma.sql`(w.due_date >= ${ctx.today}::date AND ${isOwedSql(ctx)})`,
-        postFilterSql: ({ today, isOnce }) =>
-            Prisma.sql`(c.paid_amount = 0 AND c.remaining_amount > 0 AND c.due_date >= ${today}::date AND (${isOnce} OR ${today}::date > c.win_to OR c.recognized_amount > 0))`,
+            Prisma.sql`(w.due_date >= ${ctx.today}::date AND (${isOwedSql(ctx)} OR (${ctx.isCommitment} AND w.win_to < ${ctx.today}::date)))`,
+        postFilterSql: ({ today, isOnce, isCommitment }) =>
+            Prisma.sql`(c.paid_amount = 0 AND (c.remaining_amount > 0 OR (${isCommitment} AND c.movements_count = 0)) AND c.due_date >= ${today}::date AND (${isOnce} OR ${today}::date > c.win_to OR c.recognized_amount > 0))`,
     },
 
     OPEN: {

@@ -15,7 +15,7 @@ import { RecurrenceStatusPill } from "@/domain/recurrences/ui/components/recurre
 import { formatRecurrenceDue, formatRecurrenceFrequency, getRecurrenceValueTone } from "@/domain/recurrences/ui/themes/recurrence";
 import { RECURRENCE_PANEL_COMMANDS } from "@/features/recurrence-panel/commands/panel";
 import { useRecurrencePanel } from "@/features/recurrence-panel/hooks/use-recurrence-panel";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import { formatCivilDate, formatOptionalMoney } from "@/lib/formatters";
 
 interface Props {
   recurrence: RecurrenceDetails;
@@ -43,7 +43,7 @@ export function RecurrencePanel({ recurrence, children }: Props) {
         </DrawerHeader.Leading>
         <DrawerHeader.Title render={<h3 />}>{recurrence.name}</DrawerHeader.Title>
         <DrawerHeader.Value tone={getRecurrenceValueTone(recurrence)}>
-          {formatMoney(recurrence.currentAmount)}
+          {formatOptionalMoney(recurrence.currentAmount)}
         </DrawerHeader.Value>
         <DrawerHeader.Meta>
           <DrawerHeader.Context>{recurrence.direction === "CREDIT" ? "Receita" : "Despesa"}</DrawerHeader.Context>

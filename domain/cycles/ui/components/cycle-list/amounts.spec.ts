@@ -48,3 +48,13 @@ describe("ciclo pago em parte", () => {
         expect(textOf(CyclePaymentSummary, { item: untouched, paid: 0 })).toContain("Em aberto");
     });
 });
+
+describe("ciclo sem valor definido", () => {
+    const undefinedAmount: CycleListItem = { ...untouched, amount: null, remaining: 0 };
+
+    it("mostra o texto no lugar do número, sem pago nem resumo", () => {
+        expect(textOf(CycleAmounts, { item: undefinedAmount })).toBe("|Sem valor|");
+        expect(textOf(CycleListRow, { item: undefinedAmount })).not.toContain("R$");
+        expect(textOf(CyclePaymentSummary, { item: undefinedAmount, paid: 0 })).toBe("");
+    });
+});

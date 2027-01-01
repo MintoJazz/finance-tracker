@@ -6,7 +6,7 @@ import { locateDefaultInvoice } from "@/domain/cycles/core/locate-default-invoic
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import { CYCLE_STATUS_THEME, resolveCycleStatusLabel, STATUS_BADGE_CLASSES } from "@/domain/cycles/ui/themes/cycle-status";
 import type { StepProps } from "@/domain/operations/ui/extension.types";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import { formatCivilDate, formatOptionalMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { Result } from "@/types/result.types";
 import { getCardInvoicesAction } from "../../../actions/get-card-invoices.action";
@@ -30,7 +30,7 @@ function toPickerItem(invoice: CycleListItem, cardColor: string | null | undefin
             </div>
         ),
         subtitle: `${dayMonth(invoice.from)} a ${dayMonth(invoice.to)} • Venc. ${formatCivilDate(invoice.dueDate ?? invoice.to)}`,
-        extra: <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">{formatMoney(invoice.amount)}</span>,
+        extra: <span className="shrink-0 text-xs font-semibold tabular-nums text-foreground">{formatOptionalMoney(invoice.amount)}</span>,
         keywords: [invoice.title, statusLabel],
     };
 }

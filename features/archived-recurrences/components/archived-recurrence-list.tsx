@@ -5,7 +5,7 @@ import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.s
 import { RecurrenceAvatar } from "@/domain/recurrences/ui/components/recurrence-avatar";
 import { formatRecurrenceFrequency } from "@/domain/recurrences/ui/themes/recurrence";
 import { ARCHIVED_RECURRENCE_COMMANDS, type ArchivedRecurrenceListContext } from "@/features/archived-recurrences/commands/list";
-import { formatMoney } from "@/lib/formatters";
+import { formatOptionalMoney } from "@/lib/formatters";
 
 interface Props {
   items: RecurrenceSummary[];
@@ -24,7 +24,7 @@ export function ArchivedRecurrenceList({ items, context }: Props) {
               {recurrence.name}
             </p>
             <p className="truncate text-xs text-muted-foreground">
-              {formatMoney(recurrence.currentAmount)} · {formatRecurrenceFrequency(recurrence)}
+              {formatOptionalMoney(recurrence.currentAmount)} · {formatRecurrenceFrequency(recurrence)}
             </p>
           </div>
           {resolveActions(ARCHIVED_RECURRENCE_COMMANDS, { ...context, item: recurrence }).map((action) => (

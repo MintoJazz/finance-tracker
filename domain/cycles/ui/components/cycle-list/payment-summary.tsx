@@ -9,6 +9,8 @@ import { CYCLE_SETTLEMENT_LABELS, resolveCycleMainAmount } from "../../themes/cy
  */
 export function CyclePaymentSummary({ item, paid }: { item: CycleListItem; paid: number }) {
     const { total } = resolveCycleMainAmount(item);
+    // Sem valor definido não há parte paga nem em aberto para comparar.
+    if (item.amount === null) return null;
     return (
         <EntityDrawer.Summary>
             <ProgressSummary

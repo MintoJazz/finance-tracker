@@ -37,7 +37,7 @@ export function CycleAmounts({
             {total !== null && (
                 <span className="truncate text-xs text-muted-foreground tabular-nums">de {formatMoney(total)}</span>
             )}
-            {item.paid !== null && (
+            {item.paid !== null && item.amount !== null && (
                 <span className="truncate text-xs text-muted-foreground tabular-nums">
                     {CYCLE_SETTLEMENT_LABELS[item.direction].amount}: {formatMoney(item.paid)}
                 </span>

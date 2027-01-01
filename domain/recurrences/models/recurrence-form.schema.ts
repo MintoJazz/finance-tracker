@@ -28,6 +28,8 @@ export const RecurrenceFormBaseSchema = z.object({
         .trim()
         .min(1, "O nome da recorrência é obrigatório")
         .max(100, "O nome deve ter no máximo 100 caracteres"),
+    /** A opção ligada na tela (`DEC-042`). Desligada, a recorrência fica sem valor, e cada pagamento o informa. */
+    hasAmount: z.boolean(),
     amount: z
         .number({ message: "Informe um valor válido" })
         .int("O valor deve ser em centavos")
@@ -53,6 +55,14 @@ export const RecurrenceFormBaseSchema = z.object({
 });
 
 export type RecurrenceBaseValues = z.infer<typeof RecurrenceFormBaseSchema>;
+
+/** O que a tela diz quando a opção do valor está ligada e ele ficou zerado. */
+export const AMOUNT_MISSING = "Informe o valor ou desligue a opção";
+
+/** Com a opção ligada, o valor é exigido: zero é o mesmo que não ter valor. */
+export function refineAmount({ hasAmount, amount }: Pick<RecurrenceBaseValues, "hasAmount" | "amount">, ctx: z.RefinementCtx) {
+    if (hasAmount && amount <= 0) ctx.addIssue({ code: "custom", path: ["amount"], message: AMOUNT_MISSING });
+}
 
 /** Com a opção ligada, o meio é exigido; e uma receita não entra num cartão. */
 export function refinePaymentMethod(data: Pick<RecurrenceBaseValues, "direction" | "hasPaymentMethod" | "paymentMethod">, ctx: z.RefinementCtx) {
@@ -112,7 +122,9 @@ export const RecurrenceDeadlinesSchema =
     RecurrenceDeadlinesBaseSchema.superRefine(refineDeadlines);
 
 /** O que o repositório precisa para criar: a subcategoria já resolvida, ou `null` enquanto ela não foi escolhida. */
-export type NewRecurrence = Omit<RecurrenceBaseValues, "hasPaymentMethod" | "paymentMethod"> & {
+export type NewRecurrence = Omit<RecurrenceBaseValues, "hasAmount" | "amount" | "hasPaymentMethod" | "paymentMethod"> & {
     contextId: number;
+    /** `null` enquanto a recorrência não tem valor definido. */
+    amount: number | null;
     subcategoryId: number | null;
 };
