@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { OptionalClassificationBaseSchema, looseCategoryDrafts, refineOptionalClassification } from "@/domain/categories/models/category-classification.schema";
+import { dropUnusedClassification, OptionalClassificationBaseSchema, looseCategoryDrafts, refineOptionalClassification } from "@/domain/categories/models/category-classification.schema";
 import { oneTimeAmountRefusal } from "@/domain/cycles/core/plan-one-time-edit";
 import { NewDirectEntrySchema } from "@/domain/movements/models/direct-entry.schema";
 import { AccountKindSchema } from "@/domain/operations/models/operation-draft.schema";
@@ -14,12 +14,14 @@ const OneTimeTermsSchema = NewDirectEntrySchema.pick({ amount: true, dueDate: tr
     account: z.object({ id: idSchema("Meio de pagamento inválido"), kind: AccountKindSchema }).nullable(),
 });
 
-export const UpdateOneTimeSchema = OneTimeIdentitySchema.extend({
-    ...OptionalClassificationBaseSchema.shape,
-    id: idSchema("Acordo inválido"),
-    /** `null` deixa o valor, a data e o meio de pagamento como estão. */
-    terms: OneTimeTermsSchema.nullable(),
-}).superRefine(refineOptionalClassification);
+export const UpdateOneTimeSchema = dropUnusedClassification(
+    OneTimeIdentitySchema.extend({
+        ...OptionalClassificationBaseSchema.shape,
+        id: idSchema("Acordo inválido"),
+        /** `null` deixa o valor, a data e o meio de pagamento como estão. */
+        terms: OneTimeTermsSchema.nullable(),
+    }).superRefine(refineOptionalClassification),
+);
 
 export type UpdateOneTimeInput = z.infer<typeof UpdateOneTimeSchema>;
 

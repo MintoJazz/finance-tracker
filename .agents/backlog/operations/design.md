@@ -205,7 +205,7 @@ Comparação do assistente de hoje (desktop e mobile) com o bloco `category-clas
 | Nova categoria obriga nova subcategoria | `createCategoryPatch` cria o rascunho da subcategoria; `refineClassification` exige |
 | Categoria existente sem filhas obriga criar subcategoria | o mesmo resultado pela validação: a lista vem vazia, com "Digite para criar" |
 | Formulário de nova categoria no desktop: prévia ao vivo, nome, cor e ícone numa tela | `CategoryAppearanceFields` (o próprio arquivo diz que veio do `desktop-form` do assistente) |
-| Nova categoria no mobile em três telas: nome → cor → ícone | `createNewEntitySteps`; desde `DEC-039`, na operação só com `STYLE_NEW_CATEGORY` ligada. Sem ela, resta o nome da subcategoria de uma categoria nova |
+| Nova categoria no mobile em três telas: nome → cor → ícone | `createNewEntitySteps`; desde `DEC-039`, na operação só com `STYLE_NEW_CATEGORY` ligada. Sem ela, resta o nome da subcategoria de uma categoria nova; no computador, nem isso: os dois nomes são digitados na etapa da descrição |
 | Subcategoria nova herda a cor da categoria | `createSubcategoryPatch` e `createCategoryPatch` |
 | Busca de ícone com tradução | `searchTokens` injetado (a anfitriã passa `translateIconSearchAction`, como hoje) |
 | Cor e ícone padrão (`#06B6D4`, `Tag`) e nome até 50 caracteres | iguais (`category.schema`) |

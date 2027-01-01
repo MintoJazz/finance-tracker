@@ -1,5 +1,6 @@
 import z from "zod";
 import {
+    dropUnusedClassification,
     OptionalClassificationBaseSchema,
     looseCategoryDrafts,
     refineOptionalClassification,
@@ -14,9 +15,9 @@ export const EditRecurrenceFormBaseSchema = RecurrenceFormBaseSchema.pick({ name
 
 export type EditRecurrenceFormValues = z.infer<typeof EditRecurrenceFormBaseSchema>;
 
-export const UpdateRecurrenceSchema = EditRecurrenceFormBaseSchema.extend({
-    id: idSchema("Recorrência inválida"),
-}).superRefine(refineOptionalClassification);
+export const UpdateRecurrenceSchema = dropUnusedClassification(
+    EditRecurrenceFormBaseSchema.extend({ id: idSchema("Recorrência inválida") }).superRefine(refineOptionalClassification),
+);
 
 export type UpdateRecurrenceInput = z.infer<typeof UpdateRecurrenceSchema>;
 

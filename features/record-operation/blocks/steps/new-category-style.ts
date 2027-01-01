@@ -10,7 +10,7 @@ const isStyled = (draft: Partial<PartialOperationDraft>) => draft.intents?.STYLE
 export const newCategoryScreens = (screens: readonly unknown[]): Step[] =>
     (screens as Step[]).map((step) => ({ ...step, when: (draft) => isStyled(draft) && (step.when?.(draft) ?? true) }));
 
-/** Sem elas, resta o nome da subcategoria de uma categoria nova, que nasce em branco. */
+/** No celular, sem elas, resta o nome da subcategoria de uma categoria nova, que nasce em branco. */
 export const newSubcategoryNameScreen = (options: CategoryOptions): Step => ({
     ...(createNewSubcategoryNameStep(options) as unknown as Step),
     when: (draft) => !isStyled(draft) && Boolean(draft.newCategory),

@@ -24,6 +24,8 @@ describe("createOneTimeRule", () => {
         expect(nodes.map(({ action }) => action)).toEqual(["CREATE_ONE_TIME_AGREEMENT"]);
         expect(nodes[0].refs).toEqual({});
         expect(errorsOf(draft({ subcategoryId: null, intents: { CREATE_ONE_TIME: {} } }))).toEqual([]);
+        // Desligou a categoria antes de dar nome à subcategoria nova.
+        expect(errorsOf(draft({ categoryId: null, subcategoryId: null, newCategory: { name: "Carro", color: null, icon: null }, newSubcategory: { name: "", color: null, icon: null }, intents: { CREATE_ONE_TIME: {} } }))).toEqual([]);
     });
 
     it("com meio de pagamento, leva a conta como sugestão", () => {

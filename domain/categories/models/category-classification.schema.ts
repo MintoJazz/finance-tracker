@@ -90,6 +90,16 @@ export function refineOptionalClassification(
   if (data.hasCategory) refineClassification(data, ctx);
 }
 
+/**
+ * O schema de gravação de quem pode ficar sem categoria. Com a opção desligada, a classificação é descartada antes
+ * de conferir: uma categoria nova pode ter ficado pela metade no formulário.
+ */
+export const dropUnusedClassification = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((input) => {
+    if (typeof input !== "object" || input === null || (input as { hasCategory?: unknown }).hasCategory !== false) return input;
+    return { ...input, categoryId: null, newCategory: null, subcategoryId: null, newSubcategory: null };
+  }, schema);
+
 export const CategoryClassificationSchema =
   CategoryClassificationBaseSchema.superRefine(refineClassification);
 
@@ -136,6 +146,13 @@ export const SubcategoryStepSchema = CategoryClassificationBaseSchema.extend(
 ).superRefine((data, ctx) => {
   refineTypedNames(data, ctx);
   refineClassification(data, ctx);
+});
+
+/** O mesmo passo no computador, onde o nome da subcategoria nova é digitado ali: ela não tem outra tela para o nome. */
+export const NamedSubcategoryStepSchema = SubcategoryStepSchema.superRefine(({ newSubcategory }, ctx) => {
+  if (newSubcategory && !newSubcategory.name.trim()) {
+    ctx.addIssue({ code: "custom", path: ["subcategoryId"], message: "Digite o nome da nova subcategoria" });
+  }
 });
 
 export const NewCategoryStepSchema = z.object({

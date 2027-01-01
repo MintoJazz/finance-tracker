@@ -49,7 +49,11 @@ export function FlowFooter({ baseSteps, extensions, onDraftChange }: { baseSteps
         // A etapa da categoria ainda não existe no celular: volta para a de antes dela.
         const needsCategory = isClassificationEmpty(data) && !replacedParts(next, INTENT_RULES).has("classification");
         const beforeCategory = stepOf(baseSteps, "details");
-        if (needsCategory && isPast(beforeCategory)) goTo(beforeCategory);
+        // Desligar a opção que trouxe esta tela: volta ao começo do passo, e não a uma tela adiante, que pularia as do meio.
+        const current = logicalStepId(step.id);
+        const remains = interpretFlow(next as FlowDraft, baseSteps, flows, INTENT_RULES).steps.some(({ id }) => id === current) && (step.when?.(next) ?? true);
+        if (!remains && intents[key] === null) goTo(current);
+        else if (needsCategory && isPast(beforeCategory)) goTo(beforeCategory);
         else if (isRequired && !data.base?.accountId && isPast(accountStep)) goTo(accountStep);
         update({ intents } as Partial<PartialOperationDraft>);
     };

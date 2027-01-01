@@ -11,8 +11,16 @@ import { styleNewCategoryExtension } from "@/features/operation-style-category/p
 import { RecordOperationConfig } from "@/features/record-operation/view";
 import type { ViewPort } from "@/types/adaptive.types";
 
-/** As extensões ligadas ao assistente: uma intenção nova é uma linha aqui (e uma no registro de regras). */
-const EXTENSIONS: readonly OperationExtension[] = [chooseCardInvoiceExtension as OperationExtension, createOneTimeExtension as OperationExtension, classifyOneTimeExtension as OperationExtension, styleNewCategoryExtension as OperationExtension];
+/**
+ * As extensões ligadas ao assistente: uma intenção nova é uma linha aqui (e uma no registro de regras). A ordem é a
+ * das pílulas: a de cor e ícone vem antes porque surge no meio da etapa e, no celular, as últimas ficam fora da tela.
+ */
+const EXTENSIONS: readonly OperationExtension[] = [
+    styleNewCategoryExtension as OperationExtension,
+    chooseCardInvoiceExtension as OperationExtension,
+    createOneTimeExtension as OperationExtension,
+    classifyOneTimeExtension as OperationExtension,
+];
 
 /** As bases além do lançamento simples, que é da anfitriã. */
 const BASES: readonly OperationBaseView[] = [payCycleBaseView as OperationBaseView];

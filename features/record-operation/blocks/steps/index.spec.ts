@@ -71,7 +71,7 @@ describe("lançamento simples: etapas", () => {
         const styled = { intents: { STYLE_NEW_CATEGORY: {} } };
         const created = (viewport: "desktop" | "mobile", current: PartialOperationDraft) => ids(viewport, current).filter((id) => id.includes(".new"));
 
-        expect(created("desktop", draft(both))).toEqual(["identity.newSubcategory.name"]);
+        expect(created("desktop", draft(both))).toEqual([]);
         expect(created("mobile", draft(both))).toEqual(["classification.newSubcategory.name"]);
         expect(created("desktop", draft({ ...both, ...styled }))).toEqual(["identity.newCategory", "identity.newSubcategory"]);
         expect(created("mobile", draft({ ...both, ...styled }))).toEqual(["", ".color", ".icon"].map((id) => `classification.newCategory${id}`).concat(["", ".color", ".icon"].map((id) => `classification.newSubcategory${id}`)));
@@ -95,6 +95,8 @@ describe("lançamento simples: o que cada etapa do computador exige", () => {
 
     it("a data e a subcategoria; os dois erros aparecem juntos", () => {
         expect(issues("identity", draft())).toEqual([]);
+        const novo = { name: "", color: "#10B981", icon: "Dog" };
+        expect(issues("identity", draft({ categoryId: null, subcategoryId: null, newCategory: { ...novo, name: "Pets" }, newSubcategory: novo }))).toEqual(["subcategoryId"]);
         expect(issues("identity", draft({ base: { ...base, dueDate: "" }, subcategoryId: null })).sort()).toEqual(["base.dueDate", "subcategoryId"]);
     });
 

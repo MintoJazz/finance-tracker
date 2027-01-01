@@ -50,6 +50,12 @@ describe("CreateRecurrenceSchema", () => {
         }
     });
 
+    it("com a opção desligada, a categoria nova que ficou pela metade é descartada", () => {
+        const result = CreateRecurrenceSchema.parse({ ...base, hasCategory: false, newCategory: { color: null }, newSubcategory: { name: "" } });
+        assert.equal(result.newCategory, null);
+        assert.equal(result.newSubcategory, null);
+    });
+
     it("rejeita nome vazio", () => {
         assert.equal(parse({ name: "  " }).success, false);
     });

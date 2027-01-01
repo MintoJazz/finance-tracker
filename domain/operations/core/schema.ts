@@ -11,6 +11,11 @@ const unknownKeyMessage = "Essa opção da operação não existe.";
 
 const EnvelopeSchema = z.object({ kind: z.object({ key: z.string(), slice: z.unknown() }).optional(), intents: z.record(z.string(), z.unknown()).optional() });
 
+const dropped = z.unknown().optional().transform(() => null);
+
+/** A classificação que não é pedida não é nem conferida: uma categoria nova pode ter ficado pela metade no rascunho. */
+const NoClassificationShape = { categoryId: dropped, subcategoryId: dropped, newCategory: dropped, newSubcategory: dropped };
+
 /** A fatia base sem exigir o que uma intenção substitui; o que vier num campo substituído é descartado. */
 function baseSliceFor(replaced: ReadonlySet<BasePart>, optionalAccount: boolean) {
     return BaseSliceSchema.extend({
@@ -28,12 +33,11 @@ function draftSchemaFor(base: AnyOperationBase, rules: readonly AnyIntentRule[],
             kind: z.object({ key: z.literal(base.key), slice: base.slice }).optional(),
             nature: OperationNatureSchema,
             base: baseSliceFor(replaced, optionalAccount),
-            ...CategoryClassificationBaseSchema.shape,
+            ...(replaced.has("classification") ? NoClassificationShape : CategoryClassificationBaseSchema.shape),
             intents: z
                 .strictObject(intentsShape, { error: (issue) => (issue.code === "unrecognized_keys" ? unknownKeyMessage : undefined) })
                 .default({}),
         })
-        .transform((draft) => (replaced.has("classification") ? { ...draft, categoryId: null, subcategoryId: null, newCategory: null, newSubcategory: null } : draft))
         .superRefine((parsed, ctx) => {
             const draft = parsed as DraftShape;
             if (!replaced.has("classification")) refineClassification(draft, ctx);
