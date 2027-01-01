@@ -23,7 +23,7 @@ type Frequency = RecurrenceBaseValues["frequency"];
 type Item = FormFieldItem<RecurrenceBaseValues>;
 type Row = FormFieldRow<RecurrenceBaseValues>;
 
-export const MONEY_INPUT_CLASS =
+const MONEY_INPUT_CLASS =
     "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 font-mono text-base tabular-nums shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm";
 
 /** Em linhas de 2 campos, mantém 2 colunas também no mobile (como no wizard). */

@@ -390,10 +390,10 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 
 ### [DEC-041] No computador, o que é opcional fica em linhas fixas, e criar categoria é um painel por cima
 
-- **Status:** decidida (01/01/2027) para recorrência e parcelamento; a linha do meio de pagamento no parcelamento espera a confirmação do responsável
+- **Status:** decidida (01/01/2027) para recorrência e parcelamento
 - **Responsável:** eu
 - **Pergunta:** no computador, como oferecer os campos opcionais sem pesar o formulário nem fazer campos aparecerem do nada?
-- **Decisão:** (1) o obrigatório fica em cima, como campo comum; o opcional, num bloco "Opcional" no fim, com uma linha de altura fixa por opção, que diz o que acontece se ninguém mexer (`DIR-UX-016`); (2) na recorrência são o valor (`DEC-042`), o fechamento, o meio de pagamento e a categoria; no parcelamento, só o meio de pagamento, e a categoria continua obrigatória; (3) escolher a categoria e o meio de pagamento é um combobox, e o da categoria traz as subcategorias agrupadas; criar uma é um painel por cima do formulário, com os nomes, a cor e o ícone juntos, e a cor e o ícone já preenchidos; (4) trocar a frequência da recorrência devolve o fechamento ao padrão; (5) no celular nada muda: continuam as pílulas.
+- **Decisão:** (1) o obrigatório fica em cima, como campo comum; o opcional, num bloco "Opcional" no fim, com uma linha de altura fixa por opção, que diz o que acontece se ninguém mexer (`DIR-UX-016`); (2) na recorrência são o valor (`DEC-042`), o fechamento, o meio de pagamento e a categoria; no parcelamento não há bloco: o meio de pagamento é um campo comum antes da data, porque o cartão muda o que ela é, e diz "Mês a mês, escolher ao pagar" enquanto vazio, e a categoria continua obrigatória; (3) a lista de escolha abre ao lado do formulário, sempre com busca, e a da categoria tem duas etapas, categoria e subcategoria; o valor e o fechamento são digitados na linha; criar uma categoria é um painel por cima do formulário, com os nomes, a cor e o ícone juntos, e a cor e o ícone já preenchidos; (4) trocar a frequência da recorrência devolve o fechamento ao padrão; (5) no celular nada muda: continuam as pílulas.
 - **Por quê:** com pílulas, cada opção ligada empurrava o formulário. Com as linhas, tudo o que existe está à vista desde o começo, e nada sai do lugar.
 - **Impacto:** `DIR-UX-016` (nova), `DEC-038` e `DEC-039`. O lançamento marcado e a operação continuam com as pílulas no computador. Não exige migração.
 

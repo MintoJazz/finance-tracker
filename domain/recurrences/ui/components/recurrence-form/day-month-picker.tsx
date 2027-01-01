@@ -18,24 +18,6 @@ interface Props extends Omit<React.ComponentProps<typeof Button>, "onChange" | "
     onChange: (day: number, month: number) => void;
 }
 
-/** O calendário de dia e mês, sem ano. */
-export function RecurrenceDayMonthCalendar({ day, month, onChange }: Pick<Props, "day" | "month" | "onChange">) {
-    const selected = day && month ? new Date(REF_YEAR, month - 1, day, 12) : undefined;
-    return (
-        <Calendar
-            mode="single"
-            locale={CALENDAR_LOCALE}
-            selected={selected}
-            defaultMonth={selected ?? new Date(REF_YEAR, new Date().getMonth(), 1)}
-            startMonth={new Date(REF_YEAR, 0)}
-            endMonth={new Date(REF_YEAR, 11)}
-            onSelect={(date) => {
-                if (date) onChange(date.getDate(), date.getMonth() + 1);
-            }}
-        />
-    );
-}
-
 /** Seleciona apenas dia e mês (vencimento anual). */
 export function RecurrenceDayMonthPicker({
     day,
@@ -46,6 +28,8 @@ export function RecurrenceDayMonthPicker({
     ...props
 }: Props) {
     const [open, setOpen] = React.useState(false);
+    const selected =
+        day && month ? new Date(REF_YEAR, month - 1, day, 12) : undefined;
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -56,7 +40,7 @@ export function RecurrenceDayMonthPicker({
                         variant="outline"
                         className={cn(
                             "h-9 w-full justify-between px-3 font-normal",
-                            !(day && month) && "text-muted-foreground",
+                            !selected && "text-muted-foreground",
                             className
                         )}
                         {...props}
@@ -69,11 +53,16 @@ export function RecurrenceDayMonthPicker({
                 <CalendarIcon className="size-4 text-muted-foreground" />
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
-                <RecurrenceDayMonthCalendar
-                    day={day}
-                    month={month}
-                    onChange={(nextDay, nextMonth) => {
-                        onChange(nextDay, nextMonth);
+                <Calendar
+                    mode="single"
+                    locale={CALENDAR_LOCALE}
+                    selected={selected}
+                    defaultMonth={selected ?? new Date(REF_YEAR, new Date().getMonth(), 1)}
+                    startMonth={new Date(REF_YEAR, 0)}
+                    endMonth={new Date(REF_YEAR, 11)}
+                    onSelect={(date) => {
+                        if (!date) return;
+                        onChange(date.getDate(), date.getMonth() + 1);
                         setOpen(false);
                     }}
                 />

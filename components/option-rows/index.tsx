@@ -1,12 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDownIcon, XIcon, type LucideIcon } from "lucide-react"
-import { OptionCombobox } from "@/components/option-combobox"
+import { CheckIcon, PencilIcon, XIcon, type LucideIcon } from "lucide-react"
+import { OptionPicker, type OptionPickerProps } from "@/components/option-picker"
 import { Button } from "@/components/ui/button"
 import { ComboboxTrigger } from "@/components/ui/combobox"
 import { FieldTitle } from "@/components/ui/field"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 
 interface OptionRowsProps {
@@ -33,17 +32,19 @@ interface RowProps {
   /** O que acontece se ninguém mexer. */
   fallback: string
   onClear: () => void
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
 }
 
-const TRIGGER_CLASS =
-  "flex h-8 w-full items-center gap-2 px-2.5 text-left text-sm outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset data-popup-open:bg-muted/50"
+const ROW_CLASS = "flex h-8 w-full items-center gap-2 px-2.5 text-left text-sm"
+const TRIGGER_CLASS = cn(
+  ROW_CLASS,
+  "outline-none transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset data-popup-open:bg-muted"
+)
+/** A seta aponta para onde a lista abre; com um valor, o "x" ocupa o lugar dela. */
+const arrowClass = (isSet: boolean) => cn("[&>svg:last-child]:shrink-0 [&>svg:last-child]:-rotate-90", isSet && "[&>svg:last-child]:invisible")
 
-/** Com um valor, o "x" ocupa o lugar da seta, como nos outros campos de escolha. */
-const arrowClass = (isSet: boolean) => cn("size-4 shrink-0 text-muted-foreground", isSet && "invisible")
+const clearLabel = (label: string) => `${label}: voltar ao padrão`
 
-function RowText({ icon: Icon, label, value, fallback }: Pick<RowProps, "icon" | "label" | "value" | "fallback">) {
+function RowText({ icon: Icon, label, value, fallback }: Omit<RowProps, "onClear">) {
   return (
     <>
       <Icon className="size-4 shrink-0 text-muted-foreground" />
@@ -53,45 +54,121 @@ function RowText({ icon: Icon, label, value, fallback }: Pick<RowProps, "icon" |
   )
 }
 
-/** Uma opção que se digita ou marca: o campo abre num painel sobre o formulário, sem empurrar nada. */
-export function OptionRow({ isOpen, onOpenChange, onClear, children, ...text }: RowProps & { children: React.ReactNode }) {
+/** O campo digitado dentro da linha: sem borda própria, porque a linha é que mostra o foco. */
+export const ROW_INPUT_CLASS = "h-full min-w-0 flex-1 bg-transparent text-right font-mono text-sm tabular-nums outline-none placeholder:text-muted-foreground"
+
+interface TypedOptionRowProps extends RowProps {
+  /** O campo, com `ROW_INPUT_CLASS`. */
+  children: (inputId: string) => React.ReactNode
+}
+
+/** Uma opção que se digita: a própria linha vira o campo. Enter, Esc ou sair dela terminam. */
+export function TypedOptionRow({ children, onClear, ...text }: TypedOptionRowProps) {
+  const inputId = React.useId()
   const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const [isTyping, setIsTyping] = React.useState(false)
+  const returnsFocus = React.useRef(false)
+
+  React.useEffect(() => {
+    if (isTyping) document.getElementById(inputId)?.focus()
+    else if (returnsFocus.current) triggerRef.current?.focus()
+    returnsFocus.current = false
+  }, [isTyping, inputId])
+
+  const finish = () => {
+    returnsFocus.current = true
+    setIsTyping(false)
+  }
+
+  if (isTyping) {
+    return (
+      <div
+        className={cn(ROW_CLASS, "ring-3 ring-ring/50 ring-inset")}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setIsTyping(false)
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== "Escape") return
+          // Nem envia o formulário, nem fecha o painel dele.
+          event.preventDefault()
+          event.stopPropagation()
+          finish()
+        }}
+      >
+        <text.icon className="size-4 shrink-0 text-muted-foreground" />
+        <label htmlFor={inputId} className="shrink-0">
+          {text.label}
+        </label>
+        {children(inputId)}
+        <Button type="button" variant="ghost" size="icon-xs" aria-label="Concluir" title="Concluir" onClick={finish} className="-mr-1 text-muted-foreground">
+          <CheckIcon className="size-4" />
+        </Button>
+      </div>
+    )
+  }
+
   return (
     <div className="relative">
-      <Popover open={isOpen} onOpenChange={onOpenChange}>
-        <PopoverTrigger ref={triggerRef} type="button" className={TRIGGER_CLASS}>
-          <RowText {...text} />
-          <ChevronDownIcon className={arrowClass(text.value !== null)} />
-        </PopoverTrigger>
-        <PopoverContent aria-label={text.label} align="start" className="w-(--anchor-width)">
-          {children}
-        </PopoverContent>
-      </Popover>
-      {text.value !== null && <ClearButton label={`${text.label}: voltar ao padrão`} onClear={onClear} fieldRef={triggerRef} />}
+      <button ref={triggerRef} type="button" onClick={() => setIsTyping(true)} className={TRIGGER_CLASS}>
+        <RowText {...text} />
+        <PencilIcon className={cn("size-4 shrink-0 text-muted-foreground", text.value !== null && "invisible")} />
+      </button>
+      {text.value !== null && <ClearButton label={clearLabel(text.label)} onClear={onClear} fieldRef={triggerRef} />}
     </div>
   )
 }
 
-interface OptionComboboxRowProps
-  extends Omit<RowProps, "value">,
-    Omit<React.ComponentProps<typeof OptionCombobox>, "anchor" | "children" | "value"> {
-  value: string | null
-  selectedId: React.ComponentProps<typeof OptionCombobox>["value"]
+type PickerProps = Omit<OptionPickerProps, "anchor" | "children" | "value"> & {
+  selectedId: OptionPickerProps["value"]
   triggerRef?: React.RefObject<HTMLButtonElement | null>
 }
 
-/** Uma opção que se escolhe numa lista. */
-export function OptionComboboxRow({ icon, label, value, fallback, onClear, selectedId, triggerRef, ...combobox }: OptionComboboxRowProps) {
+/** Uma opção que se escolhe numa lista, que abre ao lado. */
+export function OptionPickerRow({ icon, label, value, fallback, onClear, selectedId, triggerRef, ...picker }: RowProps & PickerProps) {
   const ownRef = React.useRef<HTMLButtonElement>(null)
   const ref = triggerRef ?? ownRef
   return (
     <div className="relative">
-      <OptionCombobox {...combobox} value={selectedId} anchor={ref}>
-        <ComboboxTrigger ref={ref} type="button" aria-label={label} className={cn(TRIGGER_CLASS, "[&>svg:last-child]:shrink-0", value !== null && "[&>svg:last-child]:invisible")}>
+      <OptionPicker {...picker} value={selectedId} anchor={ref}>
+        <ComboboxTrigger ref={ref} type="button" aria-label={label} className={cn(TRIGGER_CLASS, arrowClass(value !== null))}>
           <RowText icon={icon} label={label} value={value} fallback={fallback} />
         </ComboboxTrigger>
-      </OptionCombobox>
-      {value !== null && <ClearButton label={`${label}: voltar ao padrão`} onClear={onClear} fieldRef={ref} />}
+      </OptionPicker>
+      {value !== null && <ClearButton label={clearLabel(label)} onClear={onClear} fieldRef={ref} />}
+    </div>
+  )
+}
+
+interface OptionPickerFieldProps extends Omit<PickerProps, "aria-invalid"> {
+  id?: string
+  "aria-invalid"?: boolean
+  /** Ícone ou imagem do escolhido. */
+  leading?: React.ReactNode
+  value: string | null
+  placeholder: string
+  clearLabel: string
+  onClear: () => void
+}
+
+/** A mesma lista num campo comum, com o rótulo em cima. */
+export function OptionPickerField({ id, "aria-invalid": isInvalid, leading, value, placeholder, clearLabel, onClear, selectedId, triggerRef, ...picker }: OptionPickerFieldProps) {
+  const ownRef = React.useRef<HTMLButtonElement>(null)
+  const ref = triggerRef ?? ownRef
+  return (
+    <div className="relative">
+      <OptionPicker {...picker} value={selectedId} anchor={ref}>
+        <ComboboxTrigger
+          id={id}
+          aria-invalid={isInvalid}
+          ref={ref}
+          render={<Button type="button" variant="outline" />}
+          className={cn("w-full justify-start gap-2 font-normal", arrowClass(value !== null), value === null && "text-muted-foreground")}
+        >
+          {leading}
+          <span className="min-w-0 flex-1 truncate text-left">{value ?? placeholder}</span>
+        </ComboboxTrigger>
+      </OptionPicker>
+      {value !== null && <ClearButton label={clearLabel} onClear={onClear} fieldRef={ref} />}
     </div>
   )
 }
@@ -104,7 +181,7 @@ interface ClearButtonProps {
 }
 
 /** O "x" na ponta de um campo de escolha já preenchido. */
-export function ClearButton({ label, onClear, fieldRef }: ClearButtonProps) {
+function ClearButton({ label, onClear, fieldRef }: ClearButtonProps) {
   return (
     <Button
       type="button"

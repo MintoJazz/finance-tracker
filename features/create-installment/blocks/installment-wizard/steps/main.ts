@@ -6,14 +6,14 @@ import {
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { categorySelectField } from "@/domain/categories/ui/blocks/category-selection";
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
-import { createPaymentMethodOption } from "@/features/create-installment/components/payment-method-option";
 import {
+  createPaymentMethodSelectField,
   dateField,
   nameField,
   valuesRow,
 } from "@/features/create-installment/components/form-fields";
 
-/** Desktop: todos os campos do parcelamento numa tela só; o que é opcional, numa linha que abre por cima. */
+/** Desktop: todos os campos do parcelamento numa tela só. */
 export function createInstallmentMainStep(
   options: InstallmentFormOptions
 ): WizardStep<InstallmentFormValues> {
@@ -26,9 +26,9 @@ export function createInstallmentMainStep(
     fields: [
       nameField,
       valuesRow,
-      categorySelectField({ options, searchTokens: translateIconSearchAction }),
+      createPaymentMethodSelectField(options),
       dateField,
-      createPaymentMethodOption(options),
+      categorySelectField({ options, searchTokens: translateIconSearchAction }),
     ],
   };
 }

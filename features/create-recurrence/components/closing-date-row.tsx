@@ -3,17 +3,13 @@
 import * as React from "react";
 import { CalendarCheck } from "lucide-react";
 import { useFormContext } from "react-hook-form";
-import { OptionRow } from "@/components/option-rows";
-import { Button } from "@/components/ui/button";
-import { FieldDescription, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { OptionPickerRow, ROW_INPUT_CLASS, TypedOptionRow } from "@/components/option-rows";
 import type { RecurrenceBaseValues } from "@/domain/recurrences/models/recurrence-form.schema";
-import { RecurrenceDayMonthCalendar } from "@/domain/recurrences/ui/components/recurrence-form/day-month-picker";
-import { RecurrenceWeekdayPicker } from "@/domain/recurrences/ui/components/recurrence-form/weekday-picker";
-import { describeDeadlines } from "@/domain/recurrences/ui/themes/recurrence";
-import { parseMonthDay } from "@/features/create-recurrence/components/parse-month-day";
+import { describeDeadlines, RECURRENCE_WEEKDAY_LABELS, WEEKDAY_ORDER } from "@/domain/recurrences/ui/themes/recurrence";
+import { maskDayMonth, parseDayMonth, parseMonthDay } from "@/features/create-recurrence/components/parse-month-day";
 
 const save = { shouldDirty: true, shouldValidate: true } as const;
+const WEEKDAY_OPTIONS = WEEKDAY_ORDER.map((day) => ({ id: day, label: RECURRENCE_WEEKDAY_LABELS[day] }));
 
 /** O fechamento no bloco "Opcional": sem ele, o ciclo mensal é o mês do calendário, e os outros fecham no vencimento. */
 export function ClosingDateRow() {
@@ -30,72 +26,80 @@ export function ClosingDateRow() {
     };
     const clear = () => setValue("hasCustomClosingDate", false, save);
 
-    return (
-        <OptionRow
-            icon={CalendarCheck}
-            label="Data de fechamento"
-            value={describeDeadlines({ frequency, hasCustomClosingDate, closingDay, closingMonth }).closing}
-            fallback={frequency === "MONTHLY" ? "No fim do mês" : "No vencimento"}
-            onClear={clear}
-            isOpen={isOpen}
-            onOpenChange={setIsOpen}
-        >
-            {frequency === "MONTHLY" && <MonthDayControl day={day} onChange={(next) => (next ? choose(next) : clear())} onDone={() => setIsOpen(false)} />}
-            {frequency === "WEEKLY" && (
-                <RecurrenceWeekdayPicker
-                    aria-label="Dia de fechamento"
-                    value={day}
-                    onChange={(next) => {
-                        choose(next);
-                        setIsOpen(false);
-                    }}
-                />
-            )}
-            {frequency === "YEARLY" && (
-                <div className="flex justify-center">
-                    <RecurrenceDayMonthCalendar
-                        day={day}
-                        month={month}
-                        onChange={(nextDay, nextMonth) => {
-                            choose(nextDay, nextMonth);
-                            setIsOpen(false);
-                        }}
-                    />
-                </div>
-            )}
-        </OptionRow>
-    );
-}
+    const row = {
+        icon: CalendarCheck,
+        label: "Data de fechamento",
+        value: describeDeadlines({ frequency, hasCustomClosingDate, closingDay, closingMonth }).closing,
+        fallback: frequency === "MONTHLY" ? "No fim do mês" : "No vencimento",
+        onClear: clear,
+    };
 
-function MonthDayControl({ day, onChange, onDone }: { day: number | null; onChange: (day: number | null) => void; onDone: () => void }) {
-    const id = React.useId();
+    if (frequency === "WEEKLY") {
+        return (
+            <OptionPickerRow
+                {...row}
+                options={WEEKDAY_OPTIONS}
+                selectedId={day}
+                onSelect={(id) => choose(Number(id))}
+                isOpen={isOpen}
+                onOpenChange={setIsOpen}
+                searchPlaceholder="Buscar dia..."
+                emptyMessage="Nenhum dia encontrado"
+            />
+        );
+    }
+
     return (
-        <>
-            <div className="flex flex-col gap-1">
-                <FieldLabel htmlFor={id}>
-                    Dia de fechamento
-                </FieldLabel>
-                <div className="flex gap-2">
-                    <Input
+        <TypedOptionRow key={frequency} {...row}>
+            {(id) =>
+                frequency === "YEARLY" ? (
+                    <DayMonthInput id={id} day={day} month={month} onChange={choose} onClear={clear} />
+                ) : (
+                    <input
                         id={id}
                         inputMode="numeric"
                         autoComplete="off"
-                        placeholder="Ex: 5"
+                        placeholder="Dia"
                         value={day ?? ""}
-                        onChange={(event) => onChange(parseMonthDay(event.target.value, day))}
-                        onKeyDown={(event) => {
-                            if (event.key !== "Enter") return;
-                            event.preventDefault();
-                            onDone();
+                        onChange={(event) => {
+                            const next = parseMonthDay(event.target.value, day);
+                            if (next) choose(next);
+                            else clear();
                         }}
-                        className="h-9 font-mono tabular-nums"
+                        className={ROW_INPUT_CLASS}
                     />
-                    <Button type="button" size="lg" onClick={onDone}>
-                        Pronto
-                    </Button>
-                </div>
-            </div>
-            <FieldDescription>O ciclo vai do dia seguinte ao fechamento até o próximo fechamento.</FieldDescription>
-        </>
+                )
+            }
+        </TypedOptionRow>
+    );
+}
+
+interface DayMonthInputProps {
+    id: string;
+    day: number | null;
+    month: number | null;
+    onChange: (day: number, month: number) => void;
+    onClear: () => void;
+}
+
+/** A data só vale depois de completa; sair antes disso mantém a que estava. */
+function DayMonthInput({ id, day, month, onChange, onClear }: DayMonthInputProps) {
+    const [text, setText] = React.useState(() => (day && month ? [day, month].map((part) => String(part).padStart(2, "0")).join("/") : ""));
+    return (
+        <input
+            id={id}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="dd/mm"
+            value={text}
+            onChange={(event) => {
+                const next = maskDayMonth(event.target.value);
+                const date = parseDayMonth(next);
+                setText(next);
+                if (date) onChange(date.day, date.month);
+                else if (!next) onClear();
+            }}
+            className={ROW_INPUT_CLASS}
+        />
     );
 }

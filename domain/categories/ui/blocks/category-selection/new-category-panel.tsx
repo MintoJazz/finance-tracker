@@ -1,127 +1,159 @@
 "use client";
 
 import * as React from "react";
-import { VerticalLayout } from "@/components/form";
+import { EntityAvatar } from "@/components/entity-avatar";
 import { SideDrawer } from "@/components/side-drawer";
 import { Button } from "@/components/ui/button";
+import { FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { chooseParent, patchCategoryDraft, type NewCategoryDrafts } from "@/domain/categories/core/new-category-drafts";
+import { patchCategoryDraft, type NewCategoryDrafts } from "@/domain/categories/core/new-category-drafts";
 import { CategoryDraftSchema, type CategoryDraft } from "@/domain/categories/models/category-classification.schema";
+import { DEFAULT_CATEGORY_COLOR, DEFAULT_CATEGORY_ICON } from "@/domain/categories/models/category.schema";
 import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
-import { EntityCombobox } from "@/domain/categories/ui/blocks/category-classification/entity-combobox";
 import { CategoryColorPicker } from "@/domain/categories/ui/blocks/color-picker";
 import { CategoryIconPicker } from "@/domain/categories/ui/blocks/icon-picker";
-import type { EntityOption } from "@/types/entity.types";
+import { cn } from "@/lib/utils";
 
 type Target = "category" | "subcategory";
 
-interface FormProps {
-    categories: readonly EntityOption[];
+const LABELS = {
+    category: { name: "Nome da categoria", example: "Ex: Moradia, Assinaturas...", of: "da categoria" },
+    subcategory: { name: "Nome da subcategoria", example: "Ex: Aluguel, Internet...", of: "da subcategoria" },
+} as const;
+
+function nameError(target: Target, draft: CategoryDraft): string | null {
+    if (!draft.name.trim()) return `Digite o ${LABELS[target].name.toLowerCase()}`;
+    return CategoryDraftSchema.safeParse(draft).error?.issues[0].message ?? null;
+}
+
+interface Props {
+    isOpen: boolean;
+    onClose: () => void;
+    onOpenChangeComplete: (open: boolean) => void;
     initialDrafts: NewCategoryDrafts;
     searchTokens: SearchTokens;
     onConfirm: (drafts: NewCategoryDrafts) => void;
-    onClose: () => void;
 }
 
-interface Props extends FormProps {
-    isOpen: boolean;
-    onOpenChangeComplete: (open: boolean) => void;
-}
-
-/** Cria a subcategoria, e a categoria se ela também for nova, num painel por cima do formulário, com a cor e o ícone à vista. */
-export function NewCategoryPanel({ isOpen, onOpenChangeComplete, ...form }: Props) {
+/** Cria a categoria e a subcategoria num painel por cima do formulário, com a cor e o ícone sempre à vista. */
+export function NewCategoryPanel({ isOpen, onClose, onOpenChangeComplete, initialDrafts, ...form }: Props) {
+    const { parent } = initialDrafts;
     return (
         <SideDrawer
             isOpen={isOpen}
-            onClose={form.onClose}
+            onClose={onClose}
             onOpenChangeComplete={onOpenChangeComplete}
             belongsToForm
-            title={form.initialDrafts.category ? "Nova categoria" : "Nova subcategoria"}
-            description="É criada junto com o que você está cadastrando."
+            title={parent ? "Nova subcategoria" : "Nova categoria"}
+            description={parent ? `Em ${parent.name}. É criada junto com o que você está cadastrando.` : "É criada junto com o que você está cadastrando."}
         >
-            <NewCategoryForm {...form} />
+            <NewCategoryForm {...form} initialDrafts={initialDrafts} onClose={onClose} />
         </SideDrawer>
     );
 }
 
-/** O formato de erro dos campos do projeto. */
-const errorOf = (message: string | undefined) => (message ? { type: "custom", message } : undefined);
-
-const nameError = (draft: CategoryDraft, missing: string) =>
-    errorOf(draft.name.trim() ? CategoryDraftSchema.safeParse(draft).error?.issues[0].message : missing);
-
-function NewCategoryForm({ categories, initialDrafts, searchTokens, onConfirm, onClose }: FormProps) {
-    const id = React.useId();
+function NewCategoryForm({ initialDrafts, searchTokens, onConfirm, onClose }: Pick<Props, "initialDrafts" | "searchTokens" | "onConfirm" | "onClose">) {
     const [drafts, setDrafts] = React.useState(initialDrafts);
-    const [chosenTarget, setChosenTarget] = React.useState<Target>("category");
+    const [target, setTarget] = React.useState<Target>(initialDrafts.category ? "category" : "subcategory");
     const [isChecked, setIsChecked] = React.useState(false);
 
-    const { parent, category, subcategory } = drafts;
-    const target = category ? chosenTarget : "subcategory";
-    const styled = (target === "category" && category) || subcategory;
+    const styled = drafts[target] ?? drafts.subcategory;
+    const patch = (key: Target, change: Partial<CategoryDraft>) =>
+        setDrafts((current) => (key === "category" ? patchCategoryDraft(current, change) : { ...current, subcategory: { ...current.subcategory, ...change } }));
 
-    const patchSubcategory = (change: Partial<CategoryDraft>) => setDrafts((current) => ({ ...current, subcategory: { ...current.subcategory, ...change } }));
-    const patchCategory = (change: Partial<CategoryDraft>) => setDrafts((current) => patchCategoryDraft(current, change));
-    const patchStyled = target === "category" ? patchCategory : patchSubcategory;
-
-    const categoryError = category ? nameError(category, "Digite o nome da categoria") : errorOf(parent ? undefined : "Selecione ou crie uma categoria");
-    const subcategoryError = nameError(subcategory, "Digite o nome da subcategoria");
+    const errors = { category: drafts.category && nameError("category", drafts.category), subcategory: nameError("subcategory", drafts.subcategory) };
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();
         // O painel é filho do formulário de trás na árvore do React, e o envio subiria até ele.
         event.stopPropagation();
-        if (categoryError || subcategoryError) return setIsChecked(true);
+        if (errors.category || errors.subcategory) return setIsChecked(true);
         onConfirm(drafts);
     };
 
+    const nameField = (key: Target, draft: CategoryDraft) => (
+        <NameField
+            target={key}
+            draft={draft}
+            error={isChecked ? errors[key] : null}
+            isStyling={target === key}
+            onStyle={() => setTarget(key)}
+            onChange={(name) => patch(key, { name })}
+        />
+    );
+
     return (
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-            <VerticalLayout id={`${id}-category`} label="Categoria" error={isChecked ? categoryError : undefined}>
-                <EntityCombobox
-                    id={`${id}-category`}
-                    aria-invalid={isChecked && Boolean(categoryError)}
-                    options={categories}
-                    value={parent?.id}
-                    draft={category}
-                    placeholder="Buscar ou criar categoria"
-                    emptyMessage="Nenhuma categoria encontrada"
-                    onSelect={(option) => setDrafts((current) => chooseParent(current, categories.find((item) => item.id === option.id) ?? null))}
-                    onCreate={(name) => patchCategory({ name })}
-                    onClear={() => setDrafts((current) => chooseParent(current, null))}
-                />
-            </VerticalLayout>
-            <VerticalLayout id={`${id}-subcategory`} label="Nome da subcategoria" error={isChecked ? subcategoryError : undefined}>
-                <Input
-                    id={`${id}-subcategory`}
-                    data-initial-focus={initialDrafts.category ? true : undefined}
-                    aria-invalid={isChecked && Boolean(subcategoryError)}
-                    value={subcategory.name}
-                    onChange={(event) => patchSubcategory({ name: event.target.value })}
-                    placeholder="Ex: Aluguel, Internet..."
-                    data-1p-ignore="true"
-                    className="h-9"
-                />
-            </VerticalLayout>
+            {drafts.category && nameField("category", drafts.category)}
+            {nameField("subcategory", drafts.subcategory)}
 
-            {category && (
-                <Tabs value={target} onValueChange={(next) => setChosenTarget(next as Target)}>
-                    <TabsList aria-label="De quem são a cor e o ícone" className="w-full">
-                        <TabsTrigger value="category">Categoria</TabsTrigger>
-                        <TabsTrigger value="subcategory">Subcategoria</TabsTrigger>
-                    </TabsList>
-                </Tabs>
-            )}
-            <CategoryColorPicker value={styled.color} onChange={(color) => patchStyled({ color })} allowDeselect={false} />
-            <CategoryIconPicker searchTokens={searchTokens} value={styled.icon} onChange={(icon) => patchStyled({ icon })} activeColor={styled.color} allowDeselect={false} />
+            <section aria-label={`Cor e ícone ${LABELS[target].of}`} className="flex flex-col gap-3 border-t pt-4">
+                <h3 className="truncate text-sm font-medium">Cor e ícone de {styled.name.trim() || LABELS[target].name.toLowerCase().replace("nome da ", "")}</h3>
+                <CategoryColorPicker value={styled.color} onChange={(color) => patch(target, { color })} allowDeselect={false} />
+                <CategoryIconPicker
+                    searchTokens={searchTokens}
+                    value={styled.icon}
+                    onChange={(icon) => patch(target, { icon })}
+                    activeColor={styled.color}
+                    allowDeselect={false}
+                    showLabel={false}
+                />
+            </section>
 
             <div className="flex justify-end gap-2 pt-2">
                 <Button type="button" variant="outline" onClick={onClose}>
                     Voltar
                 </Button>
-                <Button type="submit">Usar {category ? "categoria" : "subcategoria"}</Button>
+                <Button type="submit">Usar {drafts.category ? "categoria" : "subcategoria"}</Button>
             </div>
         </form>
+    );
+}
+
+interface NameFieldProps {
+    target: Target;
+    draft: CategoryDraft;
+    error: string | null;
+    isStyling: boolean;
+    onStyle: () => void;
+    onChange: (name: string) => void;
+}
+
+/** O nome e, ao lado, como vai ficar; tocar no ícone traz a cor e o ícone dele para a parte de baixo. */
+function NameField({ target, draft, error, isStyling, onStyle, onChange }: NameFieldProps) {
+    const id = React.useId();
+    return (
+        <div className="flex flex-col gap-1">
+            <FieldLabel htmlFor={id}>{LABELS[target].name}</FieldLabel>
+            <div className="flex items-center gap-2">
+                <button
+                    type="button"
+                    onClick={onStyle}
+                    aria-pressed={isStyling}
+                    aria-label={`Trocar cor e ícone ${LABELS[target].of}`}
+                    title="Trocar cor e ícone"
+                    className={cn(
+                        "shrink-0 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                        isStyling && "ring-2 ring-foreground ring-offset-2 ring-offset-card",
+                    )}
+                >
+                    <EntityAvatar name={draft.name} icon={draft.icon || DEFAULT_CATEGORY_ICON} color={draft.color || DEFAULT_CATEGORY_COLOR} />
+                </button>
+                <Input
+                    id={id}
+                    value={draft.name}
+                    onChange={(event) => onChange(event.target.value)}
+                    aria-invalid={Boolean(error)}
+                    placeholder={LABELS[target].example}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    data-initial-focus={target === "subcategory" || undefined}
+                    data-1p-ignore="true"
+                    data-lpignore="true"
+                />
+            </div>
+            {error && <FieldError>{error}</FieldError>}
+        </div>
     );
 }

@@ -5,7 +5,7 @@ import { OptionRows } from "@/components/option-rows";
 import type { SearchTokens } from "@/domain/categories/ui/blocks/category-classification/category-appearance-fields";
 import { CategoryOptionRow } from "@/domain/categories/ui/blocks/category-selection";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
-import { PaymentMethodRow } from "@/domain/operations/ui/components/payment-method-row";
+import { PaymentMethodRow } from "@/domain/operations/ui/components/payment-method-picker";
 import type { RecurrenceSummary } from "@/domain/recurrences/models/recurrence.schema";
 import type { EditRecurrenceFormValues } from "@/features/update-recurrence/schemas/update-recurrence.schema";
 import type { FormFieldItem } from "@/types/form.types";
