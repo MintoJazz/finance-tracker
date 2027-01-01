@@ -1,7 +1,7 @@
 import { cardBalance } from "@/domain/cards/core/card-limit";
 import type { CycleDirection } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
-import { PLANNER_GROUP_BY_STATUS } from "../schemas/planner-group.schema";
+import { canSimulateCycle } from "../schemas/planner-group.schema";
 import { comparePlannerCycles, toPlannerCycleRef } from "../schemas/planner-cycle.schema";
 import type {
     PlannerBaseline,
@@ -24,12 +24,12 @@ const toBalance = (before: number, change: number): PlannerSimulationBalance => 
 const walletChange = ({ cycle, amount }: ChosenCycle) =>
     cycle.direction === "CREDIT" ? amount : cycle.card ? 0 : -amount;
 
-/** O efeito dos ciclos escolhidos sobre as contas de hoje. Concluído não se simula. Nada é gravado. */
+/** O efeito dos ciclos escolhidos sobre as contas de hoje. Concluído e sem valor definido não se simulam. Nada é gravado. */
 export function simulatePlanner(cycles: readonly PlannerCycle[], baseline: PlannerBaseline): PlannerSimulation {
     const chosen = cycles
-        .filter(({ status }) => PLANNER_GROUP_BY_STATUS[status] !== "DONE")
+        .filter(canSimulateCycle)
         .toSorted(comparePlannerCycles)
-        .map((cycle) => ({ cycle, amount: cycle.status === "UNRECORDED" ? cycle.amount : cycle.remaining }));
+        .map((cycle) => ({ cycle, amount: cycle.status === "UNRECORDED" ? (cycle.amount ?? 0) : cycle.remaining }));
 
     const accounts = new Map(baseline.accounts.map((account) => [account.id, account]));
     const changes = chosen.flatMap(toAccountChange);

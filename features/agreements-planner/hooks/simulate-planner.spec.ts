@@ -24,13 +24,14 @@ describe("simulatePlanner", () => {
         });
     });
 
-    it("usa o restante e o esperado do não registrado, e ignora os concluídos", () => {
+    it("usa o restante e o esperado do não registrado, e ignora os concluídos e os sem valor", () => {
         const sim = simulate([
             plannerCycle(1, 1000, { status: "PARTIAL", remaining: 600 }),
             plannerCycle(2, 700, { status: "UNRECORDED", remaining: 0 }),
             plannerCycle(3, 50, { direction: "CREDIT" }),
             plannerCycle(4, 90, { status: "PAID" }),
             plannerCycle(5, 90, { status: "TRANSFERRED" }),
+            plannerCycle(6, 0, { amount: null, status: "OPEN" }),
         ]);
         expect(sim.steps.map(({ amount, walletsAfter }) => [amount, walletsAfter])).toEqual([[600, 400], [700, -300], [50, -250]]);
         expect(sim).toMatchObject({ toPay: 1300, toReceive: 50, wallets: { before: 1000, change: -1250, after: -250 }, balances: [] });

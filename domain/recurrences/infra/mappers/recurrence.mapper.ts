@@ -17,6 +17,8 @@ import type { SubcategoryOption } from "@/domain/categories/models/category.sche
 import {
     resolveDisplayAmount,
     resolveEffectiveRule,
+    sumEffectiveAmount,
+    toDefinedAmount,
 } from "@/domain/agreements/core/agreement-ledger";
 import { toPaymentMethod } from "@/domain/agreements/core/payment-method";
 import { RecurrenceScheduleCalculator } from "@/domain/recurrences/core/recurrence-schedule";
@@ -63,13 +65,13 @@ export class RecurrenceMapper {
             agreement.rules.map((rule) => ({ ...rule, effectiveFrom: utcDateToCivil(rule.effectiveFrom) })),
             today
         );
-        const currentAmount = resolveDisplayAmount(
-            agreement.amountEntries.map((entry) => ({ amount: entry.amount, effectiveAt: toCivilString(entry.effectiveAt) })),
-            today
-        );
         // Colunas `date` chegam como meia-noite UTC: convertidas pelo dia civil (DIR-ARQ-002).
         const startsAt = utcDateToCivil(agreement.startsAt);
         const endsAt = agreement.endsAt ? utcDateToCivil(agreement.endsAt) : null;
+        const amountEntries = agreement.amountEntries.map((entry) => ({ amount: entry.amount, effectiveAt: toCivilString(entry.effectiveAt) }));
+        // Já começada e sem valor vigente: um valor agendado para depois ainda não é o dela.
+        const hasStarted = startsAt <= toCivilString(today);
+        const displayAmount = hasStarted ? sumEffectiveAmount(amountEntries, today) : resolveDisplayAmount(amountEntries, today);
         const startsAtDay = civilToLocalMidnight(startsAt);
         const endsAtDay = endsAt ? civilToLocalMidnight(endsAt) : null;
         const isActive = RecurrenceScheduleCalculator.resolveIsActive({
@@ -115,7 +117,7 @@ export class RecurrenceMapper {
             dueMonth: activeRule?.dueMonth ?? null,
             closingDay: activeRule?.closingDay ?? null,
             closingMonth: activeRule?.closingMonth ?? null,
-            currentAmount,
+            currentAmount: toDefinedAmount(displayAmount),
             nextDueDate,
             isActive,
             isOverdue,

@@ -216,6 +216,8 @@ export class CycleAggregationPrismaFetcher {
         // Em PAYABLE/CREDIT (-1), provisões/compras são < 0 no banco, então multiplicadas por -1 ficam > 0!
         const polarity: 1 | -1 = balanceType === "RECEIVABLE" ? 1 : -1;
 
+        const isCommitment = balanceType === "PAYABLE" || balanceType === "RECEIVABLE";
+
         const froms = windows.map((w) => w.range.from);
         const tos = windows.map((w) => w.range.to);
         const dueDates = windows.map((w) => format(w.dueDate, "yyyy-MM-dd"));
@@ -232,10 +234,11 @@ export class CycleAggregationPrismaFetcher {
             polarity,
             today,
             isOnce,
+            isCommitment,
         });
 
         // 2. Expressão CASE WHEN de inferência de status pós-soma
-        const statusCaseWhenSql = CycleStatusSqlBuilder.buildStatusCaseWhen({ today, isOnce });
+        const statusCaseWhenSql = CycleStatusSqlBuilder.buildStatusCaseWhen({ today, isOnce, isCommitment });
 
         // 3. Filtro final exato sobre o status inferido
         const finalStatusFilterSql =

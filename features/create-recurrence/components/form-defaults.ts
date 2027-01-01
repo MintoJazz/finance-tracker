@@ -8,6 +8,7 @@ export function getCreateRecurrenceDefaults(
     return {
         direction: "DEBIT",
         name: "",
+        hasAmount: false,
         amount: 0,
         frequency: "MONTHLY",
         startDate: toDateString(new Date()) as string,

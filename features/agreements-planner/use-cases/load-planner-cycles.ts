@@ -1,6 +1,7 @@
 import { resolveSettlementRoute, type SettlementRoute } from "@/domain/agreements/core/settlement-route";
 import type { AgreementAccount, SettlementLink } from "@/domain/agreements/models/agreement-account.schema";
 import type { AggregateCyclesParams, AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
+import { hasUndefinedAmount } from "@/domain/agreements/core/has-undefined-amount";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import type { CycleAgreementType } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
@@ -116,7 +117,7 @@ export function makeLoadPlannerCycles({
                     // O atraso do que foi para a fatura é cobrado na linha dela, que também está no planner.
                     status:
                         isTransferred && row.status === "OVERDUE" && row.remainingAmount === 0 ? "TRANSFERRED" : row.status,
-                    amount: isUnrecorded ? row.expectedAmount : row.totalAmount,
+                    amount: hasUndefinedAmount(row) ? null : isUnrecorded ? row.expectedAmount : row.totalAmount,
                     paid: row.paidAmount,
                     transferred: isTransferred ? row.transferredAmount : null,
                     remaining: row.remainingAmount,

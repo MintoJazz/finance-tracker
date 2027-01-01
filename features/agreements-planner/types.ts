@@ -8,7 +8,7 @@ import type { EntityOption } from "@/types/entity.types";
  * Ciclo no planner: o item canônico, com o acordo sempre preenchido, porque a lista mistura acordos.
  *
  * No vencido sem registro (`UNRECORDED`), `amount` é o valor esperado, só como referência, e
- * `remaining` é zero, porque não há dívida registrada (`DIR-DOM-042`).
+ * `remaining` é zero, porque não há dívida registrada (`DIR-DOM-042`). Sem valor definido, `amount` é `null`.
  */
 export type PlannerCycle = CycleListItem & {
     agreement: CycleAgreement;
@@ -45,6 +45,8 @@ export interface PlannerTotals {
     received: number;
     /** Ciclos ainda projetados, já somados nos totais. */
     projectedCount: number;
+    /** Quantos ciclos ainda não têm valor definido, por direção: ficam fora dos totais (`DEC-042`). */
+    undefinedAmount: { toPay: number; toReceive: number };
     /** Vencidos sem registro: valor esperado, fora dos totais. */
     unrecorded: { count: number; toPay: number; toReceive: number };
 }

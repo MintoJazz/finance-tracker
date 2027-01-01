@@ -8,7 +8,7 @@ import { RecurrenceAvatar } from "@/domain/recurrences/ui/components/recurrence-
 import { RecurrencePaymentMethodLink } from "@/domain/recurrences/ui/components/recurrence-payment-method-link";
 import { RecurrenceStatusPill } from "@/domain/recurrences/ui/components/recurrence-status-badge";
 import { formatRecurrenceDue, formatRecurrenceFrequency, getRecurrenceValueTone } from "@/domain/recurrences/ui/themes/recurrence";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import { formatCivilDate, formatOptionalMoney } from "@/lib/formatters";
 import type { ActionInput } from "@/types/actions.types";
 
 interface Props<TContext> {
@@ -36,7 +36,7 @@ export function RecurrenceDrawer<TContext>({ recurrence, onClose, actions, conte
                         </DrawerHeader.Leading>
                         <DrawerHeader.Title>{recurrence.name}</DrawerHeader.Title>
                         <DrawerHeader.Value tone={getRecurrenceValueTone(recurrence)}>
-                            {formatMoney(recurrence.currentAmount)}
+                            {formatOptionalMoney(recurrence.currentAmount)}
                         </DrawerHeader.Value>
                         <DrawerHeader.Meta>
                             <DrawerHeader.Context>

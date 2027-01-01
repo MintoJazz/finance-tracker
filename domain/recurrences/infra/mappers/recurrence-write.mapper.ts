@@ -10,7 +10,7 @@ export function toBalanceType(
     return direction === "CREDIT" ? "RECEIVABLE" : "PAYABLE";
 }
 
-/** Dados do `Agreement` (com regra de ciclo e valor inicial) no formato aninhado do Prisma. */
+/** Dados do `Agreement` (com regra de ciclo e, quando há um, o valor inicial) no formato aninhado do Prisma. */
 export function buildAgreementCreate(data: NewRecurrence) {
     const startsAt = civilToUtcDate(data.startDate);
     const isYearly = data.frequency === "YEARLY";
@@ -31,12 +31,15 @@ export function buildAgreementCreate(data: NewRecurrence) {
                 closingMonth: isYearly && hasClosing ? (data.closingMonth ?? null) : null,
             },
         },
-        amountEntries: {
-            create: {
-                amount: data.amount,
-                effectiveAt: startsAt,
-                reason: "Valor inicial",
+        // Sem valor definido não há linha no livro de valores: zero não é gravado (DIR-DB-019).
+        ...(data.amount !== null && {
+            amountEntries: {
+                create: {
+                    amount: data.amount,
+                    effectiveAt: startsAt,
+                    reason: "Valor inicial",
+                },
             },
-        },
+        }),
     };
 }

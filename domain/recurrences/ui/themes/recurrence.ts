@@ -192,8 +192,8 @@ export function describeDeadlines(data: Partial<RecurrenceBaseValues>): { due: s
     }
 }
 
-/** Receita em verde, despesa em vermelho; inativa ou arquivada sem destaque. */
-export function getRecurrenceValueTone({ isActive, isArchived, direction }: RecurrenceSummary): DrawerHeaderValueTone {
-    if (!isActive || isArchived) return "muted";
+/** Receita em verde, despesa em vermelho; inativa, arquivada ou sem valor, sem destaque. */
+export function getRecurrenceValueTone({ isActive, isArchived, direction, currentAmount }: RecurrenceSummary): DrawerHeaderValueTone {
+    if (!isActive || isArchived || currentAmount === null) return "muted";
     return direction === "CREDIT" ? "success" : "danger";
 }

@@ -1,3 +1,4 @@
+import { hasUndefinedAmount } from "@/domain/agreements/core/has-undefined-amount";
 import type { AggregatedCycleRow } from "@/domain/cycles/models/aggregated-cycle-row.schema";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { RecurrenceDirection } from "@/domain/recurrences/models/recurrence.schema";
@@ -21,7 +22,7 @@ export function toRecurrenceCycleItem(row: AggregatedCycleRow, direction: Recurr
         agreement: null,
         direction,
         status: row.status,
-        amount: row.totalAmount,
+        amount: hasUndefinedAmount(row) ? null : row.totalAmount,
         paid: row.paidAmount,
         transferred: null,
         remaining: row.remainingAmount,

@@ -20,6 +20,7 @@ beforeEach(() => {
 const data: CreateRecurrenceFormValues = {
     direction: "DEBIT",
     name: "Aluguel",
+    hasAmount: true,
     amount: 150000,
     frequency: "MONTHLY",
     startDate: "2026-11-17",
@@ -67,7 +68,7 @@ function setup({ access = "ok" as Access, resolveError = null as Error | null, c
 }
 
 /** O que chega ao repositório: o meio de pagamento vai para a regra de baixa, não para a conta. */
-const { hasPaymentMethod, paymentMethod, hasCategory, ...account } = data;
+const { hasPaymentMethod, paymentMethod, hasCategory, hasAmount, ...account } = data;
 
 describe("createRecurrence", () => {
     it("guarda o meio de pagamento como sugestão, desde o início", async () => {
@@ -93,6 +94,13 @@ describe("createRecurrence", () => {
         expect((await run()).success).toBe(true);
         expect(hasCategory).toBe(true);
         expect(calls).toEqual([["create", { ...account, contextId: 100, subcategoryId: null }]]);
+    });
+
+    it("com a opção do valor desligada, cria sem valor, mesmo que um tenha sido digitado", async () => {
+        const { calls, run } = setup({ input: { ...data, hasAmount: false } });
+        expect((await run()).success).toBe(true);
+        expect(hasAmount).toBe(true);
+        expect(calls).toEqual([["resolve", 100], ["create", { ...account, amount: null, contextId: 100, subcategoryId: 11 }]]);
     });
 
     it("não cria receita num cartão", async () => {

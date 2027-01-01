@@ -37,6 +37,8 @@ export function useCyclePayment({ draft, options, setBase, setKindSlice }: StepP
         onCard,
         /** O ciclo já lançado tem o valor da conta no razão. */
         isTotalFixed: slice.remaining > 0,
+        /** Sem previsto, ou no cartão, não há parte a digitar antes de dizer de quanto é a conta. */
+        startsAtTotal: slice.remaining === 0 && (onCard || slice.preview.expected === 0),
         state: resolvePaymentState({ total, amount }, onCard),
         setTotal,
         setAmount: (next: number) => setBase({ amount: next }),

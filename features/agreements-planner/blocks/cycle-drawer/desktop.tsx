@@ -18,12 +18,20 @@ import { PLANNER_CYCLE_DRAWER_COMMANDS } from "@/features/agreements-planner/com
 import type { PlannerCycleCommandContext } from "@/features/agreements-planner/commands/types";
 import { counterpartyModeLabel } from "@/features/agreements-planner/components/counterparty-labels";
 import type { PlannerCycle } from "@/features/agreements-planner/types";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import { formatCivilDate, formatMoney, formatOptionalMoney } from "@/lib/formatters";
 
 const STATUS_NOTES: Partial<Record<CycleStatus, string>> = {
     UNRECORDED: "A confirmar: o vencimento passou e nada foi registrado. O valor é o previsto e fica fora dos totais.",
     WAIVED: "Você confirmou que não houve cobrança neste ciclo.",
     PROJECTED: "Ainda é uma previsão. O valor pode mudar até o ciclo abrir.",
+};
+
+const UNDEFINED_AMOUNT_NOTE = "Sem valor definido: ele é informado ao marcar o pagamento e, até lá, fica fora dos totais.";
+
+/** O vencido sem registro explica antes por que está ali. */
+const noteOf = ({ status, amount }: PlannerCycle) => {
+    if (amount !== null) return STATUS_NOTES[status];
+    return status === "UNRECORDED" ? "A confirmar: o vencimento passou e nada foi registrado. O valor é informado ao marcar o pagamento." : UNDEFINED_AMOUNT_NOTE;
 };
 
 interface Props {
@@ -39,7 +47,7 @@ const runAction = (action: { onClick?: () => void | Promise<void> }) => void act
 export function CycleDrawerDesktop({ item, commandContext, isOpen, onClose }: Props) {
     const { agreement, counterparty, subtitle, paid, transferred } = item;
     const main = resolveCycleMainAmount(item);
-    const note = STATUS_NOTES[item.status];
+    const note = noteOf(item);
     const hasPayment = paid !== null && item.status !== "UNRECORDED" && item.status !== "WAIVED";
     const agreementLink = toAgreementLink(item);
     const actions = resolveActions(PLANNER_CYCLE_DRAWER_COMMANDS, { ...commandContext, item });
@@ -51,7 +59,7 @@ export function CycleDrawerDesktop({ item, commandContext, isOpen, onClose }: Pr
                     <CycleAvatar item={item} size="xl" />
                 </DrawerHeader.Leading>
                 <DrawerHeader.Title render={<h3 />}>{item.title}</DrawerHeader.Title>
-                <DrawerHeader.Value tone={resolveCycleAmountTone(item)}>{formatMoney(main.amount)}</DrawerHeader.Value>
+                <DrawerHeader.Value tone={resolveCycleAmountTone(item)}>{formatOptionalMoney(main.amount)}</DrawerHeader.Value>
                 <DrawerHeader.Meta>
                     <DrawerHeader.Context>
                         {main.total !== null && "Em aberto · "}

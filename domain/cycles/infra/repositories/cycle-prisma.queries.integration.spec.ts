@@ -466,6 +466,18 @@ describe("CyclePrismaQueries.aggregateCycles - semântica por sinal", () => {
             assert.deepEqual(rows.map((c) => c.status), ["OVERDUE", "OPEN", "PROJECTED"]);
         }));
 
+    it("janela fechada à espera do pagamento, sem valor definido => PENDING, também no filtro; o cartão vazio, não", () =>
+        inRollback(async (tx) => {
+            const { ids, context, queries } = await setup(tx);
+            const today = new Date(NOVEMBER.dueDate);
+            const win = { ...NOVEMBER, range: { ...NOVEMBER.range, to: "2026-11-02" }, dueDate: today };
+            const statusOf = async (balanceId: number, balanceType: BalanceType, statuses?: ["PENDING"]) =>
+                (await queries.aggregateCycles({ balanceId, contextId: context.id, balanceType, windows: [win], today, isOnce: false, statuses })).map((c) => [c.status, c.totalAmount]);
+            assert.deepEqual(await statusOf(ids.payable, "PAYABLE"), [["PENDING", 0]]);
+            assert.deepEqual(await statusOf(ids.payable, "PAYABLE", ["PENDING"]), [["PENDING", 0]]);
+            assert.deepEqual(await statusOf(ids.card, "CREDIT"), [["OPEN", 0]]);
+        }));
+
     it("janela futura sem movimentos => PROJECTED", () =>
         inRollback(async (tx) => {
             const { ids, cycle } = await setup(tx);

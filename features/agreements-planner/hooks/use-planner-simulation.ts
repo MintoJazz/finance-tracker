@@ -1,18 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
-import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { CycleSelection } from "@/domain/cycles/ui/types/cycle-selection";
 import { getPlannerBaselineAction } from "@/features/agreements-planner/actions/get-planner-baseline.action";
 import type { SimulationSlice } from "@/features/agreements-planner/blocks/simulation/types";
 import { plannerCycleKey, toPlannerCycleRef } from "@/features/agreements-planner/schemas/planner-cycle.schema";
-import { PLANNER_GROUP_BY_STATUS } from "@/features/agreements-planner/schemas/planner-group.schema";
+import { canSimulateCycle } from "@/features/agreements-planner/schemas/planner-group.schema";
 import type { PlannerBaseline, PlannerCycle, PlannerCycles } from "@/features/agreements-planner/types";
 import { UNEXPECTED_ERROR_DESCRIPTION } from "@/lib/result-feedback";
 import { failure, type Result } from "@/types/result.types";
 import { simulatePlanner } from "./simulate-planner";
-
-const isSelectable = ({ status }: CycleListItem) => PLANNER_GROUP_BY_STATUS[status] !== "DONE";
 
 interface Answer {
     /** O pedido que ela responde: outro pedido na tela quer dizer que os dados mudaram. */
@@ -68,7 +65,7 @@ export function usePlannerSimulation(planner: PlannerCycles): SimulationSlice {
 
         return {
             isActive,
-            isSelectable,
+            isSelectable: canSimulateCycle,
             isSelected: (item) => keys.has(plannerCycleKey(item)),
             onChange: (items, selected) => {
                 const changed = new Set(items.map(plannerCycleKey));

@@ -84,7 +84,7 @@ export interface CycleListRowProps {
 /**
  * Linha × painel (DIR-UX-012)
  * - Meta: vencimento sem o ano ("Vence 18/09") e, na lista de vários acordos, o tipo do acordo
- * - Valor: valor do ciclo (previsto ou realizado) ou, no pago em parte, o que falta; cor pela direção, apagado quando é só previsão
+ * - Valor: valor do ciclo (previsto ou realizado) ou, no pago em parte, o que falta, ou "Sem valor"; cor pela direção, apagado quando é só previsão
  * - Legenda: situação
  * - Imagem/cor: ícone do acordo, na lista de vários acordos; senão, ícone da situação no tom dela;
  *   vira um check quando o ciclo está selecionado

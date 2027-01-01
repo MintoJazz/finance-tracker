@@ -10,6 +10,7 @@ import {
   natureField,
   startDateField,
 } from "@/domain/recurrences/ui/components/recurrence-form/fields";
+import { AMOUNT_OPTION } from "@/domain/recurrences/ui/components/recurrence-form/amount-option";
 import { createPaymentMethodField } from "@/features/create-recurrence/components/payment-method-field";
 import { PAYMENT_METHOD_OPTION } from "@/domain/operations/ui/components/payment-method-option";
 import { APPEARANCE_OPTION } from "@/domain/categories/ui/blocks/category-classification/optional-appearance";
@@ -29,7 +30,7 @@ export function createRecurrenceMainStep(
     fields: [
       natureField,
       nameField,
-      wizardOptionsField([APPEARANCE_OPTION, CATEGORY_OPTION, PAYMENT_METHOD_OPTION]),
+      wizardOptionsField([APPEARANCE_OPTION, CATEGORY_OPTION, PAYMENT_METHOD_OPTION, AMOUNT_OPTION]),
       optionalClassificationRow(options),
       paymentMethodField,
       amountField,

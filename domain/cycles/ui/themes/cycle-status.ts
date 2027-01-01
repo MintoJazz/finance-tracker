@@ -56,27 +56,29 @@ export const CYCLE_AGREEMENT_TYPE_LABELS: Record<CycleAgreementType, string> = {
     CARD_INVOICE: "Fatura",
 };
 
-/** Tom do valor: a direção; apagado quando é só previsão (projetada ou vencida sem registro) ou não houve cobrança. */
+/** Tom do valor: a direção; apagado quando é só previsão (projetada ou vencida sem registro) ou sem valor, ou se não houve cobrança. */
 export function resolveCycleAmountTone({
     status,
     direction,
+    amount,
 }: {
     status: CycleStatus;
     direction: CycleDirection;
+    amount: number | null;
 }): "success" | "danger" | "muted" {
-    if (status === "PROJECTED" || status === "UNRECORDED" || status === "WAIVED") return "muted";
+    if (amount === null || status === "PROJECTED" || status === "UNRECORDED" || status === "WAIVED") return "muted";
     return direction === "CREDIT" ? "success" : "danger";
 }
 
 /**
- * O valor em destaque: o do ciclo ou, quando ele foi pago em parte, o que ainda falta. `total` só vem
+ * O valor em destaque: o do ciclo (`null` se ainda não definido) ou, quando ele foi pago em parte, o que ainda falta. `total` só vem
  * nesse caso, para quem mostra o destaque dizer de quanto ele é parte.
  */
 export function resolveCycleMainAmount({
     amount,
     paid,
     remaining,
-}: Pick<CycleListItem, "amount" | "paid" | "remaining">): { amount: number; total: number | null } {
+}: Pick<CycleListItem, "amount" | "paid" | "remaining">): { amount: number | null; total: number | null } {
     const isPartlyPaid = (paid ?? 0) > 0 && remaining > 0;
     return isPartlyPaid ? { amount: remaining, total: amount } : { amount, total: null };
 }

@@ -387,3 +387,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** a ação é "Marcar lançamento"; o que ela cria é um "lançamento marcado", no tipo, no filtro, na revisão e nas mensagens. "Acordo" continua sendo o nome comum a recorrência, parcelamento e lançamento marcado. Nas regras, no código e no banco, o nome continua acordo pontual (`ONE_TIME`).
 - **Por quê:** quem usa quer deixar um lançamento marcado para um dia, e não fazer um acordo.
 - **Impacto:** só textos; `.agents/screens/agreements-planner.md`. Não exige migração.
+
+### [DEC-042] A recorrência pode não ter valor definido
+
+- **Status:** decidida (01/01/2027)
+- **Responsável:** eu
+- **Pergunta:** como cadastrar uma conta que varia, como luz e água, e o que o planner faz com o ciclo dela?
+- **Decisão:** (1) a recorrência pode ser criada sem valor; no formulário, ele só é pedido com a opção "Definir valor" ligada, e aí é exigido; (2) sem valor é a ausência de linha no livro de valores (ou soma zero), e nunca um valor zero; (3) o ciclo dela aparece como "Sem valor", com a situação normal, fora dos totais e da simulação, e o total avisa quantas contas ficaram de fora; (4) o valor é informado ao marcar o pagamento e vale só naquele ciclo; (5) a recorrência com valor continua com o valor da conta editável ao pagar; (6) "Ajustar valor" dá um valor a quem não tem e, com zero, o tira a partir da data escolhida.
+- **Por quê:** somar zero faria a previsão parecer menor do que é, e prever pela média inventaria um número.
+- **Impacto:** `DIR-DOM-018`, `DIR-DOM-037`, `DIR-DB-019`, `DIR-DB-046`; `.agents/screens/agreements-planner.md`. Não exige migração. A recorrência gravada antes com R$ 0,00 passa a aparecer como sem valor.

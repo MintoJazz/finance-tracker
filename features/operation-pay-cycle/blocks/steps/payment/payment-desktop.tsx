@@ -33,7 +33,7 @@ function CycleCard({ payment }: { payment: CyclePaymentForm }) {
     const { cycle, preview, wording, account, total, amount, isTotalFixed, state } = payment;
     const rows = [
         { label: "Vencimento", value: formatCivilDate(preview.dueDate) },
-        { label: isTotalFixed ? wording.missing : "Previsto", value: <span className="font-mono tabular-nums">{formatMoney(preview.expected)}</span> },
+        { label: isTotalFixed ? wording.missing : "Previsto", value: preview.expected === 0 ? "Sem valor" : <span className="font-mono tabular-nums">{formatMoney(preview.expected)}</span> },
         { label: wording.account, value: account?.name ?? "Não selecionado" },
     ];
 
@@ -68,7 +68,7 @@ function CycleCard({ payment }: { payment: CyclePaymentForm }) {
 
 function PaymentFields({ payment }: { payment: CyclePaymentForm }) {
     const id = React.useId();
-    const { wording, total, amount, isTotalFixed, onCard, state } = payment;
+    const { wording, total, amount, isTotalFixed, onCard, state, startsAtTotal } = payment;
 
     return (
         <div className="flex min-w-0 flex-col gap-3">
@@ -77,7 +77,7 @@ function PaymentFields({ payment }: { payment: CyclePaymentForm }) {
                 {isTotalFixed ? (
                     <output id={`${id}-total`} className={cn(AMOUNT_BOX, "border-transparent bg-muted/50")}>{formatMoney(total)}</output>
                 ) : (
-                    <PaymentAmountInput id={`${id}-total`} value={total} onChange={payment.setTotal} className={AMOUNT_INPUT} />
+                    <PaymentAmountInput id={`${id}-total`} value={total} onChange={payment.setTotal} autoFocus={startsAtTotal} className={AMOUNT_INPUT} />
                 )}
             </div>
             <div className="flex flex-col gap-1">
@@ -89,7 +89,7 @@ function PaymentFields({ payment }: { payment: CyclePaymentForm }) {
                         id={`${id}-amount`}
                         value={amount}
                         onChange={payment.setAmount}
-                        autoFocus
+                        autoFocus={!startsAtTotal}
                         aria-invalid={state === "EXCESS"}
                         className={cn(AMOUNT_INPUT, state === "EXCESS" && "border-destructive text-destructive")}
                     />

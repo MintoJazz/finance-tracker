@@ -73,6 +73,7 @@ export const nameField: Item = createNameField("Digite o nome da recorrência");
 export const amountField: Item = {
     name: "amount",
     label: "Valor recorrente",
+    hidden: ({ hasAmount }) => !hasAmount,
     children: <MoneyInput placeholder="R$ 0,00" className={MONEY_INPUT_CLASS} />,
 };
 

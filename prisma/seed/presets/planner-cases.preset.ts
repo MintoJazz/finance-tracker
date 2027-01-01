@@ -61,6 +61,11 @@ export const PLANNER_CASES = {
   open: { name: "Mensal com a janela aberta", status: "OPEN" },
   /** Janela fechada anteontem, vence em três dias, sem lançamento. */
   closed: { name: "Mensal fechada, à espera da conta", due: 3, status: "PENDING" },
+  /** Sem valor definido: o ciclo aparece sem número e fica fora dos totais. */
+  withoutAmount: {
+    closed: { name: "Mensal sem valor, à espera da conta", due: 3, status: "PENDING" },
+    unrecorded: { name: "Mensal sem valor, a confirmar", due: -1, status: "UNRECORDED" },
+  },
   /** Começa no mês que vem. */
   projected: { name: "Mensal que começa no mês que vem", status: "PROJECTED" },
   /** Um ciclo em cada fatura: paga, vencida e aberta. O atraso é cobrado na linha da fatura. */

@@ -44,6 +44,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 
 - Mostra: falta pagar, falta receber, já pago e já recebido.
 - Mostra à parte: a soma esperada dos sem registro, que fica **fora** dos quatro totais; e quantos ciclos do período ainda são projetados, que ficam **dentro** deles.
+- Ciclo de recorrência sem valor definido aparece como "Sem valor" e não soma. O total diz quantos ficaram de fora ("+ 2 contas sem valor"), e eles não podem ser simulados (53).
 - Atrasados de antes do período não entram nos totais.
 - Busca e filtros não mudam os totais.
 
@@ -173,6 +174,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
     - o pagamento que o credor ainda não confirmou continua em "Deve a você", como na `DIR-DOM-030`, também pendente de confirmação;
     - cobrança arquivada fica fora, como no resto do planner;
     - a alternativa era somar também o previsto do período, com um total que mudaria conforme o período aberto.
+53. Recorrência pode não ter valor definido (01/01/2027: "vamos mostrar como sem valor, mas isso nao faz com que, as que tenha valor, deixem de poder ser editadas no processo de pagto"). O ciclo aparece sem número, fora da soma, e o valor é informado ao pagar. Quem tem valor continua com o valor da conta editável no pagamento (`DEC-042`).
 
 ### No protótipo ou nas regras, sem confirmação expressa
 

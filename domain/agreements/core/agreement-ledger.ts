@@ -43,6 +43,9 @@ export function resolveDisplayAmount(
     return Math.max(0, first?.amount ?? 0);
 }
 
+/** Soma zero é contrato sem valor definido (`DEC-042`): não há conta de zero. Quem lê recebe `null`, e não um número. */
+export const toDefinedAmount = (amount: number): number | null => (amount > 0 ? amount : null);
+
 /** Existe alguma linha com vigência posterior ao dia informado? */
 export function hasEntriesAfter(entries: LedgerEntry[], at: Date): boolean {
     const ref = toCivilString(at);

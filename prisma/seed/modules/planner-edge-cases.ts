@@ -88,7 +88,7 @@ export const plannerEdgeCasesModule: SeedModule = {
       });
     }
 
-    const { registeredToday, disabledRecorded, disabledEmpty, open, closed, projected, onCard } = CASES;
+    const { registeredToday, disabledRecorded, disabledEmpty, open, closed, withoutAmount, projected, onCard } = CASES;
     await recurrence(registeredToday.name, day(registeredToday.due));
 
     const disabled = { isActive: false, registeredAt: day(-40) };
@@ -106,6 +106,15 @@ export const plannerEdgeCasesModule: SeedModule = {
       rules: [
         { effectiveFrom: day(-20), closingDay: dayOf(day(-2)), dueDay: dayOf(day(closed.due)) },
       ],
+    });
+    await recurrence(withoutAmount.closed.name, day(withoutAmount.closed.due), {
+      amount: undefined,
+      startsAt: day(-20),
+      rules: [{ effectiveFrom: day(-20), closingDay: dayOf(day(-2)), dueDay: dayOf(day(withoutAmount.closed.due)) }],
+    });
+    await recurrence(withoutAmount.unrecorded.name, day(withoutAmount.unrecorded.due), {
+      amount: undefined,
+      registeredAt: upToToday(startOfMonth(day(withoutAmount.unrecorded.due))),
     });
     await recurrence(projected.name, inMonth(1, 10));
 
