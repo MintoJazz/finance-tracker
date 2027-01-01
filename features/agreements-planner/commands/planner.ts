@@ -6,7 +6,7 @@ import type { PlannerCommand, PlannerDesktopCommand } from "./types";
 /** Abre a operação com a opção ligada; pagar ou receber é a primeira pergunta dela. */
 const NEW_ONE_TIME = {
     id: "planner-new-one-time",
-    label: "Novo acordo pontual",
+    label: "Marcar Lançamento",
     icon: CalendarClock,
     href: operationHref({ intent: { key: "CREATE_ONE_TIME", slice: {} } }),
 } satisfies Action;
