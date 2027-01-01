@@ -18,18 +18,19 @@ const toOption = (invoice: CycleListItem): PickerOption => ({
     extra: invoice.amount ? formatMoney(invoice.amount) : undefined,
 });
 
-/** Computador: a fatura no bloco "Opcional". Sem escolher, vale a da data da compra, que já vem marcada na lista. */
+/** Computador: a fatura no bloco "Opcional". Sem escolher, vale a da data, que já vem marcada na lista. */
 function Row({ draft, setIntentSlice }: StepProps) {
+    const date = draft.base?.dueDate ?? "";
     const [isOpen, setIsOpen] = React.useState(false);
     const [byDate, setByDate] = React.useState<string | null>(null);
-    const { invoices, isLoading, emptyMessage, selectedFrom, year, openPreviousYear, openNextYear } = useCardInvoices({ draft, isEnabled: isOpen, onDefault: ({ from }) => setByDate(from) });
+    const { invoices, isLoading, emptyMessage, selectedFrom, year, openPreviousYear, openNextYear } = useCardInvoices({ draft, isEnabled: isOpen, onDefault: ({ from, to }) => setByDate(date >= from && date <= to ? from : null) });
 
     return (
         <OptionPickerRow
             icon={Calendar}
             label="Fatura"
             value={draft.intents?.CHOOSE_CARD_INVOICE?.label ?? null}
-            fallback="Pela data da compra"
+            fallback={draft.kind?.key === "PAY_CYCLE" ? "Pela data do pagamento" : "Pela data da compra"}
             onClear={() => setIntentSlice("CHOOSE_CARD_INVOICE", null)}
             options={invoices.map(toOption)}
             selectedId={selectedFrom ?? byDate}

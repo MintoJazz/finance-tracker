@@ -63,13 +63,16 @@ export function PaymentStepDesktop(props: StepProps) {
                 </VerticalLayout>
             )}
             <div>
-                {!onCard && (
-                    <OptionRows>
+                <OptionRows>
+                    {!onCard && (
                         <TypedOptionRow icon={CircleDollarSign} label={wording.now} value={part === null ? null : formatMoney(part)} fallback={wording.settleAll} onClear={payment.settleAll}>
                             {(inputId) => <PaymentAmountInput id={inputId} value={part ?? 0} onChange={payment.setPart} aria-invalid={state === "EXCESS"} className={ROW_INPUT_CLASS} />}
                         </TypedOptionRow>
-                    </OptionRows>
-                )}
+                    )}
+                    {props.intentRows.map(({ key, Row }) => (
+                        <Row key={key} {...props} />
+                    ))}
+                </OptionRows>
                 <PaymentSituation {...payment} onSettleAll={payment.settleAll} onRaiseTotal={payment.raiseTotal} className="h-9" />
             </div>
         </div>

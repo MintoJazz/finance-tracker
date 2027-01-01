@@ -19,7 +19,7 @@ describe("getCycleToPay", () => {
     it("sem lançamento, sugere o previsto e o cartão do acordo", async () => {
         expect(await get().result).toEqual({
             success: true,
-            data: { nature: "PAY", agreement, parcel: null, dueDate: "2026-12-10", remaining: 0, suggestedAmount: 2190, needsCategory: false, cardId: 9, walletId: null },
+            data: { nature: "PAY", agreement, parcel: null, dueDate: "2026-12-10", period: null, remaining: 0, suggestedAmount: 2190, needsCategory: false, cardId: 9, walletId: null },
         });
     });
 

@@ -16,7 +16,7 @@ const draft = ({ slice, base, nature = "PAY" }: { slice?: Partial<PayCycleSlice>
     base: { accountId: 3, accountKind: "WALLET", amount: 300000, dueDate: today, description: "", ...base },
     kind: {
         key: "PAY_CYCLE",
-        slice: { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 300000, needsCategory: false, preview: { agreement, parcel: null, dueDate: "2026-12-10", expected: 300000 }, ...slice },
+        slice: { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 300000, needsCategory: false, preview: { agreement, parcel: null, dueDate: "2026-12-10", period: null, expected: 300000 }, ...slice },
     },
     intents: {},
 });

@@ -23,7 +23,7 @@ export const payCycleBase: OperationBase<"PAY_CYCLE", PayCycleSlice> = {
         pointers.mainEntry = addNode({
             id: PAY_CYCLE_NODE_ID,
             action: "PAY_CYCLE",
-            input: { cycle, remaining, total, amount: base.amount, paidOn: base.dueDate, accountKind: base.accountKind },
+            input: { cycle, remaining, total, amount: base.amount, paidOn: base.dueDate, accountKind: base.accountKind, invoiceOn: null },
             refs: { account: pointers.account!, ...(pointers.counterpart && { category: pointers.counterpart }) },
         });
     },

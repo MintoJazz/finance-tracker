@@ -34,6 +34,8 @@ export interface SettleCycleInput {
     amount: number;
     paidOn: string;
     payer: { kind: "WALLET" | "CREDIT"; id: number };
+    /** Um dia da fatura escolhida; `null` usa a fatura do dia do pagamento. */
+    invoiceOn: string | null;
     /** A subcategoria escolhida ao pagar, só no acordo que ainda não tem uma. */
     categoryId: number | null;
 }
@@ -52,7 +54,7 @@ export function makeSettleCycle({
     setAgreementCategory,
     now = () => new Date(),
 }: SettleCycleTx) {
-    return async (contextId: number, { cycle: ref, remaining, total, amount, paidOn, payer, categoryId }: SettleCycleInput): Promise<{ id: number }> => {
+    return async (contextId: number, { cycle: ref, remaining, total, amount, paidOn, payer, invoiceOn, categoryId }: SettleCycleInput): Promise<{ id: number }> => {
         const today = now();
         await lockBalance(contextId, ref.id);
         const { cycle } = await loadCycleToPay(contextId, ref, today);
@@ -71,7 +73,7 @@ export function makeSettleCycle({
                 paidOn,
                 payer:
                     payer.kind === "CREDIT"
-                        ? { kind: "CREDIT", id: payer.id, invoice: await findInvoicePeriod(payer.id, paidOn) }
+                        ? { kind: "CREDIT", id: payer.id, invoice: await findInvoicePeriod(payer.id, invoiceOn ?? paidOn) }
                         : { kind: "WALLET", id: payer.id },
             },
             toCivilString(today),

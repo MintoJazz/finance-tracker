@@ -84,11 +84,11 @@ function useRecordOperation({ bases, extensions: declared, ...input }: RecordOpe
             [base.summary?.(current, opts), ...extensions.map((extension) => (current.intents?.[extension.key] ? extension.summary?.(current, opts) : null))].filter((card): card is SummaryCard => !!card);
 
         const intentRows = offered.flatMap(({ key, optionRow }) => (optionRow ? [{ key, Row: optionRow }] : []));
-        const host: StepHost = { options, searchTokens: translateIconSearchAction, stepOf: (subject) => stepOf(baseSteps, subject) };
+        const host: StepHost = { options, searchTokens: translateIconSearchAction, stepOf: (subject) => stepOf(baseSteps, subject), intentRows };
 
         return flow.steps.flatMap(({ id }) => {
             const screens = base.screens?.[id] ?? extensions.find((candidate) => candidate.steps[id])?.steps[id];
-            if (!screens) return baseWizardSteps(id, { host, summaries, replaced: flow.replaced, deferred: flow.deferred, intentRows, hidesBase, editAt: base.editAt ?? {}, futureRefusal });
+            if (!screens) return baseWizardSteps(id, { host, summaries, replaced: flow.replaced, deferred: flow.deferred, hidesBase, editAt: base.editAt ?? {}, futureRefusal });
             return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, host);
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps

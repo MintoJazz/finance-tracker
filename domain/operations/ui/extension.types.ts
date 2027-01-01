@@ -17,6 +17,8 @@ export interface StepHost {
     searchTokens: (query: string) => Promise<Result<string[]>>;
     /** O passo onde um assunto é preenchido na base aberta. */
     stepOf: (subject: string) => string;
+    /** As linhas opcionais das intenções oferecidas agora, para o bloco "Opcional" do computador. */
+    intentRows: readonly { key: string; Row: StepComponent }[];
 }
 
 /** O que um passo recebe: o rascunho, as opções e o jeito de escrever, só na própria fatia. */
@@ -75,7 +77,7 @@ export interface OperationExtension<K extends IntentKey = IntentKey> {
         /** Pílula só no celular: no computador, o que ela liga é um campo ou uma linha opcional, sem etapa própria (`DIR-UX-016`). */
         isMobileOnly?: boolean;
     };
-    /** No computador, a linha dela no bloco "Opcional" da etapa dos detalhes, enquanto for oferecida. */
+    /** No computador, a linha dela no bloco "Opcional" da base, enquanto for oferecida. */
     optionRow?: StepComponent;
     /** O título do painel enquanto ela está ativa, no lugar do da base. */
     heading?: (draft: PartialOperationDraft) => OperationHeading;

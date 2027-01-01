@@ -27,7 +27,7 @@ describe("chooseCardInvoiceRule", () => {
 
     it("o plano muda o lançamento: competência pelo ciclo do cartão que contém o início", () => {
         const calls: [string, Record<string, unknown>][] = [];
-        chooseCardInvoiceRule.plan?.({ updateInput: (id: string, patch: Record<string, unknown>) => calls.push([id, patch]) } as unknown as PlanContext, slice);
+        chooseCardInvoiceRule.plan?.({ draft: draft("CREDIT"), updateInput: (id: string, patch: Record<string, unknown>) => calls.push([id, patch]) } as unknown as PlanContext, slice);
         expect(calls).toEqual([["base.entry", { competenceDate: "2026-02-21", competenceCycleOfAccount: true }]]);
     });
 });

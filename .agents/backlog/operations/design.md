@@ -89,14 +89,14 @@ interface OperationBase<K extends string, S> {
 }
 ```
 
-Cada intenção diz em quais bases entra (`IntentRule.bases`; sem o campo, só no lançamento simples). Numa base onde ela não entra, a intenção não é oferecida nem ativada, e o servidor recusa a fatia. Uma base que não existe é recusada: nunca vira um lançamento simples.
+Cada intenção diz em quais bases entra (`IntentRule.bases`; sem o campo, só no lançamento simples). A fatura (`CHOOSE_CARD_INVOICE`) entra nas duas. Numa base onde ela não entra, a intenção não é oferecida nem ativada, e o servidor recusa a fatia. Uma base que não existe é recusada: nunca vira um lançamento simples.
 
 A apresentação (`OperationBaseView`, em `ui/extension.types.ts`) traz as etapas de cada tamanho de tela, as telas que só ela tem, o cartão da revisão e `editAt`. A do lançamento simples é da anfitriã; a de liquidar vem de `features/operation-pay-cycle`, ligada em `wizard.tsx`.
 
 | Base | Computador | Celular |
 | --- | --- | --- |
-| Lançamento simples | descrição e categoria → meio de pagamento e valor → revisão | descrição → data → categoria → subcategoria → meio de pagamento → valor → revisão |
-| Liquidar ciclo | meio de pagamento → valores e data → revisão | meio de pagamento → valor → data → revisão |
+| Lançamento simples | descrição → valor e meio de pagamento → data, categoria e opcionais | descrição → valor → meio de pagamento → data → categoria → subcategoria → revisão |
+| Liquidar ciclo | uma etapa só | meio de pagamento → valor → data → categoria (se faltar) → revisão |
 
 O tipo (pagar ou receber) é a primeira etapa do lançamento simples quando a origem não o trouxe. Uma etapa que reúne assuntos os declara em `covers`; as intenções (`offerAt`) e a revisão (`stepId`) falam do assunto, e `stepOf` acha a etapa. Assim nenhuma extensão sabe como a base agrupa as telas.
 

@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useWizard, type WizardStep } from "@/components/wizard";
+import { resetDependents } from "../../core/base-parts";
+import { INTENT_RULES } from "../../core/intents";
 import type { PartialOperationDraft } from "../../models/operation-draft.schema";
 import type { StepHost, StepProps, StepScreen } from "../extension.types";
 
@@ -12,7 +14,12 @@ export function useStepProps({ stepOf, ...host }: StepHost): StepProps {
     return {
         ...host,
         draft: data,
-        setBase: (patch) => update({ base: patch }),
+        // Trocar de conta desfaz o que dependia dela, como a fatura escolhida.
+        setBase: (patch) =>
+            update({
+                base: patch,
+                ...(patch.accountId !== undefined && patch.accountId !== data.base?.accountId && { intents: resetDependents(data, "account", INTENT_RULES) }),
+            }),
         setIntentSlice: (key, slice) => update({ intents: { [key]: slice } } as Partial<PartialOperationDraft>),
         setKindSlice: (slice) => update({ kind: { slice } } as Partial<PartialOperationDraft>),
         goTo: (subject) => goTo(stepOf(subject)),

@@ -24,7 +24,7 @@ async function completeSeed(session: Session, seed: OperationSeed): Promise<Resu
 
     const result = await getCycleToPay(session, cycle);
     if (!result.success) return result;
-    const { nature, agreement, parcel, dueDate, remaining, suggestedAmount, needsCategory, cardId, walletId } = result.data;
+    const { nature, agreement, parcel, dueDate, period, remaining, suggestedAmount, needsCategory, cardId, walletId } = result.data;
     return {
         success: true,
         data: {
@@ -34,7 +34,7 @@ async function completeSeed(session: Session, seed: OperationSeed): Promise<Resu
             amount: suggestedAmount > 0 ? suggestedAmount : undefined,
             ...(cardId !== null && { accountId: cardId, accountKind: "CREDIT" as const }),
             ...(walletId !== null && { accountId: walletId, accountKind: "WALLET" as const }),
-            kind: { key: "PAY_CYCLE", slice: { cycle, remaining, total: suggestedAmount, needsCategory, preview: { agreement, parcel, dueDate, expected: suggestedAmount } } },
+            kind: { key: "PAY_CYCLE", slice: { cycle, remaining, total: suggestedAmount, needsCategory, preview: { agreement, parcel, dueDate, period, expected: suggestedAmount } } },
         },
     };
 }

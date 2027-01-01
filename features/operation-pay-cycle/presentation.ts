@@ -12,12 +12,12 @@ const AMOUNT_SCREEN_ID = `${STEP_ID}.amount`;
 const DATE_SCREEN_ID = `${STEP_ID}.date`;
 
 /** No computador, uma etapa com tudo, sem revisão. */
-const DESKTOP_STEPS: readonly StepDecl[] = [{ id: STEP_ID, order: 3000 }];
+const DESKTOP_STEPS: readonly StepDecl[] = [{ id: STEP_ID, order: 3000, covers: ["account", "amount", "date", "classification"] }];
 
 /** No celular, o meio de pagamento, a categoria (só no acordo que não tem uma) e a revisão são as telas comuns; a dos valores é só daqui. */
 const MOBILE_STEPS: readonly StepDecl[] = [
     { id: "account", order: 3000 },
-    { id: STEP_ID, order: 4000 },
+    { id: STEP_ID, order: 4000, covers: ["amount", "date"] },
     { id: "classification", order: 6000, parts: ["classification"] },
     { id: "review", order: 9000 },
 ];

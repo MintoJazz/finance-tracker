@@ -22,6 +22,8 @@ type CyclePaymentRequest = {
     amount: number;
     paidOn: string;
     payer: { kind: AccountKind; id: number };
+    /** Um dia da fatura escolhida; `null` usa a do dia do pagamento. */
+    invoiceOn: string | null;
     /** A categoria escolhida ao pagar o acordo que ainda não tem uma. */
     categoryId: number | null;
 };
@@ -58,6 +60,7 @@ const PayCycleInputSchema = z.object({
     amount: z.number(),
     paidOn: CivilDateSchema,
     accountKind: AccountKindSchema,
+    invoiceOn: CivilDateSchema.nullable(),
 });
 
 const OneTimeInputSchema = z.object({

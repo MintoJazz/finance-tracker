@@ -29,7 +29,7 @@ describe("bases", () => {
         ["base que não é um objeto", { kind: "PAY_CYCLE" }],
         ["liquidar sem o ciclo", { kind: { key: "PAY_CYCLE" } }],
         ["o ciclo dentro das intenções, como era", { intents: { PAY_CYCLE: SLICE } }],
-        ["fatura na base liquidar", { kind: { key: "PAY_CYCLE", slice: SLICE }, intents: { CHOOSE_CARD_INVOICE: { from: "2026-12-01", to: "2026-12-31", dueDate: "2027-01-05", label: "x" } } }],
+        ["marcar lançamento na base liquidar", { kind: { key: "PAY_CYCLE", slice: SLICE }, intents: { CREATE_ONE_TIME: {} } }],
     ])("recusa %s", (_name, patch) => {
         expect(parse(patch).success).toBe(false);
     });

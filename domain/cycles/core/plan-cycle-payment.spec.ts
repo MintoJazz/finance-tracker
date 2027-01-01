@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DomainError } from "@/lib/domain-error";
-import { cycleAcceptsCard, planCyclePayment, type CyclePayment, type CycleToPay } from "./plan-cycle-payment";
+import { cycleAcceptsCard, invoiceFitsCycle, planCyclePayment, type CyclePayment, type CycleToPay } from "./plan-cycle-payment";
 
 const TODAY = "2026-12-30";
 const WALLET = { kind: "WALLET", id: 3 } as const;
@@ -145,5 +145,16 @@ describe("cycleAcceptsCard", () => {
         ["CARD_INVOICE", "DEBIT", false],
     ] as const)("%s %s: %s", (type, direction, expected) => {
         expect(cycleAcceptsCard({ ref: ref(type), direction })).toBe(expected);
+    });
+});
+
+describe("invoiceFitsCycle", () => {
+    const march = { from: "2027-03-01", to: "2027-03-31" };
+    it.each([
+        ["nenhum dia em comum", march, { from: "2026-12-26", to: "2027-01-25" }, false],
+        ["um dia em comum", march, { from: "2027-02-02", to: "2027-03-01" }, true],
+        ["o acordo avulso cabe em qualquer uma", null, { from: "2026-12-26", to: "2027-01-25" }, true],
+    ])("%s", (_, period, invoice, fits) => {
+        expect(invoiceFitsCycle(period, invoice)).toBe(fits);
     });
 });

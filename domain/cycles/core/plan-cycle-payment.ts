@@ -37,13 +37,22 @@ export interface CyclePayment {
     paidOn: string;
     payer:
         | { kind: "WALLET"; id: number }
-        /** `invoice`: a fatura do cartão que contém `paidOn`. */
+        /** `invoice`: a fatura escolhida ou, sem escolha, a que contém `paidOn`. */
         | { kind: "CREDIT"; id: number; invoice: CycleRange | null };
 }
 
 /** Só a recorrência e o acordo avulso a pagar podem ir para a fatura de um cartão (`DIR-DOM-021`). */
 export const cycleAcceptsCard = ({ ref, direction }: Pick<CycleToPay, "ref" | "direction">): boolean =>
     direction === "DEBIT" && (ref.type === "RECURRENCE" || ref.type === "ONE_TIME");
+
+/** Os dias comuns a dois períodos; `null` quando não há nenhum. */
+function commonDays(a: CycleRange, b: CycleRange): CycleRange | null {
+    const common = { from: a.from > b.from ? a.from : b.from, to: a.to < b.to ? a.to : b.to };
+    return common.from > common.to ? null : common;
+}
+
+/** Se a fatura serve para pagar o ciclo no cartão. O acordo avulso (`period` nulo) tem um ciclo só, e cabe em qualquer uma. */
+export const invoiceFitsCycle = (period: CycleRange | null, invoice: CycleRange): boolean => period === null || commonDays(period, invoice) !== null;
 
 const clamp = (day: string, { from, to }: CycleRange) => (day < from ? from : day > to ? to : day);
 
@@ -109,14 +118,7 @@ function cardCompetence(ref: CycleRef, range: CycleRange, billDay: string, invoi
     if (!invoice) throw new DomainError("O cartão não tem fatura na data do pagamento.");
     if (ref.type === "ONE_TIME") return clamp(billDay, invoice);
 
-    const common = {
-        from: invoice.from > range.from ? invoice.from : range.from,
-        to: invoice.to < range.to ? invoice.to : range.to,
-    };
-    if (common.from > common.to) {
-        throw new DomainError(
-            "A fatura do cartão nesta data não tem nenhum dia em comum com o ciclo. Pague pela carteira ou confira a data.",
-        );
-    }
+    const common = commonDays(invoice, range);
+    if (!common) throw new DomainError("A fatura do cartão não tem nenhum dia em comum com o ciclo. Escolha outra fatura ou pague pela carteira.");
     return clamp(billDay, common);
 }

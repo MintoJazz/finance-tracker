@@ -11,7 +11,7 @@ import { categorySelectField, CategoryRow } from "@/domain/categories/ui/blocks/
 import { restoringKey } from "@/domain/operations/core/base-parts";
 import { INTENT_RULES, type BasePart } from "@/domain/operations/core/intents";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
-import type { StepComponent, StepHost } from "@/domain/operations/ui/extension.types";
+import type { StepHost } from "@/domain/operations/ui/extension.types";
 import { PaymentMethodRow } from "@/domain/operations/ui/components/payment-method-picker";
 import { useStepProps } from "@/domain/operations/ui/frame/screen-steps";
 import { useAvailableAccounts } from "./account.step";
@@ -20,12 +20,10 @@ import { dateField, dateStepSchema } from "./description-date.step";
 interface OptionalRowsProps {
     host: StepHost;
     deferred: ReadonlySet<BasePart>;
-    /** As linhas das intenções oferecidas agora. */
-    intentRows: readonly { key: string; Row: StepComponent }[];
 }
 
 /** O que dá para deixar como está: o que uma intenção adiou, e as escolhas de quem é oferecido agora. */
-function OptionalRows({ host, deferred, intentRows }: OptionalRowsProps) {
+function OptionalRows({ host, deferred }: OptionalRowsProps) {
     const { data, update } = useWizard<PartialOperationDraft>();
     const { apply } = useClassificationPatch();
     const accounts = useAvailableAccounts(host.options.accounts);
@@ -67,7 +65,7 @@ function OptionalRows({ host, deferred, intentRows }: OptionalRowsProps) {
                     }}
                 />
             )}
-            {intentRows.map(({ key, Row }) => (
+            {host.intentRows.map(({ key, Row }) => (
                 <Row key={key} {...stepProps} />
             ))}
         </OptionRows>
@@ -83,7 +81,7 @@ interface DetailsOptions extends OptionalRowsProps {
 
 /** Computador, última etapa: quando, a categoria e o que é opcional. Com algo adiado, é uma previsão. */
 export function detailsSteps({ asksCategory, futureRefusal, ...rows }: DetailsOptions): WizardStep<PartialOperationDraft>[] {
-    const { host, deferred, intentRows } = rows;
+    const { host, deferred } = rows;
     const isForecast = deferred.size > 0;
 
     return [
@@ -94,7 +92,7 @@ export function detailsSteps({ asksCategory, futureRefusal, ...rows }: DetailsOp
             fields: [
                 dateField(futureRefusal, { label: isForecast ? "Data prevista" : "Data" }),
                 ...(asksCategory ? [categorySelectField(host)] : []),
-                ...(isForecast || intentRows.length > 0 ? [{ name: "intents", render: () => <OptionalRows {...rows} /> }] : []),
+                ...(isForecast || host.intentRows.length > 0 ? [{ name: "intents", render: () => <OptionalRows {...rows} /> }] : []),
             ],
         },
     ];

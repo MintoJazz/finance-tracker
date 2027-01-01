@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CycleRangeSchema } from "@/domain/cycles/models/cycle-primitives.schema";
 import { CycleRefSchema } from "@/domain/cycles/models/cycle-ref.schema";
 import { CivilDateSchema } from "@/lib/schemas/civil-date.schema";
 import { EntityOptionSchema } from "@/types/entity.types";
@@ -19,6 +20,8 @@ export const PayCycleSliceSchema = PayCycleSeedSchema.extend({
         /** "Parcela 3 de 10"; nulo fora do parcelamento. */
         parcel: z.string().nullable(),
         dueDate: CivilDateSchema,
+        /** O período do ciclo, para oferecer só as faturas que servem; nulo no acordo avulso, em que todas servem. */
+        period: CycleRangeSchema.nullable(),
         /** O previsto ou, no ciclo já lançado, o que falta: de onde o total começa. */
         expected: z.number().int().nonnegative(),
     }),

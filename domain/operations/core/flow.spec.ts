@@ -53,10 +53,10 @@ describe("interpretFlow", () => {
         expect(flow.active).toEqual(["CHOOSE_CARD_INVOICE"]);
     });
 
-    it("na base liquidar, a fatura não entra nem é oferecida", () => {
-        const flow = interpretFlow(cardDraft({ kind: { key: "PAY_CYCLE", slice: {} }, intents: { CHOOSE_CARD_INVOICE: INVOICE } }), BASE, [invoiceFlow], INTENT_RULES);
-        expect(flow.steps.map((s) => s.id)).toEqual(["details", "account", "amount", "review"]);
-        expect([flow.active, flow.offers]).toEqual([[], {}]);
+    it("na base liquidar, entra só a intenção que a complementa", () => {
+        const flow = interpretFlow(cardDraft({ kind: { key: "PAY_CYCLE", slice: {} }, intents: { CHOOSE_CARD_INVOICE: INVOICE, CREATE_ONE_TIME: {} } }), BASE, [invoiceFlow], INTENT_RULES);
+        expect(flow.steps.map((s) => s.id)).toEqual(["details", "account", "invoice", "amount", "review"]);
+        expect(flow.active).toEqual(["CHOOSE_CARD_INVOICE"]);
     });
 });
 
@@ -141,7 +141,7 @@ describe("opção que desliga a outra", () => {
     });
 
     it("não aparece na base que não complementa", () => {
-        expect(offersOf(cardDraft({ kind: { key: "PAY_CYCLE", slice: {} } }))).toBeUndefined();
+        expect(offersOf(cardDraft({ kind: { key: "PAY_CYCLE", slice: {} } }))).toEqual(["CHOOSE_CARD_INVOICE"]);
     });
 
     it("ligar desliga a que conflita; desligar mexe só nela", () => {

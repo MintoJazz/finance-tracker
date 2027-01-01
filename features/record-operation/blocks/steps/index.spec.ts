@@ -16,7 +16,7 @@ const ALL_ON = { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_MET
 
 function screens(viewport: "desktop" | "mobile", current = draft(), flows = [invoiceFlow]) {
     const flow = interpretFlow(current as FlowDraft, simpleBaseView.steps[viewport], flows, INTENT_RULES);
-    const context = { host: { options: { accounts: [], categories: [], subcategories: [] }, searchTokens: async () => ({ success: true as const, data: [] }), stepOf: (id: string) => id }, replaced: flow.replaced, deferred: flow.deferred, intentRows: [], hidesBase: false, futureRefusal: null, editAt: {}, summaries: () => [] };
+    const context = { host: { options: { accounts: [], categories: [], subcategories: [] }, searchTokens: async () => ({ success: true as const, data: [] }), stepOf: (id: string) => id, intentRows: [] }, replaced: flow.replaced, deferred: flow.deferred, hidesBase: false, futureRefusal: null, editAt: {}, summaries: () => [] };
     const steps = flow.steps.flatMap(({ id }) => (id === "invoice" ? [{ id, title: "Fatura" }] : baseWizardSteps(id, context)));
     return { offers: Object.keys(flow.offers), steps: steps.filter((step) => (step as { when?: (data: PartialOperationDraft) => boolean }).when?.(current) ?? true) };
 }

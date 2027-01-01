@@ -99,20 +99,20 @@ async function setup(tx: Prisma.TransactionClient) {
     } satisfies Record<string, CycleRef>;
 
     const settle = (cycle: CycleRef, patch: Partial<Omit<SettleCycleInput, "cycle">> = {}) =>
-        factory.bindSettleCycle(tx)(contextId, { cycle, remaining: 0, total: 2190, amount: 2190, paidOn: TODAY, payer: { kind: "WALLET", id: wallet }, categoryId: null, ...patch });
+        factory.bindSettleCycle(tx)(contextId, { cycle, remaining: 0, total: 2190, amount: 2190, paidOn: TODAY, payer: { kind: "WALLET", id: wallet }, invoiceOn: null, categoryId: null, ...patch });
     const undo = (ref: CycleRef) => factory.undoCyclePayment({ contextId, partyId }, ref);
     /** O caminho da tela: o ciclo lido ao abrir vira o rascunho, e a operação grava. */
     const open = (ref: CycleRef) => factory.getCycleToPay({ contextId, partyId }, ref);
     const operate = async (ref: CycleRef, base: Record<string, unknown> = {}, slice: Record<string, unknown> = {}, draft: Record<string, unknown> = {}) => {
         const opened = await open(ref);
         if (!opened.success) throw new Error(opened.error);
-        const { nature, agreement, parcel, dueDate, suggestedAmount, remaining, needsCategory } = opened.data;
+        const { nature, agreement, parcel, dueDate, period, suggestedAmount, remaining, needsCategory } = opened.data;
         return executeOperation(
             { contextId, partyId },
             {
                 nature,
                 base: { accountId: wallet, accountKind: "WALLET", amount: suggestedAmount, dueDate: TODAY, description: "", ...base },
-                kind: { key: "PAY_CYCLE", slice: { cycle: ref, remaining, total: suggestedAmount, needsCategory, preview: { agreement, parcel, dueDate, expected: suggestedAmount }, ...slice } },
+                kind: { key: "PAY_CYCLE", slice: { cycle: ref, remaining, total: suggestedAmount, needsCategory, preview: { agreement, parcel, dueDate, period, expected: suggestedAmount }, ...slice } },
                 intents: {},
                 ...draft,
             },
@@ -195,6 +195,15 @@ describe("pagar um ciclo grava", () => {
         expect(await read(refs.recurrence)).toMatchObject({ remaining: 0 });
         expect(await read(refs.nextInvoice)).toMatchObject({ hasEntries: true, remaining: 2190 });
         expect(await overdue()).not.toContain(recurrence);
+    }));
+
+    it("recorrência no cartão, com a fatura escolhida: vale ela, e não a da data", inWorld(async ({ settle, ledger, read, refs, recurrence, card, category }) => {
+        await settle(refs.recurrence, { paidOn: "2026-12-03", payer: { kind: "CREDIT", id: card }, invoiceOn: "2026-12-26" });
+        expect(await ledger(recurrence)).toEqual([
+            ["ACCRUAL", "2026-12-10", "2026-12-10", [recurrence, -2190], [category, 2190]],
+            ["TRANSFER", "2026-12-03", "2026-12-26", [card, -2190], [recurrence, 2190]],
+        ]);
+        expect(await read(refs.nextInvoice)).toMatchObject({ hasEntries: true, remaining: 2190 });
     }));
 
     it("cartão que fecha antes do vencimento: o ciclo não fica em atraso", inWorld(async ({ tx, settle, refs, recurrence, card, overdue }) => {

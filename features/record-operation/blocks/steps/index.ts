@@ -4,7 +4,7 @@ import type { BasePart } from "@/domain/operations/core/intents";
 import type { BaseEditSteps, SummaryCard } from "@/domain/operations/core/summary";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
-import type { OperationBaseView, OperationHeading, StepComponent, StepHost } from "@/domain/operations/ui/extension.types";
+import type { OperationBaseView, OperationHeading, StepHost } from "@/domain/operations/ui/extension.types";
 import { accountSteps } from "./account.step";
 import { amountSteps } from "./amount.step";
 import { classificationSteps } from "./classification.step";
@@ -51,8 +51,6 @@ export type BaseStepContext = {
     replaced: ReadonlySet<BasePart>;
     /** Partes que uma intenção ativa adiou: no computador, são linhas opcionais. */
     deferred: ReadonlySet<BasePart>;
-    /** As linhas opcionais das intenções oferecidas, no computador. */
-    intentRows: readonly { key: string; Row: StepComponent }[];
     /** Uma intenção ativa mostra o próprio cartão no lugar do da base. */
     hidesBase: boolean;
     /** Mensagem da intenção ativa que não aceita data futura; `null` quando a data é livre. */
@@ -64,7 +62,7 @@ export type BaseStepContext = {
 
 /** As telas de um passo base, uma ou mais. Os passos do computador e os do celular têm nomes diferentes. */
 export function baseWizardSteps(stepId: string, context: BaseStepContext): WizardStep<PartialOperationDraft>[] {
-    const { host, summaries, replaced, deferred, intentRows, hidesBase, editAt, futureRefusal } = context;
+    const { host, summaries, replaced, deferred, hidesBase, editAt, futureRefusal } = context;
     const { options, searchTokens, stepOf } = host;
     const isRequired = (part: BasePart) => !replaced.has(part) && !deferred.has(part);
 
@@ -74,7 +72,7 @@ export function baseWizardSteps(stepId: string, context: BaseStepContext): Wizar
         case "funding":
             return fundingSteps(options, { amount: isRequired("amount"), account: isRequired("account") });
         case "details":
-            return detailsSteps({ host, deferred, intentRows, futureRefusal, asksCategory: isRequired("classification") });
+            return detailsSteps({ host, deferred, futureRefusal, asksCategory: isRequired("classification") });
         case "nature":
             return natureSteps();
         case "description":

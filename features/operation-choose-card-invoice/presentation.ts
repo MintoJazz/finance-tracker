@@ -14,7 +14,7 @@ const schema = z.object({
 const screen: StepScreen = {
     id: STEP_ID,
     title: "Fatura do Cartão",
-    description: "Escolha a fatura do cartão na qual esta compra será lançada.",
+    description: "Escolha a fatura do cartão em que esta operação entra.",
     field: "intents.CHOOSE_CARD_INVOICE",
     schema,
     Component: InvoiceStepMobile,

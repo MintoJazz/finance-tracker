@@ -8,7 +8,7 @@ const cycle: CycleToPay = {
     ref, to: "2026-12-31", dueDate: "2026-12-10", description: "Streaming", direction: "DEBIT",
     hasEntries: false, remaining: 0, expected: 2190, categoryId: 7, competence: null,
 };
-const input: SettleCycleInput = { cycle: ref, remaining: 0, total: 2190, amount: 2190, paidOn: "2026-12-30", payer: { kind: "WALLET", id: 3 }, categoryId: null };
+const input: SettleCycleInput = { cycle: ref, remaining: 0, total: 2190, amount: 2190, paidOn: "2026-12-30", payer: { kind: "WALLET", id: 3 }, invoiceOn: null, categoryId: null };
 
 function setup(deps: Partial<SettleCycleTx> = {}) {
     const calls: string[] = [];
@@ -52,6 +52,12 @@ describe("makeSettleCycle", () => {
         await settle(1, { ...input, paidOn: "2026-12-28", payer: { kind: "CREDIT", id: 9 } });
         expect(calls).toContain("fatura de 2026-12-28");
         expect(created[1]).toMatchObject({ type: "TRANSFER", competenceDate: "2026-12-26" });
+    });
+
+    it("no cartão, a fatura escolhida vale no lugar da do dia do pagamento", async () => {
+        const { settle, calls } = setup();
+        await settle(1, { ...input, paidOn: "2026-12-10", payer: { kind: "CREDIT", id: 9 }, invoiceOn: "2026-12-26" });
+        expect(calls).toContain("fatura de 2026-12-26");
     });
 
     it("recusa, sem gravar, quando o restante não é o que a tela mostrava", async () => {

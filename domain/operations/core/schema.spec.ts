@@ -129,7 +129,7 @@ describe("composeDraftSchema com partes substituídas", () => {
 });
 
 describe("composeDraftSchema ao liquidar um ciclo", () => {
-    const slice = { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 4590, needsCategory: false, preview: { agreement: { id: 40, name: "x", icon: null, color: null }, parcel: null, dueDate: "2026-12-10", expected: 4590 } };
+    const slice = { cycle: { type: "RECURRENCE", id: 40, from: "2026-12-01" }, remaining: 0, total: 4590, needsCategory: false, preview: { agreement: { id: 40, name: "x", icon: null, color: null }, parcel: null, dueDate: "2026-12-10", period: null, expected: 4590 } };
     const parse = (account: object, { needsCategory = false, subcategoryId = null as number | null } = {}) => {
         const { amount, dueDate, description } = validDraft().base;
         return schema.safeParse({ ...validDraft({ intents: {}, subcategoryId }), kind: { key: "PAY_CYCLE", slice: { ...slice, needsCategory } }, base: { amount, dueDate, description, ...account } });
