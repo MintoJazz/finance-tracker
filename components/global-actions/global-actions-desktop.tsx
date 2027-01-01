@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { MoreHorizontal } from "lucide-react"
 import { ActionsMenu, renderActionIcon } from "@/components/actions/menu"
 import { useDesktopShell } from "@/components/desktop-shell"
@@ -20,7 +20,11 @@ export const HEADER_BUTTON_CLASS =
 /** Cabeçalho estreito: só o ícone, com o texto para leitores de tela. */
 export const HEADER_LABEL_CLASS = "@max-[720px]/header:sr-only"
 
-const pathOf = (href: string) => href.split("?")[0]
+/** Se o endereço aberto é o da ação: o mesmo caminho e, no que ela diz da busca, os mesmos valores. */
+function isOpenAt(href: string, pathname: string, search: URLSearchParams) {
+  const [path, query] = href.split("?")
+  return path === pathname && [...new URLSearchParams(query)].every(([key, value]) => search.get(key) === value)
+}
 
 function PageAction({ action, isOpen, onClose }: { action: ResolvedAction; isOpen: boolean; onClose: () => void }) {
   const href = isOpen ? undefined : action.href
@@ -52,13 +56,14 @@ export function GlobalActionsDesktop() {
   const { page, defaults } = useGlobalActionsContext()
   const { hasDrawer, closeDrawer } = useDesktopShell()
   const pathname = usePathname()
+  const search = useSearchParams()
   const visible = page.slice(0, MAX_PAGE_SLOTS)
   const overflow = page.slice(MAX_PAGE_SLOTS)
 
   // Com um drawer aberto, o endereço atual é o dele.
   const isOpen = (action: ResolvedAction) =>
     hasDrawer &&
-    (action.active ?? (action.href !== undefined && pathOf(action.href) === pathname))
+    (action.active ?? (action.href !== undefined && isOpenAt(action.href, pathname, search)))
 
   return (
     <div className="flex shrink-0 items-center gap-0.5">
@@ -82,20 +87,25 @@ export function GlobalActionsDesktop() {
       )}
       {defaults.length > 0 && (
         <ButtonGroup aria-label="Operações" className="ml-2">
-          {defaults.map((action) => (
-            <Button
-              key={action.id}
-              variant="outline"
-              disabled={action.disabled}
-              className="gap-1.5 text-[0.8rem]"
-              render={action.href ? <Link href={action.href} /> : undefined}
-              nativeButton={!action.href}
-              onClick={action.href ? undefined : () => action.onClick?.()}
-            >
-              {renderActionIcon(action.icon, "size-3.5")}
-              {action.label}
-            </Button>
-          ))}
+          {defaults.map((action) => {
+            const isActive = isOpen(action)
+            const href = isActive ? undefined : action.href
+            return (
+              <Button
+                key={action.id}
+                variant="outline"
+                disabled={action.disabled}
+                aria-expanded={isActive || undefined}
+                className="gap-1.5 text-[0.8rem]"
+                render={href ? <Link href={href} /> : undefined}
+                nativeButton={!href}
+                onClick={href ? undefined : () => (isActive ? closeDrawer() : action.onClick?.())}
+              >
+                {renderActionIcon(action.icon, "size-3.5")}
+                {action.label}
+              </Button>
+            )
+          })}
         </ButtonGroup>
       )}
     </div>

@@ -4,7 +4,7 @@ import * as React from "react"
 import { usePathname, useRouter } from "next/navigation"
 
 interface Options {
-  /** Caminhos que abrem por cima da tela, sem fechar o drawer (ex.: uma janela). */
+  /** Caminhos que abrem por cima da tela, sem fechar o drawer. */
   keepOpenPaths: readonly string[]
 }
 
@@ -14,22 +14,22 @@ interface Options {
  */
 export function useNavigationGuard({ keepOpenPaths }: Options) {
   const router = useRouter()
-  const countRef = React.useRef(0)
+  const countsRef = React.useRef({ frame: 0, over: 0 })
   const pendingRef = React.useRef<(() => void) | null>(null)
   const [isAsking, setIsAsking] = React.useState(false)
 
-  const registerUnsaved = React.useCallback(() => {
-    countRef.current += 1
-    return () => {
-      countRef.current -= 1
-    }
-  }, [])
+  const registerUnsaved = React.useCallback(() => countIn(countsRef.current, "frame"), [])
+  const registerOverUnsaved = React.useCallback(() => countIn(countsRef.current, "over"), [])
 
-  const guard = React.useCallback((proceed: () => void) => {
-    if (countRef.current === 0) return proceed()
+  const ask = React.useCallback((proceed: () => void) => {
     pendingRef.current = proceed
     setIsAsking(true)
   }, [])
+
+  // Sair da tela leva as duas camadas; fechar a de cima, só ela.
+  const guard = React.useCallback((proceed: () => void) => (countsRef.current.frame + countsRef.current.over > 0 ? ask(proceed) : proceed()), [ask])
+  const guardOver = React.useCallback((proceed: () => void) => (countsRef.current.over > 0 ? ask(proceed) : proceed()), [ask])
+  const over = React.useMemo(() => ({ registerUnsaved: registerOverUnsaved, guard: guardOver }), [registerOverUnsaved, guardOver])
 
   const keep = React.useCallback(() => {
     pendingRef.current = null
@@ -53,10 +53,19 @@ export function useNavigationGuard({ keepOpenPaths }: Options) {
       if (!link || link.target === "_blank" || link.origin !== window.location.origin) return
       const href = link.pathname + link.search
 
-      if (countRef.current > 0 && !isCurrent(href) && !keepOpenPaths.some((path) => link.pathname.startsWith(path))) {
+      const overPath = keepOpenPaths.find((path) => link.pathname.startsWith(path))
+      // Com um já aberto por cima, o novo toma o lugar dele, também no histórico: fechar volta à tela.
+      const isSwap = overPath !== undefined && window.location.pathname.startsWith(overPath)
+      const { frame: inFrame, over: inOver } = countsRef.current
+      const isUnsaved = inOver > 0 || (inFrame > 0 && overPath === undefined)
+
+      if (!isCurrent(href) && (isUnsaved || isSwap)) {
         event.preventDefault()
-        event.stopPropagation()
-        guard(() => router.push(href))
+        if (isUnsaved) event.stopPropagation()
+        const hold = overPath === undefined ? guard : guardOver
+        hold(() => {
+          if (!isRepeated(href)) (isSwap ? router.replace : router.push)(href)
+        })
         return
       }
       // Sem parar a propagação: um item de menu ainda precisa do clique para fechar o menu.
@@ -65,9 +74,17 @@ export function useNavigationGuard({ keepOpenPaths }: Options) {
 
     document.addEventListener("click", onClick, true)
     return () => document.removeEventListener("click", onClick, true)
-  }, [guard, isRepeated, keepOpenPaths, router])
+  }, [guard, guardOver, isRepeated, keepOpenPaths, router])
 
-  return { registerUnsaved, guard, isRepeated, dialog: { isOpen: isAsking, onDiscard: discard, onKeep: keep } }
+  return { registerUnsaved, guard, over, isRepeated, dialog: { isOpen: isAsking, onDiscard: discard, onKeep: keep } }
+}
+
+/** Quantos formulários alterados há em cada camada: os drawers da tela e o que abre por cima deles. */
+function countIn(counts: Record<"frame" | "over", number>, layer: "frame" | "over") {
+  counts[layer] += 1
+  return () => {
+    counts[layer] -= 1
+  }
 }
 
 const isCurrent = (href: string) => href === window.location.pathname + window.location.search

@@ -18,7 +18,7 @@ describe("createOneTimeExtension", () => {
     it("a revisão tem um cartão só, com os textos do acordo", () => {
         expect(card(draft())).toMatchObject({ title: "Lançamento marcado", badge: { label: "A pagar" } });
         expect(card(draft())?.rows.map(({ label, stepId }) => [label, stepId])).toEqual([
-            ["Valor", "amount"], ["Data prevista", "details"], ["Descrição", "details"], ["Meio de pagamento sugerido", "account"], ["Categoria", "classification"],
+            ["Valor", "amount"], ["Data prevista", "date"], ["Descrição", "description"], ["Meio de pagamento sugerido", "account"], ["Categoria", "classification"],
         ]);
         expect(card(draft())?.footer).toBeUndefined();
         expect(createOneTimeExtension.replacesBaseSummary).toBe(true);

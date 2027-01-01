@@ -20,6 +20,7 @@ export const chooseCardInvoiceRule: IntentRule<"CHOOSE_CARD_INVOICE", ChooseCard
     key: "CHOOSE_CARD_INVOICE",
     slice: ChooseCardInvoiceSliceSchema,
     changes: ["entry"],
+    dependsOn: ["account"],
     initialSlice: () => ({ from: "", to: "", dueDate: "", label: "" }),
     validate: (draft) =>
         draft.base.accountKind === "CREDIT"

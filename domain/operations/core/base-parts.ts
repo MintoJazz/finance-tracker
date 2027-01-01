@@ -27,6 +27,19 @@ export const replacedParts = (draft: WithIntents, rules: readonly AnyIntentRule[
     return new Set([...ALL_PARTS.filter((part) => !partsOf(draft).includes(part)), ...active.flatMap((rule) => rule.replaces ?? []), ...deferred]);
 };
 
+/** As partes que uma intenção ativa adia, mesmo que outra as tenha trazido de volta: dá para deixá-las como estão. */
+export const deferredParts = (draft: WithIntents, rules: readonly AnyIntentRule[]): ReadonlySet<BasePart> => new Set(activeRules(draft, rules).flatMap((rule) => rule.defers ?? []));
+
+/** A intenção que traz de volta uma parte adiada: ligada quando a parte é preenchida, desligada quando fica vazia. */
+export const restoringKey = (draft: WithIntents, part: BasePart, rules: readonly AnyIntentRule[]): string | undefined => {
+    const deferring = activeRules(draft, rules).filter((rule) => rule.defers?.includes(part));
+    return rules.find((rule) => rule.restores?.includes(part) && deferring.some(({ key }) => rule.requires?.includes(key)))?.key;
+};
+
+/** As fatias que deixam de valer quando a parte muda, já desligadas: a fatura escolhida era do outro cartão. */
+export const resetDependents = (draft: WithIntents, part: BasePart, rules: readonly AnyIntentRule[]): Record<string, null> =>
+    Object.fromEntries(activeRules(draft, rules).filter((rule) => rule.dependsOn?.includes(part)).map(({ key }) => [key, null]));
+
 const touches = (rule: AnyIntentRule, part: BasePart) => !!rule.replaces?.includes(part) || !!rule.changes?.includes(part);
 
 /** Duas intenções não convivem quando uma exclui a outra, ou quando uma substitui o que a outra usa. */

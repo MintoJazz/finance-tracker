@@ -67,24 +67,27 @@ function FieldsStepForm<TData = any>({
   )
 }
 
-export interface WizardStepContentProps extends React.ComponentProps<"section"> {}
+export interface WizardStepContentProps extends React.ComponentProps<"section"> {
+  /** Ao trocar de passo, o foco vai para o primeiro campo, e não para a seção. */
+  focusFirstField?: boolean
+}
 
-export function WizardStepContent({ className, ...props }: WizardStepContentProps) {
+export function WizardStepContent({ className, focusFirstField = false, ...props }: WizardStepContentProps) {
   const { step, index, steps, data, next, back, update, goTo, isFirst, isLast, isSubmitting } =
     useWizard()
   const sectionRef = useRef<HTMLElement>(null)
-  const isFirstMountRef = useRef(true)
+  const shownStepRef = useRef(step.id)
   const keepFieldFocus = "keepFieldFocus" in step && Boolean(step.keepFieldFocus)
 
   // Move o foco para o container da seção nas trocas de passo, ignorando a montagem inicial
   useEffect(() => {
-    if (isFirstMountRef.current) {
-      isFirstMountRef.current = false
-      return
-    }
+    if (shownStepRef.current === step.id) return
+    shownStepRef.current = step.id
     if (keepFieldFocus && sectionRef.current?.contains(document.activeElement)) return
-    sectionRef.current?.focus({ preventScroll: true })
-  }, [step.id, keepFieldFocus])
+    const field = focusFirstField ? sectionRef.current?.querySelector<HTMLElement>("input, textarea, [role=combobox]") : null
+    const target = field ?? sectionRef.current
+    target?.focus({ preventScroll: true })
+  }, [step.id, keepFieldFocus, focusFirstField])
 
   return (
     <section

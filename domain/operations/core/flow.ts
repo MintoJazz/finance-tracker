@@ -1,6 +1,6 @@
 import type { PartialBaseSlice } from "../models/operation-draft.schema";
 import type { Pointers } from "../models/operation-plan";
-import { replacedParts, rulesConflict, rulesOf } from "./base-parts";
+import { deferredParts, replacedParts, rulesConflict, rulesOf } from "./base-parts";
 import type { AnyIntentRule } from "./intents";
 import type { BasePart, DraftShape } from "./intents/intent.types";
 import { computePointers } from "./pointers";
@@ -8,9 +8,10 @@ import { computePointers } from "./pointers";
 /**
  * Um passo do fluxo: a posição fixa que ele ocupa entre os outros e, no passo base que só existe para
  * partes da base, quais são elas (sem nenhuma delas, o passo some). `covers` são os assuntos que ele reúne
- * numa tela: as intenções e a revisão falam do assunto, sem saber como cada base o agrupa.
+ * numa tela: as intenções e a revisão falam do assunto, sem saber como cada base o agrupa. `requiredOnly` é o
+ * passo que só pede o obrigatório: a parte adiada não o traz de volta, porque é opcional em outro.
  */
-export type StepDecl = { id: string; order: number; parts?: readonly BasePart[]; covers?: readonly string[] };
+export type StepDecl = { id: string; order: number; parts?: readonly BasePart[]; covers?: readonly string[]; requiredOnly?: boolean };
 
 /** O passo onde um assunto é preenchido: o que o reúne ou, sem nenhum, o que tem o nome dele. */
 export const stepOf = (steps: readonly StepDecl[], subject: string): string => steps.find(({ covers }) => covers?.includes(subject))?.id ?? subject;
@@ -39,6 +40,8 @@ export type Flow = {
     active: string[];
     /** Partes da base que as intenções ativas substituem. */
     replaced: ReadonlySet<BasePart>;
+    /** Partes adiadas por uma intenção ativa, preenchidas ou não. */
+    deferred: ReadonlySet<BasePart>;
     /** Por passo, as intenções que aparecem como opção ali (ativas ou ativáveis). */
     offers: Record<string, string[]>;
 };
@@ -137,7 +140,9 @@ export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], 
     const activeFlows = flows.filter((flow) => active.includes(flow.key));
 
     const replaced = replacedParts(draft, rules);
-    const steps = new Map(baseSteps.filter(({ parts }) => !parts || parts.some((part) => !replaced.has(part))).map((step) => [step.id, step]));
+    const deferred = deferredParts(draft, rules);
+    const isAsked = ({ parts, requiredOnly }: StepDecl) => !parts || parts.some((part) => !replaced.has(part) && !(requiredOnly && deferred.has(part)));
+    const steps = new Map(baseSteps.filter(isAsked).map((step) => [step.id, step]));
     for (const flow of activeFlows) for (const step of flow.addSteps) steps.set(step.id, step);
 
     const offers: Record<string, string[]> = {};
@@ -158,6 +163,7 @@ export function interpretFlow(draft: FlowDraft, baseSteps: readonly StepDecl[], 
         steps: [...steps.values()].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id)),
         active,
         replaced,
+        deferred,
         offers,
     };
 }

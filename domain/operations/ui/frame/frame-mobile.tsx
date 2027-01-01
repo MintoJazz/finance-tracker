@@ -2,7 +2,13 @@
 
 import * as React from "react";
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import type { OperationFrameProps } from "./frame-desktop";
+
+interface OperationFrameProps {
+    open: boolean;
+    onClose: () => void;
+    onOpenChangeComplete?: (open: boolean) => void;
+    children: React.ReactNode;
+}
 
 /** Moldura do assistente no mobile: uma gaveta com uma página por tela de passo. */
 export function OperationFrameMobile({ open, onClose, onOpenChangeComplete, children }: OperationFrameProps) {

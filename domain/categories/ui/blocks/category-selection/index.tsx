@@ -105,11 +105,16 @@ function useCategorySelection({ options, searchTokens }: SelectionProps, save: (
     };
 }
 
-/** A linha da categoria no bloco "Opcional" (`hasCategory`). */
-export function CategoryOptionRow({ fallback, ...props }: SelectionProps & { fallback: string }) {
-    const hasCategory = useWatch<OptionalClassificationValues, "hasCategory">({ name: "hasCategory" });
-    const { apply } = useClassificationPatch();
-    const { selected, picker, triggerRef, panel } = useCategorySelection(props, (patch) => apply({ ...patch, hasCategory: true }));
+interface CategoryRowProps extends SelectionProps {
+    fallback: string;
+    /** O que foi escolhido vale; sem isto, a linha mostra o padrão. */
+    isSet: boolean;
+    onChange: (patch: ClassificationPatch, isSet: boolean) => void;
+}
+
+/** A linha da categoria num bloco "Opcional". */
+export function CategoryRow({ fallback, isSet, onChange, ...props }: CategoryRowProps) {
+    const { selected, picker, triggerRef, panel } = useCategorySelection(props, (patch) => onChange(patch, true));
 
     return (
         <>
@@ -117,9 +122,9 @@ export function CategoryOptionRow({ fallback, ...props }: SelectionProps & { fal
                 {...picker}
                 icon={Tag}
                 label="Categoria"
-                value={hasCategory ? (selected?.name ?? null) : null}
+                value={isSet ? (selected?.name ?? null) : null}
                 fallback={fallback}
-                onClear={() => apply({ ...clearClassificationPatch(), hasCategory: false })}
+                onClear={() => onChange(clearClassificationPatch(), false)}
                 triggerRef={triggerRef}
             />
             {panel}
@@ -127,12 +132,19 @@ export function CategoryOptionRow({ fallback, ...props }: SelectionProps & { fal
     );
 }
 
+/** A mesma linha para quem guarda no formulário se tem categoria (`hasCategory`). */
+export function CategoryOptionRow(props: SelectionProps & { fallback: string }) {
+    const hasCategory = useWatch<OptionalClassificationValues, "hasCategory">({ name: "hasCategory" });
+    const { apply } = useClassificationPatch();
+    return <CategoryRow {...props} isSet={hasCategory} onChange={(patch, isSet) => apply({ ...patch, hasCategory: isSet })} />;
+}
+
 interface CategorySelectProps extends SelectionProps {
     /** O que o campo diz vazio, quando isso depende do resto do formulário. */
     placeholder?: React.ReactNode;
 }
 
-function CategorySelect({ options, searchTokens, placeholder = "Escolher categoria", ...a11y }: CategorySelectProps & { id?: string; "aria-invalid"?: boolean }) {
+export function CategorySelect({ options, searchTokens, placeholder = "Escolher categoria", ...a11y }: CategorySelectProps & { id?: string; "aria-invalid"?: boolean }) {
     const { apply } = useClassificationPatch();
     const { selected, picker, triggerRef, panel } = useCategorySelection({ options, searchTokens }, apply);
 

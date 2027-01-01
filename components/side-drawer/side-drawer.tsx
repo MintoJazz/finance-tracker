@@ -54,10 +54,13 @@ export function SideDrawer({
 }: SideDrawerProps) {
   const frame = React.useContext(SideDrawerFrameContext)
   if (!frame) throw new Error("SideDrawer deve ser usado dentro de uma SideDrawerFrame.")
-  const { container, registerUnsaved, guard } = frame
+  const { container, registerUnsaved, guard, isCovered, cover } = frame
   const popupRef = React.useRef<HTMLDivElement>(null)
 
   const { registerDrawer } = useDesktopShell()
+  // Antes de o foco voltar ao drawer de trás, que não o recebe enquanto está coberto.
+  React.useLayoutEffect(() => (isOpen ? cover?.() : undefined), [isOpen, cover])
+
   const close = () => (belongsToForm ? onClose() : guard(onClose))
   const requestClose = React.useEffectEvent(close)
   React.useEffect(() => (isOpen ? registerDrawer(() => requestClose()) : undefined), [isOpen, registerDrawer])
@@ -80,7 +83,7 @@ export function SideDrawer({
       disablePointerDismissal
       swipeDirection="right"
       onOpenChange={(open, details) => {
-        if (open) return
+        if (open || isCovered) return
         if (details.reason === "escape-key" && isFromAnotherPopup(details.event, popupRef.current)) return
         close()
       }}
@@ -91,16 +94,20 @@ export function SideDrawer({
           <DrawerPrimitive.Popup
             ref={popupRef}
             data-slot="side-drawer"
+            data-covered={isCovered || undefined}
+            inert={isCovered}
             initialFocus={() => firstField(popupRef.current) ?? popupRef.current}
             className={cn(
               "group/side-drawer fixed inset-2 z-50 flex flex-col overflow-hidden rounded-xl border bg-card text-sm text-card-foreground shadow-lg outline-none",
               "md:absolute md:inset-y-2 md:right-2 md:left-auto md:z-auto md:w-[372px] min-[57.5rem]:shadow-none",
-              "origin-right translate-x-[calc(var(--nested-drawers)*-14px-var(--nested-drawers)*5%)] scale-[calc(1-var(--nested-drawers)*0.05)] transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none",
+              "origin-right translate-x-[calc(var(--drawers-ahead)*-14px-var(--drawers-ahead)*5%)] scale-[calc(1-var(--drawers-ahead)*0.05)] transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none",
               "data-ending-style:translate-x-10 data-ending-style:opacity-0 starting:translate-x-10 starting:opacity-0",
-              "data-nested-drawer-open:bg-muted"
+              "[--drawers-ahead:var(--nested-drawers)] data-covered:[--drawers-ahead:calc(var(--nested-drawers)+1)]",
+              "data-covered:bg-muted data-nested-drawer-open:bg-muted",
+              cover && "md:z-10"
             )}
           >
-            <DrawerPrimitive.Content className="flex min-h-0 flex-1 flex-col transition-opacity duration-200 group-data-nested-drawer-open/side-drawer:opacity-0">
+            <DrawerPrimitive.Content className="flex min-h-0 flex-1 flex-col transition-opacity duration-200 group-data-covered/side-drawer:opacity-0 group-data-nested-drawer-open/side-drawer:opacity-0">
               <header className="flex shrink-0 items-start gap-2 border-b py-3 pr-2 pl-4">
                 <div className="min-w-0 flex-1 py-1">
                   <DrawerPrimitive.Title className="truncate text-sm font-semibold">{title}</DrawerPrimitive.Title>

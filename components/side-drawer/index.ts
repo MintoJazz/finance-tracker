@@ -1,4 +1,5 @@
 export { SideDrawerFrame } from "./frame"
+export { SideDrawerHost, SideDrawerOverlay } from "./overlay"
 export { SideDrawer } from "./side-drawer"
 export { useIsRepeatedNavigation, useUnsavedGuard } from "./context"
 export { useItemDrawerCloseTo } from "./use-item-drawer-close"

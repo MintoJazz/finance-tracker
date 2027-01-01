@@ -11,6 +11,7 @@ const PAY = {
     settleAll: "Pagar tudo",
     empty: "Digite quanto você pagou",
     summaryTitle: "Pagamento de Ciclo",
+    submit: "Registrar pagamento",
 };
 
 export type PaymentWording = typeof PAY;
@@ -26,6 +27,7 @@ const RECEIVE: PaymentWording = {
     settleAll: "Receber tudo",
     empty: "Digite quanto você recebeu",
     summaryTitle: "Recebimento de Ciclo",
+    submit: "Registrar recebimento",
 };
 
 /** Os textos do pagamento e do recebimento de um ciclo: as telas são as mesmas. */

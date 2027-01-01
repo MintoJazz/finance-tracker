@@ -13,35 +13,39 @@ const ITEMS: readonly EntityPickerItem<OperationNature>[] = [
 
 const schema = z.object({ nature: OperationNatureSchema });
 
-function NaturePicker({ variant, value, onChange }: { variant: "carousel" | "grid"; value?: OperationNature; onChange: (value: OperationNature) => void }) {
+/** Receber não aceita cartão: se a conta era um, ela sai. */
+export const naturePatch = ({ base }: Partial<PartialOperationDraft>, nature: OperationNature): Partial<PartialOperationDraft> => ({
+    nature,
+    ...(nature === "RECEIVE" && base?.accountKind === "CREDIT" && { base: { accountId: null, accountKind: null } }),
+});
+
+function NaturePicker({ value, onChange }: { value?: OperationNature; onChange: (value: OperationNature) => void }) {
     const { data, update } = useWizard<PartialOperationDraft>();
 
     return (
         <EntityPicker<OperationNature>
             items={ITEMS}
             value={value ?? "PAY"}
-            variant={variant}
+            variant="carousel"
             searchable={false}
             onChange={(next) => {
                 if (!next) return;
                 onChange(next);
-                // Receber não aceita cartão: se a conta era um, ela sai (o cartão só paga).
-                const dropsCard = next === "RECEIVE" && data.base?.accountKind === "CREDIT";
-                update({ nature: next, ...(dropsCard ? { base: { accountId: null as never, accountKind: "WALLET" as const } } : {}) });
+                update(naturePatch(data, next));
             }}
         />
     );
 }
 
-/** Passo base: pagar ou receber. Some quando a origem já trouxe a natureza. */
-export function natureSteps(variant: "carousel" | "grid") {
+/** Passo base do celular: pagar ou receber. Some quando a origem já trouxe a natureza. */
+export function natureSteps() {
     return [
         defineStep<typeof schema, PartialOperationDraft>({
             id: "nature",
             title: "Tipo de Operação",
             description: "Qual é o sentido desta movimentação financeira?",
             schema,
-            fields: [{ name: "nature", children: (_ctx, field) => <NaturePicker variant={variant} value={field.value as OperationNature | undefined} onChange={field.onChange} /> }],
+            fields: [{ name: "nature", children: (_ctx, field) => <NaturePicker value={field.value as OperationNature | undefined} onChange={field.onChange} /> }],
         }),
     ];
 }

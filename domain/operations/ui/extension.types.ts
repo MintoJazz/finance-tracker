@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { LucideIcon } from "lucide-react";
 import type { z } from "zod";
 import type { ViewPort } from "@/types/adaptive.types";
+import type { Result } from "@/types/result.types";
 import type { BaseKey } from "../core/bases";
 import type { IntentFlow, StepDecl } from "../core/flow";
 import type { IntentKey, IntentSlices } from "../core/intents";
@@ -9,10 +10,18 @@ import type { BaseEditSteps, SummaryCard } from "../core/summary";
 import type { PartialBaseSlice, PartialOperationDraft } from "../models/operation-draft.schema";
 import type { OperationOptions } from "../models/operation-options.schema";
 
-/** O que um passo recebe: o rascunho, as opções e o jeito de escrever, só na própria fatia. */
-export interface StepProps {
-    draft: PartialOperationDraft;
+/** O que a anfitriã entrega às partes de um passo, igual em todos. */
+export interface StepHost {
     options: OperationOptions;
+    /** Tradução dos termos da busca de ícones, para quem deixa criar uma categoria. */
+    searchTokens: (query: string) => Promise<Result<string[]>>;
+    /** O passo onde um assunto é preenchido na base aberta. */
+    stepOf: (subject: string) => string;
+}
+
+/** O que um passo recebe: o rascunho, as opções e o jeito de escrever, só na própria fatia. */
+export interface StepProps extends Omit<StepHost, "stepOf"> {
+    draft: PartialOperationDraft;
     setBase(patch: PartialBaseSlice): void;
     setIntentSlice<K extends IntentKey>(key: K, slice: Partial<NonNullable<IntentSlices[K]>> | null): void;
     /** Muda o que é só da base (`kind.slice`). */
@@ -48,6 +57,9 @@ export interface StepScreen {
 /** As telas de um passo em cada viewport; sem `desktop`, o desktop usa as do mobile. */
 export type StepScreens = { desktop?: StepScreen[]; mobile: StepScreen[] };
 
+/** O que o painel do computador diz da operação: o título, a explicação e o botão que grava. */
+export type OperationHeading = { title: string; description: string; submitText: string };
+
 /**
  * A apresentação de uma intenção: tudo que é de tela. A regra de negócio mora em
  * `core/intents/<intenção>.ts`; a extensão só conhece a chave dela.
@@ -56,7 +68,17 @@ export interface OperationExtension<K extends IntentKey = IntentKey> {
     key: K;
     flow: Omit<IntentFlow, "key">;
     /** Como a opção aparece nos passos de `offerAt`; quem só abre pelo endereço não tem. */
-    offer?: { label: string; icon: LucideIcon; description?: string };
+    offer?: {
+        label: string;
+        icon: LucideIcon;
+        description?: string;
+        /** Pílula só no celular: no computador, o que ela liga é um campo ou uma linha opcional, sem etapa própria (`DIR-UX-016`). */
+        isMobileOnly?: boolean;
+    };
+    /** No computador, a linha dela no bloco "Opcional" da etapa dos detalhes, enquanto for oferecida. */
+    optionRow?: StepComponent;
+    /** O título do painel enquanto ela está ativa, no lugar do da base. */
+    heading?: (draft: PartialOperationDraft) => OperationHeading;
     steps: Record<string, StepScreens>;
     /** O cartão da intenção entra no lugar do da base na revisão. */
     replacesBaseSummary?: boolean;
@@ -68,6 +90,8 @@ export interface OperationBaseView<K extends BaseKey = BaseKey> {
     key: K;
     steps: Record<ViewPort, readonly StepDecl[]>;
     screens?: Record<string, StepScreens>;
+    /** O título do painel, no computador. */
+    heading(draft: PartialOperationDraft): OperationHeading;
     /** Onde a revisão edita o valor e a data. */
     editAt?: BaseEditSteps;
     summary?: (draft: PartialOperationDraft, options: OperationOptions) => SummaryCard | null;

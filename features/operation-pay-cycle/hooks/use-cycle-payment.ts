@@ -27,7 +27,8 @@ export function useCyclePayment({ draft, options, setBase, setKindSlice }: StepP
     };
 
     return {
-        cycle: slice.cycle,
+        /** O acordo ainda não tem categoria. */
+        needsCategory: slice.needsCategory,
         preview: slice.preview,
         wording: paymentWording(nature),
         account: options.accounts.find(({ id }) => id === base?.accountId),

@@ -1,69 +1,82 @@
 "use client";
 
-import * as React from "react";
 import type { z } from "zod";
-import { MoneyInput } from "@/components/form";
-import { defineStep } from "@/components/wizard";
+import { MONEY_INPUT_CLASS, MoneyInput } from "@/components/form";
+import { defineStep, useWizard } from "@/components/wizard";
+import { resetDependents } from "@/domain/operations/core/base-parts";
+import { INTENT_RULES } from "@/domain/operations/core/intents";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
+import { accountFieldTexts, AccountLabel, ACCOUNT_FIELD_CLASS } from "@/domain/operations/ui/components/account-label";
+import { PaymentMethodSelect } from "@/domain/operations/ui/components/payment-method-picker";
 import { formatMoney } from "@/lib/formatters";
 import type { FormFieldItem } from "@/types/form.types";
-import { AccountPicker, accountSchema, useChosenAccount } from "./account.step";
+import { accountSchema, useAvailableAccounts } from "./account.step";
 import { amountSchema } from "./amount.step";
 
-export const FUNDING_STEP_ID = "funding";
+const fullSchema = accountSchema.and(amountSchema);
+type Values = z.infer<typeof fullSchema>;
 
-/** O valor numa linha, com o saldo ou o limite da conta escolhida à direita. */
-function AmountField({ options, value, onChange, ...a11y }: { id?: string; "aria-invalid"?: boolean; options: OperationOptions; value?: number; onChange: (value: number | undefined) => void }) {
-    const account = useChosenAccount(options);
+function FundingLabel({ options }: { options: OperationOptions }) {
+    const { data } = useWizard<PartialOperationDraft>();
+    return <AccountLabel isIncome={data.nature === "RECEIVE"} account={options.accounts.find(({ id }) => id === data.base?.accountId)} />;
+}
+
+interface AccountSelectProps {
+    id?: string;
+    "aria-invalid"?: boolean;
+    options: OperationOptions;
+    onChange: (id: number | null) => void;
+}
+
+function AccountSelect({ options, onChange, ...a11y }: AccountSelectProps) {
+    const { data, update } = useWizard<PartialOperationDraft>();
+    const available = useAvailableAccounts(options.accounts);
+    const { accountId, accountKind } = data.base ?? {};
 
     return (
-        <div className="flex h-13 items-center gap-3 rounded-lg border border-input pr-3.5 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive dark:bg-input/30">
-            <MoneyInput {...a11y} value={value} onChange={onChange} className="h-full min-w-0 flex-1 bg-transparent px-3.5 font-mono text-xl font-bold tabular-nums" />
-            {account && (
-                <span className="flex shrink-0 flex-col items-end text-xs">
-                    <span className="text-muted-foreground">{account.kind === "CREDIT" ? "Limite disponível" : "Saldo disponível"}</span>
-                    <span className="font-mono font-semibold tabular-nums">{formatMoney(account.balance)}</span>
-                </span>
-            )}
-        </div>
+        <PaymentMethodSelect
+            {...a11y}
+            accounts={available}
+            {...accountFieldTexts(data.nature === "RECEIVE")}
+            value={accountId && accountKind ? { id: accountId, kind: accountKind } : null}
+            onChange={(method) => {
+                onChange(method?.id ?? null);
+                update({
+                    base: { accountId: method?.id ?? null, accountKind: method?.kind ?? null },
+                    ...(method?.id !== accountId && { intents: resetDependents(data, "account", INTENT_RULES) }),
+                });
+            }}
+        />
     );
 }
 
-const fullSchema = accountSchema.and(amountSchema);
-
-const amountField = (options: OperationOptions): FormFieldItem<z.infer<typeof fullSchema>> => ({
+const amountField: FormFieldItem<Values> = {
     name: "base.amount",
     label: "Valor",
-    children: (_ctx, field) => <AmountField options={options} value={field.value as number | undefined} onChange={field.onChange} />,
-});
-
-const accountField = (options: OperationOptions): FormFieldItem<z.infer<typeof fullSchema>> => ({
-    name: "base.accountId",
-    label: "Meio de pagamento",
-    children: (_ctx, field) => <AccountPicker accounts={options.accounts} variant="grid" value={field.value as number | undefined} onChange={field.onChange} />,
-});
-
-const TEXTS = {
-    both: { title: "Meio de Pagamento e Valor", description: "Escolha o meio de pagamento e informe o valor da operação.", schema: fullSchema },
-    account: { title: "Meio de Pagamento", description: "Escolha o meio de pagamento desta operação.", schema: accountSchema },
-    amount: { title: "Valor", description: "Informe o valor da operação.", schema: amountSchema },
+    children: (_ctx, field) => <MoneyInput value={field.value as number | undefined} onChange={field.onChange} className={MONEY_INPUT_CLASS} />,
 };
 
-/** Passo base do computador: de onde sai (ou onde entra) o dinheiro e quanto. Fica só o que for pedido. */
-export function fundingSteps(options: OperationOptions, asks: { account: boolean; amount: boolean }) {
-    const { title, description, schema: asked } = TEXTS[asks.account && asks.amount ? "both" : asks.account ? "account" : "amount"];
-    const schema = asked as typeof fullSchema;
+const accountField = (options: OperationOptions): FormFieldItem<Values> => ({
+    name: "base.accountId",
+    label: <FundingLabel options={options} />,
+    className: ACCOUNT_FIELD_CLASS,
+    children: (_ctx, field) => <AccountSelect options={options} onChange={field.onChange} />,
+});
+
+/** Computador, segunda etapa: quanto e com que. Fica só o que é exigido. */
+export function fundingSteps(options: OperationOptions, asks: { amount: boolean; account: boolean }) {
+    const schema = (asks.amount && asks.account ? fullSchema : asks.amount ? amountSchema : accountSchema) as typeof fullSchema;
     return [
-        defineStep<typeof schema, PartialOperationDraft>({
-            id: FUNDING_STEP_ID,
-            title,
-            description,
-            schema,
-            fields: [
-                ...(asks.account ? [accountField(options)] : []),
-                ...(asks.amount ? [amountField(options)] : []),
-            ],
-        }),
+        {
+            ...defineStep<typeof fullSchema, PartialOperationDraft>({
+                id: "funding",
+                title: "Pagamento",
+                schema,
+                fields: [...(asks.amount ? [amountField] : []), ...(asks.account ? [accountField(options)] : [])],
+            }),
+            summary: ({ base }: Partial<PartialOperationDraft>) =>
+                [asks.amount && formatMoney(base?.amount ?? 0), asks.account && options.accounts.find(({ id }) => id === base?.accountId)?.name].filter(Boolean).join(", "),
+        },
     ];
 }

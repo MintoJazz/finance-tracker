@@ -1,101 +1,82 @@
 "use client";
 
 import * as React from "react";
-import { EntityAvatar } from "@/components/entity-avatar";
-import { ProgressBar, toPercent } from "@/components/entity-drawer";
-import { FieldLabel } from "@/components/ui/field";
-import { CYCLE_AGREEMENT_TYPE_LABELS } from "@/domain/cycles/ui/themes/cycle-status";
+import { useFormContext } from "react-hook-form";
+import { MONEY_INPUT_CLASS, VerticalLayout } from "@/components/form";
+import { CategorySelect } from "@/domain/categories/ui/blocks/category-selection";
+import { acceptsAccount } from "@/domain/operations/core/base-parts";
+import { INTENT_RULES } from "@/domain/operations/core/intents";
+import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
+import { accountFieldTexts, AccountLabel, ACCOUNT_FIELD_CLASS } from "@/domain/operations/ui/components/account-label";
+import { PaymentMethodSelect } from "@/domain/operations/ui/components/payment-method-picker";
 import type { StepProps } from "@/domain/operations/ui/extension.types";
-import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { CycleHeader } from "../../../components/cycle-header";
 import { PaymentAmountInput } from "../../../components/payment-amount-input";
 import { PaymentDateField } from "../../../components/payment-date-field";
 import { PaymentSituation } from "../../../components/payment-situation";
-import { useCyclePayment, type CyclePaymentForm } from "../../../hooks/use-cycle-payment";
+import { useCyclePayment } from "../../../hooks/use-cycle-payment";
 
-const AMOUNT_BOX = "flex h-9 w-full items-center rounded-lg border px-3 font-mono text-lg font-medium tabular-nums";
-const AMOUNT_INPUT = cn(AMOUNT_BOX, "border-input bg-transparent transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30");
+const FIXED_AMOUNT = cn(MONEY_INPUT_CLASS, "flex items-center border-transparent bg-muted/50");
 
-/** Desktop: o ciclo e o que o pagamento faz com ele de um lado; os campos do outro. */
+/**
+ * Desktop: uma etapa só, em uma coluna. O meio de pagamento vem antes dos valores porque o cartão paga sempre a conta
+ * inteira; a categoria, só no acordo que não tem uma.
+ */
 export function PaymentStepDesktop(props: StepProps) {
+    const id = React.useId();
     const payment = useCyclePayment(props);
+    const { errors } = useFormContext<PartialOperationDraft>().formState;
     if (!payment) return null;
 
-    return (
-        <div className="grid grid-cols-2 gap-6">
-            <CycleCard payment={payment} />
-            <PaymentFields payment={payment} />
-        </div>
-    );
-}
-
-function CycleCard({ payment }: { payment: CyclePaymentForm }) {
-    const { cycle, preview, wording, account, total, amount, isTotalFixed, state } = payment;
-    const rows = [
-        { label: "Vencimento", value: formatCivilDate(preview.dueDate) },
-        { label: isTotalFixed ? wording.missing : "Previsto", value: preview.expected === 0 ? "Sem valor" : <span className="font-mono tabular-nums">{formatMoney(preview.expected)}</span> },
-        { label: wording.account, value: account?.name ?? "Não selecionado" },
-    ];
+    const { draft, options, setBase } = props;
+    const { wording, account, total, amount, isTotalFixed, onCard, state, startsAtTotal } = payment;
+    const isIncome = draft.nature === "RECEIVE";
 
     return (
-        <div className="flex min-w-0 flex-col rounded-xl border border-border/70 bg-card/60 px-4 pt-4 pb-1.5">
-            <div className="flex min-w-0 items-center gap-3 pb-3.5">
-                <EntityAvatar {...preview.agreement} />
-                <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{preview.agreement.name}</p>
-                    <p className="text-xs text-muted-foreground">{preview.parcel ?? CYCLE_AGREEMENT_TYPE_LABELS[cycle.type]}</p>
-                </div>
-            </div>
-            <dl>
-                {rows.map(({ label, value }) => (
-                    <div key={label} className="flex justify-between gap-3 border-t border-border/60 py-2 text-[13px]">
-                        <dt className="shrink-0 text-muted-foreground">{label}</dt>
-                        <dd className="truncate font-medium">{value}</dd>
-                    </div>
-                ))}
-            </dl>
-            <div className="mt-auto pt-4">
-                <div className="flex items-baseline justify-between gap-2 pb-2 font-mono tabular-nums">
-                    <span className="text-[13px] font-semibold">{formatMoney(amount)}</span>
-                    <span className="text-xs text-muted-foreground"><span className="font-sans">de</span> {formatMoney(total)}</span>
-                </div>
-                <ProgressBar percent={toPercent(amount, total)} tone={state === "EXCESS" ? "danger" : "success"} />
-                <PaymentSituation {...payment} onSettleAll={payment.settleAll} onRaiseTotal={payment.raiseTotal} />
-            </div>
-        </div>
-    );
-}
-
-function PaymentFields({ payment }: { payment: CyclePaymentForm }) {
-    const id = React.useId();
-    const { wording, total, amount, isTotalFixed, onCard, state, startsAtTotal } = payment;
-
-    return (
-        <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex flex-col gap-1">
-                <FieldLabel htmlFor={`${id}-total`}>{isTotalFixed ? wording.missing : "Valor da conta"}</FieldLabel>
+        <div className="flex min-w-0 flex-col gap-2">
+            <CycleHeader preview={payment.preview} missingLabel={payment.isTotalFixed ? payment.wording.missing : null} />
+            <VerticalLayout id={`${id}-account`} label={<AccountLabel isIncome={isIncome} account={account} />} error={errors.base?.accountId} className={ACCOUNT_FIELD_CLASS}>
+                <PaymentMethodSelect
+                    id={`${id}-account`}
+                    aria-invalid={!!errors.base?.accountId}
+                    accounts={options.accounts.filter(({ kind }) => acceptsAccount(draft, kind, INTENT_RULES))}
+                    {...accountFieldTexts(isIncome)}
+                    value={account ? { id: account.id, kind: account.kind } : null}
+                    onChange={(method) => setBase({ accountId: method?.id ?? null, accountKind: method?.kind ?? null })}
+                />
+            </VerticalLayout>
+            <VerticalLayout id={`${id}-total`} label={isTotalFixed ? wording.missing : "Valor da conta"}>
                 {isTotalFixed ? (
-                    <output id={`${id}-total`} className={cn(AMOUNT_BOX, "border-transparent bg-muted/50")}>{formatMoney(total)}</output>
+                    <output id={`${id}-total`} className={FIXED_AMOUNT}>{formatMoney(total)}</output>
                 ) : (
-                    <PaymentAmountInput id={`${id}-total`} value={total} onChange={payment.setTotal} autoFocus={startsAtTotal} className={AMOUNT_INPUT} />
+                    <PaymentAmountInput id={`${id}-total`} value={total} onChange={payment.setTotal} data-initial-focus={startsAtTotal || undefined} className={MONEY_INPUT_CLASS} />
                 )}
-            </div>
-            <div className="flex flex-col gap-1">
-                <FieldLabel htmlFor={`${id}-amount`}>{wording.now}</FieldLabel>
-                {onCard ? (
-                    <output id={`${id}-amount`} className={cn(AMOUNT_BOX, "border-transparent bg-muted/50")}>{formatMoney(amount)}</output>
-                ) : (
-                    <PaymentAmountInput
-                        id={`${id}-amount`}
-                        value={amount}
-                        onChange={payment.setAmount}
-                        autoFocus={!startsAtTotal}
-                        aria-invalid={state === "EXCESS"}
-                        className={cn(AMOUNT_INPUT, state === "EXCESS" && "border-destructive text-destructive")}
-                    />
-                )}
+            </VerticalLayout>
+            <div>
+                <VerticalLayout id={`${id}-amount`} label={wording.now}>
+                    {onCard ? (
+                        <output id={`${id}-amount`} className={FIXED_AMOUNT}>{formatMoney(amount)}</output>
+                    ) : (
+                        <PaymentAmountInput
+                            id={`${id}-amount`}
+                            value={amount}
+                            onChange={payment.setAmount}
+                            data-initial-focus={!startsAtTotal || undefined}
+                            aria-invalid={state === "EXCESS"}
+                            className={MONEY_INPUT_CLASS}
+                        />
+                    )}
+                </VerticalLayout>
+                <PaymentSituation {...payment} onSettleAll={payment.settleAll} onRaiseTotal={payment.raiseTotal} className="h-9" />
             </div>
             <PaymentDateField label={wording.dateTitle} value={payment.dueDate} onChange={payment.setDueDate} />
+            {payment.needsCategory && (
+                <VerticalLayout id={`${id}-category`} label="Categoria" error={errors.subcategoryId}>
+                    <CategorySelect id={`${id}-category`} aria-invalid={!!errors.subcategoryId} options={options} searchTokens={props.searchTokens} />
+                </VerticalLayout>
+            )}
         </div>
     );
 }

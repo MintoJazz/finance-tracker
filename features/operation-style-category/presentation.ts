@@ -14,6 +14,6 @@ export const styleNewCategoryExtension: OperationExtension<"STYLE_NEW_CATEGORY">
         offerAt: ["classification"],
         offerWhen: (draft) => isCreatingCategory(draft) && !replacedParts(draft, INTENT_RULES).has("classification"),
     },
-    offer: APPEARANCE_OPTION,
+    offer: { ...APPEARANCE_OPTION, isMobileOnly: true },
     steps: {},
 };

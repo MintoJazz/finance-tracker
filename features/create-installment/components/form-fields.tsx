@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useWatch } from "react-hook-form";
-import { DatePicker, MoneyInput } from "@/components/form";
+import { DatePicker, MONEY_INPUT_CLASS, MoneyInput } from "@/components/form";
 import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/formatters";
 import type { FormFieldItem, FormFieldRow } from "@/types/form.types";
@@ -20,10 +20,6 @@ import { fromDateString, toDateString } from "@/features/create-installment/comp
 
 type Item = FormFieldItem<InstallmentFormValues>;
 type Row = FormFieldRow<InstallmentFormValues>;
-
-/** As medidas do `Input`, que fica ao lado. */
-const MONEY_INPUT_CLASS =
-    "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 font-mono text-base tabular-nums transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30";
 
 /** O que o meio escolhido faz com as parcelas: o tipo não é perguntado, sai daqui. */
 function PaymentMethodHint() {

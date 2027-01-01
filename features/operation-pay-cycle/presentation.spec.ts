@@ -29,13 +29,22 @@ describe("payCycleBaseView: passos", () => {
             id === "payment" ? screens(viewport, current).map((screen) => screen.id) : [id],
         );
 
-    it.each(["PAY", "RECEIVE"] as const)("%s: conta, valores e data, revisão; 3 no computador e 4 no celular", (nature) => {
-        expect(steps(draft({ nature }), "desktop")).toEqual(["account", "payment", "review"]);
+    it.each(["PAY", "RECEIVE"] as const)("%s: tudo numa etapa no computador; conta, valor, data e revisão no celular", (nature) => {
+        expect(steps(draft({ nature }), "desktop")).toEqual(["payment"]);
         expect(steps(draft({ nature }), "mobile")).toEqual(["account", "payment.amount", "payment.date", "review"]);
     });
 
-    it("o acordo sem categoria a pede antes do resto", () => {
-        for (const viewport of ["desktop", "mobile"] as const) expect(steps(draft({ slice: { needsCategory: true } }), viewport)[0]).toBe("classification");
+    it("o acordo sem categoria a pede por último, na mesma etapa do computador", () => {
+        const current = draft({ slice: { needsCategory: true } });
+        expect(steps(current, "mobile")).toEqual(["account", "payment.amount", "payment.date", "classification", "review"]);
+        const missing = (patch: Partial<PartialOperationDraft>) => screens("desktop")[0].schema.safeParse({ ...current, ...patch }).error?.issues.map(({ path }) => path.join("."));
+        expect(missing({})).toEqual(["subcategoryId"]);
+        expect(missing({ categoryId: 1, subcategoryId: 11 })).toBeUndefined();
+    });
+
+    it("no computador, a conta também é exigida ali", () => {
+        const { base, ...rest } = draft();
+        expect(screens("desktop")[0].schema.safeParse({ ...rest, base: { ...base, accountId: null } }).error?.issues.map(({ path }) => path.join("."))).toEqual(["base.accountId"]);
     });
 
     it("no recebimento, os textos mudam", () => {

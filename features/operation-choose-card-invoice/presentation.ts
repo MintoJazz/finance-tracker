@@ -2,7 +2,8 @@ import { Calendar } from "lucide-react";
 import { z } from "zod";
 import { ChooseCardInvoiceSliceSchema } from "@/domain/operations/core/intents/choose-card-invoice";
 import type { OperationExtension, StepScreen } from "@/domain/operations/ui/extension.types";
-import { InvoiceStepDesktop, InvoiceStepMobile } from "./blocks/steps/invoice/invoice-step";
+import { InvoiceRow } from "./blocks/invoice-row";
+import { InvoiceStepMobile } from "./blocks/steps/invoice/invoice-step";
 
 const STEP_ID = "invoice";
 
@@ -10,25 +11,26 @@ const schema = z.object({
     intents: z.object({ CHOOSE_CARD_INVOICE: ChooseCardInvoiceSliceSchema }, { error: "Selecione uma fatura do cartão para continuar." }),
 });
 
-const screen = (Component: StepScreen["Component"]): StepScreen => ({
+const screen: StepScreen = {
     id: STEP_ID,
     title: "Fatura do Cartão",
     description: "Escolha a fatura do cartão na qual esta compra será lançada.",
     field: "intents.CHOOSE_CARD_INVOICE",
     schema,
-    Component,
-});
+    Component: InvoiceStepMobile,
+};
 
 /** A extensão da fatura: fluxo, oferta, passo e cartão da revisão. A regra é `core/intents/choose-card-invoice`. */
 export const chooseCardInvoiceExtension: OperationExtension<"CHOOSE_CARD_INVOICE"> = {
     key: "CHOOSE_CARD_INVOICE",
     flow: {
-        addSteps: [{ id: STEP_ID, order: 3100 }],
-        offerAt: ["account", STEP_ID, "amount"],
+        addSteps: [{ id: STEP_ID, order: 5100 }],
+        offerAt: ["account", "date", STEP_ID],
         offerWhen: (_draft, pointers) => pointers.accountKind === "CREDIT",
     },
-    offer: { label: "Escolher fatura", icon: Calendar, description: "Permite escolher manualmente a fatura do cartão para este lançamento." },
-    steps: { [STEP_ID]: { desktop: [screen(InvoiceStepDesktop)], mobile: [screen(InvoiceStepMobile)] } },
+    offer: { label: "Escolher fatura", icon: Calendar, description: "Permite escolher manualmente a fatura do cartão para este lançamento.", isMobileOnly: true },
+    optionRow: InvoiceRow,
+    steps: { [STEP_ID]: { mobile: [screen] } },
     summary: (draft, options) => {
         const slice = draft.intents?.CHOOSE_CARD_INVOICE;
         if (!slice) return null;

@@ -12,7 +12,7 @@ describe("buildBaseSummary", () => {
     it("monta as linhas da base com o caminho para editar cada uma", () => {
         const card = buildBaseSummary({ nature: "PAY", base: { accountId: 10, amount: 100, dueDate: "2026-03-05", description: "Feira" }, categoryId: 1, subcategoryId: 2 }, options);
         expect(card.badge).toEqual({ label: "Saída", tone: "danger" });
-        expect(card.rows.map((r) => [r.id, r.stepId])).toEqual([["amount", "amount"], ["dueDate", "details"], ["description", "details"], ["account", "account"], ["classification", "classification"]]);
+        expect(card.rows.map((r) => [r.id, r.stepId])).toEqual([["amount", "amount"], ["dueDate", "date"], ["description", "description"], ["account", "account"], ["classification", "classification"]]);
         expect(card.rows.find((r) => r.id === "classification")?.value).toEqual({ kind: "text", text: "Mercado > Feira" });
     });
 

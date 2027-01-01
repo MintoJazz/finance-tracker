@@ -43,9 +43,6 @@
     }
   },
   "components/wizard/components/wizard-step-content.tsx": {
-    "@typescript-eslint/no-empty-object-type": {
-      "count": 1
-    },
     "@typescript-eslint/no-explicit-any": {
       "count": 9
     }

@@ -43,8 +43,8 @@ export function buildBaseSummary(draft: FlowDraft, options: OperationOptions, re
 
     const rows: SummaryRow[] = [
         ...(replaced.has("amount") ? [] : [{ id: "amount", label: replaced.has("entry") ? "Valor" : "Valor Total", value: amount ? { kind: "money", cents: amount } : null, stepId: editAt.amount ?? "amount" } satisfies SummaryRow]),
-        { id: "dueDate", label: replaced.has("entry") ? "Data da operação" : "Vencimento", value: draft.base?.dueDate ? { kind: "date", iso: draft.base.dueDate } : null, stepId: editAt.dueDate ?? "details" },
-        ...(replaced.has("description") ? [] : [{ id: "description", label: "Descrição", value: { kind: "text", text: draft.base?.description?.trim() || "Sem descrição" }, stepId: "details" } satisfies SummaryRow]),
+        { id: "dueDate", label: replaced.has("entry") ? "Data da operação" : "Vencimento", value: draft.base?.dueDate ? { kind: "date", iso: draft.base.dueDate } : null, stepId: editAt.dueDate ?? "date" },
+        ...(replaced.has("description") ? [] : [{ id: "description", label: "Descrição", value: { kind: "text", text: draft.base?.description?.trim() || "Sem descrição" }, stepId: "description" } satisfies SummaryRow]),
         ...(replaced.has("account") ? [] : [{ id: "account", label: "Meio de Pagamento", value: { kind: "text", text: account?.name ?? "Não selecionado" }, stepId: "account" } satisfies SummaryRow]),
     ];
     if (categoryText && !replaced.has("classification")) {

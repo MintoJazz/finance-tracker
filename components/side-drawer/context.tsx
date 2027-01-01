@@ -13,6 +13,10 @@ export interface SideDrawerFrameContextValue {
   guard: (proceed: () => void) => void
   /** Diz se o endereço já está aberto ou a caminho. Navegar de novo para ele esvaziaria a tela ao lado. */
   isRepeated: (href: string) => boolean
+  /** Há um drawer de fora da moldura na frente dos dela (`SideDrawerOverlay`). */
+  isCovered: boolean
+  /** Os drawers daqui são os que abrem por cima: avisa que um abriu. Devolve a função que desfaz. */
+  cover?: () => () => void
 }
 
 export const SideDrawerFrameContext = React.createContext<SideDrawerFrameContextValue | null>(null)

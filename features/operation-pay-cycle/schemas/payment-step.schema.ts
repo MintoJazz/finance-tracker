@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CategoryClassificationBaseSchema, refineNamedClassification } from "@/domain/categories/models/category-classification.schema";
 import { paymentAmountsRefusal, type CyclePaymentAmounts } from "@/domain/cycles/core/cycle-payment-amounts";
 import { FUTURE_PAYMENT_DATE_MESSAGE } from "@/domain/cycles/core/plan-cycle-payment";
 import { BaseSliceSchema } from "@/domain/operations/models/operation-draft.schema";
@@ -18,7 +19,13 @@ const refineDate = ({ base }: { base: { dueDate: string } }, ctx: z.RefinementCt
     if (base.dueDate > toCivilString(new Date())) ctx.addIssue({ code: "custom", path: ["base", "dueDate"], message: FUTURE_PAYMENT_DATE_MESSAGE });
 };
 
-/** Um pedaço do rascunho por tela: o valor e a data no mobile, os dois juntos no desktop. */
+/** No celular, um pedaço do rascunho por tela. */
 export const PaymentAmountStepSchema = z.object(amounts).superRefine(refineAmounts);
 export const PaymentDateStepSchema = z.object(date).superRefine(refineDate);
-export const PaymentStepSchema = z.object({ base: amounts.base.extend(date.base.shape), kind }).superRefine(refineAmounts).superRefine(refineDate);
+const AccountSchema = z.object({ base: BaseSliceSchema.pick({ accountId: true }) });
+const MissingCategorySchema = z.object({ kind, ...CategoryClassificationBaseSchema.shape }).superRefine((draft, ctx) => {
+    if (draft.kind.slice.needsCategory) refineNamedClassification(draft, ctx);
+});
+
+/** No computador, tudo numa tela: também a conta e, no acordo que não tem uma, a categoria. Separados, os erros de todos aparecem juntos. */
+export const PaymentStepSchema = AccountSchema.and(PaymentAmountStepSchema).and(PaymentDateStepSchema).and(MissingCategorySchema);

@@ -76,9 +76,10 @@ Nível: **App Router**: rotas de modal, slots paralelos, detecção de viewport 
 - **Por quê:** O slot ao lado da lista mantém a tela montada enquanto os drawers abrem, e o aninhamento segue a árvore de rotas, sem estado extra.
 - **Implementa:** `DIR-UX-014`
 - **Sem rota:** a linha do perfil (lançamento, ciclo, parcela) não tem endereço: `useRowDrawer`, no block da lista, guarda qual está aberta e a troca com as rotas de editar e ajustar. O `planner` guarda os drawers em estado, porque a seleção que abre a simulação também é estado; usa a mesma `SideDrawerFrame`, sem slot, e aninha pela árvore de React.
+- **Por cima de qualquer tela:** a operação mora no slot `@modal` da raiz privada, fora da moldura dos módulos. O `SideDrawerHost`, no layout privado, leva a moldura da tela até ela, e a view usa `SideDrawerOverlay` em volta do `SideDrawer`: o que estava aberto fica atrás, inerte e com o que foi digitado. O layout da tela passa `OPERATION_PATHS` em `keepOpenPaths`, para abrir a operação não perguntar nem fechar o drawer de trás; fechar a operação só pergunta sobre ela.
 - **Legado que viola:** _sem legado conhecido._
 - **Regime:** código novo obrigatório
 - **Relevância:** alta
 - **Verificação:** revisão. Estado: revisão (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
-- **Origem:** Conversão de carteiras (12/2026), `DEC-037`
+- **Origem:** Conversão de carteiras (12/2026), `DEC-037`, `DEC-044`

@@ -7,6 +7,7 @@ import {
   GlobalActionsMobile,
   GlobalActionsProvider,
 } from "@/components/global-actions"
+import { SideDrawerHost } from "@/components/side-drawer"
 import { SidebarInset } from "@/components/ui/sidebar"
 import { getUserContext } from "@/features/user-sidebar/factory"
 import type { UserContextData } from "@/features/user-sidebar/schemas/user-context.schema"
@@ -44,12 +45,14 @@ export default async function PrivateLayout({
           <ShellGroup>
             <UserSidebar userContext={userContext} />
             <SidebarInset className="min-w-0">
-              <div className="group/page flex-1 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
-                <PageTitleMobile />
-                {children}
-              </div>
-              <GlobalActionsMobile />
-              {modal}
+              <SideDrawerHost>
+                <div className="group/page flex-1 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+                  <PageTitleMobile />
+                  {children}
+                </div>
+                <GlobalActionsMobile />
+                {modal}
+              </SideDrawerHost>
             </SidebarInset>
           </ShellGroup>
         </GlobalActionsProvider>

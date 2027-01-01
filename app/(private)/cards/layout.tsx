@@ -1,19 +1,17 @@
 import { SideDrawerFrame } from "@/components/side-drawer";
+import { OPERATION_PATHS } from "@/domain/operations/ui/href";
 
 interface Props {
     children: React.ReactNode;
     modal: React.ReactNode;
 }
 
-/** As operações abrem em janela, por cima da tela e dos drawers. */
-const KEEP_OPEN_PATHS = ["/operations"];
-
 export default function Layout({
     children,
     modal,
 }: Props) {
     return (
-        <SideDrawerFrame drawers={modal} keepOpenPaths={KEEP_OPEN_PATHS}>
+        <SideDrawerFrame drawers={modal} keepOpenPaths={OPERATION_PATHS}>
             {children}
         </SideDrawerFrame>
     );

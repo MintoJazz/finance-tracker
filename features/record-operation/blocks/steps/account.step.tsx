@@ -17,17 +17,21 @@ export function useChosenAccount({ accounts }: OperationOptions): AccountOption 
     return replacedParts(data, INTENT_RULES).has("account") ? undefined : accounts.find(({ id }) => id === data.base?.accountId);
 }
 
-export function AccountPicker({ accounts, variant, value, onChange }: { accounts: readonly AccountOption[]; variant: "carousel" | "grid"; value?: number | null; onChange: (id: number | null) => void }) {
-    const { data, update } = useWizard<PartialOperationDraft>();
-    const { kind: operation, nature, intents } = data;
-    // Só as contas que servem: receber num cartão não existe, e uma intenção pode restringir mais.
-    const available = React.useMemo(() => accounts.filter((a) => acceptsAccount({ kind: operation, nature, intents }, a.kind, INTENT_RULES)), [accounts, operation, nature, intents]);
+/** Só as contas que servem: receber num cartão não existe, e uma intenção pode restringir mais. */
+export function useAvailableAccounts(accounts: readonly AccountOption[]): readonly AccountOption[] {
+    const { kind: operation, nature, intents } = useWizard<PartialOperationDraft>().data;
+    return React.useMemo(() => accounts.filter((a) => acceptsAccount({ kind: operation, nature, intents }, a.kind, INTENT_RULES)), [accounts, operation, nature, intents]);
+}
+
+function AccountPicker({ accounts, value, onChange }: { accounts: readonly AccountOption[]; value?: number | null; onChange: (id: number | null) => void }) {
+    const { update } = useWizard<PartialOperationDraft>();
+    const available = useAvailableAccounts(accounts);
 
     return (
         <AccountEntityPicker
             accounts={available}
             value={value}
-            variant={variant}
+            variant="carousel"
             onChange={(account) => {
                 onChange(account?.id ?? null);
                 // Conta e tipo mudam juntos: o fluxo (oferta da fatura) lê o tipo na hora.
@@ -37,8 +41,8 @@ export function AccountPicker({ accounts, variant, value, onChange }: { accounts
     );
 }
 
-/** Passo base: a conta (carteira ou cartão). O tipo vem da opção, nunca digitado. */
-export function accountSteps(options: OperationOptions, variant: "carousel" | "grid") {
+/** Passo base do celular: a conta (carteira ou cartão). O tipo vem da opção, nunca digitado. */
+export function accountSteps(options: OperationOptions) {
     return [
         defineStep<typeof accountSchema, PartialOperationDraft>({
             id: "account",
@@ -48,7 +52,7 @@ export function accountSteps(options: OperationOptions, variant: "carousel" | "g
             fields: [
                 {
                     name: "base.accountId",
-                    children: (_ctx, field) => <AccountPicker accounts={options.accounts} variant={variant} value={field.value as number | undefined} onChange={field.onChange} />,
+                    children: (_ctx, field) => <AccountPicker accounts={options.accounts} value={field.value as number | undefined} onChange={field.onChange} />,
                 },
             ],
         }),

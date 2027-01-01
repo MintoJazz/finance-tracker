@@ -10,14 +10,14 @@ import type { SummaryCard } from "@/domain/operations/core/summary";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import type { OperationSeed } from "@/domain/operations/models/operation-seed.schema";
-import type { OperationBaseView, OperationExtension } from "@/domain/operations/ui/extension.types";
+import type { OperationBaseView, OperationExtension, OperationHeading, StepHost } from "@/domain/operations/ui/extension.types";
 import { screensToWizardSteps } from "@/domain/operations/ui/frame/screen-steps";
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 import { toCivilString } from "@/lib/civil-date";
 import { executeOperationAction } from "../actions/execute-operation.action";
-import { flowsOf } from "../blocks/flow-footer";
 import { baseWizardSteps, simpleBaseView } from "../blocks/steps";
+import { desktopExtensions, flowsOf, offeredIn } from "./use-flow";
 
 export type RecordOperationInput = {
     seed: OperationSeed;
@@ -31,6 +31,9 @@ export type RecordOperationInput = {
 };
 
 export type RecordOperationProps = {
+    heading: OperationHeading;
+    /** A origem não disse se é pagar ou receber. */
+    asksNature: boolean;
     isOpen: boolean;
     loadError: string | null;
     steps: WizardStep<PartialOperationDraft>[];
@@ -52,7 +55,8 @@ const messages = {
     errorTitle: "Erro ao registrar operação",
 };
 
-function useRecordOperation({ bases, extensions, ...input }: RecordOperationInput, viewport: "desktop" | "mobile"): RecordOperationProps {
+function useRecordOperation({ bases, extensions: declared, ...input }: RecordOperationInput, viewport: "desktop" | "mobile"): RecordOperationProps {
+    const extensions = useMemo(() => (viewport === "desktop" ? desktopExtensions(declared) : declared), [viewport, declared]);
     // Vale o que abriu o modal: gravar relê a rota, e o ciclo recém-pago viraria um erro com o modal ainda fechando.
     const [{ seed, options: loadedOptions, loadError }] = useState(input);
     const options = loadedOptions ?? NO_OPTIONS;
@@ -69,26 +73,31 @@ function useRecordOperation({ bases, extensions, ...input }: RecordOperationInpu
     const flows = useMemo(() => flowsOf(extensions), [extensions]);
     const flow = useMemo(() => interpretFlow(draft as FlowDraft, baseSteps, flows, INTENT_RULES), [draft, baseSteps, flows]);
 
+    const offered = offeredIn(flow, extensions);
     const futureRefusal = futureDateRefusal(draft, INTENT_RULES);
     const hidesBase = extensions.some(({ key, replacesBaseSummary }) => replacesBaseSummary && flow.active.includes(key));
 
     // As telas só mudam quando muda o conjunto de passos, não a cada tecla.
-    const stepsKey = [...flow.steps.map((step) => step.id), ...flow.replaced, ...flow.active, futureRefusal].join("|");
+    const stepsKey = [...flow.steps.map((step) => step.id), ...flow.replaced, ...flow.active, ...offered.map(({ key }) => key), futureRefusal].join("|");
     const steps = useMemo(() => {
         const summaries = (current: PartialOperationDraft, opts: OperationOptions): SummaryCard[] =>
             [base.summary?.(current, opts), ...extensions.map((extension) => (current.intents?.[extension.key] ? extension.summary?.(current, opts) : null))].filter((card): card is SummaryCard => !!card);
 
-        const stepIn = (subject: string) => stepOf(baseSteps, subject);
+        const intentRows = offered.flatMap(({ key, optionRow }) => (optionRow ? [{ key, Row: optionRow }] : []));
+        const host: StepHost = { options, searchTokens: translateIconSearchAction, stepOf: (subject) => stepOf(baseSteps, subject) };
 
         return flow.steps.flatMap(({ id }) => {
             const screens = base.screens?.[id] ?? extensions.find((candidate) => candidate.steps[id])?.steps[id];
-            if (!screens) return baseWizardSteps(id, { viewport, options, searchTokens: translateIconSearchAction, summaries, replaced: flow.replaced, hidesBase, editAt: base.editAt ?? {}, futureRefusal, stepOf: stepIn });
-            return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, options, stepIn);
+            if (!screens) return baseWizardSteps(id, { host, summaries, replaced: flow.replaced, deferred: flow.deferred, intentRows, hidesBase, editAt: base.editAt ?? {}, futureRefusal });
+            return screensToWizardSteps(viewport === "desktop" ? (screens.desktop ?? screens.mobile) : screens.mobile, host);
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [stepsKey, viewport, options, base, baseSteps, extensions]);
 
-    return { ...modal, loadError, steps, baseSteps, initialData, extensions, onDraftChange };
+    const activeHeading = extensions.find(({ key, heading }) => heading && flow.active.includes(key))?.heading;
+    const asksNature = !seed.nature;
+
+    return { ...modal, heading: (activeHeading ?? base.heading)(draft), asksNature, loadError, steps, baseSteps, initialData, extensions, onDraftChange };
 }
 
 export const useRecordOperationDesktop = (input: RecordOperationInput) => useRecordOperation(input, "desktop");

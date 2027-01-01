@@ -56,6 +56,8 @@ export interface IntentRule<K extends string = string, S = unknown> {
     startsWith?(draft: Partial<DraftShape>): boolean;
     /** Partes da base que a intenção só ajusta: não convive com quem as substitui. */
     changes?: readonly BasePart[];
+    /** Partes da base de que a fatia depende: mudar uma delas desfaz a escolha. */
+    dependsOn?: readonly BasePart[];
     /** Se a intenção aceita o tipo de conta; sem ela, vale só a regra da base. */
     acceptsAccount?(kind: AccountKind, slice: S): boolean;
     /** A mensagem de quem não aceita data depois de hoje; sem ela, a operação pode ter data futura. */

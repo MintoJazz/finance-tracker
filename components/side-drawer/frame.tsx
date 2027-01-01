@@ -6,6 +6,7 @@ import { useDesktopShell } from "@/components/desktop-shell"
 import { cn } from "@/lib/utils"
 import { SideDrawerFrameContext } from "./context"
 import { DiscardDialog } from "./discard-dialog"
+import { useIsCovered, usePublishFrame } from "./overlay"
 import { useNavigationGuard } from "./use-navigation-guard"
 
 const NO_PATHS: readonly string[] = []
@@ -26,13 +27,15 @@ interface Props {
 export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }: Props) {
   const [container, setContainer] = React.useState<HTMLElement | null>(null)
   const { hasDrawer } = useDesktopShell()
-  const { registerUnsaved, guard, isRepeated, dialog } = useNavigationGuard({ keepOpenPaths })
+  const isCovered = useIsCovered()
+  const { registerUnsaved, guard, over, isRepeated, dialog } = useNavigationGuard({ keepOpenPaths })
   const contentSegment = useSelectedLayoutSegment()
 
   const value = React.useMemo(
-    () => ({ container, contentSegment, registerUnsaved, guard, isRepeated }),
-    [container, contentSegment, registerUnsaved, guard, isRepeated]
+    () => ({ container, contentSegment, registerUnsaved, guard, over, isRepeated, isCovered }),
+    [container, contentSegment, registerUnsaved, guard, over, isRepeated, isCovered]
   )
+  usePublishFrame(value)
 
   return (
     <SideDrawerFrameContext.Provider value={value}>

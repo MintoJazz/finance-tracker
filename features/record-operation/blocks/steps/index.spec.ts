@@ -7,116 +7,101 @@ import { baseWizardSteps, simpleBaseView } from "./index";
 
 const base = { accountId: 20, accountKind: "CREDIT", amount: 4590, dueDate: "2026-03-05", description: "Padaria" } as const;
 const draft = (patch: Partial<PartialOperationDraft> = {}): PartialOperationDraft => ({ nature: "PAY", base, categoryId: 1, subcategoryId: 2, newCategory: null, newSubcategory: null, intents: {}, ...patch });
-const oneTimeFlow: IntentFlow = { key: "CREATE_ONE_TIME", addSteps: [], offerAt: ["details", "classification", "account", "amount"], takesOver: true };
-const suggestFlow: IntentFlow = { key: "SUGGEST_PAYMENT_METHOD", addSteps: [], offerAt: ["details", "classification", "account", "amount"] };
-const classifyFlow: IntentFlow = { key: "CLASSIFY_ONE_TIME", addSteps: [], offerAt: ["details", "classification"] };
+const EVERYWHERE = ["description", "amount", "account", "date", "classification"];
+const oneTimeFlow: IntentFlow = { key: "CREATE_ONE_TIME", addSteps: [], offerAt: EVERYWHERE, takesOver: true };
+const suggestFlow: IntentFlow = { key: "SUGGEST_PAYMENT_METHOD", addSteps: [], offerAt: EVERYWHERE };
 const INVOICE = { from: "2026-02-21", to: "2026-03-20", dueDate: "2026-03-28", label: "Março" };
-const invoiceFlow: IntentFlow = { key: "CHOOSE_CARD_INVOICE", addSteps: [{ id: "invoice", order: 3100 }], offerAt: ["account", "invoice", "amount"] };
+const invoiceFlow: IntentFlow = { key: "CHOOSE_CARD_INVOICE", addSteps: [{ id: "invoice", order: 5100 }], offerAt: ["account", "date", "invoice"] };
+const ALL_ON = { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} };
 
 function screens(viewport: "desktop" | "mobile", current = draft(), flows = [invoiceFlow]) {
     const flow = interpretFlow(current as FlowDraft, simpleBaseView.steps[viewport], flows, INTENT_RULES);
-    const context = { viewport, options: { accounts: [], categories: [], subcategories: [] }, searchTokens: async () => ({ success: true as const, data: [] }), replaced: flow.replaced, hidesBase: false, futureRefusal: null, editAt: {}, stepOf: (id: string) => id, summaries: () => [] };
-    const steps = flow.steps.flatMap(({ id }) => (id === "invoice" ? [{ id }] : baseWizardSteps(id, context)));
+    const context = { host: { options: { accounts: [], categories: [], subcategories: [] }, searchTokens: async () => ({ success: true as const, data: [] }), stepOf: (id: string) => id }, replaced: flow.replaced, deferred: flow.deferred, intentRows: [], hidesBase: false, futureRefusal: null, editAt: {}, summaries: () => [] };
+    const steps = flow.steps.flatMap(({ id }) => (id === "invoice" ? [{ id, title: "Fatura" }] : baseWizardSteps(id, context)));
     return { offers: Object.keys(flow.offers), steps: steps.filter((step) => (step as { when?: (data: PartialOperationDraft) => boolean }).when?.(current) ?? true) };
 }
 const ids = (...args: Parameters<typeof screens>) => screens(...args).steps.map(({ id }) => id);
 
 describe("lançamento simples: etapas", () => {
-    it("no computador: o que é, com que e quanto, revisão", () => {
-        expect(ids("desktop")).toEqual(["nature", "identity", "funding", "review"]);
+    it("no computador: o que é, com que e quanto, o resto; sem revisão", () => {
+        expect(screens("desktop").steps.map(({ title }) => title)).toEqual(["Lançamento", "Pagamento", "Detalhes"]);
     });
 
     it("no celular: a mesma ordem, um assunto por tela", () => {
-        expect(ids("mobile")).toEqual(["nature", "details.description", "details.date", "classification.category", "classification.subcategory", "account", "amount", "review"]);
+        expect(ids("mobile")).toEqual(["nature", "description", "amount", "account", "date", "classification.category", "classification.subcategory", "review"]);
     });
 
-    it("a fatura entra depois do meio de pagamento, nos dois", () => {
-        const current = draft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } });
-        expect(ids("desktop", current)).toEqual(["nature", "identity", "funding", "invoice", "review"]);
-        expect(ids("mobile", current).slice(-4)).toEqual(["account", "invoice", "amount", "review"]);
+    it("no celular, a fatura entra depois da data", () => {
+        expect(ids("mobile", draft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } })).slice(2, 6)).toEqual(["amount", "account", "date", "invoice"]);
+        expect(screens("mobile").offers).toEqual(["account", "date", "invoice"]);
     });
 
-    it("a fatura é oferecida uma vez na etapa que reúne a conta e o valor", () => {
-        expect(screens("desktop").offers).toEqual(["funding", "invoice"]);
-        expect(screens("mobile").offers).toEqual(["account", "invoice", "amount"]);
-    });
-
-    it("o pontual é oferecido nas etapas do lançamento, mesmo com a fatura ligada, e não acrescenta etapa", () => {
-        const invoice = draft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } });
-        const on = draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} } });
-        for (const current of [invoice, on]) {
-            expect(screens("desktop", current, [oneTimeFlow]).offers).toEqual(["identity", "funding"]);
-            expect(screens("mobile", current, [oneTimeFlow]).offers).toEqual(["details", "classification", "account", "amount"]);
+    it("o pontual é oferecido em todas as etapas do lançamento, mesmo com a fatura ligada", () => {
+        for (const intents of [{ CHOOSE_CARD_INVOICE: INVOICE }, ALL_ON]) {
+            expect(screens("mobile", draft({ intents }), [oneTimeFlow]).offers).toEqual(EVERYWHERE);
         }
-        expect(ids("desktop", on)).toEqual(ids("desktop"));
+        expect(screens("desktop", draft(), [oneTimeFlow]).offers).toEqual(["launch", "funding", "details"]);
     });
 
-    it("no pontual, a categoria, o meio de pagamento e o valor só viram etapa com a opção deles ligada", () => {
-        const off = draft({ intents: { CREATE_ONE_TIME: {} }, newSubcategory: { name: "Ração", color: null, icon: null } });
-        const on = draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} } });
-        const classified = draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} } });
-        expect(ids("mobile", off)).toEqual(["nature", "details.description", "details.date", "review"]);
-        expect(ids("mobile", classified)).toEqual(ids("mobile").filter((id) => id !== "account" && id !== "amount"));
-        expect(ids("desktop", off)).toEqual(["nature", "identity", "review"]);
-        expect(ids("mobile", on)).toEqual(ids("mobile"));
-        expect(screens("desktop", off, [classifyFlow]).offers).toEqual(["identity"]);
-        expect(screens("desktop", draft(), [classifyFlow]).offers).toEqual([]);
-        expect(screens("desktop", off, [suggestFlow]).offers).toEqual(["identity", "funding"]);
-        expect(screens("desktop", draft(), [suggestFlow]).offers).toEqual([]);
+    it("no celular, no pontual, a categoria, o meio de pagamento e o valor só viram etapa com a opção deles ligada", () => {
+        const off = draft({ intents: { CREATE_ONE_TIME: {} } });
+        expect(ids("mobile", off)).toEqual(["nature", "description", "date", "review"]);
+        expect(ids("mobile", draft({ intents: { CREATE_ONE_TIME: {}, CLASSIFY_ONE_TIME: {} } }))).toEqual(ids("mobile").filter((id) => id !== "account" && id !== "amount"));
+        expect(ids("mobile", draft({ intents: ALL_ON }))).toEqual(ids("mobile"));
+        expect(screens("mobile", off, [suggestFlow]).offers).toEqual(EVERYWHERE);
+        expect(screens("mobile", draft(), [suggestFlow]).offers).toEqual([]);
+    });
+
+    it("no computador, o que o pontual adia não tem etapa própria, preenchido ou não: são linhas da previsão", () => {
+        for (const intents of [{ CREATE_ONE_TIME: {} }, ALL_ON]) {
+            expect(screens("desktop", draft({ intents })).steps.map(({ title }) => title)).toEqual(["Lançamento", "Previsão"]);
+        }
     });
 
     it("com o pontual ligado, a fatura deixa de ser oferecida", () => {
         expect(screens("mobile", draft({ intents: { CREATE_ONE_TIME: {} } })).offers).toEqual([]);
     });
 
-    it("ao criar categoria, a cor e o ícone só viram etapa com a opção ligada", () => {
+    it("no celular, ao criar categoria, a cor e o ícone só viram etapa com a opção ligada", () => {
         const novo = { name: "Pets", color: "#10B981", icon: "Dog" };
         const both = { categoryId: null, subcategoryId: null, newCategory: novo, newSubcategory: novo };
-        const styled = { intents: { STYLE_NEW_CATEGORY: {} } };
-        const created = (viewport: "desktop" | "mobile", current: PartialOperationDraft) => ids(viewport, current).filter((id) => id.includes(".new"));
+        const created = (current: PartialOperationDraft) => ids("mobile", current).filter((id) => id.includes(".new"));
 
-        expect(created("desktop", draft(both))).toEqual([]);
-        expect(created("mobile", draft(both))).toEqual(["classification.newSubcategory.name"]);
-        expect(created("desktop", draft({ ...both, ...styled }))).toEqual(["identity.newCategory", "identity.newSubcategory"]);
-        expect(created("mobile", draft({ ...both, ...styled }))).toEqual(["", ".color", ".icon"].map((id) => `classification.newCategory${id}`).concat(["", ".color", ".icon"].map((id) => `classification.newSubcategory${id}`)));
+        expect(created(draft(both))).toEqual(["classification.newSubcategory.name"]);
+        expect(created(draft({ ...both, intents: { STYLE_NEW_CATEGORY: {} } }))).toEqual(["", ".color", ".icon"].map((id) => `classification.newCategory${id}`).concat(["", ".color", ".icon"].map((id) => `classification.newSubcategory${id}`)));
         // Só a subcategoria é nova, e o nome dela já foi digitado na busca.
-        expect(created("mobile", draft({ subcategoryId: null, newSubcategory: novo }))).toEqual([]);
+        expect(created(draft({ subcategoryId: null, newSubcategory: novo }))).toEqual([]);
     });
 
-    it("a revisão leva cada linha à etapa que a preenche", () => {
-        const at = (viewport: "desktop" | "mobile") => ["dueDate", "details", "classification", "account", "amount"].map((subject) => stepOf(simpleBaseView.steps[viewport], subject));
-        expect(at("desktop")).toEqual(["dueDate", "identity", "identity", "funding", "funding"]);
-        expect(at("mobile")).toEqual(["dueDate", "details", "classification", "account", "amount"]);
+    it("cada assunto leva à etapa que o preenche", () => {
+        const at = (viewport: "desktop" | "mobile") => EVERYWHERE.map((subject) => stepOf(simpleBaseView.steps[viewport], subject));
+        expect(at("desktop")).toEqual(["launch", "funding", "funding", "details", "details"]);
+        expect(at("mobile")).toEqual(EVERYWHERE);
+    });
+
+    it("no computador, a etapa feita diz o que foi preenchido", () => {
+        const summaries = screens("desktop").steps.map((step) => (step as { summary?: (data: PartialOperationDraft) => string }).summary?.(draft()).replace(/\s/g, " "));
+        expect(summaries).toEqual(["Padaria", "R$ 45,90", undefined]);
     });
 });
 
 describe("lançamento simples: o que cada etapa do computador exige", () => {
     const issues = (id: string, current: PartialOperationDraft) => {
-        const step = screens("desktop").steps.find((candidate) => candidate.id === id) as unknown as { schema: z.ZodType };
+        const step = screens("desktop", current).steps.find((candidate) => candidate.id === id) as unknown as { schema: z.ZodType };
         const result = step.schema.safeParse(current);
-        return result.success ? [] : result.error.issues.map(({ path }) => path.join("."));
+        return result.success ? [] : result.error.issues.map(({ path }) => path.join(".")).sort();
     };
 
-    it("a data e a subcategoria; os dois erros aparecem juntos", () => {
-        expect(issues("identity", draft())).toEqual([]);
-        const novo = { name: "", color: "#10B981", icon: "Dog" };
-        expect(issues("identity", draft({ categoryId: null, subcategoryId: null, newCategory: { ...novo, name: "Pets" }, newSubcategory: novo }))).toEqual(["subcategoryId"]);
-        expect(issues("identity", draft({ base: { ...base, dueDate: "" }, subcategoryId: null })).sort()).toEqual(["base.dueDate", "subcategoryId"]);
+    it("a descrição; o valor e a conta juntos; a data e a subcategoria juntas", () => {
+        for (const id of ["launch", "funding", "details"]) expect(issues(id, draft())).toEqual([]);
+        expect(issues("launch", draft({ base: { ...base, description: " " } }))).toEqual(["base.description"]);
+        expect(issues("funding", draft({ base: { ...base, accountId: null, amount: 0 } }))).toEqual(["base.accountId", "base.amount"]);
+        expect(issues("details", draft({ base: { ...base, dueDate: "" }, subcategoryId: null }))).toEqual(["base.dueDate", "subcategoryId"]);
     });
 
-    it("no pontual, a conta e o valor só são pedidos com a opção de cada um ligada", () => {
-        const funding = (intents: PartialOperationDraft["intents"]) => {
-            const current = draft({ base: { ...base, accountId: null, accountKind: null, amount: 0 }, intents });
-            const step = screens("desktop", current).steps.find(({ id }) => id === "funding") as unknown as { schema: z.ZodType; fields: unknown[] };
-            return [step.fields.length, step.schema.safeParse(current).error?.issues.map(({ path }) => path.join(".")).sort()];
-        };
-        expect(funding({ CREATE_ONE_TIME: {}, SET_ONE_TIME_AMOUNT: {} })).toEqual([1, ["base.amount"]]);
-        expect(funding({ CREATE_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {} })).toEqual([1, ["base.accountId"]]);
-        expect(funding({ CREATE_ONE_TIME: {}, SUGGEST_PAYMENT_METHOD: {}, SET_ONE_TIME_AMOUNT: {} })).toEqual([2, ["base.accountId", "base.amount"]]);
-    });
-
-    it("a conta e o valor; os dois erros aparecem juntos", () => {
-        expect(issues("funding", draft())).toEqual([]);
-        expect(issues("funding", draft({ base: { ...base, accountId: undefined, amount: 0 } })).sort()).toEqual(["base.accountId", "base.amount"]);
+    it("no pontual, só a data", () => {
+        const bare = { categoryId: null, subcategoryId: null, intents: { CREATE_ONE_TIME: {} } };
+        expect(issues("details", draft({ ...bare, base: { ...base, accountId: null, amount: 0 } }))).toEqual([]);
+        expect(issues("details", draft({ ...bare, base: { ...base, dueDate: "" } }))).toEqual(["base.dueDate"]);
     });
 });

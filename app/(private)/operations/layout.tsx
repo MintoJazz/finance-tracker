@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation"
+import { SideDrawerFrame } from "@/components/side-drawer"
+import { OPERATION_PATHS } from "@/domain/operations/ui/href"
 import { getSession } from "@/lib/server/session"
 
 interface OperationsLayoutProps {
@@ -11,6 +13,6 @@ export default async function OperationsLayout({
   const session = await getSession()
   if (!session) redirect("/login")
 
-  return <>{children}</>
+  return <SideDrawerFrame keepOpenPaths={OPERATION_PATHS}>{children}</SideDrawerFrame>
 }
 

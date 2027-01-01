@@ -52,12 +52,14 @@ export function PaymentMethodRow({ label, fallback, ...props }: RowProps) {
 interface SelectProps extends PickerProps {
     id?: string;
     "aria-invalid"?: boolean;
+    /** Como o campo se chama ali, para a busca. */
+    label?: string;
     /** O que acontece sem escolher. */
     placeholder: string;
 }
 
 /** O meio de pagamento como campo comum do computador: o que se escolhe nele muda o resto do formulário. */
-export function PaymentMethodSelect({ id, "aria-invalid": isInvalid, placeholder, ...props }: SelectProps) {
+export function PaymentMethodSelect({ id, "aria-invalid": isInvalid, label = "Meio de pagamento", placeholder, ...props }: SelectProps) {
     const Icon = props.value?.kind === "CREDIT" ? CreditCard : Wallet;
     return (
         <OptionPickerField
@@ -66,8 +68,8 @@ export function PaymentMethodSelect({ id, "aria-invalid": isInvalid, placeholder
             aria-invalid={isInvalid}
             leading={<Icon className="size-4 text-muted-foreground" />}
             placeholder={placeholder}
-            clearLabel="Limpar meio de pagamento"
-            searchPlaceholder="Buscar meio de pagamento..."
+            clearLabel={`Limpar ${label.toLowerCase()}`}
+            searchPlaceholder={`Buscar ${label.toLowerCase()}...`}
         />
     );
 }

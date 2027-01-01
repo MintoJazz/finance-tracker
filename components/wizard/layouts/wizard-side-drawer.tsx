@@ -16,6 +16,8 @@ export interface WizardSideDrawerProps<TData>
   /** Texto do botão no último passo. */
   submitText: string
   onSubmit: (data: TData) => void | Promise<void>
+  /** Outro arranjo dos passos, no lugar do comum (ex.: `WizardSteps`). */
+  children?: React.ReactNode
 }
 
 /** Com um passo só, o título do drawer basta; os passos extras mostram progresso e nome. */
@@ -54,6 +56,7 @@ export function WizardSideDrawer<TData>({
   submitText,
   pruneInactive,
   onSubmit,
+  children,
 }: WizardSideDrawerProps<TData>) {
   const [isDirty, setIsDirty] = React.useState(false)
 
@@ -74,7 +77,7 @@ export function WizardSideDrawer<TData>({
         onDirtyChange={setIsDirty}
         pruneInactive={pruneInactive}
       >
-        <WizardSideDrawerLayout onClose={onClose} submitText={submitText} />
+        {children ?? <WizardSideDrawerLayout onClose={onClose} submitText={submitText} />}
       </Wizard>
     </SideDrawer>
   )

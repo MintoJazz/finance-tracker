@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { Pencil } from "lucide-react";
-import { EntityAvatar } from "@/components/entity-avatar";
 import type { StepProps } from "@/domain/operations/ui/extension.types";
-import { formatCivilDate, formatMoney, formatOptionalMoney } from "@/lib/formatters";
+import { formatMoney } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+import { CycleHeader } from "../../../components/cycle-header";
 import { PaymentAmountInput } from "../../../components/payment-amount-input";
 import { PaymentDateField } from "../../../components/payment-date-field";
 import { PaymentSituation } from "../../../components/payment-situation";
@@ -60,22 +60,12 @@ export function PaymentAmountMobile(props: StepProps) {
 export function PaymentDateMobile(props: StepProps) {
     const payment = useCyclePayment(props);
     if (!payment) return null;
-    const { preview, wording, isTotalFixed, dueDate, setDueDate } = payment;
+    const { wording, dueDate, setDueDate } = payment;
 
     return (
         <div className="flex flex-col gap-2.5">
-            <div className="flex h-13 items-center gap-2.5 rounded-xl border border-border/60 bg-card/60 px-3">
-                <EntityAvatar {...preview.agreement} />
-                <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{preview.agreement.name}</p>
-                    <p className="text-xs text-muted-foreground">Vence {formatCivilDate(preview.dueDate)}</p>
-                </div>
-                <div className="shrink-0 text-right">
-                    <p className="font-mono text-sm font-semibold tabular-nums">{formatOptionalMoney(preview.expected === 0 ? null : preview.expected)}</p>
-                    <p className="text-xs text-muted-foreground">{isTotalFixed ? wording.missing : "Previsto"}</p>
-                </div>
-            </div>
-            <PaymentDateField label={wording.dateQuestion} value={dueDate} onChange={setDueDate} className="h-10" />
+            <CycleHeader preview={payment.preview} missingLabel={payment.isTotalFixed ? payment.wording.missing : null} />
+            <PaymentDateField label={wording.dateQuestion} value={dueDate} onChange={setDueDate} className="h-10 text-sm" />
         </div>
     );
 }

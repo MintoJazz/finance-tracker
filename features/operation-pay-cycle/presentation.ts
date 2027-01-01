@@ -11,11 +11,14 @@ const STEP_ID = "payment";
 const AMOUNT_SCREEN_ID = `${STEP_ID}.amount`;
 const DATE_SCREEN_ID = `${STEP_ID}.date`;
 
-/** A categoria (só no acordo que não tem uma), o meio de pagamento e a revisão são as telas comuns; a dos valores é só daqui. */
-const STEPS: readonly StepDecl[] = [
-    { id: "classification", order: 2500, parts: ["classification"] },
+/** No computador, uma etapa com tudo, sem revisão. */
+const DESKTOP_STEPS: readonly StepDecl[] = [{ id: STEP_ID, order: 3000 }];
+
+/** No celular, o meio de pagamento, a categoria (só no acordo que não tem uma) e a revisão são as telas comuns; a dos valores é só daqui. */
+const MOBILE_STEPS: readonly StepDecl[] = [
     { id: "account", order: 3000 },
     { id: STEP_ID, order: 4000 },
+    { id: "classification", order: 6000, parts: ["classification"] },
     { id: "review", order: 9000 },
 ];
 
@@ -32,15 +35,19 @@ const perNature = (screen: (wording: ReturnType<typeof paymentWording>) => Pick<
     }));
 
 /**
- * A base de liquidar um ciclo: meio de pagamento, o que foi pago e quando, revisão. Abre pelo endereço. A
+ * A base de liquidar um ciclo: meio de pagamento, o que foi pago, quando e, se faltar, a categoria. Abre pelo endereço. A
  * regra é `core/bases/pay-cycle`.
  */
 export const payCycleBaseView: OperationBaseView<"PAY_CYCLE"> = {
     key: "PAY_CYCLE",
-    steps: { desktop: STEPS, mobile: STEPS },
+    steps: { desktop: DESKTOP_STEPS, mobile: MOBILE_STEPS },
+    heading: ({ nature }) => {
+        const { submit, stepDescription } = paymentWording(nature);
+        return { title: submit, description: stepDescription, submitText: submit };
+    },
     screens: {
         [STEP_ID]: {
-            desktop: perNature((wording) => ({ id: STEP_ID, title: "Valores e data", description: wording.stepDescription, schema: PaymentStepSchema, Component: PaymentStepDesktop })),
+            desktop: [{ id: STEP_ID, title: "Pagamento", field: "kind", schema: PaymentStepSchema, Component: PaymentStepDesktop }],
             mobile: [
                 ...perNature((wording) => ({ id: AMOUNT_SCREEN_ID, title: wording.amountTitle, schema: PaymentAmountStepSchema, Component: PaymentAmountMobile })),
                 ...perNature((wording) => ({ id: DATE_SCREEN_ID, title: wording.dateTitle, schema: PaymentDateStepSchema, Component: PaymentDateMobile })),

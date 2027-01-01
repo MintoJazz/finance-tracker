@@ -6,7 +6,6 @@ import { DatePicker } from "@/components/form/date-picker";
 import { OptionPills } from "@/components/option-pills";
 import { FieldLabel } from "@/components/ui/field";
 import { addCivilDays, fromDateString, toCivilString, toDateString } from "@/lib/civil-date";
-import { cn } from "@/lib/utils";
 
 export interface PaymentDateFieldProps {
     label: string;
@@ -28,7 +27,7 @@ export function PaymentDateField({ label, value, onChange, className }: PaymentD
                 <FieldLabel htmlFor={id}>{label}</FieldLabel>
                 {isFuture && <span role="alert" className="text-xs font-medium text-destructive">Não pode ser futura</span>}
             </div>
-            <DatePicker id={id} aria-invalid={isFuture} maxDate={new Date()} value={fromDateString(value)} onChange={(date) => onChange(toDateString(date) ?? "")} className={cn("h-9 text-sm", className)} />
+            <DatePicker id={id} aria-invalid={isFuture} maxDate={new Date()} value={fromDateString(value)} onChange={(date) => onChange(toDateString(date) ?? "")} className={className} />
             <OptionPills
                 className="mt-1"
                 label="Atalhos:"

@@ -11,6 +11,8 @@ export interface WizardStepBase<TData> {
   submitText?: string
   /** Condição para o passo estar ativo com base nos dados atuais */
   when?: (data: Partial<TData>) => boolean
+  /** O que foi preenchido, em uma linha, para quem mostra os passos já feitos. */
+  summary?: (data: Partial<TData>) => string
 }
 
 export interface FieldsStep<

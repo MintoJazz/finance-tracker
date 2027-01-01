@@ -2,6 +2,8 @@ export interface PickerOption {
   id: string | number
   label: string
   detail?: string
+  /** Texto curto na ponta direita. */
+  extra?: string
   icon?: string | null
   color?: string | null
   /** Outras palavras que também encontram a opção. */

@@ -1,3 +1,5 @@
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
+import { ChoiceButtons, type ChoiceOption } from "@/components/choice-buttons";
 import type * as React from "react";
 import { useFormContext } from "react-hook-form";
 import { ControlFirstLayout, DatePicker, MoneyInput } from "@/components/form";
@@ -15,11 +17,16 @@ import { fromDateString, toDateString } from "@/lib/civil-date";
 import { RecurrenceDayMonthPicker } from "@/domain/recurrences/ui/components/recurrence-form/day-month-picker";
 import { RecurrenceFrequencyPills } from "@/domain/recurrences/ui/components/recurrence-form/frequency-pills";
 import { RecurrenceFrequencySelect } from "@/domain/recurrences/ui/components/recurrence-form/frequency-select";
-import { RecurrenceNaturePicker } from "@/domain/recurrences/ui/components/recurrence-form/nature-picker";
 import { RecurrenceWeekdayPicker } from "@/domain/recurrences/ui/components/recurrence-form/weekday-picker";
 
 type Direction = RecurrenceBaseValues["direction"];
 type Frequency = RecurrenceBaseValues["frequency"];
+
+const DIRECTIONS: readonly ChoiceOption<Direction>[] = [
+    { value: "DEBIT", label: "A Pagar (Despesa)", icon: ArrowUpRight, tone: "negative" },
+    { value: "CREDIT", label: "A Receber (Receita)", icon: ArrowDownLeft, tone: "positive" },
+];
+
 type Item = FormFieldItem<RecurrenceBaseValues>;
 type Row = FormFieldRow<RecurrenceBaseValues>;
 
@@ -39,7 +46,9 @@ export const natureField: Item = {
 function NatureControl({ value, onChange }: { value: Direction; onChange: (direction: Direction) => void }) {
     const { getValues, setValue } = useFormContext<RecurrenceBaseValues>();
     return (
-        <RecurrenceNaturePicker
+        <ChoiceButtons
+            aria-label="Natureza da recorrência"
+            options={DIRECTIONS}
             value={value}
             onChange={(direction) => {
                 if (direction === "CREDIT" && getValues("paymentMethod")?.kind === "CREDIT") {

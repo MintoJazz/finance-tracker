@@ -11,3 +11,6 @@ export function operationHref(seed?: OperationSeed): string {
     const query = params.toString();
     return query ? `${OPERATION_NEW_PATH}?${query}` : OPERATION_NEW_PATH;
 }
+
+/** A operação abre por cima da tela e dos drawers dela, sem fechá-los (`keepOpenPaths`). */
+export const OPERATION_PATHS = [OPERATION_NEW_PATH];

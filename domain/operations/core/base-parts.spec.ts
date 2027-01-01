@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { acceptsAccount, activeRules, futureDateRefusal, replacedParts, rulesConflict } from "./base-parts";
+import { acceptsAccount, activeRules, deferredParts, futureDateRefusal, replacedParts, resetDependents, restoringKey, rulesConflict } from "./base-parts";
 import type { IntentRule } from "./intents";
 
 const rule = (key: string, extra: Partial<IntentRule> = {}): IntentRule => ({ key, slice: z.unknown(), ...extra });
@@ -61,5 +61,32 @@ describe("futureDateRefusal", () => {
         expect(futureDateRefusal({ intents: { A: {}, D: {} } }, [A, D])).toBe("Sem data futura.");
         expect(futureDateRefusal({ intents: { A: {}, D: null } }, [A, D])).toBeNull();
         expect(futureDateRefusal({}, [A, D])).toBeNull();
+    });
+});
+
+describe("partes adiadas", () => {
+    const LATER = rule("LATER", { defers: ["amount", "account"] });
+    const NOW = rule("NOW", { requires: ["LATER"], restores: ["amount"] });
+    const rules = [LATER, NOW];
+
+    it("continua adiada mesmo com a intenção que a traz de volta ligada, que só a faz ser pedida", () => {
+        const draft = { intents: { LATER: {}, NOW: {} } };
+        expect([...deferredParts(draft, rules)]).toEqual(["amount", "account"]);
+        expect([...replacedParts(draft, rules)]).toEqual(["account"]);
+    });
+
+    it("diz qual intenção a traz de volta, só enquanto algo a adia", () => {
+        expect(restoringKey({ intents: { LATER: {} } }, "amount", rules)).toBe("NOW");
+        expect(restoringKey({ intents: { LATER: {} } }, "account", rules)).toBeUndefined();
+        expect(restoringKey({ intents: {} }, "amount", rules)).toBeUndefined();
+    });
+});
+
+describe("resetDependents", () => {
+    it("desliga só a intenção ativa que depende da parte que mudou", () => {
+        const D = rule("D", { dependsOn: ["account"] });
+        expect(resetDependents({ intents: { D: {}, B: {} } }, "account", [D, B])).toEqual({ D: null });
+        expect(resetDependents({ intents: { D: {} } }, "amount", [D])).toEqual({});
+        expect(resetDependents({ intents: { D: null } }, "account", [D])).toEqual({});
     });
 });
