@@ -3,20 +3,21 @@ import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema
 import type { PlannerSimulation, PlannerSimulationAccountBalance, PlannerSimulationLimit } from "@/features/agreements-planner/types";
 import { formatMoney } from "@/lib/formatters";
 import { groupSimulation } from "./simulation-groups";
-import { cardText, categoryText, personText, walletsText } from "./simulation-wording";
+import { cardText, categoryText, personEntryText, personText, walletsText } from "./simulation-wording";
 
 const option = (id: number, name: string) => ({ id, name, icon: null, color: null });
 const FROM = "2026-12-01";
 const money = formatMoney;
 const balance = (before: number, change: number) => ({ before, change, after: before + change });
 
-/** A linha da pessoa, passando pelo agrupamento, com um ciclo por valor. */
-function person(
-    type: "PAYABLE" | "RECEIVABLE",
-    openToday: number,
-    cycles: { amount: number; status?: CycleStatus }[],
-    showBalances = true,
-) {
+type PersonCycle = { amount: number; status?: CycleStatus };
+
+/** A linha da pessoa, com um ciclo por valor. */
+const person = (type: "PAYABLE" | "RECEIVABLE", openToday: number, cycles: PersonCycle[], showBalances = true) =>
+    personText(personGroup(type, openToday, cycles), showBalances);
+
+/** A pessoa, passando pelo agrupamento. */
+function personGroup(type: "PAYABLE" | "RECEIVABLE", openToday: number, cycles: PersonCycle[]) {
     const target = option(1, "Cobrança");
     const total = cycles.reduce((sum, { amount }) => sum + amount, 0);
     const from = (index: number) => `2026-${String(index + 1).padStart(2, "0")}-01`;
@@ -38,7 +39,7 @@ function person(
             counterparty: { party: option(9, "Bruno"), mode: "AUTO" }, category: null, card: null, hasEntries: true,
         },
     }));
-    return personText(groupSimulation({ balances: [row], openWithPeople: [{ partyId: 9, type, open: openToday }], categories: [], steps }).accounts[0], showBalances);
+    return groupSimulation({ balances: [row], openWithPeople: [{ partyId: 9, type, open: openToday }], categories: [], steps }).accounts[0];
 }
 
 describe("walletsText", () => {
@@ -133,7 +134,7 @@ describe("personText", () => {
             caption: { text: "Em aberto depois", tone: "neutral" },
             details: [
                 { label: "Você deve hoje", value: money(30_000) },
-                { label: "Mudança", value: `Diminui ${money(10_000)}`, tone: "good" },
+                { label: "Mudança", value: `Diminui ${money(10_000)}`, tone: "neutral" },
                 { label: "Em aberto depois", value: money(20_000) },
             ],
             valueLabel: "Em aberto depois",
@@ -156,10 +157,29 @@ describe("personText", () => {
     });
 
     it.each([
-        ["PAYABLE", 5_000, "Você deve menos"],
-        ["RECEIVABLE", 5_000, "Deve menos a você"],
-    ] as const)("%s sem os saldos: o sentido e só a mudança", (type, before, label) => {
-        expect(person(type, before, [{ amount: 5_000 }], false)).toEqual({ label, value: money(5_000), valueTone: "good" });
+        ["PAYABLE", "Você paga", money(-5_000), "bad"],
+        ["RECEIVABLE", "Você recebe", `+${money(5_000)}`, "good"],
+    ] as const)("%s sem os saldos: o dinheiro que sai ou entra, com sinal, na linha e no ciclo", (type, label, value, tone) => {
+        const group = personGroup(type, 8_000, [{ amount: 5_000 }]);
+        expect(personText(group, false)).toEqual({ label, value, valueTone: tone });
+        expect(personEntryText(type, group.entries[0])).toEqual({ text: value, tone });
+    });
+
+    it.each([
+        ["PAYABLE", "Você deve • não muda"],
+        ["RECEIVABLE", "Deve a você • não muda"],
+    ] as const)("%s só com ciclo previsto, sem os saldos: sem sinal e sem cor", (type, label) => {
+        const group = personGroup(type, 8_000, [{ amount: 5_000, status: "PROJECTED" }]);
+        expect(personText(group, false)).toEqual({ label, value: money(0), valueTone: "neutral" });
+        expect(personEntryText(type, group.entries[0])).toEqual({ text: money(5_000), tone: "neutral" });
+    });
+
+    it("a mesma pessoa nos dois sentidos: uma linha sai e a outra entra, sem se compensar", () => {
+        const rows = (["PAYABLE", "RECEIVABLE"] as const).map((type) => person(type, 8_000, [{ amount: 5_000 }], false));
+        expect(rows.map(({ label, value }) => [label, value])).toEqual([
+            ["Você paga", money(-5_000)],
+            ["Você recebe", `+${money(5_000)}`],
+        ]);
     });
 
     it("com outra cobrança em aberto, não fica quitado; com as duas, fica", () => {

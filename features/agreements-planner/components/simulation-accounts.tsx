@@ -16,10 +16,11 @@ import {
     SignedMoney,
     SimulationItem,
     SimulationRow,
+    ToneText,
     type SimulationLayout,
 } from "./simulation-row";
 import { SimulationWalletsRow } from "./simulation-wallets";
-import { cardText, categoryText, personText } from "./simulation-wording";
+import { cardText, categoryText, personEntryText, personText } from "./simulation-wording";
 
 const EFFECT_LABELS: Record<PlannerSimulationCategory["effect"], string> = {
     EXPENSE: "Gasto",
@@ -44,9 +45,9 @@ interface Props {
  * carteiras, quanto limite fica no cartão, quem ainda deve a quem e quanto entra ou sai na categoria.
  *
  * Linha × painel (DIR-UX-012); o painel é o extrato que a linha abre
- * - Meta: a mudança em palavras, no cartão ("Libera limite") e na pessoa ("Você deve menos"); na carteira, o saldo de hoje
+ * - Meta: a mudança em palavras, no cartão ("Libera limite") e na pessoa ("Você paga"); na carteira, o saldo de hoje
  * - Valor: só número ou "Quitado"; com os saldos, o que fica; sem eles e na categoria, a mudança
- * - Imagem/cor: sem imagem, para o nome caber; cor pelo significado (limite que libera é bom), sempre com sinal ou palavra
+ * - Imagem/cor: sem imagem, para o nome caber; cor pelo significado (limite que libera é bom; na pessoa, o dinheiro que sai é ruim), sempre com sinal ou palavra
  * - Cabeçalho do grupo: carteiras, cartões, pessoas ou categorias
  * - Só exceção: saldo das carteiras que fica negativo e gasto que aguarda a confirmação do recebimento
  * - Só no painel: valor de hoje, dívida total do cartão, cobranças e lançamentos, efeito, previsto ou lançado, vencimento e, no cartão, se o ciclo paga ou aumenta a dívida
@@ -133,12 +134,17 @@ function AccountRow({ group, showBalances, layout }: AccountRowProps) {
                 <SimulationItem
                     key={entry.key}
                     title={entry.step.cycle.title}
-                    value={formatMoney(entry.step.amount)}
+                    value={isCard ? formatMoney(entry.step.amount) : <PersonEntryMoney type={group.type} entry={entry} />}
                     support={entrySupport(entry, isCard ? cardEffect(entry) : personEffect(entry))}
                 />
             ))}
         </SimulationRow>
     );
+}
+
+function PersonEntryMoney({ type, entry }: { type: SimulationAccountGroup["type"]; entry: SimulationAccountEntry }) {
+    const { text, tone } = personEntryText(type, entry);
+    return <ToneText tone={tone}>{text}</ToneText>;
 }
 
 function CategoryRow({ group, layout }: { group: SimulationCategoryGroup; layout: SimulationLayout }) {

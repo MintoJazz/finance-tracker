@@ -6,7 +6,7 @@ import type {
     PlannerSimulationLimit,
 } from "@/features/agreements-planner/types";
 import { formatMoney } from "@/lib/formatters";
-import type { SimulationAccountGroup } from "./simulation-groups";
+import type { SimulationAccountEntry, SimulationAccountGroup } from "./simulation-groups";
 
 /** O que a mudança significa para quem usa, e não o sinal dela. */
 export type SimulationTone = "good" | "bad" | "neutral";
@@ -41,6 +41,8 @@ export interface SimulationDetail {
 }
 
 export const signTone = (value: number): SimulationTone => (value > 0 ? "good" : value < 0 ? "bad" : "neutral");
+
+const signedChange = (change: number): SimulationChange => ({ text: formatDifference(change === 0 ? 0 : change), tone: signTone(change) });
 
 const changeDetail = ({ text, tone }: SimulationChange): SimulationDetail => ({ label: "Mudança", value: text, tone });
 
@@ -140,21 +142,31 @@ function debtText({ before, after }: PlannerSimulationBalance, showBalances: boo
 }
 
 const PERSON_LABELS = {
-    PAYABLE: { owes: "Você deve", owesLess: "Você deve menos", owed: "Você devia" },
-    RECEIVABLE: { owes: "Deve a você", owesLess: "Deve menos a você", owed: "Devia a você" },
+    PAYABLE: { owes: "Você deve", settles: "Você paga", owed: "Você devia" },
+    RECEIVABLE: { owes: "Deve a você", settles: "Você recebe", owed: "Devia a você" },
 };
 
 const OPEN_AFTER = "Em aberto depois";
 
-/** Pessoa: quem ainda deve a quem, somando tudo o que está em aberto com ela. O sentido vai em palavras, e nenhum valor leva sinal. */
+/** O dinheiro da cobrança, com o sinal da carteira. O ciclo sem lançamento não muda o que está em aberto: fica sem sinal. */
+export const personEntryText = (type: SimulationAccountGroup["type"], { isRecorded, step }: SimulationAccountEntry) =>
+    isRecorded ? signedChange(type === "PAYABLE" ? -step.amount : step.amount) : { text: formatMoney(step.amount), tone: "neutral" as const };
+
+/**
+ * Pessoa. Sem os saldos, o dinheiro que se move: sai ou entra, com sinal. Com eles, quem ainda deve a quem,
+ * somando tudo o que está em aberto com ela: o sentido vai em palavras, e o valor é o que fica, sem sinal.
+ */
 export function personText({ type, openToday: today, entries }: SimulationAccountGroup, showBalances: boolean): SimulationRowText {
     const labels = PERSON_LABELS[type === "PAYABLE" ? "PAYABLE" : "RECEIVABLE"];
     // Sem lançamento, o valor ainda não está na dívida: pagá-lo não diminui o que já está em aberto.
     const recorded = entries.reduce((total, entry) => total + (entry.isRecorded ? Math.abs(entry.change) : 0), 0);
     const open = Math.max(0, today - recorded);
-    const { change, amount, tone, phrase } = debtChange(today, open);
+    const { change, amount, phrase } = debtChange(today, open);
     if (!showBalances) {
-        return { label: change === 0 ? `${labels.owes} • ${phrase}` : labels.owesLess, value: amount, valueTone: tone };
+        if (change === 0) return { label: `${labels.owes} • ${phrase}`, value: amount, valueTone: "neutral" };
+        // Ao pagar, sai dinheiro; ao receber, entra. Nos dois, a dívida diminui.
+        const money = signedChange(type === "PAYABLE" ? change : -change);
+        return { label: labels.settles, value: money.text, valueTone: money.tone };
     }
 
     // Só o que estava em aberto pode ser quitado.
@@ -166,7 +178,8 @@ export function personText({ type, openToday: today, entries }: SimulationAccoun
         caption: isSettled ? undefined : { text: OPEN_AFTER, tone: "neutral" },
         details: [
             { label: `${labels.owes} hoje`, value: formatMoney(today) },
-            changeDetail({ text: capitalize(phrase), tone }),
+            // Sem cor: nas pessoas, verde e vermelho são só do dinheiro que entra ou sai.
+            changeDetail({ text: capitalize(phrase), tone: "neutral" }),
             { label: OPEN_AFTER, value: formatMoney(open) },
         ],
         valueLabel: isSettled ? undefined : OPEN_AFTER,

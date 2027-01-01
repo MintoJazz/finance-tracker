@@ -36,7 +36,7 @@ export function SignedMoney({ value }: { value: number }) {
     return <span className={TONE_CLASSES[signTone(value)]}>{formatDifference(value === 0 ? 0 : value)}</span>;
 }
 
-const ToneText = ({ tone = "neutral", children }: { tone?: SimulationTone; children: string }) => (
+export const ToneText = ({ tone = "neutral", children }: { tone?: SimulationTone; children: string }) => (
     <span className={TONE_CLASSES[tone]}>{children}</span>
 );
 
