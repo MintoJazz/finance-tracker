@@ -32,13 +32,9 @@ function PaymentMethodHint() {
     return "Sem escolher, as parcelas são pagas mês a mês.";
 }
 
-/** Desktop: numa linha só. */
-export const createPaymentMethodField = ({ accounts }: InstallmentFormOptions): Item =>
-    paymentMethodField<InstallmentFormValues>(accounts, { variant: "compact", label: "Meio de pagamento", description: <PaymentMethodHint /> });
-
 /** Mobile: a lista aberta, numa tela só dela. */
 export const createPaymentMethodListField = ({ accounts }: InstallmentFormOptions): Item =>
-    paymentMethodField<InstallmentFormValues>(accounts, { variant: "list", description: <PaymentMethodHint /> });
+    paymentMethodField<InstallmentFormValues>(accounts, <PaymentMethodHint />);
 
 export const createNameField = (
     placeholder: string,

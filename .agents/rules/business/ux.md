@@ -170,3 +170,13 @@ Nível: **o que o usuário percebe em qualquer tela**, independente de como é i
 - **Antipadrão (NEVER):** Título ou ação no cabeçalho do celular; outro botão flutuante ao lado da barra de ações; nome da tela repetido.
 - **Status:** confirmada
 - **Origem:** Cabeçalho, menu e ações do celular (12/2026)
+
+### [DIR-UX-016] Em tela larga, o que é opcional fica em linhas fixas no fim do formulário
+
+- **Superfícies:** formulários em tela larga com campos que dá para deixar como estão (hoje, recorrência e parcelamento)
+- **Invariante:** O obrigatório vem primeiro, como campo comum. O opcional fica num bloco "Opcional", com uma linha de altura fixa por opção: o nome e, ao lado, em texto apagado, o que acontece se ninguém mexer ("No fim do mês", "Escolher ao pagar"). Tocar na linha abre o campo por cima do formulário; escolhido, o valor toma o lugar do texto e um "x" devolve o padrão. O formulário nunca muda de altura por causa de uma opção. O que precisa de vários campos, como criar uma categoria, abre um painel por cima e volta com o resultado; fechar esse painel não fecha nem descarta o formulário.
+- **Gatilho (WHEN):** Ao incluir um campo opcional num formulário de tela larga.
+- **Ação obrigatória (THEN):** Dar a ele uma linha no bloco, com o texto do padrão; depois de escolher ou fechar, devolver o foco à linha.
+- **Antipadrão (NEVER):** Opção que faz um campo aparecer no meio do formulário; linha que diz só "Opcional" ou "Nenhum", sem contar o que acontece; campo obrigatório dentro do bloco; pedir confirmação para fechar o painel de apoio.
+- **Status:** confirmada
+- **Origem:** `DEC-041` (01/01/2027)

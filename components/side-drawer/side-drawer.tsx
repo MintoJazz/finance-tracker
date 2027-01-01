@@ -17,6 +17,8 @@ interface SideDrawerProps {
   description?: string
   /** Há alterações não salvas: fechar ou sair pergunta antes. */
   hasUnsavedChanges?: boolean
+  /** É uma parte do formulário do drawer de trás: fecha sem perguntar, porque aquele continua aberto. */
+  belongsToForm?: boolean
   /** O conteúdo cuida das próprias margens, para listas de ponta a ponta. */
   flush?: boolean
   /** Rodapé fixo, abaixo do conteúdo que rola. */
@@ -26,6 +28,10 @@ interface SideDrawerProps {
 }
 
 const OTHER_POPUPS = "[role=menu],[role=listbox],[role=dialog],[role=alertdialog]"
+
+/** O campo marcado com `data-initial-focus` ou, sem ele, o primeiro. */
+const firstField = (popup: HTMLElement | null) =>
+  popup?.querySelector<HTMLElement>("[data-initial-focus]") ?? popup?.querySelector<HTMLElement>("input, textarea")
 
 /** Escape dentro de um menu ou diálogo fecha só ele, não o drawer. */
 function isFromAnotherPopup(event: Event, popup: HTMLElement | null) {
@@ -41,6 +47,7 @@ export function SideDrawer({
   title,
   description,
   hasUnsavedChanges = false,
+  belongsToForm = false,
   flush = false,
   footer,
   children,
@@ -51,7 +58,8 @@ export function SideDrawer({
   const popupRef = React.useRef<HTMLDivElement>(null)
 
   const { registerDrawer } = useDesktopShell()
-  const requestClose = React.useEffectEvent(() => guard(onClose))
+  const close = () => (belongsToForm ? onClose() : guard(onClose))
+  const requestClose = React.useEffectEvent(close)
   React.useEffect(() => (isOpen ? registerDrawer(() => requestClose()) : undefined), [isOpen, registerDrawer])
 
   // Desmontar ainda aberto é ser trocado por outra rota; ao fechar, a saída já animou antes.
@@ -74,7 +82,7 @@ export function SideDrawer({
       onOpenChange={(open, details) => {
         if (open) return
         if (details.reason === "escape-key" && isFromAnotherPopup(details.event, popupRef.current)) return
-        guard(onClose)
+        close()
       }}
       onOpenChangeComplete={onOpenChangeComplete}
     >
@@ -83,7 +91,7 @@ export function SideDrawer({
           <DrawerPrimitive.Popup
             ref={popupRef}
             data-slot="side-drawer"
-            initialFocus={() => popupRef.current?.querySelector<HTMLElement>("input, textarea") ?? popupRef.current}
+            initialFocus={() => firstField(popupRef.current) ?? popupRef.current}
             className={cn(
               "group/side-drawer fixed inset-2 z-50 flex flex-col overflow-hidden rounded-xl border bg-card text-sm text-card-foreground shadow-lg outline-none",
               "md:absolute md:inset-y-2 md:right-2 md:left-auto md:z-auto md:w-[372px] min-[57.5rem]:shadow-none",
