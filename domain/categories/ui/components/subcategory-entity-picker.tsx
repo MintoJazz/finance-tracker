@@ -21,7 +21,6 @@ export interface SubcategoryEntityPickerProps
     | "className"
     | "onCreate"
     | "createLabel"
-    | "allowDeselect"
   > {
   subcategories: readonly SubcategoryEntityOption[]
   /** Quando informada, filtra as subcategorias pela categoria pai e herda aparência como fallback. */

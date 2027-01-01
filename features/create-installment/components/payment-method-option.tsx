@@ -15,7 +15,6 @@ export const createPaymentMethodOption = ({ accounts }: InstallmentFormOptions):
                 accounts={accounts}
                 label="Meio de pagamento"
                 fallback="Pagar mês a mês"
-                hint="Com cartão, as parcelas entram na fatura, e a data acima passa a ser a da compra. Com carteira, ela já vem marcada em cada parcela."
                 value={field.value as InstallmentFormValues["paymentMethod"]}
                 onChange={field.onChange}
             />

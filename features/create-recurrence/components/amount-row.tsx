@@ -4,8 +4,9 @@ import * as React from "react";
 import { CircleDollarSign } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { MoneyInput } from "@/components/form";
-import { OptionHint, OptionRow } from "@/components/option-rows";
+import { OptionRow } from "@/components/option-rows";
 import { Button } from "@/components/ui/button";
+import { FieldDescription, FieldLabel } from "@/components/ui/field";
 import type { RecurrenceBaseValues } from "@/domain/recurrences/models/recurrence-form.schema";
 import { MONEY_INPUT_CLASS } from "@/domain/recurrences/ui/components/recurrence-form/fields";
 import { formatMoney } from "@/lib/formatters";
@@ -35,10 +36,10 @@ export function AmountRow() {
             isOpen={isOpen}
             onOpenChange={setIsOpen}
         >
-            <div className="flex flex-col gap-1.5">
-                <label htmlFor={id} className="text-sm font-medium">
+            <div className="flex flex-col gap-1">
+                <FieldLabel htmlFor={id}>
                     Valor recorrente
-                </label>
+                </FieldLabel>
                 <div className="flex gap-2">
                     <MoneyInput
                         id={id}
@@ -52,12 +53,12 @@ export function AmountRow() {
                         }}
                         className={MONEY_INPUT_CLASS}
                     />
-                    <Button type="button" onClick={() => setIsOpen(false)}>
+                    <Button type="button" size="lg" onClick={() => setIsOpen(false)}>
                         Pronto
                     </Button>
                 </div>
             </div>
-            <OptionHint>Sem ele, o valor é informado ao {verb} e fica fora dos totais até lá.</OptionHint>
+            <FieldDescription>Sem ele, o valor é informado ao {verb} e fica fora dos totais até lá.</FieldDescription>
         </OptionRow>
     );
 }

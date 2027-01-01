@@ -3,8 +3,9 @@
 import * as React from "react";
 import { CalendarCheck } from "lucide-react";
 import { useFormContext } from "react-hook-form";
-import { OptionHint, OptionRow } from "@/components/option-rows";
+import { OptionRow } from "@/components/option-rows";
 import { Button } from "@/components/ui/button";
+import { FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { RecurrenceBaseValues } from "@/domain/recurrences/models/recurrence-form.schema";
 import { RecurrenceDayMonthCalendar } from "@/domain/recurrences/ui/components/recurrence-form/day-month-picker";
@@ -70,10 +71,10 @@ function MonthDayControl({ day, onChange, onDone }: { day: number | null; onChan
     const id = React.useId();
     return (
         <>
-            <div className="flex flex-col gap-1.5">
-                <label htmlFor={id} className="text-sm font-medium">
+            <div className="flex flex-col gap-1">
+                <FieldLabel htmlFor={id}>
                     Dia de fechamento
-                </label>
+                </FieldLabel>
                 <div className="flex gap-2">
                     <Input
                         id={id}
@@ -87,14 +88,14 @@ function MonthDayControl({ day, onChange, onDone }: { day: number | null; onChan
                             event.preventDefault();
                             onDone();
                         }}
-                        className="font-mono tabular-nums"
+                        className="h-9 font-mono tabular-nums"
                     />
-                    <Button type="button" onClick={onDone}>
+                    <Button type="button" size="lg" onClick={onDone}>
                         Pronto
                     </Button>
                 </div>
             </div>
-            <OptionHint>O ciclo vai do dia seguinte ao fechamento até o próximo fechamento.</OptionHint>
+            <FieldDescription>O ciclo vai do dia seguinte ao fechamento até o próximo fechamento.</FieldDescription>
         </>
     );
 }

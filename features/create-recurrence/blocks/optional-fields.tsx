@@ -29,7 +29,6 @@ function OptionalFields({ options, searchTokens }: Props) {
                 accounts={isIncome ? options.accounts.filter(({ kind }) => kind === "WALLET") : options.accounts}
                 label={isIncome ? "Carteira" : "Meio de pagamento"}
                 fallback={fallback}
-                hint={isIncome ? "Já vem marcada na hora de receber, e dá para trocar." : "Já vem marcado na hora do pagamento, e dá para trocar."}
                 value={watch("hasPaymentMethod") ? watch("paymentMethod") : null}
                 onChange={(method) => {
                     setValue("paymentMethod", method, { shouldDirty: true });
