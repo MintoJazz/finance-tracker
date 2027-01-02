@@ -10,13 +10,10 @@ import {
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { createFirstInvoiceListField } from "@/features/create-installment/blocks/first-invoice";
 import {
-  amountModeField,
   createPaymentMethodListField,
   createNameField,
   dateField,
-  installmentAmountField,
-  totalAmountField,
-  totalInstallmentsFieldWithHint,
+  valuesFields,
 } from "@/features/create-installment/components/form-fields";
 
 type Step = WizardStep<InstallmentFormValues>;
@@ -34,7 +31,7 @@ export const installmentValuesStep: Step = {
   id: "values",
   title: "Valor & Parcelas",
   schema: InstallmentValuesStepSchema,
-  fields: [amountModeField, totalAmountField, installmentAmountField, totalInstallmentsFieldWithHint],
+  fields: valuesFields,
 };
 
 export const installmentDateStep: Step = {

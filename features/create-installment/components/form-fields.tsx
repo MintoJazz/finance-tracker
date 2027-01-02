@@ -5,14 +5,13 @@ import { useFormContext, useWatch } from "react-hook-form";
 import { DatePicker, MONEY_INPUT_CLASS, MoneyInput } from "@/components/form";
 import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/formatters";
-import type { FormFieldItem, FormFieldRow } from "@/types/form.types";
+import type { FormFieldItem } from "@/types/form.types";
 import {
     type InstallmentFormValues,
 } from "@/features/create-installment/schemas/create-installment.schema";
 import { MAX_INSTALLMENTS, MIN_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { EditModeToggle } from "@/domain/installments/ui/components/edit-mode-toggle";
-import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
 import { installmentTypeFor } from "@/domain/installments/core/installment-status";
 import { paymentMethodField } from "@/domain/operations/ui/components/payment-method-field";
 import { PaymentMethodSelect } from "@/domain/operations/ui/components/payment-method-picker";
@@ -21,7 +20,6 @@ import { computeInstallmentAmount } from "@/domain/installments/core/installment
 import { fromDateString, toDateString } from "@/features/create-installment/components/form-defaults";
 
 type Item = FormFieldItem<InstallmentFormValues>;
-type Row = FormFieldRow<InstallmentFormValues>;
 
 /** O que o meio escolhido faz com as parcelas: o tipo não é perguntado, sai daqui. */
 function PaymentMethodHint() {
@@ -70,7 +68,7 @@ export const createNameField = (
 
 export const nameField: Item = createNameField("Ex: iPhone, Geladeira, Notebook...");
 
-const isByParcel = ({ amountMode }: Pick<InstallmentFormValues, "amountMode">) => amountMode === "INSTALLMENT_AMOUNT";
+export const isByParcel = ({ amountMode }: Pick<InstallmentFormValues, "amountMode">) => amountMode === "INSTALLMENT_AMOUNT";
 
 /** Troca o valor que se digita, e leva o que já foi digitado. */
 function AmountModeControl() {
@@ -92,19 +90,19 @@ function AmountModeControl() {
     );
 }
 
-export const amountModeField: Item = {
+const amountModeField: Item = {
     name: "amountMode",
     children: () => <AmountModeControl />,
 };
 
-export const installmentAmountField: Item = {
+const installmentAmountField: Item = {
     name: "installmentAmount",
     label: "Valor da parcela",
     hidden: (values) => !isByParcel(values),
     children: <MoneyInput placeholder="R$ 0,00" className={MONEY_INPUT_CLASS} />,
 };
 
-export const totalAmountField: Item = {
+const totalAmountField: Item = {
     name: "totalAmount",
     hidden: isByParcel,
     label: "Valor total da compra",
@@ -135,7 +133,7 @@ function InstallmentAmountHint() {
     );
 }
 
-export const totalInstallmentsField: Item = {
+const totalInstallmentsField: Item = {
     name: "totalInstallments",
     label: "Nº de parcelas",
     children: (_ctx, field) => (
@@ -155,8 +153,8 @@ export const totalInstallmentsField: Item = {
     ),
 };
 
-/** Variante com o valor de cada parcela abaixo do campo (telas de uma coluna, sem desalinhar a grade). */
-export const totalInstallmentsFieldWithHint: Item = {
+/** Variante com o valor que não foi digitado abaixo do campo. */
+const totalInstallmentsFieldWithHint: Item = {
     ...totalInstallmentsField,
     description: <InstallmentAmountHint />,
 };
@@ -191,7 +189,5 @@ export const dateField: Item = {
     children: (_ctx, field) => dateControl(field),
 };
 
-export const valuesRow: Row = {
-    className: ROW_CLASS,
-    row: [totalAmountField, installmentAmountField, totalInstallmentsFieldWithHint],
-};
+/** O valor, do jeito que se prefere digitar, e em quantas vezes. */
+export const valuesFields: Item[] = [amountModeField, totalAmountField, installmentAmountField, totalInstallmentsFieldWithHint];

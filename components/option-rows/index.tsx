@@ -1,11 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, PencilIcon, XIcon, type LucideIcon } from "lucide-react"
-import { OptionPicker, type OptionPickerProps } from "@/components/option-picker"
+import { CheckIcon, ChevronRightIcon, PencilIcon, XIcon, type LucideIcon } from "lucide-react"
+import { OptionPicker, SIDE_OFFSET, type OptionPickerProps } from "@/components/option-picker"
 import { Button } from "@/components/ui/button"
 import { ComboboxTrigger } from "@/components/ui/combobox"
 import { FieldTitle } from "@/components/ui/field"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 
 interface OptionRowsProps {
@@ -170,6 +171,54 @@ export function OptionPickerField({ id, "aria-invalid": isInvalid, leading, valu
       </OptionPicker>
       {value !== null && <ClearButton label={clearLabel} onClear={onClear} fieldRef={ref} />}
     </div>
+  )
+}
+
+interface PanelFieldProps {
+  id?: string
+  "aria-invalid"?: boolean
+  /** O que o painel reúne, para leitores de tela. */
+  label: string
+  leading?: React.ReactNode
+  /** O resumo do que foi preenchido. */
+  value: string | null
+  placeholder: string
+  /** Os campos. */
+  children: React.ReactNode
+}
+
+/** Vários campos que são um assunto só, num campo comum: eles abrem ao lado, como as listas. Enter, Esc ou clicar fora terminam. */
+export function PanelField({ id, "aria-invalid": isInvalid, label, leading, value, placeholder, children }: PanelFieldProps) {
+  const popupRef = React.useRef<HTMLDivElement>(null)
+  const [isOpen, setIsOpen] = React.useState(false)
+  return (
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <PopoverTrigger
+        id={id}
+        aria-invalid={isInvalid}
+        render={<Button type="button" variant="outline" />}
+        className={cn("w-full justify-start gap-2 font-normal", value === null && "text-muted-foreground")}
+      >
+        {leading}
+        <span className="min-w-0 flex-1 truncate text-left">{value ?? placeholder}</span>
+        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" />
+      </PopoverTrigger>
+      <PopoverContent
+        ref={popupRef}
+        aria-label={label}
+        side="left"
+        align="start"
+        sideOffset={({ side }) => (side === "left" ? SIDE_OFFSET : 6)}
+        initialFocus={() => popupRef.current?.querySelector("input") ?? true}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || !(event.target instanceof HTMLInputElement)) return
+          event.preventDefault()
+          setIsOpen(false)
+        }}
+      >
+        {children}
+      </PopoverContent>
+    </Popover>
   )
 }
 

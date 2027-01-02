@@ -32,7 +32,7 @@ export interface OptionPickerProps {
 
 const CREATE_ID = "create"
 /** Da borda do campo até fora do painel do formulário, que tem 1rem de margem interna. */
-const SIDE_OFFSET = 28
+export const SIDE_OFFSET = 28
 
 /**
  * Lista com busca que abre ao lado do formulário, na altura do campo, sem cobrir os outros. Sem espaço ao lado, abre
