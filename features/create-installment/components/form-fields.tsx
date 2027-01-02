@@ -4,22 +4,23 @@ import * as React from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { DatePicker, MONEY_INPUT_CLASS, MoneyInput } from "@/components/form";
 import { Input } from "@/components/ui/input";
-import { formatMoney } from "@/lib/formatters";
+import { formatCivilMonthYear, formatMoney } from "@/lib/formatters";
 import type { FormFieldItem } from "@/types/form.types";
 import {
     paymentMethodOf,
     type InstallmentFormValues,
 } from "@/features/create-installment/schemas/create-installment.schema";
-import { MAX_INSTALLMENTS, MIN_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
+import { firstInvoiceOf, MAX_INSTALLMENTS, MIN_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { AmountEntry } from "@/domain/installments/ui/components/amount-entry";
 import { CountStepper } from "@/domain/installments/ui/components/count-stepper";
 import { EditModeToggle } from "@/domain/installments/ui/components/edit-mode-toggle";
+import { ValuesBadge } from "@/domain/installments/ui/components/values-badge";
 import { installmentTypeFor } from "@/domain/installments/core/installment-status";
 import { paymentMethodField } from "@/domain/operations/ui/components/payment-method-field";
 import { PaymentMethodSelect } from "@/domain/operations/ui/components/payment-method-picker";
 import { resolveTotalAmount, switchAmountMode } from "@/domain/installments/core/installment-amount-mode";
-import { computeInstallmentAmount } from "@/domain/installments/core/installment-split";
+import { computeInstallmentAmount, computeLastInstallmentDate } from "@/domain/installments/core/installment-split";
 import { fromDateString, toDateString } from "@/features/create-installment/components/form-defaults";
 
 type Item = FormFieldItem<InstallmentFormValues>;
@@ -121,7 +122,7 @@ function InstallmentAmountHint() {
     if (isByParcel({ amountMode })) {
         return (
             <>
-                {count}x, total de{" "}
+                Total de{" "}
                 <span className="font-mono tabular-nums">{formatMoney(total)}</span>
             </>
         );
@@ -194,6 +195,31 @@ export const dateField: Item = {
 /** Computador: o valor, do jeito que se prefere digitar, e em quantas vezes. */
 export const valuesFields: Item[] = [amountModeField, totalAmountField, installmentAmountField, totalInstallmentsFieldWithHint];
 
+/** Celular: o resumo do que já foi preenchido, no topo das duas etapas. */
+function LiveValuesBadge() {
+    const [amountMode, totalAmount, installmentAmount, count] = useWatch<
+        InstallmentFormValues,
+        ["amountMode", "totalAmount", "installmentAmount", "totalInstallments"]
+    >({ name: ["amountMode", "totalAmount", "installmentAmount", "totalInstallments"] });
+    const total = resolveTotalAmount({ amountMode, totalAmount, installmentAmount, totalInstallments: count });
+    return <ValuesBadge totalInstallments={count} installmentAmount={computeInstallmentAmount(total, count)} totalAmount={total} />;
+}
+
+/** O mês da última parcela, contando da fatura escolhida ou da data do formulário, que começa em hoje. */
+function ExpectedEnd() {
+    const [hasPaymentMethod, paymentMethod, firstInvoice, purchaseDate, count] = useWatch<
+        InstallmentFormValues,
+        ["hasPaymentMethod", "paymentMethod", "firstInvoice", "purchaseDate", "totalInstallments"]
+    >({ name: ["hasPaymentMethod", "paymentMethod", "firstInvoice", "purchaseDate", "totalInstallments"] });
+    const invoice = firstInvoiceOf({ paymentMethod: paymentMethodOf({ hasPaymentMethod, paymentMethod }), firstInvoice });
+    const endsAt = computeLastInstallmentDate(invoice?.dueDate ?? purchaseDate, count);
+    return (
+        <>
+            Término previsto: <strong className="font-mono font-medium text-foreground">{formatCivilMonthYear(endsAt)}</strong>
+        </>
+    );
+}
+
 interface AmountStepProps {
     value: number | undefined;
     onChange: (value: number) => void;
@@ -202,9 +228,10 @@ interface AmountStepProps {
 function AmountStepControl({ value, onChange }: AmountStepProps) {
     const { mode, setMode } = useAmountMode();
     return (
-        <AmountEntry mode={mode} value={value ?? 0} onValueChange={onChange} onModeChange={setMode}>
-            <InstallmentAmountHint />
-        </AmountEntry>
+        <div className="flex flex-col gap-2">
+            <LiveValuesBadge />
+            <AmountEntry mode={mode} value={value ?? 0} onValueChange={onChange} onModeChange={setMode} />
+        </div>
     );
 }
 
@@ -218,7 +245,14 @@ const amountStepField = (name: "totalAmount" | "installmentAmount", hidden: Item
 export const countStepFields: Item[] = [
     {
         name: "totalInstallments",
-        children: (_ctx, field) => <CountStepper value={Number(field.value) || MIN_INSTALLMENTS} min={MIN_INSTALLMENTS} max={MAX_INSTALLMENTS} onChange={field.onChange} />,
+        children: (_ctx, field) => (
+            <div className="flex flex-col gap-2">
+                <LiveValuesBadge />
+                <CountStepper value={Number(field.value) || MIN_INSTALLMENTS} min={MIN_INSTALLMENTS} max={MAX_INSTALLMENTS} onChange={field.onChange}>
+                    <ExpectedEnd />
+                </CountStepper>
+            </div>
+        ),
     },
 ];
 
