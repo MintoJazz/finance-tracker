@@ -141,6 +141,6 @@ jobs:
           push: true
           labels: ${{ env.SOURCE }}
           tags: |
-            ghcr.io/mintojazz/finance-tracker:latest
-            ghcr.io/mintojazz/finance-tracker:${{ github.sha }}
+            ghcr.io/mintojazz/finance-tracker-app:latest
+            ghcr.io/mintojazz/finance-tracker-app:${{ github.sha }}
           cache-from: type=gha

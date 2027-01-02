@@ -25,7 +25,7 @@ services:
         condition: service_healthy
 
   app:
-    image: ghcr.io/mintojazz/finance-tracker:${APP_VERSION:-latest}
+    image: ghcr.io/mintojazz/finance-tracker-app:${APP_VERSION:-latest}
     restart: unless-stopped
     environment:
       DATABASE_URL: *database_url
@@ -76,7 +76,7 @@ services:
 
   # Chama uma vez por dia a rota que limpa os envios de foto que ninguém concluiu.
   cleanup:
-    image: ghcr.io/mintojazz/finance-tracker:${APP_VERSION:-latest}
+    image: ghcr.io/mintojazz/finance-tracker-app:${APP_VERSION:-latest}
     restart: unless-stopped
     init: true
     healthcheck:
