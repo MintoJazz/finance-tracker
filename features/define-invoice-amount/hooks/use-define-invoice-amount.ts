@@ -27,7 +27,8 @@ export function useDefineInvoiceAmount({ invoiceRef, invoice }: InvoiceAmountMod
     // Gravar relê a rota com o modal ainda fechando; vale o que o abriu.
     const [opened] = useState(() => ({
         description: describeInvoice(invoice),
-        steps: buildInvoiceAmountSteps(invoice, () => openClear({ ...invoiceRef, name: `${invoice.cardName} (venc. ${formatCivilDate(invoice.dueDate)})` })),
+        steps: buildInvoiceAmountSteps(invoice),
+        onClear: invoice.isDefined ? () => openClear({ ...invoiceRef, name: `${invoice.cardName} (venc. ${formatCivilDate(invoice.dueDate)})` }) : null,
         initialData: { amount: invoice.total },
     }));
     return { ...modal, ...opened, clearContext };

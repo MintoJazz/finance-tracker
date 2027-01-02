@@ -13,6 +13,8 @@ export interface InvoiceAmountModalProps extends UseRouteFormModalReturn<Invoice
     description: string;
     steps: WizardStep<InvoiceAmountFormValues>[];
     initialData: InvoiceAmountFormValues;
+    /** Pede a confirmação para remover; `null` quando não há valor definido. */
+    onClear: (() => void) | null;
     /** A confirmação de remover o valor definido. */
     clearContext: ConfirmDialogContext;
 }

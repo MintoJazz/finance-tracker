@@ -16,12 +16,14 @@ export interface WizardSideDrawerProps<TData>
   /** Texto do botão no último passo. */
   submitText: string
   onSubmit: (data: TData) => void | Promise<void>
+  /** Ação à parte (ex.: remover), à esquerda do rodapé, longe do botão principal. */
+  secondaryAction?: React.ReactNode
   /** Outro arranjo dos passos, no lugar do comum (ex.: `WizardSteps`). */
   children?: React.ReactNode
 }
 
 /** Com um passo só, o título do drawer basta; os passos extras mostram progresso e nome. */
-function WizardSideDrawerLayout({ onClose, submitText }: { onClose: () => void; submitText: string }) {
+function WizardSideDrawerLayout({ onClose, submitText, secondaryAction }: Pick<WizardSideDrawerProps<unknown>, "onClose" | "submitText" | "secondaryAction">) {
   const { step, steps, isFirst, isLast, isSubmitting, back } = useWizard()
 
   return (
@@ -35,6 +37,7 @@ function WizardSideDrawerLayout({ onClose, submitText }: { onClose: () => void; 
       )}
       <WizardStepContent />
       <div className="flex justify-end gap-2 pt-2">
+        {secondaryAction && <div className="mr-auto">{secondaryAction}</div>}
         <Button type="button" variant="outline" onClick={isFirst ? onClose : back} disabled={isSubmitting}>
           {isFirst ? "Cancelar" : "Voltar"}
         </Button>
@@ -56,6 +59,7 @@ export function WizardSideDrawer<TData>({
   submitText,
   pruneInactive,
   onSubmit,
+  secondaryAction,
   children,
 }: WizardSideDrawerProps<TData>) {
   const [isDirty, setIsDirty] = React.useState(false)
@@ -77,7 +81,7 @@ export function WizardSideDrawer<TData>({
         onDirtyChange={setIsDirty}
         pruneInactive={pruneInactive}
       >
-        {children ?? <WizardSideDrawerLayout onClose={onClose} submitText={submitText} />}
+        {children ?? <WizardSideDrawerLayout onClose={onClose} submitText={submitText} secondaryAction={secondaryAction} />}
       </Wizard>
     </SideDrawer>
   )

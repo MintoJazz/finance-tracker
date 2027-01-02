@@ -26,6 +26,10 @@ export interface WizardDrawerLayoutProps {
   children?: React.ReactNode
   /** Conteúdo exibido acima dos botões de ação no rodapé (ex.: barra de pills) */
   footerExtra?: React.ReactNode
+  /** Ação à parte (ex.: remover), abaixo do botão principal */
+  secondaryAction?: React.ReactNode
+  /** Esconde o contador e a barra, para o formulário de uma etapa só */
+  hideProgress?: boolean
   /** Texto do botão na última etapa, seja ela qual for */
   submitText?: string
   /** Exibe o botão de voltar no rodapé (padrão: true quando não for primeiro passo) */
@@ -45,6 +49,8 @@ export function WizardDrawerLayout({
   className,
   children,
   footerExtra,
+  secondaryAction,
+  hideProgress = false,
   submitText,
   showBack,
   footer,
@@ -69,37 +75,41 @@ export function WizardDrawerLayout({
               {step.title}
             </span>
           </div>
-          <span className="text-xs text-muted-foreground font-medium shrink-0">
-            Passo {index + 1} de {steps.length}
-          </span>
+          {!hideProgress && (
+            <span className="text-xs text-muted-foreground font-medium shrink-0">
+              Passo {index + 1} de {steps.length}
+            </span>
+          )}
         </div>
 
         {/* Linha 2: Barra de progresso segmentada normal em largura total */}
-        <ol className="flex items-center gap-1.5 w-full" aria-label="Progresso das etapas">
-          {steps.map((s, i) => {
-            const isCompleted = i < index
-            const isCurrent = i === index
-
-            return (
-              <li key={s.id} className="flex-1 flex items-center">
-                <button
-                  type="button"
-                  onClick={() => isCompleted && goTo(s.id)}
-                  disabled={!isCompleted}
-                  aria-current={isCurrent ? "step" : undefined}
-                  aria-label={`Passo ${i + 1}: ${s.title}`}
-                  className={cn(
-                    "h-1.5 w-full rounded-full transition-all duration-200 outline-none",
-                    isCompleted &&
-                      "bg-primary cursor-pointer hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-ring",
-                    isCurrent && "bg-primary ring-2 ring-primary/20",
-                    !isCompleted && !isCurrent && "bg-muted cursor-not-allowed opacity-60"
-                  )}
-                />
-              </li>
-            )
-          })}
-        </ol>
+        {!hideProgress && (
+          <ol className="flex items-center gap-1.5 w-full" aria-label="Progresso das etapas">
+            {steps.map((s, i) => {
+              const isCompleted = i < index
+              const isCurrent = i === index
+  
+              return (
+                <li key={s.id} className="flex-1 flex items-center">
+                  <button
+                    type="button"
+                    onClick={() => isCompleted && goTo(s.id)}
+                    disabled={!isCompleted}
+                    aria-current={isCurrent ? "step" : undefined}
+                    aria-label={`Passo ${i + 1}: ${s.title}`}
+                    className={cn(
+                      "h-1.5 w-full rounded-full transition-all duration-200 outline-none",
+                      isCompleted &&
+                        "bg-primary cursor-pointer hover:bg-primary/80 focus-visible:ring-2 focus-visible:ring-ring",
+                      isCurrent && "bg-primary ring-2 ring-primary/20",
+                      !isCompleted && !isCurrent && "bg-muted cursor-not-allowed opacity-60"
+                    )}
+                  />
+                </li>
+              )
+            })}
+          </ol>
+        )}
       </div>
 
       {/* Área de Conteúdo do Passo com Rolagem Suave */}
@@ -119,6 +129,7 @@ export function WizardDrawerLayout({
           >
             {isLast ? submitText : undefined}
           </WizardNext>
+          {secondaryAction}
         </div>
       )}
     </div>
