@@ -40,6 +40,7 @@ Nível: **dados na UI**: filtros na URL, paginação, revalidação, `Result` no
 - **Gatilho (WHEN):** Ao consumir o retorno de uma Server Action em componentes ou hooks client-side.
 - **Ação obrigatória (THEN):** Verificar `result.success` diretamente: em sucesso, exibir toast de sucesso; em falha (`!result.success`), exibir toast de erro com `result.error`. No bloco `catch` (exceção inesperada de rede/runtime), registrar `console.error` e exibir toast genérico (`"Erro inesperado"`). Manter convenção uniforme de `priority` (ex.: `priority: "high"` em ações críticas/confirmações) entre fluxos equivalentes.
 - **Antipadrão (NEVER):** Converter `!result.success` em `throw new Error(result.error)` dentro de hooks ou handlers (ou exigir contrato `Promise<void>` que force o caller a lançar exceção); omitir `catch` com `console.error` + toast genérico; vazar `error.message` no `catch`; omitir `priority` padronizada em fluxos equivalentes.
+- **Exceção (telas de acesso):** em `login`, `signup` e `reset-password`, a recusa e a falha inesperada aparecem na própria tela (`AuthAlert`, via `runAuthAction`), porque o toast fica atrás do teclado do celular. Sucesso que não muda de tela continua em toast.
 - **Por quê:** Mantém o Result Pattern íntegro de ponta a ponta (backend → action → cliente), evita que erros esperados de domínio caiam no `catch` como `"Erro inesperado"` e garante feedback visual uniforme.
 - **Legado que viola:** _sem legado conhecido._
 - **Regime:** código novo obrigatório, legado em catraca

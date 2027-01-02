@@ -26,8 +26,40 @@ model Auth {
   password        String
   emailVerifiedAt DateTime?
   lastLoginAt     DateTime?
+  /// Sobe a cada troca de senha: sessão aberta com outro número deixa de valer.
+  sessionVersion  Int       @default(0)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
   party Party @relation(fields: [partyId], references: [id], onDelete: Cascade)
+}
+
+enum AuthChallengePurpose {
+  SIGNUP
+  PASSWORD_RESET
+  PASSWORD_RESET_GRANT
+}
+
+/// Código enviado por e-mail (cadastro e troca de senha). Dado temporário, sem vínculo com `Party`.
+model AuthChallenge {
+  id        String               @id
+  purpose   AuthChallengePurpose
+  email     String
+  codeHash  String
+  isDecoy   Boolean              @default(false)
+  payload   Json?
+  attempts  Int                  @default(0)
+  createdAt DateTime
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+/// Contador do limite de tentativas: uma linha por chave e janela de tempo.
+model AttemptCounter {
+  key      String   @id
+  count    Int
+  resetsAt DateTime
+
+  @@index([resetsAt])
 }

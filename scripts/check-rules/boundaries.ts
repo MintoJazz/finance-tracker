@@ -292,7 +292,7 @@ export const BOUNDARY_CHECKS: CodeCheck[] = [
     id: "action-without-session",
     description: "Server Action sem `getSession`",
     include: [ACTIONS],
-    exclude: ["features/{login,signup,logout}/actions/**", ...SPECS_AND_STORIES],
+    exclude: ["features/{login,signup,logout,auth-code,reset-password}/actions/**", ...SPECS_AND_STORIES],
     violates: (f) => /["']use server["']/.test(f.content) && !/getSession\(/.test(f.content),
   },
   {

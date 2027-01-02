@@ -1,3 +1,5 @@
+import type { UseFormReturn } from "react-hook-form";
+import type { CodeSlice } from "@/domain/auth/ui/blocks/code-step/types";
 import type { AvatarSlice } from "@/features/signup/blocks/avatar-step/types";
 import type { SignupInput } from "@/features/signup/schemas/signup.schema";
 
@@ -6,17 +8,18 @@ export interface SignupViewInput {
     callbackUrl: string;
 }
 
-export type SignupStage = "signup" | "avatar";
+export type SignupStage = "details" | "code" | "avatar";
 
-export type { AvatarSlice };
-
-export interface SignupFormSlice {
+export interface SignupDetailsSlice {
+    form: UseFormReturn<SignupInput>;
+    error: string | null;
     onSubmit: (data: SignupInput) => Promise<void>;
 }
 
-
 export interface SignupViewProps {
     stage: SignupStage;
-    form: SignupFormSlice;
+    details: SignupDetailsSlice;
+    code: CodeSlice;
     avatar: AvatarSlice;
+    onBackToDetails: () => void;
 }

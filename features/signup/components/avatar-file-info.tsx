@@ -8,22 +8,19 @@ interface AvatarFileInfoProps {
   onRemove: () => void
 }
 
-/** Com arquivo: nome e Trocar/Remover. Sem arquivo: a instrução de uso. */
+/** Com arquivo: nome e Trocar/Remover. Sem arquivo: os formatos aceitos. */
 export function AvatarFileInfo({ fileName, disabled, onChange, onRemove }: AvatarFileInfoProps) {
   if (!fileName) {
     return (
-      <div className="text-center space-y-0.5">
-        <p className="text-xs font-medium text-foreground">Clique ou arraste uma foto aqui</p>
-        <p className="text-[11px] text-muted-foreground">PNG, JPG ou WebP até 5MB</p>
-      </div>
+      <p className="text-center text-sm text-muted-foreground">PNG, JPG ou WebP até 5 MB</p>
     )
   }
 
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <p className="text-xs font-medium text-foreground max-w-50 truncate">{fileName}</p>
+      <p className="max-w-50 text-sm font-medium truncate">{fileName}</p>
       <div className="flex items-center gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={onChange} disabled={disabled} className="h-7 text-xs px-2.5">
+        <Button type="button" variant="outline" size="sm" onClick={onChange} disabled={disabled}>
           Trocar
         </Button>
         <Button
@@ -32,7 +29,7 @@ export function AvatarFileInfo({ fileName, disabled, onChange, onRemove }: Avata
           size="sm"
           onClick={onRemove}
           disabled={disabled}
-          className="h-7 text-xs px-2 text-muted-foreground hover:text-destructive gap-1"
+          className="text-muted-foreground hover:text-destructive"
         >
           <X className="size-3.5" />
           Remover

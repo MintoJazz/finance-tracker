@@ -21,8 +21,4 @@ export class PartyPrismaQueries {
       initials: getInitials(raw.name),
     };
   };
-
-  findByDocumentNumber = async (documentNumber: string): Promise<{ id: number } | null> => {
-    return this.db.party.findUnique({ where: { documentNumber }, select: { id: true } });
-  };
 }

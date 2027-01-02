@@ -19,8 +19,8 @@ describe("getSessionSecret", () => {
 
   it("assina e lê a sessão com uma chave forte, e recusa token de outra chave", async () => {
     vi.stubEnv("JWT_SECRET", STRONG);
-    const token = await encryptToken({ partyId: 1, contextId: 2 });
-    expect(await decryptToken(token)).toEqual({ partyId: 1, contextId: 2 });
+    const token = await encryptToken({ partyId: 1, contextId: 2, version: 0 });
+    expect(await decryptToken(token)).toEqual({ partyId: 1, contextId: 2, version: 0 });
 
     vi.stubEnv("JWT_SECRET", "y".repeat(32));
     expect(await decryptToken(token)).toBeNull();

@@ -12,7 +12,7 @@ export class PartyPrismaRepository {
       return await this.db.party.create({
         data: {
           name: data.name,
-          documentNumber: data.documentNumber,
+          documentNumber: data.documentNumber ?? null,
           // Data civil só vira Date na fronteira do Prisma (DIR-ARQ-002).
           birthDate: data.birthDate ? civilToUtcDate(data.birthDate) : null,
           phone: data.phone ?? null,

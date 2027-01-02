@@ -7,4 +7,7 @@ export type LoginViewInput = Record<string, never>;
 export interface LoginViewProps {
     form: UseFormReturn<LoginInput>;
     onSubmit: (data: LoginInput) => Promise<void>;
+    error: string | null;
+    /** Segundos até liberar este e-mail; `0` quando não há bloqueio. */
+    waitSeconds: number;
 }
