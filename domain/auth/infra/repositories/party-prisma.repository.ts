@@ -12,7 +12,7 @@ export class PartyPrismaRepository {
       return await this.db.party.create({
         data: {
           name: data.name,
-          documentNumber: data.documentNumber,
+          documentNumber: data.documentNumber ?? null,
           // Data civil só vira Date na fronteira do Prisma (DIR-ARQ-002).
           birthDate: data.birthDate ? civilToUtcDate(data.birthDate) : null,
           phone: data.phone ?? null,
@@ -26,5 +26,11 @@ export class PartyPrismaRepository {
 
   updateAvatar = async (partyId: number, avatarUrl: string): Promise<void> => {
     await this.db.party.update({ where: { id: partyId }, data: { avatarUrl } });
+  };
+
+  /** Das chaves informadas, as que são foto de alguém. */
+  findAvatarKeysInUse = async (keys: string[]): Promise<string[]> => {
+    const rows = await this.db.party.findMany({ where: { avatarUrl: { in: keys } }, select: { avatarUrl: true } });
+    return rows.flatMap((row) => row.avatarUrl ?? []);
   };
 }

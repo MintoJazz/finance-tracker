@@ -20,7 +20,7 @@ export function useSignupAvatar(onFinish: () => void): AvatarSlice {
         setIsLinking(true);
         try {
             // 1. Upload direto para o storage via URL assinada, com confirmação
-            const uploaded = await upload(file, "AVATAR");
+            const uploaded = await upload(file);
             if (!uploaded.success) {
                 toast.add({ type: "error", title: "Falha ao enviar foto", description: uploaded.error, priority: "high" });
                 return;

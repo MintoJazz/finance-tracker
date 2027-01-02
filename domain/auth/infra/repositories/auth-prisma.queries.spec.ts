@@ -57,6 +57,24 @@ describe("auth: updateLastLoginAt", () => {
   });
 });
 
+describe("auth: replacePassword", () => {
+  it("troca o hash, confirma o e-mail e derruba as sessões abertas", async () => {
+    const id = await partyId(USERS.login);
+    await inRolledBackTx(async (tx) => {
+      const before = await tx.auth.findUniqueOrThrow({ where: { partyId: id } });
+      const at = new Date("2027-01-02T12:00:00Z");
+
+      await bindAuthRepository(tx).replacePassword(id, "novo", at);
+
+      expect(await tx.auth.findUniqueOrThrow({ where: { partyId: id } })).toMatchObject({
+        password: "novo",
+        emailVerifiedAt: at,
+        sessionVersion: before.sessionVersion + 1,
+      });
+    });
+  });
+});
+
 describe("party: findProfileById", () => {
   it("devolve nome, e-mail, iniciais e a chave do avatar", async () => {
     const found = await partyQueries.findProfileById(await partyId(USERS.avatarKey));
@@ -87,13 +105,6 @@ describe("party: findProfileById", () => {
   });
 });
 
-describe("party: findByDocumentNumber", () => {
-  it("encontra o CPF já usado e devolve null para um livre", async () => {
-    expect(await partyQueries.findByDocumentNumber(DOCUMENT.taken)).toMatchObject({ id: await partyId(USERS.login) });
-    expect(await partyQueries.findByDocumentNumber("11144477735")).toBeNull();
-  });
-});
-
 describe("party e auth: create", () => {
   it("cria pessoa e credencial na mesma transação", async () => {
     await inRolledBackTx(async (tx) => {
@@ -107,13 +118,14 @@ describe("party e auth: create", () => {
         partyId: party.id,
         email: "fixture-auth-cadastro-novo@teste.com",
         passwordHash: "hash",
+        emailVerifiedAt: new Date("2027-01-02T12:00:00Z"),
       });
 
       expect(party).toEqual({ id: expect.any(Number), name: "Fixture Cadastro Novo" });
       expect(auth).toEqual({ partyId: party.id, email: "fixture-auth-cadastro-novo@teste.com" });
     });
 
-    expect(await partyQueries.findByDocumentNumber("11144477735")).toBeNull();
+    expect(await prisma.party.findUnique({ where: { documentNumber: "11144477735" } })).toBeNull();
   });
 
   it("recusa CPF repetido com DomainError", async () => {
@@ -132,7 +144,7 @@ describe("party e auth: create", () => {
       });
 
       await expect(
-        bindAuthRepository(tx).create({ partyId: party.id, email: USERS.login.email, passwordHash: "hash" }),
+        bindAuthRepository(tx).create({ partyId: party.id, email: USERS.login.email, passwordHash: "hash", emailVerifiedAt: new Date() }),
       ).rejects.toThrow(new DomainError("E-mail já cadastrado"));
     });
   });

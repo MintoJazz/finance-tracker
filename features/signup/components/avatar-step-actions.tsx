@@ -1,39 +1,31 @@
-import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react"
+import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 interface AvatarStepActionsProps {
-  canSave: boolean
+  hasPhoto: boolean
   isLoading: boolean
   onSave: () => void
   onSkip: () => void
 }
 
-export function AvatarStepActions({ canSave, isLoading, onSave, onSkip }: AvatarStepActionsProps) {
-  return (
-    <div className="w-full flex flex-col gap-2 pt-2 border-t border-border">
-      <Button type="button" onClick={onSave} disabled={!canSave || isLoading} className="w-full gap-2 h-10 font-medium">
-        {isLoading ? (
-          <>
-            <Loader2 className="size-4 animate-spin" />
-            <span>Enviando foto...</span>
-          </>
-        ) : (
-          <>
-            <span>Salvar e Continuar</span>
-            <CheckCircle2 className="size-4" />
-          </>
-        )}
+/** Sem foto, o botão principal segue em frente; com foto, salva antes. */
+export function AvatarStepActions({ hasPhoto, isLoading, onSave, onSkip }: AvatarStepActionsProps) {
+  if (!hasPhoto) {
+    return (
+      <Button type="button" className="w-full" onClick={onSkip}>
+        Ir para o planner
       </Button>
+    )
+  }
 
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={onSkip}
-        disabled={isLoading}
-        className="w-full text-xs text-muted-foreground hover:text-foreground gap-1.5 h-9"
-      >
-        <span>Pular por enquanto</span>
-        <ArrowRight className="size-3.5" />
+  return (
+    <div className="flex w-full flex-col gap-2">
+      <Button type="button" className="w-full" onClick={onSave} disabled={isLoading} aria-busy={isLoading}>
+        {isLoading && <Loader2 className="animate-spin" data-icon="inline-start" aria-hidden />}
+        {isLoading ? "Enviando foto..." : "Salvar foto e continuar"}
+      </Button>
+      <Button type="button" variant="outline" className="w-full" onClick={onSkip} disabled={isLoading}>
+        Continuar sem foto
       </Button>
     </div>
   )

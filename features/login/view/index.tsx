@@ -1,21 +1,29 @@
 "use client"
 
-import { AuthHeader } from "@/domain/auth/ui/components/auth-header"
-import { AuthSocial } from "@/domain/auth/ui/components/auth-social"
+import Link from "next/link"
+import { formatWait } from "@/domain/auth/core/wait-time"
+import { AuthScreen } from "@/domain/auth/ui/components/auth-screen"
 import { LoginForm } from "@/features/login/components/login-form"
 import type { LoginViewProps } from "./types"
 
-export function LoginView({ form, onSubmit }: LoginViewProps) {
+export function LoginView({ form, onSubmit, error, waitSeconds }: LoginViewProps) {
+    const blocked = waitSeconds > 0
+
     return (
-        <div className="flex flex-col gap-6">
-            <AuthHeader
-                title="Bem-vindo ao Finance Tracker"
-                prompt="Não possui uma conta?"
-                linkLabel="Cadastre-se"
-                linkHref="/signup"
+        <AuthScreen
+            title="Entrar no FinanceTracker"
+            description={
+                <>
+                    Ainda não tem conta? <Link href="/signup">Criar conta</Link>
+                </>
+            }
+        >
+            <LoginForm
+                form={form}
+                error={blocked ? `Muitas tentativas. Tente de novo em ${formatWait(waitSeconds)} ou troque a senha.` : error}
+                blocked={blocked}
+                onSubmit={onSubmit}
             />
-            <LoginForm form={form} onSubmit={onSubmit} />
-            <AuthSocial />
-        </div>
+        </AuthScreen>
     )
 }

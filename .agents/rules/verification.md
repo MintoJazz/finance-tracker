@@ -77,7 +77,7 @@ Estados:
 | `DIR-DB-032` | revisão | Rateio sem escrita em produção | revisão |
 | `DIR-DB-033` | check:db | `DIR-DB-033/friendship-two-edges` — pulada até BUG-003 | pendente |
 | `DIR-DB-034` | check:db | `DIR-DB-034/attachment-confirmation` | ativo |
-| `DIR-DB-035` | schema | `Attachment` não tem relação com `Entry` | ativo |
+| `DIR-DB-035` | schema | `Attachment` não tem campo de finalidade nem relação com `Entry` | ativo |
 | `DIR-DB-036` | check:db | `DIR-DB-036/friendship-unique-pair` — pulada até BUG-003 | pendente |
 | `DIR-DB-037` | revisão | Amizade sem escrita em produção | revisão |
 | `DIR-DB-038` | revisão | Amizade sem escrita em produção | revisão |

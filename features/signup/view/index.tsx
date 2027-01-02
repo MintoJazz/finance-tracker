@@ -1,25 +1,39 @@
 "use client"
 
-import { AuthHeader } from "@/domain/auth/ui/components/auth-header"
-import { AuthSocial } from "@/domain/auth/ui/components/auth-social"
+import Link from "next/link"
+import { CodeStep } from "@/domain/auth/ui/blocks/code-step"
+import { AuthScreen } from "@/domain/auth/ui/components/auth-screen"
 import { AvatarStep } from "@/features/signup/blocks/avatar-step"
 import { SignupForm } from "@/features/signup/components/signup-form"
 import type { SignupViewProps } from "./types"
 
-export function SignupView({ stage, form, avatar }: SignupViewProps) {
+export function SignupView({ stage, details, code, avatar, onBackToDetails }: SignupViewProps) {
     if (stage === "avatar") {
         return (
-            <div className="flex flex-col gap-4">
+            <AuthScreen title="Conta criada" description="Quer colocar uma foto? Ela aparece para quem divide um espaço com você.">
                 <AvatarStep avatar={avatar} />
-            </div>
+            </AuthScreen>
+        )
+    }
+
+    if (stage === "code") {
+        return (
+            <AuthScreen title="Confirme seu e-mail" description={`Enviamos um código de 6 dígitos para ${code.email}.`}>
+                <CodeStep code={code} submitText="Confirmar" onBack={onBackToDetails} />
+            </AuthScreen>
         )
     }
 
     return (
-        <div className="flex flex-col gap-6">
-            <AuthHeader title="Crie sua Conta" prompt="Já possui uma conta?" linkLabel="Entrar" linkHref="/login" />
-            <SignupForm onSubmit={form.onSubmit} />
-            <AuthSocial />
-        </div>
+        <AuthScreen
+            title="Criar conta"
+            description={
+                <>
+                    Já tem conta? <Link href="/login">Entrar</Link>
+                </>
+            }
+        >
+            <SignupForm form={details.form} error={details.error} onSubmit={details.onSubmit} />
+        </AuthScreen>
     )
 }

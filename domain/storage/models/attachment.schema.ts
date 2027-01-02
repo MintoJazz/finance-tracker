@@ -1,8 +1,5 @@
 import { z } from "zod";
 
-export const AttachmentPurposeSchema = z.enum(["AVATAR", "ENTRY_RECEIPT"]);
-export type AttachmentPurpose = z.infer<typeof AttachmentPurposeSchema>;
-
 export const AttachmentStatusSchema = z.enum(["PENDING", "CONFIRMED"]);
 export type AttachmentStatus = z.infer<typeof AttachmentStatusSchema>;
 
@@ -10,7 +7,6 @@ export const RequestUploadSchema = z.object({
   name: z.string().min(1, "O nome do arquivo é obrigatório"),
   mimeType: z.string().min(1, "O tipo MIME é obrigatório"),
   size: z.number().int().positive("O tamanho do arquivo deve ser positivo"),
-  purpose: AttachmentPurposeSchema,
 });
 export type RequestUploadInput = z.infer<typeof RequestUploadSchema>;
 
@@ -22,7 +18,6 @@ export type ConfirmUploadInput = z.infer<typeof ConfirmUploadSchema>;
 export const AttachmentSchema = z.object({
   id: z.string().uuid(),
   key: z.string(),
-  purpose: AttachmentPurposeSchema,
   mimeType: z.string(),
   size: z.number().int().nonnegative(),
   status: AttachmentStatusSchema,
@@ -37,7 +32,6 @@ export type Attachment = z.infer<typeof AttachmentSchema>;
 export const CreatePendingAttachmentSchema = z.object({
   id: z.string().uuid().optional(),
   key: z.string(),
-  purpose: AttachmentPurposeSchema,
   mimeType: z.string(),
   size: z.number().int().nonnegative(),
   ownerPartyId: z.number().int(),

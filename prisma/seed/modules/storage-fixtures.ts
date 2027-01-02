@@ -16,6 +16,6 @@ export const storageFixturesModule: SeedModule = {
     await createAttachment(prisma, { ...F.stalePending, ...owner });
     await createAttachment(prisma, { ...F.recentPending, ...owner });
     await createAttachment(prisma, { ...F.confirmedAvatar, ...owner });
-    await createAttachment(prisma, { ...F.confirmedReceipt, ...owner, contextId: space.contextId });
+    await createAttachment(prisma, { ...F.confirmedInContext, ...owner, contextId: space.contextId });
   },
 };

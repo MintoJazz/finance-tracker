@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DomainError } from "@/lib/domain-error";
-import { assertStoredObjectMatches, chunk, resolveConfirmation, staleThreshold } from "./attachment-rules";
+import { assertStoredObjectMatches, chunk, resolveConfirmation, staleThreshold, unusedThreshold } from "./attachment-rules";
 
 describe("resolveConfirmation", () => {
   it("pendente do dono confirma; já confirmado é idempotente", () => {
@@ -35,6 +35,12 @@ describe("assertStoredObjectMatches", () => {
 describe("staleThreshold", () => {
   it("é uma hora antes de agora", () => {
     expect(staleThreshold(new Date("2026-03-01T12:00:00Z"))).toEqual(new Date("2026-03-01T11:00:00Z"));
+  });
+});
+
+describe("unusedThreshold", () => {
+  it("é um dia antes de agora", () => {
+    expect(unusedThreshold(new Date("2026-03-02T12:00:00Z"))).toEqual(new Date("2026-03-01T12:00:00Z"));
   });
 });
 

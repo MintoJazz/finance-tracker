@@ -9,6 +9,9 @@ export const CredentialSchema = z.object({
 
 export type Credential = z.infer<typeof CredentialSchema>;
 
-export const CreateCredentialSchema = CredentialSchema.pick({ partyId: true, email: true, passwordHash: true });
+export const CreateCredentialSchema = CredentialSchema.pick({ partyId: true, email: true, passwordHash: true }).extend({
+  /** A conta só nasce depois que a pessoa confirma o e-mail. */
+  emailVerifiedAt: z.date(),
+});
 
 export type CreateCredential = z.infer<typeof CreateCredentialSchema>;

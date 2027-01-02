@@ -5,7 +5,6 @@ import type { Attachment, CreatePendingAttachment } from "../../models/attachmen
 const attachmentSelect = {
   id: true,
   key: true,
-  purpose: true,
   mimeType: true,
   size: true,
   status: true,
@@ -45,6 +44,14 @@ export class AttachmentPrismaRepository {
   findStalePending = async (olderThan: Date): Promise<Attachment[]> => {
     return this.db.attachment.findMany({
       where: { status: "PENDING", createdAt: { lte: olderThan } },
+      select: attachmentSelect,
+    });
+  };
+
+  /** Confirmados até `olderThan`: viram candidatos à limpeza se ninguém os usa. */
+  findConfirmedUntil = async (olderThan: Date): Promise<Attachment[]> => {
+    return this.db.attachment.findMany({
+      where: { status: "CONFIRMED", confirmedAt: { lte: olderThan } },
       select: attachmentSelect,
     });
   };

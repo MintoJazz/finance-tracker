@@ -4,26 +4,21 @@ import { makeRequestUpload } from "./request-upload.use-case";
 
 const session = { partyId: 7, contextId: 3 };
 const INTERNAL = "Ocorreu um erro interno. Tente novamente mais tarde.";
-const png = { name: "a.png", mimeType: "image/png", size: 1000, purpose: "AVATAR" as const };
-const pdf = { name: "r.pdf", mimeType: "application/pdf", size: 1000, purpose: "ENTRY_RECEIPT" as const };
-
-type Access = "manage" | "view-only" | "not-member";
-const findSpaceAccess = (access: Access, calls: unknown[] = []) => async (...args: unknown[]) => {
-    calls.push(args);
-    return access === "not-member" ? null : { canViewBalances: true, canManageBalances: access === "manage" };
-};
+const png = { name: "a.png", mimeType: "image/png", size: 1000 };
 
 beforeEach(() => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
     vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
-function setup({ access = "manage" as Access, createFails = false } = {}) {
+function setup({ createFails = false, wait = null as number | null } = {}) {
     const created: CreatePendingAttachment[] = [];
     const uploadParams: unknown[] = [];
-    const accessCalls: unknown[] = [];
+    const counted: string[] = [];
     const requestUpload = makeRequestUpload({
-        findSpaceAccess: findSpaceAccess(access, accessCalls),
+        registerAttempts: async (rules) => {
+            counted.push(...rules.map((rule) => rule.key));
+            return wait;
+        },
         createPending: async (data) => {
             if (createFails) throw new Error("conexão recusada");
             created.push(data);
@@ -33,12 +28,12 @@ function setup({ access = "manage" as Access, createFails = false } = {}) {
             return "https://s3.test/put";
         },
     });
-    return { requestUpload, created, uploadParams, accessCalls };
+    return { requestUpload, created, uploadParams, counted };
 }
 
 describe("requestUpload", () => {
-    it("avatar: grava pendente sem contexto, na chave do party, e devolve a URL, sem consultar o espaço", async () => {
-        const { requestUpload, created, uploadParams, accessCalls } = setup();
+    it("grava pendente na chave de quem enviou e devolve a URL", async () => {
+        const { requestUpload, created, uploadParams } = setup();
 
         const result = await requestUpload(session, png);
 
@@ -47,16 +42,13 @@ describe("requestUpload", () => {
         expect(created).toEqual([
             {
                 id: result.data.attachmentId,
-                key: `parties/7/avatar/${result.data.attachmentId}.png`,
-                purpose: "AVATAR",
+                key: `parties/7/${result.data.attachmentId}.png`,
                 mimeType: "image/png",
                 size: 1000,
                 ownerPartyId: 7,
-                contextId: null,
             },
         ]);
         expect(uploadParams).toEqual([{ key: created[0].key, mimeType: "image/png", size: 1000, expiresInSec: 300 }]);
-        expect(accessCalls).toEqual([]);
     });
 
     it("rejeita tipo não permitido e tamanho acima do limite, sem gravar", async () => {
@@ -73,28 +65,25 @@ describe("requestUpload", () => {
         expect(created).toEqual([]);
     });
 
-    it("comprovante: com permissão de gerenciar, grava com o contexto", async () => {
-        const { requestUpload, created, accessCalls } = setup({ access: "manage" });
+    it("acima do limite de envios, recusa com a espera e não grava", async () => {
+        const { requestUpload, created, uploadParams } = setup({ wait: 125 });
 
-        const result = await requestUpload(session, pdf);
-
-        if (!result.success) throw new Error(result.error);
-        expect(created[0]).toMatchObject({
-            key: `contexts/3/receipts/${result.data.attachmentId}.pdf`,
-            contextId: 3,
-            ownerPartyId: 7,
+        expect(await requestUpload(session, png)).toEqual({
+            success: false,
+            error: "Muitos envios seguidos. Tente de novo em 3 min.",
         });
-        expect(accessCalls).toEqual([[3, 7]]);
+        expect(created).toEqual([]);
+        expect(uploadParams).toEqual([]);
     });
 
-    it.each<[Access]>([["view-only"], ["not-member"]])("comprovante: nega e registra com %s", async (access) => {
-        const { requestUpload, created } = setup({ access });
+    it("conta por pessoa, e arquivo inválido não gasta envio", async () => {
+        const { requestUpload, counted } = setup();
 
-        const result = await requestUpload(session, pdf);
+        await requestUpload(session, { ...png, mimeType: "application/pdf" });
+        expect(counted).toEqual([]);
 
-        expect(result).toEqual({ success: false, error: "Sem permissão para anexar arquivos neste contexto" });
-        expect(created).toEqual([]);
-        expect(console.warn).toHaveBeenCalledWith(expect.stringMatching(/\[RequestUpload\].*partyId=7, contextId=3/));
+        await requestUpload(session, png);
+        expect(counted).toEqual(["upload:party:7"]);
     });
 
     it("erro inesperado vira falha genérica, sem vazar a mensagem", async () => {
