@@ -47,4 +47,12 @@ export class AttachmentPrismaRepository {
       select: attachmentSelect,
     });
   };
+
+  /** Confirmados até `olderThan`: viram candidatos à limpeza se ninguém os usa. */
+  findConfirmedUntil = async (olderThan: Date): Promise<Attachment[]> => {
+    return this.db.attachment.findMany({
+      where: { status: "CONFIRMED", confirmedAt: { lte: olderThan } },
+      select: attachmentSelect,
+    });
+  };
 }

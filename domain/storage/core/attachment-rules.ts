@@ -5,6 +5,9 @@ import type { StorageObjectMetadata } from "../models/file-storage.schema";
 /** Pendentes há mais de uma hora são considerados abandonados. */
 const STALE_AFTER_MS = 60 * 60 * 1000;
 
+/** Confirmado e fora de uso há mais de um dia: sobra de uma troca ou de um envio que não chegou a ser usado. */
+const UNUSED_AFTER_MS = 24 * 60 * 60 * 1000;
+
 export const CLEANUP_BATCH_SIZE = 20;
 
 /**
@@ -33,6 +36,11 @@ export function assertStoredObjectMatches(
 /** Instante antes do qual um upload pendente é considerado abandonado. */
 export function staleThreshold(now: Date): Date {
   return new Date(now.getTime() - STALE_AFTER_MS);
+}
+
+/** Instante antes do qual um anexo confirmado que ninguém usa pode ser apagado. */
+export function unusedThreshold(now: Date): Date {
+  return new Date(now.getTime() - UNUSED_AFTER_MS);
 }
 
 export function chunk<T>(items: readonly T[], size: number): T[][] {

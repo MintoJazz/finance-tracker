@@ -80,8 +80,8 @@ Soft delete, append-only, versões imutáveis e mudanças de estado ao longo do 
 - **Escopo:** `Attachment`
 - **Invariante:** `Attachment` não guarda finalidade: os formatos e o tamanho aceitos são os mesmos para todo envio (`domain/storage/core/upload-rules.ts`) e quem usa o arquivo guarda a referência a ele (ex.: a foto de perfil). `Attachment` não possui relação com `Entry`.
 - **Gatilho (WHEN):** Ao evoluir ou manter a modelagem de `Attachment`.
-- **Ação obrigatória (THEN):** Manter `Attachment` sem campo de tipo ou finalidade e desacoplado de `Entry`.
-- **Antipadrão (NEVER):** Criar chave estrangeira entre `Attachment` e `Entry`; recriar um enum de finalidade (`AttachmentPurpose`).
+- **Ação obrigatória (THEN):** Manter `Attachment` sem campo de tipo ou finalidade e desacoplado de `Entry`. Todo lugar que passar a guardar a chave de um anexo entra em `findKeysInUse`, na `factory.ts` de `cleanup-stale-uploads`: a limpeza diária apaga o anexo confirmado há mais de um dia que ninguém usa.
+- **Antipadrão (NEVER):** Criar chave estrangeira entre `Attachment` e `Entry`; recriar um enum de finalidade (`AttachmentPurpose`); guardar a chave de um anexo sem incluí-la em `findKeysInUse`.
 - **Verificação:** schema — `Attachment` não tem relação com `Entry`. Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 26, Alinhamento arquitetural (item 5); campo de finalidade removido por decisão do dono em 01/01/2027
