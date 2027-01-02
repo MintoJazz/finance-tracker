@@ -2,7 +2,7 @@ import "server-only";
 import { cardQueries } from "@/domain/cards/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
 import { cyclePeriodFetcher, cycleQueries } from "@/domain/cycles/infra/instances";
-import { makeCardStatementQueries } from "@/domain/movements/infra/instances";
+import { makeCardStatementQueries, movementRepository } from "@/domain/movements/infra/instances";
 import { makeGetCardCycleDetail } from "./use-cases/get-card-cycle-detail.use-case";
 import { makeGetCardDetails } from "./use-cases/get-card-details.use-case";
 import { makeListCardStatementEntries } from "./use-cases/list-card-statement-entries.use-case";
@@ -19,6 +19,7 @@ export const getCardCycleDetail = makeGetCardCycleDetail({
     findAgreementContext: cycleQueries.findAgreementContext,
     findCycleRulesInWindow: cycleQueries.findCycleRulesInWindow,
     aggregateCycles: cycleQueries.aggregateCycles,
+    listLiveEntries: movementRepository.listLiveEntries,
 });
 
 export const listCardStatementEntries = makeListCardStatementEntries({

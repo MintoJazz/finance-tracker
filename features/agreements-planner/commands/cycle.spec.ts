@@ -182,3 +182,20 @@ describe("Acordo arquivado", () => {
         expect(resolveActions(PLANNER_CYCLE_DRAWER_COMMANDS, contextOf({ ...cycle, isArchived: true }))).toEqual([]);
     });
 });
+
+describe("Definir valor", () => {
+    const amount = (patch: Partial<PlannerCycle>, commands = PLANNER_CYCLE_COMMANDS) =>
+        resolveActions(commands, contextOf(plannerCycle(7, 1000, patch))).find(({ id }) => id === "define-invoice-amount");
+    const invoice = { agreement: { type: "CARD_INVOICE", target: option(7, "Nubank") }, from: "2026-01-11" } as const;
+
+    it("aparece na fatura, no menu e na gaveta, também na paga", () => {
+        expect(amount(invoice)?.href).toBe("/planner/invoice/7/amount/2026-01-11");
+        expect(amount({ ...invoice, status: "PAID", remaining: 0 }, PLANNER_CYCLE_DRAWER_COMMANDS)).toBeDefined();
+    });
+
+    it("não aparece na futura, no cartão arquivado nem em outro acordo", () => {
+        expect(amount({ ...invoice, from: "2999-01-11" })).toBeUndefined();
+        expect(amount({ ...invoice, isArchived: true })).toBeUndefined();
+        expect(amount({ from: "2026-01-11" })).toBeUndefined();
+    });
+});

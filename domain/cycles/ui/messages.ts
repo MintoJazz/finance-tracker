@@ -65,3 +65,19 @@ export const undoCycleWaiverDialog = (direction: CycleDirection): ConfirmDialogC
     icon: Undo2,
     tone: "default",
 });
+
+export const CLEAR_INVOICE_AMOUNT_MESSAGES: ConfirmActionMessages<{ name: string }> = {
+    successTitle: "Valor definido removido",
+    successDescription: () => "A fatura voltou a ser a soma dos lançamentos.",
+    errorTitle: "Erro ao remover o valor definido",
+};
+
+export const CLEAR_INVOICE_AMOUNT_DIALOG: ConfirmDialogCopy = {
+    title: "Remover valor definido",
+    descriptionBefore: "Deseja remover o valor definido da fatura ",
+    descriptionAfter: "? O que está como não detalhado sai do total, e ela volta a ser só a soma dos lançamentos.",
+    confirmLabel: "Sim, remover",
+    submittingLabel: "Removendo...",
+    icon: Undo2,
+    tone: "default",
+};

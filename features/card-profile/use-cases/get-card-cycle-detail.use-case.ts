@@ -1,4 +1,5 @@
 import { mapCycleDetailOutputToCycleDetail } from "@/domain/cycles/core/to-cycle-detail";
+import { breakDownInvoice, invoiceAmountBlocker } from "@/domain/cycles/core/plan-invoice-amount";
 import type {
     AggregateCyclesParams,
     AggregatedCycleRow,
@@ -16,6 +17,8 @@ import {
 } from "@/domain/cycles/core/resolve-cycle-detail";
 import type { CycleDetail } from "@/domain/cycles/models/cycle-detail.schema";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
+import type { LiveEntry } from "@/domain/movements/models/entry.schema";
+import { toCivilString } from "@/lib/civil-date";
 import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
 import { failure, success, type Result } from "@/types/result.types";
 import type { Session } from "@/types/session.types";
@@ -25,7 +28,16 @@ export type GetCardCycleDetailDeps = {
     findAgreementContext: (balanceId: number, contextId: number) => Promise<AgreementContextRecord | null>;
     findCycleRulesInWindow: (params: FindCycleRulesInWindowParams) => Promise<CycleRuleRecord[]>;
     aggregateCycles: (params: AggregateCyclesParams) => Promise<AggregatedCycleRow[]>;
+    listLiveEntries: (balanceId: number, contextId: number, period: CycleRange | null) => Promise<LiveEntry[]>;
     now?: () => Date;
+};
+
+/** A fatura aberta no perfil: o ciclo e o que se sabe do valor definido (`DIR-DOM-044`). */
+export type CardInvoiceDetail = CycleDetail & {
+    /** Parte do total sem lançamento que a explique; `null` quando o valor não foi definido. */
+    unitemizedAmount: number | null;
+    /** A futura ainda não tem um total do banco. */
+    canDefineAmount: boolean;
 };
 
 /** Ciclo de um cartão: o pedido ou, sem pedido, o de hoje (ou o mais próximo na vigência). */
@@ -34,9 +46,10 @@ export function makeGetCardCycleDetail({
     findAgreementContext,
     findCycleRulesInWindow,
     aggregateCycles,
+    listLiveEntries,
     now = () => new Date(),
 }: GetCardCycleDetailDeps) {
-    return (session: Session, { cardId, range }: { cardId: number; range?: CycleRange }): Promise<Result<CycleDetail>> =>
+    return (session: Session, { cardId, range }: { cardId: number; range?: CycleRange }): Promise<Result<CardInvoiceDetail>> =>
         runWithSpaceAccess(
             session,
             {
@@ -78,9 +91,12 @@ export function makeGetCardCycleDetail({
                 });
                 if (!aggregated) return failure("Não foi possível agregar os dados do ciclo solicitado.");
 
-                return success(
-                    mapCycleDetailOutputToCycleDetail(toCycleDetailOutput(agreement, neighborhood, aggregated)),
-                );
+                const { adjustmentIds, unitemized } = breakDownInvoice(cardId, await listLiveEntries(cardId, contextId, requested));
+                return success({
+                    ...mapCycleDetailOutputToCycleDetail(toCycleDetailOutput(agreement, neighborhood, aggregated)),
+                    unitemizedAmount: adjustmentIds.length > 0 ? unitemized : null,
+                    canDefineAmount: invoiceAmountBlocker({ type: "CARD_INVOICE", from: requested.from }, toCivilString(today)) === null,
+                });
             },
         );
 }

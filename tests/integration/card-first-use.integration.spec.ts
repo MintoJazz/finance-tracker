@@ -68,7 +68,7 @@ async function setup(tx: Prisma.TransactionClient) {
         },
         invoices: (offset: number) => makeGetCardInvoices({ findSpaceAccess, ...bindCycleQueries(tx) })(session, { cardId, offset }),
         parcels: (id: number) => ports.listParcelsStatus(id, contextId),
-        invoice: (range: { from: string; to: string }) => makeGetCardCycleDetail({ findSpaceAccess, ...bindCycleQueries(tx) })(session, { cardId, range }),
+        invoice: (range: { from: string; to: string }) => makeGetCardCycleDetail({ findSpaceAccess, ...bindCycleQueries(tx), listLiveEntries: bindMovementRepository(tx).listLiveEntries })(session, { cardId, range }),
         close: (id: number) => makeCloseInstallment(deps)(session, { id }),
         discard: (id: number) => makeDiscardInstallment(deps)(session, { id }),
         used: async () => 0 - ((await tx.movement.aggregate({ where: { balanceId: cardId }, _sum: { amount: true } }))._sum.amount ?? 0),

@@ -24,6 +24,7 @@ function setup({ canViewBalances = true, found = true } = {}) {
                 movementsCount: 0, isConsolidated: false, recognizedAmount: 0, paidAmount: 0, transferredAmount: 0,
                 remainingAmount: 0, totalAmount: 0, expectedAmount: 0, hasReceipt: false, isOverdue: false, status: "OPEN",
             })),
+        listLiveEntries: async () => [],
         now: () => new Date(2026, 11, 12),
     });
     return { reads, run: (range?: { from: string; to: string }) => getDetail(session, { cardId: 62, range }) };

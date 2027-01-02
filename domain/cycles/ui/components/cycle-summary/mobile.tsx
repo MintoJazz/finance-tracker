@@ -12,6 +12,8 @@ export function CycleSummaryMobile({
     open,
     period,
     dueDate,
+    totalAction,
+    breakdown,
     isLoading = false,
     className,
 }: CycleSummaryProps) {
@@ -34,9 +36,12 @@ export function CycleSummaryMobile({
                 {isLoading ? (
                     <div className="h-8 w-56 rounded bg-muted/60 animate-pulse mt-1" />
                 ) : (
-                    <span className="text-[26px] font-medium font-mono tabular-nums text-foreground [overflow-wrap:anywhere] leading-tight">
-                        {formatMoney(total)}
-                    </span>
+                    <div className="flex flex-wrap items-center justify-between gap-x-3">
+                        <span className="text-[26px] font-medium font-mono tabular-nums text-foreground [overflow-wrap:anywhere] leading-tight">
+                            {formatMoney(total)}
+                        </span>
+                        {totalAction}
+                    </div>
                 )}
             </div>
 
@@ -82,6 +87,15 @@ export function CycleSummaryMobile({
 
             {/* 5. Duas Linhas: Ciclo e Vencimento */}
             <div className="flex flex-col gap-1.5 text-sm">
+                {breakdown && !isLoading && (
+                    <div className="flex items-center justify-between gap-4">
+                        <span className="text-xs text-muted-foreground shrink-0">{breakdown.label}</span>
+                        <div className="flex items-center gap-1">
+                            {breakdown.action}
+                            <span className="text-xs font-mono tabular-nums text-foreground">{formatMoney(breakdown.amount)}</span>
+                        </div>
+                    </div>
+                )}
                 <div className="flex items-center justify-between gap-4">
                     <span className="text-xs text-muted-foreground shrink-0">
                         {labels.period}

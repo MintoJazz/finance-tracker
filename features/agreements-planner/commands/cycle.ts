@@ -1,12 +1,14 @@
 import { Ban, CalendarClock, CircleCheck, CircleSlash, CreditCard, Layers, Pencil, Power, PowerOff, Repeat, Undo2 } from "lucide-react";
 import { hasPaymentToUndo } from "@/domain/cycles/core/plan-cycle-undo";
+import { invoiceAmountBlocker } from "@/domain/cycles/core/plan-invoice-amount";
 import type { CycleStatus } from "@/domain/cycles/models/cycle-primitives.schema";
 import type { CycleAgreementType, CycleDirection, CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
-import { cycleBillHref } from "@/domain/cycles/ui/href";
+import { cycleBillHref, invoiceAmountHref } from "@/domain/cycles/ui/href";
 import { resolveAgreementHref } from "@/domain/cycles/ui/themes/cycle-agreement";
 import { operationHref } from "@/domain/operations/ui/href";
 import { toPlannerCycleRef } from "@/features/agreements-planner/schemas/planner-cycle.schema";
 import { PLANNER_GROUP_BY_STATUS } from "@/features/agreements-planner/schemas/planner-group.schema";
+import { toCivilString } from "@/lib/civil-date";
 import type { PlannerCycleCommand, PlannerCycleCommandContext } from "./types";
 
 type Context = { item: CycleListItem } & PlannerCycleCommandContext;
@@ -83,6 +85,13 @@ const unrecordedCommands = (direction: CycleDirection, labels: { bill: string; w
     ];
 };
 
+/** O formulário do total da fatura; `null` nos outros ciclos e na fatura que ainda não começou. */
+function invoiceHref(context: Context): string | null {
+    const cycle = liveCycle(context);
+    if (!cycle || invoiceAmountBlocker(toPlannerCycleRef(cycle), toCivilString(new Date())) !== null) return null;
+    return invoiceAmountHref(cycle.agreement.target.id, cycle.from);
+}
+
 /** O pontual que se edita por aqui; o combinado com outra pessoa mexe também no espaço dela. */
 function oneTimeCycle(context: Context) {
     const cycle = liveCycle(context);
@@ -103,6 +112,13 @@ export const PLANNER_CYCLE_DRAWER_COMMANDS: PlannerCycleCommand[] = [
         icon: CircleCheck,
         hidden: (context) => paymentHref(context) === null,
         href: (context) => paymentHref(context) ?? "",
+    },
+    {
+        id: "define-invoice-amount",
+        label: "Definir valor",
+        icon: Pencil,
+        hidden: (context) => invoiceHref(context) === null,
+        href: (context) => invoiceHref(context) ?? "",
     },
     ...unrecordedCommands("DEBIT", { bill: "Ainda vou pagar", waive: "Não houve cobrança" }),
     ...unrecordedCommands("CREDIT", { bill: "Ainda vou receber", waive: "Não houve recebimento" }),

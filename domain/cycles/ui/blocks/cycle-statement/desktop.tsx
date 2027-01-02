@@ -13,6 +13,8 @@ export function CycleStatementBlockDesktop({
     isLoadingDetail,
     detailError,
     summaryLabels,
+    totalAction,
+    breakdown,
     onNavigate,
     children,
 }: CycleStatementBlockProps) {
@@ -55,6 +57,8 @@ export function CycleStatementBlockDesktop({
             {/* 2. Resumo de Valores e Metadados (separado do navegador, como no planner) */}
             <CycleSummaryDesktop
                 labels={summaryLabels}
+                totalAction={totalAction}
+                breakdown={breakdown}
                 total={cycleDetail?.totalAmount ?? 0}
                 paid={cycleDetail?.paidAmount ?? 0}
                 open={cycleDetail?.remainingAmount ?? 0}

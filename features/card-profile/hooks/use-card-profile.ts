@@ -4,6 +4,10 @@ import { useMemo } from "react";
 import { useBreadcrumbLabel } from "@/components/header";
 import { ARCHIVE_CARD_MESSAGES, RESTORE_CARD_MESSAGES } from "@/domain/cards/ui/messages";
 import type { CardDetails } from "@/domain/cards/models/card-details.schema";
+import { invoiceAmountHref } from "@/domain/cycles/ui/href";
+import { CLEAR_INVOICE_AMOUNT_MESSAGES } from "@/domain/cycles/ui/messages";
+import { clearInvoiceAmountAction } from "@/features/define-invoice-amount/actions/clear-invoice-amount.action";
+import { formatCivilDate } from "@/lib/formatters";
 import { archiveCardAction } from "@/features/archive-card/actions/archive-card.action";
 import type { InvoiceBaseSlice } from "@/features/card-profile/blocks/invoice/types";
 import type { CardProfileCommandContext } from "@/features/card-profile/commands/types";
@@ -16,6 +20,8 @@ import { cardHref } from "@/lib/routes";
 
 const archive = (card: CardDetails) => archiveCardAction({ id: card.id });
 const restore = (card: CardDetails) => restoreCardAction({ id: card.id });
+type InvoiceTarget = { cardId: number; from: string; name: string };
+const clearAmount = ({ cardId, from }: InvoiceTarget) => clearInvoiceAmountAction({ cardId, from });
 
 /**
  * O que desktop e mobile têm em comum. Perfil, ciclo e primeira página vêm da Server Page:
@@ -46,6 +52,13 @@ export function useCardProfile({ profile, initialDetail }: CardProfileInput) {
     messages: RESTORE_CARD_MESSAGES,
   });
 
+  const { context: clearAmountContext, open: openClearAmount } = useConfirmAction<InvoiceTarget>({
+    action: clearAmount,
+    messages: CLEAR_INVOICE_AMOUNT_MESSAGES,
+  });
+  // Cartão arquivado não se altera (DIR-DOM-010).
+  const editable = initialDetail?.canDefineAmount && !profile.isArchived ? initialDetail : null;
+
   const commandContext = useMemo<CardProfileCommandContext>(
     () => ({
       item: profile,
@@ -60,6 +73,16 @@ export function useCardProfile({ profile, initialDetail }: CardProfileInput) {
 
   const invoice: InvoiceBaseSlice = {
     cycleDetail: initialDetail,
+    amountHref: editable && invoiceAmountHref(profile.id, editable.from),
+    onClearAmount:
+      editable && editable.unitemizedAmount !== null
+        ? () =>
+            openClearAmount({
+              cardId: profile.id,
+              from: editable.from,
+              name: `${profile.name} (venc. ${formatCivilDate(editable.dueDate)})`,
+            })
+        : null,
     isLoadingDetail: isLoadingCycle,
     detailError: initialDetail ? null : "Erro ao carregar detalhes do ciclo.",
     onNavigate: navigateCycle,
@@ -77,6 +100,7 @@ export function useCardProfile({ profile, initialDetail }: CardProfileInput) {
     commandContext,
     archiveContext,
     restoreContext,
+    clearAmountContext,
   };
 }
 

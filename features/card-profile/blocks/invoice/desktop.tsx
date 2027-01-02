@@ -2,6 +2,7 @@
 
 import { CycleStatementBlockDesktop } from "@/domain/cycles/ui/blocks/cycle-statement/desktop";
 import { StatementSectionDesktop } from "@/domain/movements/ui/blocks/statement-section/desktop";
+import { invoiceAmountSummary } from "./amount-summary";
 import { INVOICE_SUMMARY_LABELS } from "./labels";
 import type { InvoiceDesktopSlice } from "./types";
 
@@ -13,6 +14,7 @@ export function CardInvoiceDesktop({ invoice }: { invoice: InvoiceDesktopSlice }
       isLoadingDetail={invoice.isLoadingDetail}
       detailError={invoice.detailError}
       summaryLabels={INVOICE_SUMMARY_LABELS}
+      {...invoiceAmountSummary(invoice)}
       onNavigate={invoice.onNavigate}
     >
       <StatementSectionDesktop

@@ -2,6 +2,7 @@
 
 import { CycleStatementBlockMobile } from "@/domain/cycles/ui/blocks/cycle-statement/mobile";
 import { StatementSectionMobile } from "@/domain/movements/ui/blocks/statement-section/mobile";
+import { invoiceAmountSummary } from "./amount-summary";
 import { INVOICE_SUMMARY_LABELS } from "./labels";
 import type { InvoiceMobileSlice } from "./types";
 
@@ -20,6 +21,7 @@ export function CardInvoiceMobile({ invoice }: { invoice: InvoiceMobileSlice }) 
       isLoadingDetail={invoice.isLoadingDetail}
       detailError={invoice.detailError}
       summaryLabels={INVOICE_SUMMARY_LABELS}
+      {...invoiceAmountSummary(invoice)}
       onNavigate={invoice.onNavigate}
     >
       <StatementSectionMobile

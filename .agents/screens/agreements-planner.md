@@ -28,6 +28,7 @@ Ela serve para três coisas, pedidas pelo dono: ver as contas a pagar e a recebe
 - Fatura de cartão é um ciclo só. As parcelas que caem nela não aparecem no planner, nem na linha nem na gaveta do mobile: quem quiser vê-las usa "Abrir fatura" (24). Parcelas mês a mês, pagas pela carteira, são ciclos próprios.
 - Permite, conforme o ciclo:
   - abrir a recorrência, o parcelamento ou a fatura; o pontual não tem essa ação, porque não tem página;
+  - definir o valor da fatura, só na atual e nas passadas (`DEC-049`);
   - no vencido sem registro: "Ainda vou pagar" (ou receber) e "Não houve cobrança" (ou recebimento);
   - no dispensado: desfazer a dispensa;
   - no ciclo com pagamento, mesmo em parte ou atrasado: "Desfazer pagamento", com confirmação;

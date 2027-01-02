@@ -13,6 +13,8 @@ export function CycleStatementBlockMobile({
     isLoadingDetail,
     detailError,
     summaryLabels,
+    totalAction,
+    breakdown,
     onNavigate,
     children,
 }: CycleStatementBlockProps) {
@@ -60,6 +62,8 @@ export function CycleStatementBlockMobile({
             {/* 2. Resumo de Valores e Metadados (Full-Bleed) */}
             <CycleSummaryMobile
                 labels={summaryLabels}
+                totalAction={totalAction}
+                breakdown={breakdown}
                 total={cycleDetail?.totalAmount ?? 0}
                 paid={cycleDetail?.paidAmount ?? 0}
                 open={cycleDetail?.remainingAmount ?? 0}

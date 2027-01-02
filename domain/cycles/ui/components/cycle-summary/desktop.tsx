@@ -12,6 +12,8 @@ export function CycleSummaryDesktop({
     open,
     period,
     dueDate,
+    totalAction,
+    breakdown,
     isLoading = false,
     className,
 }: CycleSummaryProps) {
@@ -32,9 +34,12 @@ export function CycleSummaryDesktop({
                     {isLoading ? (
                         <div className="h-7 w-40 rounded bg-muted/60 animate-pulse mt-1" />
                     ) : (
-                        <span className="text-xl font-semibold font-mono tabular-nums text-foreground [overflow-wrap:anywhere]">
-                            {formatMoney(total)}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-x-2">
+                            <span className="text-xl font-semibold font-mono tabular-nums text-foreground [overflow-wrap:anywhere]">
+                                {formatMoney(total)}
+                            </span>
+                            {totalAction}
+                        </div>
                     )}
                 </div>
 
@@ -104,6 +109,15 @@ export function CycleSummaryDesktop({
                     )}
                 </div>
             </div>
+
+            {/* 4. Parte do total em destaque */}
+            {breakdown && !isLoading && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-1.5 text-xs">
+                    <span className="text-muted-foreground">{breakdown.label}</span>
+                    <span className="font-mono tabular-nums text-foreground font-medium">{formatMoney(breakdown.amount)}</span>
+                    {breakdown.action}
+                </div>
+            )}
                 </CardContent>
             </Card>
         </section>

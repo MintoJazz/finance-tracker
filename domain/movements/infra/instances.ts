@@ -8,6 +8,7 @@ import { MovementStatementPrismaFetcher } from "./repositories/movement-statemen
 import { WalletStatementPrismaQueries } from "./repositories/wallet-statement-prisma.queries";
 
 export const balanceAmountQueries = new BalanceAmountPrismaQueries();
+export const movementRepository = new MovementPrismaRepository();
 export const overdueBalanceQueries = new OverdueBalancePrismaQueries();
 
 const movementStatementFetcher = new MovementStatementPrismaFetcher();

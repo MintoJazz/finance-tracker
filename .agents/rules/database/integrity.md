@@ -42,14 +42,14 @@ Condições que todo dado gravado precisa satisfazer.
 ## [DIR-DB-028] Invariante de conciliação unilateral (`EntryType.ADJUSTMENT`)
 
 - **Escopo:** `Entry`, `EntryType`, `Movement`
-- **Invariante:** `Entry` com `type = ADJUSTMENT` é a única exceção unilateral do razão: deve conter exatamente 1 `Movement` ($n = 1$) apontando para a conta conciliada, com `amount` igual ao delta ($\Delta$) assinado necessário para que `SUM(amount)` alcance o saldo real apurado. `amount = 0` é reservado à **dispensa de ciclo**: `Movement` na própria conta `PAYABLE` ou `RECEIVABLE`, `competanceDate` no início do ciclo dispensado, `dueDate` no dia da dispensa e o motivo em `description`.
+- **Invariante:** `Entry` com `type = ADJUSTMENT` é a única exceção unilateral do razão: deve conter exatamente 1 `Movement` ($n = 1$) apontando para a conta conciliada, com `amount` igual ao delta ($\Delta$) assinado necessário para que `SUM(amount)` alcance o saldo real apurado. `amount = 0` é reservado à **dispensa de ciclo**: `Movement` na própria conta `PAYABLE` ou `RECEIVABLE`, `competanceDate` no início do ciclo dispensado, `dueDate` no dia da dispensa e o motivo em `description`. Em conta `CREDIT`, o ajuste é sempre a parte não detalhada de uma fatura: `dueDate` e `competanceDate` num dia da janela dela, no máximo um ativo por janela, trocado por `REVERSAL` e novo ajuste (`domain/cycles/core/plan-invoice-amount.ts`).
 - **Gatilho (WHEN):** Ao criar uma `Entry` com `type = ADJUSTMENT`.
 - **Ação obrigatória (THEN):** Inserir exatamente 1 `Movement` na conta conciliada contendo o delta ($\Delta$) assinado da conciliação física.
 - **Antipadrão (NEVER):** Criar categorias de ajuste, contas técnicas de patrimônio ou pernas fictícias para "fechar" um `ADJUSTMENT` em soma zero; gravar `ADJUSTMENT` com `amount = 0` fora da dispensa de ciclo.
 - **Verificação:** check:db — `DIR-DB-028/adjustment-single-movement` e `DIR-DB-028/zero-adjustment-is-waiver`. Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 13, Alinhamento arquitetural (item 1)
-- **Implementa:** `DIR-DOM-028`, `DIR-DOM-040`, `DIR-DOM-042`
+- **Implementa:** `DIR-DOM-028`, `DIR-DOM-040`, `DIR-DOM-042`, `DIR-DOM-044`
 
 ## [DIR-DB-031] Preenchimento e nulabilidade de `Entry.competanceDate`
 

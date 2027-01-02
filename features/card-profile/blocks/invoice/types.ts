@@ -1,15 +1,19 @@
-import type { CycleDetail } from "@/domain/cycles/models/cycle-detail.schema";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import type { MovementEntryFilters } from "@/domain/movements/models/movement-entry.schema";
 import type {
   MovementListItem,
   MovementTypeOption,
 } from "@/domain/movements/models/movement-list-item.schema";
+import type { CardInvoiceDetail } from "@/features/card-profile/use-cases/get-card-cycle-detail.use-case";
 import type { Page } from "@/types/pagination.types";
 
 /** O que a fatura recebe nos dois viewports: o ciclo e os filtros do extrato. */
 export interface InvoiceBaseSlice {
-  cycleDetail: CycleDetail | null;
+  cycleDetail: CardInvoiceDetail | null;
+  /** Endereço do formulário do total; `null` quando a fatura não aceita um. */
+  amountHref: string | null;
+  /** Pede a confirmação para tirar o valor definido; `null` quando não há o que tirar. */
+  onClearAmount: (() => void) | null;
   isLoadingDetail: boolean;
   detailError: string | null;
   onNavigate: (range: CycleRange) => void;
