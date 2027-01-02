@@ -2,13 +2,11 @@
 
 import * as React from "react"
 import { toast } from "@/components/ui/toast"
-import { UPLOAD_POLICIES } from "@/domain/storage/core/upload-policies"
+import { UPLOAD_ALLOWED_MIME_TYPES, UPLOAD_MAX_SIZE } from "@/domain/storage/core/upload-rules"
 import { AvatarDropzone } from "@/features/signup/components/avatar-dropzone"
 import { AvatarFileInfo } from "@/features/signup/components/avatar-file-info"
 import { AvatarStepActions } from "@/features/signup/components/avatar-step-actions"
 import type { AvatarSlice } from "./types"
-
-const AVATAR_POLICY = UPLOAD_POLICIES.AVATAR
 
 /** Etapa de foto do cadastro: guarda o arquivo escolhido, a pré-visualização e o arrasto. */
 export function AvatarStep({ avatar }: { avatar: AvatarSlice }) {
@@ -25,7 +23,7 @@ export function AvatarStep({ avatar }: { avatar: AvatarSlice }) {
   }, [previewUrl])
 
   const validateAndSetFile = (selected: File) => {
-    if (!AVATAR_POLICY.allowedMimeTypes.includes(selected.type)) {
+    if (!UPLOAD_ALLOWED_MIME_TYPES.includes(selected.type)) {
       toast.add({
         type: "error",
         title: "Formato inválido",
@@ -34,7 +32,7 @@ export function AvatarStep({ avatar }: { avatar: AvatarSlice }) {
       })
       return
     }
-    if (selected.size > AVATAR_POLICY.maxSize) {
+    if (selected.size > UPLOAD_MAX_SIZE) {
       toast.add({
         type: "error",
         title: "Arquivo muito grande",
@@ -92,7 +90,7 @@ export function AvatarStep({ avatar }: { avatar: AvatarSlice }) {
       <input
         ref={inputRef}
         type="file"
-        accept={AVATAR_POLICY.allowedMimeTypes.join(",")}
+        accept={UPLOAD_ALLOWED_MIME_TYPES.join(",")}
         onChange={handleFileChange}
         disabled={avatar.isSaving}
         className="hidden sr-only"

@@ -48,7 +48,6 @@ export const AUTH_FIXTURE_DEPENDENT = { name: "Fixture Auth Dependente Sem Crede
 export const AUTH_FIXTURE_ATTACHMENTS = {
   confirmed: {
     key: "fixtures/auth/avatar-confirmado.png",
-    purpose: "AVATAR",
     mimeType: "image/png",
     size: 2048,
     createdAt: "2026-01-02T12:00:00Z",
@@ -56,14 +55,12 @@ export const AUTH_FIXTURE_ATTACHMENTS = {
   },
   pending: {
     key: "fixtures/auth/avatar-pendente.png",
-    purpose: "AVATAR",
     mimeType: "image/png",
     size: 2048,
     createdAt: "2026-01-03T12:00:00Z",
   },
   strangers: {
     key: "fixtures/auth/avatar-do-estranho.png",
-    purpose: "AVATAR",
     mimeType: "image/png",
     size: 2048,
     createdAt: "2026-01-04T12:00:00Z",

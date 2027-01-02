@@ -5,7 +5,6 @@ import type { Attachment, CreatePendingAttachment } from "../../models/attachmen
 const attachmentSelect = {
   id: true,
   key: true,
-  purpose: true,
   mimeType: true,
   size: true,
   status: true,

@@ -15,30 +15,26 @@ export const STORAGE_FIXTURE_USERS = {
 export const STORAGE_FIXTURES = {
   stalePending: {
     key: "fixtures/anexos/pendente-antigo.png",
-    purpose: "AVATAR",
     mimeType: "image/png",
     size: 2048,
     createdAt: "2026-01-01T12:00:00Z",
   },
   recentPending: {
     key: "fixtures/anexos/pendente-recente.png",
-    purpose: "AVATAR",
     mimeType: "image/png",
     size: 4096,
     createdAt: "2099-01-01T12:00:00Z",
   },
   confirmedAvatar: {
     key: "fixtures/anexos/avatar-confirmado.jpg",
-    purpose: "AVATAR",
     mimeType: "image/jpeg",
     size: 8192,
     createdAt: "2026-01-02T12:00:00Z",
     confirmedAt: "2026-01-02T12:05:00Z",
   },
-  confirmedReceipt: {
-    key: "fixtures/anexos/comprovante-confirmado.pdf",
-    purpose: "ENTRY_RECEIPT",
-    mimeType: "application/pdf",
+  confirmedInContext: {
+    key: "fixtures/anexos/confirmado-no-espaco.png",
+    mimeType: "image/png",
     size: 16384,
     createdAt: "2026-01-03T12:00:00Z",
     confirmedAt: "2026-01-03T12:05:00Z",

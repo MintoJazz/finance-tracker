@@ -8,7 +8,6 @@ const INTERNAL = "Ocorreu um erro interno. Tente novamente mais tarde.";
 const pending: Attachment = {
     id: ID,
     key: "parties/7/avatar/x.png",
-    purpose: "AVATAR",
     mimeType: "image/png",
     size: 1000,
     status: "PENDING",

@@ -159,7 +159,7 @@ Valiam só para `modules/`, que saiu com a migração de `operations` (26/12/202
 | `DIR-DB-032` | Imutabilidade da compra original em rateios (`CLAIM_OPENING`) | `database/lifecycle.md` |
 | `DIR-DB-033` | Cardinalidade e direção exatas de `FriendshipEdge` | `database/semantics.md` |
 | `DIR-DB-034` | Confirmação de upload em `Attachment` | `database/lifecycle.md` |
-| `DIR-DB-035` | Descontinuação de comprovantes de transação (`ENTRY_RECEIPT`) | `database/lifecycle.md` |
+| `DIR-DB-035` | `Attachment` sem tipo e sem relação com `Entry` | `database/lifecycle.md` |
 | `DIR-DB-036` | Unicidade por par `{A, B}` e hard delete em `Friendship` | `database/integrity.md` |
 | `DIR-DB-037` | `Friendship` com `Party` sem `Auth` nasce `PENDING` | `database/lifecycle.md` |
 | `DIR-DB-038` | Bloqueio unilateral por flag booleana em `FriendshipEdge` | `database/lifecycle.md` |

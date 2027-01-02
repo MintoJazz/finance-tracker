@@ -6,7 +6,6 @@ const INTERNAL = "Ocorreu um erro interno. Tente novamente mais tarde.";
 const stale = (id: string): Attachment => ({
     id,
     key: `k/${id}`,
-    purpose: "AVATAR",
     mimeType: "image/png",
     size: 1,
     status: "PENDING",

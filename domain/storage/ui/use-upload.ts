@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { failure, success, type Result } from "@/types/result.types";
-import type { AttachmentPurpose, ConfirmUploadInput, RequestUploadInput } from "../models/attachment.schema";
+import type { ConfirmUploadInput, RequestUploadInput } from "../models/attachment.schema";
 
 /**
  * As actions entram por parâmetro: peça de `ui/` do domínio não importa action (DIR-FE-027).
@@ -16,13 +16,12 @@ export interface UploadActions {
 export async function uploadFile(
   { requestUpload, confirmUpload }: UploadActions,
   file: File,
-  purpose: AttachmentPurpose,
 ): Promise<Result<{ attachmentId: string }>> {
   try {
     const contentType = file.type || "application/octet-stream";
 
     // 1. Pedir permissão de upload
-    const requested = await requestUpload({ name: file.name, mimeType: contentType, size: file.size, purpose });
+    const requested = await requestUpload({ name: file.name, mimeType: contentType, size: file.size });
     if (!requested.success) return failure(requested.error);
 
     const { attachmentId, uploadUrl } = requested.data;
@@ -51,12 +50,12 @@ export function useUpload({ requestUpload, confirmUpload }: UploadActions) {
   const [error, setError] = useState<string | null>(null);
 
   const upload = useCallback(
-    async (file: File, purpose: AttachmentPurpose): Promise<Result<{ attachmentId: string }>> => {
+    async (file: File): Promise<Result<{ attachmentId: string }>> => {
       setIsUploading(true);
       setError(null);
 
       try {
-        const result = await uploadFile({ requestUpload, confirmUpload }, file, purpose);
+        const result = await uploadFile({ requestUpload, confirmUpload }, file);
         if (!result.success) setError(result.error);
         return result;
       } finally {

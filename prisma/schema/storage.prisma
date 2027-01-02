@@ -3,15 +3,9 @@ enum AttachmentStatus {
   CONFIRMED
 }
 
-enum AttachmentPurpose {
-  AVATAR
-  ENTRY_RECEIPT
-}
-
 model Attachment {
   id           String            @id @default(uuid())
   key          String            @unique
-  purpose      AttachmentPurpose
   mimeType     String
   size         Int
   status       AttachmentStatus  @default(PENDING)

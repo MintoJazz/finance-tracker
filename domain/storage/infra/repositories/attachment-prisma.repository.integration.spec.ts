@@ -21,7 +21,6 @@ describe("AttachmentPrismaRepository", () => {
     expect(found).toMatchObject({
       id: row.id,
       key: F.confirmedAvatar.key,
-      purpose: "AVATAR",
       mimeType: "image/jpeg",
       size: F.confirmedAvatar.size,
       status: "CONFIRMED",
@@ -32,13 +31,12 @@ describe("AttachmentPrismaRepository", () => {
     expect(await repository.findById("00000000-0000-4000-8000-000000000000")).toBeNull();
   });
 
-  it("findById do comprovante traz o contexto", async () => {
-    const row = await fixture(F.confirmedReceipt.key);
+  it("findById de anexo ligado a um espaço traz o contexto", async () => {
+    const row = await fixture(F.confirmedInContext.key);
 
     const found = await repository.findById(row.id);
 
     expect(found?.contextId).not.toBeNull();
-    expect(found?.purpose).toBe("ENTRY_RECEIPT");
   });
 
   it("findStalePending devolve só pendentes com createdAt até o limiar", async () => {
@@ -68,7 +66,7 @@ describe("AttachmentPrismaRepository", () => {
     const key = `fixtures/anexos/spec-${Date.now()}.png`;
     try {
       const created = await repository.createPending({
-        key, purpose: "AVATAR", mimeType: "image/png", size: 10, ownerPartyId: owner.ownerPartyId,
+        key, mimeType: "image/png", size: 10, ownerPartyId: owner.ownerPartyId,
       });
       expect(created).toMatchObject({ status: "PENDING", confirmedAt: null, contextId: null });
 
