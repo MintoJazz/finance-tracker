@@ -1,0 +1,25 @@
+# Segredos nunca entram no contexto do build: a imagem recebe tudo por variável de ambiente.
+.env
+.env.*
+*.pem
+
+.git
+.github
+.agents
+.claude
+.vscode
+.windsurf
+node_modules
+.next
+out
+build
+dist
+coverage
+pilot
+tests
+prisma/generated
+*.tsbuildinfo
+*.md
+docker-compose*.yml
+Dockerfile
+.dockerignore

@@ -28,7 +28,8 @@ Regras completas em `.agents/rules/architecture.md` (`DIR-ARQ-017` a `022` e `02
 - Tudo de uma vez: `npm run verify` (`typecheck` + `lint` + `check:rules` + `test`)
 - Teste de arquivo isolado: `npx tsx --test <arquivo>` _(sem script dedicado em `package.json`)_
 - Build: `npm run build` (`next build`)
-- Subir o banco (`docker-compose`): **não configurado** em `package.json` _(existem apenas `npm run minio:up` e `npm run db:seed`)_
+- App na imagem de produção, com banco próprio em Docker: `docker compose --profile app up --build` (`http://localhost:3001`; usa o `.env`). O banco do dia a dia fica fora do Docker; `npm run minio:up` sobe só o armazenamento.
+- O GitHub Actions (`.github/workflows/ci.yml`) roda em todo push: as partes do `npm run verify`, migrações, seed, `check:db`, `check:seed`, `test:integration` e as imagens do `Dockerfile`.
 
 ## Invariantes (nunca violar)
 

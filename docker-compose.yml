@@ -1,4 +1,49 @@
+# O app na imagem de produção, com banco próprio: docker compose --profile app up --build
+# (abre em http://localhost:3001; o MinIO sozinho continua em `npm run minio:up`).
 services:
+  db:
+    profiles: [app]
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: finance
+      # Só para esta máquina: o banco não abre porta para fora do Compose.
+      POSTGRES_PASSWORD: finance
+      POSTGRES_DB: finance
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "finance"]
+      interval: 2s
+      retries: 30
+
+  migrate:
+    profiles: [app]
+    build:
+      context: .
+      target: migrate
+    environment:
+      DATABASE_URL: &database_url postgresql://finance:finance@db:5432/finance
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    profiles: [app]
+    build: .
+    # JWT_SECRET, SMTP_* e as chaves do S3 vêm do .env desta pasta.
+    env_file: .env
+    environment:
+      DATABASE_URL: *database_url
+      # O navegador e o container precisam do mesmo endereço, porque ele entra na URL assinada.
+      S3_ENDPOINT: http://minio.localhost:9000
+    ports:
+      - "127.0.0.1:3001:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      minio:
+        condition: service_started
+
   minio:
     # As imagens oficiais (quay.io e Docker Hub) não podem mais ser baixadas.
     image: cgr.dev/chainguard/minio:latest
@@ -12,7 +57,11 @@ services:
       MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-minioadmin123}
     volumes:
       - minio_data:/data
+    networks:
+      default:
+        aliases: [minio.localhost]
 
 volumes:
   minio_data:
     name: minio-data
+  db_data:

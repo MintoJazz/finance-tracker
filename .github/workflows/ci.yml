@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Tipos e regras
+            run: npm run typecheck && npm run check:rules
+          - name: Lint
+            run: npm run lint
+          - name: Testes
+            run: npm test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: ${{ matrix.run }}
+
+  database:
+    name: Migrações e testes com banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1"
+          --health-interval 2s
+          --health-retries 30
+    env:
+      # Banco descartável desta execução.
+      DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/ci
+      # O mesmo fuso da imagem do app.
+      TZ: America/Sao_Paulo
+      PGOPTIONS: -c timezone=America/Sao_Paulo
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npm run db:seed
+      - run: npm run check:db
+      - run: npm run check:seed
+      - run: npm run test:integration
+
+  image:
+    name: Imagem Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Imagem das migrações
+        uses: docker/build-push-action@v7
+        with:
+          target: migrate
+          load: true
+          tags: finance-tracker-migrate:ci
+          cache-from: type=gha
+      - name: Imagem do app
+        uses: docker/build-push-action@v7
+        with:
+          load: true
+          tags: finance-tracker:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Migra um banco vazio e sobe o app
+        run: |
+          docker network create ci
+          docker run -d --name db --network ci -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=ci postgres:18-alpine
+          timeout 60 sh -c 'until docker exec db pg_isready -h 127.0.0.1 -q; do sleep 1; done'
+          url=postgresql://postgres:ci@db:5432/ci
+          docker run --rm --network ci -e DATABASE_URL=$url finance-tracker-migrate:ci
+          docker run -d --name app --network ci -p 3000:3000 \
+            -e DATABASE_URL=$url -e JWT_SECRET="$(openssl rand -hex 32)" finance-tracker:ci
+          timeout 60 sh -c 'until curl -fsS -o /dev/null http://localhost:3000/login; do sleep 1; done'
+      - name: Log do app
+        if: failure()
+        run: docker logs app
