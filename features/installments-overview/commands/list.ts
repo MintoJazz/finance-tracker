@@ -7,8 +7,9 @@ import {
     Eye,
     SlidersHorizontal,
     Tag,
+    Trash2,
 } from "lucide-react";
-import { canArchiveInstallment, canCloseInstallment, isFullyConsolidated } from "@/domain/installments/core/installment-status";
+import { canArchiveInstallment, canCloseInstallment, canDiscardInstallment, isFullyConsolidated } from "@/domain/installments/core/installment-status";
 import type { InstallmentListCommand } from "./types";
 
 export const INSTALLMENT_LIST_COMMANDS: InstallmentListCommand[] = [
@@ -81,5 +82,13 @@ export const INSTALLMENT_LIST_COMMANDS: InstallmentListCommand[] = [
         variant: "destructive",
         onClick: (ctx) => ctx.onClose(ctx.item),
         hidden: (ctx) => !canCloseInstallment(ctx.item),
+    },
+    {
+        id: "discard",
+        label: "Excluir",
+        icon: Trash2,
+        variant: "destructive",
+        onClick: (ctx) => ctx.onDiscard(ctx.item),
+        hidden: (ctx) => !canDiscardInstallment(ctx.item),
     },
 ];

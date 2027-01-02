@@ -1,6 +1,7 @@
 import { resolveSettlementRoute } from "@/domain/agreements/core/settlement-route";
 import type { AgreementAccount, SettlementLink } from "@/domain/agreements/models/agreement-account.schema";
 import type { AggregateCyclesParams, AggregatedCycleRow } from "@/domain/cycles/core/cycle.types";
+import { resolveCycleStart } from "@/domain/cycles/core/cycle-start";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import type { CycleToPay } from "@/domain/cycles/core/plan-cycle-payment";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
@@ -72,7 +73,7 @@ export function makeLoadCycleToPay({ listAgreementAccounts, listSettlementLinks,
             agreement: {
                 frequency: contract.frequency,
                 interval: contract.interval,
-                startsAt: civilToLocalMidnight(contract.startsAt),
+                startsAt: resolveCycleStart(type, civilToLocalMidnight(contract.startsAt)),
                 endsAt: contract.endsAt ? civilToLocalMidnight(contract.endsAt) : null,
             },
             rules: contract.rules.map((rule) => ({

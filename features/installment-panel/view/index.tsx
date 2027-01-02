@@ -9,7 +9,7 @@ import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/compon
 import { SideDrawer } from "@/components/side-drawer";
 import { isInstallmentPaid } from "@/domain/installments/core/installment-status";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
-import { ARCHIVE_INSTALLMENT_DIALOG, closeInstallmentDialog, RESTORE_INSTALLMENT_DIALOG } from "@/domain/installments/ui/messages";
+import { ARCHIVE_INSTALLMENT_DIALOG, closeInstallmentDialog, DISCARD_INSTALLMENT_DIALOG, RESTORE_INSTALLMENT_DIALOG } from "@/domain/installments/ui/messages";
 import { InstallmentAvatar } from "@/domain/installments/ui/components/installment-avatar";
 import { InstallmentStatusPill } from "@/domain/installments/ui/components/installment-status-badge";
 import { formatInstallmentNextDue, getInstallmentSourceLabel, INSTALLMENT_TYPE_LABELS } from "@/domain/installments/ui/themes/installment";
@@ -28,7 +28,7 @@ const runAction = (action: { onClick?: () => void | Promise<void> }) => void act
 
 /** Painel do parcelamento ao lado da lista. Só existe no desktop: no celular, a linha abre a gaveta. */
 export function InstallmentPanel({ installment, children }: Props) {
-  const { drawer, commandContext, archiveContext, restoreContext, closeContext, closePreview } = useInstallmentPanel(installment);
+  const { drawer, commandContext, archiveContext, restoreContext, closeContext, closePreview, discardContext } = useInstallmentPanel(installment);
   const actions = resolveActions(INSTALLMENT_PANEL_COMMANDS, commandContext);
 
   return (
@@ -120,6 +120,7 @@ export function InstallmentPanel({ installment, children }: Props) {
       <ConfirmDialogDesktop copy={ARCHIVE_INSTALLMENT_DIALOG} {...archiveContext} />
       <ConfirmDialogDesktop copy={RESTORE_INSTALLMENT_DIALOG} {...restoreContext} />
       <ConfirmDialogDesktop copy={closeInstallmentDialog(closePreview)} {...closeContext} />
+      <ConfirmDialogDesktop copy={DISCARD_INSTALLMENT_DIALOG} {...discardContext} />
       {children}
     </SideDrawer>
   );

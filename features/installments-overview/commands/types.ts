@@ -15,6 +15,7 @@ export interface InstallmentListCommandContext {
     changeCardHref: (installment: InstallmentSummary) => string;
     onArchive: (installment: InstallmentSummary) => void;
     onClose: (installment: InstallmentSummary) => void | Promise<void>;
+    onDiscard: (installment: InstallmentSummary) => void;
 }
 
 export type InstallmentListItemCommandContext = InstallmentListCommandContext & { item: InstallmentSummary };

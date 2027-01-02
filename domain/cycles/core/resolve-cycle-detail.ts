@@ -5,6 +5,7 @@ import { DomainError } from "@/lib/domain-error";
 import { toCivilDate } from "@/lib/formatters";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import { CycleDetailValidator } from "./cycle-detail.validator";
+import { resolveCycleStart } from "./cycle-start";
 import { CycleWindowEngine } from "./cycle-window.engine";
 import type {
     AggregatedCycleRow,
@@ -16,11 +17,11 @@ import type {
 
 const dbDateToLocal = (date: Date) => civilToLocalMidnight(utcDateToCivil(date));
 
-export function toCycleSchedule({ frequency, interval, startsAt, endsAt }: AgreementContextRecord) {
+export function toCycleSchedule({ balanceType, frequency, interval, startsAt, endsAt }: AgreementContextRecord) {
     return {
         frequency,
         interval,
-        startsAt: dbDateToLocal(startsAt),
+        startsAt: resolveCycleStart(balanceType, dbDateToLocal(startsAt)),
         endsAt: endsAt ? dbDateToLocal(endsAt) : null,
     };
 }

@@ -2,10 +2,11 @@
 
 import { useMemo } from "react";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
-import { ARCHIVE_INSTALLMENT_MESSAGES, CLOSE_INSTALLMENT_MESSAGES, RESTORE_INSTALLMENT_MESSAGES } from "@/domain/installments/ui/messages";
+import { ARCHIVE_INSTALLMENT_MESSAGES, CLOSE_INSTALLMENT_MESSAGES, DISCARD_INSTALLMENT_MESSAGES, RESTORE_INSTALLMENT_MESSAGES } from "@/domain/installments/ui/messages";
 import { archiveInstallmentAction } from "@/features/archive-installment/actions/archive-installment.action";
 import { closeInstallmentAction } from "@/features/close-installment/actions/close-installment.action";
 import { previewCloseInstallmentAction } from "@/features/close-installment/actions/preview-close-installment.action";
+import { discardInstallmentAction } from "@/features/discard-installment/actions/discard-installment.action";
 import type { InstallmentPanelCommandContext } from "@/features/installment-panel/commands/types";
 import { restoreInstallmentAction } from "@/features/restore-installment/actions/restore-installment.action";
 import { useConfirmAction } from "@/hooks/use-confirm-action";
@@ -18,6 +19,7 @@ const archive = (installment: InstallmentSummary) => archiveInstallmentAction({ 
 const restore = (installment: InstallmentSummary) => restoreInstallmentAction({ id: installment.id });
 const loadClosePreview = (installment: InstallmentSummary) => previewCloseInstallmentAction({ id: installment.id });
 const close = (installment: InstallmentSummary) => closeInstallmentAction({ id: installment.id });
+const discard = (installment: InstallmentSummary) => discardInstallmentAction({ id: installment.id });
 
 /** Painel do parcelamento ao lado da lista: fechar volta para ela, com a busca que estava. */
 export function useInstallmentPanel(installment: InstallmentSummary) {
@@ -37,6 +39,10 @@ export function useInstallmentPanel(installment: InstallmentSummary) {
         action: close,
         messages: CLOSE_INSTALLMENT_MESSAGES,
     });
+    const { context: discardContext, open: onDiscard } = useConfirmAction<InstallmentSummary>({
+        action: discard,
+        messages: DISCARD_INSTALLMENT_MESSAGES,
+    });
 
     const commandContext = useMemo<InstallmentPanelCommandContext>(() => {
         const href = (operation: string) => modalHref(`${installmentPanelHref(installment.id)}/${operation}`);
@@ -52,8 +58,9 @@ export function useInstallmentPanel(installment: InstallmentSummary) {
             onArchive,
             onRestore,
             onClose,
+            onDiscard,
         };
-    }, [installment, modalHref, onArchive, onRestore, onClose]);
+    }, [installment, modalHref, onArchive, onRestore, onClose, onDiscard]);
 
-    return { drawer, commandContext, archiveContext, restoreContext, closeContext, closePreview };
+    return { drawer, commandContext, archiveContext, restoreContext, closeContext, closePreview, discardContext };
 }

@@ -7,10 +7,12 @@ import {
     Edit,
     SlidersHorizontal,
     Tag,
+    Trash2,
 } from "lucide-react";
 import {
     canArchiveInstallment,
     canCloseInstallment,
+    canDiscardInstallment,
     canRestoreInstallment,
     isFullyConsolidated,
 } from "@/domain/installments/core/installment-status";
@@ -88,5 +90,13 @@ export const INSTALLMENT_PROFILE_COMMANDS: InstallmentProfileCommand[] = [
         variant: "destructive",
         onClick: (ctx) => ctx.onClose(ctx.item),
         hidden: (ctx) => !canCloseInstallment(ctx.item),
+    },
+    {
+        id: "discard",
+        label: "Excluir",
+        icon: Trash2,
+        variant: "destructive",
+        onClick: (ctx) => ctx.onDiscard(ctx.item),
+        hidden: (ctx) => !canDiscardInstallment(ctx.item),
     },
 ];

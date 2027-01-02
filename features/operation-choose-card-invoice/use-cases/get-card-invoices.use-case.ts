@@ -1,8 +1,8 @@
 import { toCardInvoiceCycle } from "@/domain/cycles/core/card-invoice-cycle";
 import type { AggregateCyclesParams, AggregatedCycleRow, CycleRuleRecord, FindCycleRulesInWindowParams } from "@/domain/cycles/core/cycle.types";
+import { resolveCycleStart } from "@/domain/cycles/core/cycle-start";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 import { resolveCycleHorizon } from "@/domain/cycles/core/resolve-cycle-horizon";
-import { civilToLocalMidnight, utcDateToCivil } from "@/lib/civil-date";
 import { runWithSpaceAccess, type FindSpaceAccess } from "@/lib/server/run-with-space-access";
 import { failure, success, type Result } from "@/types/result.types";
 import type { Session } from "@/types/session.types";
@@ -26,7 +26,7 @@ export function makeGetCardInvoices({ findSpaceAccess, findCycleRulesInWindow, a
             if (rules.length === 0) return failure("Nenhuma regra de fechamento e vencimento encontrada para este cartão.");
 
             const windows = CycleWindowEngine.generateWindows({
-                agreement: { frequency: "MONTHLY", interval: 1, startsAt: civilToLocalMidnight(utcDateToCivil(rules[0].effectiveFrom)), endsAt: null },
+                agreement: { frequency: "MONTHLY", interval: 1, startsAt: resolveCycleStart("CREDIT", rules[0].effectiveFrom), endsAt: null },
                 rules,
                 window: { from, to },
                 anchorMode: "DUE_DATE",

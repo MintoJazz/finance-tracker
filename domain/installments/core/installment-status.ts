@@ -61,6 +61,13 @@ export function canCloseInstallment(
     return !item.isArchived && !isFullyConsolidated(item);
 }
 
+/** Excluir o cadastro errado: no cartão, sem parcela paga, quando encerrar deixaria a de fatura fechada. */
+export function canDiscardInstallment(
+    item: Pick<InstallmentSummary, "isArchived" | "type" | "paidInstallments" | "consolidatedInstallments">
+): boolean {
+    return !item.isArchived && item.type === "INVOICE" && item.paidInstallments === 0 && item.consolidatedInstallments > 0;
+}
+
 /** Só o quitado se arquiva. */
 export function canArchiveInstallment(
     item: Pick<InstallmentSummary, "isArchived" | "paidInstallments" | "totalInstallments">

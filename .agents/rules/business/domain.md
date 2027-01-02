@@ -501,7 +501,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-041] Encerrar parcelamento cancela o que falta; arquivar só guarda o quitado
 
 - **Conceitos:** parcelamento, parcela, arquivamento, encerramento
-- **Invariante:** São duas ações. **Arquivar** só vale para o parcelamento quitado, não muda parcela, pagamento nem saldo, e pode ser desfeito. **Encerrar** é para a compra cancelada ou o cadastro errado, e não pode ser desfeito: as parcelas consolidadas (pagas, ou em fatura já fechada) ficam como estão; a paga em parte fica com o valor já pago; as outras são canceladas, inclusive as atrasadas, e o término passa a ser a última que fica. O encerrado continua na lista com o que sobrou; se não sobrou nenhuma parcela, sai da lista, fica arquivado e não volta. Nada é apagado: a parcela lançada é estornada, e a que só existe no contrato passa a valer zero (`DEC-045`).
+- **Invariante:** São duas ações. **Arquivar** só vale para o parcelamento quitado, não muda parcela, pagamento nem saldo, e pode ser desfeito. **Encerrar** é para a compra cancelada ou o cadastro errado, e não pode ser desfeito: as parcelas consolidadas (pagas, ou em fatura já fechada) ficam como estão; a paga em parte fica com o valor já pago; as outras são canceladas, inclusive as atrasadas, e o término passa a ser a última que fica. O encerrado continua na lista com o que sobrou; se não sobrou nenhuma parcela, sai da lista, fica arquivado e não volta. **Excluir o cadastro errado (`DEC-047`):** no parcelamento no cartão em que nada foi pago, mesmo já encerrado, todas as parcelas são estornadas, inclusive as de fatura fechada, e ele sai da lista sem volta; é recusado quando alguma das faturas dele tem pagamento, mesmo em parte. Nada é apagado: a parcela lançada é estornada, e a que só existe no contrato passa a valer zero (`DEC-045`).
 - **Gatilho (WHEN):** Ao oferecer, confirmar ou gravar o arquivamento ou o encerramento de um parcelamento, e ao cancelar parcela em "Ajustar valores".
 - **Ação obrigatória (THEN):** Oferecer arquivar só no quitado e encerrar só enquanto há parcela em aberto. Na confirmação de encerrar, dizer que não dá para desfazer, quantas parcelas ficam, quantas são canceladas e quantas delas estão atrasadas. Recusar o encerramento quando o cartão das parcelas a cancelar está arquivado.
 - **Antipadrão (NEVER):** Cancelar parcela ao arquivar; arquivar com parcela em aberto; cancelar parcela com pagamento ou deixá-la valendo menos que o já pago, também em "Ajustar valores".
@@ -524,3 +524,14 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Implementada por:** `DIR-DB-019`, `DIR-DB-028`, `DIR-DB-046`
 - **Status:** confirmada
 - **Origem:** decisão de 27/12/2026 na definição do planner, com o período escolhido como limite em 28/12/2026 (`DEC-033`)
+
+### [DIR-DOM-043] Cartão não tem primeira fatura
+
+- **Conceitos:** cartão, fatura, fechamento, vencimento
+- **Invariante:** As faturas de um cartão não têm começo nem fim: o dia em que ele foi cadastrado não limita nada. Qualquer fatura, anterior ou futura, abre e recebe lançamento. Antes do primeiro prazo cadastrado valem os dias de fechamento e vencimento mais antigos do cartão. Fatura sem lançamento aparece vazia, nunca atrasada, e não entra em listas de pendência nem em totais. É a exceção da `DIR-DOM-015` para o cartão.
+- **Gatilho (WHEN):** Ao navegar pelas faturas, escolher a fatura de um lançamento ou lançar no cartão com data passada.
+- **Ação obrigatória (THEN):** Oferecer as mesmas faturas em toda tela, sem perguntar nem avisar sobre o começo do cartão.
+- **Antipadrão (NEVER):** Desativar a navegação para trás no dia do cadastro; pedir a primeira fatura; lançar numa fatura que não abre.
+- **Implementada por:** `DIR-DB-015`
+- **Status:** confirmada
+- **Origem:** `DEC-047`

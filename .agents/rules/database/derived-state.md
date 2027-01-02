@@ -7,14 +7,14 @@ Ciclos, obrigações, faturas e status calculados a partir de outros registros.
 ## [DIR-DB-015] Fatiamento de ciclos (_Forward-Projecting Cycle_) a partir de `startsAt`
 
 - **Escopo:** `Agreement`, `CycleRule`
-- **Invariante:** Ciclos seguem o padrão _Forward-Projecting Cycle_ com corte truncado em `Agreement.startsAt`: o 1º ciclo inicia estritamente em `startsAt` (sem retroagir), tem `firstClosingDate` no primeiro `closingDay` que satisfaça `closingDate >= startsAt`, vence no `dueDay` vinculado a esse fechamento (`firstDueDate`), e os ciclos subsequentes são contíguos ($\text{startDate}_i = \text{closingDate}_{i-1} + 1\text{ dia}$ até o próximo `closingDate`).
+- **Invariante:** Ciclos seguem o padrão _Forward-Projecting Cycle_ com corte truncado em `Agreement.startsAt`: o 1º ciclo inicia estritamente em `startsAt` (sem retroagir), tem `firstClosingDate` no primeiro `closingDay` que satisfaça `closingDate >= startsAt`, vence no `dueDay` vinculado a esse fechamento (`firstDueDate`), e os ciclos subsequentes são contíguos ($\text{startDate}_i = \text{closingDate}_{i-1} + 1\text{ dia}$ até o próximo `closingDate`). **Exceção (`DIR-DOM-043`):** em `CREDIT`, `startsAt` não corta nada (`resolveCycleStart`); antes da primeira `CycleRule` valem os dias dela.
 - **Gatilho (WHEN):** Ao apurar ou projetar o primeiro ciclo e os ciclos subsequentes de um `Agreement` conforme a `CycleRule` vigente.
 - **Ação obrigatória (THEN):** Iniciar o 1º ciclo em `startsAt`, projetar o primeiro fechamento para o mês seguinte se `startsAt` ultrapassar o `closingDay` do mês corrente, vincular `firstDueDate` a esse fechamento e encadear ciclos contíguos a partir de `closingDate_{i-1} + 1 dia`.
 - **Antipadrão (NEVER):** Retroagir a competência do 1º ciclo para antes de `Agreement.startsAt` ou gerar lacunas/sobreposições entre ciclos subsequentes.
 - **Verificação:** teste — `domain/cycles/core/cycle-window.engine.spec.ts`, `recurrences/application/services/recurrence-schedule.calculator.spec.ts`. Estado: ativo (mapa em `.agents/rules/verification.md`).
 - **Status:** confirmada
 - **Origem:** Pergunta 6, Alinhamento arquitetural (item 4)
-- **Implementa:** `DIR-DOM-015`
+- **Implementa:** `DIR-DOM-015`, `DIR-DOM-043`
 
 ## [DIR-DB-019] Valor esperado do ciclo via somatório positivo de `AgreementAmountEntry`
 

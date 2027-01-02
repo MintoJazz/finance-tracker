@@ -100,6 +100,7 @@ Valiam só para `modules/`, que saiu com a migração de `operations` (26/12/202
 | `DIR-DOM-040` | Tipos de lançamento | `business/domain.md` |
 | `DIR-DOM-041` | Encerrar parcelamento cancela o que falta; arquivar só guarda o quitado | `business/domain.md` |
 | `DIR-DOM-042` | Ciclo vencido sem registro: a confirmar, até a pessoa decidir | `business/domain.md` |
+| `DIR-DOM-043` | Cartão não tem primeira fatura | `business/domain.md` |
 
 ### `DIR-UX`
 

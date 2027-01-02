@@ -106,6 +106,23 @@ export class InstallmentPolicy {
         }
     }
 
+    /** Excluir o cadastro só existe no cartão: mês a mês, encerrar já tira tudo o que não foi pago. */
+    static assertIsInvoice(invoiceParcels: number, totalInstallments: number): void {
+        if (totalInstallments === 0 || invoiceParcels < totalInstallments) {
+            throw new InstallmentDomainError("Só dá para excluir um parcelamento no cartão. Use Encerrar.", "INVALID_TYPE_FOR_DISCARD");
+        }
+    }
+
+    /** O que já foi pago aconteceu: o pagamento da fatura não é dividido por item, então basta um na fatura. */
+    static assertCanDiscard(parcels: readonly Pick<InstallmentParcelStatusRecord, "isPaid">[], hasInvoicePayment: boolean): void {
+        if (hasInvoicePayment || parcels.some(({ isPaid }) => isPaid)) {
+            throw new InstallmentDomainError(
+                "Uma fatura deste parcelamento já tem pagamento. Desfaça o pagamento ou encerre o parcelamento.",
+                "INSTALLMENT_INVOICE_PAID"
+            );
+        }
+    }
+
     /** Só o quitado se arquiva: com parcela em aberto, arquivar esconderia uma dívida (`DIR-DOM-041`). */
     static assertCanArchive(parcels: readonly Pick<InstallmentParcelStatusRecord, "isPaid">[]): void {
         if (parcels.length === 0 || parcels.some(({ isPaid }) => !isPaid)) {

@@ -26,7 +26,7 @@ export interface InstallmentClosePlan {
     cardIds: number[];
     /** Data da última parcela que fica; `null` quando nenhuma fica. */
     newEndsAt: string | null;
-    /** O que o contrato passa a valer, no mês a mês; vazio quando basta recuar o término. */
+    /** O que o contrato passa a valer; vazio quando basta recuar o término. */
     contractTail: AdjustInstallmentValuesTailPoint[];
 }
 
@@ -59,10 +59,11 @@ export function planInstallmentClose({ parcels, name, today }: InstallmentCloseI
         cancellations: cancelled.map(({ accrualEntryId, transferEntryId }) => ({ accrualEntryId, transferEntryId })),
         cardIds: [...new Set(cancelled.flatMap(({ cardId }) => (cardId === null ? [] : [cardId])))],
         newEndsAt: kept.at(-1)?.refDate ?? null,
-        contractTail: isInvoice
-            ? []
-            : kept.length === 0
-              ? [{ date: firstOpen.refDate, amount: 0 }]
+        // Sem nenhuma parcela, o contrato do cartão também zera: sem lançamento, ele voltaria a valer como mês a mês.
+        contractTail: kept.length === 0
+            ? [{ date: parcels[0].refDate, amount: 0 }]
+            : isInvoice
+              ? []
               : toContractTail(
                     parcels[0].refDate,
                     firstOpen.refDate,

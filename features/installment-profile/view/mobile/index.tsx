@@ -2,7 +2,7 @@
 
 import { ConfirmDialogMobile } from "@/components/confirm-dialog/mobile";
 import { useGlobalActions } from "@/components/global-actions";
-import { ARCHIVE_INSTALLMENT_DIALOG, closeInstallmentDialog, RESTORE_INSTALLMENT_DIALOG } from "@/domain/installments/ui/messages";
+import { ARCHIVE_INSTALLMENT_DIALOG, closeInstallmentDialog, DISCARD_INSTALLMENT_DIALOG, RESTORE_INSTALLMENT_DIALOG } from "@/domain/installments/ui/messages";
 import { InstallmentParcelsMobile } from "@/features/installment-profile/blocks/parcels/mobile";
 import { InstallmentProfileCardBlock } from "@/features/installment-profile/blocks/profile-card";
 import { INSTALLMENT_PROFILE_COMMANDS } from "@/features/installment-profile/commands/profile";
@@ -16,6 +16,7 @@ export default function InstallmentProfileViewMobile({
     restoreContext,
     closeContext,
     closePreview,
+    discardContext,
 }: InstallmentProfileProps) {
     useGlobalActions(INSTALLMENT_PROFILE_COMMANDS, { context: commandContext });
 
@@ -26,6 +27,7 @@ export default function InstallmentProfileViewMobile({
             <ConfirmDialogMobile copy={ARCHIVE_INSTALLMENT_DIALOG} {...archiveContext} />
             <ConfirmDialogMobile copy={RESTORE_INSTALLMENT_DIALOG} {...restoreContext} />
             <ConfirmDialogMobile copy={closeInstallmentDialog(closePreview)} {...closeContext} />
+            <ConfirmDialogMobile copy={DISCARD_INSTALLMENT_DIALOG} {...discardContext} />
         </div>
     );
 }

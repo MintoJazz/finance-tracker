@@ -1,6 +1,7 @@
 import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
 import type { CyclePeriodLookup } from "@/domain/cycles/core/cycle.types";
+import { resolveCycleStart } from "@/domain/cycles/core/cycle-start";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 
 /**
@@ -24,6 +25,7 @@ export class CyclePeriodPrismaFetcher {
                 startsAt: true,
                 endsAt: true,
                 rules: true,
+                balance: { select: { balanceType: true } },
             },
         });
         const byBalanceId = new Map(agreements.map((a) => [a.balanceId, a]));
@@ -32,7 +34,7 @@ export class CyclePeriodPrismaFetcher {
             const agreement = byBalanceId.get(balanceId);
             if (!agreement) return null;
             const [window] = CycleWindowEngine.generateWindows({
-                agreement,
+                agreement: { ...agreement, startsAt: resolveCycleStart(agreement.balance.balanceType, agreement.startsAt) },
                 rules: agreement.rules,
                 window: { from: date, to: date },
                 anchorMode: "OVERLAP",

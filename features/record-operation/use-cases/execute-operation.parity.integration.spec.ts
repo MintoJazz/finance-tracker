@@ -167,11 +167,13 @@ describe("paridade: lançamento em cartão", () => {
         });
     });
 
-    it("DIFERENÇA: fatura inventada é recusada (o servidor recalcula; o legado gravava 1999-01-07)", async () => {
-        await rejects(
-            draft({ intents: { CHOOSE_CARD_INVOICE: { from: "1999-01-07", to: "1999-01-08", dueDate: "1999-01-09", label: "inventada" } } }, cardBase()),
-            /Fatura não encontrada/,
-        );
+    // O cartão não tem primeira fatura (DIR-DOM-043): a data antiga vale, mas pela fatura que o servidor calcula.
+    it("DIFERENÇA: fatura anterior ao cadastro é aceita, no início real dela (o legado gravava 1999-01-07)", async () => {
+        await rolledBack(async (tx) => {
+            const slice = { from: "1999-01-07", to: "1999-01-08", dueDate: "1999-01-09", label: "antiga" };
+            const result = await ok(tx, draft({ intents: { CHOOSE_CARD_INVOICE: slice } }, cardBase()));
+            expect((await readEntry(tx, entryId(result))).competanceDate).toBe(NOON("1998-12-21"));
+        });
     });
 
     it("DIFERENÇA: fatura com início errado mas dentro de um ciclo real é corrigida para o início real", async () => {

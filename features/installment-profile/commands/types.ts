@@ -11,6 +11,7 @@ export interface InstallmentProfileCommandContext {
     onArchive: (installment: InstallmentSummary) => void;
     onRestore: (installment: InstallmentSummary) => void;
     onClose: (installment: InstallmentSummary) => void | Promise<void>;
+    onDiscard: (installment: InstallmentSummary) => void;
 }
 
 export type InstallmentProfileCommand = Action<InstallmentProfileCommandContext>;

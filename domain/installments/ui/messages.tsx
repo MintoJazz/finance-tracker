@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, CircleSlash } from "lucide-react";
+import { Archive, ArchiveRestore, CircleSlash, Trash2 } from "lucide-react";
 import type { ConfirmDialogCopy } from "@/components/confirm-dialog/types";
 import type { InstallmentClosePreview } from "@/domain/installments/models/installment-close.schema";
 import type { ConfirmActionMessages } from "@/hooks/use-confirm-action";
@@ -21,6 +21,22 @@ export const CLOSE_INSTALLMENT_MESSAGES: ConfirmActionMessages<Named> = {
     successTitle: "Parcelamento encerrado",
     successDescription: ({ name }) => `O que faltava de "${name}" foi cancelado.`,
     errorTitle: "Erro ao encerrar parcelamento",
+};
+
+export const DISCARD_INSTALLMENT_MESSAGES: ConfirmActionMessages<Named> = {
+    successTitle: "Parcelamento excluído",
+    successDescription: ({ name }) => `As parcelas de "${name}" saíram das faturas.`,
+    errorTitle: "Erro ao excluir parcelamento",
+};
+
+export const DISCARD_INSTALLMENT_DIALOG: ConfirmDialogCopy = {
+    title: "Excluir parcelamento",
+    descriptionBefore: "Deseja excluir ",
+    descriptionAfter: "? É para cadastro errado: todas as parcelas saem das faturas, também das já fechadas, e o limite do cartão volta. Não dá para desfazer.",
+    confirmLabel: "Sim, excluir",
+    submittingLabel: "Excluindo...",
+    icon: Trash2,
+    tone: "destructive",
 };
 
 export const ARCHIVE_INSTALLMENT_DIALOG: ConfirmDialogCopy = {

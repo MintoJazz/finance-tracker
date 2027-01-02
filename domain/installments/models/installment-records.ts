@@ -58,6 +58,13 @@ export interface InstallmentParcelRecord extends InstallmentParcelStatusRecord {
     contractAmount: number | null;
 }
 
+/** A fatura de um cartão em que uma parcela caiu. */
+export interface InstallmentInvoiceWindow {
+    cardId: number;
+    from: string;
+    to: string;
+}
+
 export interface UpdateInstallmentNameRepositoryDTO {
     id: number;
     contextId: number;

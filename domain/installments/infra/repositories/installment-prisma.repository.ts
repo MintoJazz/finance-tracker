@@ -9,6 +9,7 @@ import type {
     ChangeInstallmentCategoryRepositoryDTO,
     ChangeInstallmentCategoryRepositoryResult,
     CreateInstallmentRepositoryDTO,
+    InstallmentInvoiceWindow,
     InstallmentParcelRecord,
     InstallmentRecord,
     UpdateInstallmentNameRepositoryDTO,
@@ -86,6 +87,24 @@ export class InstallmentPrismaRepository {
             balanceType: balance.balanceType,
             isArchived: balance.removedAt !== null,
         };
+    }
+
+    /** Se alguma das faturas tem pagamento que vale, mesmo em parte. */
+    hasInvoicePayment = async (contextId: number, windows: InstallmentInvoiceWindow[]): Promise<boolean> => {
+        if (windows.length === 0) return false;
+        const payment = await this.db.movement.findFirst({
+            where: {
+                balance: { contextId },
+                amount: { gt: 0 },
+                OR: windows.map(({ cardId, from, to }) => {
+                    const range = { gte: new Date(`${from}T00:00:00.000Z`), lte: new Date(`${to}T23:59:59.999Z`) };
+                    return { balanceId: cardId, entry: { OR: [{ competanceDate: range }, { competanceDate: null, dueDate: range }] } };
+                }),
+                entry: { type: { in: ["SETTLEMENT", "CLAIM_PAYMENT"] }, reversesEntryId: null, reversedBy: { is: null } },
+            },
+            select: { id: true },
+        });
+        return payment !== null;
     }
 
     findByIdAndContextId = async (

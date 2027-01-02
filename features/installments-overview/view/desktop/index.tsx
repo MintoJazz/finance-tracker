@@ -2,7 +2,7 @@
 
 import { ConfirmDialogDesktop } from "@/components/confirm-dialog/desktop";
 import { useGlobalActions } from "@/components/global-actions";
-import { ARCHIVE_INSTALLMENT_DIALOG, closeInstallmentDialog } from "@/domain/installments/ui/messages";
+import { ARCHIVE_INSTALLMENT_DIALOG, closeInstallmentDialog, DISCARD_INSTALLMENT_DIALOG } from "@/domain/installments/ui/messages";
 import { InstallmentListDesktop } from "@/features/installments-overview/blocks/installment-list/desktop";
 import { INSTALLMENTS_OVERVIEW_COMMANDS } from "@/features/installments-overview/commands/overview";
 import type { InstallmentsOverviewDesktopProps } from "../types";
@@ -13,6 +13,7 @@ export default function InstallmentsOverviewViewDesktop({
     archiveContext,
     closeContext,
     closePreview,
+    discardContext,
 }: InstallmentsOverviewDesktopProps) {
     useGlobalActions(INSTALLMENTS_OVERVIEW_COMMANDS, { context: commandContext });
 
@@ -21,6 +22,7 @@ export default function InstallmentsOverviewViewDesktop({
             <InstallmentListDesktop list={list} />
             <ConfirmDialogDesktop copy={ARCHIVE_INSTALLMENT_DIALOG} {...archiveContext} />
             <ConfirmDialogDesktop copy={closeInstallmentDialog(closePreview)} {...closeContext} />
+            <ConfirmDialogDesktop copy={DISCARD_INSTALLMENT_DIALOG} {...discardContext} />
         </div>
     );
 }
