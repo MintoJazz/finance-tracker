@@ -71,7 +71,8 @@ describe("makeClearInvoiceAmount", () => {
 });
 
 describe("makeGetInvoiceAmount", () => {
-    it("mostra o total de agora e o que já foi lançado", async () => {
-        expect(await setup({ entries: [purchase, adjustment] }).preview()).toEqual({ success: true, data: { cardName: "Nubank", dueDate: "2026-12-17", total: 1000, launched: 300 } });
+    it("mostra o total de agora, o que já foi lançado e se há um valor a remover", async () => {
+        expect(await setup({ entries: [purchase, adjustment] }).preview()).toEqual({ success: true, data: { cardName: "Nubank", dueDate: "2026-12-17", total: 1000, launched: 300, isDefined: true } });
+        expect(await setup().preview()).toMatchObject({ data: { total: 300, isDefined: false } });
     });
 });

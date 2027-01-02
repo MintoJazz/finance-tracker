@@ -14,8 +14,6 @@ export interface InvoiceBaseSlice {
   amountHref: string | null;
   /** Endereço da compra que já está no total; `null` quando não há o que detalhar. */
   itemizeHref: string | null;
-  /** Pede a confirmação para tirar o valor definido; `null` quando não há o que tirar. */
-  onClearAmount: (() => void) | null;
   isLoadingDetail: boolean;
   detailError: string | null;
   onNavigate: (range: CycleRange) => void;

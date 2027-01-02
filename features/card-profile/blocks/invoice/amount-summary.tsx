@@ -4,19 +4,17 @@ import { Button } from "@/components/ui/button";
 import type { CycleSummaryProps } from "@/domain/cycles/ui/components/cycle-summary/types";
 import type { InvoiceBaseSlice } from "./types";
 
-/** O que o resumo da fatura ganha com o valor definido: a ação de definir e a parte não detalhada. */
+/** O que o resumo da fatura ganha com o valor definido: a ação de definir, que também o remove, e a parte não detalhada. */
 export function invoiceAmountSummary({
   cycleDetail,
   amountHref,
   itemizeHref,
-  onClearAmount,
-}: Pick<InvoiceBaseSlice, "cycleDetail" | "amountHref" | "itemizeHref" | "onClearAmount">): Pick<CycleSummaryProps, "totalAction" | "breakdown"> {
+}: Pick<InvoiceBaseSlice, "cycleDetail" | "amountHref" | "itemizeHref">): Pick<CycleSummaryProps, "totalAction" | "breakdown"> {
   const unitemized = cycleDetail?.unitemizedAmount ?? null;
   return {
     totalAction: amountHref && (
-      <Button variant="outline" size="sm" nativeButton={false} render={<Link href={amountHref} scroll={false} />}>
-        <Pencil data-icon="inline-start" />
-        Definir valor
+      <Button variant="ghost" size="icon-sm" aria-label="Definir valor" title="Definir valor" nativeButton={false} render={<Link href={amountHref} scroll={false} />}>
+        <Pencil />
       </Button>
     ),
     breakdown:
@@ -25,18 +23,7 @@ export function invoiceAmountSummary({
         : {
             label: "Não detalhado",
             amount: unitemized,
-            action: onClearAmount && (
-              <>
-                {itemizeHref && (
-                  <Button variant="ghost" size="xs" nativeButton={false} render={<Link href={itemizeHref} scroll={false} />}>
-                    Detalhar
-                  </Button>
-                )}
-                <Button variant="ghost" size="xs" onClick={onClearAmount}>
-                  Remover
-                </Button>
-              </>
-            ),
+            action: itemizeHref ? { label: "Detalhar", href: itemizeHref } : undefined,
           },
   };
 }

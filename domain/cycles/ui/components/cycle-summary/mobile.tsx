@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatMoney } from "@/lib/formatters";
 import { CycleSummaryProps } from "./types";
@@ -90,10 +92,19 @@ export function CycleSummaryMobile({
                 {breakdown && !isLoading && (
                     <div className="flex items-center justify-between gap-4">
                         <span className="text-xs text-muted-foreground shrink-0">{breakdown.label}</span>
-                        <div className="flex items-center gap-1">
-                            {breakdown.action}
+                        {breakdown.action ? (
+                            <Link
+                                href={breakdown.action.href}
+                                scroll={false}
+                                aria-label={`${breakdown.action.label} ${formatMoney(breakdown.amount)}`}
+                                className="-my-2 -mr-1 flex items-center gap-0.5 py-2 text-xs text-foreground"
+                            >
+                                <span className="font-mono tabular-nums">{formatMoney(breakdown.amount)}</span>
+                                <ChevronRight className="size-3.5 text-muted-foreground" />
+                            </Link>
+                        ) : (
                             <span className="text-xs font-mono tabular-nums text-foreground">{formatMoney(breakdown.amount)}</span>
-                        </div>
+                        )}
                     </div>
                 )}
                 <div className="flex items-center justify-between gap-4">

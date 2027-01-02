@@ -11,7 +11,8 @@ export interface CycleSummaryLabels {
 export interface CycleSummaryBreakdown {
     label: string;
     amount: number;
-    action?: ReactNode;
+    /** O que dá para fazer com essa parte, como detalhar. */
+    action?: { label: string; href: string };
 }
 
 export interface CycleSummaryProps {

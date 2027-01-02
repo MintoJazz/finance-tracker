@@ -3,7 +3,6 @@
 import { ConfirmDialogDesktop } from "@/components/confirm-dialog/desktop";
 import { useGlobalActions } from "@/components/global-actions";
 import { ARCHIVE_CARD_DIALOG, RESTORE_CARD_DIALOG } from "@/domain/cards/ui/messages";
-import { CLEAR_INVOICE_AMOUNT_DIALOG } from "@/domain/cycles/ui/messages";
 import { CardInvoiceDesktop } from "@/features/card-profile/blocks/invoice/desktop";
 import { CardProfileHeader } from "@/features/card-profile/blocks/profile-header/desktop";
 import { CARD_PROFILE_COMMANDS } from "@/features/card-profile/commands/profile";
@@ -15,7 +14,6 @@ export default function CardProfileViewDesktop({
   commandContext,
   archiveContext,
   restoreContext,
-  clearAmountContext,
 }: CardProfileDesktopProps) {
   useGlobalActions(CARD_PROFILE_COMMANDS, { context: commandContext });
 
@@ -25,7 +23,6 @@ export default function CardProfileViewDesktop({
       <CardInvoiceDesktop invoice={invoice} />
       <ConfirmDialogDesktop copy={ARCHIVE_CARD_DIALOG} {...archiveContext} />
       <ConfirmDialogDesktop copy={RESTORE_CARD_DIALOG} {...restoreContext} />
-      <ConfirmDialogDesktop copy={CLEAR_INVOICE_AMOUNT_DIALOG} {...clearAmountContext} />
     </div>
   );
 }

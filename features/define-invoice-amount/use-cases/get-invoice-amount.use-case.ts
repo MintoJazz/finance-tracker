@@ -18,6 +18,8 @@ export interface InvoiceAmountPreview {
     /** O total de agora, com o valor definido, se houver. */
     total: number;
     launched: number;
+    /** Já tem um valor definido, que dá para remover. */
+    isDefined: boolean;
 }
 
 export function makeGetInvoiceAmount({ findSpaceAccess, runInTransaction, now = () => new Date() }: GetInvoiceAmountDeps) {
@@ -28,8 +30,8 @@ export function makeGetInvoiceAmount({ findSpaceAccess, runInTransaction, now = 
             findSpaceAccess,
             async () => {
                 const { cardName, dueDate, breakdown } = await runInTransaction((tx) => loadInvoice(tx, session.contextId, ref, now()));
-                const { launched, unitemized } = breakdown;
-                return success({ cardName, dueDate, total: Math.max(0, launched + unitemized), launched });
+                const { launched, unitemized, adjustmentIds } = breakdown;
+                return success({ cardName, dueDate, total: Math.max(0, launched + unitemized), launched, isDefined: adjustmentIds.length > 0 });
             },
         );
 }

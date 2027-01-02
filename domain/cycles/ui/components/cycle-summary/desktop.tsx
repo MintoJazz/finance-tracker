@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatMoney } from "@/lib/formatters";
 import { CycleSummaryProps } from "./types";
@@ -39,6 +40,20 @@ export function CycleSummaryDesktop({
                                 {formatMoney(total)}
                             </span>
                             {totalAction}
+                        </div>
+                    )}
+                    {breakdown && !isLoading && (
+                        <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                            <span className="font-mono tabular-nums">{formatMoney(breakdown.amount)}</span>
+                            <span className="lowercase">{breakdown.label}</span>
+                            {breakdown.action && (
+                                <>
+                                    <span aria-hidden>·</span>
+                                    <Link href={breakdown.action.href} scroll={false} className="font-medium text-foreground underline-offset-4 hover:underline">
+                                        {breakdown.action.label}
+                                    </Link>
+                                </>
+                            )}
                         </div>
                     )}
                 </div>
@@ -109,15 +124,6 @@ export function CycleSummaryDesktop({
                     )}
                 </div>
             </div>
-
-            {/* 4. Parte do total em destaque */}
-            {breakdown && !isLoading && (
-                <div className="mt-2 flex flex-wrap items-center gap-x-1.5 text-xs">
-                    <span className="text-muted-foreground">{breakdown.label}</span>
-                    <span className="font-mono tabular-nums text-foreground font-medium">{formatMoney(breakdown.amount)}</span>
-                    {breakdown.action}
-                </div>
-            )}
                 </CardContent>
             </Card>
         </section>
