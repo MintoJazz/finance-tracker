@@ -11,6 +11,8 @@ import {
 } from "@/features/create-installment/schemas/create-installment.schema";
 import { MAX_INSTALLMENTS, MIN_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
+import { AmountEntry } from "@/domain/installments/ui/components/amount-entry";
+import { CountStepper } from "@/domain/installments/ui/components/count-stepper";
 import { EditModeToggle } from "@/domain/installments/ui/components/edit-mode-toggle";
 import { installmentTypeFor } from "@/domain/installments/core/installment-status";
 import { paymentMethodField } from "@/domain/operations/ui/components/payment-method-field";
@@ -70,24 +72,23 @@ export const nameField: Item = createNameField("Ex: iPhone, Geladeira, Notebook.
 
 export const isByParcel = ({ amountMode }: Pick<InstallmentFormValues, "amountMode">) => amountMode === "INSTALLMENT_AMOUNT";
 
-/** Troca o valor que se digita, e leva o que já foi digitado. */
-function AmountModeControl() {
+/** O modo do valor; trocar leva o que já foi digitado. */
+function useAmountMode() {
     const { getValues, setValue } = useFormContext<InstallmentFormValues>();
     const mode = useWatch<InstallmentFormValues, "amountMode">({ name: "amountMode" }) ?? "TOTAL_AMOUNT";
-    return (
-        <EditModeToggle
-            value={mode}
-            onChange={(next) => {
-                if (next === mode) return;
-                const values = switchAmountMode(getValues(), next);
-                setValue("totalAmount", values.totalAmount, { shouldDirty: true });
-                setValue("installmentAmount", values.installmentAmount, { shouldDirty: true });
-                setValue("amountMode", values.amountMode, { shouldDirty: true });
-            }}
-            labels={{ unit: "Valor da parcela", total: "Valor total" }}
-            buttonClassName="px-3 py-1.5"
-        />
-    );
+    const setMode = (next: typeof mode) => {
+        if (next === mode) return;
+        const values = switchAmountMode(getValues(), next);
+        setValue("totalAmount", values.totalAmount, { shouldDirty: true });
+        setValue("installmentAmount", values.installmentAmount, { shouldDirty: true });
+        setValue("amountMode", values.amountMode, { shouldDirty: true });
+    };
+    return { mode, setMode };
+}
+
+function AmountModeControl() {
+    const { mode, setMode } = useAmountMode();
+    return <EditModeToggle value={mode} onChange={setMode} labels={{ unit: "Valor da parcela", total: "Valor total" }} buttonClassName="px-3 py-1.5" />;
 }
 
 const amountModeField: Item = {
@@ -189,5 +190,35 @@ export const dateField: Item = {
     children: (_ctx, field) => dateControl(field),
 };
 
-/** O valor, do jeito que se prefere digitar, e em quantas vezes. */
+/** Computador: o valor, do jeito que se prefere digitar, e em quantas vezes. */
 export const valuesFields: Item[] = [amountModeField, totalAmountField, installmentAmountField, totalInstallmentsFieldWithHint];
+
+interface AmountStepProps {
+    value: number | undefined;
+    onChange: (value: number) => void;
+}
+
+function AmountStepControl({ value, onChange }: AmountStepProps) {
+    const { mode, setMode } = useAmountMode();
+    return <AmountEntry mode={mode} value={value ?? 0} onValueChange={onChange} onModeChange={setMode} />;
+}
+
+const amountStepField = (name: "totalAmount" | "installmentAmount", hidden: Item["hidden"]): Item => ({
+    name,
+    hidden,
+    children: (_ctx, field) => <AmountStepControl value={field.value as number | undefined} onChange={field.onChange} />,
+});
+
+/** Celular: os mesmos campos de "Ajustar valores e parcelas". */
+export const valuesStepFields: Item[] = [
+    amountStepField("totalAmount", isByParcel),
+    amountStepField("installmentAmount", (values) => !isByParcel(values)),
+    {
+        name: "totalInstallments",
+        children: (_ctx, field) => (
+            <CountStepper value={Number(field.value) || MIN_INSTALLMENTS} min={MIN_INSTALLMENTS} max={MAX_INSTALLMENTS} onChange={field.onChange}>
+                <InstallmentAmountHint />
+            </CountStepper>
+        ),
+    },
+];

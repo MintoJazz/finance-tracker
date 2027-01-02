@@ -13,7 +13,7 @@ import {
   createPaymentMethodListField,
   createNameField,
   dateField,
-  valuesFields,
+  valuesStepFields,
 } from "@/features/create-installment/components/form-fields";
 
 type Step = WizardStep<InstallmentFormValues>;
@@ -31,7 +31,7 @@ export const installmentValuesStep: Step = {
   id: "values",
   title: "Valor & Parcelas",
   schema: InstallmentValuesStepSchema,
-  fields: valuesFields,
+  fields: valuesStepFields,
 };
 
 export const installmentDateStep: Step = {
