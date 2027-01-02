@@ -21,7 +21,7 @@ interface Props {
 
 /**
  * Moldura do desktop: conteúdo no centro e drawers laterais ancorados nele, dividindo o espaço.
- * A partir de 920px o drawer fica ao lado do conteúdo; abaixo disso, sobre ele.
+ * Na faixa `compact` (`useBreakpoint`), o drawer flutua sobre o conteúdo, na borda da janela.
  * Em tela estreita não muda o layout.
  */
 export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }: Props) {
@@ -44,7 +44,7 @@ export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }:
           <div
             className={cn(
               "min-w-0 md:max-w-full md:flex-1",
-              hasDrawer && "min-[57.5rem]:max-w-[816px]"
+              hasDrawer && "min-[76rem]:max-w-[816px]"
             )}
           >
             {children}
@@ -54,7 +54,7 @@ export function SideDrawerFrame({ children, drawers, keepOpenPaths = NO_PATHS }:
             data-slot="side-drawer-container"
             className={cn(
               "z-10 md:sticky md:top-(--app-header-height) md:h-[calc(100svh-var(--app-header-height))] md:w-0 md:shrink-0 md:transition-[width] md:duration-300 md:ease-out motion-reduce:transition-none",
-              hasDrawer && "min-[57.5rem]:w-[380px]"
+              hasDrawer && "min-[76rem]:w-[380px]"
             )}
           />
         </div>

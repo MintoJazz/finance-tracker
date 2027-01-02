@@ -88,7 +88,7 @@ export function DesktopShellProvider({ defaultMenuOpen, children }: Props) {
         onOpenChange={onMenuOpenChange}
         data-menu={isMenuOpen && !isMenuOverlay ? "docked" : undefined}
         data-drawer={hasDrawer ? "open" : undefined}
-        className="group/shell flex-col [--shell-drawer:0px] [--shell-menu:0px] data-[drawer=open]:[--shell-drawer:380px] min-[73.5rem]:data-[menu=docked]:[--shell-menu:16rem]"
+        className="group/shell flex-col [--shell-drawer:0px] [--shell-menu:0px] min-[76rem]:data-[drawer=open]:[--shell-drawer:380px] min-[76rem]:data-[menu=docked]:[--shell-menu:16rem]"
       >
         {children}
       </SidebarProvider>

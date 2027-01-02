@@ -12,7 +12,7 @@ const CLOSED_CLASS = "invisible -translate-x-6 opacity-0"
 const isInside = (event: Event, selector: string) =>
   event.target instanceof Element && event.target.closest(selector) !== null
 
-/** Menu do desktop: um painel igual aos drawers, do lado esquerdo do conteúdo ou, sem largura, por cima dele. */
+/** Menu do desktop: um painel igual aos drawers, do lado esquerdo do conteúdo ou, sem largura, por cima dele (na faixa `compact`, solto na borda da janela). */
 export function MenuPanel({ children }: { children: React.ReactNode }) {
   const { open } = useSidebar()
   const { isMenuOverlay, closeMenuOverlay } = useDesktopShell()
@@ -48,10 +48,10 @@ export function MenuPanel({ children }: { children: React.ReactNode }) {
           if (isMenuOverlay && isInside(event.nativeEvent, "a[href]")) closeMenuOverlay()
         }}
         className={cn(
-          "absolute inset-y-2 left-2 flex w-[248px] flex-col overflow-hidden rounded-xl border bg-card text-card-foreground transition-[translate,opacity,visibility] duration-300 ease-out motion-reduce:transition-none",
+          "absolute inset-y-2 left-2 max-[76rem]:fixed max-[76rem]:top-[calc(var(--app-header-height)+0.5rem)] flex w-[248px] flex-col overflow-hidden rounded-xl border bg-card text-card-foreground transition-[translate,opacity,visibility] duration-300 ease-out motion-reduce:transition-none",
           !open && CLOSED_CLASS,
           // O servidor não sabe a largura: sem isto, o menu piscaria aberto na carga em tela intermediária.
-          isMenuOverlay ? "shadow-lg" : "max-[73.5rem]:invisible max-[73.5rem]:-translate-x-6 max-[73.5rem]:opacity-0"
+          isMenuOverlay ? "shadow-lg" : "max-[76rem]:invisible max-[76rem]:-translate-x-6 max-[76rem]:opacity-0"
         )}
       >
         {children}
