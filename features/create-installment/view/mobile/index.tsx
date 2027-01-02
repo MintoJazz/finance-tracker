@@ -23,7 +23,7 @@ const OPTIONS: readonly WizardOption[] = [
 const inInvoiceTotalOption = (options: InstallmentFormOptions): WizardOption => ({
     ...ALREADY_IN_TOTAL_OPTION,
     key: "inInvoiceTotal",
-    at: ["paymentMethod", "date", "firstInvoice"],
+    at: ["amount"],
     when: (data) => canBeInInvoiceTotal(data, options),
 });
 

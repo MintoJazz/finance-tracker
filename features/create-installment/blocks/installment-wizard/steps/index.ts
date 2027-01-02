@@ -17,15 +17,15 @@ import { createInstallmentReviewStep } from "@/features/create-installment/block
 /** Se a categoria é pedida no celular: sempre no cartão, e mês a mês só com a opção ligada. */
 export const asksCategory = (data: Partial<InstallmentFormValues>): boolean => isCategoryRequired(data) || Boolean(data.hasCategory);
 
-/** Mobile: um assunto por tela. A categoria vem depois do meio de pagamento, que diz se ela é exigida. */
+/** Mobile: um assunto por tela. O meio de pagamento vem antes do valor, e a categoria, depois do meio de pagamento, que diz se ela é exigida. */
 export function buildInstallmentMobileSteps(
   options: InstallmentFormOptions
 ): WizardStep<InstallmentFormValues>[] {
   return [
     installmentBasicsStep,
+    createInstallmentPaymentStep(options),
     installmentCountStep,
     installmentAmountStep,
-    createInstallmentPaymentStep(options),
     ...classificationMobileSteps<InstallmentFormValues>(options, translateIconSearchAction).map(
       (step): WizardStep<InstallmentFormValues> => ({ ...step, when: (data) => asksCategory(data) && (step.when?.(data) ?? true) }),
     ),

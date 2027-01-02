@@ -95,7 +95,7 @@ A apresentação (`OperationBaseView`, em `ui/extension.types.ts`) traz as etapa
 
 | Base | Computador | Celular |
 | --- | --- | --- |
-| Lançamento simples | descrição → valor e meio de pagamento → data, categoria e opcionais | descrição → valor → meio de pagamento → data → categoria → subcategoria → revisão |
+| Lançamento simples | descrição → valor e meio de pagamento → data, categoria e opcionais | descrição → meio de pagamento → valor → data → categoria → subcategoria → revisão |
 | Liquidar ciclo | uma etapa só | meio de pagamento → valor → data → categoria (se faltar) → revisão |
 
 O tipo (pagar ou receber) é a primeira etapa do lançamento simples quando a origem não o trouxe. Uma etapa que reúne assuntos os declara em `covers`; as intenções (`offerAt`) e a revisão (`stepId`) falam do assunto, e `stepOf` acha a etapa. Assim nenhuma extensão sabe como a base agrupa as telas.

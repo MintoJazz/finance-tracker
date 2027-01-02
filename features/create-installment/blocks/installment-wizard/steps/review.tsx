@@ -143,7 +143,7 @@ export function InstallmentReviewContent({
               stepId="firstInvoice"
             />
             {data.inInvoiceTotal && canBeInInvoiceTotal(data, options) && (
-              <WizardReviewRow label={ALREADY_IN_TOTAL_OPTION.label} value="Sim, não soma" stepId="firstInvoice" />
+              <WizardReviewRow label={ALREADY_IN_TOTAL_OPTION.label} value="Sim, não soma" stepId="amount" />
             )}
           </>
         ) : (

@@ -27,12 +27,12 @@ describe("lançamento simples: etapas", () => {
         expect(screens("desktop").steps.map(({ title }) => title)).toEqual(["Lançamento", "Pagamento", "Detalhes"]);
     });
 
-    it("no celular: a mesma ordem, um assunto por tela", () => {
-        expect(ids("mobile")).toEqual(["nature", "description", "amount", "account", "date", "classification.category", "classification.subcategory", "review"]);
+    it("no celular: um assunto por tela, com o meio de pagamento antes do valor", () => {
+        expect(ids("mobile")).toEqual(["nature", "description", "account", "amount", "date", "classification.category", "classification.subcategory", "review"]);
     });
 
     it("no celular, a fatura entra depois da data", () => {
-        expect(ids("mobile", draft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } })).slice(2, 6)).toEqual(["amount", "account", "date", "invoice"]);
+        expect(ids("mobile", draft({ intents: { CHOOSE_CARD_INVOICE: INVOICE } })).slice(2, 6)).toEqual(["account", "amount", "date", "invoice"]);
         expect(screens("mobile").offers).toEqual(["account", "date", "invoice"]);
     });
 

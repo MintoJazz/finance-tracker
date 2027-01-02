@@ -22,12 +22,12 @@ const DESKTOP_STEPS: readonly StepDecl[] = [
     { id: "details", order: 4000, covers: ["date", "classification"] },
 ];
 
-/** No celular, a mesma ordem, um assunto por tela, e a revisão no fim. */
+/** No celular, um assunto por tela, com o meio de pagamento antes do valor, que já mostra o saldo ou o limite dele, e a revisão no fim. */
 const MOBILE_STEPS: readonly StepDecl[] = [
     { id: "nature", order: 1000 },
     { id: "description", order: 2000, parts: ["description"] },
-    { id: "amount", order: 3000, parts: ["amount"] },
-    { id: "account", order: 4000, parts: ["account"] },
+    { id: "account", order: 3000, parts: ["account"] },
+    { id: "amount", order: 4000, parts: ["amount"] },
     { id: "date", order: 5000 },
     { id: "classification", order: 6000, parts: ["classification"] },
     { id: "review", order: 9000 },
