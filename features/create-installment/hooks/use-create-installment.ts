@@ -39,5 +39,5 @@ export function useCreateInstallmentDesktop(input: CreateInstallmentModalInput):
 export function useCreateInstallmentMobile(input: CreateInstallmentModalInput): CreateInstallmentModalProps {
     const { initialData, ...base } = useCreateInstallment(input);
     const steps = useMemo(() => buildInstallmentMobileSteps(input.options), [input.options]);
-    return { ...base, steps, initialData: useMemo(() => ({ ...initialData, hasCategory: false }), [initialData]) };
+    return { ...base, steps, initialData: useMemo(() => ({ ...initialData, hasCategory: false, hasPaymentMethod: false }), [initialData]) };
 }

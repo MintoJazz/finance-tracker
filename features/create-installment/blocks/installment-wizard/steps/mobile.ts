@@ -5,6 +5,7 @@ import {
   InstallmentDateStepSchema,
   InstallmentFirstInvoiceStepSchema,
   InstallmentValuesStepSchema,
+  paymentMethodOf,
   type InstallmentFormValues,
 } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
@@ -47,18 +48,19 @@ export function createInstallmentFirstInvoiceStep(options: InstallmentFormOption
     id: "firstInvoice",
     title: "Fatura da 1ª parcela",
     schema: InstallmentFirstInvoiceStepSchema,
-    when: ({ paymentMethod }) => paymentMethod?.kind === "CREDIT",
+    when: (data) => paymentMethodOf(data)?.kind === "CREDIT",
     fields: [createFirstInvoiceListField(options)],
   };
 }
 
-/** Vem antes da data, porque é o meio que diz se a data é a da compra ou a do 1º vencimento. */
+/** Só existe com a opção ligada. Vem antes da data, porque é o meio que diz se a data é a da compra ou a do 1º vencimento. */
 export function createInstallmentPaymentStep(
   options: InstallmentFormOptions
 ): Step {
   return {
     id: "paymentMethod",
     title: "Meio de pagamento",
+    when: ({ hasPaymentMethod }) => Boolean(hasPaymentMethod),
     schema: InstallmentPaymentStepSchema,
     fields: [createPaymentMethodListField(options)],
   };

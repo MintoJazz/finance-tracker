@@ -92,6 +92,21 @@ it("cada parcela precisa de pelo menos um centavo", () => {
     assert.equal(firstMessage({ ...base, totalAmount: 12 }), null);
 });
 
+describe("opção do meio de pagamento no celular", () => {
+    const off = { ...base, hasPaymentMethod: false };
+
+    it("desligada, o cartão escolhido antes não vale, nem a exigência de categoria", () => {
+        assert.equal(InstallmentFormSchema.parse(off).paymentMethod, null);
+        assert.equal(firstMessage({ ...off, hasCategory: false, categoryId: null, subcategoryId: null }), null);
+        assert.equal(InstallmentFormSchema.parse({ ...off, hasCategory: false }).subcategoryId, null);
+    });
+
+    it("ligada, exige a escolha", () => {
+        assert.match(firstMessage({ ...base, hasPaymentMethod: true, paymentMethod: null }) ?? "", /Escolha o meio de pagamento/);
+        assert.equal(firstMessage({ ...base, hasPaymentMethod: true }), null);
+    });
+});
+
 describe("valor da parcela e fatura", () => {
     const byParcel = { ...base, amountMode: "INSTALLMENT_AMOUNT" as const };
 

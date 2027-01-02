@@ -10,7 +10,7 @@ import {
   type CustomStepProps,
   type WizardStep,
 } from "@/components/wizard";
-import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
+import { paymentMethodOf, type InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { NO_CATEGORY_TEXT } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
 import { NO_PAYMENT_METHOD_TEXT } from "@/domain/operations/ui/components/payment-method-option";
@@ -49,8 +49,9 @@ export function InstallmentReviewContent({
   options,
 }: CustomStepProps<InstallmentFormValues> & { options: InstallmentFormOptions }) {
   const classification = describeClassification(data, options);
-  const isInvoice = installmentTypeFor(data.paymentMethod) === "INVOICE";
-  const account = options.accounts.find(({ id }) => id === data.paymentMethod?.id);
+  const paymentMethod = paymentMethodOf(data);
+  const isInvoice = installmentTypeFor(paymentMethod) === "INVOICE";
+  const account = options.accounts.find(({ id }) => id === paymentMethod?.id);
   const hasCategory = isInvoice || Boolean(data.hasCategory);
   const totalAmount = resolveTotalAmount(data);
   const installmentAmount = computeInstallmentAmount(
@@ -100,7 +101,7 @@ export function InstallmentReviewContent({
               )}
             </span>
           }
-          stepId={hasCategory ? "category" : "paymentMethod"}
+          stepId={hasCategory ? "category" : "basics"}
         />
 
         <WizardReviewRow
@@ -124,7 +125,7 @@ export function InstallmentReviewContent({
           icon={isInvoice ? <CreditCard className="size-4" /> : <Wallet className="size-4" />}
           label="Meio de pagamento"
           value={account?.name ?? NO_PAYMENT_METHOD_TEXT}
-          stepId="paymentMethod"
+          stepId={paymentMethod ? "paymentMethod" : "basics"}
         />
 
         {isInvoice ? (

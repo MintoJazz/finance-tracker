@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/formatters";
 import type { FormFieldItem } from "@/types/form.types";
 import {
+    paymentMethodOf,
     type InstallmentFormValues,
 } from "@/features/create-installment/schemas/create-installment.schema";
 import { MAX_INSTALLMENTS, MIN_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
@@ -28,7 +29,7 @@ function PaymentMethodHint() {
     const method = useWatch<InstallmentFormValues, "paymentMethod">({ name: "paymentMethod" });
     if (method?.kind === "CREDIT") return "As parcelas entram na fatura do cartão.";
     if (method) return "As parcelas são pagas mês a mês, com esta carteira já marcada.";
-    return "Sem escolher, as parcelas são pagas mês a mês.";
+    return "No cartão, as parcelas entram na fatura. Com uma carteira, são pagas mês a mês.";
 }
 
 /** Mobile: a lista aberta, numa tela só dela. */
@@ -174,8 +175,8 @@ const dateControl = (field: {
 
 /** O mesmo campo guarda a data da compra (em fatura) ou o vencimento da 1ª parcela (mês a mês). */
 function DateLabel() {
-    const method = useWatch<InstallmentFormValues, "paymentMethod">({ name: "paymentMethod" });
-    return installmentTypeFor(method) === "INVOICE" ? "Data da compra" : "Vencimento da 1ª parcela";
+    const [hasPaymentMethod, paymentMethod] = useWatch<InstallmentFormValues, ["hasPaymentMethod", "paymentMethod"]>({ name: ["hasPaymentMethod", "paymentMethod"] });
+    return installmentTypeFor(paymentMethodOf({ hasPaymentMethod, paymentMethod })) === "INVOICE" ? "Data da compra" : "Vencimento da 1ª parcela";
 }
 
 /** Com cartão a categoria é exigida; mês a mês, pode ficar para o primeiro pagamento (`isCategoryRequired`). */
