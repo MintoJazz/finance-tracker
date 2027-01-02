@@ -13,6 +13,8 @@ import {
 import { paymentMethodOf, type InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
 import { NO_CATEGORY_TEXT } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
+import { ALREADY_IN_TOTAL_OPTION } from "@/domain/cycles/ui/components/already-in-total-option";
+import { canBeInInvoiceTotal } from "@/features/create-installment/components/in-invoice-total";
 import { NO_PAYMENT_METHOD_TEXT } from "@/domain/operations/ui/components/payment-method-option";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
 import { resolveTotalAmount } from "@/domain/installments/core/installment-amount-mode";
@@ -140,6 +142,9 @@ export function InstallmentReviewContent({
               value={firstInvoiceOf(data)?.label ?? "Pela data da compra"}
               stepId="firstInvoice"
             />
+            {data.inInvoiceTotal && canBeInInvoiceTotal(data, options) && (
+              <WizardReviewRow label={ALREADY_IN_TOTAL_OPTION.label} value="Sim, não soma" stepId="firstInvoice" />
+            )}
           </>
         ) : (
           <WizardReviewRow stepId="date">

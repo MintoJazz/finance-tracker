@@ -6,6 +6,7 @@ import { bindCyclePeriodFetcher } from "@/domain/cycles/infra/instances";
 import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
 import { bindWalletRepository, walletQueries } from "@/domain/wallets/infra/instances";
+import { bindItemizeInvoices, listUnitemizedInvoices } from "@/features/define-invoice-amount/factory";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
 import { makeCreateInstallment } from "./use-cases/create-installment.use-case";
 import { makeGetFormOptions } from "./use-cases/get-form-options.use-case";
@@ -19,6 +20,7 @@ export const getFormOptions = makeGetFormOptions({
     listActiveSubcategoryOptions: categoryQueries.listActiveSubcategoryOptions,
     listActiveWallets: walletQueries.listActiveWallets,
     listActiveCards: cardQueries.listActiveCards,
+    listUnitemizedInvoices,
 });
 
 export const createInstallment = makeCreateInstallment({
@@ -28,6 +30,7 @@ export const createInstallment = makeCreateInstallment({
             findWallet: bindWalletRepository(client).findByIdAndContextId,
             findCard: bindCardRepository(client).findByIdAndContextId,
             findCyclePeriod: bindCyclePeriodFetcher(client).findPeriod,
+            itemizeInvoices: bindItemizeInvoices(client),
             create: bindInstallmentRepository(client).create,
             resolveSubcategoryId: bindCategoryRepository(client).resolveSubcategoryId,
             saveSettlementRule: bindAgreementRepository(client).saveSettlementRule,

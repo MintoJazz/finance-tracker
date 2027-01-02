@@ -47,6 +47,7 @@ async function setup(tx: Prisma.TransactionClient) {
         findWallet: bindWalletRepository(tx).findByIdAndContextId,
         findCyclePeriod: bindCyclePeriodFetcher(tx).findPeriod,
         findCard: cards.findByIdAndContextId,
+        itemizeInvoices: async () => {},
         resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
     };
     const findSpaceAccess = async () => ({ canManageBalances: true, canViewBalances: true });

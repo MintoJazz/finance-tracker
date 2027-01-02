@@ -78,6 +78,7 @@ function setup(
             const at = (offset: number, dayOfMonth: number) => new Date(Date.UTC(year, month - 1 + offset, dayOfMonth)).toISOString().slice(0, 10);
             return day >= 11 ? { from: at(0, 11), to: at(1, 10) } : { from: at(-1, 11), to: at(0, 10) };
         },
+        itemizeInvoices: async (_contextId: number, cardId: number, parts: { day: string; amount: number }[]) => void calls.push(`itemize-${cardId}:${parts.map(({ day, amount }) => `${day}=${amount}`).join(",")}`),
         create: async (data: CreateInstallmentRepositoryDTO) => {
             calls.push("create-installment");
             if (options.failCreate) throw new Error("db down");
@@ -316,5 +317,21 @@ describe("CreateInstallment", () => {
             if (!result.success) assert.match(result.error, /Escolha outra fatura/);
             assert.deepEqual(created, []);
         });
+    });
+});
+
+describe("parcelas que já estão no total da fatura", () => {
+    const categories = [category(1, null), category(11, 1)];
+
+    it("tira as parcelas do valor não detalhado antes de lançar", async () => {
+        const { useCase, calls } = setup({ cards: [activeCard()], categories });
+        assert.equal((await useCase.execute({ session, data: { ...baseInvoice, inInvoiceTotal: true } })).success, true);
+        assert.deepEqual(calls.slice(-2), ["itemize-7:2030-11-15=3333,2030-12-15=3333,2031-01-15=3334", "create-installment"]);
+    });
+
+    it("sem a opção, não mexe nas faturas", async () => {
+        const { useCase, calls } = setup({ cards: [activeCard()], categories });
+        await useCase.execute({ session, data: baseInvoice });
+        assert.equal(calls.some((call) => call.startsWith("itemize")), false);
     });
 });

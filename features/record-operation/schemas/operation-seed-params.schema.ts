@@ -10,16 +10,21 @@ const toNumber = (value: string | string[] | undefined) => {
     return raw === undefined || raw === "" ? undefined : Number(raw);
 };
 
-/** A base e a intenção vêm como JSON e só valem se aceitarem abrir por endereço (`seed` de cada uma). */
-function toKeyed(value: string | string[] | undefined, owners: readonly Pick<AnyOperationBase | AnyIntentRule, "key" | "seed">[]): OperationSeed["kind"] {
+type Keyed = NonNullable<OperationSeed["kind"]>;
+
+/** A base e as intenções vêm como JSON e só valem se aceitarem abrir por endereço (`seed` de cada uma). */
+function toKeyed(value: string | string[] | undefined, owners: readonly Pick<AnyOperationBase | AnyIntentRule, "key" | "seed">[]): Keyed[] {
     const raw = first(value);
-    if (!raw) return undefined;
+    if (!raw) return [];
     try {
-        const keyed = OperationSeedSchema.shape.kind.safeParse(JSON.parse(raw)).data;
-        const slice = owners.find(({ key }) => key === keyed?.key)?.seed?.safeParse(keyed?.slice);
-        return keyed && slice?.success ? { key: keyed.key, slice: slice.data } : undefined;
+        const parsed: unknown = JSON.parse(raw);
+        return (Array.isArray(parsed) ? parsed : [parsed]).flatMap((candidate) => {
+            const keyed = OperationSeedSchema.shape.kind.safeParse(candidate).data;
+            const slice = owners.find(({ key }) => key === keyed?.key)?.seed?.safeParse(keyed?.slice);
+            return keyed && slice?.success ? [{ key: keyed.key, slice: slice.data }] : [];
+        });
     } catch {
-        return undefined;
+        return [];
     }
 }
 
@@ -33,6 +38,7 @@ export function parseOperationSeed(
     rules: readonly AnyIntentRule[] = INTENT_RULES,
 ): OperationSeed {
     const shape = OperationSeedSchema.shape;
+    const intents = toKeyed(raw.intents, rules);
     const candidates: Record<keyof OperationSeed, unknown> = {
         nature: first(raw.nature),
         accountId: toNumber(raw.accountId),
@@ -42,8 +48,8 @@ export function parseOperationSeed(
         amount: toNumber(raw.amount),
         description: first(raw.description),
         dueDate: first(raw.dueDate),
-        kind: toKeyed(raw.kind, bases),
-        intent: toKeyed(raw.intent, rules),
+        kind: toKeyed(raw.kind, bases)[0],
+        intents: intents.length > 0 ? intents : undefined,
     };
 
     const seed: Record<string, unknown> = {};

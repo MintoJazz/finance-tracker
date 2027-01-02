@@ -8,8 +8,9 @@ import type { InvoiceBaseSlice } from "./types";
 export function invoiceAmountSummary({
   cycleDetail,
   amountHref,
+  itemizeHref,
   onClearAmount,
-}: Pick<InvoiceBaseSlice, "cycleDetail" | "amountHref" | "onClearAmount">): Pick<CycleSummaryProps, "totalAction" | "breakdown"> {
+}: Pick<InvoiceBaseSlice, "cycleDetail" | "amountHref" | "itemizeHref" | "onClearAmount">): Pick<CycleSummaryProps, "totalAction" | "breakdown"> {
   const unitemized = cycleDetail?.unitemizedAmount ?? null;
   return {
     totalAction: amountHref && (
@@ -25,9 +26,16 @@ export function invoiceAmountSummary({
             label: "Não detalhado",
             amount: unitemized,
             action: onClearAmount && (
-              <Button variant="ghost" size="xs" onClick={onClearAmount}>
-                Remover
-              </Button>
+              <>
+                {itemizeHref && (
+                  <Button variant="ghost" size="xs" nativeButton={false} render={<Link href={itemizeHref} scroll={false} />}>
+                    Detalhar
+                  </Button>
+                )}
+                <Button variant="ghost" size="xs" onClick={onClearAmount}>
+                  Remover
+                </Button>
+              </>
             ),
           },
   };

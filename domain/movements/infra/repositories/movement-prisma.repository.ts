@@ -75,6 +75,21 @@ export class MovementPrismaRepository {
         }));
     };
 
+    /** Os ajustes com valor que ainda valem nas contas, como a parte não detalhada das faturas de um cartão (`DIR-DB-028`). */
+    listLiveAdjustments = async (contextId: number, balanceIds: number[]): Promise<LiveEntry[]> => {
+        if (balanceIds.length === 0) return [];
+        const rows = await this.db.entry.findMany({
+            where: {
+                type: "ADJUSTMENT",
+                reversedBy: { is: null },
+                movements: { some: { balanceId: { in: balanceIds }, balance: { contextId }, amount: { not: 0 } } },
+            },
+            select: { id: true, type: true, dueDate: true, competanceDate: true, movements: { select: { balanceId: true, amount: true } } },
+            orderBy: { id: "asc" },
+        });
+        return rows.map(({ competanceDate, dueDate, ...row }) => ({ ...row, competenceDate: utcDateToCivil(competanceDate ?? dueDate) }));
+    };
+
     /**
      * Estorna o lançamento com outro de sinais invertidos e as mesmas datas (`DIR-DB-029`); o original
      * não muda. Vale a mesma conferência de contas de `createEntry`.

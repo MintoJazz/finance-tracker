@@ -1,6 +1,7 @@
 import type { SubcategoryOption } from "@/domain/categories/models/category.schema";
 import type { CardSummary } from "@/domain/cards/models/card.schema";
-import { toAccountOptions } from "@/domain/operations/core/account-options";
+import type { UnitemizedInvoice } from "@/domain/cycles/models/unitemized-invoice.schema";
+import { toAccountOptions, withUnitemizedInvoices } from "@/domain/operations/core/account-options";
 import type { WalletSummary } from "@/domain/wallets/models/wallet.schema";
 import type { EntityOption } from "@/types/entity.types";
 import type { InstallmentFormOptions } from "../schemas/form-options.schema";
@@ -14,9 +15,10 @@ export type GetFormOptionsDeps = {
     listActiveSubcategoryOptions: (contextId: number) => Promise<SubcategoryOption[]>;
     listActiveWallets: (contextId: number) => Promise<WalletSummary[]>;
     listActiveCards: (contextId: number) => Promise<CardSummary[]>;
+    listUnitemizedInvoices: (contextId: number, cardIds: number[]) => Promise<Map<number, UnitemizedInvoice[]>>;
 };
 
-export function makeGetFormOptions({ findSpaceAccess, listActiveCategoryOptions, listActiveSubcategoryOptions, listActiveWallets, listActiveCards }: GetFormOptionsDeps) {
+export function makeGetFormOptions({ findSpaceAccess, listActiveCategoryOptions, listActiveSubcategoryOptions, listActiveWallets, listActiveCards, listUnitemizedInvoices }: GetFormOptionsDeps) {
     return (session: Session): Promise<Result<InstallmentFormOptions>> =>
         runWithSpaceAccess(session, { useCase: "GetInstallmentFormOptions", permission: "canViewBalances", deniedMessage: "Sem permissão para visualizar as opções deste contexto!" }, findSpaceAccess, async () => {
             const [categories, subcategories, wallets, cards] = await Promise.all([
@@ -25,6 +27,7 @@ export function makeGetFormOptions({ findSpaceAccess, listActiveCategoryOptions,
                 listActiveWallets(session.contextId),
                 listActiveCards(session.contextId),
             ]);
-            return success({ accounts: toAccountOptions(wallets, cards), categories, subcategories });
+            const unitemized = await listUnitemizedInvoices(session.contextId, cards.map(({ id }) => id));
+            return success({ accounts: withUnitemizedInvoices(toAccountOptions(wallets, cards), unitemized), categories, subcategories });
         });
 }

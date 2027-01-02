@@ -4,6 +4,7 @@ import { ViewContainer } from "@/components/adaptive";
 import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import type { OperationSeed } from "@/domain/operations/models/operation-seed.schema";
 import type { OperationBaseView, OperationExtension } from "@/domain/operations/ui/extension.types";
+import { alreadyInInvoiceTotalExtension } from "@/features/operation-already-in-invoice-total/presentation";
 import { chooseCardInvoiceExtension } from "@/features/operation-choose-card-invoice/presentation";
 import { classifyOneTimeExtension, createOneTimeExtension, setOneTimeAmountExtension, suggestPaymentMethodExtension } from "@/features/operation-create-one-time/presentation";
 import { payCycleBaseView } from "@/features/operation-pay-cycle/presentation";
@@ -18,6 +19,7 @@ import type { ViewPort } from "@/types/adaptive.types";
 const EXTENSIONS: readonly OperationExtension[] = [
     styleNewCategoryExtension as OperationExtension,
     chooseCardInvoiceExtension as OperationExtension,
+    alreadyInInvoiceTotalExtension as OperationExtension,
     createOneTimeExtension as OperationExtension,
     classifyOneTimeExtension as OperationExtension,
     setOneTimeAmountExtension as OperationExtension,

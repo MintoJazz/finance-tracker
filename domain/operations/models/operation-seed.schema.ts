@@ -15,8 +15,8 @@ export const OperationSeedSchema = z.object({
     dueDate: CivilDateSchema.optional(),
     /** De que base a operação parte. Quem confere a fatia é ela (`OperationBase.seed`). */
     kind: z.object({ key: z.string().min(1), slice: z.unknown() }).optional(),
-    /** A intenção que já abre ligada. Quem confere a fatia é ela (`IntentRule.seed`). */
-    intent: z.object({ key: z.string().min(1), slice: z.unknown() }).optional(),
+    /** As intenções que já abrem ligadas. Quem confere a fatia é cada uma (`IntentRule.seed`). */
+    intents: z.array(z.object({ key: z.string().min(1), slice: z.unknown() })).optional(),
 });
 
 export type OperationSeed = z.infer<typeof OperationSeedSchema>;

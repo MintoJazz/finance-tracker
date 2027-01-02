@@ -4,9 +4,12 @@ import { useMemo } from "react";
 import { useBreadcrumbLabel } from "@/components/header";
 import { ARCHIVE_CARD_MESSAGES, RESTORE_CARD_MESSAGES } from "@/domain/cards/ui/messages";
 import type { CardDetails } from "@/domain/cards/models/card-details.schema";
+import { invoiceAdjustmentDay } from "@/domain/cycles/core/plan-invoice-amount";
 import { invoiceAmountHref } from "@/domain/cycles/ui/href";
 import { CLEAR_INVOICE_AMOUNT_MESSAGES } from "@/domain/cycles/ui/messages";
 import { clearInvoiceAmountAction } from "@/features/define-invoice-amount/actions/clear-invoice-amount.action";
+import { operationHref } from "@/domain/operations/ui/href";
+import { toCivilString } from "@/lib/civil-date";
 import { formatCivilDate } from "@/lib/formatters";
 import { archiveCardAction } from "@/features/archive-card/actions/archive-card.action";
 import type { InvoiceBaseSlice } from "@/features/card-profile/blocks/invoice/types";
@@ -74,6 +77,19 @@ export function useCardProfile({ profile, initialDetail }: CardProfileInput) {
   const invoice: InvoiceBaseSlice = {
     cycleDetail: initialDetail,
     amountHref: editable && invoiceAmountHref(profile.id, editable.from),
+    itemizeHref:
+      editable && (editable.unitemizedAmount ?? 0) > 0
+        ? operationHref({
+            nature: "PAY",
+            accountId: profile.id,
+            accountKind: "CREDIT",
+            dueDate: invoiceAdjustmentDay(editable.to, toCivilString(new Date())),
+            intents: [
+              { key: "CHOOSE_CARD_INVOICE", slice: { from: editable.from, to: editable.to, dueDate: editable.dueDate, label: editable.label } },
+              { key: "ALREADY_IN_INVOICE_TOTAL", slice: {} },
+            ],
+          })
+        : null,
     onClearAmount:
       editable && editable.unitemizedAmount !== null
         ? () =>

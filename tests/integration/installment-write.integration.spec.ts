@@ -80,6 +80,7 @@ async function setup(tx: Prisma.TransactionClient) {
         findSettlementRule: agreements.findSettlementRule,
         saveSettlementRule: agreements.saveSettlementRule,
         deleteSettlementRules: agreements.deleteSettlementRules,
+        itemizeInvoices: async () => {},
         findWallet: bindWalletRepository(tx).findByIdAndContextId,
         findCyclePeriod: bindCyclePeriodFetcher(tx).findPeriod,
         findCard: bindCardRepository(tx).findByIdAndContextId,

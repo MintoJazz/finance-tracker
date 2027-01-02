@@ -20,6 +20,8 @@ export const InstallmentFormBaseSchema = InstallmentFieldsSchema.extend({
     hasCategory: z.boolean().optional(),
     /** Celular: a opção de já escolher o meio de pagamento. No computador o campo está sempre na tela, e ela não existe. */
     hasPaymentMethod: OptionalPaymentMethodBaseSchema.shape.hasPaymentMethod.optional(),
+    /** As parcelas já estão no total definido das faturas delas: saem do valor não detalhado (`DIR-DOM-044`). */
+    inInvoiceTotal: z.boolean().optional(),
 });
 
 export type InstallmentFormValues = z.infer<typeof InstallmentFormBaseSchema>;

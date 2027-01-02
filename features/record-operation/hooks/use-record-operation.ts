@@ -17,7 +17,7 @@ import { useRouteFormModal } from "@/hooks/use-route-form-modal";
 import { toCivilString } from "@/lib/civil-date";
 import { executeOperationAction } from "../actions/execute-operation.action";
 import { baseWizardSteps, simpleBaseView } from "../blocks/steps";
-import { desktopExtensions, flowsOf, offeredIn } from "./use-flow";
+import { desktopExtensions, flowsOf, offeredIn, withOptions } from "./use-flow";
 
 export type RecordOperationInput = {
     seed: OperationSeed;
@@ -56,10 +56,10 @@ const messages = {
 };
 
 function useRecordOperation({ bases, extensions: declared, ...input }: RecordOperationInput, viewport: "desktop" | "mobile"): RecordOperationProps {
-    const extensions = useMemo(() => (viewport === "desktop" ? desktopExtensions(declared) : declared), [viewport, declared]);
     // Vale o que abriu o modal: gravar relê a rota, e o ciclo recém-pago viraria um erro com o modal ainda fechando.
     const [{ seed, options: loadedOptions, loadError }] = useState(input);
     const options = loadedOptions ?? NO_OPTIONS;
+    const extensions = useMemo(() => withOptions(viewport === "desktop" ? desktopExtensions(declared) : declared, options), [viewport, declared, options]);
     const modal = useRouteFormModal<PartialOperationDraft>({ persist: executeOperationAction, messages });
 
     // O vencimento padrão é o dia local de quem abre, não o dia em UTC.

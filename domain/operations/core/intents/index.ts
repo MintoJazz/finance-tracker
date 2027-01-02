@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { alreadyInInvoiceTotalRule } from "./already-in-invoice-total";
 import { chooseCardInvoiceRule } from "./choose-card-invoice";
 import { classifyOneTimeRule } from "./classify-one-time";
 import { createOneTimeRule } from "./create-one-time";
@@ -8,7 +9,7 @@ import { suggestPaymentMethodRule } from "./suggest-payment-method";
 import type { IntentRule } from "./intent.types";
 
 /** O registro das intenções: uma intenção nova é uma linha aqui. Os tipos nascem daqui. */
-export const INTENT_RULES = [chooseCardInvoiceRule, createOneTimeRule, classifyOneTimeRule, suggestPaymentMethodRule, setOneTimeAmountRule, styleNewCategoryRule] as const;
+export const INTENT_RULES = [chooseCardInvoiceRule, alreadyInInvoiceTotalRule, createOneTimeRule, classifyOneTimeRule, suggestPaymentMethodRule, setOneTimeAmountRule, styleNewCategoryRule] as const;
 
 export type IntentKey = (typeof INTENT_RULES)[number]["key"];
 

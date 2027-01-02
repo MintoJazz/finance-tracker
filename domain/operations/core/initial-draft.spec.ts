@@ -60,7 +60,7 @@ describe("buildInitialDraft com a base no seed", () => {
 
 describe("buildInitialDraft com a intenção no seed", () => {
     const rule: IntentRule = { key: "QUALQUER", slice: z.object({}), acceptsAccount: (kind) => kind === "WALLET" };
-    const open = (seed: object) => buildInitialDraft({ intent: { key: "QUALQUER", slice: {} }, ...seed }, options, "2026-12-22", [...INTENT_RULES, rule]);
+    const open = (seed: object) => buildInitialDraft({ intents: [{ key: "QUALQUER", slice: {} }], ...seed }, options, "2026-12-22", [...INTENT_RULES, rule]);
 
     it("nasce ligada, e a conta que ela não aceita não entra", () => {
         expect(open({ accountId: 10 })).toMatchObject({ intents: { QUALQUER: {} }, base: { accountId: 10 } });
@@ -69,6 +69,6 @@ describe("buildInitialDraft com a intenção no seed", () => {
 
     it("é ignorada na base que ela não complementa e quando não existe", () => {
         expect(open({ kind: { key: "PAY_CYCLE", slice: { cycle: CYCLE } } }).intents).toEqual({});
-        expect(open({ intent: { key: "OUTRA", slice: {} } }).intents).toEqual({});
+        expect(open({ intents: [{ key: "OUTRA", slice: {} }] }).intents).toEqual({});
     });
 });

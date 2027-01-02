@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { UnitemizedInvoiceSchema } from "@/domain/cycles/models/unitemized-invoice.schema";
 import { EntityOptionSchema } from "@/types/entity.types";
 import type { CategoryOptions } from "@/domain/categories/models/category.schema";
 import { AccountKindSchema } from "./operation-draft.schema";
@@ -9,6 +10,8 @@ export const AccountOptionSchema = EntityOptionSchema.extend({
     subtitle: z.string(),
     /** Saldo da carteira ou limite disponível do cartão, em centavos. */
     balance: z.number().int(),
+    /** No cartão, as faturas com valor não detalhado (`DIR-DOM-044`), quando a tela precisa delas. */
+    unitemizedInvoices: z.array(UnitemizedInvoiceSchema).optional(),
 });
 export type AccountOption = z.infer<typeof AccountOptionSchema>;
 

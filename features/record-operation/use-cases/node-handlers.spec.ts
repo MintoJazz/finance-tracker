@@ -14,6 +14,7 @@ function ports(overrides: Partial<NodePorts> = {}): NodePorts {
         resolveSubcategoryId: vi.fn(async () => 77),
         createEntry: vi.fn(async () => ({ id: 500 })),
         findCyclePeriod: vi.fn(async () => ({ from: "2026-02-21", to: "2026-03-20" })),
+        itemizeInvoices: vi.fn(async () => undefined),
         settleCycle: vi.fn(async () => ({ id: 900 })),
         createAgreementAccount: vi.fn(async () => ({ id: 60 })),
         saveSettlementRule: vi.fn(async () => undefined),
@@ -147,5 +148,26 @@ describe("CREATE_ONE_TIME_AGREEMENT", () => {
             await expect(run(p, kind)).rejects.toThrow();
             expect(p.createAgreementAccount).not.toHaveBeenCalled();
         }
+    });
+});
+
+describe("compra que já está no total da fatura", () => {
+    const purchase = { accountKind: "CREDIT", alreadyInInvoiceTotal: true };
+
+    it("sai do valor não detalhado da fatura da data ou da escolhida", async () => {
+        const p = ports();
+        await run(p, entryNode(purchase));
+        expect(p.itemizeInvoices).toHaveBeenLastCalledWith(1, 20, [{ day: "2026-03-05", amount: 4590 }]);
+        await run(p, entryNode({ ...purchase, competenceDate: "2026-02-25", competenceCycleOfAccount: true }));
+        expect(p.itemizeInvoices).toHaveBeenLastCalledWith(1, 20, [{ day: "2026-02-21", amount: 4590 }]);
+    });
+
+    it("se não cabe, a compra não é gravada; sem a opção, nada sai", async () => {
+        const refused = ports({ itemizeInvoices: vi.fn(async () => Promise.reject(new Error("não cabe"))) });
+        await expect(run(refused, entryNode(purchase))).rejects.toThrow("não cabe");
+        expect(refused.createEntry).not.toHaveBeenCalled();
+        const p = ports();
+        await run(p, entryNode({ accountKind: "CREDIT" }));
+        expect(p.itemizeInvoices).not.toHaveBeenCalled();
     });
 });

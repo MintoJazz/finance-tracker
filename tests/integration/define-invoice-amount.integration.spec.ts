@@ -6,6 +6,15 @@ import { bindMovementRepository } from "@/domain/movements/infra/instances";
 import { makeGetCardCycleDetail } from "@/features/card-profile/use-cases/get-card-cycle-detail.use-case";
 import { makeCreateCard } from "@/features/create-card/use-cases/create-card.use-case";
 import { makeClearInvoiceAmount, makeDefineInvoiceAmount } from "@/features/define-invoice-amount/use-cases/define-invoice-amount.use-case";
+import { bindItemizeInvoices } from "@/features/define-invoice-amount/factory";
+import { makeExecuteOperation } from "@/features/record-operation/use-cases/execute-operation.use-case";
+import { makeNodeHandlers, type NodePorts } from "@/features/record-operation/use-cases/node-handlers";
+import { makeCreateInstallment } from "@/features/create-installment/use-cases/create-installment.use-case";
+import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
+import { bindCategoryRepository } from "@/domain/categories/infra/instances";
+import { bindCyclePeriodFetcher } from "@/domain/cycles/infra/instances";
+import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
+import { bindWalletRepository } from "@/domain/wallets/infra/instances";
 import { bindLoadCycleToPay } from "@/features/pay-cycle/factory";
 import { prisma } from "@/lib/server/prisma";
 import type { Prisma } from "@/prisma/generated/prisma/client";
@@ -40,12 +49,32 @@ async function setup(tx: Prisma.TransactionClient) {
     // A fatura passada, anterior ao cadastro do cartão.
     const range = (await detail()).prev;
     if (!range) throw new Error("sem fatura anterior");
+    const subcategory = (await tx.balance.create({ data: { contextId, name: "Mercado", balanceType: "CATEGORY", parentId: category } })).id;
+    const classification = { categoryId: category, newCategory: null, subcategoryId: subcategory, newSubcategory: null };
+    const shared = {
+        findWallet: bindWalletRepository(tx).findByIdAndContextId,
+        findCard: cards.findByIdAndContextId,
+        resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
+        saveSettlementRule: bindAgreementRepository(tx).saveSettlementRule,
+        itemizeInvoices: bindItemizeInvoices(tx),
+    };
+    const findPeriod = bindCyclePeriodFetcher(tx).findPeriod;
+    const nodePorts = { ...shared, createEntry: movements.createEntry, findCyclePeriod: (_: number, id: number, date: string) => findPeriod(id, date) } as unknown as NodePorts;
+    const execute = makeExecuteOperation({ findSpaceAccess, runInTransaction: (work) => work(makeNodeHandlers(nodePorts)) });
+    const install = makeCreateInstallment({ findSpaceAccess, runInTransaction: (work) => work({ ...shared, findCyclePeriod: findPeriod, create: bindInstallmentRepository(tx).create }) });
     const post = (type: "TRANSFER" | "SETTLEMENT", outOf: number, into: number, amount: number) =>
         movements.createEntry(contextId, buildLedgerEntry({ type, outOf, into, amount, description: type, dueDate: range.to, competenceDate: range.to }));
 
     return {
         tx, cardId, range,
         detail: () => detail(range),
+        /** A compra pela operação, com "Já está no total da fatura". */
+        itemize: (amount: number) =>
+            execute(session, {
+                nature: "PAY", ...classification, base: { accountId: cardId, accountKind: "CREDIT", amount, dueDate: range.to, description: "Mercado" }, intents: { ALREADY_IN_INVOICE_TOTAL: {} },
+            }),
+        install: (totalAmount: number) =>
+            install(session, { name: "Sofá", totalAmount, totalInstallments: 2, purchaseDate: range.from, paymentMethod: { id: cardId, kind: "CREDIT" }, ...classification, inInvoiceTotal: true }),
         buy: (amount: number) => post("TRANSFER", cardId, category, amount),
         pay: (amount: number) => post("SETTLEMENT", wallet, cardId, amount),
         define: (amount: number, from = range.from) => makeDefineInvoiceAmount(deps)(session, { cardId, from, amount }),
@@ -110,5 +139,32 @@ describe("valor definido da fatura", () => {
         expect(await world.clear()).toMatchObject({ success: true });
         expect(await world.detail()).toMatchObject({ totalAmount: 30_000, unitemizedAmount: null });
         expect(await world.debt()).toBe(30_000);
+    }));
+
+    it("compra que já está no total sai do não detalhado, sem mudar o total nem a dívida, até zerar", inWorld(async (world) => {
+        await world.define(100_000);
+        expect(await world.itemize(30_000)).toMatchObject({ success: true });
+        expect(await world.detail()).toMatchObject({ totalAmount: 100_000, unitemizedAmount: 70_000 });
+        expect(await world.debt()).toBe(100_000);
+
+        expect(await world.itemize(70_001)).toMatchObject({ success: false, error: expect.stringMatching(/só tem/) });
+        expect(await world.itemize(70_000)).toMatchObject({ success: true });
+        expect(await world.detail()).toMatchObject({ totalAmount: 100_000, unitemizedAmount: null });
+        expect(await world.debt()).toBe(100_000);
+        expect(await world.itemize(1)).toMatchObject({ success: false, error: expect.stringMatching(/não tem valor não detalhado/) });
+    }));
+
+    it("na fatura já paga, detalhar não reabre nada", inWorld(async (world) => {
+        await world.define(50_000);
+        await world.pay(50_000);
+        await world.itemize(20_000);
+        expect(await world.detail()).toMatchObject({ status: "PAID", totalAmount: 50_000, remainingAmount: 0, unitemizedAmount: 30_000 });
+    }));
+
+    it("parcelamento: a parcela da fatura definida sai dela, e a seguinte soma à próxima", inWorld(async (world) => {
+        await world.define(100_000);
+        expect(await world.install(60_000)).toMatchObject({ success: true });
+        expect(await world.detail()).toMatchObject({ totalAmount: 100_000, unitemizedAmount: 70_000 });
+        expect(await world.debt()).toBe(130_000);
     }));
 });

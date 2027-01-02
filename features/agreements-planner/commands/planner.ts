@@ -8,7 +8,7 @@ const NEW_ONE_TIME = {
     id: "planner-new-one-time",
     label: "Marcar lançamento",
     icon: CalendarClock,
-    href: operationHref({ intent: { key: "CREATE_ONE_TIME", slice: {} } }),
+    href: operationHref({ intents: [{ key: "CREATE_ONE_TIME", slice: {} }] }),
 } satisfies Action;
 
 /** Gaveta "Ações" do mobile. */

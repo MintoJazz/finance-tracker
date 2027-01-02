@@ -55,7 +55,7 @@ export default async function NewOperationModalPage(props: NewOperationModalPage
     const initialViewport = await getDeviceViewport();
     return (
         <OperationWizard
-            key={`operation-${seed.nature ?? "none"}-${seed.accountId ?? "0"}-${cycle ? `${cycle.type}-${cycle.id}-${cycle.from}` : "none"}-${seed.intent?.key ?? "none"}`}
+            key={`operation-${seed.nature ?? "none"}-${seed.accountId ?? "0"}-${cycle ? `${cycle.type}-${cycle.id}-${cycle.from}` : "none"}-${JSON.stringify(seed.intents ?? "none")}`}
             seed={completed.success ? completed.data : seed}
             options={options.success ? options.data : null}
             loadError={loadError}

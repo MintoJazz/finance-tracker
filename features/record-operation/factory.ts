@@ -6,6 +6,7 @@ import { bindCyclePeriodFetcher } from "@/domain/cycles/infra/instances";
 import { bindMovementRepository } from "@/domain/movements/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
 import { bindWalletRepository, walletQueries } from "@/domain/wallets/infra/instances";
+import { bindItemizeInvoices, listUnitemizedInvoices } from "@/features/define-invoice-amount/factory";
 import { bindSettleCycle } from "@/features/pay-cycle/factory";
 import { civilToLocalMidnight } from "@/lib/civil-date";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
@@ -17,6 +18,7 @@ export const getInitialOptions = makeGetInitialOptions({
     findSpaceAccess: contextMemberQueries.findSpaceAccess,
     listActiveWallets: walletQueries.listActiveWallets,
     listActiveCards: cardQueries.listActiveCards,
+    listUnitemizedInvoices,
     listActiveCategoryOptions: categoryQueries.listActiveCategoryOptions,
     listActiveSubcategoryOptions: categoryQueries.listActiveSubcategoryOptions,
 });
@@ -31,6 +33,7 @@ export const executeOperation = makeExecuteOperation({
             resolveSubcategoryId: bindCategoryRepository(client).resolveSubcategoryId,
             createEntry: bindMovementRepository(client).createEntry,
             settleCycle: bindSettleCycle(client),
+            itemizeInvoices: bindItemizeInvoices(client),
             createAgreementAccount: bindAgreementRepository(client).createAccount,
             saveSettlementRule: bindAgreementRepository(client).saveSettlementRule,
             findCyclePeriod: async (_contextId, cardId, date) => {

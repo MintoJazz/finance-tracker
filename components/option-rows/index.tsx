@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { ComboboxTrigger } from "@/components/ui/combobox"
 import { FieldTitle } from "@/components/ui/field"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Switch } from "@/components/ui/switch"
 import { cn } from "@/lib/utils"
 
 interface OptionRowsProps {
@@ -116,6 +117,23 @@ export function TypedOptionRow({ children, onClear, ...text }: TypedOptionRowPro
       </button>
       {text.value !== null && <ClearButton label={clearLabel(text.label)} onClear={onClear} fieldRef={triggerRef} />}
     </div>
+  )
+}
+
+interface ToggleOptionRowProps extends Pick<RowProps, "icon" | "label"> {
+  /** O que acontece do jeito que está. */
+  text: string
+  isOn: boolean
+  onChange: (isOn: boolean) => void
+}
+
+/** Uma opção de ligar e desligar: a linha inteira é a chave. */
+export function ToggleOptionRow({ icon, label, text, isOn, onChange }: ToggleOptionRowProps) {
+  return (
+    <label className={cn(ROW_CLASS, "cursor-pointer transition-colors hover:bg-muted/50")}>
+      <RowText icon={icon} label={label} value={isOn ? text : null} fallback={text} />
+      <Switch size="sm" aria-label={label} checked={isOn} onCheckedChange={onChange} />
+    </label>
   )
 }
 

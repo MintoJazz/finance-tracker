@@ -69,6 +69,8 @@ export type OperationHeading = { title: string; description: string; submitText:
 export interface OperationExtension<K extends IntentKey = IntentKey> {
     key: K;
     flow: Omit<IntentFlow, "key">;
+    /** Quando é oferecida, para quem depende das opções carregadas; toma o lugar de `flow.offerWhen`. */
+    offerFor?: (draft: PartialOperationDraft, options: OperationOptions) => boolean;
     /** Como a opção aparece nos passos de `offerAt`; quem só abre pelo endereço não tem. */
     offer?: {
         label: string;

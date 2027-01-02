@@ -68,6 +68,7 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
                 findCard: bindCardRepository(tx).findByIdAndContextId,
                 findCyclePeriod: bindCyclePeriodFetcher(tx).findPeriod,
                 create: installments.create,
+                itemizeInvoices: async () => {},
                 resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
                 saveSettlementRule: bindAgreementRepository(tx).saveSettlementRule,
             }),

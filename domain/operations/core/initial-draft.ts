@@ -8,13 +8,14 @@ import type { AnyIntentRule } from "./intents";
 /**
  * O rascunho de abertura a partir do que a tela de origem pré-preencheu. A data de hoje chega de
  * fora, no dia local de quem abre (`DIR-ARQ-002`): o core não lê o relógio. A base do seed
- * já vem escolhida, sem a classificação que ela não usa e sem uma conta que ela não aceita. A intenção do
- * seed nasce ligada, se complementa essa base.
+ * já vem escolhida, sem a classificação que ela não usa e sem uma conta que ela não aceita. As intenções do
+ * seed nascem ligadas, se complementam essa base.
  */
 export function buildInitialDraft(seed: OperationSeed, options: OperationOptions, today: string, rules: readonly AnyIntentRule[]): FlowDraft {
     const nature = seed.nature ?? "PAY";
-    const { kind, intent } = seed;
-    const intents = intent && rulesOf({ kind }, rules).some(({ key }) => key === intent.key) ? { [intent.key]: intent.slice } : {};
+    const { kind } = seed;
+    const known = rulesOf({ kind }, rules).map(({ key }) => key);
+    const intents = Object.fromEntries((seed.intents ?? []).filter(({ key }) => known.includes(key)).map(({ key, slice }) => [key, slice]));
     const replaced = replacedParts({ kind, intents }, rules);
 
     const account = seed.accountId ? options.accounts.find((a) => a.id === seed.accountId) : undefined;

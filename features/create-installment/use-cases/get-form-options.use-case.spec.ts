@@ -15,6 +15,7 @@ function setup(allowed = true) {
         listActiveSubcategoryOptions: async (contextId) => { calls.push(["listActiveSubcategoryOptions", contextId]); return []; },
         listActiveWallets: async (contextId) => { calls.push(["listActiveWallets", contextId]); return []; },
         listActiveCards: async (contextId) => { calls.push(["listActiveCards", contextId]); return []; },
+        listUnitemizedInvoices: async (contextId) => { calls.push(["listUnitemizedInvoices", contextId]); return new Map(); },
     });
     return { calls, run: () => getFormOptions(session) };
 }
@@ -23,7 +24,7 @@ describe("getFormOptions", () => {
     it("lê as opções do contexto da sessão", async () => {
         const { calls, run } = setup();
         expect((await run()).success).toBe(true);
-        expect(calls.map(([, contextId]) => contextId)).toEqual(Array(4).fill(100));
+        expect(calls.map(([, contextId]) => contextId)).toEqual(Array(5).fill(100));
     });
 
     it("não consulta sem permissão", async () => {

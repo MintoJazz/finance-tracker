@@ -6,6 +6,7 @@ import {
     buildInstallmentMobileSteps,
 } from "@/features/create-installment/blocks/installment-wizard/steps";
 import { createInstallmentAction } from "@/features/create-installment/actions/create-installment.action";
+import { canBeInInvoiceTotal } from "@/features/create-installment/components/in-invoice-total";
 import { getInstallmentFormDefaults } from "@/features/create-installment/components/form-defaults";
 import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import type {
@@ -22,11 +23,13 @@ const messages = (data: InstallmentFormValues) => ({
     errorTitle: "Erro ao criar parcelamento",
 });
 
-function useCreateInstallment({ defaultValues }: CreateInstallmentModalInput, closeTo?: string) {
-    const persist = useCallback((data: InstallmentFormValues) => createInstallmentAction(data), []);
+function useCreateInstallment({ options, defaultValues }: CreateInstallmentModalInput, closeTo?: string) {
+    const persist = useCallback((data: InstallmentFormValues) =>
+        // A opção que saiu da tela, porque o cartão ou a data mudou, não vale.
+        createInstallmentAction({ ...data, inInvoiceTotal: Boolean(data.inInvoiceTotal) && canBeInInvoiceTotal(data, options) }), [options]);
     const modal = useRouteFormModal<InstallmentFormValues>({ persist, messages, closeTo });
     const initialData = useMemo(() => getInstallmentFormDefaults(defaultValues), [defaultValues]);
-    return { ...modal, initialData };
+    return { ...modal, options, initialData };
 }
 
 export function useCreateInstallmentDesktop(input: CreateInstallmentModalInput): CreateInstallmentModalProps {

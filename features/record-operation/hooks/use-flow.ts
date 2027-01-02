@@ -5,6 +5,7 @@ import { useWizard } from "@/components/wizard";
 import { interpretFlow, reconcileIntents, type Flow, type FlowDraft, type IntentFlow, type StepDecl } from "@/domain/operations/core/flow";
 import { INTENT_RULES } from "@/domain/operations/core/intents";
 import type { PartialOperationDraft } from "@/domain/operations/models/operation-draft.schema";
+import type { OperationOptions } from "@/domain/operations/models/operation-options.schema";
 import type { OperationExtension } from "@/domain/operations/ui/extension.types";
 
 export const flowsOf = (extensions: readonly OperationExtension[]): IntentFlow[] => extensions.map((extension) => ({ key: extension.key, ...extension.flow }));
@@ -12,6 +13,10 @@ export const flowsOf = (extensions: readonly OperationExtension[]): IntentFlow[]
 /** No computador, a intenção que não é pílula também não tem etapa: o que ela pede é um campo ou uma linha de outra. */
 export const desktopExtensions = (extensions: readonly OperationExtension[]): OperationExtension[] =>
     extensions.map((extension) => (extension.offer?.isMobileOnly ? { ...extension, flow: { ...extension.flow, addSteps: [] } } : extension));
+
+/** Liga às opções carregadas a oferta de quem depende delas; o fluxo só lê o rascunho. */
+export const withOptions = (extensions: readonly OperationExtension[], options: OperationOptions): OperationExtension[] =>
+    extensions.map(({ offerFor, ...extension }) => (offerFor ? { ...extension, flow: { ...extension.flow, offerWhen: (draft) => offerFor(draft as PartialOperationDraft, options) } } : extension));
 
 /** As intenções oferecidas em algum passo, na ordem das extensões. */
 export const offeredIn = ({ offers }: Flow, extensions: readonly OperationExtension[]): OperationExtension[] => {

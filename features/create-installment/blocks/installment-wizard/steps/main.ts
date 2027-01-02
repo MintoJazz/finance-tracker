@@ -14,6 +14,7 @@ import {
   nameField,
 } from "@/features/create-installment/components/form-fields";
 import { valuesPanelField } from "@/features/create-installment/blocks/installment-values";
+import { createInInvoiceTotalField } from "@/features/create-installment/blocks/in-invoice-total";
 import { firstInvoiceSelectField } from "@/features/create-installment/blocks/first-invoice";
 
 /** Desktop: todos os campos do parcelamento numa tela só. */
@@ -33,6 +34,7 @@ export function createInstallmentMainStep(
       dateField,
       firstInvoiceSelectField,
       categorySelectField({ options, searchTokens: translateIconSearchAction, placeholder: createElement(CategoryPlaceholder) }),
+      createInInvoiceTotalField(options),
     ],
   };
 }

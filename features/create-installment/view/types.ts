@@ -9,6 +9,7 @@ export interface CreateInstallmentModalInput {
 
 export interface CreateInstallmentModalProps {
     isOpen: boolean;
+    options: InstallmentFormOptions;
     steps: WizardStep<InstallmentFormValues>[];
     initialData: InstallmentFormValues;
     onSubmit: (data: InstallmentFormValues) => Promise<void>;

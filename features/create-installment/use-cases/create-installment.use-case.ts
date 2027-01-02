@@ -1,6 +1,7 @@
 import type { NewSettlementRuleVersion } from "@/domain/agreements/models/agreement.schema";
 import { isClassificationEmpty, type CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
 import { assertPaymentMethod, type PaymentMethodPorts } from "@/domain/operations/core/assert-payment-method";
+import type { InvoicePart } from "@/domain/cycles/core/itemize-invoices";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import { resolveTotalAmount } from "@/domain/installments/core/installment-amount-mode";
 import { InstallmentDomainError } from "@/domain/installments/core/installment-errors";
@@ -18,6 +19,8 @@ import type { CreateInstallmentResult, InstallmentFormValues } from "../schemas/
 export type CreateInstallmentTx = PaymentMethodPorts & {
     /** O período da fatura do cartão que contém a data. */
     findCyclePeriod: (cardId: number, date: string) => Promise<CycleRange | null>;
+    /** Tira do valor não detalhado das faturas do cartão o que vai ser lançado (`define-invoice-amount`). */
+    itemizeInvoices: (contextId: number, cardId: number, parts: InvoicePart[]) => Promise<void>;
     resolveSubcategoryId: (contextId: number, data: CategoryClassificationValues) => Promise<number>;
     create: (data: CreateInstallmentRepositoryDTO) => Promise<CreateInstallmentResult>;
     saveSettlementRule: (rule: NewSettlementRuleVersion) => Promise<void>;
@@ -51,6 +54,8 @@ export function makeCreateInstallment({ findSpaceAccess, runInTransaction }: Cre
 
                     // Mês a mês, a categoria pode ficar para o primeiro pagamento (DEC-045).
                     const subcategoryId = type === "MONTHLY" && isClassificationEmpty(data) ? null : await tx.resolveSubcategoryId(contextId, data);
+                    // Antes de lançar: a parcela que já estava no total da fatura sai do valor não detalhado (DIR-DOM-044).
+                    if (data.inInvoiceTotal && cardId !== null) await tx.itemizeInvoices(contextId, cardId, schedule.map(({ date, amount }) => ({ day: date, amount })));
                     const installment = await tx.create({ contextId, name: data.name, type, subcategoryId, cardId, schedule });
 
                     // Regra de baixa: o cartão das faturas ou a carteira sugerida, desde a 1ª parcela (DIR-DB-050).

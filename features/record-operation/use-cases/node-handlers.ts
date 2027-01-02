@@ -3,6 +3,7 @@ import type { NewSettlementRuleVersion } from "@/domain/agreements/models/agreem
 import { assertCardAcceptsEntry } from "@/domain/cards/core/card-entry-rule";
 import type { CardEntity } from "@/domain/cards/models/card.schema";
 import type { CategoryClassificationValues } from "@/domain/categories/models/category-classification.schema";
+import type { InvoicePart } from "@/domain/cycles/core/itemize-invoices";
 import { CycleRefSchema, type CycleRef } from "@/domain/cycles/models/cycle-ref.schema";
 import { buildDirectEntry } from "@/domain/movements/core/build-direct-entry";
 import { DirectEntryNatureSchema } from "@/domain/movements/models/direct-entry.schema";
@@ -38,6 +39,8 @@ export type NodePorts = {
     findCyclePeriod: (contextId: number, cardId: number, date: string) => Promise<{ from: string; to: string } | null>;
     /** Grava o pagamento de um ciclo (`pay-cycle`), com a trava e as conferências dele. */
     settleCycle: (contextId: number, payment: CyclePaymentRequest) => Promise<{ id: number }>;
+    /** Tira do valor não detalhado das faturas do cartão o que vai ser lançado (`define-invoice-amount`). */
+    itemizeInvoices: (contextId: number, cardId: number, parts: InvoicePart[]) => Promise<void>;
     /** A conta a pagar ou a receber com o contrato dela (`agreements`). */
     createAgreementAccount: (account: ReturnType<typeof buildOneTimeAccount> & { contextId: number; parentId: number | null }) => Promise<{ id: number }>;
     saveSettlementRule: (rule: NewSettlementRuleVersion) => Promise<void>;
@@ -51,6 +54,8 @@ const EntryInputSchema = z.object({
     dueDate: CivilDateSchema,
     competenceDate: CivilDateSchema.nullable(),
     competenceCycleOfAccount: z.boolean(),
+    /** A compra já está no total que veio do banco (`DIR-DOM-044`). */
+    alreadyInInvoiceTotal: z.boolean().optional(),
 });
 
 const PayCycleInputSchema = z.object({
@@ -100,6 +105,8 @@ export function makeNodeHandlers(ports: NodePorts): NodeHandlers {
                 if (!period) throw new DomainError("Fatura não encontrada para este cartão. Escolha outra fatura.");
                 competenceDate = period.from;
             }
+
+            if (input.alreadyInInvoiceTotal) await ports.itemizeInvoices(contextId, accountId, [{ day: competenceDate ?? input.dueDate, amount: input.amount }]);
 
             return ports.createEntry(
                 contextId,
