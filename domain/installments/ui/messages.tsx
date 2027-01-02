@@ -1,64 +1,83 @@
-import { Archive } from "lucide-react";
+import { Archive, ArchiveRestore, CircleSlash } from "lucide-react";
 import type { ConfirmDialogCopy } from "@/components/confirm-dialog/types";
+import type { InstallmentClosePreview } from "@/domain/installments/models/installment-close.schema";
+import type { ConfirmActionMessages } from "@/hooks/use-confirm-action";
 
-export const ARCHIVE_INSTALLMENT_MESSAGES = {
-    successTitle: "Arquivamento validado (simulação)",
-    successDescription: ({ name }: { name: string }) =>
-        `"${name}" pronto para arquivamento no próximo ciclo de backend.`,
-    successType: "info" as const,
+type Named = { name: string };
+
+export const ARCHIVE_INSTALLMENT_MESSAGES: ConfirmActionMessages<Named> = {
+    successTitle: "Parcelamento arquivado",
+    successDescription: ({ name }) => `"${name}" foi para os parcelamentos arquivados.`,
     errorTitle: "Erro ao arquivar parcelamento",
 };
 
-export interface InstallmentArchiveCounts {
-    keptCount: number;
-    cancelledCount: number;
-}
+export const RESTORE_INSTALLMENT_MESSAGES: ConfirmActionMessages<Named> = {
+    successTitle: "Parcelamento desarquivado",
+    successDescription: ({ name }) => `"${name}" voltou para a sua lista.`,
+    errorTitle: "Erro ao desarquivar parcelamento",
+};
 
-function Counts({ keptCount, cancelledCount }: InstallmentArchiveCounts) {
+export const CLOSE_INSTALLMENT_MESSAGES: ConfirmActionMessages<Named> = {
+    successTitle: "Parcelamento encerrado",
+    successDescription: ({ name }) => `O que faltava de "${name}" foi cancelado.`,
+    errorTitle: "Erro ao encerrar parcelamento",
+};
+
+export const ARCHIVE_INSTALLMENT_DIALOG: ConfirmDialogCopy = {
+    title: "Arquivar parcelamento",
+    descriptionBefore: "Deseja arquivar ",
+    descriptionAfter: "? Ele sai da lista, mas as parcelas e os pagamentos ficam como estão. Você pode desarquivar quando quiser.",
+    confirmLabel: "Sim, arquivar",
+    submittingLabel: "Arquivando...",
+    icon: Archive,
+    tone: "default",
+};
+
+export const RESTORE_INSTALLMENT_DIALOG: ConfirmDialogCopy = {
+    title: "Desarquivar parcelamento",
+    descriptionBefore: "Deseja desarquivar ",
+    descriptionAfter: "? Ele volta a aparecer na sua lista de parcelamentos.",
+    confirmLabel: "Sim, desarquivar",
+    submittingLabel: "Desarquivando...",
+    icon: ArchiveRestore,
+    tone: "default",
+};
+
+const strong = (text: string) => <strong className="font-medium text-foreground">{text}</strong>;
+
+function CloseSummary({ keptCount, partialCount, cancelledCount, overdueCount }: InstallmentClosePreview) {
     return (
         <>
-            <strong className="font-medium text-foreground">
-                {keptCount}{" "}
-                {keptCount === 1 ? "parcela consolidada será mantida" : "parcelas consolidadas serão mantidas"}
-            </strong>{" "}
-            no histórico e{" "}
-            <strong className="font-medium text-foreground">
-                {cancelledCount}{" "}
-                {cancelledCount === 1 ? "parcela em aberto será cancelada" : "parcelas em aberto serão canceladas"}
-            </strong>
+            {cancelledCount > 0 && (
+                <>
+                    {strong(cancelledCount === 1 ? "1 parcela será cancelada" : `${cancelledCount} parcelas serão canceladas`)}
+                    {overdueCount > 0 && `, ${overdueCount === 1 ? "1 delas atrasada" : `${overdueCount} delas atrasadas`}`}.{" "}
+                </>
+            )}
+            {keptCount === 0 ? (
+                "Nenhuma parcela fica, e o parcelamento sai da lista."
+            ) : (
+                <>
+                    {strong(keptCount === 1 ? "1 parcela fica" : `${keptCount} parcelas ficam`)} no histórico
+                    {partialCount > 0 &&
+                        `, ${partialCount === 1 ? "1 delas paga em parte e só" : `${partialCount} delas pagas em parte e só`} com o valor já pago`}
+                    .
+                </>
+            )}{" "}
+            Não dá para desfazer.
         </>
     );
 }
 
-const BASE = {
-    title: "Arquivar parcelamento",
-    confirmLabel: "Sim, arquivar",
-    submittingLabel: "Arquivando...",
-    icon: Archive,
-    tone: "destructive",
-} as const;
-
-export function archiveInstallmentDialog(counts: InstallmentArchiveCounts): ConfirmDialogCopy {
+/** O resumo vem do servidor; `null` só enquanto o diálogo está fechado. */
+export function closeInstallmentDialog(preview: InstallmentClosePreview | null): ConfirmDialogCopy {
     return {
-        ...BASE,
-        descriptionBefore: "Tem certeza de que deseja arquivar ",
-        descriptionAfter: (
-            <>
-                ? <Counts {...counts} />. Esta ação é irreversível e o parcelamento não poderá ser restaurado.
-            </>
-        ),
-    };
-}
-
-/** Texto mais curto da gaveta mobile. */
-export function archiveInstallmentDrawer(counts: InstallmentArchiveCounts): ConfirmDialogCopy {
-    return {
-        ...BASE,
-        descriptionBefore: "Deseja arquivar ",
-        descriptionAfter: (
-            <>
-                ? <Counts {...counts} />. Esta ação é irreversível e não pode ser desfeita.
-            </>
-        ),
+        title: "Encerrar parcelamento",
+        descriptionBefore: "Deseja encerrar ",
+        descriptionAfter: <>? {preview && <CloseSummary {...preview} />}</>,
+        confirmLabel: "Sim, encerrar",
+        submittingLabel: "Encerrando...",
+        icon: CircleSlash,
+        tone: "destructive",
     };
 }

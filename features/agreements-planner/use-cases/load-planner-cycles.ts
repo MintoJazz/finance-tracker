@@ -14,7 +14,7 @@ import type { EntityOption } from "@/types/entity.types";
 import type { PlannerCounterparty, PlannerCycle } from "../types";
 
 export type LoadPlannerCyclesDeps = {
-    listAgreementAccounts: (contextId: number) => Promise<AgreementAccount[]>;
+    listAgreementAccounts: (contextId: number, options: { includeArchived: boolean }) => Promise<AgreementAccount[]>;
     listSettlementLinks: (balanceIds: number[], contextId: number) => Promise<SettlementLink[]>;
     findSpaceIdentities: (contextIds: number[]) => Promise<Map<number, string>>;
     aggregateCycles: (params: AggregateCyclesParams) => Promise<AggregatedCycleRow[]>;
@@ -25,10 +25,14 @@ export type LoadPlannerCyclesDeps = {
 export type PlannerCycleScope = { period: CycleRange } | { refs: CycleRef[] };
 
 /** O ciclo antes de receber o que é do acordo. */
-type LoadedItem = Omit<PlannerCycle, "agreement" | "counterparty" | "category" | "card">;
+type LoadedItem = Omit<PlannerCycle, "agreement" | "isArchived" | "counterparty" | "category" | "card">;
 
 /** O acordo ainda sem categoria, que é pedida ao pagar. */
 const UNCLASSIFIED_LABEL = "A classificar";
+
+/** O acordo arquivado mostra só o que já foi pago: arquivar não muda o passado (`DIR-DOM-010`). */
+const isSettled = ({ status, paid, transferred }: LoadedItem) =>
+    (status === "PAID" || status === "TRANSFERRED") && ((paid ?? 0) > 0 || (transferred ?? 0) > 0);
 
 const toOption = ({ id, name, icon, color }: EntityOption): EntityOption => ({ id, name, icon, color });
 
@@ -131,7 +135,7 @@ export function makeLoadPlannerCycles({
     return async (contextId: number, scope: PlannerCycleScope, today: Date): Promise<PlannerCycle[]> => {
         if ("refs" in scope && scope.refs.length === 0) return [];
 
-        const accounts = await listAgreementAccounts(contextId);
+        const accounts = await listAgreementAccounts(contextId, { includeArchived: true });
         const links = await listSettlementLinks(accounts.map(({ id }) => id), contextId);
         const wanted = "refs" in scope ? new Set(scope.refs.map(plannerCycleRefKey)) : null;
 
@@ -152,15 +156,16 @@ export function makeLoadPlannerCycles({
                 const target = toOption(account);
                 const route = resolveSettlementRoute(account.id, contextId, links);
                 // Cartão arquivado não recebe compra nova: a baixa volta para a carteira.
-                const card = route.kind === "CARD" ? accounts.find(({ id }) => id === route.cardId) : undefined;
+                const card = route.kind === "CARD" ? accounts.find(({ id, isArchived }) => id === route.cardId && !isArchived) : undefined;
                 return items
+                    .filter((item) => !account.isArchived || isSettled(item))
                     .filter(({ from, dueDate }) =>
                         "period" in scope
                             ? dueDate !== null && dueDate >= scope.period.from && dueDate <= scope.period.to
                             : wanted?.has(plannerCycleRefKey({ type, id: account.id, from })),
                     )
                     .map((item) => ({
-                        item: { ...item, agreement: { type, target }, category: account.category, card: card ? toOption(card) : null },
+                        item: { ...item, agreement: { type, target }, isArchived: account.isArchived, category: account.category, card: card ? toOption(card) : null },
                         route,
                     }));
             }),

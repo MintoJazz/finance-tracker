@@ -4,7 +4,7 @@ import type { LiveEntry } from "@/domain/movements/models/entry.schema";
 import { makeCancelOneTime } from "./cancel-one-time.use-case";
 
 const account = (type: AgreementAccount["type"] = "PAYABLE", frequency: AgreementAccount["contract"]["frequency"] = "ONCE"): AgreementAccount => ({
-    id: 60, name: "Conserto", icon: null, color: null, type, isEnabled: true, createdAt: "2026-12-30", category: null,
+    id: 60, name: "Conserto", icon: null, color: null, type, isEnabled: true, isArchived: false, createdAt: "2026-12-30", category: null,
     contract: { frequency, interval: 1, startsAt: "2027-01-15", endsAt: "2027-01-15", rules: [] },
 });
 const live = (id: number, type: LiveEntry["type"]): LiveEntry => ({ id, type, competenceDate: "2027-01-15", movements: [] });

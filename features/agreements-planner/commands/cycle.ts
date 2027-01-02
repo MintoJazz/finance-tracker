@@ -22,12 +22,18 @@ const setEnabled = ({ item: { agreement }, onSetRecurrenceEnabled }: Context, is
     if (agreement) onSetRecurrenceEnabled(agreement.target, isEnabled);
 };
 
+/** O ciclo que aceita ação: o do acordo arquivado é só histórico. */
+function liveCycle({ item, findCycle }: Context) {
+    const cycle = findCycle(item);
+    return cycle && !cycle.isArchived ? cycle : null;
+}
+
 /**
  * O endereço que abre a operação já no ciclo; `null` quando não há o que pagar ou quando o acordo é com
  * outra pessoa, que ainda não se paga por aqui. Quem decide mesmo é o servidor, ao abrir e ao gravar.
  */
-function paymentHref({ item, findCycle }: Context): string | null {
-    const cycle = findCycle(item);
+function paymentHref(context: Context): string | null {
+    const cycle = liveCycle(context);
     if (!cycle || cycle.counterparty || PLANNER_GROUP_BY_STATUS[cycle.status] === "DONE") return null;
     // Sem lançamento, o restante é zero e a conta nasce junto com o pagamento.
     if (cycle.hasEntries && cycle.remaining <= 0) return null;
@@ -35,14 +41,14 @@ function paymentHref({ item, findCycle }: Context): string | null {
 }
 
 /** O ciclo com pagamento a desfazer; o do acordo com outra pessoa mexe também no espaço dela e não se desfaz por aqui. */
-function paidCycle({ item, findCycle }: Context) {
-    const cycle = findCycle(item);
+function paidCycle(context: Context) {
+    const cycle = liveCycle(context);
     return cycle && !cycle.counterparty && hasPaymentToUndo(cycle.agreement.type, cycle) ? cycle : null;
 }
 
 /** O ciclo da recorrência que está nesta situação; o acordo com outra pessoa mexe também no espaço dela. */
-function recurrenceCycle({ item, findCycle }: Context, status: CycleStatus) {
-    const cycle = findCycle(item);
+function recurrenceCycle(context: Context, status: CycleStatus) {
+    const cycle = liveCycle(context);
     return cycle?.agreement.type === "RECURRENCE" && !cycle.counterparty && cycle.status === status ? cycle : null;
 }
 
@@ -78,8 +84,8 @@ const unrecordedCommands = (direction: CycleDirection, labels: { bill: string; w
 };
 
 /** O pontual que se edita por aqui; o combinado com outra pessoa mexe também no espaço dela. */
-function oneTimeCycle({ item, findCycle }: Context) {
-    const cycle = findCycle(item);
+function oneTimeCycle(context: Context) {
+    const cycle = liveCycle(context);
     return cycle?.agreement.type === "ONE_TIME" && !cycle.counterparty ? cycle : null;
 }
 

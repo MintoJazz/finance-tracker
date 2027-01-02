@@ -78,6 +78,7 @@ describe("ChangeInstallmentCard", () => {
                     amount: 1000,
                     isPaid: true,
                     isConsolidated: true,
+                    settledAmount: 0,
                 },
                 {
                     accrualEntryId: 20,
@@ -87,6 +88,7 @@ describe("ChangeInstallmentCard", () => {
                     amount: 1000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
                 {
                     accrualEntryId: 30,
@@ -96,6 +98,7 @@ describe("ChangeInstallmentCard", () => {
                     amount: 1000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
             onChangeCard: (dto) => {
@@ -237,6 +240,7 @@ describe("ChangeInstallmentCard", () => {
                     amount: 1000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
         });
@@ -263,6 +267,7 @@ describe("ChangeInstallmentCard", () => {
                     amount: 1000,
                     isPaid: true,
                     isConsolidated: true,
+                    settledAmount: 0,
                 },
             ],
         });
@@ -292,6 +297,7 @@ describe("ChangeInstallmentCard", () => {
                         amount: 1000,
                         isPaid: false,
                         isConsolidated: false,
+                        settledAmount: 0,
                     },
                 ],
                 throwUnexpected: new Error("prisma connection reset secret"),
@@ -330,6 +336,7 @@ describe("ChangeInstallmentCard", () => {
                     amount: 1000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
             onChangeCard: () => {

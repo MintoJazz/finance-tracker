@@ -114,7 +114,7 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 ### [DIR-DOM-010] Arquivar preserva o histórico e congela a conta
 
 - **Conceitos:** conta, arquivamento
-- **Invariante:** Arquivar uma conta preserva todo o seu histórico; uma conta arquivada continua consultável, mas não recebe lançamentos novos. Arquivar é reversível (restaurar), exceto o parcelamento, cujo arquivamento é um encerramento antecipado e irreversível (`DIR-DOM-041`), e o acordo pontual, em que arquivar é cancelar: estorna o que ele tiver lançado e não se restaura (`DEC-036`).
+- **Invariante:** Arquivar uma conta preserva todo o seu histórico; uma conta arquivada continua consultável, mas não recebe lançamentos novos. Arquivar é reversível (restaurar), exceto o parcelamento encerrado sem nenhuma parcela (`DIR-DOM-041`) e o acordo pontual, em que arquivar é cancelar: estorna o que ele tiver lançado e não se restaura (`DEC-036`). Arquivar também não muda o passado: no planner, o ciclo já pago de um acordo arquivado continua à vista e nos totais, sem ações, e os outros ciclos dele saem.
 - **Gatilho (WHEN):** Ao arquivar, consultar ou lançar em uma conta.
 - **Ação obrigatória (THEN):** Recusar lançamentos novos em conta arquivada e mantê-la acessível para consulta e restauração.
 - **Antipadrão (NEVER):** Excluir definitivamente conta com histórico; tratar conta arquivada como inexistente.
@@ -498,16 +498,16 @@ Nível: **o que é verdade no negócio**, independente de implementação. Lido 
 - **Status:** confirmada
 - **Origem:** Spec 1 (removida; ver git `769b4fd:specs/contrato_obrigacoes.md`) (§5, tabela de tipos)
 
-### [DIR-DOM-041] Arquivar parcelamento é encerrá-lo antecipadamente
+### [DIR-DOM-041] Encerrar parcelamento cancela o que falta; arquivar só guarda o quitado
 
-- **Conceitos:** parcelamento, parcela, arquivamento
-- **Invariante:** Arquivar um parcelamento o encerra antes do fim e não pode ser desfeito. As parcelas já consolidadas (que não podem mais mudar: pagas, ou em fatura já fechada) permanecem no histórico; as parcelas em aberto são canceladas; o término passa a ser a última parcela mantida (ou nenhum, se nenhuma foi consolidada). Parcelamento arquivado continua consultável, sem ações de ajuste.
-- **Gatilho (WHEN):** Ao oferecer, confirmar ou exibir o arquivamento de um parcelamento.
-- **Ação obrigatória (THEN):** Informar na confirmação que a ação é irreversível e quantas parcelas serão mantidas e canceladas; após arquivar, exibir o parcelamento apenas para consulta.
-- **Antipadrão (NEVER):** Oferecer restaurar um parcelamento arquivado; apagar parcelas já consolidadas; manter parcelas em aberto depois do arquivamento.
-- **Implementada por:** — _(implementação pendente)_
+- **Conceitos:** parcelamento, parcela, arquivamento, encerramento
+- **Invariante:** São duas ações. **Arquivar** só vale para o parcelamento quitado, não muda parcela, pagamento nem saldo, e pode ser desfeito. **Encerrar** é para a compra cancelada ou o cadastro errado, e não pode ser desfeito: as parcelas consolidadas (pagas, ou em fatura já fechada) ficam como estão; a paga em parte fica com o valor já pago; as outras são canceladas, inclusive as atrasadas, e o término passa a ser a última que fica. O encerrado continua na lista com o que sobrou; se não sobrou nenhuma parcela, sai da lista, fica arquivado e não volta. Nada é apagado: a parcela lançada é estornada, e a que só existe no contrato passa a valer zero (`DEC-045`).
+- **Gatilho (WHEN):** Ao oferecer, confirmar ou gravar o arquivamento ou o encerramento de um parcelamento, e ao cancelar parcela em "Ajustar valores".
+- **Ação obrigatória (THEN):** Oferecer arquivar só no quitado e encerrar só enquanto há parcela em aberto. Na confirmação de encerrar, dizer que não dá para desfazer, quantas parcelas ficam, quantas são canceladas e quantas delas estão atrasadas. Recusar o encerramento quando o cartão das parcelas a cancelar está arquivado.
+- **Antipadrão (NEVER):** Cancelar parcela ao arquivar; arquivar com parcela em aberto; cancelar parcela com pagamento ou deixá-la valendo menos que o já pago, também em "Ajustar valores".
+- **Implementada por:** —
 - **Status:** confirmada
-- **Origem:** decisão de 09/12/2026 no piloto do perfil do parcelamento; exceção ao `DIR-DOM-010`
+- **Origem:** `DEC-046`
 
 ### [DIR-DOM-042] Ciclo vencido sem registro: a confirmar, até a pessoa decidir
 

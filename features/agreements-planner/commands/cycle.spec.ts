@@ -174,3 +174,11 @@ describe("Vencido sem registro", () => {
         expect(of(patch).labels).toEqual([]);
     });
 });
+
+describe("Acordo arquivado", () => {
+    it.each<PlannerCycle["agreement"]["type"]>(["RECURRENCE", "INSTALLMENT", "ONE_TIME"])("o ciclo pago de %s não tem ação na gaveta", (type) => {
+        const cycle = plannerCycle(7, 1000, { status: "PAID", paid: 1000, remaining: 0, agreement: { type, target: option(7, "Aluguel") } });
+        expect(resolveActions(PLANNER_CYCLE_DRAWER_COMMANDS, contextOf(cycle)).length).toBeGreaterThan(0);
+        expect(resolveActions(PLANNER_CYCLE_DRAWER_COMMANDS, contextOf({ ...cycle, isArchived: true }))).toEqual([]);
+    });
+});

@@ -12,6 +12,7 @@ const parcel = (n: number, over: Partial<InstallmentParcelStatusRecord> = {}): I
     amount: 10000,
     isPaid: false,
     isConsolidated: false,
+    settledAmount: 0,
     ...over,
 });
 
@@ -114,5 +115,15 @@ describe("planInstallmentValuesApplication", () => {
             () => planInstallmentValuesApplication({ ...base, parcels: [parcels[0]], newTotalInstallments: 2, editMode: "INSTALLMENT_AMOUNT", targetAmount: 10000 }),
             InstallmentDomainError,
         );
+    });
+
+    it("recusa cancelar parcela paga em parte ou deixá-la valendo menos que o já pago", () => {
+        const withPartial = (n: number) => parcels.map((item) => (item.refDate === `2026-0${n}-15` ? { ...item, settledAmount: 4000 } : item));
+        const plan = (n: number, newTotalInstallments: number, targetAmount: number) => () =>
+            planInstallmentValuesApplication({ ...base, parcels: withPartial(n), newTotalInstallments, editMode: "INSTALLMENT_AMOUNT", targetAmount });
+
+        assert.throws(plan(4, 3, 10000), (error: InstallmentDomainError) => error.code === "PARCEL_PARTIALLY_PAID" && /15\/04\/2026/.test(error.message));
+        assert.throws(plan(2, 4, 3999), (error: InstallmentDomainError) => error.code === "PARCEL_PARTIALLY_PAID");
+        assert.doesNotThrow(plan(2, 3, 4000));
     });
 });

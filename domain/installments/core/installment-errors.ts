@@ -1,5 +1,6 @@
 import { DomainError } from "@/lib/domain-error";
-import type { InstallmentCardRecord } from "../models/installment-records";
+import { formatCivilDate, formatMoney } from "@/lib/formatters";
+import type { InstallmentCardRecord, InstallmentParcelStatusRecord } from "../models/installment-records";
 import {
     MAX_INSTALLMENTS,
     MIN_INSTALLMENTS,
@@ -82,6 +83,35 @@ export class InstallmentPolicy {
             throw new InstallmentDomainError(
                 "A troca de cartão só está disponível para parcelamentos em fatura.",
                 "INVALID_TYPE_FOR_CARD_CHANGE"
+            );
+        }
+    }
+
+    /** O que já foi pago em parte não perde a parcela nem passa do valor dela. */
+    static assertCoversPaid({ refDate, settledAmount }: Pick<InstallmentParcelStatusRecord, "refDate" | "settledAmount">, newAmount: number): void {
+        if (settledAmount <= newAmount) return;
+        throw new InstallmentDomainError(
+            `A parcela de ${formatCivilDate(refDate)} já tem ${formatMoney(settledAmount)} pagos e não pode ser cancelada nem valer menos que isso.`,
+            "PARCEL_PARTIALLY_PAID"
+        );
+    }
+
+    /** Cancelar parcela em fatura estorna no cartão, e conta arquivada não recebe lançamento. */
+    static assertCardAcceptsReversal(card: InstallmentCardRecord | null): void {
+        if (card?.isArchived) {
+            throw new InstallmentDomainError(
+                "O cartão das parcelas em aberto está arquivado. Desarquive o cartão e tente de novo.",
+                "CARD_ARCHIVED"
+            );
+        }
+    }
+
+    /** Só o quitado se arquiva: com parcela em aberto, arquivar esconderia uma dívida (`DIR-DOM-041`). */
+    static assertCanArchive(parcels: readonly Pick<InstallmentParcelStatusRecord, "isPaid">[]): void {
+        if (parcels.length === 0 || parcels.some(({ isPaid }) => !isPaid)) {
+            throw new InstallmentDomainError(
+                "Só dá para arquivar um parcelamento quitado. Pague as parcelas que faltam ou encerre o parcelamento.",
+                "INSTALLMENT_NOT_PAID"
             );
         }
     }

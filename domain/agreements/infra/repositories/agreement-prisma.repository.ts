@@ -50,6 +50,11 @@ export class AgreementPrismaRepository {
         await this.db.balance.update({ where: { id: balanceId, contextId }, data: { removedAt: new Date() }, select: { id: true } });
     };
 
+    /** Traz de volta a conta arquivada. */
+    restoreAccount = async (balanceId: number, contextId: number): Promise<void> => {
+        await this.db.balance.update({ where: { id: balanceId, contextId }, data: { removedAt: null }, select: { id: true } });
+    };
+
     /** Nome e subcategoria da conta. */
     updateAccount = async (balanceId: number, contextId: number, { name, parentId }: Pick<NewAgreementAccount, "name" | "parentId">): Promise<void> => {
         await this.db.balance.update({ where: { id: balanceId, contextId }, data: { name, parentId }, select: { id: true } });

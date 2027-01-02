@@ -54,6 +54,25 @@ export function isFullyConsolidated(
     return getOpenInstallmentsCount(item) === 0;
 }
 
+/** Encerrar serve enquanto há parcela em aberto (`DIR-DOM-041`). */
+export function canCloseInstallment(
+    item: Pick<InstallmentSummary, "isArchived" | "consolidatedInstallments" | "totalInstallments">
+): boolean {
+    return !item.isArchived && !isFullyConsolidated(item);
+}
+
+/** Só o quitado se arquiva. */
+export function canArchiveInstallment(
+    item: Pick<InstallmentSummary, "isArchived" | "paidInstallments" | "totalInstallments">
+): boolean {
+    return !item.isArchived && isInstallmentPaid(item);
+}
+
+/** O encerrado sem nenhuma parcela também fica arquivado, mas não volta. */
+export function canRestoreInstallment(item: Pick<InstallmentSummary, "isArchived" | "totalInstallments">): boolean {
+    return item.isArchived && item.totalInstallments > 0;
+}
+
 /** Saldo devedor exato em centavos: total menos o que já foi efetivamente pago. */
 export function getRemainingAmount(
     item: Pick<InstallmentSummary, "totalAmount" | "paidAmount">

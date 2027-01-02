@@ -67,6 +67,15 @@ export class InstallmentPrismaQueries {
         };
     };
 
+    /** Arquivados que dá para trazer de volta: o encerrado sem nenhuma parcela fica de fora (`DIR-DOM-041`). */
+    listArchivedInstallments = async (contextId: number): Promise<InstallmentSummary[]> => {
+        const rows = await this.db.installmentSummaryView.findMany({
+            where: { contextId, removedAt: { not: null }, totalInstallments: { gt: 0 } },
+            orderBy: [{ removedAt: "desc" }, { balanceId: "desc" }],
+        });
+        return this.hydrate(rows);
+    };
+
     private buildWhere = (contextId: number, filter?: InstallmentFilters) => {
         const paid = Prisma.sql`(s."totalInstallments" > 0 AND s."paidInstallments" >= s."totalInstallments")`;
         const conditions = [Prisma.sql`s."contextId" = ${contextId}`, Prisma.sql`s."removedAt" IS NULL`];

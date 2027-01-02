@@ -86,7 +86,7 @@ Nível: **o que o usuário percebe em qualquer tela**, independente de como é i
 ### [DIR-UX-008] Arquivados saem das listas, mas continuam acessíveis
 
 - **Superfícies:** listas, perfis, lista de arquivados
-- **Invariante:** Itens arquivados não aparecem nas listas padrão, mas abrem pelo link direto ou pela lista de arquivados, sinalizados como arquivados e com opção de restaurar (`DIR-DOM-010`). Exceção: parcelamento arquivado não tem restaurar nem lista de arquivados (`DIR-DOM-041`); abre pelo link direto, sinalizado e só para consulta. O acordo pontual cancelado também não tem lista nem restaurar, e não tem página (`DEC-036`).
+- **Invariante:** Itens arquivados não aparecem nas listas padrão, mas abrem pelo link direto ou pela lista de arquivados, sinalizados como arquivados e com opção de restaurar (`DIR-DOM-010`). Exceção: o parcelamento encerrado sem nenhuma parcela (`DIR-DOM-041`) não entra na lista de arquivados nem tem restaurar; abre só pelo link direto. O acordo pontual cancelado também não tem lista nem restaurar, e não tem página (`DEC-036`).
 - **Gatilho (WHEN):** Ao listar ou abrir um item arquivado.
 - **Ação obrigatória (THEN):** Ocultar das listas padrão e exibir com sinalização quando aberto diretamente.
 - **Antipadrão (NEVER):** Mostrar "não encontrado" para item arquivado.

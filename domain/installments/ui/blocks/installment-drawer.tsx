@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { ArchivedBadge } from "@/components/archived/archived-badge";
 import { EntityAvatar } from "@/components/entity-avatar";
 import { DrawerHeader, EntityDrawer, ProgressSummary, toPercent } from "@/components/entity-drawer";
 import { formatCivilDate, formatMoney } from "@/lib/formatters";
@@ -12,40 +12,30 @@ import {
     getInstallmentSourceLabel,
     INSTALLMENT_TYPE_LABELS,
 } from "@/domain/installments/ui/themes/installment";
-import { INSTALLMENT_LIST_COMMANDS } from "@/features/installments-overview/commands/list";
-import type {
-    InstallmentListCommand,
-    InstallmentListCommandContext,
-} from "@/features/installments-overview/commands/types";
 import { InstallmentAvatar } from "@/domain/installments/ui/components/installment-avatar";
 import { InstallmentStatusPill } from "@/domain/installments/ui/components/installment-status-badge";
+import type { ActionInput } from "@/types/actions.types";
 
-export interface InstallmentActionsDrawerProps {
-    installment?: InstallmentSummary | null;
-    context?: InstallmentListCommandContext;
-    actions?: InstallmentListCommand[];
-    open?: boolean;
-    onOpenChange?: (open: boolean) => void;
-    trigger?: React.ReactElement | null;
+interface Props<TContext> {
+    /** `null`: gaveta fechada, sem item. */
+    installment: InstallmentSummary | null;
+    onClose: () => void;
+    actions: ActionInput<TContext>;
+    context: TContext | undefined;
 }
 
 /** Cabeçalho com a parcela vigente; o resumo complementa com pago × total da compra. */
-export function InstallmentActionsDrawer({
-    installment,
-    context,
-    actions = INSTALLMENT_LIST_COMMANDS,
-    open,
-    onOpenChange,
-    trigger = null,
-}: InstallmentActionsDrawerProps) {
-    const itemContext = React.useMemo(
-        () => (installment && context ? { ...context, item: installment } : undefined),
-        [installment, context]
-    );
+export function InstallmentDrawer<TContext>({ installment, onClose, actions, context }: Props<TContext>) {
     const paid = installment ? isInstallmentPaid(installment) : false;
 
     return (
-        <EntityDrawer open={open} onOpenChange={onOpenChange} trigger={trigger}>
+        <EntityDrawer
+            open={installment !== null}
+            onOpenChange={(open) => {
+                if (!open) onClose();
+            }}
+            trigger={null}
+        >
             {installment && (
                 <>
                     <DrawerHeader>
@@ -59,7 +49,7 @@ export function InstallmentActionsDrawer({
                         <DrawerHeader.Meta>
                             <DrawerHeader.Context>{getInstallmentSourceLabel(installment)}</DrawerHeader.Context>
                             <DrawerHeader.Badge>
-                                <InstallmentStatusPill item={installment} />
+                                {installment.isArchived ? <ArchivedBadge size="sm" /> : <InstallmentStatusPill item={installment} />}
                             </DrawerHeader.Badge>
                         </DrawerHeader.Meta>
                     </DrawerHeader>
@@ -117,8 +107,8 @@ export function InstallmentActionsDrawer({
                     </EntityDrawer.Links>
                 </>
             )}
-            <EntityDrawer.Actions actions={actions} context={itemContext} />
-            <EntityDrawer.DangerActions actions={actions} context={itemContext} />
+            <EntityDrawer.Actions actions={actions} context={context} />
+            <EntityDrawer.DangerActions actions={actions} context={context} />
         </EntityDrawer>
     );
 }

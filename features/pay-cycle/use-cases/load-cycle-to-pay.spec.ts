@@ -7,7 +7,7 @@ import { makeLoadCycleToPay, type LoadCycleToPayDeps } from "./load-cycle-to-pay
 const TODAY = new Date(2026, 11, 30);
 const category = { id: 7, name: "Assinaturas", icon: null, color: null };
 const account = (patch: Partial<AgreementAccount> = {}): AgreementAccount => ({
-    id: 40, name: "Streaming", icon: null, color: null, type: "PAYABLE", isEnabled: true, createdAt: "2026-01-01", category,
+    id: 40, name: "Streaming", icon: null, color: null, type: "PAYABLE", isEnabled: true, isArchived: false, createdAt: "2026-01-01", category,
     contract: {
         frequency: "MONTHLY", interval: 1, startsAt: "2026-01-01", endsAt: null,
         rules: [{ id: 1, dueDay: 10, dueMonth: null, closingDay: null, closingMonth: null, effectiveFrom: "2026-01-01" }],

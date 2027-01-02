@@ -28,17 +28,17 @@ interface Node {
 export class AgreementPrismaQueries {
     constructor(private readonly db: DbClient = prisma) {}
 
-    /** Contas com contrato não arquivadas, inclusive as desligadas e as terminadas. */
-    listAgreementAccounts = async (contextId: number): Promise<AgreementAccount[]> => {
+    /** Contas com contrato, inclusive as desligadas e as terminadas. As arquivadas só vêm a pedido. */
+    listAgreementAccounts = async (contextId: number, { includeArchived = false }: { includeArchived?: boolean } = {}): Promise<AgreementAccount[]> => {
         const [rows, nodes] = await Promise.all([
             this.db.balance.findMany({
                 where: {
                     contextId,
-                    removedAt: null,
+                    ...(includeArchived ? {} : { removedAt: null }),
                     balanceType: { in: [...AgreementAccountTypeSchema.options] },
                     agreement: { isNot: null },
                 },
-                select: { ...nodeSelect, agreement: { include: { rules: { orderBy: { effectiveFrom: "asc" } } } } },
+                select: { ...nodeSelect, removedAt: true, agreement: { include: { rules: { orderBy: { effectiveFrom: "asc" } } } } },
                 orderBy: { id: "asc" },
             }),
             // De onde sai a categoria. Inclui arquivadas: a conta continua classificada nelas.
@@ -61,6 +61,7 @@ export class AgreementPrismaQueries {
                     color: row.appearance?.color ?? category?.color ?? null,
                     type: AgreementAccountTypeSchema.parse(row.balanceType),
                     isEnabled: agreement.isActive,
+                    isArchived: row.removedAt !== null,
                     createdAt: toCivilString(agreement.createdAt),
                     contract: {
                         frequency: agreement.frequency,

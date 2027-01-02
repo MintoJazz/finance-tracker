@@ -10,6 +10,8 @@ export interface InstallmentPanelCommandContext {
     adjustDeadlinesHref: string;
     changeCardHref: string;
     onArchive: (installment: InstallmentSummary) => void;
+    onRestore: (installment: InstallmentSummary) => void;
+    onClose: (installment: InstallmentSummary) => void | Promise<void>;
 }
 
 export type InstallmentPanelCommand = Action<InstallmentPanelCommandContext>;

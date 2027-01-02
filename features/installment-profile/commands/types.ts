@@ -8,6 +8,9 @@ export interface InstallmentProfileCommandContext {
     adjustValuesHref: string;
     adjustDeadlinesHref: string;
     changeCardHref: string;
+    onArchive: (installment: InstallmentSummary) => void;
+    onRestore: (installment: InstallmentSummary) => void;
+    onClose: (installment: InstallmentSummary) => void | Promise<void>;
 }
 
 export type InstallmentProfileCommand = Action<InstallmentProfileCommandContext>;

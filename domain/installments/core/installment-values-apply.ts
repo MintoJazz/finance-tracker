@@ -8,7 +8,7 @@ import type {
     InstallmentParcelStatusRecord,
 } from "../models/installment-records";
 import type { InstallmentValuesEditMode } from "../models/installment-values-mode.schema";
-import { InstallmentDomainError } from "./installment-errors";
+import { InstallmentDomainError, InstallmentPolicy } from "./installment-errors";
 import {
     planInstallmentValuesReconciliation,
     type InstallmentValuesReconciliationPlan,
@@ -66,7 +66,7 @@ function findActiveCardId(parcels: InstallmentParcelStatusRecord[], openParcels:
  * O valor de cada mês do contrato, da primeira parcela em aberto à última que fica. A parcela já paga no meio mantém o
  * dela, para valer o mesmo se o pagamento for desfeito; o mês sem parcela vale zero, para a cancelada não voltar.
  */
-function toContractTail(firstDate: string, fromDate: string, points: AdjustInstallmentValuesTailPoint[]): AdjustInstallmentValuesTailPoint[] {
+export function toContractTail(firstDate: string, fromDate: string, points: AdjustInstallmentValuesTailPoint[]): AdjustInstallmentValuesTailPoint[] {
     const byMonth = new Map(points.map((point) => [point.date.slice(0, 7), point]));
     const lastMonth = [...byMonth.keys()].sort().at(-1) ?? "";
     const first = civilToLocalNoon(firstDate);
@@ -110,6 +110,9 @@ export function planInstallmentValuesApplication(input: InstallmentValuesApplica
 
     const openAmounts = Array<number>(plan.targetOpenCount).fill(plan.baseOpenAmount);
     if (plan.targetOpenCount > 0) openAmounts[plan.targetOpenCount - 1] = plan.lastOpenAmount;
+
+    keptOpen.forEach((parcel, index) => InstallmentPolicy.assertCoversPaid(parcel, openAmounts[index]));
+    for (const parcel of cancelledOpen) InstallmentPolicy.assertCoversPaid(parcel, 0);
 
     const addedDates: string[] = [];
     if (plan.addedCount > 0) {

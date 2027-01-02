@@ -1,47 +1,42 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
-import { planInstallmentArchive } from "@/domain/installments/core/installment-archive-plan";
+import { useMemo } from "react";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
-import { ARCHIVE_INSTALLMENT_MESSAGES } from "@/domain/installments/ui/messages";
+import { ARCHIVE_INSTALLMENT_MESSAGES, CLOSE_INSTALLMENT_MESSAGES } from "@/domain/installments/ui/messages";
 import { archiveInstallmentAction } from "@/features/archive-installment/actions/archive-installment.action";
+import { closeInstallmentAction } from "@/features/close-installment/actions/close-installment.action";
+import { previewCloseInstallmentAction } from "@/features/close-installment/actions/preview-close-installment.action";
 import type {
     InstallmentListCommandContext,
     InstallmentsOverviewCommandContext,
 } from "@/features/installments-overview/commands/types";
 import { useConfirmAction } from "@/hooks/use-confirm-action";
+import { useConfirmPreviewedAction } from "@/hooks/use-confirm-previewed-action";
 import { useModalHref } from "@/hooks/use-modal-href";
 import { INSTALLMENTS_HREF, installmentHref } from "@/lib/routes";
 
 const archive = (installment: InstallmentSummary) => archiveInstallmentAction({ id: installment.id });
+const loadClosePreview = (installment: InstallmentSummary) => previewCloseInstallmentAction({ id: installment.id });
+const close = (installment: InstallmentSummary) => closeInstallmentAction({ id: installment.id });
 
-/** O que desktop e mobile têm em comum: comandos e confirmação de arquivar. */
+/** O que desktop e mobile têm em comum: comandos e confirmações. */
 export function useInstallmentsOverview() {
     const router = useRouter();
     const modalHref = useModalHref();
-    const [archiveTarget, setArchiveTarget] = useState<InstallmentSummary | null>(null);
 
-    const { context: archiveContext, open } = useConfirmAction<InstallmentSummary>({
+    const { context: archiveContext, open: onArchive } = useConfirmAction<InstallmentSummary>({
         action: archive,
         messages: ARCHIVE_INSTALLMENT_MESSAGES,
     });
-
-    const onArchive = useCallback(
-        (installment: InstallmentSummary) => {
-            setArchiveTarget(installment);
-            open(installment);
-        },
-        [open],
-    );
-
-    const archiveCounts = useMemo(
-        () => (archiveTarget ? planInstallmentArchive(archiveTarget) : { keptCount: 0, cancelledCount: 0 }),
-        [archiveTarget],
-    );
+    const { context: closeContext, open: onClose, preview: closePreview } = useConfirmPreviewedAction({
+        loadPreview: loadClosePreview,
+        action: close,
+        messages: CLOSE_INSTALLMENT_MESSAGES,
+    });
 
     const commandContext = useMemo<InstallmentsOverviewCommandContext>(
-        () => ({ createHref: modalHref(`${INSTALLMENTS_HREF}/create`) }),
+        () => ({ createHref: modalHref(`${INSTALLMENTS_HREF}/create`), archivedHref: modalHref(`${INSTALLMENTS_HREF}/archived`) }),
         [modalHref],
     );
 
@@ -57,10 +52,11 @@ export function useInstallmentsOverview() {
             adjustDeadlinesHref: (installment) => href(installment, "adjust-deadlines"),
             changeCardHref: (installment) => href(installment, "change-card"),
             onArchive,
+            onClose,
         };
-    }, [router, modalHref, onArchive]);
+    }, [router, modalHref, onArchive, onClose]);
 
-    return { list: { context: listCommandContext }, commandContext, archiveContext, archiveCounts };
+    return { list: { context: listCommandContext }, commandContext, archiveContext, closeContext, closePreview };
 }
 
 export type InstallmentsOverviewBase = ReturnType<typeof useInstallmentsOverview>;

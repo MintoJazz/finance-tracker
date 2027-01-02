@@ -236,7 +236,7 @@ O dono perguntou (28/12/2026) o que o pontual precisa além de `agreements` e se
 
 **O que muda no código, na etapa do pontual:**
 
-- `movements` ganha lançar, estornar e trocar o valor de um ciclo. O repositório dele hoje só grava lançamento direto. O parcelamento passa a usar o mesmo, depois que a branch de arquivamento dele (`claude/project-thread-59m9ms`) for juntada, porque ela também altera esse repositório.
+- `movements` ganha lançar, estornar e trocar o valor de um ciclo. O repositório dele hoje só grava lançamento direto. O parcelamento passa a usar o mesmo.
 - `agreements` ganha a gravação da conta com o contrato e a conversão de "a pagar / a receber" no tipo da conta (`toBalanceType`, hoje em `recurrences`). A recorrência passa a usar `buildNewAgreement`, que ela repete.
 - O ciclo de conta a pagar ou a receber como linha da lista (`toRecurrenceCycleItem`) vai para `cycles`.
 - O ajuste de prazos (`normalizeDeadlines`) recusa frequência única, então a mudança de data do pontual precisa ser tratada.
@@ -332,7 +332,7 @@ Não faz parte do contrato, e o contrato não espera por ele. São dois trabalho
 | --- | --- |
 | Ciclo pago em parte | "Falta pagar" soma o restante, e "já pago" soma o que foi pago. O protótipo não tem esse caso. |
 | Fatura sem compras | Não aparece: não há o que pagar, e a `DIR-DOM-042` já a exclui das pendências. |
-| Acordo arquivado com ciclo no período | Sai da lista (`DIR-UX-008`). Efeito a confirmar: o que foi pago nele também sai de "já pago". |
+| Acordo arquivado com ciclo no período | O ciclo já pago, ou enviado para a fatura, continua na lista e nos totais, só com "Abrir"; os outros saem (`DIR-DOM-010`, `DEC-046`). |
 | Recorrência semanal | Várias linhas com o mesmo nome no período. O ciclo se identifica pelo acordo e pelo início, nunca pelo nome. |
 | Simular ciclo pago em parte | Usa o restante, e não o valor cheio, como o protótipo faz. |
 | Simular fatura junto com parcela mês a mês | Somam sem repetir: a parcela que está na fatura não é um ciclo do planner. |

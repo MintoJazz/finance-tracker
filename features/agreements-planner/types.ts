@@ -12,6 +12,8 @@ import type { EntityOption } from "@/types/entity.types";
  */
 export type PlannerCycle = CycleListItem & {
     agreement: CycleAgreement;
+    /** Acordo arquivado: o ciclo é só histórico, sem ação. */
+    isArchived: boolean;
     /** `null` quando a baixa fica no próprio espaço: na carteira ou no cartão. */
     counterparty: PlannerCounterparty | null;
     category: EntityOption | null;

@@ -3,6 +3,7 @@ import type { Action } from "@/types/actions.types";
 
 export interface InstallmentsOverviewCommandContext {
     createHref: string;
+    archivedHref: string;
 }
 
 export interface InstallmentListCommandContext {
@@ -13,6 +14,7 @@ export interface InstallmentListCommandContext {
     adjustDeadlinesHref: (installment: InstallmentSummary) => string;
     changeCardHref: (installment: InstallmentSummary) => string;
     onArchive: (installment: InstallmentSummary) => void;
+    onClose: (installment: InstallmentSummary) => void | Promise<void>;
 }
 
 export type InstallmentListItemCommandContext = InstallmentListCommandContext & { item: InstallmentSummary };

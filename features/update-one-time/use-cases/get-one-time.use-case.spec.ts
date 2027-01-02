@@ -4,7 +4,7 @@ import { makeGetOneTime } from "./get-one-time.use-case";
 
 const DUE = "2027-01-15";
 const account: AgreementAccount = {
-    id: 60, name: "Conserto", icon: null, color: null, type: "PAYABLE", isEnabled: true, createdAt: "2026-12-30",
+    id: 60, name: "Conserto", icon: null, color: null, type: "PAYABLE", isEnabled: true, isArchived: false, createdAt: "2026-12-30",
     category: { id: 9, name: "Reparos", icon: null, color: null },
     contract: { frequency: "ONCE", interval: 1, startsAt: DUE, endsAt: DUE, rules: [] },
 };

@@ -1,13 +1,14 @@
 import {
     Archive,
     CalendarClock,
+    CircleSlash,
     CreditCard,
     Edit,
     Eye,
     SlidersHorizontal,
     Tag,
 } from "lucide-react";
-import { isFullyConsolidated } from "@/domain/installments/core/installment-status";
+import { canArchiveInstallment, canCloseInstallment, isFullyConsolidated } from "@/domain/installments/core/installment-status";
 import type { InstallmentListCommand } from "./types";
 
 export const INSTALLMENT_LIST_COMMANDS: InstallmentListCommand[] = [
@@ -70,8 +71,15 @@ export const INSTALLMENT_LIST_COMMANDS: InstallmentListCommand[] = [
         id: "archive",
         label: "Arquivar",
         icon: Archive,
-        variant: "destructive",
         onClick: (ctx) => ctx.onArchive(ctx.item),
-        hidden: (ctx) => ctx.item.isArchived,
+        hidden: (ctx) => !canArchiveInstallment(ctx.item),
+    },
+    {
+        id: "close",
+        label: "Encerrar",
+        icon: CircleSlash,
+        variant: "destructive",
+        onClick: (ctx) => ctx.onClose(ctx.item),
+        hidden: (ctx) => !canCloseInstallment(ctx.item),
     },
 ];

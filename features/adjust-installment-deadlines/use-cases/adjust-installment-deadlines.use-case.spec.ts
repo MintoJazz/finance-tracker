@@ -91,6 +91,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: true,
                     isConsolidated: true,
+                    settledAmount: 0,
                 },
                 {
                     accrualEntryId: 20,
@@ -100,6 +101,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
                 {
                     accrualEntryId: 30,
@@ -109,6 +111,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
             onAdjustDeadlines: (dto) => {
@@ -156,6 +159,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
                 {
                     accrualEntryId: 20,
@@ -165,6 +169,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
             onAdjustDeadlines: (dto) => {
@@ -212,6 +217,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
                 {
                     accrualEntryId: 20,
@@ -221,6 +227,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: true,
                     isConsolidated: true,
+                    settledAmount: 0,
                 },
                 {
                     accrualEntryId: 30,
@@ -230,6 +237,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
             onAdjustDeadlines: (dto) => {
@@ -340,6 +348,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
         });
@@ -364,6 +373,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: true,
                     isConsolidated: true,
+                    settledAmount: 0,
                 },
             ],
         });
@@ -388,6 +398,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
         });
@@ -415,6 +426,7 @@ describe("AdjustInstallmentDeadlines", () => {
                         amount: 10000,
                         isPaid: false,
                         isConsolidated: false,
+                        settledAmount: 0,
                     },
                 ],
                 throwUnexpected: new Error("prisma connection reset secret"),
@@ -452,6 +464,7 @@ describe("AdjustInstallmentDeadlines", () => {
                     amount: 10000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
             onSaveRule: (rule) => rules.push(rule),

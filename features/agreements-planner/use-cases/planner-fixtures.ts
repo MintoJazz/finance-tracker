@@ -10,6 +10,7 @@ export const plannerCycle = (id: number, amount: number, cycle: Partial<PlannerC
     title: `Acordo ${id}`,
     subtitle: null,
     agreement: { type: "ONE_TIME", target: option(id, `Acordo ${id}`) },
+    isArchived: false,
     direction: "DEBIT",
     status: "PENDING",
     amount,

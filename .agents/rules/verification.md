@@ -32,7 +32,7 @@ Estados:
 - **revisão**: sem verificação automática viável hoje; fica no checklist de revisão.
 - **pendente**: verificação definida, mas bloqueada (motivo na coluna).
 
-`DIR-DOM-*` e `DIR-UX-*` não têm verificação própria: valem as das regras listadas em **Implementada por**. Sem regra de implementação: `DIR-DOM-011` (saldo negativo em carteira é permitido, nada a verificar), `DIR-DOM-006` (permissões por papel), `DIR-DOM-041` (arquivar parcelamento; escrita ainda mockada) e `DIR-UX-010` (sinal do valor na perspectiva da conta).
+`DIR-DOM-*` e `DIR-UX-*` não têm verificação própria: valem as das regras listadas em **Implementada por**. Sem regra de implementação: `DIR-DOM-011` (saldo negativo em carteira é permitido, nada a verificar), `DIR-DOM-006` (permissões por papel), `DIR-DOM-041` (arquivar e encerrar parcelamento; coberta por `installment-close-plan.spec.ts` e `installment-close.integration.spec.ts`) e `DIR-UX-010` (sinal do valor na perspectiva da conta).
 
 | Regra | Mecanismo | Checagem / evidência | Estado |
 | --- | --- | --- | --- |

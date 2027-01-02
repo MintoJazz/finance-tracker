@@ -98,6 +98,7 @@ describe("ChangeInstallmentCategory", () => {
                     amount: 1000,
                     isPaid: true,
                     isConsolidated: true,
+                    settledAmount: 0,
                 },
                 {
                     accrualEntryId: 20,
@@ -107,6 +108,7 @@ describe("ChangeInstallmentCategory", () => {
                     amount: 1000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
                 {
                     accrualEntryId: 30,
@@ -116,6 +118,7 @@ describe("ChangeInstallmentCategory", () => {
                     amount: 1000,
                     isPaid: false,
                     isConsolidated: false,
+                    settledAmount: 0,
                 },
             ],
             onChangeCategory: (dto) => {
@@ -156,6 +159,7 @@ describe("ChangeInstallmentCategory", () => {
                     amount: 1000,
                     isPaid: true,
                     isConsolidated: true,
+                    settledAmount: 0,
                 },
             ],
         });

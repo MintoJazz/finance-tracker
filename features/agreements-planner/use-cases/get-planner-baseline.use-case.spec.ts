@@ -14,7 +14,7 @@ const card = (id: number, limit: number): CardSummary => ({
     ...option(id, "Cartão"), limit, usedLimit: 0, availableLimit: limit, closingDay: 1, dueDay: 10, lastActivityAt: null, isArchived: false,
 });
 const account = (id: number, type: AgreementAccount["type"]): AgreementAccount => ({
-    ...option(id, `Conta ${id}`), type, isEnabled: true, createdAt: "2026-01-01", category: null,
+    ...option(id, `Conta ${id}`), type, isEnabled: true, isArchived: false, createdAt: "2026-01-01", category: null,
     contract: { frequency: "ONCE", interval: 1, startsAt: "2026-01-01", endsAt: null, rules: [] },
 });
 const link = (balanceId: number): SettlementLink => ({

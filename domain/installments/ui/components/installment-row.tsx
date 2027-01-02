@@ -23,7 +23,7 @@ interface Props {
  * - Só no painel: pago × total da compra (resumo), origem no mês a mês, parcelas pagas, data da compra
  * - Vínculo: cartão (em fatura) ou carteira (mês a mês, quando há uma) e categoria completa (pai › filha), esta sem destino
  */
-export default function InstallmentListItem({ installment, className, onSelect }: Props) {
+export function InstallmentRow({ installment, className, onSelect }: Props) {
     const { name, installmentAmount, paidInstallments, totalInstallments } = installment;
     const paid = isInstallmentPaid(installment);
     const hasStatus = getInstallmentStatus(installment) !== "ACTIVE";

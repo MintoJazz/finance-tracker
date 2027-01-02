@@ -11,6 +11,7 @@ export const AgreementAccountSchema = EntityOptionSchema.extend({
     type: AgreementAccountTypeSchema,
     /** Interruptor gravado no contrato. */
     isEnabled: z.boolean(),
+    isArchived: z.boolean(),
     /** Dia do cadastro: antes dele não há ciclo a confirmar. */
     createdAt: CivilDateSchema,
     contract: AgreementContractSchema.omit({ balanceId: true, amountEntries: true }),

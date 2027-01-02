@@ -1,14 +1,22 @@
 import {
+    Archive,
+    ArchiveRestore,
     CalendarClock,
+    CircleSlash,
     CreditCard,
     Edit,
     SlidersHorizontal,
     Tag,
 } from "lucide-react";
-import { isFullyConsolidated } from "@/domain/installments/core/installment-status";
+import {
+    canArchiveInstallment,
+    canCloseInstallment,
+    canRestoreInstallment,
+    isFullyConsolidated,
+} from "@/domain/installments/core/installment-status";
 import type { InstallmentProfileCommand } from "./types";
 
-/** As da listagem, sem "Ver detalhes" (já é a página) e sem "Arquivar" (fora desta iteração). */
+/** As da listagem, sem "Ver detalhes" (já é a página), e "Desarquivar". */
 export const INSTALLMENT_PROFILE_COMMANDS: InstallmentProfileCommand[] = [
     {
         id: "edit",
@@ -58,5 +66,27 @@ export const INSTALLMENT_PROFILE_COMMANDS: InstallmentProfileCommand[] = [
             ctx.item.isArchived ||
             ctx.item.type !== "INVOICE",
         disabled: (ctx) => isFullyConsolidated(ctx.item),
+    },
+    {
+        id: "archive",
+        label: "Arquivar",
+        icon: Archive,
+        onClick: (ctx) => ctx.onArchive(ctx.item),
+        hidden: (ctx) => !canArchiveInstallment(ctx.item),
+    },
+    {
+        id: "restore",
+        label: "Desarquivar",
+        icon: ArchiveRestore,
+        onClick: (ctx) => ctx.onRestore(ctx.item),
+        hidden: (ctx) => !canRestoreInstallment(ctx.item),
+    },
+    {
+        id: "close",
+        label: "Encerrar",
+        icon: CircleSlash,
+        variant: "destructive",
+        onClick: (ctx) => ctx.onClose(ctx.item),
+        hidden: (ctx) => !canCloseInstallment(ctx.item),
     },
 ];

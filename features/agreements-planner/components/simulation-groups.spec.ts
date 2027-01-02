@@ -23,6 +23,7 @@ function step(id: number, amount: number, extra: Partial<PlannerCycle> = {}): Pl
         title: `Acordo ${id}`,
         subtitle: null,
         agreement: { type: "ONE_TIME", target: option(id, `Acordo ${id}`) },
+        isArchived: false,
         direction: "DEBIT",
         status: "PENDING",
         amount,

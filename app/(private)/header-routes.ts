@@ -43,6 +43,7 @@ export const headerRoutes = defineRoutes({
 
   installments: { pattern: "/installments", label: "Parcelamentos" },
   installmentCreate: { pattern: "/installments/create", label: "Novo parcelamento", parent: "installments" },
+  installmentsArchived: { pattern: "/installments/archived", label: "Parcelamentos arquivados", parent: "installments" },
   installmentProfile: { pattern: "/installments/[id]", label: "", parent: "installments" },
   installmentPanel: { pattern: "/installments/[id]/panel", label: "Parcelamentos" },
   installmentPanelEdit: { pattern: "/installments/[id]/panel/edit", label: "Parcelamentos" },

@@ -16,7 +16,7 @@ function account(id: number, name: string, extra: Partial<AgreementAccount> = {}
     return {
         ...option(id, name),
         type: "PAYABLE",
-        isEnabled: true,
+        isEnabled: true, isArchived: false,
         createdAt: "2026-01-01",
         contract: { frequency: "MONTHLY", interval: 1, startsAt: "2026-01-01", endsAt: null, rules },
         category: HOME,
@@ -174,5 +174,28 @@ describe("makeLoadPlannerCycles", () => {
         expect(aggregateCycles).toHaveBeenCalledTimes(1);
         expect(aggregateCycles.mock.calls[0][0].windows).toHaveLength(2);
         expect(await load(CONTEXT, { refs: [] }, today)).toEqual([]);
+    });
+
+    it("do acordo arquivado, mostra só o que foi pago, marcado como arquivado", async () => {
+        const paid = { status: "PAID" as const, paidAmount: 1000, remainingAmount: 0 };
+        const { load } = setup({
+            accounts: [
+                account(1, "Paga", { isArchived: true }),
+                account(2, "Em aberto", { isArchived: true }),
+                account(3, "Cancelada", { isArchived: true }),
+                account(4, "Ativa"),
+            ],
+            rows: { 1: paid, 3: { status: "PAID", paidAmount: 0, remainingAmount: 0 } },
+        });
+        const cycles = await load(CONTEXT, december, today);
+        expect(cycles.map(({ title, isArchived }) => [title, isArchived])).toEqual([["Ativa", false], ["Paga", true]]);
+    });
+
+    it("cartão arquivado não aparece como meio de pagamento", async () => {
+        const { load } = setup({
+            accounts: [account(1, "Streaming"), account(3, "Nubank", { type: "CREDIT", isArchived: true })],
+            links: [{ balanceId: 1, direction: "OUT", mode: "AUTO", other: { balanceId: 3, contextId: CONTEXT, type: "CREDIT" } }],
+        });
+        expect((await load(CONTEXT, december, today)).map(({ title, card }) => [title, card])).toEqual([["Streaming", null]]);
     });
 });
