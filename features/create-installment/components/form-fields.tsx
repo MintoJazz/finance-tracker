@@ -121,7 +121,7 @@ function InstallmentAmountHint() {
     if (isByParcel({ amountMode })) {
         return (
             <>
-                Total de{" "}
+                {count}x, total de{" "}
                 <span className="font-mono tabular-nums">{formatMoney(total)}</span>
             </>
         );
@@ -201,7 +201,11 @@ interface AmountStepProps {
 
 function AmountStepControl({ value, onChange }: AmountStepProps) {
     const { mode, setMode } = useAmountMode();
-    return <AmountEntry mode={mode} value={value ?? 0} onValueChange={onChange} onModeChange={setMode} />;
+    return (
+        <AmountEntry mode={mode} value={value ?? 0} onValueChange={onChange} onModeChange={setMode}>
+            <InstallmentAmountHint />
+        </AmountEntry>
+    );
 }
 
 const amountStepField = (name: "totalAmount" | "installmentAmount", hidden: Item["hidden"]): Item => ({
@@ -210,16 +214,12 @@ const amountStepField = (name: "totalAmount" | "installmentAmount", hidden: Item
     children: (_ctx, field) => <AmountStepControl value={field.value as number | undefined} onChange={field.onChange} />,
 });
 
-/** Celular: os mesmos campos de "Ajustar valores e parcelas". */
-export const valuesStepFields: Item[] = [
-    amountStepField("totalAmount", isByParcel),
-    amountStepField("installmentAmount", (values) => !isByParcel(values)),
+/** Celular: a quantidade numa etapa e o valor na seguinte, com os mesmos campos de "Ajustar valores e parcelas". */
+export const countStepFields: Item[] = [
     {
         name: "totalInstallments",
-        children: (_ctx, field) => (
-            <CountStepper value={Number(field.value) || MIN_INSTALLMENTS} min={MIN_INSTALLMENTS} max={MAX_INSTALLMENTS} onChange={field.onChange}>
-                <InstallmentAmountHint />
-            </CountStepper>
-        ),
+        children: (_ctx, field) => <CountStepper value={Number(field.value) || MIN_INSTALLMENTS} min={MIN_INSTALLMENTS} max={MAX_INSTALLMENTS} onChange={field.onChange} />,
     },
 ];
+
+export const amountStepFields: Item[] = [amountStepField("totalAmount", isByParcel), amountStepField("installmentAmount", (values) => !isByParcel(values))];

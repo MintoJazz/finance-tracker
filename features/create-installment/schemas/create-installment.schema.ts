@@ -70,7 +70,11 @@ export const InstallmentBasicsStepSchema = InstallmentFormBaseSchema.pick({
     name: true,
 });
 
-export const InstallmentValuesStepSchema = InstallmentFormBaseSchema.pick({
+export const InstallmentCountStepSchema = InstallmentFormBaseSchema.pick({
+    totalInstallments: true,
+});
+
+export const InstallmentAmountStepSchema = InstallmentFormBaseSchema.pick({
     amountMode: true,
     totalAmount: true,
     installmentAmount: true,

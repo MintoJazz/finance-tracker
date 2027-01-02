@@ -4,7 +4,8 @@ import {
   InstallmentPaymentStepSchema,
   InstallmentDateStepSchema,
   InstallmentFirstInvoiceStepSchema,
-  InstallmentValuesStepSchema,
+  InstallmentAmountStepSchema,
+  InstallmentCountStepSchema,
   paymentMethodOf,
   type InstallmentFormValues,
 } from "@/features/create-installment/schemas/create-installment.schema";
@@ -14,7 +15,8 @@ import {
   createPaymentMethodListField,
   createNameField,
   dateField,
-  valuesStepFields,
+  amountStepFields,
+  countStepFields,
 } from "@/features/create-installment/components/form-fields";
 
 type Step = WizardStep<InstallmentFormValues>;
@@ -28,11 +30,18 @@ export const installmentBasicsStep: Step = {
   ],
 };
 
-export const installmentValuesStep: Step = {
-  id: "values",
-  title: "Valor & Parcelas",
-  schema: InstallmentValuesStepSchema,
-  fields: valuesStepFields,
+export const installmentCountStep: Step = {
+  id: "installments",
+  title: "Parcelas",
+  schema: InstallmentCountStepSchema,
+  fields: countStepFields,
+};
+
+export const installmentAmountStep: Step = {
+  id: "amount",
+  title: "Valor",
+  schema: InstallmentAmountStepSchema,
+  fields: amountStepFields,
 };
 
 export const installmentDateStep: Step = {

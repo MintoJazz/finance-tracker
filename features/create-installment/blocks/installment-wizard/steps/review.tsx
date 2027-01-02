@@ -111,10 +111,10 @@ export function InstallmentReviewContent({
               {formatMoney(installmentAmount)}
             </span>
           }
-          stepId="values"
+          stepId="amount"
         />
 
-        <WizardReviewRow stepId="values">
+        <WizardReviewRow stepId="installments">
           <div className="grid grid-cols-2 gap-4 text-xs">
             <Stat label="Valor total" value={formatMoney(totalAmount)} />
             <Stat label="Parcelas" value={data.totalInstallments ?? "—"} />

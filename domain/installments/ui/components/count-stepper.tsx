@@ -10,7 +10,7 @@ interface Props {
     max: number;
     onChange: (value: number) => void;
     /** O que a quantidade muda, logo abaixo. */
-    children: React.ReactNode;
+    children?: React.ReactNode;
 }
 
 const BUTTON_CLASS = "size-11 rounded-full border-input";
@@ -53,7 +53,7 @@ export function CountStepper({ value, min, max, onChange, children }: Props) {
                 </Button>
             </div>
 
-            <span className="text-xs text-muted-foreground tabular-nums">{children}</span>
+            {children && <span className="text-xs text-muted-foreground tabular-nums">{children}</span>}
         </div>
     );
 }

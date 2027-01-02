@@ -9,7 +9,8 @@ import {
   createInstallmentPaymentStep,
   installmentBasicsStep,
   installmentDateStep,
-  installmentValuesStep,
+  installmentCountStep,
+  installmentAmountStep,
 } from "@/features/create-installment/blocks/installment-wizard/steps/mobile";
 import { createInstallmentReviewStep } from "@/features/create-installment/blocks/installment-wizard/steps/review";
 
@@ -22,7 +23,8 @@ export function buildInstallmentMobileSteps(
 ): WizardStep<InstallmentFormValues>[] {
   return [
     installmentBasicsStep,
-    installmentValuesStep,
+    installmentCountStep,
+    installmentAmountStep,
     createInstallmentPaymentStep(options),
     ...classificationMobileSteps<InstallmentFormValues>(options, translateIconSearchAction).map(
       (step): WizardStep<InstallmentFormValues> => ({ ...step, when: (data) => asksCategory(data) && (step.when?.(data) ?? true) }),
