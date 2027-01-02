@@ -1,6 +1,5 @@
 import { ALREADY_IN_TOTAL_OPTION } from "@/domain/cycles/ui/components/already-in-total-option";
 import type { OperationExtension } from "@/domain/operations/ui/extension.types";
-import { AlreadyInInvoiceTotalRow } from "./blocks/row";
 import { unitemizedInvoiceOf } from "./unitemized-invoice-of";
 
 /**
@@ -9,14 +8,14 @@ import { unitemizedInvoiceOf } from "./unitemized-invoice-of";
  */
 export const alreadyInInvoiceTotalExtension: OperationExtension<"ALREADY_IN_INVOICE_TOTAL"> = {
     key: "ALREADY_IN_INVOICE_TOTAL",
-    flow: { addSteps: [], offerAt: ["description", "amount", "account", "date", "invoice", "classification"] },
+    // No celular, só na etapa do valor; no computador, a pílula fica à vista em todas.
+    flow: { addSteps: [], offerAt: ["amount"] },
     // Ligada, continua à vista mesmo se o valor passar do que há para detalhar: desligar sozinha faria a compra somar.
     offerFor: (draft, options) => {
         const invoice = unitemizedInvoiceOf(draft, options);
         return invoice !== undefined && (draft.intents?.ALREADY_IN_INVOICE_TOTAL != null || (draft.base?.amount ?? 0) <= invoice.amount);
     },
-    offer: { ...ALREADY_IN_TOTAL_OPTION, isMobileOnly: true },
-    optionRow: AlreadyInInvoiceTotalRow,
+    offer: ALREADY_IN_TOTAL_OPTION,
     steps: {},
     summary: (draft, options) => {
         const invoice = unitemizedInvoiceOf(draft, options);
