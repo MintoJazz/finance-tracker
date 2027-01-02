@@ -2,6 +2,7 @@ import type { DbClient } from "@/lib/server/db-client";
 import { prisma } from "@/lib/server/prisma";
 import type { CyclePeriodLookup } from "@/domain/cycles/core/cycle.types";
 import { resolveCycleStart } from "@/domain/cycles/core/cycle-start";
+import { civilToLocalMidnight } from "@/lib/civil-date";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
 
 /**
@@ -42,4 +43,7 @@ export class CyclePeriodPrismaFetcher {
             return window?.range ?? null;
         };
     }
+
+    /** O ciclo de uma conta que contém a data civil. */
+    findPeriod = async (balanceId: number, date: string) => (await this.lookup([balanceId]))({ balanceId, date: civilToLocalMidnight(date) });
 }

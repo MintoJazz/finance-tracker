@@ -14,6 +14,12 @@ type Input = {
 
 export type InvoiceLocation = { kind: "open-year"; year: number; nextYearChecked: boolean } | { kind: "choose"; invoice: CycleListItem | null };
 
+/** Quantos anos separam o ano da referência do ano de hoje: a fatura da compra de outro ano abre nele. */
+export function invoiceYearOffset(reference: string | undefined, currentYear: number): number {
+    const year = Number(reference?.slice(0, 4));
+    return Number.isInteger(year) && year >= 2000 && year <= 2100 ? year - currentYear : 0;
+}
+
 /**
  * Procura a fatura de uma data quando só se lê um ano por vez. Uma compra do fim do ano pode
  * vencer no ano seguinte: se todas as faturas do ano da data terminam antes dela, o próximo

@@ -2,21 +2,10 @@
 
 import * as React from "react";
 import { Calendar } from "lucide-react";
-import type { PickerOption } from "@/components/option-picker";
 import { OptionPickerRow } from "@/components/option-rows";
-import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
-import { resolveCycleStatusLabel } from "@/domain/cycles/ui/themes/cycle-status";
+import { toInvoiceOption } from "@/domain/cycles/ui/components/invoice-option";
 import type { StepProps } from "@/domain/operations/ui/extension.types";
-import { formatMoney } from "@/lib/formatters";
 import { toSlice, useCardInvoices } from "../hooks/use-card-invoices";
-import { periodText } from "../period-text";
-
-const toOption = (invoice: CycleListItem): PickerOption => ({
-    id: invoice.from,
-    label: invoice.title,
-    detail: `${periodText(invoice)}, ${resolveCycleStatusLabel(invoice.status, invoice.direction).toLowerCase()}`,
-    extra: invoice.amount ? formatMoney(invoice.amount) : undefined,
-});
 
 /** Computador: a fatura no bloco "Opcional". Sem escolher, vale a da data, que já vem marcada na lista. */
 function Row({ draft, setIntentSlice }: StepProps) {
@@ -32,7 +21,7 @@ function Row({ draft, setIntentSlice }: StepProps) {
             value={draft.intents?.CHOOSE_CARD_INVOICE?.label ?? null}
             fallback={draft.kind?.key === "PAY_CYCLE" ? "Pela data do pagamento" : "Pela data da compra"}
             onClear={() => setIntentSlice("CHOOSE_CARD_INVOICE", null)}
-            options={invoices.map(toOption)}
+            options={invoices.map(toInvoiceOption)}
             selectedId={selectedFrom ?? byDate}
             onSelect={(from) => {
                 const invoice = invoices.find((candidate) => candidate.from === from);

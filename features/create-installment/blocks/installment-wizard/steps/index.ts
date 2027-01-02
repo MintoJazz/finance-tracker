@@ -5,6 +5,7 @@ import { classificationMobileSteps } from "@/domain/categories/ui/blocks/categor
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import { createInstallmentMainStep } from "@/features/create-installment/blocks/installment-wizard/steps/main";
 import {
+  createInstallmentFirstInvoiceStep,
   createInstallmentPaymentStep,
   installmentBasicsStep,
   installmentDateStep,
@@ -27,6 +28,7 @@ export function buildInstallmentMobileSteps(
       (step): WizardStep<InstallmentFormValues> => ({ ...step, when: (data) => asksCategory(data) && (step.when?.(data) ?? true) }),
     ),
     installmentDateStep,
+    createInstallmentFirstInvoiceStep(options),
     createInstallmentReviewStep(options),
   ];
 }

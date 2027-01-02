@@ -2,6 +2,7 @@ import "server-only";
 import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { bindCardRepository, cardQueries } from "@/domain/cards/infra/instances";
 import { bindCategoryRepository, categoryQueries } from "@/domain/categories/infra/instances";
+import { bindCyclePeriodFetcher } from "@/domain/cycles/infra/instances";
 import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
 import { contextMemberQueries } from "@/domain/space/infra/instances";
 import { bindWalletRepository, walletQueries } from "@/domain/wallets/infra/instances";
@@ -26,6 +27,7 @@ export const createInstallment = makeCreateInstallment({
         (client) => ({
             findWallet: bindWalletRepository(client).findByIdAndContextId,
             findCard: bindCardRepository(client).findByIdAndContextId,
+            findCyclePeriod: bindCyclePeriodFetcher(client).findPeriod,
             create: bindInstallmentRepository(client).create,
             resolveSubcategoryId: bindCategoryRepository(client).resolveSubcategoryId,
             saveSettlementRule: bindAgreementRepository(client).saveSettlementRule,

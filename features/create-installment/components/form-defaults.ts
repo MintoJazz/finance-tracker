@@ -6,10 +6,13 @@ export { fromDateString, toDateString };
 export function getInstallmentFormDefaults(overrides?: Partial<InstallmentFormValues>): InstallmentFormValues {
     return {
         name: "",
+        amountMode: "TOTAL_AMOUNT",
         totalAmount: 0,
+        installmentAmount: 0,
         totalInstallments: 12,
         purchaseDate: toDateString(new Date()) as string,
         paymentMethod: null,
+        firstInvoice: null,
         categoryId: null,
         newCategory: null,
         subcategoryId: null,

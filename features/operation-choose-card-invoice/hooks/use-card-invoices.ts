@@ -2,14 +2,12 @@
 
 import * as React from "react";
 import { invoiceFitsCycle } from "@/domain/cycles/core/plan-cycle-payment";
-import { locateDefaultInvoice } from "@/domain/cycles/core/locate-default-invoice";
+import { invoiceYearOffset, locateDefaultInvoice } from "@/domain/cycles/core/locate-default-invoice";
 import type { CycleRange } from "@/domain/cycles/models/cycle-primitives.schema";
 import type { CycleListItem } from "@/domain/cycles/models/cycle-list-item.schema";
 import type { ChooseCardInvoiceSlice } from "@/domain/operations/core/intents";
 import type { StepProps } from "@/domain/operations/ui/extension.types";
-import type { Result } from "@/types/result.types";
-import { getCardInvoicesAction } from "../actions/get-card-invoices.action";
-import type { CardInvoices } from "../schemas/card-invoices.schema";
+import { getCardInvoicesAction } from "@/features/card-invoices/actions/get-card-invoices.action";
 
 export const toSlice = (item: CycleListItem): ChooseCardInvoiceSlice => ({ from: item.from, to: item.to, dueDate: item.dueDate ?? item.to, label: item.title });
 
@@ -19,13 +17,7 @@ const periodToPay = (draft: StepProps["draft"]): CycleRange | null => (draft.kin
 /** O dia mais perto da data dentro do período: a fatura dele sempre serve. */
 const closestDay = (date: string | undefined, { from, to }: CycleRange) => (!date || date < from ? from : date > to ? to : date);
 
-/** Quantos anos separam o ano da referência do ano de hoje: a fatura da compra de outro ano abre nele. */
-function yearOffset(reference: string | undefined, currentYear: number): number {
-    const year = Number(reference?.slice(0, 4));
-    return Number.isInteger(year) && year >= 2000 && year <= 2100 ? year - currentYear : 0;
-}
-
-type Loaded = { key: string; result: Result<CardInvoices> };
+type Loaded = { key: string; result: Awaited<ReturnType<typeof getCardInvoicesAction>> };
 
 interface Options extends Pick<StepProps, "draft"> {
     /** Só lê as faturas enquanto verdadeiro. */
@@ -47,7 +39,7 @@ export function useCardInvoices({ draft, isEnabled, onDefault }: Options) {
     const selectedFrom = slice?.from || null;
     const currentYear = new Date().getFullYear();
 
-    const [offset, setOffset] = React.useState(() => yearOffset(selectedFrom ? slice?.dueDate : date, currentYear));
+    const [offset, setOffset] = React.useState(() => invoiceYearOffset(selectedFrom ? slice?.dueDate : date, currentYear));
     const [loaded, setLoaded] = React.useState<Loaded | null>(null);
     const checked = React.useRef(false);
     const nextYearChecked = React.useRef(false);
@@ -55,7 +47,7 @@ export function useCardInvoices({ draft, isEnabled, onDefault }: Options) {
     const key = cardId && isEnabled ? `${cardId}:${offset}` : null;
 
     // Lê o estado atual sem refazer a busca quando ele muda.
-    const onLoaded = React.useEffectEvent((result: Result<CardInvoices>) => {
+    const onLoaded = React.useEffectEvent((result: Loaded["result"]) => {
         if (!result.success || checked.current) return;
         checked.current = true;
 
@@ -67,7 +59,7 @@ export function useCardInvoices({ draft, isEnabled, onDefault }: Options) {
             items: result.data.invoices,
             date,
             year: currentYear + offset,
-            dateYear: currentYear + yearOffset(date, currentYear),
+            dateYear: currentYear + invoiceYearOffset(date, currentYear),
             nextYearChecked: nextYearChecked.current,
         });
         if (location.kind === "open-year") {

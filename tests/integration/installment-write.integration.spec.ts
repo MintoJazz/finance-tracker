@@ -15,6 +15,7 @@ import { makeChangeInstallmentCategory } from "@/features/change-installment-cat
 import { makeCreateInstallment } from "@/features/create-installment/use-cases/create-installment.use-case";
 import { makeUpdateInstallment } from "@/features/update-installment/use-cases/update-installment.use-case";
 import { makeRunInTransaction } from "@/lib/server/run-in-transaction";
+import { bindCyclePeriodFetcher } from "@/domain/cycles/infra/instances";
 import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
 import { toSubcategoryOption } from "@/domain/categories/core/subcategory-option";
 import { InstallmentPrismaQueries } from "@/domain/installments/infra/repositories/installment-prisma.queries";
@@ -80,6 +81,7 @@ async function setup(tx: Prisma.TransactionClient) {
         saveSettlementRule: agreements.saveSettlementRule,
         deleteSettlementRules: agreements.deleteSettlementRules,
         findWallet: bindWalletRepository(tx).findByIdAndContextId,
+        findCyclePeriod: bindCyclePeriodFetcher(tx).findPeriod,
         findCard: bindCardRepository(tx).findByIdAndContextId,
     };
     const deps = {

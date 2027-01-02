@@ -15,6 +15,8 @@ import type { InstallmentFormOptions } from "@/features/create-installment/schem
 import { NO_CATEGORY_TEXT } from "@/domain/categories/ui/blocks/category-classification/optional-classification";
 import { NO_PAYMENT_METHOD_TEXT } from "@/domain/operations/ui/components/payment-method-option";
 import { describeClassification } from "@/domain/categories/core/describe-classification";
+import { resolveTotalAmount } from "@/domain/installments/core/installment-amount-mode";
+import { firstInvoiceOf } from "@/domain/installments/models/installment-form.schema";
 import { installmentTypeFor } from "@/domain/installments/core/installment-status";
 import {
   computeInstallmentAmount,
@@ -50,12 +52,13 @@ export function InstallmentReviewContent({
   const isInvoice = installmentTypeFor(data.paymentMethod) === "INVOICE";
   const account = options.accounts.find(({ id }) => id === data.paymentMethod?.id);
   const hasCategory = isInvoice || Boolean(data.hasCategory);
+  const totalAmount = resolveTotalAmount(data);
   const installmentAmount = computeInstallmentAmount(
-    data.totalAmount,
+    totalAmount,
     data.totalInstallments
   );
   const lastAmount = computeLastInstallmentAmount(
-    data.totalAmount,
+    totalAmount,
     data.totalInstallments
   );
   const lastDate = computeLastInstallmentDate(
@@ -112,7 +115,7 @@ export function InstallmentReviewContent({
 
         <WizardReviewRow stepId="values">
           <div className="grid grid-cols-2 gap-4 text-xs">
-            <Stat label="Valor total" value={formatMoney(data.totalAmount ?? 0)} />
+            <Stat label="Valor total" value={formatMoney(totalAmount)} />
             <Stat label="Parcelas" value={data.totalInstallments ?? "—"} />
           </div>
         </WizardReviewRow>
@@ -125,11 +128,18 @@ export function InstallmentReviewContent({
         />
 
         {isInvoice ? (
-          <WizardReviewRow
-            label="Data da compra"
-            value={(data.purchaseDate && formatCivilDate(data.purchaseDate)) || "—"}
-            stepId="date"
-          />
+          <>
+            <WizardReviewRow
+              label="Data da compra"
+              value={(data.purchaseDate && formatCivilDate(data.purchaseDate)) || "—"}
+              stepId="date"
+            />
+            <WizardReviewRow
+              label="Fatura da 1ª parcela"
+              value={firstInvoiceOf(data)?.label ?? "Pela data da compra"}
+              stepId="firstInvoice"
+            />
+          </>
         ) : (
           <WizardReviewRow stepId="date">
             <div className="grid grid-cols-2 gap-4 text-xs">
@@ -147,7 +157,9 @@ export function InstallmentReviewContent({
       </WizardReviewCard>
 
       <WizardReviewHint>
-        As parcelas serão geradas mês a mês a partir da data informada.
+        {isInvoice
+          ? "Entra uma parcela em cada fatura, a partir da primeira."
+          : "As parcelas serão geradas mês a mês a partir da data informada."}
         {lastAmount !== installmentAmount && (
           <>
             {" "}

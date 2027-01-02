@@ -12,6 +12,8 @@ export interface InstallmentScheduleItem {
     number: number;
     /** Data civil da parcela (YYYY-MM-DD): compra/vencimento da 1ª, depois mês a mês. */
     date: string;
+    /** Em fatura: o dia da compra no mês da parcela, quando não é `date`, que a põe na fatura certa. */
+    purchaseDate?: string;
     /** Valor da parcela, em centavos. */
     amount: number;
 }

@@ -450,3 +450,12 @@ Registro das decisões de arquitetura e modelagem. Decisões pendentes listam op
 - **Decisão:** (1) o cartão não tem primeira fatura, e a navegação é infinita para os dois lados, sem campo nem aviso sobre o começo dele, também nos que já existem; (2) no parcelamento no cartão sem nada pago, "Excluir" estorna todas as parcelas, também as de fatura fechada, e vale para o já encerrado.
 - **Por quê:** (1) todo mundo cadastra um cartão que já usa, e o começo dele não é assunto de quem usa o app; (2) fatura fechada não é fatura paga, e encerrar não servia para desfazer um cadastro.
 - **Impacto:** `DIR-DOM-041`, `DIR-DOM-043`, `DIR-DB-015`; `domain/cycles/core/cycle-start.ts`, `features/discard-installment`. Não exige migração.
+
+### [DEC-048] Valor da parcela e fatura da 1ª parcela no cadastro do parcelamento
+
+- **Status:** decidida (02/01/2027)
+- **Responsável:** eu
+- **Pergunta:** o cadastro só aceitava o valor total, e a fatura da 1ª parcela saía sempre da data da compra. Como deixar escolher os dois?
+- **Decisão:** (1) o valor se digita como total ou por parcela, e a tela mostra o outro; por parcela, o total é ela vezes a quantidade; (2) no cartão, a fatura da 1ª parcela pode ser escolhida, anterior ou posterior à compra, e as outras parcelas vão para as seguintes; sem escolher, vale a da data da compra; (3) a data da compra informada continua no lançamento, e só a competência vai para a fatura; (4) compra depois do dia 28 tem a competência recuada, para cada parcela cair em uma fatura.
+- **Por quê:** é assim que a loja e a fatura mostram a compra, e a loja pode lançar a compra na fatura seguinte.
+- **Impacto:** `domain/installments/core/place-in-invoice.ts` e `installment-amount-mode.ts`; `features/create-installment`; a leitura das faturas saiu de `features/operation-choose-card-invoice` para `features/card-invoices`, usada pelas duas telas. Não exige migração.

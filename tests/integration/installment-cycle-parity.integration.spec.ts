@@ -4,7 +4,7 @@ import { afterAll, describe, it } from "vitest";
 import { prisma } from "@/lib/server/prisma";
 import { Prisma } from "@/prisma/generated/prisma/client";
 import { CycleWindowEngine } from "@/domain/cycles/core/cycle-window.engine";
-import { bindCycleQueries } from "@/domain/cycles/infra/instances";
+import { bindCyclePeriodFetcher, bindCycleQueries } from "@/domain/cycles/infra/instances";
 import { bindCardRepository } from "@/domain/cards/infra/instances";
 import { bindWalletRepository } from "@/domain/wallets/infra/instances";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
@@ -66,6 +66,7 @@ async function scenario(tx: Prisma.TransactionClient, purchaseDate: string) {
             work({
                 findWallet: bindWalletRepository(tx).findByIdAndContextId,
                 findCard: bindCardRepository(tx).findByIdAndContextId,
+                findCyclePeriod: bindCyclePeriodFetcher(tx).findPeriod,
                 create: installments.create,
                 resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
                 saveSettlementRule: bindAgreementRepository(tx).saveSettlementRule,

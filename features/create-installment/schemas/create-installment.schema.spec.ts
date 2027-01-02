@@ -92,6 +92,22 @@ it("cada parcela precisa de pelo menos um centavo", () => {
     assert.equal(firstMessage({ ...base, totalAmount: 12 }), null);
 });
 
+describe("valor da parcela e fatura", () => {
+    const byParcel = { ...base, amountMode: "INSTALLMENT_AMOUNT" as const };
+
+    it("só o valor do modo escolhido é exigido, e o erro fica no campo dele", () => {
+        assert.equal(firstMessage({ ...byParcel, totalAmount: 0, installmentAmount: 1_000 }), null);
+        const pathOf = (data: unknown) => InstallmentFormSchema.safeParse(data).error?.issues[0].path[0];
+        assert.equal(pathOf({ ...byParcel, installmentAmount: 0 }), "installmentAmount");
+        assert.equal(pathOf({ ...base, totalAmount: 0, installmentAmount: 1_000 }), "totalAmount");
+    });
+
+    it("a fatura escolhida chega inteira ao servidor", () => {
+        const firstInvoice = { cardId: 1, from: "2026-12-02", dueDate: "2027-01-09", label: "Janeiro 2027" };
+        assert.deepEqual(InstallmentFormSchema.parse({ ...base, firstInvoice }).firstInvoice, firstInvoice);
+    });
+});
+
 describe("InstallmentMainStepSchema", () => {
     const draft = (name: string) => ({ name, color: "#06B6D4", icon: "Tag" });
     const issuesOf = (names: [string, string]) =>

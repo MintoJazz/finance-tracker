@@ -37,6 +37,7 @@ function setup(
         cards?: CardEntity[];
         wallets?: WalletEntity[];
         failCreate?: boolean;
+        hasNoInvoice?: boolean;
         failCategoryCreate?: Error;
     } = {}
 ) {
@@ -69,6 +70,13 @@ function setup(
         findWallet: async (id: number, contextId: number) => {
             calls.push(`wallet-${id}@${contextId}`);
             return (options.wallets ?? []).find((w) => w.id === id) ?? null;
+        },
+        // Fatura do dia 11 ao dia 10 do mês seguinte.
+        findCyclePeriod: async (_cardId: number, date: string) => {
+            if (options.hasNoInvoice) return null;
+            const [year, month, day] = date.split("-").map(Number);
+            const at = (offset: number, dayOfMonth: number) => new Date(Date.UTC(year, month - 1 + offset, dayOfMonth)).toISOString().slice(0, 10);
+            return day >= 11 ? { from: at(0, 11), to: at(1, 10) } : { from: at(-1, 11), to: at(0, 10) };
         },
         create: async (data: CreateInstallmentRepositoryDTO) => {
             calls.push("create-installment");
@@ -272,5 +280,41 @@ describe("CreateInstallment", () => {
             assert.doesNotMatch(result.error, /db down/);
         }
         assert.equal(isCommitted(), false);
+    });
+
+    describe("valor e fatura da 1ª parcela", () => {
+        const card = { categories: existingCategories, cards: [activeCard()] };
+        const firstInvoice = { cardId: 7, from: "2030-12-11", dueDate: "2031-01-17", label: "Janeiro 2031" };
+
+        it("pelo valor da parcela, todas saem com ele", async () => {
+            const { useCase, created } = setup(card);
+            await useCase.execute({ session, data: { ...baseInvoice, amountMode: "INSTALLMENT_AMOUNT", totalAmount: 1, installmentAmount: 3_333 } });
+            assert.deepEqual(created[0].schedule.map(({ amount }) => amount), [3_333, 3_333, 3_333]);
+        });
+
+        it("a 1ª parcela vai para a fatura escolhida, as outras seguem dela, e a data da compra fica", async () => {
+            const { useCase, created, rules } = setup(card);
+            await useCase.execute({ session, data: { ...baseInvoice, firstInvoice } });
+            assert.deepEqual(created[0].schedule.map(({ date, purchaseDate }) => [date, purchaseDate]), [
+                ["2030-12-15", "2030-11-15"],
+                ["2031-01-15", "2030-12-15"],
+                ["2031-02-15", "2031-01-15"],
+            ]);
+            assert.equal((rules[0] as { effectiveFrom: string }).effectiveFrom, "2030-12-15");
+        });
+
+        it("ignora a fatura escolhida em outro cartão", async () => {
+            const { useCase, created } = setup(card);
+            await useCase.execute({ session, data: { ...baseInvoice, firstInvoice: { ...firstInvoice, cardId: 99 } } });
+            assert.equal(created[0].schedule[0].date, "2030-11-15");
+        });
+
+        it("sem fatura para a data, recusa e não cria", async () => {
+            const { useCase, created } = setup({ ...card, hasNoInvoice: true });
+            const result = await useCase.execute({ session, data: { ...baseInvoice, firstInvoice } });
+            assert.equal(result.success, false);
+            if (!result.success) assert.match(result.error, /Escolha outra fatura/);
+            assert.deepEqual(created, []);
+        });
     });
 });

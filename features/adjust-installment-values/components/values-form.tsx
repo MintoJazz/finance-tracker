@@ -29,7 +29,7 @@ import {
     type AdjustInstallmentValuesValues,
     type InstallmentValuesEditMode,
 } from "@/features/adjust-installment-values/schemas/adjust-installment-values.schema";
-import { EditModeToggle } from "./edit-mode-toggle";
+import { EditModeToggle } from "@/domain/installments/ui/components/edit-mode-toggle";
 import { InstallmentValuesPreviewCard } from "./preview-card";
 
 const MONEY_INPUT_CLASS =

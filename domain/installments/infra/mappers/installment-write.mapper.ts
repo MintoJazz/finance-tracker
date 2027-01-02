@@ -56,14 +56,15 @@ export function buildInstallmentAgreementCreate(schedule: InstallmentScheduleIte
 export function buildSingleInstallmentEntries(params: {
     description: string;
     date: string;
+    /** O dia do lançamento, quando não é `date`. */
+    purchaseDate?: string;
     amount: number;
     installmentId: number;
     subcategoryId: number;
     cardId: number | null;
 }): InstallmentWriteEntry[] {
-    const { description, date, amount, installmentId, subcategoryId, cardId } = params;
-    const timestamp = entryDate(date);
-    const common = { description, dueDate: timestamp, competanceDate: timestamp };
+    const { description, date, purchaseDate = date, amount, installmentId, subcategoryId, cardId } = params;
+    const common = { description, dueDate: entryDate(purchaseDate), competanceDate: entryDate(date) };
 
     const entries: InstallmentWriteEntry[] = [
         {
@@ -110,6 +111,7 @@ export function buildInstallmentEntries(params: {
         buildSingleInstallmentEntries({
             description: `${name} (${item.number}/${total})`,
             date: item.date,
+            purchaseDate: item.purchaseDate,
             amount: item.amount,
             installmentId,
             subcategoryId,

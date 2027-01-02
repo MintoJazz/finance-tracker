@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 import { bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { bindCardRepository } from "@/domain/cards/infra/instances";
 import { bindCategoryRepository } from "@/domain/categories/infra/instances";
-import { bindCycleQueries } from "@/domain/cycles/infra/instances";
+import { bindCyclePeriodFetcher, bindCycleQueries } from "@/domain/cycles/infra/instances";
 import { bindInstallmentRepository } from "@/domain/installments/infra/instances";
 import { bindMovementRepository } from "@/domain/movements/infra/instances";
 import { bindWalletRepository } from "@/domain/wallets/infra/instances";
@@ -11,8 +11,9 @@ import { makeGetCardCycleDetail } from "@/features/card-profile/use-cases/get-ca
 import { makeCloseInstallment } from "@/features/close-installment/use-cases/close-installment.use-case";
 import { makeCreateCard } from "@/features/create-card/use-cases/create-card.use-case";
 import { makeCreateInstallment } from "@/features/create-installment/use-cases/create-installment.use-case";
+import type { InstallmentFormValues } from "@/features/create-installment/schemas/create-installment.schema";
 import { makeDiscardInstallment } from "@/features/discard-installment/use-cases/discard-installment.use-case";
-import { makeGetCardInvoices } from "@/features/operation-choose-card-invoice/use-cases/get-card-invoices.use-case";
+import { makeGetCardInvoices } from "@/features/card-invoices/use-cases/get-card-invoices.use-case";
 import { toCivilString } from "@/lib/civil-date";
 import { prisma } from "@/lib/server/prisma";
 import type { Prisma } from "@/prisma/generated/prisma/client";
@@ -44,6 +45,7 @@ async function setup(tx: Prisma.TransactionClient) {
         ...agreements,
         lockBalance: bindMovementRepository(tx).lockBalance,
         findWallet: bindWalletRepository(tx).findByIdAndContextId,
+        findCyclePeriod: bindCyclePeriodFetcher(tx).findPeriod,
         findCard: cards.findByIdAndContextId,
         resolveSubcategoryId: bindCategoryRepository(tx).resolveSubcategoryId,
     };
@@ -56,10 +58,10 @@ async function setup(tx: Prisma.TransactionClient) {
 
     return {
         tx, contextId, cardId, wallet,
-        createInstallment: async () => {
+        createInstallment: async (overrides: Partial<InstallmentFormValues> = {}) => {
             const result = await makeCreateInstallment(deps)(session, {
                 name: "Sofá", totalAmount: 4_000, totalInstallments: 4, purchaseDate: firstDate, paymentMethod: { id: cardId, kind: "CREDIT" },
-                categoryId, newCategory: null, subcategoryId, newSubcategory: null,
+                categoryId, newCategory: null, subcategoryId, newSubcategory: null, ...overrides,
             });
             if (!result.success) throw new Error(result.error);
             return result.data.id;
@@ -110,6 +112,24 @@ describe("cartão cadastrado hoje com compra anterior", () => {
         }
         const invoices = await world.invoices(-2);
         expect(invoices.success && invoices.data.invoices).toHaveLength(12);
+    }));
+
+    it("a 1ª parcela cai na fatura escolhida, antes ou depois da compra, e as outras nas seguintes, uma em cada", inWorld(async (world) => {
+        const list = await world.invoices(1);
+        if (!list.success) throw new Error(list.error);
+        const invoices = list.data.invoices;
+        for (const purchaseDate of [firstDate, `${firstDate.slice(0, 4)}-01-31`]) {
+            const { from, to, dueDate, title } = invoices[3];
+            const parcels = await world.parcels(await world.createInstallment({ purchaseDate, firstInvoice: { cardId: world.cardId, from, dueDate: dueDate ?? to, label: title } }));
+            expect(parcels.map(windowOf)).toEqual(invoices.slice(3, 7).map((invoice) => ({ from: invoice.from, to: invoice.to })));
+        }
+    }));
+
+    it("a compra do dia 31 põe uma parcela em cada fatura", inWorld(async (world) => {
+        await world.tx.cycleRule.updateMany({ where: { agreementId: world.cardId }, data: { closingDay: 30, dueDay: 10 } });
+        const parcels = await world.parcels(await world.createInstallment({ purchaseDate: "2027-01-31" }));
+        expect(new Set(parcels.map(({ windowFrom }) => windowFrom)).size).toBe(4);
+        expect(await world.used()).toBe(4_000);
     }));
 
     it("o cadastro errado, mesmo já encerrado com a fatura fechada sobrando, sai com Excluir e devolve o limite", inWorld(async (world) => {

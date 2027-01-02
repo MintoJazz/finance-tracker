@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { InstallmentValuesEditMode } from "@/features/adjust-installment-values/schemas/adjust-installment-values.schema";
+import type { InstallmentValuesEditMode } from "@/domain/installments/models/installment-values-mode.schema";
 
 interface Props {
     value: InstallmentValuesEditMode;

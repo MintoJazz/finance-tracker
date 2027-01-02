@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useWatch } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { DatePicker, MONEY_INPUT_CLASS, MoneyInput } from "@/components/form";
 import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/lib/formatters";
@@ -11,10 +11,12 @@ import {
 } from "@/features/create-installment/schemas/create-installment.schema";
 import { MAX_INSTALLMENTS, MIN_INSTALLMENTS } from "@/domain/installments/models/installment-form.schema";
 import type { InstallmentFormOptions } from "@/features/create-installment/schemas/form-options.schema";
+import { EditModeToggle } from "@/domain/installments/ui/components/edit-mode-toggle";
 import { ROW_CLASS } from "@/domain/installments/ui/components/form-grid";
 import { installmentTypeFor } from "@/domain/installments/core/installment-status";
 import { paymentMethodField } from "@/domain/operations/ui/components/payment-method-field";
 import { PaymentMethodSelect } from "@/domain/operations/ui/components/payment-method-picker";
+import { resolveTotalAmount, switchAmountMode } from "@/domain/installments/core/installment-amount-mode";
 import { computeInstallmentAmount } from "@/domain/installments/core/installment-split";
 import { fromDateString, toDateString } from "@/features/create-installment/components/form-defaults";
 
@@ -68,18 +70,62 @@ export const createNameField = (
 
 export const nameField: Item = createNameField("Ex: iPhone, Geladeira, Notebook...");
 
+const isByParcel = ({ amountMode }: Pick<InstallmentFormValues, "amountMode">) => amountMode === "INSTALLMENT_AMOUNT";
+
+/** Troca o valor que se digita, e leva o que já foi digitado. */
+function AmountModeControl() {
+    const { getValues, setValue } = useFormContext<InstallmentFormValues>();
+    const mode = useWatch<InstallmentFormValues, "amountMode">({ name: "amountMode" }) ?? "TOTAL_AMOUNT";
+    return (
+        <EditModeToggle
+            value={mode}
+            onChange={(next) => {
+                if (next === mode) return;
+                const values = switchAmountMode(getValues(), next);
+                setValue("totalAmount", values.totalAmount, { shouldDirty: true });
+                setValue("installmentAmount", values.installmentAmount, { shouldDirty: true });
+                setValue("amountMode", values.amountMode, { shouldDirty: true });
+            }}
+            labels={{ unit: "Valor da parcela", total: "Valor total" }}
+            buttonClassName="px-3 py-1.5"
+        />
+    );
+}
+
+export const amountModeField: Item = {
+    name: "amountMode",
+    children: () => <AmountModeControl />,
+};
+
+export const installmentAmountField: Item = {
+    name: "installmentAmount",
+    label: "Valor da parcela",
+    hidden: (values) => !isByParcel(values),
+    children: <MoneyInput placeholder="R$ 0,00" className={MONEY_INPUT_CLASS} />,
+};
+
 export const totalAmountField: Item = {
     name: "totalAmount",
+    hidden: isByParcel,
     label: "Valor total da compra",
     children: <MoneyInput placeholder="R$ 0,00" className={MONEY_INPUT_CLASS} />,
 };
 
-/** Valor aproximado de cada parcela, calculado a partir do total e do nº de parcelas. */
+/** O valor que não foi digitado: o de cada parcela ou, por ela, o total. */
 function InstallmentAmountHint() {
-    const [total, count] = useWatch<
+    const [amountMode, totalAmount, installmentAmount, count] = useWatch<
         InstallmentFormValues,
-        ["totalAmount", "totalInstallments"]
-    >({ name: ["totalAmount", "totalInstallments"] });
+        ["amountMode", "totalAmount", "installmentAmount", "totalInstallments"]
+    >({ name: ["amountMode", "totalAmount", "installmentAmount", "totalInstallments"] });
+    const total = resolveTotalAmount({ amountMode, totalAmount, installmentAmount, totalInstallments: count });
+    if (isByParcel({ amountMode })) {
+        return (
+            <>
+                Total de{" "}
+                <span className="font-mono tabular-nums">{formatMoney(total)}</span>
+            </>
+        );
+    }
     const amount = computeInstallmentAmount(total, count);
     return (
         <>
@@ -147,5 +193,5 @@ export const dateField: Item = {
 
 export const valuesRow: Row = {
     className: ROW_CLASS,
-    row: [totalAmountField, totalInstallmentsField],
+    row: [totalAmountField, installmentAmountField, totalInstallmentsFieldWithHint],
 };

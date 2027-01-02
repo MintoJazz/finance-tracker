@@ -5,7 +5,7 @@ import { MoneyInput } from "@/components/form";
 import { syncAfterTotalChange, syncAfterUnitChange } from "@/domain/installments/core/installment-values-sync";
 import type { InstallmentSummary } from "@/domain/installments/models/installment.schema";
 import type { AdjustInstallmentValuesValues } from "@/features/adjust-installment-values/schemas/adjust-installment-values.schema";
-import { EditModeToggle } from "./edit-mode-toggle";
+import { EditModeToggle } from "@/domain/installments/ui/components/edit-mode-toggle";
 import type { LiveSummaryState } from "./live-summary";
 
 interface Props {

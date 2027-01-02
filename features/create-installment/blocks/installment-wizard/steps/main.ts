@@ -8,12 +8,14 @@ import type { InstallmentFormOptions } from "@/features/create-installment/schem
 import { categorySelectField } from "@/domain/categories/ui/blocks/category-selection";
 import { translateIconSearchAction } from "@/features/icon-search/actions/translate-icon-search.action";
 import {
+  amountModeField,
   CategoryPlaceholder,
   createPaymentMethodSelectField,
   dateField,
   nameField,
   valuesRow,
 } from "@/features/create-installment/components/form-fields";
+import { firstInvoiceSelectField } from "@/features/create-installment/blocks/first-invoice";
 
 /** Desktop: todos os campos do parcelamento numa tela só. */
 export function createInstallmentMainStep(
@@ -27,9 +29,11 @@ export function createInstallmentMainStep(
     schema: InstallmentMainStepSchema,
     fields: [
       nameField,
+      amountModeField,
       valuesRow,
       createPaymentMethodSelectField(options),
       dateField,
+      firstInvoiceSelectField,
       categorySelectField({ options, searchTokens: translateIconSearchAction, placeholder: createElement(CategoryPlaceholder) }),
     ],
   };

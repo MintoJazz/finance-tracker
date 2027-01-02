@@ -7,6 +7,7 @@ import {
     refineClassification,
     refineNamedClassification,
 } from "@/domain/categories/models/category-classification.schema";
+import { resolveTotalAmount } from "@/domain/installments/core/installment-amount-mode";
 import { installmentTypeFor } from "@/domain/installments/core/installment-status";
 import {
     InstallmentFieldsSchema,
@@ -20,11 +21,16 @@ export const InstallmentFormBaseSchema = InstallmentFieldsSchema.extend({
 
 export type InstallmentFormValues = z.infer<typeof InstallmentFormBaseSchema>;
 
-type Values = Pick<InstallmentFormValues, "totalAmount" | "totalInstallments">;
+type Values = Pick<InstallmentFormValues, "amountMode" | "totalAmount" | "installmentAmount" | "totalInstallments">;
 
 /** Parcela de valor zero é uma parcela cancelada (`DEC-045`): nenhuma nasce assim. */
-function refineParcelAmount({ totalAmount, totalInstallments }: Values, ctx: z.RefinementCtx) {
-    if (totalAmount < totalInstallments) {
+function refineParcelAmount(values: Values, ctx: z.RefinementCtx) {
+    const total = resolveTotalAmount(values);
+    if (values.amountMode === "INSTALLMENT_AMOUNT") {
+        if (total === 0) ctx.addIssue({ code: "custom", path: ["installmentAmount"], message: "O valor da parcela deve ser maior que zero" });
+    } else if (total === 0) {
+        ctx.addIssue({ code: "custom", path: ["totalAmount"], message: "O valor total deve ser maior que zero" });
+    } else if (total < values.totalInstallments) {
         ctx.addIssue({ code: "custom", path: ["totalAmount"], message: "Cada parcela precisa ter pelo menos um centavo" });
     }
 }
@@ -58,7 +64,9 @@ export const InstallmentBasicsStepSchema = InstallmentFormBaseSchema.pick({
 });
 
 export const InstallmentValuesStepSchema = InstallmentFormBaseSchema.pick({
+    amountMode: true,
     totalAmount: true,
+    installmentAmount: true,
     totalInstallments: true,
 }).superRefine(refineParcelAmount);
 
@@ -68,6 +76,10 @@ export const InstallmentDateStepSchema = InstallmentFormBaseSchema.pick({
 
 export const InstallmentPaymentStepSchema = InstallmentFormBaseSchema.pick({
     paymentMethod: true,
+});
+
+export const InstallmentFirstInvoiceStepSchema = InstallmentFormBaseSchema.pick({
+    firstInvoice: true,
 });
 
 export interface CreateInstallmentResult {

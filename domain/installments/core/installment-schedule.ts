@@ -40,13 +40,17 @@ export function splitInstallmentAmounts(total: number, count: number): number[] 
  */
 export function buildInstallmentSchedule(params: {
     firstDate: string;
+    /** A data da compra, quando a 1ª parcela fica em outro dia para cair na fatura escolhida. */
+    purchaseDate?: string;
     total: number;
     count: number;
 }): InstallmentScheduleItem[] {
     const first = civilToLocalNoon(params.firstDate);
+    const purchase = params.purchaseDate && params.purchaseDate !== params.firstDate ? civilToLocalNoon(params.purchaseDate) : null;
     return splitInstallmentAmounts(params.total, params.count).map((amount, index) => ({
         number: index + 1,
         date: toCivilString(addMonths(first, index)),
+        ...(purchase && { purchaseDate: toCivilString(addMonths(purchase, index)) }),
         amount,
     }));
 }
