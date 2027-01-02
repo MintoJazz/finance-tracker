@@ -61,6 +61,17 @@ describe("AttachmentPrismaRepository", () => {
     expect(found.map((a) => a.id)).not.toContain(stale.id);
   });
 
+  it("findConfirmedUntil devolve só confirmados até o limiar", async () => {
+    const confirmed = await fixture(F.confirmedAvatar.key);
+    const stale = await fixture(F.stalePending.key);
+
+    const ids = (await repository.findConfirmedUntil(new Date(F.confirmedAvatar.confirmedAt))).map((a) => a.id);
+
+    expect(ids).toContain(confirmed.id);
+    expect(ids).not.toContain(stale.id);
+    expect(ids).not.toContain((await fixture(F.confirmedInContext.key)).id);
+  });
+
   it("createPending → markConfirmed → delete percorre o ciclo e respeita o invariante de confirmação", async () => {
     const owner = await fixture(F.confirmedAvatar.key);
     const key = `fixtures/anexos/spec-${Date.now()}.png`;

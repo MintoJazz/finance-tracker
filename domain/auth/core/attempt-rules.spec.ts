@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeSendRules, loginAttemptKeys, loginAttemptRules } from "./attempt-rules";
+import { codeSendRules, loginAttemptKeys, loginAttemptRules, uploadAttemptRules } from "./attempt-rules";
 
 const source = { email: "ana@teste.com", ip: "10.0.0.1" };
 
@@ -29,5 +29,10 @@ describe("limites de tentativas", () => {
       { limit: 1, windowSeconds: 60 },
       { limit: 5, windowSeconds: 3600 },
     ]);
+  });
+
+  it("envio de arquivo: 20 por hora, contados por pessoa", () => {
+    expect(uploadAttemptRules(7)).toMatchObject([{ limit: 20, windowSeconds: 3600 }]);
+    expect(uploadAttemptRules(7)[0].key).not.toBe(uploadAttemptRules(8)[0].key);
   });
 });

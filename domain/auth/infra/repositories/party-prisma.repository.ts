@@ -27,4 +27,10 @@ export class PartyPrismaRepository {
   updateAvatar = async (partyId: number, avatarUrl: string): Promise<void> => {
     await this.db.party.update({ where: { id: partyId }, data: { avatarUrl } });
   };
+
+  /** Das chaves informadas, as que são foto de alguém. */
+  findAvatarKeysInUse = async (keys: string[]): Promise<string[]> => {
+    const rows = await this.db.party.findMany({ where: { avatarUrl: { in: keys } }, select: { avatarUrl: true } });
+    return rows.flatMap((row) => row.avatarUrl ?? []);
+  };
 }

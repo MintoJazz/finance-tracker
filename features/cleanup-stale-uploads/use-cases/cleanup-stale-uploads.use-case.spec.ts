@@ -19,8 +19,15 @@ beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
-function setup(items: Attachment[], { objectFails = [] as string[], recordFails = [] as string[], listFails = false } = {}) {
+const NOW = new Date("2026-03-02T12:00:00Z");
+const confirmed = (id: string): Attachment => ({ ...stale(id), status: "CONFIRMED", confirmedAt: new Date(0) });
+
+function setup(
+    items: Attachment[],
+    { confirmedItems = [] as Attachment[], inUse = [] as string[], usageFails = false, objectFails = [] as string[], recordFails = [] as string[], listFails = false } = {},
+) {
     const thresholds: Date[] = [];
+    const confirmedThresholds: Date[] = [];
     const objects: string[] = [];
     const records: string[] = [];
     const cleanup = makeCleanupStaleUploads({
@@ -29,6 +36,15 @@ function setup(items: Attachment[], { objectFails = [] as string[], recordFails 
             thresholds.push(olderThan);
             return items;
         },
+        findConfirmedUntil: async (olderThan) => {
+            confirmedThresholds.push(olderThan);
+            return confirmedItems;
+        },
+        findKeysInUse: async (keys) => {
+            if (usageFails) throw new Error("db");
+            return keys.filter((key) => inUse.includes(key));
+        },
+        now: () => NOW,
         deleteObject: async (key) => {
             if (objectFails.some((id) => key.endsWith(id))) throw new Error("s3");
             objects.push(key);
@@ -38,7 +54,7 @@ function setup(items: Attachment[], { objectFails = [] as string[], recordFails 
             records.push(id);
         },
     });
-    return { cleanup, thresholds, objects, records };
+    return { cleanup, thresholds, confirmedThresholds, objects, records };
 }
 
 describe("cleanupStaleUploads", () => {
@@ -50,18 +66,28 @@ describe("cleanupStaleUploads", () => {
         expect(records).toEqual(["a", "b"]);
     });
 
-    it("sem limiar usa uma hora atrás; com limiar usa o informado", async () => {
-        const before = Date.now();
-        const first = setup([]);
-        await first.cleanup();
-        const after = Date.now();
-        expect(first.thresholds[0].getTime()).toBeGreaterThanOrEqual(before - 3_600_000);
-        expect(first.thresholds[0].getTime()).toBeLessThanOrEqual(after - 3_600_000);
+    it("pendente conta a partir de uma hora; confirmado, de um dia", async () => {
+        const { cleanup, thresholds, confirmedThresholds } = setup([]);
 
-        const limit = new Date("2026-01-01T00:00:00Z");
-        const second = setup([]);
-        await second.cleanup(limit);
-        expect(second.thresholds[0]).toBe(limit);
+        await cleanup();
+
+        expect(thresholds).toEqual([new Date("2026-03-02T11:00:00Z")]);
+        expect(confirmedThresholds).toEqual([new Date("2026-03-01T12:00:00Z")]);
+    });
+
+    it("apaga o confirmado que ninguém usa e mantém o que está em uso", async () => {
+        const { cleanup, objects, records } = setup([], { confirmedItems: [confirmed("velha"), confirmed("atual")], inUse: ["k/atual"] });
+
+        expect(await cleanup()).toEqual({ success: true, data: { cleanedCount: 1, deletedIds: ["velha"], failedIds: [] } });
+        expect(objects).toEqual(["k/velha"]);
+        expect(records).toEqual(["velha"]);
+    });
+
+    it("sem saber o que está em uso, não apaga nenhum confirmado", async () => {
+        const { cleanup, objects } = setup([], { confirmedItems: [confirmed("a")], usageFails: true });
+
+        expect(await cleanup()).toEqual({ success: false, error: INTERNAL });
+        expect(objects).toEqual([]);
     });
 
     it("falha no storage mantém o registro para a próxima execução", async () => {

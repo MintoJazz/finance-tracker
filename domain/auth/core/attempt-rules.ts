@@ -33,5 +33,10 @@ export function codeSendRules(source: AttemptSource): AttemptRule[] {
   ];
 }
 
+/** Envios de arquivo por pessoa: folga para trocar de foto várias vezes, sem deixar encher o storage. */
+export const uploadAttemptRules = (partyId: number): AttemptRule[] => [
+  { key: `upload:party:${partyId}`, limit: 20, windowSeconds: HOUR },
+];
+
 /** Liberado quando o envio falha, para a pessoa tentar de novo sem esperar. */
 export const codeCooldownKeys = (email: string): string[] => [codeCooldownKey(email)];

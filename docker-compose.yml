@@ -1,16 +1,18 @@
 services:
   minio:
-    image: quay.io/minio/minio
-    container_name: minio
+    # As imagens oficiais (quay.io e Docker Hub) não podem mais ser baixadas.
+    image: cgr.dev/chainguard/minio:latest
     command: server /data --console-address ":9001"
     ports:
       - "9000:9000"
       - "9001:9001"
     environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin123
+      # As mesmas credenciais que o app usa; o Compose lê o .env desta pasta.
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-minioadmin123}
     volumes:
       - minio_data:/data
 
 volumes:
   minio_data:
+    name: minio-data

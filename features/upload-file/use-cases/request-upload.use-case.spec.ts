@@ -10,10 +10,15 @@ beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
-function setup({ createFails = false } = {}) {
+function setup({ createFails = false, wait = null as number | null } = {}) {
     const created: CreatePendingAttachment[] = [];
     const uploadParams: unknown[] = [];
+    const counted: string[] = [];
     const requestUpload = makeRequestUpload({
+        registerAttempts: async (rules) => {
+            counted.push(...rules.map((rule) => rule.key));
+            return wait;
+        },
         createPending: async (data) => {
             if (createFails) throw new Error("conexão recusada");
             created.push(data);
@@ -23,7 +28,7 @@ function setup({ createFails = false } = {}) {
             return "https://s3.test/put";
         },
     });
-    return { requestUpload, created, uploadParams };
+    return { requestUpload, created, uploadParams, counted };
 }
 
 describe("requestUpload", () => {
@@ -58,6 +63,27 @@ describe("requestUpload", () => {
             error: "Tamanho do arquivo excede o limite permitido",
         });
         expect(created).toEqual([]);
+    });
+
+    it("acima do limite de envios, recusa com a espera e não grava", async () => {
+        const { requestUpload, created, uploadParams } = setup({ wait: 125 });
+
+        expect(await requestUpload(session, png)).toEqual({
+            success: false,
+            error: "Muitos envios seguidos. Tente de novo em 3 min.",
+        });
+        expect(created).toEqual([]);
+        expect(uploadParams).toEqual([]);
+    });
+
+    it("conta por pessoa, e arquivo inválido não gasta envio", async () => {
+        const { requestUpload, counted } = setup();
+
+        await requestUpload(session, { ...png, mimeType: "application/pdf" });
+        expect(counted).toEqual([]);
+
+        await requestUpload(session, png);
+        expect(counted).toEqual(["upload:party:7"]);
     });
 
     it("erro inesperado vira falha genérica, sem vazar a mensagem", async () => {
