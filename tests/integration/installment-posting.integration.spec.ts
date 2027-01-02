@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { bindAgreementQueries, bindAgreementRepository } from "@/domain/agreements/infra/instances";
 import { buildInstallmentSchedule } from "@/domain/installments/core/installment-schedule";
@@ -149,6 +150,31 @@ describe("converter as parcelas que nasceram lançadas", () => {
         const before = await visible(id);
         expect(await convert(id)).toEqual(["REVERSE", "DIVERGES"]);
         expect((await visible(id)).map(({ amount }) => amount)).toEqual(before.map(({ amount }) => amount));
+    }));
+});
+
+describe("migrações que acompanham a mudança", () => {
+    const sql = (name: string) => readFileSync(`prisma/migrations/${name}/migration.sql`, "utf8");
+    /** Só a parte que grava valores; a view já está criada. */
+    const zeroGaps = sql("20270101210000_installments_posted_on_payment").split("DROP VIEW")[0];
+    const restore = sql("20270102020000_restore_unposted_installment_amounts");
+
+    it("o parcelamento que nasceu sem lançamento recupera os valores; a parcela cancelada continua cancelada", inWorld(async ({ tx, create, postAll, parcels, settle }) => {
+        const unposted = await create("2031-01-31", 10000, 3);
+        const cancelled = await create("2031-01-10", 9000, 3);
+        await postAll(cancelled);
+        await settle(cancelled, "2031-03-10", 3000);
+        // Cancela a segunda, como antes da mudança: só o lançamento é estornado.
+        const second = (await parcels(cancelled))[1].accrualEntryId!;
+        const { contextId } = await tx.balance.findUniqueOrThrow({ where: { id: cancelled } });
+        await bindMovementRepository(tx).createReversal(contextId, second);
+        const amounts = async (id: number) => (await parcels(id)).map(({ amount }) => amount);
+
+        await tx.$executeRawUnsafe(zeroGaps);
+        expect(await amounts(unposted)).toEqual([]);
+        await tx.$executeRawUnsafe(restore);
+        expect(await amounts(unposted)).toEqual([3333, 3333, 3334]);
+        expect((await parcels(cancelled)).map(({ refDate }) => refDate)).toEqual(["2031-01-10", "2031-03-10"]);
     }));
 });
 
