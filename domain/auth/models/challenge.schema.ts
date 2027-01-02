@@ -34,3 +34,7 @@ export const AuthCodeSchema = z.string().trim().regex(/^\d{6}$/, "Digite os 6 n√
 
 export const VerifyCodeSchema = z.object({ challengeId: ChallengeIdSchema, code: AuthCodeSchema });
 export type VerifyCodeInput = z.infer<typeof VerifyCodeSchema>;
+
+/** O que a pessoa digita no passo do c√≥digo. */
+export const CodeFormSchema = VerifyCodeSchema.pick({ code: true });
+export type CodeFormInput = z.infer<typeof CodeFormSchema>;

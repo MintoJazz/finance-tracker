@@ -12,7 +12,7 @@ interface AvatarStepActionsProps {
 export function AvatarStepActions({ hasPhoto, isLoading, onSave, onSkip }: AvatarStepActionsProps) {
   if (!hasPhoto) {
     return (
-      <Button type="button" size="lg" className="w-full" onClick={onSkip}>
+      <Button type="button" className="w-full" onClick={onSkip}>
         Ir para o planner
       </Button>
     )
@@ -20,11 +20,11 @@ export function AvatarStepActions({ hasPhoto, isLoading, onSave, onSkip }: Avata
 
   return (
     <div className="flex w-full flex-col gap-2">
-      <Button type="button" size="lg" className="w-full" onClick={onSave} disabled={isLoading} aria-busy={isLoading}>
-        {isLoading && <Loader2 className="size-4 animate-spin" aria-hidden />}
-        {isLoading ? "Enviando foto…" : "Salvar foto e continuar"}
+      <Button type="button" className="w-full" onClick={onSave} disabled={isLoading} aria-busy={isLoading}>
+        {isLoading && <Loader2 className="animate-spin" data-icon="inline-start" aria-hidden />}
+        {isLoading ? "Enviando foto..." : "Salvar foto e continuar"}
       </Button>
-      <Button type="button" size="lg" variant="ghost" className="w-full text-muted-foreground" onClick={onSkip} disabled={isLoading}>
+      <Button type="button" variant="outline" className="w-full" onClick={onSkip} disabled={isLoading}>
         Continuar sem foto
       </Button>
     </div>
