@@ -28,8 +28,8 @@ Regras completas em `.agents/rules/architecture.md` (`DIR-ARQ-017` a `022` e `02
 - Tudo de uma vez: `npm run verify` (`typecheck` + `lint` + `check:rules` + `test`)
 - Teste de arquivo isolado: `npx tsx --test <arquivo>` _(sem script dedicado em `package.json`)_
 - Build: `npm run build` (`next build`)
-- App na imagem de produção, com banco próprio em Docker: `docker compose --profile app up --build` (`http://localhost:3001`; usa o `.env`). O banco do dia a dia fica fora do Docker; `npm run minio:up` sobe só o armazenamento.
-- O GitHub Actions (`.github/workflows/ci.yml`) roda em todo push: as partes do `npm run verify`, migrações, seed, `check:db`, `check:seed`, `test:integration` e as imagens do `Dockerfile`.
+- Publicação: `deploy/` tem o Compose e o passo a passo do PC que hospeda o app; o Actions publica as imagens do `Dockerfile` a cada mudança na `master`. No dia a dia, o banco fica fora do Docker e `npm run minio:up` sobe o armazenamento.
+- O GitHub Actions (`.github/workflows/ci.yml`) roda em todo push: as partes do `npm run verify`, migrações, seed, `check:db`, `check:seed`, `test:integration` e o build das imagens.
 
 ## Invariantes (nunca violar)
 

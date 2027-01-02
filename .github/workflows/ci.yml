@@ -8,7 +8,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Na master, não interrompe uma publicação no meio.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   check:
@@ -84,7 +85,8 @@ jobs:
           target: migrate
           load: true
           tags: finance-tracker-migrate:ci
-          cache-from: type=gha
+          cache-from: type=gha,scope=migrate
+          cache-to: type=gha,mode=max,scope=migrate
       - name: Imagem do app
         uses: docker/build-push-action@v7
         with:
@@ -105,3 +107,40 @@ jobs:
       - name: Log do app
         if: failure()
         run: docker logs app
+
+  publish:
+    name: Publica as imagens
+    if: github.ref == 'refs/heads/master'
+    needs: [check, database, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SOURCE: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          target: migrate
+          push: true
+          labels: ${{ env.SOURCE }}
+          tags: |
+            ghcr.io/mintojazz/finance-tracker-migrate:latest
+            ghcr.io/mintojazz/finance-tracker-migrate:${{ github.sha }}
+          cache-from: type=gha,scope=migrate
+      - uses: docker/build-push-action@v7
+        with:
+          push: true
+          labels: ${{ env.SOURCE }}
+          tags: |
+            ghcr.io/mintojazz/finance-tracker:latest
+            ghcr.io/mintojazz/finance-tracker:${{ github.sha }}
+          cache-from: type=gha

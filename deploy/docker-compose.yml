@@ -1,0 +1,131 @@
+# O app inteiro no PC que o hospeda. Passo a passo no README.md desta pasta.
+name: finance-tracker
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: finance
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?preencha o .env}
+      POSTGRES_DB: finance
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "finance"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    image: ghcr.io/mintojazz/finance-tracker-migrate:${APP_VERSION:-latest}
+    environment:
+      DATABASE_URL: &database_url postgresql://finance:${POSTGRES_PASSWORD}@db:5432/finance
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    image: ghcr.io/mintojazz/finance-tracker:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: *database_url
+      JWT_SECRET: ${JWT_SECRET:?preencha o .env}
+      CRON_SECRET: ${CRON_SECRET:?preencha o .env}
+      SMTP_HOST: ${SMTP_HOST:?preencha o .env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASS: ${SMTP_PASS}
+      EMAIL_FROM: ${EMAIL_FROM}
+      # O Tailscale é o único proxy na frente do app.
+      TRUSTED_PROXY_HOPS: 1
+      S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:?preencha o .env}
+      S3_BUCKET: finance-tracker
+      S3_ACCESS_KEY_ID: finance
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
+    # Só nesta máquina; quem abre para fora é o Tailscale.
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      bucket:
+        condition: service_completed_successfully
+
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    restart: unless-stopped
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: finance
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:?preencha o .env}
+    ports:
+      - "127.0.0.1:${PHOTOS_PORT:-9000}:9000"
+    volumes:
+      - minio_data:/data
+
+  bucket:
+    image: cgr.dev/chainguard/minio-client:latest
+    # Repete até o MinIO atender.
+    restart: on-failure
+    command: mb --ignore-existing store/finance-tracker
+    environment:
+      MC_HOST_store: http://finance:${S3_SECRET_ACCESS_KEY}@minio:9000
+    depends_on:
+      - minio
+
+  # Chama uma vez por dia a rota que limpa os envios de foto que ninguém concluiu.
+  cleanup:
+    image: ghcr.io/mintojazz/finance-tracker:${APP_VERSION:-latest}
+    restart: unless-stopped
+    init: true
+    healthcheck:
+      disable: true
+    environment:
+      CRON_SECRET: ${CRON_SECRET}
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          node -e "fetch('http://app:3000/api/cron/cleanup-stale-uploads',{method:'POST',headers:{authorization:'Bearer '+process.env.CRON_SECRET}}).then(async r=>console.log(r.status,await r.text()),e=>console.error(e.message))"
+          sleep 86400
+        done
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Uma cópia do banco por dia em ./backups; as de mais de 14 dias saem.
+  backup:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    init: true
+    environment:
+      PGHOST: db
+      PGUSER: finance
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: finance
+    volumes:
+      - ./backups:/backups
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          file=/backups/finance-$$(date +%F-%H%M).dump
+          if pg_dump -Fc -f /backups/incompleta.part; then
+            mv /backups/incompleta.part "$$file"
+            echo "cópia feita: $$file"
+            find /backups -name 'finance-*.dump' -mtime +14 -delete
+          else
+            echo "a cópia falhou" >&2
+          fi
+          sleep 86400
+        done
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db_data:
+  minio_data:

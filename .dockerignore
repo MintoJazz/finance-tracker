@@ -5,6 +5,7 @@
 
 .git
 .github
+deploy
 .agents
 .claude
 .vscode

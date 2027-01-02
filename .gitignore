@@ -38,3 +38,6 @@ node_modules/
 dist/
 
 prisma/generated/prisma
+
+# dados do PC que hospeda o app
+/deploy/backups/

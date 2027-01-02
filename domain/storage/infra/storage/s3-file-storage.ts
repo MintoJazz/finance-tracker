@@ -10,6 +10,8 @@ import type { CreateUploadUrlParams, StorageObjectMetadata } from "../../models/
 
 export class S3FileStorage {
   private readonly s3: S3Client;
+  /** Só assina URLs: o endereço entra na assinatura e precisa abrir no navegador. */
+  private readonly publicS3: S3Client;
   private readonly bucket: string;
 
   constructor() {
@@ -19,18 +21,24 @@ export class S3FileStorage {
     const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY || "";
     this.bucket = process.env.S3_BUCKET || "finance-tracker";
 
-    this.s3 = new S3Client({
-      region,
-      endpoint,
-      forcePathStyle: Boolean(endpoint),
-      credentials:
-        accessKeyId && secretAccessKey
-          ? {
-              accessKeyId,
-              secretAccessKey,
-            }
-          : undefined,
-    });
+    const publicEndpoint = process.env.S3_PUBLIC_ENDPOINT || endpoint;
+
+    const createClient = (clientEndpoint: string | undefined) =>
+      new S3Client({
+        region,
+        endpoint: clientEndpoint,
+        forcePathStyle: Boolean(clientEndpoint),
+        credentials:
+          accessKeyId && secretAccessKey
+            ? {
+                accessKeyId,
+                secretAccessKey,
+              }
+            : undefined,
+      });
+
+    this.s3 = createClient(endpoint);
+    this.publicS3 = publicEndpoint === endpoint ? this.s3 : createClient(publicEndpoint);
   }
 
   createUploadUrl = async ({
@@ -46,7 +54,7 @@ export class S3FileStorage {
       ContentLength: size,
     });
 
-    return await getSignedUrl(this.s3, command, {
+    return await getSignedUrl(this.publicS3, command, {
       expiresIn: expiresInSec,
     });
   };
@@ -86,7 +94,7 @@ export class S3FileStorage {
       Key: key,
     });
 
-    return await getSignedUrl(this.s3, command, {
+    return await getSignedUrl(this.publicS3, command, {
       expiresIn: expiresInSec,
     });
   };
